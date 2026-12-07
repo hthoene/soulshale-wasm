@@ -50,7 +50,7 @@ interface api {
         visible: bool,
     }
 
-    /// The boss bar of an entity with its name and players (`entity_bar`). Since 2.1.
+    /// The boss bar of an entity with its name and players (`entity_bar`). Since 1.1.
     record entity-bar-info {
         /// Its name as JSON text.
         name: string,
@@ -60,7 +60,7 @@ interface api {
         players: list<uuid>,
     }
 
-    /// The boss bar of an entity (`entity_bar`, `set_entity_bar`). Since 2.1.
+    /// The boss bar of an entity (`entity_bar`, `set_entity_bar`). Since 1.1.
     record entity-bar-state {
         /// Its progress, 0 to 1.
         progress: f32,
@@ -99,19 +99,19 @@ interface api {
     /// unknown key.
     info: func(key: string) -> result<list<boss-bar-info>, error>;
 
-    /// Since 2.1. The boss bar of an entity (a wither's, the ender dragon's of its fight)
+    /// Since 1.1. The boss bar of an entity (a wither's, the ender dragon's of its fight)
     /// with its name and players (one element); `status::NOT_FOUND` for an entity
     /// without one.
     entity-bar: func(entity: uuid) -> result<list<entity-bar-info>, error>;
 
-    /// Since 2.1. Changes the boss bar of an entity. The game changes it on as Vanilla
+    /// Since 1.1. Changes the boss bar of an entity. The game changes it on as Vanilla
     /// does: the progress follows the entity's health, the players those near it.
     set-entity-bar: func(entity: uuid, state: entity-bar-state) -> result<_, error>;
 
-    /// Since 2.1. Renames the boss bar of an entity (until the entity is renamed).
+    /// Since 1.1. Renames the boss bar of an entity (until the entity is renamed).
     set-entity-bar-name: func(entity: uuid, name: text) -> result<_, error>;
 
-    /// Since 2.1. Shows (non-zero) or hides the boss bar of an entity for a player.
+    /// Since 1.1. Shows (non-zero) or hides the boss bar of an entity for a player.
     show-entity-bar: func(entity: uuid, player: uuid, shown: bool) -> result<_, error>;
 
 }

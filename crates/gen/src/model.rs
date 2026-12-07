@@ -1,7 +1,7 @@
 //! The plugin ABI as the generators see it: every interface function, record, callback type
 //! and out record that WebAssembly guests reach, with their types parsed from the ABI's
-//! definition (`soulshale_abi::v2::UNITS`, the records of ABI 1 that ABI 2 shares, and the
-//! metadata tables of `soulshale_abi::v2::meta`).
+//! definition (`soulshale_abi::UNITS` and the
+//! metadata tables of `soulshale_abi::meta`).
 //!
 //! A type the mapping rules do not know fails [`Model::build`], and so does a function that
 //! passes native pointers (`Ptr`) without an entry in [`EXCLUDED`]: nothing gets through
@@ -10,7 +10,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use soulshale_abi::layout::{Abi, FieldLayout, StructLayout, TypeLayout, normalize};
-use soulshale_abi::v2::{self as abi, meta};
+use soulshale_abi::{self as abi, meta};
 
 /// Functions guests do not get, with the reason (`*`: every function of the interface).
 pub const EXCLUDED: &[(&str, &str, &str)] = &[
@@ -497,8 +497,6 @@ impl Source {
         for (unit, layout) in abi::UNITS {
             source.add(unit, layout);
         }
-        // Records of ABI 1 that ABI 2 shares (Uuid, Vec3, ...), unless ABI 2 has its own.
-        source.add("core", &soulshale_abi::v1::LAYOUT);
         source
     }
 
@@ -518,9 +516,9 @@ impl Source {
 
     fn native_path(unit: &str, name: &str) -> String {
         if unit == "core" {
-            format!("soulshale_abi::v2::{name}")
+            format!("soulshale_abi::{name}")
         } else {
-            format!("soulshale_abi::v2::{unit}::{name}")
+            format!("soulshale_abi::{unit}::{name}")
         }
     }
 }

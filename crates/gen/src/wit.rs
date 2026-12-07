@@ -310,7 +310,7 @@ pub fn core(model: &Model) -> String {
         version(model.core_minor)
     );
     let _ = writeln!(out, "/// Types every interface shares.");
-    let core_consts = soulshale_abi::v2::CORE.consts;
+    let core_consts = soulshale_abi::CORE.consts;
     if !core_consts.is_empty() {
         let _ = writeln!(out, "///\n/// Constants (the native ABI's, by group):");
         for c in core_consts {
@@ -511,7 +511,7 @@ interface lifecycle {
 
     /// What the plugin reports about itself (its `PluginInfo`).
     record plugin-info {
-        /// The minor version of ABI 2 it was built against.
+        /// The minor version of the ABI it was built against.
         abi-minor: u16,
         /// Bits of `plugin-flag`.
         %flags: u32,

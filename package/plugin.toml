@@ -5,7 +5,7 @@ id = "wasm"
 name = "WebAssembly plugins"
 version = "0.1.0"
 description = "Runs plugins built as WebAssembly components, each in a sandbox of its own."
-# Plugin API version the layer needs (child plugins of soulshale.hosting 2.1).
-api = "2.1"
+# Plugin API version the layer needs (child plugins of soulshale.hosting 1.1).
+api = "1.1"
 # Base name of the library: libsoulshale_wasm.so, soulshale_wasm.dll, ...
 library = "soulshale_wasm"

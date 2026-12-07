@@ -9,7 +9,7 @@ Soulshale runs plugins built as **WebAssembly components** next to native ones. 
   is removed, as for a native plugin;
 - one `.wasm` file runs on every platform the server runs on.
 
-The plugin API is the same as for native plugins (ABI 2): the Rust SDK and the C header work
+The plugin API is the same as for native plugins: the Rust SDK and the C header work
 unchanged. Native plugins stay the fastest path; WebAssembly costs a little on every crossing
 (see *Performance*).
 

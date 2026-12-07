@@ -12,7 +12,7 @@
 mod common;
 
 use common::{chat, child, global, install};
-use soulshale_abi::v2::hosting::child_state;
+use soulshale_abi::hosting::child_state;
 
 #[test]
 fn every_function_answers_through_the_layer() {

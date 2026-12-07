@@ -93,11 +93,11 @@ impl Gen<'_> {
             Ty::Bool => "u32".to_owned(),
             Ty::Handle(_) => "u64".to_owned(),
             Ty::User => "*mut core::ffi::c_void".to_owned(),
-            Ty::Str => "soulshale_abi::v2::Str".to_owned(),
-            Ty::Bytes => "soulshale_abi::v2::Bytes".to_owned(),
+            Ty::Str => "soulshale_abi::Str".to_owned(),
+            Ty::Bytes => "soulshale_abi::Bytes".to_owned(),
             Ty::Record(r) => self.native_record(r),
-            Ty::List(t) => format!("soulshale_abi::v2::Items<{}>", self.native_ty(t)),
-            Ty::ListMut(t) => format!("soulshale_abi::v2::ItemsMut<{}>", self.native_ty(t)),
+            Ty::List(t) => format!("soulshale_abi::Items<{}>", self.native_ty(t)),
+            Ty::ListMut(t) => format!("soulshale_abi::ItemsMut<{}>", self.native_ty(t)),
             Ty::Callback { name, optional } => {
                 let path = self
                     .model
@@ -135,12 +135,12 @@ impl Gen<'_> {
             Ty::Prim(_) | Ty::Alias(..) => format!("*{e}"),
             Ty::Bool => format!("u32::from(*{e})"),
             Ty::Handle(k) => format!("cx.handle_to_native({}, *{e})?", self.handle_index(k)),
-            Ty::Str => format!("soulshale_abi::v2::Str::new({e}.as_str())"),
-            Ty::Bytes => format!("soulshale_abi::v2::Bytes::new({e}.as_slice())"),
+            Ty::Str => format!("soulshale_abi::Str::new({e}.as_str())"),
+            Ty::Bytes => format!("soulshale_abi::Bytes::new({e}.as_slice())"),
             Ty::Record(_) => format!("Convert::to_native({e}, cx)?"),
             Ty::List(inner) => {
                 if inner.same_repr() {
-                    format!("soulshale_abi::v2::Items::new({e}.as_slice())")
+                    format!("soulshale_abi::Items::new({e}.as_slice())")
                 } else {
                     format!(
                         "{{ let v = {}; cx.items(v) }}",

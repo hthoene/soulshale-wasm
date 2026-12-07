@@ -63,19 +63,19 @@ interface api {
     /// The persistent data keys.
     data-keys: func(stack: u64) -> result<list<string>, error>;
 
-    /// Since 2.1. A copy of `stack` enchanted as an enchanting table at `levels` levels
+    /// Since 1.1. A copy of `stack` enchanted as an enchanting table at `levels` levels
     /// does (`EnchantmentHelper.enchantItem`: a book becomes an enchanted book) with a
     /// random of `seed`; `treasure` draws from every enchantment, else from
     /// `#minecraft:in_enchanting_table`. An item that takes no enchantment stays as it is.
     enchant-with-levels: func(stack: u64, levels: s32, treasure: bool, seed: s64) -> result<u64, error>;
 
-    /// Since 2.1. A copy of `stack` damaged by `amount` as `hurtAndBreak` damages it: the
+    /// Since 1.1. A copy of `stack` damaged by `amount` as `hurtAndBreak` damages it: the
     /// enchantments' `item_damage` effects (Unbreaking) first, the empty stack when it
     /// breaks; `infinite` for an owner with infinite materials (creative players), which
     /// damages nothing.
     damage-item: func(stack: u64, amount: s32, infinite: bool) -> result<u64, error>;
 
-    /// Since 2.1. The ticks a furnace burns the stack as fuel (`FuelValues.burnDuration`),
+    /// Since 1.1. The ticks a furnace burns the stack as fuel (`FuelValues.burnDuration`),
     /// 0 for no fuel.
     fuel-ticks: func(stack: u64) -> result<s32, error>;
 

@@ -58,7 +58,7 @@ package soulshale:players@2.11.0;
 interface api {
     use soulshale:core/types@2.1.0.{aabb, block-pos, error, location-record, text, uuid, vec3, world-handle};
 
-    /// Since 2.4. A block one player sees instead of the world's (`send_block_changes`).
+    /// Since 1.4. A block one player sees instead of the world's (`send_block_changes`).
     record block-change {
         /// Where.
         pos: block-pos,
@@ -86,13 +86,13 @@ interface api {
         /// Its address (`ip:port`, an IPv6 address in brackets; behind a forwarding proxy
         /// the forwarded one).
         address: string,
-        /// Since 2.8. The host and port the client connected to as its handshake named
+        /// Since 1.8. The host and port the client connected to as its handshake named
         /// them (`host:port`, Paper's `getVirtualHost`), empty when unknown; present when
         /// `size` covers it.
         virtual-host: string,
     }
 
-    /// Since 2.4. An equipment slot as one player sees it (`send_equipment`).
+    /// Since 1.4. An equipment slot as one player sees it (`send_equipment`).
     record equipment-item {
         /// One of `equipment_slot`.
         slot: u32,
@@ -117,7 +117,7 @@ interface api {
         force: bool,
     }
 
-    /// Since 2.5. When a player played (`play_times`), in milliseconds since the Unix
+    /// Since 1.5. When a player played (`play_times`), in milliseconds since the Unix
     /// epoch, 0 for unknown; kept in its saved data as Bukkit servers keep them.
     record play-times-record {
         /// Non-zero when the server had saved data of the player before its current (for an
@@ -147,7 +147,7 @@ interface api {
         ping: s32,
     }
 
-    /// Since 2.9. Where an online player is (`position`, `positions`), as its world
+    /// Since 1.9. Where an online player is (`position`, `positions`), as its world
     /// published it at the end of its last tick.
     record player-position {
         /// The player.
@@ -192,7 +192,7 @@ interface api {
         teleport-id: s32,
     }
 
-    /// Since 2.4. A resource pack the client loads (`push_resource_pack`).
+    /// Since 1.4. A resource pack the client loads (`push_resource_pack`).
     record resource-pack-spec {
         /// The pack's id: a pack with the same id replaces it.
         id: uuid,
@@ -206,7 +206,7 @@ interface api {
         required: bool,
     }
 
-    /// Since 2.4. A sign one player sees (`send_sign`).
+    /// Since 1.4. A sign one player sees (`send_sign`).
     record sign-spec {
         /// The lines of the front, up to four (missing ones are empty).
         front: list<text>,
@@ -327,82 +327,82 @@ interface api {
     /// `/advancement only`.
     set-advancement: func(player: uuid, advancement: string, criterion: string, granted: bool) -> result<_, error>;
 
-    /// Since 2.1. Hides an entity from the player (non-zero) or shows it again
+    /// Since 1.1. Hides an entity from the player (non-zero) or shows it again
     /// (`Player.hideEntity` / `showEntity`), in any world, also one whose
     /// `super::entities::prop::VISIBLE_BY_DEFAULT` is off. Kept with the player while it
     /// is online; the entity leaves or enters the player's view with the next tick. Since
     /// 2.4 a hidden player also leaves the viewer's player list, also when it joins later.
     set-entity-hidden: func(player: uuid, entity: uuid, hidden: bool) -> result<_, error>;
 
-    /// Since 2.2. Shows the player a dialog, as `/dialog show`: a registered dialog's id
+    /// Since 1.2. Shows the player a dialog, as `/dialog show`: a registered dialog's id
     /// (e.g. `minecraft:server_links`) or an inline dialog definition as SNBT (a compound,
     /// as `/dialog show` takes it); `status::NOT_FOUND` for an unknown id,
     /// `status::INVALID` for SNBT that does not parse.
     show-dialog: func(player: uuid, dialog: string) -> result<_, error>;
 
-    /// Since 2.2. Closes the player's dialog, as `/dialog clear`.
+    /// Since 1.2. Closes the player's dialog, as `/dialog clear`.
     clear-dialog: func(player: uuid) -> result<_, error>;
 
-    /// Since 2.3. The player says `text` in chat (Bukkit's `Player.chat`) as an unsigned
+    /// Since 1.3. The player says `text` in chat (Bukkit's `Player.chat`) as an unsigned
     /// message: the chat event, then everyone sees it like the player's own. Not for
     /// commands; at most 256 characters, without illegal characters.
     chat: func(player: uuid, text: string) -> result<_, error>;
 
-    /// Since 2.4. Shows the player other block states than the world's
+    /// Since 1.4. Shows the player other block states than the world's
     /// (`Player.sendBlockChange(s)`), at most 4096 per call; the next real change of a
     /// block, or the chunk sent again, shows the world's again.
     send-block-changes: func(player: uuid, changes: list<block-change>) -> result<_, error>;
 
-    /// Since 2.4. Shows the player a sign's text at a block (`Player.sendSignChange`); its
+    /// Since 1.4. Shows the player a sign's text at a block (`Player.sendSignChange`); its
     /// client shows it only where it sees a sign of that kind.
     send-sign: func(player: uuid, pos: block-pos, sign: sign-spec) -> result<_, error>;
 
-    /// Since 2.4. Shows the player other equipment of an entity by its network id
+    /// Since 1.4. Shows the player other equipment of an entity by its network id
     /// (`super::entities::prop::NETWORK_ID`; `Player.sendEquipmentChange`), until the
     /// entity's equipment changes or it comes into view again.
     send-equipment: func(player: uuid, entity: s32, items: list<equipment-item>) -> result<_, error>;
 
-    /// Since 2.4. Asks the client to load a resource pack (`Player.addResourcePack`); its
+    /// Since 1.4. Asks the client to load a resource pack (`Player.addResourcePack`); its
     /// answers come as `PLAYER_RESOURCE_PACK` events.
     push-resource-pack: func(player: uuid, pack: resource-pack-spec) -> result<_, error>;
 
-    /// Since 2.4. Unloads a resource pack by its id from the client, or every one with
+    /// Since 1.4. Unloads a resource pack by its id from the client, or every one with
     /// `all` non-zero (`Player.removeResourcePack(s)`).
     pop-resource-pack: func(player: uuid, id: uuid, all: bool) -> result<_, error>;
 
-    /// Since 2.4. The name the player list shows for the player (`setPlayerListName`), for
+    /// Since 1.4. The name the player list shows for the player (`setPlayerListName`), for
     /// every player and those that join later; an empty text shows its name again.
     set-list-name: func(player: uuid, name: text) -> result<_, error>;
 
-    /// Since 2.4. The player's place in the player list (`setPlayerListOrder`): higher
+    /// Since 1.4. The player's place in the player list (`setPlayerListOrder`): higher
     /// numbers come first, 0 by default.
     set-list-order: func(player: uuid, order: s32) -> result<_, error>;
 
-    /// Since 2.4. The ticks left of an item cooldown group (`use_cooldown` group or item id,
+    /// Since 1.4. The ticks left of an item cooldown group (`use_cooldown` group or item id,
     /// e.g. `minecraft:ender_pearl`); 0 for none.
     cooldown: func(player: uuid, group: string) -> result<s32, error>;
 
-    /// Since 2.4. Starts an item cooldown of a group for that many ticks, or ends it with 0
+    /// Since 1.4. Starts an item cooldown of a group for that many ticks, or ends it with 0
     /// (`Player.setCooldown`); the client shows it.
     set-cooldown: func(player: uuid, group: string, ticks: s32) -> result<_, error>;
 
-    /// Since 2.4. Opens a written or writable book's screen (`Player.openBook`) without
+    /// Since 1.4. Opens a written or writable book's screen (`Player.openBook`) without
     /// changing the player's items: the client is shown the book in the main hand for the
     /// moment it opens. A written book's texts are resolved for the player first.
     open-book: func(player: uuid, book: u64) -> result<_, error>;
 
-    /// Since 2.4. Opens the sign editor at a block for a side (`Player.openSign`). A sign
+    /// Since 1.4. Opens the sign editor at a block for a side (`Player.openSign`). A sign
     /// of the world there accepts the player's edit (with the `SIGN_CHANGE` event);
     /// at a block that is no sign the client only shows its editor (a sign sent with
     /// `send_block_changes` and `send_sign`) and the edit comes only to packet listeners.
     open-sign: func(player: uuid, pos: block-pos, front: bool) -> result<_, error>;
 
-    /// Since 2.5. When a player played, online or offline (from its saved data, read on
+    /// Since 1.5. When a player played, online or offline (from its saved data, read on
     /// the calling thread); `status::NOT_FOUND` for an offline player without saved data
     /// (one that never played).
     play-times: func(player: uuid) -> result<play-times-record, error>;
 
-    /// Since 2.6. Changes the player's profile name and properties (Paper's
+    /// Since 1.6. Changes the player's profile name and properties (Paper's
     /// `setPlayerProfile`; `properties` a JSON array of `{"name", "value", "signature"}`,
     /// `textures` carries the skin, as for NPCs): everyone gets the player's tab list entry
     /// again and the players that see it see it spawn again with the new skin. Its own
@@ -410,7 +410,7 @@ interface api {
     /// or joins again. Not saved; the UUID stays.
     set-profile: func(player: uuid, name: string, properties: string) -> result<_, error>;
 
-    /// Since 2.7. Opens the trading screen of the villager or wandering trader `merchant`
+    /// Since 1.7. Opens the trading screen of the villager or wandering trader `merchant`
     /// of the player's world for the player with its offers (Paper's
     /// `HumanEntity.openMerchant(villager, force)`): it trades as at the villager, without
     /// the interaction's checks, statistic and special prices. With `force` a player
@@ -419,28 +419,28 @@ interface api {
     /// wandering trader, `status::DENIED` when it trades already and `force` is not set.
     open-merchant: func(player: uuid, merchant: uuid, force: bool) -> result<_, error>;
 
-    /// Since 2.8. The chunks the player's client has now (sent and not forgotten since),
+    /// Since 1.8. The chunks the player's client has now (sent and not forgotten since),
     /// each as `x & 0xffffffff | z << 32` (Paper's `getSentChunkKeys`).
     sent-chunks: func(player: uuid) -> result<list<s64>, error>;
 
-    /// Since 2.9. Where an online player is, from any thread and without waiting for its
+    /// Since 1.9. Where an online player is, from any thread and without waiting for its
     /// world: what the world published at the end of its last tick (at most one tick
     /// old). For threads off the tick such as a voice chat's audio or a web map's HTTP
     /// threads. `status::NOT_FOUND` for a player that is not online or not in a world
     /// yet.
     position: func(player: uuid) -> result<player-position, error>;
 
-    /// Since 2.9. `position` of every online player that is in a world, in one call.
+    /// Since 1.9. `position` of every online player that is in a world, in one call.
     positions: func() -> result<list<player-position>, error>;
 
-    /// Since 2.10. The name chat messages show for the player (Bukkit's display name,
+    /// Since 1.10. The name chat messages show for the player (Bukkit's display name,
     /// `Player.displayName`): its chat, `/me`, `/say`, `/msg` (as sender and target) and
     /// `/teammsg` bind it instead of its name in its team's format; death, advancement and
     /// join messages keep that. An empty text shows its name again. Not saved; gone when
     /// the player leaves.
     set-display-name: func(player: uuid, name: text) -> result<_, error>;
 
-    /// Since 2.11. The properties of an online player's profile (Paper's
+    /// Since 1.11. The properties of an online player's profile (Paper's
     /// `getPlayerProfile().getProperties()`): a JSON array of `{"name", "value",
     /// "signature"}` (no `signature` for unsigned ones, `[]` for none), the format
     /// `set_profile` takes and shows at once. `textures` carries the skin from the

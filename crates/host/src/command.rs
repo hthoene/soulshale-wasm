@@ -4,11 +4,11 @@
 use core::ffi::c_void;
 use std::sync::{Arc, PoisonError};
 
-use soulshale_abi::v2::commands::{
+use soulshale_abi::commands::{
     CommandInvocation, CommandNode, CommandSpec, SuggestRequest, arg, node, node_index, sender,
 };
-use soulshale_abi::v2::hosting::child_state;
-use soulshale_abi::v2::{Ctx, Items, ListSink, Status, Str, Text, Uuid, status};
+use soulshale_abi::hosting::child_state;
+use soulshale_abi::{Ctx, Items, ListSink, Status, Str, Text, Uuid, status};
 
 use crate::guest::{Guest, Status as GuestStatus};
 use crate::{Action, Layer, native};
@@ -120,7 +120,7 @@ pub fn register(layer: &Layer) {
 }
 
 /// An argument of an invocation by name.
-fn arg_text(args: Items<soulshale_abi::v2::commands::CommandArg>, name: &str) -> String {
+fn arg_text(args: Items<soulshale_abi::commands::CommandArg>, name: &str) -> String {
     // SAFETY: the host's arguments, valid during the call.
     let args = unsafe { crate::rt::slice(args.ptr, args.len) };
     args.iter()

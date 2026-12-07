@@ -324,7 +324,7 @@ package soulshale:entities@2.15.0;
 interface api {
     use soulshale:core/types@2.1.0.{aabb, block-pos, data-value, error, location-record, text, uuid, value, vec3, world-handle};
 
-    /// Since 2.2. An action of an entity (`Entities::act`).
+    /// Since 1.2. An action of an entity (`Entities::act`).
     record action-spec {
         /// One of `entity_action`.
         action: u32,
@@ -334,7 +334,7 @@ interface api {
         target: uuid,
         /// The block the action is aimed at.
         pos: block-pos,
-        /// Since 2.11. Text the action takes (SNBT), empty otherwise; read only when
+        /// Since 1.11. Text the action takes (SNBT), empty otherwise; read only when
         /// `size` covers it.
         data: string,
     }
@@ -357,7 +357,7 @@ interface api {
         value: f64,
     }
 
-    /// Where `damage` comes from (Vanilla's `DamageSource`). Since 2.3.
+    /// Where `damage` comes from (Vanilla's `DamageSource`). Since 1.3.
     record damage-spec {
         /// The damage type (`minecraft:damage_type`); `key::NONE`: `minecraft:generic`.
         kind: u32,
@@ -509,26 +509,26 @@ interface api {
     /// The players the entity is shown to.
     viewers: func(entity: uuid) -> result<list<uuid>, error>;
 
-    /// Since 2.1. Gives a living entity an attribute its type does not have
+    /// Since 1.1. Gives a living entity an attribute its type does not have
     /// (`Attributable.registerAttribute`) at the attribute's default; writes true, also
     /// when it has the attribute already. `status::INVALID_ARGUMENT` for a key that is no
     /// attribute.
     register-attribute: func(entity: uuid, attribute: u32) -> result<bool, error>;
 
-    /// Since 2.2. The entity does an action (`entity_action`); writes what the action
+    /// Since 1.2. The entity does an action (`entity_action`); writes what the action
     /// says. `status::INVALID_ARGUMENT` for an entity the action is not for.
     act: func(entity: uuid, spec: action-spec) -> result<value, error>;
 
-    /// Since 2.3. Hurts the entity as `hurtServer` (Bukkit's `Damageable.damage`): armour,
+    /// Since 1.3. Hurts the entity as `hurtServer` (Bukkit's `Damageable.damage`): armour,
     /// effects, invulnerability and the hurt events as for any damage. Writes whether it
     /// was hurt. The causing and direct entities must be in the same world.
     damage: func(entity: uuid, amount: f32, source: damage-spec) -> result<bool, error>;
 
-    /// Since 2.11. An action that writes a text (the `entity_action`s marked "for
+    /// Since 1.11. An action that writes a text (the `entity_action`s marked "for
     /// `act_text`"); `status::INVALID_ARGUMENT` for an entity the action is not for.
     act-text: func(entity: uuid, spec: action-spec) -> result<string, error>;
 
-    /// Since 2.15. `AttributeMap.getInstance` (Paper's `getAttribute`): creates the living
+    /// Since 1.15. `AttributeMap.getInstance` (Paper's `getAttribute`): creates the living
     /// entity's instance of an attribute its type has at its current base, if it has none;
     /// from then on the entity's saved data lists it (`attributes`). No events, nothing
     /// sent. `status::NOT_FOUND` for an attribute the type does not have.

@@ -144,7 +144,7 @@ interface api {
         pos: vec3,
     }
 
-    /// (2.2) A top-level command of the server's own tree.
+    /// (1.2) A top-level command of the server's own tree.
     record server-command {
         /// Its name, e.g. `teleport`, `tp` or `minecraft:version`.
         name: string,
@@ -191,7 +191,7 @@ interface api {
     /// else the node's default.
     has-permission: func(player: uuid, node: string) -> result<bool, error>;
 
-    /// (2.1) Runs a command line (without `/`) now, in the calling context, on `world` as
+    /// (1.1) Runs a command line (without `/`) now, in the calling context, on `world` as
     /// `sender` and answers how it ended, like Paper's `dispatchCommand`. The console
     /// (`world` the overworld) runs at the world spawn with level 4, a player with its own
     /// level, another entity with level 0, a command block with level 2 at its position.
@@ -206,7 +206,7 @@ interface api {
     /// `status::NOT_FOUND` for a player or entity sender that is not in `world`.
     run: func(%world: world-handle, sender: sender, line: string) -> result<command-result, error>;
 
-    /// (2.2) The top-level commands of the server's command tree (Vanilla's, the
+    /// (1.2) The top-level commands of the server's command tree (Vanilla's, the
     /// server's and the plugins' added so far) in registration order, with the permission
     /// nodes they are checked by (Bukkit's `minecraft.command.<name>` for Vanilla's).
     server-commands: func() -> result<list<server-command>, error>;

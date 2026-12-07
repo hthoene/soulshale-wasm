@@ -4,7 +4,7 @@ use core::ffi::c_void;
 use std::collections::HashMap;
 use std::sync::Weak;
 
-use soulshale_abi::v2::PluginId;
+use soulshale_abi::PluginId;
 use wasmtime_wasi::{ResourceTable, WasiCtx, WasiCtxView, WasiView};
 
 use crate::domain::OwnerKey;

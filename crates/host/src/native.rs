@@ -3,9 +3,7 @@
 
 use core::ffi::c_void;
 
-use soulshale_abi::v2::{
-    ByteSink, Bytes, HostRoot, PluginId, Status, Str, StrBuf, log_level, status,
-};
+use soulshale_abi::{ByteSink, Bytes, HostRoot, PluginId, Status, Str, StrBuf, log_level, status};
 
 /// Logs under the plugin `plugin` (the layer or a guest's child id).
 pub fn log(root: &HostRoot, plugin: PluginId, level: u32, message: &str) {
@@ -54,7 +52,7 @@ pub fn read_string(mut call: impl FnMut(*mut StrBuf) -> Status) -> Result<String
         };
         let code = call(&raw mut out);
         if code == status::BUFFER_TOO_SMALL || (code == status::OK && out.len > buf.len()) {
-            if out.len > soulshale_abi::v2::limits::MAX_SNBT as usize * 8 {
+            if out.len > soulshale_abi::limits::MAX_SNBT as usize * 8 {
                 return Err(status::LIMIT);
             }
             buf.resize(out.len.max(buf.len() * 2), 0);
@@ -109,7 +107,7 @@ pub unsafe fn interface<T>(
         (root.interface)(
             plugin,
             Str::new(name),
-            soulshale_abi::v2::ABI_MAJOR,
+            soulshale_abi::ABI_MAJOR,
             minor,
             core::ptr::null_mut(),
         )

@@ -28,7 +28,7 @@ package soulshale:scoreboard@2.1.0;
 interface api {
     use soulshale:core/types@2.1.0.{error, text};
 
-    /// An objective of the main scoreboard (`objectives`). Since 2.1.
+    /// An objective of the main scoreboard (`objectives`). Since 1.1.
     record objective-info {
         /// Its name.
         name: string,
@@ -46,7 +46,7 @@ interface api {
         slots: list<u32>,
     }
 
-    /// A score of an objective (`scores`). Since 2.1.
+    /// A score of an objective (`scores`). Since 1.1.
     record score-info {
         /// The holder.
         holder: string,
@@ -132,29 +132,29 @@ interface api {
     /// A team (one element); `status::NOT_FOUND` for an unknown team.
     team: func(name: string) -> result<list<team-info>, error>;
 
-    /// Every objective. Since 2.1.
+    /// Every objective. Since 1.1.
     objectives: func() -> result<list<objective-info>, error>;
 
     /// Changes an objective's display name and `render_type`, as `/scoreboard
-    /// objectives modify`. Since 2.1.
+    /// objectives modify`. Since 1.1.
     objective-set: func(name: string, display: text, render-type: u32) -> result<_, error>;
 
-    /// Sets an objective's `number_format` with its value (JSON text). Since 2.1.
+    /// Sets an objective's `number_format` with its value (JSON text). Since 1.1.
     objective-set-format: func(name: string, format: u32, value: text) -> result<_, error>;
 
-    /// The scores of an objective. Since 2.1.
+    /// The scores of an objective. Since 1.1.
     scores: func(objective: string) -> result<list<score-info>, error>;
 
-    /// Every holder with a score. Since 2.1.
+    /// Every holder with a score. Since 1.1.
     holders: func() -> result<list<string>, error>;
 
-    /// Locks or unlocks a score (creating it), as `/scoreboard players enable`. Since 2.1.
+    /// Locks or unlocks a score (creating it), as `/scoreboard players enable`. Since 1.1.
     score-set-locked: func(objective: string, holder: string, locked: bool) -> result<_, error>;
 
-    /// Sets a score's display name (empty: none), creating it. Since 2.1.
+    /// Sets a score's display name (empty: none), creating it. Since 1.1.
     score-set-display: func(objective: string, holder: string, display: text) -> result<_, error>;
 
-    /// Sets a score's `number_format` with its value (JSON text). Since 2.1.
+    /// Sets a score's `number_format` with its value (JSON text). Since 1.1.
     score-set-format: func(objective: string, holder: string, format: u32, value: text) -> result<_, error>;
 
 }

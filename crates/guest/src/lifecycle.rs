@@ -4,7 +4,7 @@
 use core::ffi::c_void;
 use std::sync::OnceLock;
 
-use soulshale_abi::v2::{
+use soulshale_abi::{
     ABI_MAJOR, ABI_MINOR, ByteSink, Bytes, HostRoot, PluginId, PluginInfo, Status, Str, StrBuf,
     status,
 };
@@ -77,7 +77,10 @@ fn info() -> Result<&'static PluginInfo, Fail> {
     let info = unsafe { (address as *const PluginInfo).as_ref() }
         .ok_or_else(|| Fail::invalid("the plugin's entry point returned no info"))?;
     if info.abi_major != ABI_MAJOR {
-        return Err(Fail::invalid("the plugin is not built for ABI 2"));
+        return Err(Fail::invalid(&format!(
+            "the plugin is built for ABI {}, this layer has {ABI_MAJOR}",
+            info.abi_major
+        )));
     }
     Ok(info)
 }

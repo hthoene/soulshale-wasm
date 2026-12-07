@@ -45,7 +45,7 @@ package soulshale:data@2.7.0;
 interface api {
     use soulshale:core/types@2.1.0.{error};
 
-    /// Static facts of an attribute (`attribute`). Since 2.3.
+    /// Static facts of an attribute (`attribute`). Since 1.3.
     record attribute-info {
         /// Whether clients get its value (`isClientSyncable`).
         syncable: u32,
@@ -57,7 +57,7 @@ interface api {
         max: f64,
     }
 
-    /// Static facts of a block state (`block_state_info`), from Vanilla's block data. Since 2.1.
+    /// Static facts of a block state (`block_state_info`), from Vanilla's block data. Since 1.1.
     record block-state-info-record {
         /// Flags from `block_state_flag`.
         %flags: u32,
@@ -105,7 +105,7 @@ interface api {
         jump-factor: f32,
     }
 
-    /// Static facts of an entity type (`entity_type`). Since 2.3.
+    /// Static facts of an entity type (`entity_type`). Since 1.3.
     record entity-type-info {
         /// From `mob_category`.
         category: u32,
@@ -136,7 +136,7 @@ interface api {
         equip-slot: u32,
     }
 
-    /// Since 2.7. A change of registry entries (`modify_registry`).
+    /// Since 1.7. A change of registry entries (`modify_registry`).
     record registry-modifier-spec {
         /// The data-driven registry (`minecraft:enchantment`).
         registry: string,
@@ -192,14 +192,14 @@ interface api {
     registry-entries: func(registry: string) -> result<list<string>, error>;
 
     /// The data of an entry of a data-driven registry as loaded from the data packs, as
-    /// JSON; `status::NOT_FOUND` for an unknown registry or entry. Since 2.5 also the
+    /// JSON; `status::NOT_FOUND` for an unknown registry or entry. Since 1.5 also the
     /// static facts of entries of three built-in registries: `minecraft:game_rule`
     /// (`{"type": "bool" | "int", "default", "min", "max"}`, the bounds for numbers),
     /// `minecraft:mob_effect` (`{"category": "beneficial" | "harmful" | "neutral",
     /// "color", "instantaneous", "attribute_modifiers": [{"attribute", "id", "amount",
     /// "operation": "add_value" | "add_multiplied_base" | "add_multiplied_total"}]}`, the
     /// amounts for amplifier 0) and `minecraft:game_event` (`{"notification_radius",
-    /// "vibration_frequency"}`, 0 for events without one). Since 2.6 also
+    /// "vibration_frequency"}`, 0 for events without one). Since 1.6 also
     /// `minecraft:attribute` (`{"default", "min", "max", "sentiment": "positive" |
     /// "neutral" | "negative"}`), `minecraft:point_of_interest_type` (`{"states": [block
     /// state texts], "max_tickets", "valid_range"}`), `minecraft:item`
@@ -228,19 +228,19 @@ interface api {
     /// Static facts of an item type; `status::NOT_FOUND` for an unknown item.
     item-type: func(item: u32) -> result<item-type-info, error>;
 
-    /// Since 2.1. Static facts of a block state (light, map colour, piston reaction,
+    /// Since 1.1. Static facts of a block state (light, map colour, piston reaction,
     /// sounds, flags), as `BlockData` reports them.
     block-state-info: func(state: u32) -> result<block-state-info-record, error>;
 
-    /// Since 2.3. Static facts of an entity type (`minecraft:entity_type`);
+    /// Since 1.3. Static facts of an entity type (`minecraft:entity_type`);
     /// `status::NOT_FOUND` for an unknown type.
     entity-type: func(kind: u32) -> result<entity-type-info, error>;
 
-    /// Since 2.3. Static facts of an attribute (`minecraft:attribute`);
+    /// Since 1.3. Static facts of an attribute (`minecraft:attribute`);
     /// `status::NOT_FOUND` for an unknown attribute.
     attribute: func(attribute: u32) -> result<attribute-info, error>;
 
-    /// Since 2.7. Changes entries of a data-driven registry before it is frozen (Paper's
+    /// Since 1.7. Changes entries of a data-driven registry before it is frozen (Paper's
     /// `RegistryEntryAddEvent`); in `load` only. Once per server start, after the data
     /// packs (with the plugins' own) are merged, the host calls `run` for the entry (or
     /// every entry) on the starting thread, plugins in load order, each seeing the change

@@ -76,7 +76,7 @@ package soulshale:worlds@2.13.0;
 interface api {
     use soulshale:core/types@2.1.0.{aabb, block-pos, error, location-record, uuid, value, vec3, world-handle};
 
-    /// Since 2.6. A biome `locate_biome` found.
+    /// Since 1.6. A biome `locate_biome` found.
     record biome-hit {
         /// Where it is (the sampled position).
         pos: block-pos,
@@ -84,7 +84,7 @@ interface api {
         biome: u32,
     }
 
-    /// Since 2.6. A biome search (`locate_biome`).
+    /// Since 1.6. A biome search (`locate_biome`).
     record biome-search {
         /// Where the search starts.
         %from: block-pos,
@@ -121,7 +121,7 @@ interface api {
         warning-time: s32,
     }
 
-    /// Since 2.10. A world clock of a world (`clock`, `set_clock`).
+    /// Since 1.10. A world clock of a world (`clock`, `set_clock`).
     record clock-info {
         /// The ticks the clock has run (`WorldClock` total ticks).
         total-ticks: s64,
@@ -131,7 +131,7 @@ interface api {
         paused: bool,
     }
 
-    /// Since 2.5. The state of a world's dragon fight (`dragon_fight`).
+    /// Since 1.5. The state of a world's dragon fight (`dragon_fight`).
     record dragon-fight-info {
         /// The fight's dragon, `Uuid::NIL` when there is none.
         dragon: uuid,
@@ -206,7 +206,7 @@ interface api {
         movement: vec3,
     }
 
-    /// Since 2.10. A point of interest `poi` found.
+    /// Since 1.10. A point of interest `poi` found.
     record poi-hit {
         /// Its block.
         pos: block-pos,
@@ -240,7 +240,7 @@ interface api {
         ignore: uuid,
     }
 
-    /// Since 2.5. A structure `locate_structure` found.
+    /// Since 1.5. A structure `locate_structure` found.
     record structure-hit {
         /// Where it is (`/locate`'s position: the start chunk's, at y 64 for most).
         pos: block-pos,
@@ -259,9 +259,9 @@ interface api {
         thunder-time: s32,
         /// Ticks of clear weather left that `/weather clear` set (`clearWeatherTime`).
         clear-time: s32,
-        /// Since 2.12. The rain flag (`isRaining`).
+        /// Since 1.12. The rain flag (`isRaining`).
         raining: bool,
-        /// Since 2.12. The thunder flag (`isThundering`), kept also while it does not rain
+        /// Since 1.12. The thunder flag (`isThundering`), kept also while it does not rain
         /// (`weather` is then `weather::CLEAR`).
         thundering: bool,
     }
@@ -269,7 +269,7 @@ interface api {
     /// A new extra world for `create`.
     record world-create {
         /// Its name and folder (letters, digits, `_`, `-`, `.`); the dimension key is
-        /// `minecraft:<name in lower case>`. Since 2.7 also a namespaced key of another
+        /// `minecraft:<name in lower case>`. Since 1.7 also a namespaced key of another
         /// namespace (`iris:name`, a Bukkit `WorldCreator` key): the dimension key itself, a
         /// dimension of the default world (`<level>/dimensions/<namespace>/<path>/`), as
         /// Paper keeps such worlds.
@@ -284,14 +284,14 @@ interface api {
         seed: s64,
         /// Flags from `world_create_flag`.
         %flags: u32,
-        /// Since 2.7. The dimension type of a new world, a data pack's key (e.g. one of a
+        /// Since 1.7. The dimension type of a new world, a data pack's key (e.g. one of a
         /// world generator plugin, which needs its own heights); empty for the type of
         /// `environment`. A world created before keeps its type.
         dimension-type: string,
-        /// Since 2.9. The spawn of a new world with `world_create_flag::SPAWN` (its block
+        /// Since 1.9. The spawn of a new world with `world_create_flag::SPAWN` (its block
         /// is the one that contains it).
         spawn: vec3,
-        /// Since 2.9. The spawn's yaw in degrees with `world_create_flag::SPAWN`.
+        /// Since 1.9. The spawn's yaw in degrees with `world_create_flag::SPAWN`.
         spawn-yaw: f32,
     }
 
@@ -313,7 +313,7 @@ interface api {
         min-y: s32,
         /// Height in blocks.
         height: u32,
-        /// Since 2.7. Its dimension type key, e.g. `minecraft:overworld`.
+        /// Since 1.7. Its dimension type key, e.g. `minecraft:overworld`.
         dimension-type: string,
     }
 
@@ -391,43 +391,43 @@ interface api {
     /// border, the step up), the same physics the server's own movement check uses.
     collide-move: func(%world: world-handle, query: move-query) -> result<move-result, error>;
 
-    /// Since 2.1. Strikes a lightning bolt at `pos` (`flags` from `lightning_flag`); writes
+    /// Since 1.1. Strikes a lightning bolt at `pos` (`flags` from `lightning_flag`); writes
     /// the bolt's UUID.
     strike-lightning: func(%world: world-handle, pos: vec3, %flags: u32) -> result<uuid, error>;
 
-    /// Since 2.2. The game time (`Level.getGameTime`): ticks the world has run, which
+    /// Since 1.2. The game time (`Level.getGameTime`): ticks the world has run, which
     /// `set_time` does not change.
     game-time: func(%world: world-handle) -> result<s64, error>;
 
-    /// Since 2.2. How much this tick darkens the sky light (`skyDarken`, 0 to 11: the time
+    /// Since 1.2. How much this tick darkens the sky light (`skyDarken`, 0 to 11: the time
     /// of day and the weather).
     sky-darken: func(%world: world-handle) -> result<s32, error>;
 
-    /// Since 2.3. The world's view distance in chunks (`World.getViewDistance`): its
+    /// Since 1.3. The world's view distance in chunks (`World.getViewDistance`): its
     /// configured one or the last a plugin set; memory pressure
     /// (`performance.overload.memory-percent`) may send less for a while.
     /// `status::NOT_FOUND` for a world that is not loaded.
     view-distance: func(%world: world-handle) -> result<s32, error>;
 
-    /// Since 2.3. Sets the world's view distance in chunks, `distance_limits::MIN` to
+    /// Since 1.3. Sets the world's view distance in chunks, `distance_limits::MIN` to
     /// `distance_limits::MAX` (`World.setViewDistance`): the players' chunks follow in
     /// the world's next tick and their clients learn it. `status::INVALID_ARGUMENT`
     /// outside the limits, `status::NOT_FOUND` for a world that is not loaded.
     set-view-distance: func(%world: world-handle, distance: s32) -> result<_, error>;
 
-    /// Since 2.3. The world's simulation distance in chunks (`World.getSimulationDistance`):
+    /// Since 1.3. The world's simulation distance in chunks (`World.getSimulationDistance`):
     /// its configured one or the last a plugin set; the overload regulator
     /// (`performance.overload`) may tick less for a while. `status::NOT_FOUND` for a
     /// world that is not loaded.
     simulation-distance: func(%world: world-handle) -> result<s32, error>;
 
-    /// Since 2.3. Sets the world's simulation distance in chunks, `distance_limits::MIN`
+    /// Since 1.3. Sets the world's simulation distance in chunks, `distance_limits::MIN`
     /// to `distance_limits::MAX` (`World.setSimulationDistance`), in the world's next
     /// tick. `status::INVALID_ARGUMENT` outside the limits, `status::NOT_FOUND` for a
     /// world that is not loaded.
     set-simulation-distance: func(%world: world-handle, distance: s32) -> result<_, error>;
 
-    /// Since 2.4. Places a tree-like configured feature of the data packs (types `tree`,
+    /// Since 1.4. Places a tree-like configured feature of the data packs (types `tree`,
     /// `huge_fungus`, `huge_red_mushroom`, `huge_brown_mushroom` and `chorus_plant`) at
     /// `origin` as a growing sapling does (`ConfiguredFeature.place` on the live world, its
     /// blocks set with neighbour updates); `feature_flag::CAPTURE` only answers what it
@@ -437,105 +437,105 @@ interface api {
     /// `status::INVALID_ARGUMENT` for an origin outside the world.
     place-feature: func(%world: world-handle, spec: feature-spec) -> result<list<feature-block>, error>;
 
-    /// Since 2.5. The mob cap of a `spawn_category` in a world (Bukkit's
+    /// Since 1.5. The mob cap of a `spawn_category` in a world (Bukkit's
     /// `getSpawnLimit`): a plugin's, else the configured one.
     spawn-limit: func(%world: world-handle, category: u32) -> result<s32, error>;
 
-    /// Since 2.5. Sets the mob cap of a `spawn_category` (Bukkit's `setSpawnLimit`, not
+    /// Since 1.5. Sets the mob cap of a `spawn_category` (Bukkit's `setSpawnLimit`, not
     /// saved); a negative limit goes back to the configured one.
     set-spawn-limit: func(%world: world-handle, category: u32, limit: s32) -> result<_, error>;
 
-    /// Since 2.5. Ticks between the natural spawn rounds of a `spawn_category` (Bukkit's
+    /// Since 1.5. Ticks between the natural spawn rounds of a `spawn_category` (Bukkit's
     /// `getTicksPerSpawns`): a plugin's, else the configured interval; 0 when a plugin
     /// turned the category off.
     ticks-per-spawn: func(%world: world-handle, category: u32) -> result<s32, error>;
 
-    /// Since 2.5. Sets the ticks between natural spawn rounds of a `spawn_category`
+    /// Since 1.5. Sets the ticks between natural spawn rounds of a `spawn_category`
     /// (Bukkit's `setTicksPerSpawns`, not saved): 0 spawns none of it, a negative value
     /// goes back to the configured interval.
     set-ticks-per-spawn: func(%world: world-handle, category: u32, ticks: s32) -> result<_, error>;
 
-    /// Since 2.5. The `spawn_flag` bits of what natural spawning spawns in a world.
+    /// Since 1.5. The `spawn_flag` bits of what natural spawning spawns in a world.
     spawn-flags: func(%world: world-handle) -> result<u32, error>;
 
-    /// Since 2.5. Sets what natural spawning spawns (Bukkit's `setSpawnFlags`, not saved);
+    /// Since 1.5. Sets what natural spawning spawns (Bukkit's `setSpawnFlags`, not saved);
     /// the difficulty and the game rules still apply.
     set-spawn-flags: func(%world: world-handle, %flags: u32) -> result<_, error>;
 
-    /// Since 2.5. Whether the world's generation settings ask for a bonus chest
+    /// Since 1.5. Whether the world's generation settings ask for a bonus chest
     /// (`world_gen_settings.dat`'s `bonus_chest`).
     bonus-chest: func(%world: world-handle) -> result<bool, error>;
 
-    /// Since 2.5. A game event at `pos` (`Level.gameEvent`: vibrations, sculk, wardens),
+    /// Since 1.5. A game event at `pos` (`Level.gameEvent`: vibrations, sculk, wardens),
     /// caused by the entity `source` of this world (`Uuid::NIL`: none).
     /// `status::NOT_FOUND` for an unknown event (`minecraft:game_event`).
     game-event: func(%world: world-handle, event: u32, pos: vec3, source: uuid) -> result<_, error>;
 
-    /// Since 2.5. The nearest structure of `structure` (a structure id or `#tag`) within
+    /// Since 1.5. The nearest structure of `structure` (a structure id or `#tag`) within
     /// `radius` chunks of `from`, as `/locate structure` finds it; `skip_known` skips
     /// structures found before and marks the one found (an explorer map's search).
     /// `status::NOT_FOUND` when there is none, the world generates no structures or the
     /// structure is unknown.
     locate-structure: func(%world: world-handle, %from: block-pos, structure: string, radius: s32, skip-known: bool) -> result<structure-hit, error>;
 
-    /// Since 2.5. The state of the world's dragon fight; `status::NOT_FOUND` in a world
+    /// Since 1.5. The state of the world's dragon fight; `status::NOT_FOUND` in a world
     /// without one.
     dragon-fight: func(%world: world-handle) -> result<dragon-fight-info, error>;
 
-    /// Since 2.5. An action of the world's dragon fight (`dragon_fight_action`);
+    /// Since 1.5. An action of the world's dragon fight (`dragon_fight_action`);
     /// `status::NOT_FOUND` in a world without one.
     dragon-fight-act: func(%world: world-handle, action: u32, arg: s64) -> result<bool, error>;
 
-    /// Since 2.6. The nearest of the biomes of `search` around its start, as `/locate biome`
+    /// Since 1.6. The nearest of the biomes of `search` around its start, as `/locate biome`
     /// finds it (`BiomeSource.findClosestBiome3d`; Paper's `locateNearestBiome`).
     /// `status::NOT_FOUND` when there is none in reach or the world has no generator;
     /// `status::INVALID_ARGUMENT` for a start beyond the world's 30 million blocks.
     locate-biome: func(%world: world-handle, search: biome-search) -> result<biome-hit, error>;
 
-    /// Since 2.8. A property of the world (`world_prop`).
+    /// Since 1.8. A property of the world (`world_prop`).
     prop: func(%world: world-handle, prop: u32) -> result<value, error>;
 
-    /// Since 2.8. Sets a property of the world (`world_prop`).
+    /// Since 1.8. Sets a property of the world (`world_prop`).
     set-prop: func(%world: world-handle, prop: u32, value: value) -> result<_, error>;
 
-    /// Since 2.8. Where lightning near `pos` strikes (`findLightningTargetAround`: a
+    /// Since 1.8. Where lightning near `pos` strikes (`findLightningTargetAround`: a
     /// lightning rod in reach, else a living entity under the open sky in reach, else the
     /// top of the column), a `value_tag::VEC3` block position; with `rod_only` only a
     /// rod, none without one. Uses the world's random.
     lightning-target: func(%world: world-handle, pos: block-pos, rod-only: bool) -> result<value, error>;
 
-    /// Since 2.8. The plugin data of the world or of the loaded chunk `x`, `z`
+    /// Since 1.8. The plugin data of the world or of the loaded chunk `x`, `z`
     /// (`data_scope`): uncompressed NBT with a named root compound, empty without any.
     /// `status::NOT_FOUND` for a chunk that is not loaded.
     plugin-data: func(%world: world-handle, scope: u32, x: s32, z: s32) -> result<list<u8>, error>;
 
-    /// Since 2.8. Replaces that plugin data (an empty compound removes it); saved with the
+    /// Since 1.8. Replaces that plugin data (an empty compound removes it); saved with the
     /// world or the chunk.
     set-plugin-data: func(%world: world-handle, scope: u32, x: s32, z: s32, nbt: list<u8>) -> result<_, error>;
 
-    /// Since 2.8. Where a player with the respawn point `at` (its block position, yaw and
+    /// Since 1.8. Where a player with the respawn point `at` (its block position, yaw and
     /// pitch; `forced` as `/spawnpoint` sets it) respawns in this world
     /// (`findRespawnAndUseSpawnBlock` without using an anchor charge): beside a usable bed
     /// or charged anchor, or on a free forced position. `status::NOT_FOUND` when the
     /// bed or anchor is gone or the forced position is blocked. Loads the chunks there.
     respawn-position: func(%world: world-handle, at: location-record, forced: bool) -> result<location-record, error>;
 
-    /// Since 2.10. The points of interest within `radius` blocks of `center` (at most
+    /// Since 1.10. The points of interest within `radius` blocks of `center` (at most
     /// `query_limits::MAX_POI_RADIUS`; a square of loaded POI sections, then the
     /// distance) that `occupancy` (`poi_occupancy`) accepts, nearest first. Only loaded
     /// chunks are searched; no chunk is loaded.
     poi: func(%world: world-handle, center: block-pos, radius: s32, occupancy: u32) -> result<list<poi-hit>, error>;
 
-    /// Since 2.10. A world clock (`minecraft:world_clock`) as the world sees it;
+    /// Since 1.10. A world clock (`minecraft:world_clock`) as the world sees it;
     /// `status::NOT_FOUND` for an unknown clock.
     clock: func(%world: world-handle, clock: u32) -> result<clock-info, error>;
 
-    /// Since 2.10. Sets a world clock's ticks, rate (above 0) and pause as `/time` does;
+    /// Since 1.10. Sets a world clock's ticks, rate (above 0) and pause as `/time` does;
     /// the players get the clock anew. `status::NOT_FOUND` for an unknown clock,
     /// `status::INVALID_ARGUMENT` for a rate of 0 or less.
     set-clock: func(%world: world-handle, clock: u32, info: clock-info) -> result<_, error>;
 
-    /// Since 2.10. Whether a naturally generated `structure` (`minecraft:worldgen/structure`)
+    /// Since 1.10. Whether a naturally generated `structure` (`minecraft:worldgen/structure`)
     /// covers `pos` (`StructureManager.getStructureWithPieceAt`: inside one of its
     /// pieces), from the structure starts of the loaded chunks (no chunk is loaded or
     /// generated); `status::NOT_LOADED` when the chunk at `pos` is not loaded,
