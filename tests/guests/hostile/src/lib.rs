@@ -87,8 +87,25 @@ impl Plugin for Hostile {
                 Ok(())
             })?;
         }
+        if mode == "corrupt" {
+            // Points the record's name past its memory and cancels, so the record goes back:
+            // reading the name traps this guest, and the event stays as it was.
+            load.on::<event::PlayerChat>().handle(|_, _, e| {
+                let raw = core::ptr::from_ref(e.raw()).cast_mut();
+                // SAFETY: none; a hostile guest corrupts its own copy of the record.
+                unsafe {
+                    (*raw).name.ptr = usize::MAX as *const u8;
+                    (*raw).name.len = 1 << 20;
+                }
+                e.cancel();
+                Ok(())
+            })?;
+        }
         if mode == "event" || mode == "event-trap" {
             load.on::<event::PlayerChat>().handle(|this, _ctx, e| {
+                if this.mode == "event" {
+                    report(&format!("chat {} {}", e.name(), e.text().len()));
+                }
                 e.cancel();
                 if this.mode == "event-trap" {
                     panic!("a panic in the middle of an event");

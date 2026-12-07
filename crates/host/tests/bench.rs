@@ -111,6 +111,14 @@ fn crossing_costs() {
         // SAFETY: the guest's handler through the layer; the record lives for the call.
         std::hint::black_box(unsafe { (sub.spec.run)(sub.spec.user, ctx, &raw mut e.header) });
     });
+    let long_text =
+        "a message of a player that is longer than the parameters hold, so it goes as a list";
+    let long = per_call(|| {
+        let mut e = record();
+        e.text = Str::new(long_text);
+        // SAFETY: the guest's handler through the layer; the record lives for the call.
+        std::hint::black_box(unsafe { (sub.spec.run)(sub.spec.user, ctx, &raw mut e.header) });
+    });
     let base = per_call(|| {
         let mut e = record();
         // SAFETY: a native handler.
@@ -129,6 +137,11 @@ fn crossing_costs() {
     println!(
         "host -> guest event with two strings (chat): {:.0} ns ({dispatch:.0} ns through the layer, {base:.0} ns natively); budget 150 ns",
         dispatch - base
+    );
+    println!(
+        "host -> guest event with a long string (chat, {} bytes, list): {:.0} ns",
+        long_text.len(),
+        long - base
     );
     common::stop();
 }

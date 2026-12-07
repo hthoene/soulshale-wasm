@@ -551,6 +551,35 @@ fn deliver<W: Convert>(
     }
 }
 
+/// `on-packed-inline`: the block from the parameter words (on the stack of this call, so an
+/// event delivered while another one runs has its own), delivered by its record's number.
+pub fn inline(
+    head: u64,
+    user: u64,
+    len: u32,
+    words: [u64; 13],
+    deliver: impl FnOnce(u32, u32, u64, &[u8]) -> Status,
+) -> Status {
+    let mut bytes = [0u8; 13 * 8];
+    for (chunk, w) in bytes.as_chunks_mut::<8>().0.iter_mut().zip(words) {
+        *chunk = w.to_le_bytes();
+    }
+    let Some(block) = bytes.get(..len as usize) else {
+        return refused(
+            status::INVALID_ARGUMENT,
+            "a packed event block longer than its words",
+        );
+    };
+    #[allow(clippy::cast_possible_truncation, reason = "the halves of the head")]
+    deliver((head >> 32) as u32, head as u32, user, block)
+}
+
+/// A callback that fails before it runs: the status, with the reason for `last-error`.
+pub fn refused(code: Status, why: &str) -> Status {
+    STATE.with_borrow_mut(|s| s.failed = Some(why.to_owned()));
+    code
+}
+
 /// A record of the packed event path (see the layer's generator, `packed`).
 pub trait Packed: Convert {
     /// The native record of a block; its strings and bytes point into the block.

@@ -179,7 +179,7 @@ fn is_event(c: &Callback) -> bool {
 fn exports(g: &Gen<'_>, out: &mut String) {
     let _ = writeln!(
         out,
-        "/// The functions a guest exports for callbacks (none: an older guest lacks it).\n#[derive(Clone)]\npub struct Exports {{\n    pub last_error: Option<TypedFunc<(), (String,)>>,"
+        "/// The functions a guest exports for callbacks (none: an older guest lacks it).\n#[derive(Clone)]\npub struct Exports {{\n    pub last_error: Option<TypedFunc<(), (String,)>>,\n    pub packed_inline: Option<TypedFunc<rt::InlineParams, (i32,)>>,"
     );
     for c in g.model.callbacks.values().filter(|c| !is_event(c)) {
         let _ = writeln!(
@@ -206,7 +206,7 @@ fn exports(g: &Gen<'_>, out: &mut String) {
     }
     let _ = writeln!(
         out,
-        "}}\n\nimpl Exports {{\n    /// Looks the exports up.\n    pub fn new(store: &mut Store<State>, instance: &Instance) -> Exports {{\n        let iface = instance.get_export_index(&mut *store, None, \"soulshale:guest/callbacks\");\n        Exports {{\n            last_error: rt::typed(store, instance, iface.as_ref(), \"last-error\"),"
+        "}}\n\nimpl Exports {{\n    /// Looks the exports up.\n    pub fn new(store: &mut Store<State>, instance: &Instance) -> Exports {{\n        let iface = instance.get_export_index(&mut *store, None, \"soulshale:guest/callbacks\");\n        Exports {{\n            last_error: rt::typed(store, instance, iface.as_ref(), \"last-error\"),\n            packed_inline: rt::typed(store, instance, iface.as_ref(), \"on-packed-inline\"),"
     );
     for c in g.model.callbacks.values().filter(|c| !is_event(c)) {
         let _ = writeln!(

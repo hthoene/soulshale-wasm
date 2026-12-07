@@ -433,6 +433,7 @@ fn exports(g: &Gen<'_>, out: &mut String) {
         out,
         "    fn last_error() -> String {{\n        rt::failed_reason()\n    }}\n"
     );
+    crate::packed::guest_inline(g, out);
     for r in &g.model.event_records {
         let w = g.record_path(r);
         let arg = if Ty::Record(r.clone()).is_copy(g.model) {

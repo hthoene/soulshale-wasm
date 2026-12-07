@@ -16,6 +16,13 @@ interface callbacks {
     /// The reason of the last callback that failed.
     last-error: func() -> string;
 
+    /// The handler of a packed event record whose block fits 104 bytes, so that it travels
+    /// in the parameters (no allocation in the guest): `head` is the callback index and the
+    /// record's number (`callback | number << 32`, numbered in the order of the `on-…-event`
+    /// functions below, from 0), the block is the first `len` bytes of the little-endian
+    /// words `w0` to `w12`. Answers the status.
+    on-packed-inline: func(head: u64, user: u64, len: u32, w0: u64, w1: u64, w2: u64, w3: u64, w4: u64, w5: u64, w6: u64, w7: u64, w8: u64, w9: u64, w10: u64, w11: u64, w12: u64) -> s32;
+
     /// Runs a command; `result` receives the command's result value.
     command-fn: func(callback: u32, user: u64, invocation: command-invocation, %result: s32) -> result<s32, s32>;
 
