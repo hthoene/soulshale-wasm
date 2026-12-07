@@ -84,13 +84,13 @@ interface api {
     /// A player's progress of an advancement: every criterion.
     progress: func(player: uuid, key: string) -> result<list<criterion-progress>, error>;
 
-    /// Since 2.1. Adds an advancement from its JSON (as a data pack's advancement file,
+    /// Since 1.1. Adds an advancement from its JSON (as a data pack's advancement file,
     /// read by the same parser); false when one of this id exists, `status::INVALID` for
     /// JSON the parser rejects. It stays over `/reload` until `remove`; every online
     /// player gets the new tree.
     load: func(key: string, json: string) -> result<bool, error>;
 
-    /// Since 2.1. Removes an advancement `load` added (false for others and unknown ids);
+    /// Since 1.1. Removes an advancement `load` added (false for others and unknown ids);
     /// its children leave the tree with it.
     remove: func(key: string) -> result<bool, error>;
 

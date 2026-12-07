@@ -12,7 +12,7 @@ publish = false
 crate-type = ["cdylib"]
 
 [dependencies]
-soulshale-v2-conformance.workspace = true
+soulshale-conformance.workspace = true
 soulshale-wasm-guest.workspace = true
 
 [lints]

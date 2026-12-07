@@ -141,7 +141,7 @@ pub fn guest_inline(g: &Gen<'_>, out: &mut String) {
     }
     let _ = writeln!(
         out,
-        "            _ => rt::refused(soulshale_abi::v2::status::INVALID_ARGUMENT, \"a packed event record this adapter does not know\"),\n        }})\n    }}\n"
+        "            _ => rt::refused(soulshale_abi::status::INVALID_ARGUMENT, \"a packed event record this adapter does not know\"),\n        }})\n    }}\n"
     );
 }
 

@@ -62,104 +62,104 @@ interface api {
     /// The players on an access list (not `IP_BAN` and `WHITELIST_ON`).
     access-list: func(%list: u32) -> result<list<uuid>, error>;
 
-    /// Since 2.1. The state of `/tick`: `tick_flag` bits.
+    /// Since 1.1. The state of `/tick`: `tick_flag` bits.
     tick-state: func() -> result<u32, error>;
 
-    /// Since 2.1. Whether the plugin lets the empty server pause
+    /// Since 1.1. Whether the plugin lets the empty server pause
     /// (`pause-when-empty-seconds`, Paper's `allowPausing`): it pauses only while no plugin
     /// forbids it. Every plugin allows it until it says otherwise.
     set-pause-allowed: func(allowed: bool) -> result<_, error>;
 
-    /// Since 2.1. Writes every online player's data file (`PlayerList.saveAll`, Bukkit's
+    /// Since 1.1. Writes every online player's data file (`PlayerList.saveAll`, Bukkit's
     /// `savePlayers`); the writes finish in the players' worlds' next phase.
     save-players: func() -> result<_, error>;
 
-    /// Since 2.1. Whether players who are not whitelisted are kicked when the whitelist
+    /// Since 1.1. Whether players who are not whitelisted are kicked when the whitelist
     /// changes (`enforce-whitelist`).
     whitelist-enforced: func() -> result<bool, error>;
 
-    /// Since 2.1. Sets `enforce-whitelist` until the server stops; turned on, players who
+    /// Since 1.1. Sets `enforce-whitelist` until the server stops; turned on, players who
     /// are not whitelisted are kicked at once while the whitelist is on.
     set-whitelist-enforced: func(enforced: bool) -> result<_, error>;
 
-    /// Since 2.1. The spawn protection radius in blocks (`spawn-protection`).
+    /// Since 1.1. The spawn protection radius in blocks (`spawn-protection`).
     spawn-protection: func() -> result<s32, error>;
 
-    /// Since 2.1. Sets the spawn protection radius (Bukkit's `setSpawnRadius`) until the
+    /// Since 1.1. Sets the spawn protection radius (Bukkit's `setSpawnRadius`) until the
     /// server stops; 0 turns it off. `status::INVALID_ARGUMENT` when negative.
     set-spawn-protection: func(radius: s32) -> result<_, error>;
 
-    /// Since 2.1. The world players respawn in without a bed or anchor
+    /// Since 1.1. The world players respawn in without a bed or anchor
     /// (`MinecraftServer.findRespawnDimension`: the world of the respawn data when it is
     /// loaded, else the overworld).
     respawn-world: func() -> result<world-handle, error>;
 
-    /// Since 2.2. Whether maintenance mode is on (`/soulshale maintenance`).
+    /// Since 1.2. Whether maintenance mode is on (`/soulshale maintenance`).
     maintenance: func() -> result<bool, error>;
 
-    /// Since 2.2. Turns maintenance mode on (with a plain text reason, may be empty) or
+    /// Since 1.2. Turns maintenance mode on (with a plain text reason, may be empty) or
     /// off, as `/soulshale maintenance on|off`: only players with
     /// `soulshale.command.maintenance.bypass` may join, players online stay. Applies with
     /// the next tick (after `SERVER_MAINTENANCE`, which may cancel it).
     set-maintenance: func(on: bool, reason: string) -> result<_, error>;
 
-    /// Since 2.2. Schedules a restart in `seconds` with a countdown for the players, as
+    /// Since 1.2. Schedules a restart in `seconds` with a countdown for the players, as
     /// `/soulshale restart`: the server saves and exits with `restart.exit-code`. Replaces
     /// a scheduled one. Applies with the next tick (after `SERVER_RESTART_SCHEDULE`).
     schedule-restart: func(seconds: u32, reason: string) -> result<_, error>;
 
-    /// Since 2.2. Cancels a scheduled restart; whether one was scheduled.
+    /// Since 1.2. Cancels a scheduled restart; whether one was scheduled.
     cancel-restart: func() -> result<bool, error>;
 
-    /// Since 2.2. Starts a backup of the worlds (`backup.*`), as `/soulshale backup now`;
+    /// Since 1.2. Starts a backup of the worlds (`backup.*`), as `/soulshale backup now`;
     /// `SERVER_BACKUP_FINISH` tells when it is written. Does nothing while one runs.
     start-backup: func() -> result<_, error>;
 
-    /// Since 2.2. Starts generating every chunk of the square of `2 * radius + 1` chunks
+    /// Since 1.2. Starts generating every chunk of the square of `2 * radius + 1` chunks
     /// around chunk `center_x`, `center_z` of a world, as `/soulshale pregen`, in the
     /// background without lag. `status::INVALID_ARGUMENT` for a radius below 1 or above
     /// 1875000, `status::LIMIT` when the world has one running.
     start-pregen: func(%world: world-handle, center-x: s32, center-z: s32, radius: s32) -> result<_, error>;
 
-    /// Since 2.2. Cancels the chunk pregeneration of a world; whether one ran.
+    /// Since 1.2. Cancels the chunk pregeneration of a world; whether one ran.
     cancel-pregen: func(%world: world-handle) -> result<bool, error>;
 
-    /// Since 2.2. Whether a player is vanished (`/soulshale vanish`), online or not.
+    /// Since 1.2. Whether a player is vanished (`/soulshale vanish`), online or not.
     vanished: func(player: uuid) -> result<bool, error>;
 
-    /// Since 2.2. Vanishes a player or shows it again, as `/soulshale vanish`: hidden
+    /// Since 1.2. Vanishes a player or shows it again, as `/soulshale vanish`: hidden
     /// from players without `soulshale.command.vanish.see` (world, tab list, server list,
     /// join and quit messages); kept across restarts. Applies with the next tick (after
     /// `PLAYER_VANISH`).
     set-vanished: func(player: uuid, vanished: bool) -> result<_, error>;
 
-    /// Since 2.3. The durations of the last 100 ticks in nanoseconds
+    /// Since 1.3. The durations of the last 100 ticks in nanoseconds
     /// (`MinecraftServer.tickTimesNanos`, Paper's `getTickTimes`): entry `tick % 100` is
     /// that tick's, 0 for a tick that has not run yet.
     tick-times: func() -> result<list<s64>, error>;
 
-    /// Since 2.4. Sets how many players may be online (`max-players`, Bukkit's
+    /// Since 1.4. Sets how many players may be online (`max-players`, Bukkit's
     /// `setMaxPlayers`) until the server stops; the server list shows it.
     /// `status::INVALID_ARGUMENT` when negative.
     set-max-players: func(max: s32) -> result<_, error>;
 
-    /// Since 2.4. Sets the seconds without players after which the server pauses
+    /// Since 1.4. Sets the seconds without players after which the server pauses
     /// (`pause-when-empty-seconds`) until it stops; 0 or less never pauses.
     set-pause-when-empty: func(seconds: s32) -> result<_, error>;
 
-    /// Since 2.4. Makes `world` the world players respawn in without a bed or anchor
+    /// Since 1.4. Makes `world` the world players respawn in without a bed or anchor
     /// (`Server::respawn_world`): the dimension of the respawn data, saved with it.
     set-respawn-world: func(%world: world-handle) -> result<_, error>;
 
-    /// Since 2.4. Sends every player the recipes, tags and advancements anew
+    /// Since 1.4. Sends every player the recipes, tags and advancements anew
     /// (Bukkit's `updateResources`).
     update-resources: func() -> result<_, error>;
 
-    /// Since 2.5. Takes the next network id of the server's entity id counter (the one
+    /// Since 1.5. Takes the next network id of the server's entity id counter (the one
     /// its entities get), for entities a plugin shows with its own packets.
     next-entity-id: func() -> result<s32, error>;
 
-    /// Since 2.5. The ticks `/tick step` still runs while the game is frozen
+    /// Since 1.5. The ticks `/tick step` still runs while the game is frozen
     /// (`frozenTicksToRun`).
     frozen-ticks-to-run: func() -> result<s32, error>;
 

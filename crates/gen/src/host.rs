@@ -102,7 +102,7 @@ fn tables(model: &Model, out: &mut String) {
     for i in model.interfaces.iter().filter(|i| !i.excluded()) {
         let _ = writeln!(
             out,
-            "    pub {}: Option<&'static soulshale_abi::v2::{}::{}>,",
+            "    pub {}: Option<&'static soulshale_abi::{}::{}>,",
             raw_ident(i.area),
             i.area,
             i.table
@@ -110,7 +110,7 @@ fn tables(model: &Model, out: &mut String) {
     }
     let _ = writeln!(
         out,
-        "}}\n\nimpl Tables {{\n    /// Fetches the tables from the root.\n    ///\n    /// # Safety\n    /// `root` is the host's root table.\n    pub unsafe fn fetch(root: &soulshale_abi::v2::HostRoot, plugin: soulshale_abi::v2::PluginId) -> Tables {{\n        Tables {{"
+        "}}\n\nimpl Tables {{\n    /// Fetches the tables from the root.\n    ///\n    /// # Safety\n    /// `root` is the host's root table.\n    pub unsafe fn fetch(root: &soulshale_abi::HostRoot, plugin: soulshale_abi::PluginId) -> Tables {{\n        Tables {{"
     );
     for i in model.interfaces.iter().filter(|i| !i.excluded()) {
         let _ = writeln!(
@@ -235,19 +235,19 @@ fn exports(g: &Gen<'_>, out: &mut String) {
 /// The native parameter type of a callback parameter.
 fn cb_native(g: &Gen<'_>, p: &CbParam) -> String {
     match p.kind {
-        CbKind::Ctx => "soulshale_abi::v2::Ctx".to_owned(),
+        CbKind::Ctx => "soulshale_abi::Ctx".to_owned(),
         CbKind::Value | CbKind::Out => g.native_ty(&p.ty),
         CbKind::In => format!("*const {}", g.native_ty(&p.ty)),
         CbKind::InOut => format!("*mut {}", g.native_ty(&p.ty)),
-        CbKind::Event => "*mut soulshale_abi::v2::EventHeader".to_owned(),
-        CbKind::Sink => format!("*const soulshale_abi::v2::ListSink<{}>", g.native_ty(&p.ty)),
+        CbKind::Event => "*mut soulshale_abi::EventHeader".to_owned(),
+        CbKind::Sink => format!("*const soulshale_abi::ListSink<{}>", g.native_ty(&p.ty)),
     }
 }
 
 fn cb_ret_native(ret: CbRet) -> &'static str {
     match ret {
-        CbRet::Status => " -> soulshale_abi::v2::Status",
-        CbRet::Bool => " -> soulshale_abi::v2::Bool",
+        CbRet::Status => " -> soulshale_abi::Status",
+        CbRet::Bool => " -> soulshale_abi::Bool",
         CbRet::Unit => "",
     }
 }
@@ -463,7 +463,7 @@ fn event_changes(g: &Gen<'_>, out: &mut String) {
 fn events(g: &Gen<'_>, out: &mut String) {
     let _ = writeln!(
         out,
-        "/// Calls the guest's handler of the event's record.\nfn dispatch_event(e: &mut Entry<'_>, index: u32, user: u64, event: *mut soulshale_abi::v2::EventHeader) -> Result<(), Fail> {{\n    let kind = unsafe {{ rt::deref(event) }}?.kind;\n    match kind {{"
+        "/// Calls the guest's handler of the event's record.\nfn dispatch_event(e: &mut Entry<'_>, index: u32, user: u64, event: *mut soulshale_abi::EventHeader) -> Result<(), Fail> {{\n    let kind = unsafe {{ rt::deref(event) }}?.kind;\n    match kind {{"
     );
     for (record, r) in g.model.event_records.iter().enumerate() {
         let kinds: Vec<String> = g
@@ -475,7 +475,7 @@ fn events(g: &Gen<'_>, out: &mut String) {
             .collect();
         let export = rust_snake(&wit::event_export(r));
         let pattern = if r == "CustomEvent" {
-            "k if k >= soulshale_abi::v2::events::event::FIRST_CUSTOM".to_owned()
+            "k if k >= soulshale_abi::events::event::FIRST_CUSTOM".to_owned()
         } else if kinds.is_empty() {
             continue;
         } else {
@@ -638,7 +638,7 @@ fn call(g: &Gen<'_>, out: &mut String, f: &Function) -> Result<(), String> {
                     g.native_ty(&p.ty)
                 );
                 args.push(format!(
-                    "soulshale_abi::v2::ItemsMut {{ ptr: {a}.as_mut_ptr(), len: {a}.len() }}"
+                    "soulshale_abi::ItemsMut {{ ptr: {a}.as_mut_ptr(), len: {a}.len() }}"
                 ));
             }
             ParamKind::Ctx => {
@@ -867,7 +867,7 @@ fn release(model: &Model, out: &mut String) -> Result<(), String> {
     );
     let _ = writeln!(
         out,
-        "/// Releases a native handle of kind `kind`.\npub fn release(tables: &Tables, plugin: soulshale_abi::v2::PluginId, kind: usize, handle: u64) -> soulshale_abi::v2::Status {{\n    match kind {{"
+        "/// Releases a native handle of kind `kind`.\npub fn release(tables: &Tables, plugin: soulshale_abi::PluginId, kind: usize, handle: u64) -> soulshale_abi::Status {{\n    match kind {{"
     );
     for (index, h) in model.handles.iter().enumerate() {
         let (iface, name) = h.release;
@@ -889,14 +889,14 @@ fn release(model: &Model, out: &mut String) -> Result<(), String> {
         }
         let _ = writeln!(
             out,
-            "        {index} => tables.{}.map_or(soulshale_abi::v2::status::UNSUPPORTED, |t| unsafe {{ (t.{})(plugin, handle) }}),",
+            "        {index} => tables.{}.map_or(soulshale_abi::status::UNSUPPORTED, |t| unsafe {{ (t.{})(plugin, handle) }}),",
             raw_ident(i.area),
             raw_ident(name)
         );
     }
     let _ = writeln!(
         out,
-        "        _ => soulshale_abi::v2::status::INVALID_ARGUMENT,\n    }}\n}}"
+        "        _ => soulshale_abi::status::INVALID_ARGUMENT,\n    }}\n}}"
     );
     Ok(())
 }

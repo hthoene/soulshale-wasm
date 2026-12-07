@@ -15,8 +15,8 @@ mod common;
 use std::time::Instant;
 
 use common::{global, host, install, results, run_tasks, world};
-use soulshale_abi::v2::events::{PlayerTextEvent, PlayerToggleEvent, event};
-use soulshale_abi::v2::{Ctx, EventHeader, Status, Str, Uuid, status};
+use soulshale_abi::events::{PlayerTextEvent, PlayerToggleEvent, event};
+use soulshale_abi::{Ctx, EventHeader, Status, Str, Uuid, status};
 
 const N: u32 = 200_000;
 

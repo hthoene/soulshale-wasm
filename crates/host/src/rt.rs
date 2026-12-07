@@ -7,7 +7,7 @@ use std::cell::RefCell;
 use std::panic::AssertUnwindSafe;
 use std::sync::Arc;
 
-use soulshale_abi::v2::{
+use soulshale_abi::{
     ByteSink, Bytes, Ctx, EventHeader, Items, ItemsMut, ListSink, PluginId, Status, StrBuf, status,
 };
 use wasmtime::StoreContextMut;
@@ -85,7 +85,7 @@ pub fn put_len(buf: &mut Vec<u8>, len: usize) {
 ///
 /// # Safety
 /// `s` is valid for the call.
-pub unsafe fn put_str(buf: &mut Vec<u8>, s: soulshale_abi::v2::Str) {
+pub unsafe fn put_str(buf: &mut Vec<u8>, s: soulshale_abi::Str) {
     // SAFETY: the caller's contract.
     let bytes = unsafe { slice(s.ptr, s.len) };
     put_len(buf, bytes.len());
@@ -852,7 +852,7 @@ pub unsafe fn slice_mut<'a, T>(ptr: *mut T, len: usize) -> &'a mut [T] {
 ///
 /// # Safety
 /// `s` is valid for the call.
-pub unsafe fn string(s: soulshale_abi::v2::Str) -> String {
+pub unsafe fn string(s: soulshale_abi::Str) -> String {
     // SAFETY: the caller's contract.
     let bytes = unsafe { slice(s.ptr, s.len) };
     // The host's strings are UTF-8: the check is the fast path, the lossy copy the fallback.

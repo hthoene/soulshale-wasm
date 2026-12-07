@@ -6,7 +6,7 @@ use core::ffi::c_void;
 use core::marker::PhantomData;
 use std::cell::RefCell;
 
-use soulshale_abi::v2::{
+use soulshale_abi::{
     ByteSink, Bytes, Context, Ctx, EventHeader, Items, ItemsMut, ListSink, Status, Str, StrBuf,
     status,
 };
@@ -554,7 +554,7 @@ fn deliver<W: Convert>(
 ) -> Status {
     let r = callback_status(true, |cx| {
         // SAFETY: the layer passes back the index the plugin subscribed with an `EventFn`.
-        let f: soulshale_abi::v2::events::EventFn = unsafe { function(callback_index) }?;
+        let f: soulshale_abi::events::EventFn = unsafe { function(callback_index) }?;
         let mut n = native(cx)?;
         let header = core::ptr::from_mut(&mut n).cast::<EventHeader>();
         // SAFETY: every event record opens with its header.

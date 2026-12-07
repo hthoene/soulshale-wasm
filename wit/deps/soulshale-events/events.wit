@@ -558,7 +558,7 @@ package soulshale:events@2.24.0;
 interface api {
     use soulshale:core/types@2.1.0.{block-box, block-pos, error, event-header, location-record, uuid, vec3, world-handle};
 
-    /// `GAMEPLAY_ACTION`, `ENTITY_AIR_CHANGE`, `ENTITY_WORLD_CHANGE`. Since 2.4. One record for the smaller actions of entities;
+    /// `GAMEPLAY_ACTION`, `ENTITY_AIR_CHANGE`, `ENTITY_WORLD_CHANGE`. Since 1.4. One record for the smaller actions of entities;
     /// `Self::action` says which and which fields it fills (the others are empty).
     record action-event {
         /// Header; cancellable where the action says so.
@@ -599,7 +599,7 @@ interface api {
         %flags: u32,
     }
 
-    /// `PLAYER_ADVANCEMENT_CRITERION`. Since 2.3.
+    /// `PLAYER_ADVANCEMENT_CRITERION`. Since 1.3.
     record advancement-criterion-event {
         /// Header; cancellable: the criterion stays open.
         header: event-header,
@@ -619,15 +619,15 @@ interface api {
         player: uuid,
         /// The advancement, e.g. `minecraft:story/mine_stone`.
         advancement: string,
-        /// Since 2.18. `PLAYER_ADVANCEMENT_DONE`: the chat announcement as a JSON text
+        /// Since 1.18. `PLAYER_ADVANCEMENT_DONE`: the chat announcement as a JSON text
         /// component; empty when none is shown.
         message: string,
-        /// Since 2.18. `PLAYER_ADVANCEMENT_DONE`: replaces the announcement; an empty text
+        /// Since 1.18. `PLAYER_ADVANCEMENT_DONE`: replaces the announcement; an empty text
         /// shows none (null for the other kinds).
         message-out: u32,
     }
 
-    /// Since 2.5. `ANVIL_DAMAGE`.
+    /// Since 1.5. `ANVIL_DAMAGE`.
     record anvil-damage-event {
         /// Header; cancellable: the anvil stays as it is.
         header: event-header,
@@ -655,7 +655,7 @@ interface api {
         name: string,
     }
 
-    /// `PLAYER_ARM_SWING`. Since 2.3.
+    /// `PLAYER_ARM_SWING`. Since 1.3.
     record arm-swing-event {
         /// Header; cancellable: nobody sees the swing.
         header: event-header,
@@ -686,7 +686,7 @@ interface api {
         operation: u32,
     }
 
-    /// Since 2.9. `SERVER_BACKUP_START` and `SERVER_BACKUP_FINISH`.
+    /// Since 1.9. `SERVER_BACKUP_START` and `SERVER_BACKUP_FINISH`.
     record backup-event {
         /// Header; cancellable for `SERVER_BACKUP_START`: no backup is made.
         header: event-header,
@@ -716,7 +716,7 @@ interface api {
         primary: bool,
     }
 
-    /// Since 2.5. `BEACON_EFFECT`.
+    /// Since 1.5. `BEACON_EFFECT`.
     record beacon-effect-event {
         /// Header; cancellable: nothing changes and the payment stays.
         header: event-header,
@@ -852,7 +852,7 @@ interface api {
         experience: s32,
     }
 
-    /// `BLOCK_RECEIVE_GAME_EVENT`. Since 2.3.
+    /// `BLOCK_RECEIVE_GAME_EVENT`. Since 1.3.
     record block-game-event {
         /// Header; cancellable: the block ignores the game event.
         header: event-header,
@@ -947,7 +947,7 @@ interface api {
         results-out: u32,
     }
 
-    /// Since 2.5. `BREWING_FUEL`.
+    /// Since 1.5. `BREWING_FUEL`.
     record brew-fuel-event {
         /// Header; cancellable: the fuel stays.
         header: event-header,
@@ -963,7 +963,7 @@ interface api {
         consume: bool,
     }
 
-    /// `PLAYER_BUCKET`. Since 2.3.
+    /// `PLAYER_BUCKET`. Since 1.3.
     record bucket-event {
         /// Header; cancellable: nothing changes and the client is corrected.
         header: event-header,
@@ -988,7 +988,7 @@ interface api {
         %result: u64,
     }
 
-    /// Since 2.5. `BUNDLE_SELECT`.
+    /// Since 1.5. `BUNDLE_SELECT`.
     record bundle-select-event {
         /// Header (not cancellable).
         header: event-header,
@@ -1040,7 +1040,7 @@ interface api {
         reason: u32,
     }
 
-    /// `ENTITY_CHANGE_BLOCK`. Since 2.3.
+    /// `ENTITY_CHANGE_BLOCK`. Since 1.3.
     record change-block-event {
         /// Header; cancellable: the block stays.
         header: event-header,
@@ -1070,7 +1070,7 @@ interface api {
         generated: bool,
     }
 
-    /// `CHUNKS_SAVED`. Since 2.12.
+    /// `CHUNKS_SAVED`. Since 1.12.
     record chunks-saved-event {
         /// Header (not cancellable).
         header: event-header,
@@ -1104,7 +1104,7 @@ interface api {
         %flags: u32,
     }
 
-    /// `PLAYER_CLIENT_LOADED`. Since 2.3.
+    /// `PLAYER_CLIENT_LOADED`. Since 1.3.
     record client-loaded-event {
         /// Header (not cancellable).
         header: event-header,
@@ -1114,7 +1114,7 @@ interface api {
         timed-out: bool,
     }
 
-    /// `PLAYER_CLIENT_OPTIONS`. Since 2.3.
+    /// `PLAYER_CLIENT_OPTIONS`. Since 1.3.
     record client-options-event {
         /// Header (not cancellable).
         header: event-header,
@@ -1141,7 +1141,7 @@ interface api {
         particle-status: u32,
     }
 
-    /// `ENTITY_COMBUST`. Since 2.3.
+    /// `ENTITY_COMBUST`. Since 1.3.
     record combust-event {
         /// Header; cancellable: the entity does not catch fire.
         header: event-header,
@@ -1175,7 +1175,7 @@ interface api {
         raise: bool,
     }
 
-    /// `PLAYER_CONNECTION_CLOSE`. Since 2.3.
+    /// `PLAYER_CONNECTION_CLOSE`. Since 1.3.
     record connection-close-event {
         /// Header (not cancellable).
         header: event-header,
@@ -1187,7 +1187,7 @@ interface api {
         address: string,
     }
 
-    /// Since 2.5. `INVENTORY_PICKUP_ITEM`.
+    /// Since 1.5. `INVENTORY_PICKUP_ITEM`.
     record container-pickup-event {
         /// Header; cancellable.
         header: event-header,
@@ -1203,7 +1203,7 @@ interface api {
         item: u64,
     }
 
-    /// Since 2.5. `FURNACE_START_SMELT`, `CAMPFIRE_START` and `BREWING_START`.
+    /// Since 1.5. `FURNACE_START_SMELT`, `CAMPFIRE_START` and `BREWING_START`.
     record cook-start-event {
         /// Header (not cancellable).
         header: event-header,
@@ -1250,7 +1250,7 @@ interface api {
         %result: u64,
     }
 
-    /// Since 2.5. `CRAFTER_CRAFT`.
+    /// Since 1.5. `CRAFTER_CRAFT`.
     record crafter-craft-event {
         /// Header; cancellable.
         header: event-header,
@@ -1264,7 +1264,7 @@ interface api {
         %result: u64,
     }
 
-    /// Since 2.5. `INVENTORY_CREATIVE`.
+    /// Since 1.5. `INVENTORY_CREATIVE`.
     record creative-slot-event {
         /// Header; cancellable: the client is corrected.
         header: event-header,
@@ -1276,7 +1276,7 @@ interface api {
         item: u64,
     }
 
-    /// `PLAYER_CUSTOM_CLICK`. Since 2.1.
+    /// `PLAYER_CUSTOM_CLICK`. Since 1.1.
     record custom-click-event {
         /// Header (not cancellable).
         header: event-header,
@@ -1310,9 +1310,9 @@ interface api {
         difficulty: u32,
         /// The old difficulty.
         previous: u32,
-        /// Since 2.17. Whether a command (`difficulty`) changed it.
+        /// Since 1.17. Whether a command (`difficulty`) changed it.
         by-command: bool,
-        /// Since 2.17. The player who ran the command (`Uuid::NIL` for the console and
+        /// Since 1.17. The player who ran the command (`Uuid::NIL` for the console and
         /// others).
         player: uuid,
     }
@@ -1369,7 +1369,7 @@ interface api {
         %flags: u32,
     }
 
-    /// `PLAYER_EGG_THROW`. Since 2.3.
+    /// `PLAYER_EGG_THROW`. Since 1.3.
     record egg-throw-event {
         /// Header (not cancellable).
         header: event-header,
@@ -1414,7 +1414,7 @@ interface api {
         cost: s32,
     }
 
-    /// Since 2.5. `ENCHANT_PREPARE`.
+    /// Since 1.5. `ENCHANT_PREPARE`.
     record enchant-prepare-event {
         /// Header; cancellable: no offers.
         header: event-header,
@@ -1464,7 +1464,7 @@ interface api {
         attacker: uuid,
         /// The entity that hit directly (the projectile; `Uuid::NIL` for none).
         direct: uuid,
-        /// Since 2.21. The damage protection of the entity's enchanted equipment against
+        /// Since 1.21. The damage protection of the entity's enchanted equipment against
         /// this damage (`EnchantmentHelper.getDamageProtection`, before the cap of 20); 0
         /// for none or damage that bypasses enchantments. Chance conditions of an
         /// enchantment's effect count as met.
@@ -1531,7 +1531,7 @@ interface api {
         kind: u32,
     }
 
-    /// `ITEM_BREAK`. Since 2.4.
+    /// `ITEM_BREAK`. Since 1.4.
     record entity-item-event {
         /// Header (not cancellable).
         header: event-header,
@@ -1571,7 +1571,7 @@ interface api {
         reason: u32,
     }
 
-    /// `ENTITY_TOGGLE`. Since 2.4.
+    /// `ENTITY_TOGGLE`. Since 1.4.
     record entity-toggle-event {
         /// Header; cancellable: nothing changes.
         header: event-header,
@@ -1585,7 +1585,7 @@ interface api {
         on: bool,
     }
 
-    /// Since 2.8. A slot of an `EquipmentChangeEvent`.
+    /// Since 1.8. A slot of an `EquipmentChangeEvent`.
     record equipment-change {
         /// The slot (`equipment_slot`).
         slot: u32,
@@ -1595,7 +1595,7 @@ interface api {
         new-item: u64,
     }
 
-    /// Since 2.8. `EQUIPMENT_CHANGE`.
+    /// Since 1.8. `EQUIPMENT_CHANGE`.
     record equipment-change-event {
         /// Header (not cancellable).
         header: event-header,
@@ -1607,7 +1607,7 @@ interface api {
         changes: list<equipment-change>,
     }
 
-    /// `ENTITY_EXHAUSTION`. Since 2.4.
+    /// `ENTITY_EXHAUSTION`. Since 1.4.
     record exhaustion-event {
         /// Header; cancellable.
         header: event-header,
@@ -1664,15 +1664,15 @@ interface api {
         player: uuid,
         /// One of `fish_state`.
         state: u32,
-        /// Since 2.4. The bobber (`Uuid::NIL` when the rod is cast: it is not made yet).
+        /// Since 1.4. The bobber (`Uuid::NIL` when the rod is cast: it is not made yet).
         hook: uuid,
-        /// Since 2.4. The entity hooked or the item caught (`Uuid::NIL` for none).
+        /// Since 1.4. The entity hooked or the item caught (`Uuid::NIL` for none).
         caught: uuid,
-        /// Since 2.4. The hand holding the rod, one of `hand`.
+        /// Since 1.4. The hand holding the rod, one of `hand`.
         hand: u32,
-        /// Since 2.4. The experience a fish drops; changeable.
+        /// Since 1.4. The experience a fish drops; changeable.
         experience: s32,
-        /// Since 2.4. The item caught (`fish_state::CAUGHT_FISH`; empty otherwise).
+        /// Since 1.4. The item caught (`fish_state::CAUGHT_FISH`; empty otherwise).
         item: u64,
     }
 
@@ -1692,7 +1692,7 @@ interface api {
         new-state: u32,
     }
 
-    /// `PLAYER_FOOD_LEVEL_CHANGE`. Since 2.3.
+    /// `PLAYER_FOOD_LEVEL_CHANGE`. Since 1.3.
     record food-level-event {
         /// Header; cancellable: the food level stays.
         header: event-header,
@@ -1793,7 +1793,7 @@ interface api {
         radius: s32,
     }
 
-    /// Since 2.5. `HOPPER_SEARCH`.
+    /// Since 1.5. `HOPPER_SEARCH`.
     record hopper-search-event {
         /// Header (not cancellable).
         header: event-header,
@@ -1823,7 +1823,7 @@ interface api {
         player: uuid,
     }
 
-    /// `PLAYER_INPUT`. Since 2.3.
+    /// `PLAYER_INPUT`. Since 1.3.
     record input-event {
         /// Header (not cancellable).
         header: event-header,
@@ -1869,14 +1869,14 @@ interface api {
         face: u32,
         /// The block's state (`block_state::NONE` without a block).
         state: u32,
-        /// Since 2.11. `USE_ON_BLOCK`: where on the block the cursor is, relative to its
+        /// Since 1.11. `USE_ON_BLOCK`: where on the block the cursor is, relative to its
         /// corner (Bukkit's `getClickedPosition`).
         cursor: vec3,
-        /// Since 2.11. Whether `cursor` is set (only `USE_ON_BLOCK`).
+        /// Since 1.11. Whether `cursor` is set (only `USE_ON_BLOCK`).
         has-cursor: bool,
     }
 
-    /// `ITEM_DAMAGE`. Since 2.4.
+    /// `ITEM_DAMAGE`. Since 1.4.
     record item-damage-event {
         /// Header; cancellable: the item keeps its durability.
         header: event-header,
@@ -1904,7 +1904,7 @@ interface api {
         previous: u32,
     }
 
-    /// `PLAYER_ITEM_MEND`. Since 2.4.
+    /// `PLAYER_ITEM_MEND`. Since 1.4.
     record item-mend-event {
         /// Header; cancellable: the experience goes to the player instead.
         header: event-header,
@@ -1960,7 +1960,7 @@ interface api {
         projectile: u32,
     }
 
-    /// Since 2.5. `LECTERN_TAKE`, `LECTERN_INSERT` and `LECTERN_PAGE`.
+    /// Since 1.5. `LECTERN_TAKE`, `LECTERN_INSERT` and `LECTERN_PAGE`.
     record lectern-event {
         /// Header; cancellable.
         header: event-header,
@@ -1976,7 +1976,7 @@ interface api {
         new-page: s32,
     }
 
-    /// `PLAYER_LEVEL_CHANGE`. Since 2.4.
+    /// `PLAYER_LEVEL_CHANGE`. Since 1.4.
     record level-change-event {
         /// Header (not cancellable).
         header: event-header,
@@ -2004,7 +2004,7 @@ interface api {
         cause: u32,
     }
 
-    /// `PLAYER_LOCALE_CHANGE`. Since 2.3.
+    /// `PLAYER_LOCALE_CHANGE`. Since 1.3.
     record locale-change-event {
         /// Header (not cancellable).
         header: event-header,
@@ -2030,7 +2030,7 @@ interface api {
         message: string,
         /// Replaces the refusal message.
         message-out: u32,
-        /// Since 2.18. The address and port the client connected to, from its handshake
+        /// Since 1.18. The address and port the client connected to, from its handshake
         /// (e.g. `mc.example.org:25565`); empty when unknown.
         hostname: string,
     }
@@ -2055,7 +2055,7 @@ interface api {
         drops-out: u32,
     }
 
-    /// Since 2.9. `SERVER_MAINTENANCE`.
+    /// Since 1.9. `SERVER_MAINTENANCE`.
     record maintenance-event {
         /// Header; cancellable: the mode stays as it is.
         header: event-header,
@@ -2085,7 +2085,7 @@ interface api {
         %flags: u32,
     }
 
-    /// Since 2.5. `MENU_SELECT`.
+    /// Since 1.5. `MENU_SELECT`.
     record menu-select-event {
         /// Header; cancellable: the selection stays.
         header: event-header,
@@ -2101,7 +2101,7 @@ interface api {
         key-out: u32,
     }
 
-    /// `ENTITY_MERGE`. Since 2.4.
+    /// `ENTITY_MERGE`. Since 1.4.
     record merge-event {
         /// Header; cancellable: both stay.
         header: event-header,
@@ -2159,7 +2159,7 @@ interface api {
         source-state: u32,
     }
 
-    /// `PLAYER_PICKUP_ARROW`. Since 2.3.
+    /// `PLAYER_PICKUP_ARROW`. Since 1.3.
     record pickup-arrow-event {
         /// Header; cancellable: the arrow stays.
         header: event-header,
@@ -2236,11 +2236,11 @@ interface api {
         pos: block-pos,
         /// The state broken, the one to be placed, the bed's.
         state: u32,
-        /// Since 2.10. `BLOCK_PLACE`: the block it is placed against.
+        /// Since 1.10. `BLOCK_PLACE`: the block it is placed against.
         against: block-pos,
-        /// Since 2.10. `BLOCK_PLACE`: the hand, one of `hand`.
+        /// Since 1.10. `BLOCK_PLACE`: the hand, one of `hand`.
         hand: u32,
-        /// Since 2.10. `BLOCK_PLACE`: the item placed (before it is used up).
+        /// Since 1.10. `BLOCK_PLACE`: the item placed (before it is used up).
         item: u64,
     }
 
@@ -2274,7 +2274,7 @@ interface api {
         item: u64,
         /// One of `hand` (consuming).
         hand: u32,
-        /// Since 2.10. `PLAYER_DROP_ITEM`: the item entity, made but not yet in the world
+        /// Since 1.10. `PLAYER_DROP_ITEM`: the item entity, made but not yet in the world
         /// (Bukkit's `getItemDrop`); cancelled, it goes again.
         entity: uuid,
     }
@@ -2360,7 +2360,7 @@ interface api {
         on: bool,
     }
 
-    /// Since 2.5. `PLAYER_TRADE`.
+    /// Since 1.5. `PLAYER_TRADE`.
     record player-trade-event {
         /// Header; cancellable: nothing is traded.
         header: event-header,
@@ -2439,7 +2439,7 @@ interface api {
         to: location-record,
     }
 
-    /// `ENTITY_POTION_EFFECT`. Since 2.4.
+    /// `ENTITY_POTION_EFFECT`. Since 1.4.
     record potion-effect-event {
         /// Header; cancellable: nothing changes.
         header: event-header,
@@ -2476,7 +2476,7 @@ interface api {
         replace: bool,
     }
 
-    /// `POTION_SPLASH`. Since 2.3.
+    /// `POTION_SPLASH`. Since 1.3.
     record potion-splash-event {
         /// Header; cancellable: no effects are applied (the potion breaks anyway).
         header: event-header,
@@ -2507,7 +2507,7 @@ interface api {
         slot: s32,
     }
 
-    /// `PRE_CREATURE_SPAWN`. Since 2.4.
+    /// `PRE_CREATURE_SPAWN`. Since 1.4.
     record pre-spawn-event {
         /// Header; cancellable: no mob is made.
         header: event-header,
@@ -2524,7 +2524,7 @@ interface api {
         abort: bool,
     }
 
-    /// Since 2.9. `WORLD_PREGEN_START` and `WORLD_PREGEN_FINISH`.
+    /// Since 1.9. `WORLD_PREGEN_START` and `WORLD_PREGEN_FINISH`.
     record pregen-event {
         /// Header; cancellable for `WORLD_PREGEN_START`: nothing is generated.
         header: event-header,
@@ -2592,7 +2592,7 @@ interface api {
         reason: u32,
     }
 
-    /// `PLAYER_RECIPE_BOOK_CLICK`. Since 2.3.
+    /// `PLAYER_RECIPE_BOOK_CLICK`. Since 1.3.
     record recipe-book-click-event {
         /// Header; cancellable: nothing is placed.
         header: event-header,
@@ -2604,7 +2604,7 @@ interface api {
         make-all: bool,
     }
 
-    /// `PLAYER_RECIPE_BOOK_SETTINGS`. Since 2.3.
+    /// `PLAYER_RECIPE_BOOK_SETTINGS`. Since 1.3.
     record recipe-book-settings-event {
         /// Header (not cancellable).
         header: event-header,
@@ -2618,7 +2618,7 @@ interface api {
         filtering: bool,
     }
 
-    /// Since 2.5. `RECIPE_DISCOVER`.
+    /// Since 1.5. `RECIPE_DISCOVER`.
     record recipe-discover-event {
         /// Header; cancellable: the recipe stays locked.
         header: event-header,
@@ -2646,7 +2646,7 @@ interface api {
         new-power: s32,
     }
 
-    /// `ENTITY_REGAIN_HEALTH`. Since 2.3.
+    /// `ENTITY_REGAIN_HEALTH`. Since 1.3.
     record regain-health-event {
         /// Header; cancellable: no health is regained.
         header: event-header,
@@ -2658,7 +2658,7 @@ interface api {
         amount: f32,
         /// One of `regain_reason`.
         reason: u32,
-        /// Since 2.18. `SATIATED`: the fast regeneration of a full food bar with saturation.
+        /// Since 1.18. `SATIATED`: the fast regeneration of a full food bar with saturation.
         fast: bool,
     }
 
@@ -2674,7 +2674,7 @@ interface api {
         status: u32,
     }
 
-    /// Since 2.9. `SERVER_RESTART_SCHEDULE` and `SERVER_RESTART_CANCEL`.
+    /// Since 1.9. `SERVER_RESTART_SCHEDULE` and `SERVER_RESTART_CANCEL`.
     record restart-event {
         /// Header; cancellable for `SERVER_RESTART_SCHEDULE`: no restart is scheduled.
         header: event-header,
@@ -2684,7 +2684,7 @@ interface api {
         reason: string,
     }
 
-    /// Since 2.5. `PREPARE_RESULT`.
+    /// Since 1.5. `PREPARE_RESULT`.
     record result-prepare-event {
         /// Header (not cancellable).
         header: event-header,
@@ -2709,7 +2709,7 @@ interface api {
         charge: s32,
     }
 
-    /// `SERVER_COMMAND`. Since 2.3.
+    /// `SERVER_COMMAND`. Since 1.3.
     record server-command-event {
         /// Header; cancellable: the command does not run.
         header: event-header,
@@ -2719,7 +2719,7 @@ interface api {
         command: string,
         /// Replaces the command line that runs (plain).
         command-out: u32,
-        /// Since 2.15. The address of the RCON client (`host:port`), empty for the console;
+        /// Since 1.15. The address of the RCON client (`host:port`), empty for the console;
         /// read it only when the header's size covers it.
         address: string,
     }
@@ -2758,7 +2758,7 @@ interface api {
         color: string,
     }
 
-    /// `ENTITY_SHOOT_BOW`. Since 2.3.
+    /// `ENTITY_SHOOT_BOW`. Since 1.3.
     record shoot-bow-event {
         /// Header; cancellable: no projectile, the ammunition stays.
         header: event-header,
@@ -2798,7 +2798,7 @@ interface api {
         lines-out: u32,
     }
 
-    /// Since 2.5. `INVENTORY_SLOT_CHANGE` and `ARMOR_CHANGE`.
+    /// Since 1.5. `INVENTORY_SLOT_CHANGE` and `ARMOR_CHANGE`.
     record slot-change-event {
         /// Header (not cancellable).
         header: event-header,
@@ -2842,7 +2842,7 @@ interface api {
         to: location-record,
     }
 
-    /// `PLAYER_SPAWN_LOCATION`. Since 2.3.
+    /// `PLAYER_SPAWN_LOCATION`. Since 1.3.
     record spawn-location-event {
         /// Header (not cancellable).
         header: event-header,
@@ -2886,7 +2886,7 @@ interface api {
         previous: s32,
     }
 
-    /// `STRUCTURE_GENERATE`. Since 2.24.
+    /// `STRUCTURE_GENERATE`. Since 1.24.
     record structure-generate-event {
         /// Header; cancellable: the structure leaves this chunk out.
         header: event-header,
@@ -2978,7 +2978,7 @@ interface api {
         %world: world-handle,
         /// The ticks skipped; changeable.
         ticks: s64,
-        /// Since 2.7. One of `time_skip_reason`.
+        /// Since 1.7. One of `time_skip_reason`.
         reason: u32,
     }
 
@@ -3000,7 +3000,7 @@ interface api {
         source: block-pos,
     }
 
-    /// Since 2.5. `VILLAGER_ACQUIRE_TRADE` and `VILLAGER_REPLENISH_TRADE`.
+    /// Since 1.5. `VILLAGER_ACQUIRE_TRADE` and `VILLAGER_REPLENISH_TRADE`.
     record trade-event {
         /// Header; cancellable.
         header: event-header,
@@ -3016,7 +3016,7 @@ interface api {
         trade-out: u32,
     }
 
-    /// Since 2.5. `TRADE_SELECT`.
+    /// Since 1.5. `TRADE_SELECT`.
     record trade-select-event {
         /// Header; cancellable.
         header: event-header,
@@ -3044,7 +3044,7 @@ interface api {
         reason: u32,
     }
 
-    /// `UNKNOWN_COMMAND`. Since 2.3.
+    /// `UNKNOWN_COMMAND`. Since 1.3.
     record unknown-command-event {
         /// Header (not cancellable).
         header: event-header,
@@ -3058,7 +3058,7 @@ interface api {
         message-out: u32,
     }
 
-    /// `PLAYER_USE_UNKNOWN_ENTITY`. Since 2.3.
+    /// `PLAYER_USE_UNKNOWN_ENTITY`. Since 1.3.
     record unknown-entity-event {
         /// Header (not cancellable).
         header: event-header,
@@ -3075,7 +3075,7 @@ interface api {
         point: vec3,
     }
 
-    /// Since 2.9. `PLAYER_VANISH`.
+    /// Since 1.9. `PLAYER_VANISH`.
     record vanish-event {
         /// Header; cancellable: the player stays as it is.
         header: event-header,
@@ -3085,7 +3085,7 @@ interface api {
         vanished: bool,
     }
 
-    /// Since 2.5. `VEHICLE_BLOCK_COLLISION`.
+    /// Since 1.5. `VEHICLE_BLOCK_COLLISION`.
     record vehicle-block-event {
         /// Header (not cancellable).
         header: event-header,
@@ -3097,7 +3097,7 @@ interface api {
         velocity: vec3,
     }
 
-    /// Since 2.5. `VEHICLE_ENTITY_COLLISION`.
+    /// Since 1.5. `VEHICLE_ENTITY_COLLISION`.
     record vehicle-collision-event {
         /// Header; cancellable: neither push nor pick-up.
         header: event-header,
@@ -3109,7 +3109,7 @@ interface api {
         %flags: u32,
     }
 
-    /// Since 2.5. `VEHICLE_DAMAGE` and `VEHICLE_DESTROY`.
+    /// Since 1.5. `VEHICLE_DAMAGE` and `VEHICLE_DESTROY`.
     record vehicle-damage-event {
         /// Header; cancellable.
         header: event-header,
@@ -3133,7 +3133,7 @@ interface api {
         vehicle: uuid,
     }
 
-    /// Since 2.5. `VEHICLE_MOVE`.
+    /// Since 1.5. `VEHICLE_MOVE`.
     record vehicle-move-event {
         /// Header (not cancellable).
         header: event-header,
@@ -3145,7 +3145,7 @@ interface api {
         to: location-record,
     }
 
-    /// `VOICE_CONNECTED`, `VOICE_DISCONNECTED` and `VOICE_SPEAK`. Since 2.13.
+    /// `VOICE_CONNECTED`, `VOICE_DISCONNECTED` and `VOICE_SPEAK`. Since 1.13.
     record voice-event {
         /// Header; cancellable for `VOICE_SPEAK` only.
         header: event-header,
@@ -3165,9 +3165,9 @@ interface api {
         to: u32,
         /// The old weather.
         %from: u32,
-        /// Since 2.17. Why, one of `weather_cause`.
+        /// Since 1.17. Why, one of `weather_cause`.
         cause: u32,
-        /// Since 2.17. The thunder flag before and now (`weather_thunder`).
+        /// Since 1.17. The thunder flag before and now (`weather_thunder`).
         thunder: u32,
     }
 
@@ -3193,7 +3193,7 @@ interface api {
         save: bool,
     }
 
-    /// Adds a handler; writes its handle. In `load`, and since 2.14 also while the plugin
+    /// Adds a handler; writes its handle. In `load`, and since 1.14 also while the plugin
     /// is enabled, from any thread: a dispatch that is running keeps its handlers, the
     /// next one of the kind calls the new handler too.
     subscribe: func(spec: subscribe-spec) -> result<u64, error>;

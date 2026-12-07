@@ -14,7 +14,7 @@
 mod common;
 
 use common::{chat, child, global, host, install, logged, results, run_tasks, wasm_command, world};
-use soulshale_abi::v2::{hosting::child_state, status};
+use soulshale_abi::{hosting::child_state, status};
 
 fn mode(dir: &std::path::Path, id: &str, mode: &str) {
     std::fs::create_dir_all(dir.join(id)).unwrap();

@@ -94,7 +94,7 @@ interface api {
     /// recipe manager rejects.
     add: func(recipe: recipe) -> result<bool, error>;
 
-    /// Removes a recipe a plugin added; false when there is none of that id. Since 2.1 also
+    /// Removes a recipe a plugin added; false when there is none of that id. Since 1.1 also
     /// a data pack's recipe (Bukkit's `removeRecipe`), until the server stops; a key
     /// without a namespace names the plugin's recipe first, then the `minecraft` one.
     remove: func(key: string) -> result<bool, error>;
@@ -106,11 +106,11 @@ interface api {
     /// The ids of the recipes a player has discovered.
     discovered: func(player: uuid) -> result<list<string>, error>;
 
-    /// Since 2.1. Removes every recipe, the data packs' and the plugins' (Bukkit's
+    /// Since 1.1. Removes every recipe, the data packs' and the plugins' (Bukkit's
     /// `clearRecipes`), until the server stops; recipes added after it stay.
     clear: func() -> result<_, error>;
 
-    /// Since 2.2. Crafts the items of a crafting grid (3 by 3 for 9 items, 2 by 2 for 4, row
+    /// Since 1.2. Crafts the items of a crafting grid (3 by 3 for 9 items, 2 by 2 for 4, row
     /// by row; empty slots as `item_stack::EMPTY`) as a crafting table would in the world
     /// (Bukkit's `craftItemResult`): nothing when no recipe matches, else first the result
     /// (`assemble`), then for each slot of the grid what stays there after the craft
@@ -118,7 +118,7 @@ interface api {
     /// another size. The grid's stacks stay the caller's.
     craft: func(%world: world-handle, grid: list<u64>) -> result<list<u64>, error>;
 
-    /// Since 2.2. The id of the recipe `Recipes::craft` would use for the grid;
+    /// Since 1.2. The id of the recipe `Recipes::craft` would use for the grid;
     /// `status::NOT_FOUND` when none matches.
     craft-recipe: func(%world: world-handle, grid: list<u64>) -> result<string, error>;
 

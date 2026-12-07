@@ -8,7 +8,7 @@ package soulshale:inventories@2.5.0;
 interface api {
     use soulshale:core/types@2.1.0.{block-pos, error, text, uuid};
 
-    /// Since 2.2. The anvil fields of a player's open anvil menu beyond its data slot.
+    /// Since 1.2. The anvil fields of a player's open anvil menu beyond its data slot.
     record anvil-state {
         /// The items of the repair material the result uses (`repairItemCountCost`).
         repair-item-count-cost: s32,
@@ -22,7 +22,7 @@ interface api {
     /// A menu a plugin opens for a player (`open_menu`).
     record menu-spec {
         /// The menu type: `minecraft:generic_9x1` to `generic_9x6`, `generic_3x3`,
-        /// `crafter_3x3`, `hopper`, `shulker_box`; since 2.2 also the workstations
+        /// `crafter_3x3`, `hopper`, `shulker_box`; since 1.2 also the workstations
         /// `anvil`, `crafting`, `grindstone`, `stonecutter`, `smithing`, `loom` and
         /// `cartography_table`, which work as at their block (without a `container`).
         menu-type: string,
@@ -30,18 +30,18 @@ interface api {
         title: text,
         /// The items (ignored with a `container`).
         items: list<slot-item>,
-        /// Since 2.1. A container of `create_container` whose slots the menu shows and
+        /// Since 1.1. A container of `create_container` whose slots the menu shows and
         /// changes, shared with every other menu over it; 0: the menu's own `items`.
         container: u64,
-        /// Since 2.3. The menu belongs to the workstation at `block` in the player's world
+        /// Since 1.3. The menu belongs to the workstation at `block` in the player's world
         /// (the workstations above and `minecraft:enchantment`): it works as one the block
         /// opened (the anvil wears and breaks with use, the enchanting table counts the
         /// bookshelves around it, the menu closes when the block is gone or the player
         /// walks away, as Vanilla's `stillValid`). Records before 2.3 end before it.
         bound: bool,
-        /// Since 2.3. The workstation's position with `bound`.
+        /// Since 1.3. The workstation's position with `bound`.
         block: block-pos,
-        /// Since 2.3. With `menu_type` `minecraft:merchant`: a plugin's merchant (Bukkit's
+        /// Since 1.3. With `menu_type` `minecraft:merchant`: a plugin's merchant (Bukkit's
         /// `Server.createMerchant`) trading these offers, an SNBT list of Vanilla's
         /// `MerchantOffer` compounds (`[{buy:{id:"minecraft:emerald",count:3},sell:{...},
         /// maxUses:12,uses:0}, ...]`). Trades work as Vanilla's and count the offers' uses;
@@ -49,7 +49,7 @@ interface api {
         offers: string,
     }
 
-    /// Since 2.3. The player's open merchant menu (`merchant`).
+    /// Since 1.3. The player's open merchant menu (`merchant`).
     record merchant-menu-info {
         /// The villager or wandering trader it trades with, `Uuid::NIL` for a plugin's
         /// merchant.
@@ -89,76 +89,76 @@ interface api {
     /// Closes the player's open menu.
     close-menu: func(player: uuid) -> result<_, error>;
 
-    /// Since 2.1. Creates a container of `size` empty slots (at most 54) that plugin menus
+    /// Since 1.1. Creates a container of `size` empty slots (at most 54) that plugin menus
     /// show (`MenuSpec::container`): every viewer's menu shows and changes the same slots,
     /// and they stay when the menus close. Returns its handle; it lives until released.
     create-container: func(size: u32) -> result<u64, error>;
 
-    /// Since 2.1. Releases a container: menus open over it keep it until they close.
+    /// Since 1.1. Releases a container: menus open over it keep it until they close.
     release-container: func(container: u64) -> result<_, error>;
 
-    /// Since 2.1. A copy of the stack in a slot of a container.
+    /// Since 1.1. A copy of the stack in a slot of a container.
     container-slot: func(container: u64, slot: u32) -> result<u64, error>;
 
-    /// Since 2.1. Puts a copy of a stack into a slot of a container; the menus over it show
+    /// Since 1.1. Puts a copy of a stack into a slot of a container; the menus over it show
     /// it with their next tick. Callable from any thread and inside events.
     set-container-slot: func(container: u64, slot: u32, stack: u64) -> result<_, error>;
 
-    /// Since 2.1. The version of a container's slots: it changes with every change, by
+    /// Since 1.1. The version of a container's slots: it changes with every change, by
     /// plugins or by clicks.
     container-version: func(container: u64) -> result<u64, error>;
 
-    /// Since 2.1. Changes the title of the player's open menu (`InventoryView.setTitle`):
+    /// Since 1.1. Changes the title of the player's open menu (`InventoryView.setTitle`):
     /// the screen opens again with it and keeps its slots and cursor.
     set-menu-title: func(player: uuid, title: text) -> result<_, error>;
 
-    /// Since 2.1. A copy of the stack on the player's cursor (in its open menu or its own
+    /// Since 1.1. A copy of the stack on the player's cursor (in its open menu or its own
     /// inventory).
     menu-cursor: func(player: uuid) -> result<u64, error>;
 
-    /// Since 2.1. Puts a copy of a stack on the player's cursor and sends it.
+    /// Since 1.1. Puts a copy of a stack on the player's cursor and sends it.
     set-menu-cursor: func(player: uuid, stack: u64) -> result<_, error>;
 
-    /// Since 2.2. A data slot of the player's open menu as its screen shows it
+    /// Since 1.2. A data slot of the player's open menu as its screen shows it
     /// (`ContainerData`: a furnace's burn and cook times, an anvil's level cost, an
     /// enchanting table's costs and seed, a beacon's levels and powers, ...).
     menu-data: func(player: uuid, index: u32) -> result<s32, error>;
 
-    /// Since 2.2. Changes a data slot of the player's open menu as `ContainerData.set`
+    /// Since 1.2. Changes a data slot of the player's open menu as `ContainerData.set`
     /// does (a furnace's or brewing stand's times, a lectern's page, ... go to the block)
     /// and sends it with the next tick.
     set-menu-data: func(player: uuid, index: u32, value: s32) -> result<_, error>;
 
-    /// Since 2.2. The name typed into the player's open anvil menu.
+    /// Since 1.2. The name typed into the player's open anvil menu.
     anvil-text: func(player: uuid) -> result<string, error>;
 
-    /// Since 2.2. The anvil fields of the player's open anvil menu.
+    /// Since 1.2. The anvil fields of the player's open anvil menu.
     anvil: func(player: uuid) -> result<anvil-state, error>;
 
-    /// Since 2.2. Changes the anvil fields of the player's open anvil menu; they count from
+    /// Since 1.2. Changes the anvil fields of the player's open anvil menu; they count from
     /// its next result.
     set-anvil: func(player: uuid, state: anvil-state) -> result<_, error>;
 
-    /// Since 2.3. The recipe the result of the player's open crafting table, smithing
+    /// Since 1.3. The recipe the result of the player's open crafting table, smithing
     /// table or stonecutter comes from (Bukkit's `CraftingInventory.getRecipe`);
     /// `status::NOT_FOUND` without one.
     menu-recipe: func(player: uuid) -> result<u32, error>;
 
-    /// Since 2.3. The player's open merchant menu; `status::NOT_FOUND` without one.
+    /// Since 1.3. The player's open merchant menu; `status::NOT_FOUND` without one.
     merchant: func(player: uuid) -> result<merchant-menu-info, error>;
 
-    /// Since 2.3. The offers of the player's open plugin merchant (`MenuSpec::offers`) as
+    /// Since 1.3. The offers of the player's open plugin merchant (`MenuSpec::offers`) as
     /// they are now, uses included, as an SNBT list; `status::NOT_FOUND` without one.
     menu-offers: func(player: uuid) -> result<string, error>;
 
-    /// Since 2.4. `AbstractContainerMenu.broadcastChanges` of the player's open menu (its
+    /// Since 1.4. `AbstractContainerMenu.broadcastChanges` of the player's open menu (its
     /// own inventory without one) now: the changed slots of its inventory fire
     /// `INVENTORY_SLOT_CHANGE` and their `inventory_changed` triggers within the call
     /// instead of with the player's next tick, which then does not report them again.
     /// Nothing changed: no events. `status::NOT_FOUND` for a player not in the world.
     broadcast-changes: func(player: uuid) -> result<_, error>;
 
-    /// Since 2.5. Moves up to `count` items from slot `from` to slot `to` of an entity in
+    /// Since 1.5. Moves up to `count` items from slot `from` to slot `to` of an entity in
     /// one step and writes how many moved: into an empty slot, or onto a stack of the same
     /// item and components up to its maximum stack size; 0 when nothing fits. Nothing can
     /// see or interrupt a state between the two slots, so items are never copied or lost
@@ -166,10 +166,10 @@ interface api {
     /// a copy). `status::INVALID_ARGUMENT` for one slot twice or a slot the entity lacks.
     move-slot: func(holder: uuid, %from: string, to: string, count: u32) -> result<u32, error>;
 
-    /// Since 2.5. Swaps the stacks of two slots of an entity in one step.
+    /// Since 1.5. Swaps the stacks of two slots of an entity in one step.
     swap-slots: func(holder: uuid, a: string, b: string) -> result<_, error>;
 
-    /// Since 2.5. Moves up to `count` items from a slot of an entity into a slot of a
+    /// Since 1.5. Moves up to `count` items from a slot of an entity into a slot of a
     /// container of `create_container` in one step, as `move_slot` does, and writes how many
     /// moved. The container is locked meanwhile: no click of a menu over it sees a state
     /// between the two.

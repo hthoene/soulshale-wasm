@@ -26,7 +26,7 @@ package soulshale:ai@2.1.0;
 interface api {
     use soulshale:core/types@2.1.0.{block-pos, error, uuid, vec3, world-handle};
 
-    /// Since 2.1. A goal a plugin adds to one mob whose functions get a context
+    /// Since 1.1. A goal a plugin adds to one mob whose functions get a context
     /// (`add_context_goal`), as Paper's `Goal` calls the API in `shouldActivate` and `tick`.
     /// The context reads the mob's world as events fired during its tick do (`[read]`
     /// functions); of the `[write]` functions it answers this interface's on the goal's own
@@ -71,7 +71,7 @@ interface api {
         target: uuid,
     }
 
-    /// Since 2.1. A goal of a mob (`goals`).
+    /// Since 1.1. A goal of a mob (`goals`).
     record goal-info {
         /// Its key: a Vanilla goal's class name in snake case without `Goal`
         /// (`minecraft:melee_attack`), a plugin goal's own key or `soulshale:plugin` for one
@@ -163,7 +163,7 @@ interface api {
         %flags: u32,
     }
 
-    /// Since 2.1. A point of a path (`find_path`, `path`).
+    /// Since 1.1. A point of a path (`find_path`, `path`).
     record path-point {
         /// Bits of `path_point`.
         %flags: u32,
@@ -211,38 +211,38 @@ interface api {
     /// get the player again.
     set-npc-profile: func(npc: uuid, name: string, properties: string) -> result<_, error>;
 
-    /// Since 2.1. Adds a plugin goal whose functions get a context (`ContextGoalSpec`);
+    /// Since 1.1. Adds a plugin goal whose functions get a context (`ContextGoalSpec`);
     /// writes its id. `remove_goal` removes it.
     add-context-goal: func(mob: uuid, goal: context-goal-spec) -> result<u64, error>;
 
-    /// Since 2.1. The mob's goals (`MobGoals.getAllGoals`): the goal selector's, then the
+    /// Since 1.1. The mob's goals (`MobGoals.getAllGoals`): the goal selector's, then the
     /// target selector's, each with its Vanilla goals before its plugin goals.
     /// `status::UNSUPPORTED` for brain mobs (villagers, piglins, ...), which act through
     /// their brain.
     goals: func(mob: uuid) -> result<list<goal-info>, error>;
 
-    /// Since 2.1. Removes the mob's Vanilla goals with a key from both selectors
+    /// Since 1.1. Removes the mob's Vanilla goals with a key from both selectors
     /// (`MobGoals.removeGoal(mob, key)`), with its next AI tick (a running one stops then).
     /// `status::NOT_FOUND` when it has none with that key.
     remove-vanilla-goals: func(mob: uuid, key: u32) -> result<_, error>;
 
-    /// Since 2.1. Finds a path of the mob to a position with its own navigation
+    /// Since 1.1. Finds a path of the mob to a position with its own navigation
     /// (`Pathfinder.findPath(location, radius)`: `createPath` with `reach` as its reach
     /// range, 0 to 256) without following it; writes its points. `status::NOT_FOUND` when
     /// there is none.
     find-path: func(mob: uuid, to: vec3, reach: s32) -> result<list<path-point>, error>;
 
-    /// Since 2.1. The path the mob follows (`Pathfinder.getCurrentPath`);
+    /// Since 1.1. The path the mob follows (`Pathfinder.getCurrentPath`);
     /// `status::NOT_FOUND` when it follows none.
     path: func(mob: uuid) -> result<list<path-point>, error>;
 
-    /// Since 2.1. Bits of `nav_flag` of the mob's navigation.
+    /// Since 1.1. Bits of `nav_flag` of the mob's navigation.
     nav-flags: func(mob: uuid) -> result<u32, error>;
 
-    /// Since 2.1. Sets the bits of `nav_flag` of the mob's navigation.
+    /// Since 1.1. Sets the bits of `nav_flag` of the mob's navigation.
     set-nav-flags: func(mob: uuid, %flags: u32) -> result<_, error>;
 
-    /// Since 2.1. Turns the mob's head towards a point through its look control
+    /// Since 1.1. Turns the mob's head towards a point through its look control
     /// (`Mob.lookAt(x, y, z, headRotationSpeed, maxHeadPitch)`), for its next tick. A
     /// negative speed or pitch takes the mob's own (`getHeadRotSpeed`, `getMaxHeadXRot`).
     look-at: func(mob: uuid, at: vec3, yaw-speed: f32, pitch-max: f32) -> result<_, error>;

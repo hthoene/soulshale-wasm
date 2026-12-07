@@ -26,13 +26,13 @@ interface callbacks {
     /// Runs a command; `result` receives the command's result value.
     command-fn: func(callback: u32, user: u64, invocation: command-invocation, %result: s32) -> result<s32, s32>;
 
-    /// Since 2.1. `GoalCheckFn` of a goal with a context (`ContextGoalSpec`).
+    /// Since 1.1. `GoalCheckFn` of a goal with a context (`ContextGoalSpec`).
     context-goal-check-fn: func(callback: u32, user: u64, mob: goal-mob) -> bool;
 
-    /// Since 2.1. `GoalFn` of a goal with a context.
+    /// Since 1.1. `GoalFn` of a goal with a context.
     context-goal-fn: func(callback: u32, user: u64, mob: goal-mob);
 
-    /// Since 2.1. `GoalTickFn` of a goal with a context.
+    /// Since 1.1. `GoalTickFn` of a goal with a context.
     context-goal-tick-fn: func(callback: u32, user: u64, mob: goal-mob, action: goal-action) -> goal-action;
 
     /// Frees user data once the host no longer needs it.
@@ -50,7 +50,7 @@ interface callbacks {
     /// A packet listener; the event is valid for the call.
     packet-fn: func(callback: u32, user: u64, event: packet-event) -> result<packet-event, s32>;
 
-    /// Since 2.7. Changes an entry of a data-driven registry while the server loads its data
+    /// Since 1.7. Changes an entry of a data-driven registry while the server loads its data
     /// packs (`modify_registry`): `json` is the entry as merged from every pack; a handler
     /// writes its replacement to `out` (an empty text: unchanged). An error status keeps
     /// the entry.
@@ -1253,7 +1253,7 @@ interface lifecycle {
 
     /// What the plugin reports about itself (its `PluginInfo`).
     record plugin-info {
-        /// The minor version of ABI 2 it was built against.
+        /// The minor version of the ABI it was built against.
         abi-minor: u16,
         /// Bits of `plugin-flag`.
         %flags: u32,
@@ -1297,7 +1297,7 @@ world plugin {
     import soulshale:entities/api@2.15.0;
     import soulshale:ai/api@2.1.0;
     import soulshale:worlds/api@2.13.0;
-    import soulshale:blocks/api@2.8.0;
+    import soulshale:blocks/api@2.9.0;
     import soulshale:chunks/api@2.4.0;
     import soulshale:items/api@2.1.0;
     import soulshale:inventories/api@2.5.0;

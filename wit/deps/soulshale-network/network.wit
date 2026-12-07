@@ -152,7 +152,7 @@ interface api {
     /// writes its id. `status::WRONG_PHASE` without a transaction handler.
     send-transaction: func(player: uuid) -> result<s32, error>;
 
-    /// Since 2.1. Sends a packet body (`id` + fields, the server's protocol version, of the
+    /// Since 1.1. Sends a packet body (`id` + fields, the server's protocol version, of the
     /// connection's current `packet_state`) to a connection (`PacketEvent::connection`)
     /// in any state from the handshake on, in order with the connection's packets and past
     /// the packet listeners: a plugin that answers in the server's place before the login
@@ -160,30 +160,30 @@ interface api {
     /// `status::INVALID_ARGUMENT` for an empty or oversized body.
     send-connection: func(connection: u64, body: list<u8>, %flags: u32) -> result<_, error>;
 
-    /// Since 2.1. Feeds a serverbound packet body into a connection as if the client sent
+    /// Since 1.1. Feeds a serverbound packet body into a connection as if the client sent
     /// it, in the connection's current state (login and configuration included): the server
     /// handles it like the client's own, after the packets read before it; past the packet
     /// listeners. `status::NOT_FOUND` for a closed connection, `status::LIMIT` while too
     /// many fed packets wait.
     receive-connection: func(connection: u64, body: list<u8>, %flags: u32) -> result<_, error>;
 
-    /// Since 2.1. Keeps a connection in the configuration state: the server sends
+    /// Since 1.1. Keeps a connection in the configuration state: the server sends
     /// `finish_configuration` only once every hold on it is released (Paper's
     /// configuration tasks), at the latest when the configuration times out. A plugin holds
     /// a connection at most once. `status::WRONG_PHASE` once the connection has left
     /// configuration, `status::NOT_FOUND` for a closed connection.
     hold-configuration: func(connection: u64) -> result<_, error>;
 
-    /// Since 2.1. Releases the plugin's hold on a connection; nothing when it holds none.
+    /// Since 1.1. Releases the plugin's hold on a connection; nothing when it holds none.
     release-configuration: func(connection: u64) -> result<_, error>;
 
-    /// Since 2.2. Sends a player in play back to configuration (`start_configuration`,
+    /// Since 1.2. Sends a player in play back to configuration (`start_configuration`,
     /// as Paper's `reenterConfiguration`); the plugin holds the connection there as with
     /// `hold_configuration` until it releases it. `status::WRONG_PHASE` for a player not
     /// in play, `status::NOT_FOUND` for one not online.
     reconfigure: func(player: uuid) -> result<_, error>;
 
-    /// Since 2.3. Gives a logging-in connection the profile it joins with (an identity
+    /// Since 1.3. Gives a logging-in connection the profile it joins with (an identity
     /// plugin such as Floodgate, from a serverbound handshake or login packet listener):
     /// the server takes `uuid`, `name` (1 to 16 characters) and `properties` (a JSON array
     /// of objects with `name`, `value` and optionally `signature`; empty for none) and

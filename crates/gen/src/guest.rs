@@ -49,9 +49,9 @@ fn module(area: &str) -> String {
 /// The native type of the `out` parameter of a result.
 fn out_param(g: &Gen<'_>, t: &Ty) -> String {
     match t {
-        Ty::Str => "*mut soulshale_abi::v2::StrBuf".to_owned(),
-        Ty::Bytes => "*const soulshale_abi::v2::ByteSink".to_owned(),
-        Ty::List(inner) => format!("*const soulshale_abi::v2::ListSink<{}>", g.native_ty(inner)),
+        Ty::Str => "*mut soulshale_abi::StrBuf".to_owned(),
+        Ty::Bytes => "*const soulshale_abi::ByteSink".to_owned(),
+        Ty::List(inner) => format!("*const soulshale_abi::ListSink<{}>", g.native_ty(inner)),
         t => format!("*mut {}", g.native_ty(t)),
     }
 }
@@ -60,7 +60,7 @@ fn interface(g: &Gen<'_>, out: &mut String, i: &Interface) -> Result<(), String>
     let area = rust_snake(i.area);
     let _ = writeln!(
         out,
-        "/// The table of `{}`.\n#[allow(unused_imports, unused_variables, unused_mut, clippy::needless_question_mark, clippy::let_unit_value, clippy::too_many_arguments)]\npub mod t_{area} {{\n    use super::*;\n    use soulshale_abi::v2::*;\n    use soulshale_abi::v2::{}::*;\n",
+        "/// The table of `{}`.\n#[allow(unused_imports, unused_variables, unused_mut, clippy::needless_question_mark, clippy::let_unit_value, clippy::too_many_arguments)]\npub mod t_{area} {{\n    use super::*;\n    use soulshale_abi::*;\n    use soulshale_abi::{}::*;\n",
         i.name, i.area
     );
     for f in &i.functions {
@@ -69,7 +69,7 @@ fn interface(g: &Gen<'_>, out: &mut String, i: &Interface) -> Result<(), String>
             None => function(g, out, i, f)?,
         }
     }
-    let table = format!("soulshale_abi::v2::{}::{}", i.area, i.table);
+    let table = format!("soulshale_abi::{}::{}", i.area, i.table);
     let _ = writeln!(
         out,
         "    /// The table.\n    pub static TABLE: {table} = {table} {{\n        size: soulshale_abi::size_of::<{table}>(),\n        major: {},\n        minor: {},",
@@ -104,9 +104,9 @@ fn stub(out: &mut String, f: &Function, why: &str) {
 /// A trampoline: native arguments to WIT, the import, WIT results to `out`.
 fn function(g: &Gen<'_>, out: &mut String, i: &Interface, f: &Function) -> Result<(), String> {
     let first = if f.takes_ctx {
-        "soulshale_abi::v2::Ctx"
+        "soulshale_abi::Ctx"
     } else {
-        "soulshale_abi::v2::PluginId"
+        "soulshale_abi::PluginId"
     };
     let mut params = vec![format!("first: {first}")];
     for p in &f.params {
@@ -115,8 +115,8 @@ fn function(g: &Gen<'_>, out: &mut String, i: &Interface, f: &Function) -> Resul
             ParamKind::Value => g.native_ty(&p.ty),
             ParamKind::Opt => format!("*const {}", g.native_ty(&p.ty)),
             ParamKind::InOut => format!("*mut {}", g.native_ty(&p.ty)),
-            ParamKind::Fill => format!("soulshale_abi::v2::ItemsMut<{}>", g.native_ty(&p.ty)),
-            ParamKind::Ctx => "soulshale_abi::v2::Ctx".to_owned(),
+            ParamKind::Fill => format!("soulshale_abi::ItemsMut<{}>", g.native_ty(&p.ty)),
+            ParamKind::Ctx => "soulshale_abi::Ctx".to_owned(),
         };
         params.push(format!("p_{}: {ty}", p.name));
     }
@@ -125,7 +125,7 @@ fn function(g: &Gen<'_>, out: &mut String, i: &Interface, f: &Function) -> Resul
     }
     let _ = writeln!(
         out,
-        "    unsafe extern \"C\" fn {}({}) -> soulshale_abi::v2::Status {{\n        rt::call(|cx| {{",
+        "    unsafe extern \"C\" fn {}({}) -> soulshale_abi::Status {{\n        rt::call(|cx| {{",
         raw_ident(&f.name),
         params.join(", ")
     );
@@ -317,8 +317,8 @@ fn out_fn(g: &Gen<'_>, out: &mut String, name: &str, o: &OutRecord, f: &OutFn) {
         .map(|p| format!(", p_{}: {}", p.name, cb_native(g, p)))
         .collect();
     let ret = match f.ret {
-        CbRet::Status => " -> soulshale_abi::v2::Status",
-        CbRet::Bool => " -> soulshale_abi::v2::Bool",
+        CbRet::Status => " -> soulshale_abi::Status",
+        CbRet::Bool => " -> soulshale_abi::Bool",
         CbRet::Unit => "",
     };
     let _ = writeln!(
@@ -382,7 +382,7 @@ fn out_fn(g: &Gen<'_>, out: &mut String, name: &str, o: &OutRecord, f: &OutFn) {
     let _ = writeln!(out, "            Ok(())\n        }});");
     let tail = match f.ret {
         CbRet::Status => "r",
-        CbRet::Bool => "u32::from(r == soulshale_abi::v2::status::OK)",
+        CbRet::Bool => "u32::from(r == soulshale_abi::status::OK)",
         CbRet::Unit => "let _ = r;",
     };
     let _ = writeln!(out, "        {tail}\n    }}\n");
@@ -391,12 +391,12 @@ fn out_fn(g: &Gen<'_>, out: &mut String, name: &str, o: &OutRecord, f: &OutFn) {
 /// The native parameter type of a callback parameter.
 fn cb_native(g: &Gen<'_>, p: &CbParam) -> String {
     match p.kind {
-        CbKind::Ctx => "soulshale_abi::v2::Ctx".to_owned(),
+        CbKind::Ctx => "soulshale_abi::Ctx".to_owned(),
         CbKind::Value | CbKind::Out => g.native_ty(&p.ty),
         CbKind::In => format!("*const {}", g.native_ty(&p.ty)),
         CbKind::InOut => format!("*mut {}", g.native_ty(&p.ty)),
-        CbKind::Event => "*mut soulshale_abi::v2::EventHeader".to_owned(),
-        CbKind::Sink => format!("*const soulshale_abi::v2::ListSink<{}>", g.native_ty(&p.ty)),
+        CbKind::Event => "*mut soulshale_abi::EventHeader".to_owned(),
+        CbKind::Sink => format!("*const soulshale_abi::ListSink<{}>", g.native_ty(&p.ty)),
     }
 }
 

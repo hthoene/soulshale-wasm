@@ -10,7 +10,7 @@
 mod common;
 
 use common::{child, install, logged};
-use soulshale_abi::v2::hosting::child_state;
+use soulshale_abi::hosting::child_state;
 
 #[test]
 fn a_c_plugin_runs_as_a_component() {

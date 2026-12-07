@@ -39,13 +39,13 @@ fn interface(out: &mut String, i: &Interface) {
     let area = rust_snake(i.area);
     let _ = writeln!(
         out,
-        "/// The fake table of `{}`.\n#[allow(unused_imports, clippy::too_many_arguments)]\npub mod f_{area} {{\n    use soulshale_abi::v2::*;\n    use soulshale_abi::v2::{}::*;\n",
+        "/// The fake table of `{}`.\n#[allow(unused_imports, clippy::too_many_arguments)]\npub mod f_{area} {{\n    use soulshale_abi::*;\n    use soulshale_abi::{}::*;\n",
         i.name, i.area
     );
     for f in &i.functions {
         stub(out, i, f);
     }
-    let table = format!("soulshale_abi::v2::{}::{}", i.area, i.table);
+    let table = format!("soulshale_abi::{}::{}", i.area, i.table);
     let _ = writeln!(
         out,
         "    /// The table.\n    pub const TABLE: {table} = {table} {{\n        size: soulshale_abi::size_of::<{table}>(),\n        major: {},\n        minor: {},",

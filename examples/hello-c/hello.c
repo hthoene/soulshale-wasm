@@ -54,7 +54,7 @@ static SsStatus lifecycle(SsContext *ctx) {
 const SsPluginInfo *soulshale_plugin_abi(void) {
     static SsPluginInfo info;
     info.size = sizeof(SsPluginInfo);
-    info.abi_major = 2;
+    info.abi_major = 1;
     info.abi_minor = 0;
     info.panic_strategy = SS_PANIC_STRATEGY_UNWIND;
     info.data_version = 0;

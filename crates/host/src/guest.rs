@@ -7,7 +7,7 @@ use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU32, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError, RwLock};
 use std::time::Instant;
 
-use soulshale_abi::v2::{Ctx, PluginId, log_level, owner, status};
+use soulshale_abi::{Ctx, PluginId, log_level, owner, status};
 use soulshale_wasm_manifest::{Manifest, Threading};
 use wasmtime::component::{ComponentNamedList, ComponentType, InstancePre, Lift, Lower, TypedFunc};
 use wasmtime::{Store, UpdateDeadline};
@@ -104,7 +104,7 @@ pub struct Limits {
 #[derive(Clone, Debug, ComponentType, Lift, Lower)]
 #[component(record)]
 pub struct GuestInfo {
-    /// The minor version of ABI 2 it was built against.
+    /// The minor version of the ABI it was built against.
     #[component(name = "abi-minor")]
     pub abi_minor: u16,
     /// Bits of `plugin_flag`.
@@ -429,13 +429,15 @@ impl Guest {
                 Fail::invalid("the component exports no plugin (no `soulshale_plugin_abi`)")
             })?
         };
-        if info.abi_minor > soulshale_abi::v2::ABI_MINOR {
+        if info.abi_minor > soulshale_abi::ABI_MINOR {
             return Err(Fail::new(
                 status::UNSUPPORTED,
                 format!(
-                    "built for ABI 2.{}, this layer has 2.{}",
+                    "built for ABI {}.{}, this layer has {}.{}",
+                    soulshale_abi::ABI_MAJOR,
                     info.abi_minor,
-                    soulshale_abi::v2::ABI_MINOR
+                    soulshale_abi::ABI_MAJOR,
+                    soulshale_abi::ABI_MINOR
                 ),
             ));
         }
@@ -788,10 +790,7 @@ impl Guest {
             self.id, self.id
         ));
         if let Some(layer) = crate::layer() {
-            layer.child_state(
-                self.child(),
-                soulshale_abi::v2::hosting::child_state::DISABLED,
-            );
+            layer.child_state(self.child(), soulshale_abi::hosting::child_state::DISABLED);
             if starting {
                 layer.crashed_at_start(&self.id);
             }

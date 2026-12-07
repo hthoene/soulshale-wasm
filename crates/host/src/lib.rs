@@ -20,9 +20,9 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, PoisonError, RwLock};
 
-use soulshale_abi::v2::hosting::{ChildPlugin, Hosting, child_state};
-use soulshale_abi::v2::scheduler::{Scheduler, TaskSpec};
-use soulshale_abi::v2::{
+use soulshale_abi::hosting::{ChildPlugin, Hosting, child_state};
+use soulshale_abi::scheduler::{Scheduler, TaskSpec};
+use soulshale_abi::{
     ABI_MAJOR, ABI_MINOR, Ctx, HostRoot, Owner, PluginId, PluginInfo, Status, Str, owner,
     panic_strategy, plugin_flag, status,
 };
@@ -170,9 +170,9 @@ impl Layer {
             size: soulshale_abi::size_of::<TaskSpec>(),
             owner: Owner {
                 kind: owner::GLOBAL,
-                world: soulshale_abi::v2::WorldHandle::NONE,
-                pos: soulshale_abi::v2::BlockPos { x: 0, y: 0, z: 0 },
-                entity: soulshale_abi::v2::Uuid::from_u128(0),
+                world: soulshale_abi::WorldHandle::NONE,
+                pos: soulshale_abi::BlockPos { x: 0, y: 0, z: 0 },
+                entity: soulshale_abi::Uuid::from_u128(0),
             },
             delay_ticks: 0,
             period_ticks: 0,
@@ -591,7 +591,7 @@ unsafe extern "C" fn plugin_load(root: *const HostRoot, plugin: PluginId) -> Sta
                 status::OK
             }
             Err(e) => {
-                native::log(root, plugin, soulshale_abi::v2::log_level::ERROR, &e);
+                native::log(root, plugin, soulshale_abi::log_level::ERROR, &e);
                 status::UNSUPPORTED
             }
         }

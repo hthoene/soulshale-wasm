@@ -18,12 +18,12 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use soulshale_abi::v2::commands::{CommandArg, CommandInvocation, CommandSpec, Sender};
-use soulshale_abi::v2::events::{PlayerTextEvent, SubscribeSpec, event};
-use soulshale_abi::v2::hosting::{ChildPlugin, Hosting};
-use soulshale_abi::v2::lifecycle::Lifecycle;
-use soulshale_abi::v2::scheduler::{Scheduler, TaskSpec};
-use soulshale_abi::v2::{
+use soulshale_abi::commands::{CommandArg, CommandInvocation, CommandSpec, Sender};
+use soulshale_abi::events::{PlayerTextEvent, SubscribeSpec, event};
+use soulshale_abi::hosting::{ChildPlugin, Hosting};
+use soulshale_abi::lifecycle::Lifecycle;
+use soulshale_abi::scheduler::{Scheduler, TaskSpec};
+use soulshale_abi::{
     ABI_MAJOR, ABI_MINOR, BlockPos, Ctx, EventHeader, HostRoot, Items, Owner, PluginId, Status,
     Str, StrBuf, Text, Uuid, Vec3, WorldHandle, owner, status,
 };
@@ -39,9 +39,9 @@ pub mod fake {
     include!(concat!(env!("OUT_DIR"), "/fake.rs"));
 
     /// Every stub: records its name, answers `NOT_FOUND`.
-    pub fn called(name: &'static str) -> soulshale_abi::v2::Status {
+    pub fn called(name: &'static str) -> soulshale_abi::Status {
         super::host().calls.push(name);
-        soulshale_abi::v2::status::NOT_FOUND
+        soulshale_abi::status::NOT_FOUND
     }
 }
 
@@ -492,7 +492,7 @@ unsafe extern "C" fn unsubscribe(plugin: PluginId, handler: u64) -> Status {
     status::OK
 }
 
-static EVENTS: soulshale_abi::v2::events::Events = soulshale_abi::v2::events::Events {
+static EVENTS: soulshale_abi::events::Events = soulshale_abi::events::Events {
     subscribe,
     unsubscribe,
     ..fake::f_events::TABLE
@@ -543,7 +543,7 @@ unsafe extern "C" fn add_command(plugin: PluginId, spec: *const CommandSpec) -> 
     status::OK
 }
 
-static COMMANDS: soulshale_abi::v2::commands::Commands = soulshale_abi::v2::commands::Commands {
+static COMMANDS: soulshale_abi::commands::Commands = soulshale_abi::commands::Commands {
     add: add_command,
     ..fake::f_commands::TABLE
 };
@@ -553,7 +553,7 @@ unsafe extern "C" fn send_message(_plugin: PluginId, _player: Uuid, message: Tex
     status::OK
 }
 
-static PLAYERS: soulshale_abi::v2::players::Players = soulshale_abi::v2::players::Players {
+static PLAYERS: soulshale_abi::players::Players = soulshale_abi::players::Players {
     send_message,
     ..fake::f_players::TABLE
 };
@@ -562,7 +562,7 @@ unsafe extern "C" fn to_snbt(_plugin: PluginId, stack: u64, out: *mut StrBuf) ->
     write_str(out, &format!("{{id:\"minecraft:stone\",count:{stack}}}"))
 }
 
-static ITEMS: soulshale_abi::v2::items::Items = soulshale_abi::v2::items::Items {
+static ITEMS: soulshale_abi::items::Items = soulshale_abi::items::Items {
     to_snbt,
     ..fake::f_items::TABLE
 };
@@ -596,7 +596,7 @@ pub fn wasm_command(command: u32, args: &[(&str, &str)]) -> i32 {
         size: soulshale_abi::size_of::<CommandInvocation>(),
         command,
         sender: Sender {
-            kind: soulshale_abi::v2::commands::sender::PLAYER,
+            kind: soulshale_abi::commands::sender::PLAYER,
             entity: Uuid::from_u128(7),
             world: WorldHandle {
                 index: 0,

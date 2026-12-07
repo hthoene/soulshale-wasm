@@ -89,7 +89,7 @@ interface types {
     }
 
 
-    /// An axis-aligned box in world coordinates. Since ABI 1.28.
+    /// An axis-aligned box in world coordinates.
     record aabb {
         /// The lowest corner.
         min: vec3,
@@ -99,7 +99,7 @@ interface types {
 
     /// A box of block positions, both corners inclusive (`min` ≤ `max` on every axis).
     /// Block arrays over a box are indexed `((y - min.y) * size_z + (z - min.z)) * size_x +
-    /// (x - min.x)` (as `GenChunk`). Since ABI 1.2.
+    /// (x - min.x)` (as `slots::GenChunk`).
     record block-box {
         /// The lowest corner.
         min: block-pos,
