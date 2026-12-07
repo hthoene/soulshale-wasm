@@ -185,6 +185,9 @@ Guests build against the WIT in `wit/`. Three things are not plain WIT:
   in order, little-endian; numbers as their WIT type, `bool` as one byte, handles as `u64`,
   out slots as `u32`; strings and bytes as a `u32` length and the bytes; lists as a `u32`
   count and the elements; records as their fields. The record's `size` field is not sent.
+  A block of at most 104 bytes comes through `on-packed-inline` instead, as the first `len`
+  bytes of 13 little-endian `u64` parameters (no allocation in the guest); `head` holds the
+  callback index and the record's number (its place among the `on-…-event` functions).
 
 ### Performance
 

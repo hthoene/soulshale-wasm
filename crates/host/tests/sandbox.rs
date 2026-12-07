@@ -1,7 +1,8 @@
 //! The sandbox suite: hostile guests (endless loop, memory bomb, stack overflow, forged
 //! handles, files outside `/data`, an ungranted function, a dangerous capability without a
-//! grant, a trap in the middle of an event, a crash in `load`), a reload while tasks are
-//! queued, and a per-owner guest across worlds. The server (the fake host) keeps running and
+//! grant, a trap in the middle of an event, a corrupted event record, a crash in `load`), a
+//! reload while tasks are queued, short and long (inline and list) packed events, and a
+//! per-owner guest across worlds. The server (the fake host) keeps running and
 //! only the guest at fault turns red.
 
 #![allow(
@@ -44,6 +45,9 @@ fn hostile_guests_stay_in_their_sandbox() {
         mode(&dir, id, id);
         install(&dir, &wasm, id, &[], |_| {});
     }
+    // Corrupts the record it got (its own copy) and traps.
+    mode(&dir, "corrupt", "corrupt");
+    install(&dir, &wasm, "corrupt", &[], |_| {});
     // Loads after `event-trap` (plugins load by id), so its handler runs second: the SDK skips
     // cancelled events.
     mode(&dir, "veto", "event");
@@ -108,6 +112,19 @@ fn hostile_guests_stay_in_their_sandbox() {
     let after = chat(world(0), "hi");
     let trap = child("event-trap").unwrap();
     let veto = child("veto").unwrap();
+    let corrupt = child("corrupt").unwrap();
+    assert!(
+        after.contains(&(corrupt.id, false)),
+        "a corrupted record leaves the event as it was: {after:?}"
+    );
+    assert_eq!(corrupt.state, child_state::DISABLED, "it trapped");
+    // A short text travels in the parameters, a long one as a list: both arrive whole.
+    let long = "x".repeat(300);
+    assert!(chat(world(0), &long).contains(&(veto.id, true)));
+    let r = results(&dir, "veto");
+    for line in ["chat Alex 2", "chat Alex 300"] {
+        assert!(r.iter().any(|l| l == line), "{line}: {r:?}");
+    }
     assert!(
         after.contains(&(trap.id, false)),
         "the trap left the event as it was: {after:?}"
@@ -139,7 +156,7 @@ fn hostile_guests_stay_in_their_sandbox() {
     }
     // The layer removes the crashed guests in the next global phase.
     run_tasks(global());
-    for id in ["loop", "memory", "stack", "event-trap"] {
+    for id in ["loop", "memory", "stack", "event-trap", "corrupt"] {
         assert!(child(id).unwrap().removed, "{id} is removed");
     }
 

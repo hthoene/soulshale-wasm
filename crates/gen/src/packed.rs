@@ -16,6 +16,10 @@ use crate::model::{Model, Ty};
 use crate::names::raw_ident;
 use crate::rust::Gen;
 
+/// The words of a block that travels in the parameters (`on-packed-inline`): with the head,
+/// the user data and the length, the 16 flat parameters a call passes without memory.
+pub const INLINE_WORDS: usize = 13;
+
 /// Whether an event record takes the packed path: it holds strings, bytes or lists, and
 /// nothing that cannot be packed (callbacks, user data).
 pub fn is_packed(model: &Model, record: &str) -> bool {
@@ -104,6 +108,41 @@ fn put(g: &Gen<'_>, t: &Ty, e: &str) -> String {
         ),
         t => format!("rt::put(buf, {});", g.from_native(t, e)),
     }
+}
+
+/// The guest's `on-packed-inline`: the block from the words, delivered by its record's number.
+pub fn guest_inline(g: &Gen<'_>, out: &mut String) {
+    let words: Vec<String> = (0..INLINE_WORDS).map(|i| format!("w{i}")).collect();
+    let _ = writeln!(
+        out,
+        "    #[allow(clippy::too_many_arguments)]\n    fn on_packed_inline(head: u64, user: u64, len: u32, {}) -> i32 {{\n        rt::inline(head, user, len, [{}], |record, callback, user, block| match record {{",
+        words
+            .iter()
+            .map(|w| format!("{w}: u64"))
+            .collect::<Vec<_>>()
+            .join(", "),
+        words.join(", ")
+    );
+    for (number, r) in g.model.event_records.iter().enumerate() {
+        if !is_packed(g.model, r) {
+            continue;
+        }
+        let w = g.record_path(r);
+        let arg = if Ty::Record(r.clone()).is_copy(g.model) {
+            "*w"
+        } else {
+            "w"
+        };
+        let _ = writeln!(
+            out,
+            "            {number} => rt::event_packed::<{w}>(callback, user, block, |w| w::guest::event_changes::{}({arg})),",
+            crate::names::rust_snake(&crate::wit::event_changed(r))
+        );
+    }
+    let _ = writeln!(
+        out,
+        "            _ => rt::refused(soulshale_abi::v2::status::INVALID_ARGUMENT, \"a packed event record this adapter does not know\"),\n        }})\n    }}\n"
+    );
 }
 
 /// The guest's `Packed` impls: unpack the block into a native record.

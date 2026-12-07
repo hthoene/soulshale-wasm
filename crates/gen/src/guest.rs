@@ -300,6 +300,11 @@ fn out_record(g: &Gen<'_>, out: &mut String, o: &OutRecord) {
         );
     }
     let _ = writeln!(out, "        }}\n    }}\n");
+    let _ = writeln!(
+        out,
+        "    /// The `{}` of the slot `slot`, kept for later callbacks.\n    pub fn {name}_kept(cx: &mut Cx<'_>, slot: u32) -> *const {} {{\n        thread_local! {{ static KEPT: core::cell::RefCell<Vec<Box<{}>>> = const {{ core::cell::RefCell::new(Vec::new()) }}; }}\n        cx.kept_out(&KEPT, slot, {name})\n    }}\n",
+        o.name, o.native, o.native
+    );
     for f in &o.fns {
         out_fn(g, out, &name, o, f);
     }
@@ -433,6 +438,7 @@ fn exports(g: &Gen<'_>, out: &mut String) {
         out,
         "    fn last_error() -> String {{\n        rt::failed_reason()\n    }}\n"
     );
+    crate::packed::guest_inline(g, out);
     for r in &g.model.event_records {
         let w = g.record_path(r);
         let arg = if Ty::Record(r.clone()).is_copy(g.model) {

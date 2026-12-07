@@ -23,8 +23,8 @@ unsafe impl Send for Raw {}
 pub struct Frame {
     /// Its native context (null for callbacks without one).
     pub ctx: Raw,
-    /// The out records it passed, by slot.
-    pub outs: Vec<(usize, Raw)>,
+    /// Where its out records start in [`State::outs`] (slot 1 is the first).
+    pub outs: usize,
     /// The record of the event it delivers (null for other callbacks) and the record's
     /// number in the event records (what `event-changes` may write back).
     pub event: (Raw, u32),
@@ -69,6 +69,9 @@ pub struct State {
     pub limits: Limiter,
     /// The running callbacks.
     pub frames: Vec<Frame>,
+    /// The out records the running callbacks passed, each frame's after the one below
+    /// (one list kept between calls: no allocation per callback).
+    pub outs: Vec<(usize, Raw)>,
     /// The guest's handles.
     pub handles: Handles,
     /// Byte sinks a guest passed in records, by slot (boxed: the sinks point to them while the

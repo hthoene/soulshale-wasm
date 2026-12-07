@@ -272,11 +272,12 @@ impl<'a> Cx<'a> {
         if ptr.is_null() {
             return 0;
         }
-        let Some(frame) = self.state.frames.last_mut() else {
+        let Some(frame) = self.state.frames.last() else {
             return 0;
         };
-        frame.outs.push((kind, crate::state::Raw(ptr)));
-        u32::try_from(frame.outs.len()).unwrap_or(0)
+        let start = frame.outs;
+        self.state.outs.push((kind, crate::state::Raw(ptr)));
+        u32::try_from(self.state.outs.len().saturating_sub(start)).unwrap_or(0)
     }
 
     /// The out record of a slot of the running callback.
@@ -285,7 +286,7 @@ impl<'a> Cx<'a> {
         self.state
             .frames
             .last()
-            .and_then(|f| index.and_then(|i| f.outs.get(i)))
+            .and_then(|f| index.and_then(|i| self.state.outs.get(f.outs.saturating_add(i))))
             .filter(|(k, _)| *k == kind)
             .map(|(_, p)| p.0)
             .ok_or_else(|| {
@@ -639,8 +640,49 @@ pub fn changed<W: Convert>(cx: &mut Cx<'_>, record: u32, w: &W) -> Result<(), Fa
     w.write_back(n, cx)
 }
 
-/// Calls the guest's handler of a packed event record: the record goes as one block. What the
-/// handler changed comes back through `event-changes`, as on the typed path.
+/// The words of a block that travels in the parameters of `on-packed-inline`.
+const INLINE_WORDS: usize = 13;
+
+/// The parameters of `on-packed-inline`: the callback and the record's number, the user data,
+/// the block's length and its bytes as little-endian words.
+pub type InlineParams = (
+    u64,
+    u64,
+    u32,
+    u64,
+    u64,
+    u64,
+    u64,
+    u64,
+    u64,
+    u64,
+    u64,
+    u64,
+    u64,
+    u64,
+    u64,
+    u64,
+);
+
+/// The parameters of `on-packed-inline` for a block of at most `INLINE_WORDS * 8` bytes.
+fn inline_params(index: u32, record: u32, user: u64, block: &[u8]) -> InlineParams {
+    let mut w = [0u64; INLINE_WORDS];
+    for (word, chunk) in w.iter_mut().zip(block.chunks(8)) {
+        let mut b = [0u8; 8];
+        b[..chunk.len()].copy_from_slice(chunk);
+        *word = u64::from_le_bytes(b);
+    }
+    let head = u64::from(index) | (u64::from(record) << 32);
+    let len = u32::try_from(block.len()).unwrap_or(u32::MAX);
+    (
+        head, user, len, w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[7], w[8], w[9], w[10], w[11],
+        w[12],
+    )
+}
+
+/// Calls the guest's handler of a packed event record: the record goes as one block, in the
+/// parameters when it fits (no allocation in the guest), else as a list. What the handler
+/// changed comes back through `event-changes`, as on the typed path.
 pub fn event_packed<W>(
     e: &mut Entry<'_>,
     index: u32,
@@ -659,9 +701,8 @@ where
     }
     // SAFETY: checked above: the record is at least as large as this layer's.
     let n = unsafe { deref(header.cast::<W::Native>()) }?;
-    let f = get(e.exports()).ok_or_else(|| Fail::missing("an event handler export"))?;
-    // SAFETY: `packed_export` checked the export's type when it looked it up.
-    let f = unsafe { TypedFunc::<(u32, u64, &[u8]), (i32,)>::new_unchecked(f) };
+    let inline = e.exports().packed_inline;
+    let list = get(e.exports());
     let mut buf = e.take_pack();
     let packed = {
         let mut cx = e.cx_borrowed();
@@ -669,7 +710,17 @@ where
     };
     let r = packed.and_then(|()| {
         e.set_event(Raw(header.cast_const().cast()), record);
-        let r = e.call(&f, (index, user, buf.as_slice()));
+        let r = match (inline, list) {
+            (Some(f), _) if buf.len() <= INLINE_WORDS * 8 => {
+                e.call(&f, inline_params(index, record, user, &buf))
+            }
+            (_, Some(f)) => {
+                // SAFETY: `packed_export` checked the export's type when it looked it up.
+                let f = unsafe { TypedFunc::<(u32, u64, &[u8]), (i32,)>::new_unchecked(f) };
+                e.call(&f, (index, user, buf.as_slice()))
+            }
+            _ => Err(Fail::missing("an event handler export")),
+        };
         e.set_event(Raw(core::ptr::null()), u32::MAX);
         r
     });

@@ -140,6 +140,28 @@ impl Cx<'_> {
         p
     }
 
+    /// The out record of a slot, made once per slot and kept for every later callback: it
+    /// holds only the slot and its functions, so no callback allocates one. Slots past the
+    /// kept ones (none the host hands out) are kept for the call only.
+    pub fn kept_out<T: 'static>(
+        &mut self,
+        kept: &'static std::thread::LocalKey<RefCell<Vec<Box<T>>>>,
+        slot: u32,
+        make: fn(u32) -> T,
+    ) -> *const T {
+        const KEPT: usize = 16;
+        let index = slot as usize;
+        if index >= KEPT {
+            return self.keep_out(make(slot));
+        }
+        kept.with_borrow_mut(|v| {
+            while v.len() <= index {
+                v.push(Box::new(make(u32::try_from(v.len()).unwrap_or(0))));
+            }
+            v.get(index).map_or(core::ptr::null(), |b| &raw const **b)
+        })
+    }
+
     /// A byte sink a record passes to the host: the layer buffers what it receives, and the
     /// adapter hands it over after the call. 0 for none.
     pub fn down_sink(&mut self, sink: *const ByteSink) -> u32 {
@@ -549,6 +571,35 @@ fn deliver<W: Convert>(
         Ok(()) => status::OK,
         Err(code) => code,
     }
+}
+
+/// `on-packed-inline`: the block from the parameter words (on the stack of this call, so an
+/// event delivered while another one runs has its own), delivered by its record's number.
+pub fn inline(
+    head: u64,
+    user: u64,
+    len: u32,
+    words: [u64; 13],
+    deliver: impl FnOnce(u32, u32, u64, &[u8]) -> Status,
+) -> Status {
+    let mut bytes = [0u8; 13 * 8];
+    for (chunk, w) in bytes.as_chunks_mut::<8>().0.iter_mut().zip(words) {
+        *chunk = w.to_le_bytes();
+    }
+    let Some(block) = bytes.get(..len as usize) else {
+        return refused(
+            status::INVALID_ARGUMENT,
+            "a packed event block longer than its words",
+        );
+    };
+    #[allow(clippy::cast_possible_truncation, reason = "the halves of the head")]
+    deliver((head >> 32) as u32, head as u32, user, block)
+}
+
+/// A callback that fails before it runs: the status, with the reason for `last-error`.
+pub fn refused(code: Status, why: &str) -> Status {
+    STATE.with_borrow_mut(|s| s.failed = Some(why.to_owned()));
+    code
 }
 
 /// A record of the packed event path (see the layer's generator, `packed`).

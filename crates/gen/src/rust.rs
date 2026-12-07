@@ -161,7 +161,7 @@ impl Gen<'_> {
             Ty::Out(o) => match self.side {
                 Side::Host if o == "ByteSink" => format!("cx.buffer_sink(*{e})"),
                 Side::Host => format!("return Err(Fail::unsupported(\"a `{o}` from a guest\"))"),
-                Side::Guest => format!("cx.keep_out(out::{}(*{e}))", rust_snake(&kebab(o))),
+                Side::Guest => format!("out::{}_kept(cx, *{e})", rust_snake(&kebab(o))),
             },
             Ty::User => format!("*{e} as usize as *mut core::ffi::c_void"),
             Ty::Callback { .. } => {
