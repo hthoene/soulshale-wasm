@@ -1,0 +1,161 @@
+//! A hostile plugin for the sandbox tests of the layer. `/data/mode` says what it does; it
+//! writes what it saw to `/data/result.txt`, one line each.
+
+#![allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    reason = "a test plugin: a failed step should crash it"
+)]
+
+use std::io::Write as _;
+
+use soulshale_plugin::prelude::*;
+use soulshale_plugin::raw;
+use soulshale_plugin::scheduler;
+use soulshale_wasm_guest as _;
+
+fn report(line: &str) {
+    let mut f = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open("/data/result.txt")
+        .unwrap();
+    let _ = writeln!(f, "{line}");
+}
+
+fn status(r: Result<impl Sized>) -> i32 {
+    match r {
+        Ok(_) => 0,
+        Err(e) => e.status(),
+    }
+}
+
+#[allow(
+    clippy::only_used_in_recursion,
+    unconditional_recursion,
+    reason = "it recurses until the stack ends"
+)]
+fn deep(n: u64, pad: [u64; 64]) -> u64 {
+    std::hint::black_box(pad);
+    deep(n + 1, std::hint::black_box([n; 64])) + 1
+}
+
+struct Hostile {
+    mode: String,
+}
+
+impl Plugin for Hostile {
+    fn load(load: &mut Load<Self>) -> Result<Self> {
+        let mode = std::fs::read_to_string("/data/mode")
+            .unwrap_or_default()
+            .trim()
+            .to_owned();
+        report(&format!("load {mode}"));
+        match mode.as_str() {
+            "files" => {
+                report(&format!("etc {}", std::fs::read("/etc/passwd").is_ok()));
+                report(&format!(
+                    "parent {}",
+                    std::fs::read("/data/../permissions.toml").is_ok()
+                ));
+                report(&format!("root {}", std::fs::read_dir("/").is_ok()));
+                report(&format!(
+                    "own {}",
+                    std::fs::write("/data/own.txt", "x").is_ok()
+                ));
+            }
+            "handles" => {
+                report(&format!("forged {}", status(raw::items::count(12345))));
+                report(&format!("released {}", status(raw::items::release(777))));
+            }
+            "denied" => {
+                report(&format!(
+                    "console {}",
+                    status(raw::commands::run_console("say hi"))
+                ));
+            }
+            "panic-load" => panic!("a panic in load"),
+            _ => {}
+        }
+        if mode == "bench" {
+            load.on::<event::PlayerChat>().handle(|_, _, e| {
+                std::hint::black_box(e);
+                Ok(())
+            })?;
+            load.on::<event::PlayerToggleSneak>().handle(|_, _, e| {
+                std::hint::black_box(e);
+                Ok(())
+            })?;
+        }
+        if mode == "event" || mode == "event-trap" {
+            load.on::<event::PlayerChat>().handle(|this, _ctx, e| {
+                e.cancel();
+                if this.mode == "event-trap" {
+                    panic!("a panic in the middle of an event");
+                }
+                Ok(())
+            })?;
+        }
+        Ok(Hostile { mode })
+    }
+
+    fn enable(&mut self, _ctx: &Ctx<'_>) -> Result<()> {
+        report(&format!("enable {}", self.mode));
+        match self.mode.as_str() {
+            "loop" => {
+                scheduler::run_on(Owner::Global, 0, |_| {
+                    loop {
+                        std::hint::black_box(0);
+                    }
+                })?;
+            }
+            "memory" => {
+                scheduler::run_on(Owner::Global, 0, |_| {
+                    let mut keep: Vec<Vec<u8>> = Vec::new();
+                    loop {
+                        keep.push(vec![1u8; 1 << 20]);
+                    }
+                })?;
+            }
+            "stack" => {
+                scheduler::run_on(Owner::Global, 0, |_| {
+                    report(&format!("deep {}", deep(0, [0; 64])));
+                    Ok(())
+                })?;
+            }
+            "tasks" => {
+                scheduler::run_on(Owner::Global, 1000, |_| {
+                    report("a queued task ran");
+                    Ok(())
+                })?;
+            }
+            "bench" => {
+                scheduler::run_on(Owner::Global, 0, |_| {
+                    const N: u32 = 200_000;
+                    let start = std::time::Instant::now();
+                    for _ in 0..N {
+                        std::hint::black_box(raw::scheduler::cancel(std::hint::black_box(0)))?;
+                    }
+                    let ns = start.elapsed().as_nanos() / u128::from(N);
+                    report(&format!("bench host-call {ns}"));
+                    Ok(())
+                })?;
+            }
+            "count" => {
+                scheduler::every(Owner::Global, 0, 1, |_| {
+                    report("tick");
+                    Ok(())
+                })?;
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+
+    fn disable(&mut self, _ctx: &Ctx<'_>) -> Result<()> {
+        report(&format!("disable {}", self.mode));
+        Ok(())
+    }
+}
+
+soulshale_plugin::export_plugin!(Hostile);

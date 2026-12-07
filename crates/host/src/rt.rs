@@ -1,0 +1,725 @@
+//! What the generated glue builds on: the conversion trait, failures, the conversion context of
+//! a call ([`Cx`]), host calls, callbacks into guests and event dispatch.
+
+use core::ffi::c_void;
+use std::any::Any;
+use std::cell::RefCell;
+use std::panic::AssertUnwindSafe;
+use std::sync::Arc;
+
+use soulshale_abi::v2::{
+    ByteSink, Bytes, Ctx, EventHeader, Items, ItemsMut, ListSink, PluginId, Status, StrBuf, status,
+};
+use wasmtime::StoreContextMut;
+use wasmtime::component::{
+    ComponentExportIndex, ComponentNamedList, ComponentType, Instance, Lift, LinkerInstance, Lower,
+    TypedFunc,
+};
+
+use crate::glue::{Error, Exports, HANDLE_NONE};
+use crate::guest::{Bound, Guest};
+use crate::state::State;
+
+pub use crate::guest::Entry;
+pub use crate::native::interface;
+
+/// A WIT record and its native record.
+pub trait Convert: Sized {
+    /// The native record.
+    type Native: Copy;
+    /// The native record of this value; its strings and lists borrow from `self` and `cx`.
+    fn to_native(&self, cx: &mut Cx<'_>) -> Result<Self::Native, Fail>;
+    /// The value of a native record.
+    fn from_native(n: &Self::Native, cx: &mut Cx<'_>) -> Result<Self, Fail>;
+    /// Writes the plain fields (and the elements of filled lists) into `n`.
+    fn write_back(&self, n: &mut Self::Native, cx: &mut Cx<'_>) -> Result<(), Fail>;
+    /// Whether the plain fields of two native records differ (the guest side uses it).
+    #[allow(
+        dead_code,
+        reason = "generated for both sides; the guest adapter uses it"
+    )]
+    fn changed(a: &Self::Native, b: &Self::Native) -> bool;
+}
+
+/// A failed call: a status code and the reason.
+#[derive(Clone, Debug)]
+pub struct Fail {
+    /// The status.
+    pub code: Status,
+    /// The reason.
+    pub message: String,
+}
+
+impl Fail {
+    /// A failure with a status and a reason.
+    pub fn new(code: Status, message: impl Into<String>) -> Fail {
+        Fail {
+            code,
+            message: message.into(),
+        }
+    }
+
+    /// `UNSUPPORTED` for `what`.
+    pub fn unsupported(what: &str) -> Fail {
+        Fail::new(
+            status::UNSUPPORTED,
+            format!("not supported for WebAssembly plugins: {what}"),
+        )
+    }
+
+    /// `INVALID_ARGUMENT` with the reason.
+    pub fn invalid(why: &str) -> Fail {
+        Fail::new(status::INVALID_ARGUMENT, why)
+    }
+
+    /// `UNSUPPORTED`: the guest lacks an export (built against an older ABI).
+    pub fn missing(export: &str) -> Fail {
+        Fail::new(
+            status::UNSUPPORTED,
+            format!(
+                "the plugin does not export `{export}` (build it again with this layer's adapter)"
+            ),
+        )
+    }
+}
+
+impl From<Error> for Fail {
+    fn from(e: Error) -> Fail {
+        Fail::new(e.code, e.message)
+    }
+}
+
+impl From<Fail> for Error {
+    fn from(f: Fail) -> Error {
+        Error {
+            code: f.code,
+            message: f.message,
+        }
+    }
+}
+
+thread_local! {
+    /// Callbacks made during a registering call that the host has not dropped yet.
+    static PENDING: RefCell<Vec<usize>> = const { RefCell::new(Vec::new()) };
+}
+
+/// A guest's registered callback: the native user data of a registration record.
+pub struct Callback {
+    /// The guest.
+    pub guest: Arc<Guest>,
+    /// The guest's function indices, in the record's field order.
+    pub fns: Vec<u32>,
+    /// The guest's user data.
+    pub user: u64,
+    /// The index of the `drop` function in `fns`.
+    pub drop: Option<usize>,
+    /// Which instance it belongs to.
+    pub bound: Bound,
+}
+
+/// The conversion context of one call: the guest's state, what the call keeps alive, and
+/// whether handles from the host are the guest's own (results) or borrowed (callback
+/// arguments).
+pub struct Cx<'a> {
+    /// The guest instance's state.
+    pub(crate) state: &'a mut State,
+    keep: Vec<Box<dyn Any>>,
+    owned: bool,
+    pending: Vec<usize>,
+}
+
+impl<'a> Cx<'a> {
+    /// A context over a guest's state.
+    pub(crate) fn new(state: &'a mut State, owned: bool) -> Cx<'a> {
+        Cx {
+            state,
+            keep: Vec::new(),
+            owned,
+            pending: Vec::new(),
+        }
+    }
+
+    /// The host handle of a guest's handle.
+    pub fn handle_to_native(&self, kind: usize, id: u64) -> Result<u64, Fail> {
+        if HANDLE_NONE.get(kind).copied().flatten() == Some(id) {
+            return Ok(id);
+        }
+        self.state.handles.get(kind, id).ok_or_else(|| {
+            Fail::new(
+                status::NOT_FOUND,
+                "a handle this plugin does not hold (released, or borrowed by a callback that ended)",
+            )
+        })
+    }
+
+    /// The guest's handle of a host handle (its own for results, borrowed for the callback
+    /// in callback arguments).
+    pub fn handle_from_native(&mut self, kind: usize, host: u64) -> u64 {
+        if HANDLE_NONE.get(kind).copied().flatten() == Some(host) {
+            return host;
+        }
+        self.state.handles.insert(kind, host, self.owned)
+    }
+
+    /// A handle the call released.
+    pub fn consumed(&mut self, kind: usize, id: u64) {
+        self.state.handles.remove(kind, id);
+    }
+
+    /// A list kept until the call is over.
+    pub fn items<T: 'static>(&mut self, v: Vec<T>) -> Items<T> {
+        let items = Items {
+            ptr: v.as_ptr(),
+            len: v.len(),
+        };
+        self.keep.push(Box::new(v));
+        items
+    }
+
+    /// A list the callee may change, kept until the call is over.
+    pub fn items_mut<T: 'static>(&mut self, mut v: Vec<T>) -> ItemsMut<T> {
+        let items = ItemsMut {
+            ptr: v.as_mut_ptr(),
+            len: v.len(),
+        };
+        self.keep.push(Box::new(v));
+        items
+    }
+
+    /// A byte sink a guest passes in a record: buffered under its slot, taken with
+    /// `take-bytes` after the call.
+    pub fn buffer_sink(&mut self, slot: u32) -> *const ByteSink {
+        if slot == 0 {
+            return core::ptr::null();
+        }
+        let buffer = self.state.buffers.entry(slot).or_default();
+        buffer.clear();
+        let state: *mut Vec<u8> = &raw mut **buffer;
+        let sink = Box::new(ByteSink {
+            size: soulshale_abi::size_of::<ByteSink>(),
+            state: state.cast(),
+            write: buffer_write,
+        });
+        let p: *const ByteSink = &raw const *sink;
+        self.keep.push(sink);
+        p
+    }
+
+    /// The slot of an out record a callback passes (0 for none), valid during the callback.
+    pub fn out_slot(&mut self, kind: usize, ptr: *const c_void) -> u32 {
+        if ptr.is_null() {
+            return 0;
+        }
+        let Some(frame) = self.state.frames.last_mut() else {
+            return 0;
+        };
+        frame.outs.push((kind, crate::state::Raw(ptr)));
+        u32::try_from(frame.outs.len()).unwrap_or(0)
+    }
+
+    /// The out record of a slot of the running callback.
+    pub fn out(&self, kind: usize, slot: u32) -> Result<*const c_void, Fail> {
+        let index = (slot as usize).checked_sub(1);
+        self.state
+            .frames
+            .last()
+            .and_then(|f| index.and_then(|i| f.outs.get(i)))
+            .filter(|(k, _)| *k == kind)
+            .map(|(_, p)| p.0)
+            .ok_or_else(|| {
+                Fail::new(
+                    status::WRONG_PHASE,
+                    "no out slot of the running callback (slots are valid during their callback)",
+                )
+            })
+    }
+
+    /// The native user data of a registration record's callbacks.
+    pub fn callback(
+        &mut self,
+        fns: &[u32],
+        user: u64,
+        drop: Option<usize>,
+    ) -> Result<*mut c_void, Fail> {
+        if let Some(replay) = self.state.replay.as_mut() {
+            replay.users.insert(self.state.seq, (fns.to_vec(), user));
+            return Ok(core::ptr::null_mut());
+        }
+        let guest = self
+            .state
+            .guest
+            .upgrade()
+            .ok_or_else(|| Fail::new(status::DISABLED, "the plugin is being removed"))?;
+        let bound = if !guest.per_owner() {
+            Bound::Any
+        } else if self.state.template {
+            Bound::Template(self.state.seq)
+        } else {
+            Bound::Instance(self.state.owner)
+        };
+        let b = Box::into_raw(Box::new(Callback {
+            guest,
+            fns: fns.to_vec(),
+            user,
+            drop,
+            bound,
+        })) as usize;
+        PENDING.with_borrow_mut(|p| p.push(b));
+        self.pending.push(b);
+        Ok(b as *mut c_void)
+    }
+
+    /// The running callback's context.
+    pub fn ctx(&self) -> Result<Ctx, Fail> {
+        match self.state.frames.last() {
+            Some(f) if !f.ctx.0.is_null() => Ok(f.ctx.0.cast_mut().cast()),
+            _ => Err(Fail::new(
+                status::WRONG_PHASE,
+                "this function needs the context of a running callback",
+            )),
+        }
+    }
+
+    /// The guest's plugin id.
+    pub fn plugin(&self) -> PluginId {
+        self.state.child
+    }
+
+    /// A native status as a result, with the host's reason.
+    pub fn status(&self, s: Status) -> Result<(), Fail> {
+        if s == status::OK {
+            return Ok(());
+        }
+        let message = crate::layer()
+            .and_then(|l| crate::native::last_error(l.root))
+            .unwrap_or_else(|| format!("status {s}"));
+        Err(Fail::new(s, message))
+    }
+
+    /// A string result.
+    pub fn call_str(&mut self, call: impl FnMut(*mut StrBuf) -> Status) -> Result<String, Fail> {
+        crate::native::read_string(call)
+            .map_err(|s| self.status(s).err().unwrap_or_else(|| Fail::new(s, "")))
+    }
+
+    /// A bytes result.
+    pub fn call_bytes(
+        &mut self,
+        call: impl FnOnce(*const ByteSink) -> Status,
+    ) -> Result<Vec<u8>, Fail> {
+        crate::native::read_bytes(call)
+            .map_err(|s| self.status(s).err().unwrap_or_else(|| Fail::new(s, "")))
+    }
+
+    /// A list result, each element converted while the host's element is valid.
+    pub fn call_list<N, W>(
+        &mut self,
+        call: impl FnOnce(*const ListSink<N>) -> Status,
+        conv: impl FnMut(&N, &mut Cx<'_>) -> Result<W, Fail>,
+    ) -> Result<Vec<W>, Fail> {
+        let mut list = ListState {
+            cx: core::ptr::from_mut(self).cast::<Cx<'static>>(),
+            conv,
+            out: Vec::new(),
+            failed: None,
+            _n: core::marker::PhantomData::<N>,
+        };
+        let sink = ListSink {
+            size: soulshale_abi::size_of::<ListSink<N>>(),
+            state: core::ptr::from_mut(&mut list).cast(),
+            push: push_fn(&list),
+        };
+        let s = call(&raw const sink);
+        self.status(s)?;
+        match list.failed {
+            Some(f) => Err(f),
+            None => Ok(list.out),
+        }
+    }
+
+    /// In a per-owner guest's replay: the result the template's same registration had.
+    pub fn replayed<R: Clone + 'static>(&mut self) -> Option<Result<R, Fail>> {
+        let replay = self.state.replay.as_ref()?;
+        let seq = self.state.seq;
+        self.state.seq += 1;
+        let r = replay
+            .results
+            .get(seq as usize)
+            .and_then(|r| r.downcast_ref::<Result<R, Fail>>())
+            .cloned();
+        Some(r.unwrap_or_else(|| {
+            Err(Fail::new(
+                status::WRONG_PHASE,
+                "a per-owner plugin registered differently than in its first instance",
+            ))
+        }))
+    }
+
+    /// In a per-owner guest's template: records a registration's result for the replays.
+    pub fn record<R: Clone + Send + Sync + 'static>(&mut self, r: &Result<R, Fail>) {
+        if self.state.template {
+            self.state.seq += 1;
+            if let Some(g) = self.state.guest.upgrade() {
+                g.record(Box::new(r.clone()));
+            }
+        }
+    }
+
+    /// Settles the callbacks of a registering call: the host keeps them, or (when it refused)
+    /// they are freed.
+    fn settle(&mut self, ok: bool) {
+        for b in self.pending.drain(..) {
+            let still = PENDING.with_borrow_mut(|p| match p.iter().position(|x| *x == b) {
+                Some(i) => {
+                    p.swap_remove(i);
+                    true
+                }
+                None => false,
+            });
+            if still && !ok {
+                // SAFETY: made by `callback`; the host refused the registration and did not
+                // drop it, so nobody else has it.
+                drop(unsafe { Box::from_raw(b as *mut Callback) });
+            }
+        }
+    }
+}
+
+/// The push function of a list state's types.
+fn push_fn<N, W, F: FnMut(&N, &mut Cx<'_>) -> Result<W, Fail>>(
+    _: &ListState<N, W, F>,
+) -> unsafe extern "C" fn(*mut c_void, *const N) {
+    list_push::<N, W, F>
+}
+
+struct ListState<N, W, F> {
+    cx: *mut Cx<'static>,
+    conv: F,
+    out: Vec<W>,
+    failed: Option<Fail>,
+    _n: core::marker::PhantomData<N>,
+}
+
+unsafe extern "C" fn list_push<N, W, F: FnMut(&N, &mut Cx<'_>) -> Result<W, Fail>>(
+    state: *mut c_void,
+    item: *const N,
+) {
+    // SAFETY: `state` is the list state of `call_list`, alive during the call.
+    let Some(list) = (unsafe { state.cast::<ListState<N, W, F>>().as_mut() }) else {
+        return;
+    };
+    // SAFETY: the element is valid during the push; the context outlives the call.
+    let (Some(item), Some(cx)) = (unsafe { item.as_ref() }, unsafe { list.cx.as_mut() }) else {
+        return;
+    };
+    if list.failed.is_some() {
+        return;
+    }
+    match (list.conv)(item, cx) {
+        Ok(v) => list.out.push(v),
+        Err(f) => list.failed = Some(f),
+    }
+}
+
+unsafe extern "C" fn buffer_write(state: *mut c_void, data: Bytes) {
+    // SAFETY: `state` is a buffer of the guest's state, alive during the call.
+    if let Some(buffer) = unsafe { state.cast::<Vec<u8>>().as_mut() } {
+        // SAFETY: the host's bytes are valid during the call.
+        buffer.extend_from_slice(unsafe { slice(data.ptr, data.len) });
+    }
+}
+
+/// Runs a host call of a guest: converts, calls, settles callbacks, and keeps the time spent
+/// in the host off the guest's deadline.
+pub fn host_call<T>(
+    store: &mut StoreContextMut<'_, State>,
+    f: impl FnOnce(&mut Cx<'_>) -> Result<T, Fail>,
+) -> Result<T, Error> {
+    let start = crate::engine::epoch();
+    let r = {
+        let state = store.data_mut();
+        state.host_calls += 1;
+        let mut cx = Cx::new(state, true);
+        let r = std::panic::catch_unwind(AssertUnwindSafe(|| f(&mut cx))).unwrap_or_else(|_| {
+            Err(Fail::new(
+                status::PANICKED,
+                "the layer panicked in a host call",
+            ))
+        });
+        cx.settle(r.is_ok());
+        r
+    };
+    let spent = crate::engine::epoch().saturating_sub(start);
+    if spent > 0 {
+        let state = store.data_mut();
+        state.deadline.at += spent;
+        let left = state
+            .deadline
+            .at
+            .saturating_sub(crate::engine::epoch())
+            .max(1);
+        store.set_epoch_deadline(left);
+    }
+    r.map_err(Error::from)
+}
+
+/// Runs a guest callback from a trampoline: `user` is a [`Callback`], `field` the function's
+/// place in it.
+pub fn callback<R>(
+    user: *mut c_void,
+    field: usize,
+    ctx: Ctx,
+    f: impl FnOnce(&mut Entry<'_>, u32, u64) -> Result<R, Fail>,
+) -> Result<R, Fail> {
+    // SAFETY: the host passes back the user data of a registration the glue made.
+    let Some(cb) = (unsafe { user.cast::<Callback>().as_ref() }) else {
+        return Err(Fail::invalid("a callback without its data"));
+    };
+    std::panic::catch_unwind(AssertUnwindSafe(|| cb.guest.enter(cb, field, ctx, f))).unwrap_or_else(
+        |_| {
+            Err(Fail::new(
+                status::PANICKED,
+                "the layer panicked in a callback",
+            ))
+        },
+    )
+}
+
+/// The status of a callback's result.
+pub fn status(r: Result<(), Fail>) -> Status {
+    match r {
+        Ok(()) => status::OK,
+        Err(f) => f.code,
+    }
+}
+
+/// The `drop` of every registration record: calls the guest's drop function and frees the
+/// callback.
+pub unsafe extern "C" fn drop_callback(user: *mut c_void) {
+    let b = user as usize;
+    if b == 0 {
+        return;
+    }
+    let pending = PENDING.with_borrow_mut(|p| match p.iter().position(|x| *x == b) {
+        Some(i) => {
+            p.swap_remove(i);
+            true
+        }
+        None => false,
+    });
+    // SAFETY: made by `Cx::callback`; the host drops it once.
+    let cb = unsafe { Box::from_raw(user.cast::<Callback>()) };
+    // A registration the host refused while the guest is still in the call: the guest frees its
+    // own data when the call fails.
+    if !pending
+        && let Some(i) = cb.drop
+        && cb.fns.get(i).copied().unwrap_or(0) != 0
+    {
+        let _ = std::panic::catch_unwind(AssertUnwindSafe(|| {
+            cb.guest
+                .enter(&cb, i, core::ptr::null_mut(), |e, index, user| {
+                    crate::glue::call::drop_fn(e, index, user)
+                })
+        }));
+    }
+    drop(cb);
+}
+
+/// Calls the guest's handler of an event record and writes back what it changed.
+pub fn event<W>(
+    e: &mut Entry<'_>,
+    index: u32,
+    user: u64,
+    header: *mut EventHeader,
+    get: impl Fn(&Exports) -> Option<TypedFunc<(u32, u64, W), (Result<Option<W>, Error>,)>>,
+) -> Result<(), Fail>
+where
+    W: Convert + ComponentType + Lift + Lower + Send + Sync + 'static,
+{
+    // SAFETY: the host passes a record of the kind its header names.
+    let size = unsafe { deref(header) }?.size as usize;
+    if size < size_of::<W::Native>() {
+        return Err(Fail::invalid("an event record older than this layer"));
+    }
+    // SAFETY: checked above: the record is at least as large as this layer's.
+    let n = unsafe { deref_mut(header.cast::<W::Native>()) }?;
+    let w = {
+        let mut cx = e.cx_borrowed();
+        W::from_native(n, &mut cx)?
+    };
+    let f = get(e.exports()).ok_or_else(|| Fail::missing("an event handler export"))?;
+    let (r,) = e.call(&f, (index, user, w))?;
+    match r {
+        Ok(Some(w)) => {
+            let mut cx = e.cx_borrowed();
+            w.write_back(n, &mut cx)
+        }
+        Ok(None) => Ok(()),
+        Err(err) => Err(err.into()),
+    }
+}
+
+/// A typed export of a guest, or none (logged when it exists with another type).
+pub fn typed<P, R>(
+    store: &mut wasmtime::Store<State>,
+    instance: &Instance,
+    iface: Option<&ComponentExportIndex>,
+    name: &str,
+) -> Option<TypedFunc<P, R>>
+where
+    P: ComponentNamedList + Lower,
+    R: ComponentNamedList + Lift,
+{
+    let index = instance.get_export_index(&mut *store, iface, name)?;
+    match instance.get_typed_func::<P, R>(&mut *store, &index) {
+        Ok(f) => Some(f),
+        Err(e) => {
+            crate::native::warn(&format!(
+                "{}: the export `{name}` has another type than this layer's ({e}); build the plugin again",
+                store.data().id
+            ));
+            None
+        }
+    }
+}
+
+/// `DENIED` for a function whose capability the guest did not request.
+pub fn denied(interface: &str, function: &str) -> Error {
+    let cap = soulshale_wasm_manifest::capability(interface, function).unwrap_or("?");
+    Error {
+        code: status::DENIED,
+        message: format!(
+            "{interface}.{function} needs the capability `{cap}`, which this plugin does not request"
+        ),
+    }
+}
+
+/// The layer's own functions in `soulshale:core/host`: the log and the buffered byte sinks.
+pub fn link_host(inst: &mut LinkerInstance<'_, State>) -> wasmtime::Result<()> {
+    inst.func_wrap(
+        "log",
+        |store: StoreContextMut<'_, State>, (level, message): (u32, String)| {
+            if let Some(l) = crate::layer() {
+                let level = level.clamp(1, 5);
+                crate::native::log(l.root, store.data().child, level, &message);
+            }
+            Ok(())
+        },
+    )?;
+    inst.func_wrap(
+        "take-bytes",
+        |mut store: StoreContextMut<'_, State>, (slot,): (u32,)| {
+            let bytes = store
+                .data_mut()
+                .buffers
+                .remove(&slot)
+                .map(|b| *b)
+                .unwrap_or_default();
+            Ok((bytes,))
+        },
+    )?;
+    Ok(())
+}
+
+/// A record behind a pointer.
+///
+/// # Safety
+/// `p` is null or valid for the call.
+pub unsafe fn deref<'a, T>(p: *const T) -> Result<&'a T, Fail> {
+    // SAFETY: the caller's contract.
+    unsafe { p.as_ref() }.ok_or_else(|| Fail::invalid("a null pointer"))
+}
+
+/// A record behind a pointer the callee writes.
+///
+/// # Safety
+/// `p` is null or valid for the call.
+pub unsafe fn deref_mut<'a, T>(p: *mut T) -> Result<&'a mut T, Fail> {
+    // SAFETY: the caller's contract.
+    unsafe { p.as_mut() }.ok_or_else(|| Fail::invalid("a null pointer"))
+}
+
+/// The elements of a native list.
+///
+/// # Safety
+/// `ptr` points to `len` elements (or `len` is 0).
+pub unsafe fn slice<'a, T>(ptr: *const T, len: usize) -> &'a [T] {
+    if len == 0 || ptr.is_null() {
+        &[]
+    } else {
+        // SAFETY: the caller's contract.
+        unsafe { core::slice::from_raw_parts(ptr, len) }
+    }
+}
+
+/// The elements of a native list the callee fills.
+///
+/// # Safety
+/// `ptr` points to `len` elements (or `len` is 0).
+pub unsafe fn slice_mut<'a, T>(ptr: *mut T, len: usize) -> &'a mut [T] {
+    if len == 0 || ptr.is_null() {
+        &mut []
+    } else {
+        // SAFETY: the caller's contract.
+        unsafe { core::slice::from_raw_parts_mut(ptr, len) }
+    }
+}
+
+/// A native string, copied (invalid UTF-8 replaced).
+///
+/// # Safety
+/// `s` is valid for the call.
+pub unsafe fn string(s: soulshale_abi::v2::Str) -> String {
+    // SAFETY: the caller's contract.
+    let bytes = unsafe { slice(s.ptr, s.len) };
+    // The host's strings are UTF-8: the check is the fast path, the lossy copy the fallback.
+    std::str::from_utf8(bytes).map_or_else(
+        |_| String::from_utf8_lossy(bytes).into_owned(),
+        str::to_owned,
+    )
+}
+
+/// Native bytes, copied.
+///
+/// # Safety
+/// `b` is valid for the call.
+pub unsafe fn bytes(b: Bytes) -> Vec<u8> {
+    // SAFETY: the caller's contract.
+    unsafe { slice(b.ptr, b.len) }.to_vec()
+}
+
+/// The most elements of a list a guest may ask the host to fill.
+const MAX_FILL: u32 = 1 << 24;
+
+/// A zeroed buffer for a list the host fills.
+pub fn zeroed_vec<T: Copy>(len: u32) -> Result<Vec<T>, Fail> {
+    if len > MAX_FILL {
+        return Err(Fail::new(
+            status::LIMIT,
+            "a list longer than 16777216 elements",
+        ));
+    }
+    // SAFETY: only numbers and handles are filled (checked by the generator), for which all
+    // zero bits are a value.
+    Ok(vec![unsafe { core::mem::zeroed::<T>() }; len as usize])
+}
+
+/// Pushes a callback's list result into the host's sink.
+///
+/// # Safety
+/// `sink` is the host's sink for the callback.
+pub unsafe fn push_list<W, N>(
+    sink: *const ListSink<N>,
+    list: &[W],
+    mut conv: impl FnMut(&W, &mut Cx<'_>) -> Result<N, Fail>,
+    cx: &mut Cx<'_>,
+) -> Result<(), Fail> {
+    // SAFETY: the caller's contract.
+    let sink = unsafe { deref(sink) }?;
+    for v in list {
+        let n = conv(v, cx)?;
+        // SAFETY: the host's sink; the element lives during the push.
+        unsafe { (sink.push)(sink.state, &raw const n) };
+    }
+    Ok(())
+}

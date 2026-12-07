@@ -1,0 +1,347 @@
+//! The manifest of a Soulshale WebAssembly plugin and its capabilities.
+//!
+//! The manifest is TOML in the component's custom section `soulshale:manifest`, written by
+//! `soulshale-wasm pack`: who the plugin is, the minimum minor of each interface it imports
+//! (`api`, taken from its imports), the capabilities it requests (`permissions`) and its
+//! limits. The layer reads it before it compiles the component.
+
+use std::collections::BTreeMap;
+use std::fmt::Write as _;
+
+mod caps {
+    include!(concat!(env!("OUT_DIR"), "/caps.rs"));
+}
+
+pub use caps::{CAPABILITIES, INTERFACES};
+
+/// The name of the custom section.
+pub const SECTION: &str = "soulshale:manifest";
+
+/// The capability of the guest's own files (`/data`), granted by default.
+pub const STORAGE: &str = "storage";
+
+/// How a guest's instances are kept.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Threading {
+    /// One instance whose state every world sees; its calls run one after another with the
+    /// other shared guests.
+    #[default]
+    Shared,
+    /// One instance per owner (each world, and the global owner); they run in parallel.
+    PerOwner,
+}
+
+/// A plugin's manifest.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Manifest {
+    /// Its id (`[a-z0-9_-]`, unique on the server).
+    pub id: String,
+    /// Its display name.
+    pub name: String,
+    /// Its version.
+    pub version: String,
+    /// Its authors.
+    pub authors: Vec<String>,
+    /// What it does.
+    pub description: String,
+    /// Its website.
+    pub website: String,
+    /// The minimum minor of each interface it imports (`soulshale.players` → 3).
+    pub api: BTreeMap<String, u16>,
+    /// The capabilities it requests.
+    pub permissions: Vec<String>,
+    /// Linear memory it may grow to, in MiB (the operator caps it).
+    pub memory_mib: Option<u32>,
+    /// The hard deadline of tick callbacks in milliseconds (the operator caps it).
+    pub deadline_ms: Option<u32>,
+    /// How its instances are kept.
+    pub threading: Threading,
+}
+
+fn string(table: &toml::Table, key: &str) -> String {
+    table
+        .get(key)
+        .and_then(toml::Value::as_str)
+        .unwrap_or_default()
+        .to_owned()
+}
+
+fn strings(table: &toml::Table, key: &str) -> Vec<String> {
+    table
+        .get(key)
+        .and_then(toml::Value::as_array)
+        .map(|a| {
+            a.iter()
+                .filter_map(toml::Value::as_str)
+                .map(str::to_owned)
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+fn number(table: &toml::Table, key: &str) -> Result<Option<u32>, String> {
+    match table.get(key) {
+        None => Ok(None),
+        Some(v) => v
+            .as_integer()
+            .and_then(|n| u32::try_from(n).ok())
+            .map(Some)
+            .ok_or_else(|| format!("`{key}` must be a positive number")),
+    }
+}
+
+/// Whether an id is valid: 1 to 64 of `a-z`, `0-9`, `_` and `-`.
+pub fn valid_id(id: &str) -> bool {
+    !id.is_empty()
+        && id.len() <= 64
+        && id
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_' || b == b'-')
+}
+
+impl Manifest {
+    /// Parses a manifest.
+    ///
+    /// # Errors
+    /// Invalid TOML, an invalid id, or a field of the wrong type.
+    pub fn parse(text: &str) -> Result<Manifest, String> {
+        let table: toml::Table = text.parse().map_err(|e| format!("{e}"))?;
+        let id = string(&table, "id");
+        if !valid_id(&id) {
+            return Err(format!(
+                "`id` \"{id}\" must be 1 to 64 of a-z, 0-9, _ and -"
+            ));
+        }
+        let mut api = BTreeMap::new();
+        if let Some(t) = table.get("api").and_then(toml::Value::as_table) {
+            for (name, v) in t {
+                let minor = v
+                    .as_integer()
+                    .and_then(|n| u16::try_from(n).ok())
+                    .ok_or_else(|| format!("`api.{name}` must be a minor version"))?;
+                api.insert(name.clone(), minor);
+            }
+        }
+        let threading = match table.get("threading").and_then(toml::Value::as_str) {
+            None | Some("shared") => Threading::Shared,
+            Some("per-owner") => Threading::PerOwner,
+            Some(other) => {
+                return Err(format!(
+                    "`threading` \"{other}\" must be \"shared\" or \"per-owner\""
+                ));
+            }
+        };
+        let name = string(&table, "name");
+        Ok(Manifest {
+            name: if name.is_empty() { id.clone() } else { name },
+            id,
+            version: string(&table, "version"),
+            authors: strings(&table, "authors"),
+            description: string(&table, "description"),
+            website: string(&table, "website"),
+            api,
+            permissions: strings(&table, "permissions"),
+            memory_mib: number(&table, "memory")?,
+            deadline_ms: number(&table, "deadline")?,
+            threading,
+        })
+    }
+
+    /// The manifest as TOML.
+    pub fn to_toml(&self) -> String {
+        let mut out = String::new();
+        let quote = |s: &str| toml::Value::String(s.to_owned()).to_string();
+        let list = |v: &[String]| {
+            format!(
+                "[{}]",
+                v.iter().map(|s| quote(s)).collect::<Vec<_>>().join(", ")
+            )
+        };
+        let _ = writeln!(out, "id = {}", quote(&self.id));
+        let _ = writeln!(out, "name = {}", quote(&self.name));
+        let _ = writeln!(out, "version = {}", quote(&self.version));
+        let _ = writeln!(out, "authors = {}", list(&self.authors));
+        let _ = writeln!(out, "description = {}", quote(&self.description));
+        let _ = writeln!(out, "website = {}", quote(&self.website));
+        let _ = writeln!(out, "permissions = {}", list(&self.permissions));
+        if let Some(m) = self.memory_mib {
+            let _ = writeln!(out, "memory = {m}");
+        }
+        if let Some(d) = self.deadline_ms {
+            let _ = writeln!(out, "deadline = {d}");
+        }
+        if self.threading == Threading::PerOwner {
+            let _ = writeln!(out, "threading = \"per-owner\"");
+        }
+        let _ = writeln!(out, "\n[api]");
+        for (name, minor) in &self.api {
+            let _ = writeln!(out, "{} = {minor}", quote(name));
+        }
+        out
+    }
+}
+
+/// What a component holds: its manifest (if packed) and its imports.
+#[derive(Debug, Default)]
+pub struct Component {
+    /// The manifest, if the component has one.
+    pub manifest: Option<Result<Manifest, String>>,
+    /// The names of its instance imports, e.g. `soulshale:players/api@2.3.0`.
+    pub imports: Vec<String>,
+    /// The byte range of each manifest section (header included).
+    sections: Vec<std::ops::Range<usize>>,
+}
+
+/// The length of an unsigned LEB128 number.
+fn leb_len(mut n: usize) -> usize {
+    let mut len = 1;
+    while n >= 0x80 {
+        n >>= 7;
+        len += 1;
+    }
+    len
+}
+
+fn leb(mut n: usize, out: &mut Vec<u8>) {
+    loop {
+        let byte = (n & 0x7f) as u8;
+        n >>= 7;
+        if n == 0 {
+            out.push(byte);
+            return;
+        }
+        out.push(byte | 0x80);
+    }
+}
+
+/// Reads a component's manifest and imports.
+///
+/// # Errors
+/// Not a component, or a malformed one.
+pub fn read(bytes: &[u8]) -> Result<Component, String> {
+    let mut component = Component::default();
+    let mut depth = 0usize;
+    let mut is_component = false;
+    for payload in wasmparser::Parser::new(0).parse_all(bytes) {
+        let payload = payload.map_err(|e| format!("{e}"))?;
+        match payload {
+            wasmparser::Payload::Version { encoding, .. } => {
+                if depth == 0 {
+                    is_component = encoding == wasmparser::Encoding::Component;
+                }
+                depth += 1;
+            }
+            wasmparser::Payload::End(_) => depth = depth.saturating_sub(1),
+            wasmparser::Payload::ComponentImportSection(reader) if depth == 1 => {
+                for import in reader {
+                    let import = import.map_err(|e| format!("{e}"))?;
+                    component.imports.push(import.name.name.to_owned());
+                }
+            }
+            wasmparser::Payload::CustomSection(reader)
+                if depth == 1 && reader.name() == SECTION =>
+            {
+                let range = reader.range();
+                let (start, end) = (
+                    usize::try_from(range.start).unwrap_or(usize::MAX),
+                    usize::try_from(range.end).unwrap_or(usize::MAX),
+                );
+                let header = 1 + leb_len(end.saturating_sub(start));
+                component.sections.push(start.saturating_sub(header)..end);
+                let text = String::from_utf8_lossy(reader.data()).into_owned();
+                component.manifest = Some(Manifest::parse(&text));
+            }
+            _ => {}
+        }
+    }
+    if !is_component {
+        return Err("not a WebAssembly component (build for wasm32-wasip2)".to_owned());
+    }
+    Ok(component)
+}
+
+/// The component with `manifest` as its manifest section (an old one replaced).
+///
+/// # Errors
+/// Not a component.
+pub fn write(bytes: &[u8], manifest: &Manifest) -> Result<Vec<u8>, String> {
+    let component = read(bytes)?;
+    let mut out = Vec::with_capacity(bytes.len() + 1024);
+    let mut at = 0;
+    for range in &component.sections {
+        out.extend_from_slice(&bytes[at..range.start]);
+        at = range.end;
+    }
+    out.extend_from_slice(&bytes[at..]);
+    let text = manifest.to_toml();
+    let mut body = Vec::new();
+    leb(SECTION.len(), &mut body);
+    body.extend_from_slice(SECTION.as_bytes());
+    body.extend_from_slice(text.as_bytes());
+    out.push(0);
+    leb(body.len(), &mut out);
+    out.extend_from_slice(&body);
+    Ok(out)
+}
+
+/// The interface (`soulshale.players`) and minor of an import name
+/// (`soulshale:players/api@2.3.0`); none for other imports (WASI, `soulshale:core`).
+pub fn interface_of(import: &str) -> Option<(&'static str, u16)> {
+    let (package, version) = import.split_once("/api@")?;
+    let minor = version.split('.').nth(1)?.parse().ok()?;
+    INTERFACES
+        .iter()
+        .find(|(_, p, _)| *p == package)
+        .map(|(name, _, _)| (*name, minor))
+}
+
+/// The minimum minor of each interface the imports name.
+pub fn api(imports: &[String]) -> BTreeMap<String, u16> {
+    imports
+        .iter()
+        .filter_map(|i| interface_of(i))
+        .map(|(name, minor)| (name.to_owned(), minor))
+        .collect()
+}
+
+/// The capability of a function.
+pub fn capability(interface: &str, function: &str) -> Option<&'static str> {
+    CAPABILITIES
+        .iter()
+        .find(|(i, f, _, _)| *i == interface && *f == function)
+        .map(|(_, _, cap, _)| *cap)
+}
+
+/// Whether a capability is dangerous (never granted automatically).
+pub fn dangerous(capability: &str) -> bool {
+    CAPABILITIES
+        .iter()
+        .any(|(_, _, cap, d)| *d && *cap == capability)
+}
+
+/// Whether a capability exists.
+pub fn known(capability: &str) -> bool {
+    capability == STORAGE || CAPABILITIES.iter().any(|(_, _, cap, _)| *cap == capability)
+}
+
+/// Every safe capability of the interfaces `api` names, and `storage`.
+pub fn safe_capabilities(api: &BTreeMap<String, u16>) -> Vec<String> {
+    let mut out: Vec<String> = CAPABILITIES
+        .iter()
+        .filter(|(i, _, _, d)| !d && api.contains_key(*i))
+        .map(|(_, _, cap, _)| (*cap).to_owned())
+        .collect();
+    out.push(STORAGE.to_owned());
+    out.sort();
+    out.dedup();
+    out
+}
+
+/// The functions of a capability, as `interface.function`.
+pub fn functions_of(capability: &str) -> Vec<String> {
+    CAPABILITIES
+        .iter()
+        .filter(|(_, _, cap, _)| *cap == capability)
+        .map(|(i, f, _, _)| format!("{}.{f}", i.trim_start_matches("soulshale.")))
+        .collect()
+}

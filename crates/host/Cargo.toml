@@ -1,0 +1,29 @@
+[package]
+name = "soulshale-wasm"
+description = "The WebAssembly plugin layer of Soulshale: a native plugin that runs plugins built as WebAssembly components, sandboxed, with wasmtime."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+async-trait = "0.1"
+bytes = "1"
+sha2.workspace = true
+soulshale-abi.workspace = true
+soulshale-wasm-manifest.workspace = true
+tokio = { version = "1", default-features = false }
+toml_edit = "0.25"
+wasmtime.workspace = true
+wasmtime-wasi = { workspace = true, features = ["p2"] }
+
+[build-dependencies]
+soulshale-wasm-gen.workspace = true
+
+[lints]
+workspace = true

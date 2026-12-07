@@ -1,2 +1,49 @@
 # soulshale-wasm
-Optional WebAssembly plugin layer for Soulshale
+
+The WebAssembly plugin layer of Soulshale: a native plugin (`wasm`) that runs plugins built as
+WebAssembly components with [wasmtime](https://wasmtime.dev), each sandboxed, with the same
+plugin API as native plugins. See [docs/wasm-plugins.md](docs/wasm-plugins.md).
+
+## Layout
+
+| Path | What it is |
+|---|---|
+| `crates/gen` | `soulshale-wasm-gen`: generates the WIT, the host glue, the guest adapter, the capability table and the tests' fake host from the plugin ABI's definition (`soulshale-abi`) |
+| `wit/` | The generated WIT packages guests build against (checked in; `--check` in CI) |
+| `crates/host` | `soulshale-wasm`: the layer (wasmtime, permissions, deadlines, domains, `/wasm`) |
+| `crates/guest` | `soulshale-wasm-guest`: the guest adapter, the plugin ABI's host inside a component |
+| `crates/manifest` | The manifest in the component and the capabilities |
+| `crates/pack` | `soulshale-wasm pack` / `inspect` |
+| `sdk/c` | The C/C++ SDK (`build.sh`, with wasi-sdk) |
+| `examples/` | `hello` (Rust), `hello-c` (C), `conformance` (every function of the ABI) |
+| `tests/guests/hostile` | The hostile guest of the sandbox suite |
+| `package/` | The layer's `plugin.toml` |
+
+Everything generated comes from one model of the ABI, so the WIT, the glue and the adapter
+cannot disagree. A new ABI minor: update the `soulshale-abi` pin, run
+`cargo run -p soulshale-wasm-gen -- wit`, build.
+
+## Building
+
+```sh
+cargo build --release -p soulshale-wasm          # the layer: target/release/libsoulshale_wasm.so
+cargo build --release --target wasm32-wasip2 -p soulshale-wasm-example-hello
+cargo run -p soulshale-wasm-pack -- pack target/wasm32-wasip2/release/soulshale_wasm_example_hello.wasm \
+    --manifest examples/hello/wasm-plugin.toml
+```
+
+## Checks
+
+```sh
+scripts/quick-check.sh   # formatting, clippy (native and wasm32-wasip2)
+scripts/check.sh         # everything CI runs: the quick checks, the WIT check, all tests
+```
+
+The tests run the layer against a generated fake host: the conformance plugin calls every
+function of every interface through WebAssembly; the sandbox suite runs hostile guests; the
+C SDK test runs when `WASI_SDK_PATH` points to wasi-sdk. The benchmark of the crossing costs:
+`cargo test --release -p soulshale-wasm --test bench -- --ignored --nocapture`.
+
+## Licence
+
+Apache 2.0.

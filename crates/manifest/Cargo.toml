@@ -1,0 +1,19 @@
+[package]
+name = "soulshale-wasm-manifest"
+description = "The manifest of a Soulshale WebAssembly plugin (a custom section of the component) and its capabilities."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+toml.workspace = true
+wasmparser.workspace = true
+
+[build-dependencies]
+soulshale-wasm-gen.workspace = true
+
+[lints]
+workspace = true
