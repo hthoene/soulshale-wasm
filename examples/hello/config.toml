@@ -1,0 +1,2 @@
+# The message players see when they join; markup like <gold> works.
+greeting = "<gold>Welcome, {name}!"

@@ -1,0 +1,280 @@
+//! Domains: the locks guest calls run under (design §2.3). A shared guest runs in the shared
+//! domain `S`; a per-owner guest's instance runs in its owner's domain `O(w)`. A thread takes
+//! the domain of its callback's owner first (once, at its outermost guest call; nested calls
+//! reuse it, because host calls never cross owners), then `S`. With this one order there is no
+//! cycle, so no deadlock. Every domain is re-entrant on its thread. Debug builds check the order.
+
+use std::cell::{Cell, RefCell};
+use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
+use std::sync::{Arc, Condvar, Mutex, PoisonError, RwLock};
+use std::time::Instant;
+
+/// An owner whose domain a thread holds.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub enum OwnerKey {
+    /// A world, by index.
+    World(u32),
+    /// The global owner (also background threads and callbacks without a context).
+    Global,
+}
+
+/// What an outermost guest call takes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Hold {
+    /// One owner's domain.
+    Owner(OwnerKey),
+    /// Every world's domain and the global one (an exclusive callback).
+    Exclusive,
+}
+
+static THREADS: AtomicU64 = AtomicU64::new(1);
+
+thread_local! {
+    static THREAD: u64 = THREADS.fetch_add(1, Ordering::Relaxed);
+    static CURRENT: Cell<Option<Hold>> = const { Cell::new(None) };
+    /// The ranks this thread holds (debug builds check the order).
+    static RANKS: RefCell<Vec<u64>> = const { RefCell::new(Vec::new()) };
+}
+
+/// A re-entrant lock with a rank in the lock order. Taking it free or again is one atomic
+/// operation; only a thread that has to wait sleeps (and is timed).
+#[derive(Debug)]
+pub struct Domain {
+    rank: u64,
+    /// The thread that holds it (0: free).
+    owner: AtomicU64,
+    /// How often its holder took it; only the holder touches it.
+    depth: AtomicU32,
+    /// Threads sleeping until it is free.
+    waiters: AtomicU32,
+    sleep: Mutex<()>,
+    free: Condvar,
+    /// Nanoseconds threads waited for it.
+    pub waited: AtomicU64,
+}
+
+impl Domain {
+    fn new(rank: u64) -> Domain {
+        Domain {
+            rank,
+            owner: AtomicU64::new(0),
+            depth: AtomicU32::new(0),
+            waiters: AtomicU32::new(0),
+            sleep: Mutex::new(()),
+            free: Condvar::new(),
+            waited: AtomicU64::new(0),
+        }
+    }
+
+    /// Takes the domain (again, on the thread that holds it).
+    pub fn lock(self: &Arc<Self>) -> Guard {
+        let me = THREAD.with(|t| *t);
+        // Only this thread stores its own id, so it sees it whenever it holds the domain.
+        if self.owner.load(Ordering::Relaxed) == me {
+            self.depth.fetch_add(1, Ordering::Relaxed);
+            return Guard(Arc::clone(self));
+        }
+        #[cfg(debug_assertions)]
+        RANKS.with_borrow_mut(|r| {
+            assert!(
+                r.iter().all(|held| *held < self.rank),
+                "domain lock order violated: rank {} after {r:?}",
+                self.rank
+            );
+            r.push(self.rank);
+        });
+        if self
+            .owner
+            .compare_exchange(0, me, Ordering::SeqCst, Ordering::Relaxed)
+            .is_err()
+        {
+            self.wait(me);
+        }
+        self.depth.store(1, Ordering::Relaxed);
+        Guard(Arc::clone(self))
+    }
+
+    /// Sleeps until the domain is free and takes it. A waiter counts itself before it tries
+    /// again, and the holder frees the domain before it looks for waiters, so a wake-up is
+    /// never lost.
+    fn wait(&self, me: u64) {
+        let start = Instant::now();
+        let mut sleep = self.sleep.lock().unwrap_or_else(PoisonError::into_inner);
+        self.waiters.fetch_add(1, Ordering::SeqCst);
+        while self
+            .owner
+            .compare_exchange(0, me, Ordering::SeqCst, Ordering::Relaxed)
+            .is_err()
+        {
+            sleep = self
+                .free
+                .wait(sleep)
+                .unwrap_or_else(PoisonError::into_inner);
+        }
+        self.waiters.fetch_sub(1, Ordering::SeqCst);
+        drop(sleep);
+        let waited = u64::try_from(start.elapsed().as_nanos()).unwrap_or(u64::MAX);
+        self.waited.fetch_add(waited, Ordering::Relaxed);
+    }
+
+    fn unlock(&self) {
+        if self.depth.fetch_sub(1, Ordering::Relaxed) != 1 {
+            return;
+        }
+        #[cfg(debug_assertions)]
+        RANKS.with_borrow_mut(|r| {
+            if let Some(i) = r.iter().rposition(|x| *x == self.rank) {
+                r.remove(i);
+            }
+        });
+        self.owner.store(0, Ordering::SeqCst);
+        if self.waiters.load(Ordering::SeqCst) > 0 {
+            // Taking the sleep lock waits until a waiter that counted itself sleeps.
+            drop(self.sleep.lock().unwrap_or_else(PoisonError::into_inner));
+            self.free.notify_one();
+        }
+    }
+}
+
+/// A held domain; released on drop.
+#[derive(Debug)]
+pub struct Guard(Arc<Domain>);
+
+impl Drop for Guard {
+    fn drop(&mut self) {
+        self.0.unlock();
+    }
+}
+
+/// The domains taken by an outermost guest call; released (and the thread's hold cleared) on
+/// drop.
+#[derive(Debug)]
+pub struct Held {
+    _first: Guard,
+    _rest: Vec<Guard>,
+}
+
+impl Drop for Held {
+    fn drop(&mut self) {
+        CURRENT.with(|c| c.set(None));
+    }
+}
+
+/// Every domain.
+#[derive(Debug)]
+pub struct Domains {
+    worlds: RwLock<Vec<Arc<Domain>>>,
+    global: Arc<Domain>,
+    /// The shared domain `S`.
+    pub shared: Arc<Domain>,
+}
+
+impl Default for Domains {
+    fn default() -> Self {
+        Domains {
+            worlds: RwLock::new(Vec::new()),
+            global: Arc::new(Domain::new(u64::MAX - 1)),
+            shared: Arc::new(Domain::new(u64::MAX)),
+        }
+    }
+}
+
+impl Domains {
+    /// The domain of an owner.
+    pub fn owner(&self, key: OwnerKey) -> Arc<Domain> {
+        let OwnerKey::World(index) = key else {
+            return Arc::clone(&self.global);
+        };
+        let i = index as usize;
+        if let Some(d) = self
+            .worlds
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get(i)
+        {
+            return Arc::clone(d);
+        }
+        let mut worlds = self.worlds.write().unwrap_or_else(PoisonError::into_inner);
+        while worlds.len() <= i {
+            let rank = worlds.len() as u64;
+            worlds.push(Arc::new(Domain::new(rank)));
+        }
+        Arc::clone(&worlds[i])
+    }
+
+    /// Takes what an outermost call holds.
+    pub fn enter(&self, hold: Hold) -> Held {
+        let held = match hold {
+            Hold::Owner(key) => Held {
+                _first: self.owner(key).lock(),
+                _rest: Vec::new(),
+            },
+            Hold::Exclusive => {
+                let worlds: Vec<Arc<Domain>> = self
+                    .worlds
+                    .read()
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .clone();
+                // The worlds first, then the global one: the lock order.
+                let rest = worlds.iter().map(Domain::lock).collect();
+                let global = self.global.lock();
+                Held {
+                    _first: global,
+                    _rest: rest,
+                }
+            }
+        };
+        CURRENT.with(|c| c.set(Some(hold)));
+        held
+    }
+
+    /// The time threads waited for each domain, in nanoseconds: the shared one and all
+    /// owners'.
+    pub fn waited(&self) -> (u64, u64) {
+        let owners: u64 = self
+            .worlds
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .iter()
+            .map(|d| d.waited.load(Ordering::Relaxed))
+            .sum::<u64>()
+            + self.global.waited.load(Ordering::Relaxed);
+        (self.shared.waited.load(Ordering::Relaxed), owners)
+    }
+}
+
+/// What the calling thread holds, if it runs inside a guest call.
+pub fn current() -> Option<Hold> {
+    CURRENT.with(Cell::get)
+}
+
+#[cfg(test)]
+#[allow(clippy::expect_used, reason = "a test: a failed step fails it")]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn excludes_other_threads_and_reenters() {
+        let domain = Arc::new(Domain::new(0));
+        // A read and a write that are not one atomic step: lost updates show a broken lock.
+        let count = Arc::new(AtomicU64::new(0));
+        let threads: Vec<_> = (0..4)
+            .map(|_| {
+                let (domain, count) = (Arc::clone(&domain), Arc::clone(&count));
+                std::thread::spawn(move || {
+                    for _ in 0..20_000 {
+                        let _outer = domain.lock();
+                        let _inner = domain.lock();
+                        let n = count.load(Ordering::Relaxed);
+                        count.store(n + 1, Ordering::Relaxed);
+                    }
+                })
+            })
+            .collect();
+        for t in threads {
+            t.join().expect("a thread panicked");
+        }
+        assert_eq!(count.load(Ordering::Relaxed), 80_000);
+        assert_eq!(domain.owner.load(Ordering::Relaxed), 0, "free again");
+    }
+}

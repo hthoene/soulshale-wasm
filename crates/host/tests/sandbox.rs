@@ -1,0 +1,185 @@
+//! The sandbox suite: hostile guests (endless loop, memory bomb, stack overflow, forged
+//! handles, files outside `/data`, an ungranted function, a dangerous capability without a
+//! grant, a trap in the middle of an event, a crash in `load`), a reload while tasks are
+//! queued, and a per-owner guest across worlds. The server (the fake host) keeps running and
+//! only the guest at fault turns red.
+
+#![allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    reason = "a test: a failed step fails it"
+)]
+
+mod common;
+
+use common::{chat, child, global, host, install, logged, results, run_tasks, wasm_command, world};
+use soulshale_abi::v2::{hosting::child_state, status};
+
+fn mode(dir: &std::path::Path, id: &str, mode: &str) {
+    std::fs::create_dir_all(dir.join(id)).unwrap();
+    std::fs::write(dir.join(id).join("mode"), mode).unwrap();
+}
+
+#[test]
+fn hostile_guests_stay_in_their_sandbox() {
+    let wasm = common::build_guests(&["soulshale-wasm-test-hostile"]).remove(0);
+    let dir = common::folder("sandbox");
+    std::fs::write(
+        dir.join("permissions.toml"),
+        "auto-grant = \"safe\"\n[grants]\n[limits.memory]\nmemory = 16\n[limits.loop]\ndeadline = 20\n",
+    )
+    .unwrap();
+    let ids = [
+        "loop",
+        "memory",
+        "stack",
+        "handles",
+        "files",
+        "denied",
+        "event-trap",
+        "tasks",
+        "panic-load",
+    ];
+    for id in ids {
+        mode(&dir, id, id);
+        install(&dir, &wasm, id, &[], |_| {});
+    }
+    // Loads after `event-trap` (plugins load by id), so its handler runs second: the SDK skips
+    // cancelled events.
+    mode(&dir, "veto", "event");
+    install(&dir, &wasm, "veto", &[], |_| {});
+    // Requests a dangerous capability nobody granted: it must not load.
+    mode(&dir, "console", "denied");
+    install(&dir, &wasm, "console", &["commands.console"], |_| {});
+    // One instance per world.
+    mode(&dir, "count", "count");
+    install(&dir, &wasm, "count", &[], |m| {
+        m.threading = soulshale_wasm_manifest::Threading::PerOwner;
+    });
+
+    common::start();
+
+    // Refused before it runs, with the line to add.
+    assert!(
+        child("console").is_none(),
+        "an ungranted dangerous capability refuses the load"
+    );
+    assert!(
+        logged("console = [\"commands.console\"]"),
+        "the log shows the line to add"
+    );
+    // A panic in `load` (a trap) refuses the guest and counts for the crash-loop rule.
+    assert!(child("panic-load").is_none_or(|c| c.removed));
+    assert!(dir.join(".cache/panic-load.crashes").exists());
+
+    // Forged and released handles are refused by the layer; nothing reaches the host.
+    let r = results(&dir, "handles");
+    assert!(
+        r.iter()
+            .any(|l| l.starts_with("forged ") && l != "forged 0"),
+        "{r:?}"
+    );
+    assert!(
+        r.iter()
+            .any(|l| l.starts_with("released ") && l != "released 0"),
+        "{r:?}"
+    );
+    assert!(
+        !host().calls.contains(&"items.count"),
+        "a forged handle never reaches the host"
+    );
+
+    // Only its own folder exists.
+    let r = results(&dir, "files");
+    for line in ["etc false", "parent false", "own true"] {
+        assert!(r.iter().any(|l| l == line), "{line}: {r:?}");
+    }
+
+    // A function it does not request answers DENIED.
+    let r = results(&dir, "denied");
+    assert!(
+        r.iter()
+            .any(|l| l == &format!("console {}", status::DENIED)),
+        "{r:?}"
+    );
+
+    // An event handler's change is written back; a trap in the middle leaves the event as it
+    // was and turns only that guest red.
+    let after = chat(world(0), "hi");
+    let trap = child("event-trap").unwrap();
+    let veto = child("veto").unwrap();
+    assert!(
+        after.contains(&(trap.id, false)),
+        "the trap left the event as it was: {after:?}"
+    );
+    assert!(
+        after.contains(&(veto.id, true)),
+        "`veto` cancels the chat: {after:?}"
+    );
+    assert_eq!(
+        trap.state,
+        child_state::DISABLED,
+        "a trap disables the guest at once"
+    );
+    assert!(logged("event-trap crashed"));
+
+    // Runaway code: the hard deadline stops an endless loop, the limit a memory bomb, the
+    // stack a recursion. Each only stops its own guest.
+    run_tasks(world(0));
+    for id in ["loop", "memory", "stack"] {
+        assert_eq!(
+            child(id).unwrap().state,
+            child_state::DISABLED,
+            "{id} is stopped"
+        );
+        assert!(
+            logged(&format!("{id} crashed")),
+            "{id}: the crash is logged"
+        );
+    }
+    // The layer removes the crashed guests in the next global phase.
+    run_tasks(global());
+    for id in ["loop", "memory", "stack", "event-trap"] {
+        assert!(child(id).unwrap().removed, "{id} is removed");
+    }
+
+    per_owner_reload_and_commands(&dir);
+
+    common::stop();
+    assert!(
+        host().children.iter().all(|c| c.removed),
+        "the layer removes every guest"
+    );
+}
+
+/// A per-owner guest across worlds, a reload while a task is queued, and `/wasm`.
+fn per_owner_reload_and_commands(dir: &std::path::Path) {
+    // Per owner: an instance for each world, each replaying `load` and `enable`.
+    run_tasks(world(0));
+    run_tasks(world(1));
+    let r = results(dir, "count");
+    assert_eq!(r.iter().filter(|l| *l == "load count").count(), 3, "{r:?}");
+    assert!(r.iter().filter(|l| *l == "tick").count() >= 3, "{r:?}");
+
+    // Reload while a task is queued: the old build's task never runs, nothing leaks into the
+    // new build, and the new build queues its own.
+    let before = child("tasks").unwrap();
+    assert_eq!(wasm_command(4, &[("plugin", "tasks")]), 1);
+    run_tasks(global());
+    assert!(child("tasks").unwrap().id != before.id, "a new child");
+    assert!(
+        host()
+            .children
+            .iter()
+            .any(|c| c.id == before.id && c.removed)
+    );
+    let r = results(dir, "tasks");
+    assert_eq!(r.iter().filter(|l| *l == "load tasks").count(), 2, "{r:?}");
+    assert!(r.iter().any(|l| l == "disable tasks"), "{r:?}");
+    assert!(!r.iter().any(|l| l == "a queued task ran"), "{r:?}");
+
+    // The commands answer.
+    assert_eq!(wasm_command(1, &[]), 1);
+    assert_eq!(wasm_command(2, &[("plugin", "loop")]), 1);
+    assert!(host().messages.iter().any(|m| m.contains("crashed")));
+}

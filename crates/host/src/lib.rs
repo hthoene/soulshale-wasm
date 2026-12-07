@@ -1,0 +1,679 @@
+//! `soulshale-wasm`: the WebAssembly plugin layer of Soulshale.
+//!
+//! A native plugin (id `wasm`) that runs plugins built as WebAssembly components, each in a
+//! sandbox of its own: it can call only the functions of the plugin ABI it was granted, it
+//! reaches only its own folder, a runaway loop or a crash stops only it, and the server keeps
+//! running. Each guest is a child plugin of the layer (`soulshale.hosting` 2.1), so the host
+//! attributes its time, registrations and crashes to it as to a native plugin.
+//!
+//! The folder `plugins/wasm/` holds the guests (`*.wasm`), the operator's
+//! `permissions.toml`, the compiled code (`.cache/`) and each guest's own folder.
+
+#![allow(
+    unsafe_code,
+    reason = "the layer is a native plugin: it implements and calls the plugin ABI, a C ABI"
+)]
+
+use std::collections::BTreeMap;
+use std::panic::AssertUnwindSafe;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, OnceLock, PoisonError, RwLock};
+
+use soulshale_abi::v2::hosting::{ChildPlugin, Hosting, child_state};
+use soulshale_abi::v2::scheduler::{Scheduler, TaskSpec};
+use soulshale_abi::v2::{
+    ABI_MAJOR, ABI_MINOR, Ctx, HostRoot, Owner, PluginId, PluginInfo, Status, Str, owner,
+    panic_strategy, plugin_flag, status,
+};
+use wasmtime::component::Linker;
+
+mod command;
+mod domain;
+mod engine;
+mod guest;
+mod handles;
+mod logpipe;
+mod native;
+mod perms;
+mod rt;
+mod state;
+
+/// The generated glue between the guests' imports and exports and the native tables.
+#[allow(
+    clippy::all,
+    clippy::pedantic,
+    unused_parens,
+    unused_imports,
+    unreachable_code,
+    missing_docs,
+    reason = "generated from the ABI's definition"
+)]
+mod glue {
+    use crate::rt::{self, Convert, Cx, Entry, Fail};
+    use crate::state::State;
+    use wasmtime::component::{
+        ComponentType, Instance, Lift, Linker, LinkerInstance, Lower, TypedFunc,
+    };
+    use wasmtime::{Store, StoreContextMut};
+
+    include!(concat!(env!("OUT_DIR"), "/glue.rs"));
+}
+
+use domain::{Domains, Hold, OwnerKey};
+use guest::{Guest, Status as GuestStatus};
+
+/// Something the layer does in the next global phase, outside of any guest call.
+#[derive(Debug)]
+pub enum Action {
+    /// Removes a crashed guest's instances and child (it stays listed as crashed).
+    Teardown(String),
+    /// Loads a guest again from its file (or for the first time); `None`: every guest and
+    /// every new file.
+    Reload(Option<String>, command::Reply),
+}
+
+/// The layer.
+pub struct Layer {
+    /// The host's root table.
+    pub root: &'static HostRoot,
+    /// The layer's plugin id.
+    pub id: PluginId,
+    /// The native tables of the interfaces guests reach.
+    pub tables: glue::Tables,
+    hosting: &'static Hosting,
+    scheduler: &'static Scheduler,
+    /// `plugins/wasm/`.
+    pub dir: PathBuf,
+    /// The domains guest calls run under.
+    pub domains: Domains,
+    /// The guests, in load order.
+    pub guests: RwLock<Vec<Arc<Guest>>>,
+    /// The operator's grants and limits.
+    pub perms: Mutex<perms::Perms>,
+    actions: Mutex<Vec<Action>>,
+    queued: AtomicBool,
+    enabled: AtomicBool,
+}
+
+static LAYER: OnceLock<Layer> = OnceLock::new();
+
+/// The layer, once loaded.
+pub fn layer() -> Option<&'static Layer> {
+    LAYER.get()
+}
+
+/// Bits of a guest's flags its child keeps.
+const CHILD_FLAGS: u32 = plugin_flag::REGION_SAFE;
+
+impl Layer {
+    /// What an outermost entry with `ctx` holds: its owner's domain (or all of them).
+    pub(crate) fn hold_of(&self, ctx: Ctx) -> Hold {
+        if ctx.is_null() {
+            return Hold::Owner(OwnerKey::Global);
+        }
+        let mut out = core::mem::MaybeUninit::<Owner>::uninit();
+        // SAFETY: the host's table; `ctx` is the context the host passed to the callback.
+        if unsafe { (self.scheduler.current)(ctx, out.as_mut_ptr()) } != status::OK {
+            return Hold::Owner(OwnerKey::Global);
+        }
+        // SAFETY: written by the host on OK.
+        let o = unsafe { out.assume_init() };
+        match o.kind {
+            owner::WORLD | owner::REGION | owner::ENTITY => {
+                Hold::Owner(OwnerKey::World(o.world.index))
+            }
+            owner::EXCLUSIVE => Hold::Exclusive,
+            _ => Hold::Owner(OwnerKey::Global),
+        }
+    }
+
+    /// Changes a child's state.
+    pub fn child_state(&self, child: PluginId, state: u32) {
+        if child != 0 {
+            // SAFETY: the host's table.
+            let _ = unsafe { (self.hosting.set_child_state)(self.id, child, state) };
+        }
+    }
+
+    /// Releases a handle a guest still held (an item stack is logged as SNBT first).
+    pub fn release(&self, guest: &Guest, kind: usize, host: u64) {
+        let child = guest.child();
+        if kind == 0
+            && let Some(items) = self.tables.items
+        {
+            // SAFETY: the host's table; the buffer lives during the call.
+            let snbt = native::read_string(|b| unsafe { (items.to_snbt)(child, host, b) });
+            if let Ok(snbt) = snbt {
+                native::warn(&format!(
+                    "{}: dropped an item stack it held: {snbt}",
+                    guest.id
+                ));
+            }
+        }
+        let name = glue::HANDLE_KINDS.get(kind).copied().unwrap_or("handle");
+        if glue::release(&self.tables, child, kind, host) != status::OK {
+            native::warn(&format!("{}: could not release a {name} it held", guest.id));
+        }
+    }
+
+    /// Does `action` in the next global phase.
+    pub fn defer(&self, action: Action) {
+        self.actions
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .push(action);
+        if self.queued.swap(true, Ordering::AcqRel) {
+            return;
+        }
+        let spec = TaskSpec {
+            size: soulshale_abi::size_of::<TaskSpec>(),
+            owner: Owner {
+                kind: owner::GLOBAL,
+                world: soulshale_abi::v2::WorldHandle::NONE,
+                pos: soulshale_abi::v2::BlockPos { x: 0, y: 0, z: 0 },
+                entity: soulshale_abi::v2::Uuid::from_u128(0),
+            },
+            delay_ticks: 0,
+            period_ticks: 0,
+            run: run_actions,
+            drop: None,
+            user: core::ptr::null_mut(),
+            retired: None,
+        };
+        let mut id = 0u64;
+        // SAFETY: the host's table; the record lives during the call.
+        if unsafe { (self.scheduler.schedule)(self.id, &raw const spec, &raw mut id) } != status::OK
+        {
+            self.queued.store(false, Ordering::Release);
+            native::error("could not schedule the layer's work; it runs with the next command");
+        }
+    }
+
+    /// A guest by id.
+    pub fn guest(&self, id: &str) -> Option<Arc<Guest>> {
+        self.guests
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .iter()
+            .find(|g| g.id == id)
+            .cloned()
+    }
+
+    /// The guest files of the folder, by the id they will load as (their file name).
+    pub fn files(&self) -> BTreeMap<String, PathBuf> {
+        let mut out = BTreeMap::new();
+        let Ok(dir) = std::fs::read_dir(&self.dir) else {
+            return out;
+        };
+        for entry in dir.flatten() {
+            let path = entry.path();
+            if path.extension().is_some_and(|e| e == "wasm")
+                && let Some(stem) = path.file_stem().and_then(|s| s.to_str())
+            {
+                out.insert(stem.to_owned(), path);
+            }
+        }
+        out
+    }
+
+    /// Loads a guest file: checks its manifest and grants, compiles it, makes its child and
+    /// instance, and runs its `load` (and `enable` once the layer runs).
+    fn load_file(
+        &self,
+        path: &Path,
+        state: Option<Vec<u8>>,
+        ctx: Ctx,
+    ) -> Result<Arc<Guest>, String> {
+        let bytes = std::fs::read(path).map_err(|e| format!("{e}"))?;
+        let component = soulshale_wasm_manifest::read(&bytes)?;
+        let imported = soulshale_wasm_manifest::api(&component.imports);
+        let manifest = match component.manifest {
+            Some(m) => m.map_err(|e| format!("its manifest: {e}"))?,
+            None => {
+                let stem = path
+                    .file_stem()
+                    .and_then(|s| s.to_str())
+                    .unwrap_or_default();
+                native::warn(&format!(
+                    "{}: not packed with `soulshale-wasm pack`; it gets its safe capabilities",
+                    path.display()
+                ));
+                soulshale_wasm_manifest::Manifest {
+                    id: stem.to_owned(),
+                    name: stem.to_owned(),
+                    permissions: soulshale_wasm_manifest::safe_capabilities(&imported),
+                    api: imported.clone(),
+                    ..Default::default()
+                }
+            }
+        };
+        if !soulshale_wasm_manifest::valid_id(&manifest.id) {
+            return Err(format!("the id `{}` is not valid", manifest.id));
+        }
+        if let Some(i) = imported.keys().find(|i| !manifest.api.contains_key(*i)) {
+            return Err(format!(
+                "it imports {i}, which its manifest does not declare (pack it again)"
+            ));
+        }
+        let lacking = self.tables.lacking();
+        if let Some((i, minor)) = lacking.iter().find(|(i, _)| imported.contains_key(*i)) {
+            return Err(format!(
+                "it needs {i} 2.{minor} or newer, which this server lacks (update the server)"
+            ));
+        }
+        if self.guest(&manifest.id).is_some() {
+            return Err(format!("the id `{}` is loaded already", manifest.id));
+        }
+        if crashes::skip(&self.dir, &manifest.id) {
+            return Err("it crashed while starting at the last two starts; skipped once (it loads again at the next start or `/wasm reload`)".to_owned());
+        }
+        let (granted, limits) = {
+            let perms = self.perms.lock().unwrap_or_else(PoisonError::into_inner);
+            (perms.decide(&manifest)?, perms.limits(&manifest))
+        };
+        let compiled = engine::compile(&bytes, &self.dir.join(".cache"))?;
+        let engine = engine::engine()?;
+        let mut linker = Linker::new(engine);
+        wasmtime_wasi::p2::add_to_linker_sync(&mut linker).map_err(|e| format!("{e:#}"))?;
+        let allow = |i: &str, f: &str| {
+            soulshale_wasm_manifest::capability(i, f)
+                .is_some_and(|c| granted.iter().any(|g| g == c))
+        };
+        glue::link(&mut linker, &self.tables, &allow).map_err(|e| format!("{e:#}"))?;
+        let pre = linker
+            .instantiate_pre(&compiled)
+            .map_err(|e| format!("{e:#}"))?;
+        let sha256 = sha256_hex(&bytes);
+        let guest = Arc::new(Guest::new(
+            manifest,
+            path.to_owned(),
+            sha256,
+            granted,
+            limits,
+            pre,
+        ));
+        engine::guest_added();
+        let r = self.start(&guest, state, ctx);
+        if let Err(e) = r {
+            guest.mark_stopped();
+            guest.set_status(GuestStatus::Removed);
+            guest.drop_instances();
+            if guest.child() != 0 {
+                // SAFETY: the host's table.
+                let _ = unsafe { (self.hosting.remove_child)(self.id, guest.child()) };
+            }
+            engine::guest_removed();
+            return Err(e);
+        }
+        self.guests
+            .write()
+            .unwrap_or_else(PoisonError::into_inner)
+            .push(Arc::clone(&guest));
+        Ok(guest)
+    }
+
+    fn start(&self, guest: &Arc<Guest>, state: Option<Vec<u8>>, ctx: Ctx) -> Result<(), String> {
+        let info = guest.create().map_err(|f| f.message)?;
+        let m = &guest.manifest;
+        let authors = m.authors.join(", ");
+        let spec = ChildPlugin {
+            size: soulshale_abi::size_of::<ChildPlugin>(),
+            id: Str::new(&m.id),
+            name: Str::new(&m.name),
+            version: Str::new(&m.version),
+            description: Str::new(&m.description),
+            authors: Str::new(&authors),
+            website: Str::new(&m.website),
+            group: Str::new("WASM"),
+            flags: info.flags & CHILD_FLAGS,
+            sha256: Str::new(&guest.sha256),
+        };
+        let mut child: PluginId = 0;
+        // SAFETY: the host's table; the record and its strings live during the call.
+        let s = unsafe { (self.hosting.add_child)(self.id, &raw const spec, &raw mut child) };
+        if s != status::OK {
+            return Err(native::last_error(self.root).unwrap_or_else(|| format!("status {s}")));
+        }
+        guest.set_child(child);
+        guest.load().map_err(|f| {
+            if f.code == status::PANICKED {
+                crashes::crashed(&self.dir, &guest.id);
+            }
+            format!("its load failed: {}", f.message)
+        })?;
+        // As a native reload: the state of the build before after `load`, before `enable`.
+        if let Some(state) = state {
+            guest.restore_state(state);
+        }
+        if self.enabled.load(Ordering::Acquire) {
+            self.enable_guest(guest, ctx)?;
+        }
+        Ok(())
+    }
+
+    fn enable_guest(&self, guest: &Arc<Guest>, ctx: Ctx) -> Result<(), String> {
+        guest.enable(ctx).map_err(|f| {
+            if f.code == status::PANICKED {
+                crashes::crashed(&self.dir, &guest.id);
+            }
+            format!("its enable failed: {}", f.message)
+        })?;
+        if guest.status() == GuestStatus::Loading {
+            guest.set_status(GuestStatus::Enabled);
+            self.child_state(guest.child(), child_state::ENABLED);
+            crashes::started(&self.dir, &guest.id);
+            Ok(())
+        } else {
+            Err("it crashed while starting".to_owned())
+        }
+    }
+
+    /// Stops a guest: `disable` (and its state for the next build), its handles released,
+    /// its child removed. A crashed guest gets no more calls.
+    fn stop(&self, guest: &Arc<Guest>, ctx: Ctx, keep_state: bool) -> Option<Vec<u8>> {
+        if !guest.mark_stopped() {
+            return None;
+        }
+        let was = guest.status();
+        let mut state = None;
+        if matches!(
+            was,
+            GuestStatus::Enabled | GuestStatus::Disabled | GuestStatus::Loading
+        ) {
+            if keep_state {
+                state = guest.save_state();
+            }
+            if let Err(f) = guest.disable(ctx) {
+                native::warn(&format!("{}: its disable failed: {}", guest.id, f.message));
+            }
+        }
+        if was != GuestStatus::Red {
+            guest.set_status(GuestStatus::Removed);
+        }
+        self.child_state(guest.child(), child_state::DISABLED);
+        guest.drop_instances();
+        if guest.child() != 0 {
+            // SAFETY: the host's table.
+            let _ = unsafe { (self.hosting.remove_child)(self.id, guest.child()) };
+        }
+        engine::guest_removed();
+        state
+    }
+
+    /// Reloads `id` (or every guest and file): stops the loaded build and loads the file.
+    fn reload(&self, id: Option<&str>, ctx: Ctx, reply: &command::Reply) {
+        if let Ok(p) = perms::Perms::load(&self.dir) {
+            *self.perms.lock().unwrap_or_else(PoisonError::into_inner) = p;
+        }
+        let files = self.files();
+        let ids: Vec<String> = match id {
+            Some(id) => vec![id.to_owned()],
+            None => {
+                let mut ids: Vec<String> = self
+                    .guests
+                    .read()
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .iter()
+                    .map(|g| g.id.clone())
+                    .collect();
+                ids.extend(files.keys().filter(|f| self.guest(f).is_none()).cloned());
+                ids
+            }
+        };
+        for id in ids {
+            let old = self.guest(&id);
+            let path = old
+                .as_ref()
+                .map(|g| g.file.clone())
+                .or_else(|| files.get(&id).cloned());
+            let state = old.as_ref().and_then(|g| {
+                let state = self.stop(g, ctx, true);
+                self.guests
+                    .write()
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .retain(|x| !Arc::ptr_eq(x, g));
+                state
+            });
+            let Some(path) = path.filter(|p| p.exists()) else {
+                reply.send(&command::text::removed(&id, old.is_some()));
+                continue;
+            };
+            crashes::clear(&self.dir, &id);
+            match self.load_file(&path, state, ctx) {
+                Ok(g) => reply.send(&command::text::started(&g)),
+                Err(e) => {
+                    native::error(&format!("{}: not loaded: {e}", path.display()));
+                    reply.send(&command::text::failed(&id, &e));
+                }
+            }
+        }
+    }
+
+    fn run_action(&self, action: Action, ctx: Ctx) {
+        match action {
+            Action::Teardown(id) => {
+                if let Some(g) = self.guest(&id)
+                    && g.status() == GuestStatus::Red
+                {
+                    self.stop(&g, ctx, false);
+                }
+            }
+            Action::Reload(id, reply) => self.reload(id.as_deref(), ctx, &reply),
+        }
+    }
+}
+
+/// The SHA-256 of bytes as lowercase hex.
+fn sha256_hex(bytes: &[u8]) -> String {
+    use sha2::Digest as _;
+    sha2::Sha256::digest(bytes)
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect()
+}
+
+unsafe extern "C" fn run_actions(_user: *mut core::ffi::c_void, ctx: Ctx) -> Status {
+    let Some(layer) = layer() else {
+        return status::OK;
+    };
+    layer.queued.store(false, Ordering::Release);
+    let actions =
+        std::mem::take(&mut *layer.actions.lock().unwrap_or_else(PoisonError::into_inner));
+    for action in actions {
+        if std::panic::catch_unwind(AssertUnwindSafe(|| layer.run_action(action, ctx))).is_err() {
+            native::error("the layer panicked while it reloaded or removed a plugin");
+        }
+    }
+    status::OK
+}
+
+/// The crash-loop rule: a guest that crashed while starting at the last two starts is
+/// skipped once.
+mod crashes {
+    use std::path::{Path, PathBuf};
+
+    fn file(dir: &Path, id: &str) -> PathBuf {
+        dir.join(".cache").join(format!("{id}.crashes"))
+    }
+
+    fn count(dir: &Path, id: &str) -> u32 {
+        std::fs::read_to_string(file(dir, id))
+            .ok()
+            .and_then(|s| s.trim().parse().ok())
+            .unwrap_or(0)
+    }
+
+    /// Whether to skip `id` now (and forget its crashes, so it loads next time).
+    pub fn skip(dir: &Path, id: &str) -> bool {
+        if count(dir, id) >= 2 {
+            clear(dir, id);
+            return true;
+        }
+        false
+    }
+
+    /// `id` crashed while starting.
+    pub fn crashed(dir: &Path, id: &str) {
+        let _ = std::fs::create_dir_all(dir.join(".cache"));
+        let _ = std::fs::write(file(dir, id), format!("{}", count(dir, id) + 1));
+    }
+
+    /// `id` started.
+    pub fn started(dir: &Path, id: &str) {
+        clear(dir, id);
+    }
+
+    /// Forgets the crashes of `id`.
+    pub fn clear(dir: &Path, id: &str) {
+        let _ = std::fs::remove_file(file(dir, id));
+    }
+}
+
+impl Layer {
+    /// A guest crashed in `load` or `enable`.
+    pub fn crashed_at_start(&self, id: &str) {
+        crashes::crashed(&self.dir, id);
+    }
+}
+
+// ---- The native plugin ----
+
+/// The layer's info record.
+struct Info(PluginInfo);
+
+// SAFETY: the record holds pointers to static strings and functions only.
+unsafe impl Sync for Info {}
+
+static INFO: Info = Info(PluginInfo {
+    size: soulshale_abi::size_of::<PluginInfo>(),
+    abi_major: ABI_MAJOR,
+    abi_minor: ABI_MINOR,
+    panic_strategy: panic_strategy::UNWIND,
+    data_version: 0,
+    sdk_version: Str::new(concat!("soulshale-wasm ", env!("CARGO_PKG_VERSION"))),
+    target: Str::new(env!("SOULSHALE_WASM_TARGET")),
+    flags: plugin_flag::REGION_SAFE,
+    load: plugin_load,
+    enable: plugin_enable,
+    disable: plugin_disable,
+    save_state: None,
+    restore_state: None,
+});
+
+/// The layer's entry point.
+#[unsafe(no_mangle)]
+pub extern "C" fn soulshale_plugin_abi() -> *const PluginInfo {
+    &raw const INFO.0
+}
+
+fn guard(what: &str, f: impl FnOnce() -> Status) -> Status {
+    std::panic::catch_unwind(AssertUnwindSafe(f)).unwrap_or_else(|_| {
+        native::error(&format!("the layer panicked in {what}"));
+        status::PANICKED
+    })
+}
+
+unsafe extern "C" fn plugin_load(root: *const HostRoot, plugin: PluginId) -> Status {
+    guard("load", || {
+        // SAFETY: the host passes its root table, valid for the process.
+        let Some(root) = (unsafe { root.as_ref() }) else {
+            return status::INVALID_ARGUMENT;
+        };
+        match init(root, plugin) {
+            Ok(layer) => {
+                command::register(layer);
+                for (id, path) in layer.files() {
+                    if let Err(e) = layer.load_file(&path, None, core::ptr::null_mut()) {
+                        native::error(&format!("{id}: not loaded: {e}"));
+                    }
+                }
+                status::OK
+            }
+            Err(e) => {
+                native::log(root, plugin, soulshale_abi::v2::log_level::ERROR, &e);
+                status::UNSUPPORTED
+            }
+        }
+    })
+}
+
+fn init(root: &'static HostRoot, plugin: PluginId) -> Result<&'static Layer, String> {
+    // SAFETY: the host's root table.
+    let hosting = unsafe { native::interface::<Hosting>(root, plugin, "soulshale.hosting", 1) }
+        .ok_or("the server lacks soulshale.hosting 2.1 (update the server)")?;
+    // SAFETY: as above.
+    let scheduler =
+        unsafe { native::interface::<Scheduler>(root, plugin, "soulshale.scheduler", 0) }
+            .ok_or("the server lacks soulshale.scheduler")?;
+    // SAFETY: as above.
+    let tables = unsafe { glue::Tables::fetch(root, plugin) };
+    let lifecycle = tables
+        .lifecycle
+        .ok_or("the server lacks soulshale.lifecycle")?;
+    // SAFETY: the host's table; the buffer lives during the call.
+    let dir = native::read_string(|b| unsafe { (lifecycle.data_dir)(plugin, b) })
+        .map_err(|s| format!("no data folder (status {s})"))?;
+    let dir = PathBuf::from(dir);
+    let _ = std::fs::create_dir_all(dir.join(".cache"));
+    let perms = perms::Perms::load(&dir)?;
+    let new = Layer {
+        root,
+        id: plugin,
+        tables,
+        hosting,
+        scheduler,
+        dir,
+        domains: Domains::default(),
+        guests: RwLock::new(Vec::new()),
+        perms: Mutex::new(perms),
+        actions: Mutex::new(Vec::new()),
+        queued: AtomicBool::new(false),
+        enabled: AtomicBool::new(false),
+    };
+    if LAYER.set(new).is_err() {
+        return Err("the layer is loaded twice in one process".to_owned());
+    }
+    layer().ok_or_else(|| "no layer".to_owned())
+}
+
+unsafe extern "C" fn plugin_enable(ctx: Ctx) -> Status {
+    guard("enable", || {
+        let Some(layer) = layer() else {
+            return status::OK;
+        };
+        layer.enabled.store(true, Ordering::Release);
+        let guests: Vec<Arc<Guest>> = layer
+            .guests
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone();
+        for g in guests.iter().filter(|g| g.status() == GuestStatus::Loading) {
+            if let Err(e) = layer.enable_guest(g, ctx) {
+                native::error(&format!("{}: not started: {e}", g.id));
+                layer.stop(g, ctx, false);
+                layer
+                    .guests
+                    .write()
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .retain(|x| !Arc::ptr_eq(x, g));
+            }
+        }
+        status::OK
+    })
+}
+
+unsafe extern "C" fn plugin_disable(ctx: Ctx) -> Status {
+    guard("disable", || {
+        let Some(layer) = layer() else {
+            return status::OK;
+        };
+        layer.enabled.store(false, Ordering::Release);
+        let guests =
+            std::mem::take(&mut *layer.guests.write().unwrap_or_else(PoisonError::into_inner));
+        for g in guests.iter().rev() {
+            layer.stop(g, ctx, false);
+        }
+        status::OK
+    })
+}

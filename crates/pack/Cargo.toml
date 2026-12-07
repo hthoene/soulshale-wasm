@@ -1,0 +1,19 @@
+[package]
+name = "soulshale-wasm-pack"
+description = "soulshale-wasm pack: turns a component into a Soulshale WebAssembly plugin (inserts the manifest, shows the capabilities)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "soulshale-wasm"
+path = "src/main.rs"
+
+[dependencies]
+soulshale-wasm-manifest.workspace = true
+
+[lints]
+workspace = true

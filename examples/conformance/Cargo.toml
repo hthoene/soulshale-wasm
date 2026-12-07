@@ -1,0 +1,19 @@
+[package]
+name = "soulshale-wasm-conformance"
+description = "The plugin host's conformance plugin (calls every function of every interface) as a WebAssembly component."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+soulshale-v2-conformance.workspace = true
+soulshale-wasm-guest.workspace = true
+
+[lints]
+workspace = true

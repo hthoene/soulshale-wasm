@@ -1,0 +1,19 @@
+[package]
+name = "soulshale-wasm-guest"
+description = "Runs a native Soulshale plugin (Rust SDK or soulshale.h) as a WebAssembly component: emulates the native C tables over the WIT imports."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+soulshale-abi.workspace = true
+wit-bindgen.workspace = true
+
+[build-dependencies]
+soulshale-wasm-gen.workspace = true
+
+[lints]
+workspace = true

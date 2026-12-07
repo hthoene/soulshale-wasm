@@ -1,0 +1,19 @@
+[package]
+name = "soulshale-wasm-test-hostile"
+description = "A hostile WebAssembly plugin for the layer's sandbox tests: what it does comes from /data/mode."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+soulshale-plugin.workspace = true
+soulshale-wasm-guest.workspace = true
+
+[lints]
+workspace = true

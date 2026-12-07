@@ -1,0 +1,20 @@
+[package]
+name = "soulshale-wasm-gen"
+description = "Generates the WIT, the host glue and the guest adapter of the Soulshale WebAssembly plugin layer from the plugin ABI's definition."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "soulshale-wasm-gen"
+path = "src/main.rs"
+
+[dependencies]
+soulshale-abi.workspace = true
+wit-parser.workspace = true
+
+[lints]
+workspace = true

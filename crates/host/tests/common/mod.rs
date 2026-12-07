@@ -1,0 +1,737 @@
+//! A fake host for the layer's tests: the generated stub tables (every function answers
+//! `NOT_FOUND`), with real behaviour for what the layer itself needs — child plugins, tasks,
+//! event subscriptions, commands, the data folder and the log. The tests build the guests for
+//! `wasm32-wasip2`, put them into a temporary `plugins/wasm/`, load the layer through its C
+//! entry point and drive it like a server: they run tasks, fire events and run commands.
+
+#![allow(
+    unsafe_code,
+    dead_code,
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::missing_panics_doc,
+    reason = "a test harness that implements a C ABI"
+)]
+
+use core::ffi::c_void;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::sync::{Mutex, MutexGuard, PoisonError};
+
+use soulshale_abi::v2::commands::{CommandArg, CommandInvocation, CommandSpec, Sender};
+use soulshale_abi::v2::events::{PlayerTextEvent, SubscribeSpec, event};
+use soulshale_abi::v2::hosting::{ChildPlugin, Hosting};
+use soulshale_abi::v2::lifecycle::Lifecycle;
+use soulshale_abi::v2::scheduler::{Scheduler, TaskSpec};
+use soulshale_abi::v2::{
+    ABI_MAJOR, ABI_MINOR, BlockPos, Ctx, EventHeader, HostRoot, Items, Owner, PluginId, Status,
+    Str, StrBuf, Text, Uuid, Vec3, WorldHandle, owner, status,
+};
+
+/// The generated stub tables.
+#[allow(
+    clippy::all,
+    clippy::pedantic,
+    missing_docs,
+    reason = "generated from the ABI's definition"
+)]
+pub mod fake {
+    include!(concat!(env!("OUT_DIR"), "/fake.rs"));
+
+    /// Every stub: records its name, answers `NOT_FOUND`.
+    pub fn called(name: &'static str) -> soulshale_abi::v2::Status {
+        super::host().calls.push(name);
+        soulshale_abi::v2::status::NOT_FOUND
+    }
+}
+
+/// The layer's plugin id.
+pub const LAYER: PluginId = 1;
+
+/// A context on the global owner.
+pub fn global() -> Ctx {
+    1usize as Ctx
+}
+
+/// A context on world `w`.
+pub fn world(w: u32) -> Ctx {
+    (100 + w as usize) as Ctx
+}
+
+/// A child plugin.
+#[derive(Debug, Clone)]
+pub struct Child {
+    pub id: PluginId,
+    pub name: String,
+    pub state: u32,
+    pub removed: bool,
+}
+
+/// A queued task.
+#[derive(Clone, Copy)]
+pub struct Task {
+    pub id: u64,
+    pub plugin: PluginId,
+    pub spec: TaskSpec,
+}
+
+// SAFETY: the fake host runs everything on the test thread.
+unsafe impl Send for Task {}
+
+/// A subscription.
+#[derive(Clone, Copy)]
+pub struct Sub {
+    pub id: u64,
+    pub plugin: PluginId,
+    pub spec: SubscribeSpec,
+}
+
+// SAFETY: as above.
+unsafe impl Send for Sub {}
+
+/// A command tree.
+#[derive(Clone, Copy)]
+pub struct Cmd {
+    pub plugin: PluginId,
+    pub spec: CommandSpec,
+}
+
+// SAFETY: as above.
+unsafe impl Send for Cmd {}
+
+/// What the fake host knows.
+#[derive(Default)]
+pub struct Host {
+    pub dir: PathBuf,
+    pub log: Vec<(PluginId, u32, String)>,
+    pub calls: Vec<&'static str>,
+    pub children: Vec<Child>,
+    pub tasks: Vec<Task>,
+    pub subs: Vec<Sub>,
+    pub commands: Vec<Cmd>,
+    pub messages: Vec<String>,
+    pub next: u64,
+    /// An interface the host lacks, and the newest minor it has of it.
+    pub lack: Option<(&'static str, u16)>,
+}
+
+static HOST: Mutex<Option<Host>> = Mutex::new(None);
+
+/// The fake host's state (never held while calling into the layer).
+pub struct HostGuard(MutexGuard<'static, Option<Host>>);
+
+impl std::ops::Deref for HostGuard {
+    type Target = Host;
+    fn deref(&self) -> &Host {
+        self.0.as_ref().unwrap()
+    }
+}
+
+impl std::ops::DerefMut for HostGuard {
+    fn deref_mut(&mut self) -> &mut Host {
+        self.0.as_mut().unwrap()
+    }
+}
+
+/// The fake host.
+pub fn host() -> HostGuard {
+    let mut g = HOST.lock().unwrap_or_else(PoisonError::into_inner);
+    if g.is_none() {
+        *g = Some(Host::default());
+    }
+    HostGuard(g)
+}
+
+thread_local! {
+    static LAST_ERROR: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
+}
+
+fn write_str(out: *mut StrBuf, s: &str) -> Status {
+    // SAFETY: the caller's buffer.
+    let Some(out) = (unsafe { out.as_mut() }) else {
+        return status::INVALID_ARGUMENT;
+    };
+    out.len = s.len();
+    if s.len() > out.cap {
+        return status::BUFFER_TOO_SMALL;
+    }
+    // SAFETY: checked: the buffer holds `cap` bytes.
+    unsafe { core::ptr::copy_nonoverlapping(s.as_ptr(), out.ptr, s.len()) };
+    status::OK
+}
+
+fn text(s: Str) -> String {
+    if s.ptr.is_null() {
+        return String::new();
+    }
+    // SAFETY: the caller's string, valid for the call.
+    String::from_utf8_lossy(unsafe { core::slice::from_raw_parts(s.ptr, s.len) }).into_owned()
+}
+
+unsafe extern "C" fn root_interface(
+    _plugin: PluginId,
+    name: Str,
+    major: u16,
+    min_minor: u16,
+    minor_out: *mut u16,
+) -> *const c_void {
+    let name = text(name);
+    if major != ABI_MAJOR {
+        return core::ptr::null();
+    }
+    let (table, minor): (*const c_void, u16) = match name.as_str() {
+        "soulshale.lifecycle" => (
+            core::ptr::from_ref(&LIFECYCLE).cast(),
+            fake::f_lifecycle::TABLE.minor,
+        ),
+        "soulshale.hosting" => (
+            core::ptr::from_ref(&HOSTING).cast(),
+            fake::f_hosting::TABLE.minor,
+        ),
+        "soulshale.scheduler" => (
+            core::ptr::from_ref(&SCHEDULER).cast(),
+            fake::f_scheduler::TABLE.minor,
+        ),
+        "soulshale.events" => (
+            core::ptr::from_ref(&EVENTS).cast(),
+            fake::f_events::TABLE.minor,
+        ),
+        "soulshale.commands" => (
+            core::ptr::from_ref(&COMMANDS).cast(),
+            fake::f_commands::TABLE.minor,
+        ),
+        "soulshale.players" => (
+            core::ptr::from_ref(&PLAYERS).cast(),
+            fake::f_players::TABLE.minor,
+        ),
+        "soulshale.items" => (
+            core::ptr::from_ref(&ITEMS).cast(),
+            fake::f_items::TABLE.minor,
+        ),
+        other => match fake::table(other) {
+            Some(t) => t,
+            None => return core::ptr::null(),
+        },
+    };
+    let minor = match host().lack {
+        Some((lacking, newest)) if lacking == name => newest,
+        _ => minor,
+    };
+    if min_minor > minor {
+        return core::ptr::null();
+    }
+    // SAFETY: null or the caller's place.
+    if let Some(out) = unsafe { minor_out.as_mut() } {
+        *out = minor;
+    }
+    table
+}
+
+unsafe extern "C" fn root_log(plugin: PluginId, level: u32, message: Str) {
+    let m = text(message);
+    eprintln!("[{plugin:#x} {level}] {m}");
+    host().log.push((plugin, level, m));
+}
+
+unsafe extern "C" fn root_last_error(out: *mut StrBuf) -> Status {
+    let e = LAST_ERROR.with_borrow(Clone::clone);
+    if e.is_empty() {
+        return status::NOT_FOUND;
+    }
+    write_str(out, &e)
+}
+
+/// The root table.
+pub static ROOT: HostRoot = HostRoot {
+    size: soulshale_abi::size_of::<HostRoot>(),
+    abi_major: ABI_MAJOR,
+    abi_minor: ABI_MINOR,
+    interface: root_interface,
+    log: root_log,
+    last_error: root_last_error,
+};
+
+fn fail(s: Status, message: &str) -> Status {
+    LAST_ERROR.with_borrow_mut(|e| *e = message.to_owned());
+    s
+}
+
+// ---- lifecycle ----
+
+unsafe extern "C" fn data_dir(plugin: PluginId, out: *mut StrBuf) -> Status {
+    let h = host();
+    let dir = if plugin == LAYER {
+        h.dir.clone()
+    } else {
+        match h.children.iter().find(|c| c.id == plugin) {
+            Some(c) => h.dir.join(&c.name),
+            None => return fail(status::NOT_FOUND, "no such plugin"),
+        }
+    };
+    drop(h);
+    write_str(out, &dir.display().to_string())
+}
+
+static LIFECYCLE: Lifecycle = Lifecycle {
+    data_dir,
+    ..fake::f_lifecycle::TABLE
+};
+
+// ---- hosting ----
+
+unsafe extern "C" fn add_child(
+    _plugin: PluginId,
+    spec: *const ChildPlugin,
+    out: *mut PluginId,
+) -> Status {
+    // SAFETY: the layer's record.
+    let spec = unsafe { &*spec };
+    let name = text(spec.id);
+    let mut h = host();
+    if h.children.iter().any(|c| c.name == name && !c.removed) {
+        return fail(status::INVALID_ARGUMENT, "the plugin id is in use");
+    }
+    let id = 0x100 + u32::try_from(h.children.len()).unwrap();
+    h.children.push(Child {
+        id,
+        name,
+        state: 0,
+        removed: false,
+    });
+    std::fs::create_dir_all(h.dir.join(text(spec.id))).unwrap();
+    // SAFETY: the layer's place.
+    unsafe { *out = id };
+    status::OK
+}
+
+unsafe extern "C" fn remove_child(_plugin: PluginId, child: PluginId) -> Status {
+    let (tasks, subs) = {
+        let mut h = host();
+        let Some(c) = h.children.iter_mut().find(|c| c.id == child && !c.removed) else {
+            return fail(status::NOT_FOUND, "no such child");
+        };
+        c.removed = true;
+        c.state = 2;
+        let tasks: Vec<Task> = h
+            .tasks
+            .iter()
+            .filter(|t| t.plugin == child)
+            .copied()
+            .collect();
+        h.tasks.retain(|t| t.plugin != child);
+        let subs: Vec<Sub> = h
+            .subs
+            .iter()
+            .filter(|s| s.plugin == child)
+            .copied()
+            .collect();
+        h.subs.retain(|s| s.plugin != child);
+        (tasks, subs)
+    };
+    // As at an unload: queued tasks never run; their data and the handlers' are dropped.
+    for t in tasks {
+        if let Some(d) = t.spec.drop {
+            // SAFETY: the task's own drop function and data.
+            unsafe { d(t.spec.user) };
+        }
+    }
+    for s in subs {
+        if let Some(d) = s.spec.drop {
+            // SAFETY: as above.
+            unsafe { d(s.spec.user) };
+        }
+    }
+    status::OK
+}
+
+unsafe extern "C" fn set_child_state(_plugin: PluginId, child: PluginId, state: u32) -> Status {
+    let mut h = host();
+    match h.children.iter_mut().find(|c| c.id == child && !c.removed) {
+        Some(c) => {
+            c.state = state;
+            status::OK
+        }
+        None => fail(status::NOT_FOUND, "no such child"),
+    }
+}
+
+static HOSTING: Hosting = Hosting {
+    add_child,
+    remove_child,
+    set_child_state,
+    ..fake::f_hosting::TABLE
+};
+
+// ---- scheduler ----
+
+unsafe extern "C" fn schedule(plugin: PluginId, spec: *const TaskSpec, out: *mut u64) -> Status {
+    // SAFETY: the caller's record.
+    let spec = unsafe { *spec };
+    let mut h = host();
+    h.next += 1;
+    let id = h.next;
+    h.tasks.push(Task { id, plugin, spec });
+    // SAFETY: the caller's place.
+    unsafe { *out = id };
+    status::OK
+}
+
+unsafe extern "C" fn cancel(plugin: PluginId, task: u64) -> Status {
+    let t = {
+        let mut h = host();
+        let t = h
+            .tasks
+            .iter()
+            .position(|t| t.id == task && t.plugin == plugin);
+        t.map(|i| h.tasks.remove(i))
+    };
+    if let Some(t) = t
+        && let Some(d) = t.spec.drop
+    {
+        // SAFETY: the task's own drop function and data.
+        unsafe { d(t.spec.user) };
+    }
+    status::OK
+}
+
+unsafe extern "C" fn current(ctx: Ctx, out: *mut Owner) -> Status {
+    let v = ctx as usize;
+    let (kind, index) = if v >= 100 {
+        (owner::WORLD, (v - 100) as u32)
+    } else {
+        (owner::GLOBAL, 0)
+    };
+    // SAFETY: the caller's place.
+    unsafe {
+        *out = Owner {
+            kind,
+            world: WorldHandle {
+                index,
+                generation: 1,
+            },
+            pos: BlockPos { x: 0, y: 0, z: 0 },
+            entity: Uuid::from_u128(0),
+        };
+    }
+    status::OK
+}
+
+/// The scheduler table.
+pub static SCHEDULER: Scheduler = Scheduler {
+    schedule,
+    cancel,
+    current,
+    ..fake::f_scheduler::TABLE
+};
+
+/// Runs every due task once (in `ctx`); tasks with a delay stay queued. Returns how many ran.
+pub fn run_tasks(ctx: Ctx) -> usize {
+    let due: Vec<Task> = host()
+        .tasks
+        .iter()
+        .filter(|t| t.spec.delay_ticks == 0)
+        .copied()
+        .collect();
+    for t in &due {
+        let still = host().tasks.iter().any(|x| x.id == t.id);
+        if !still {
+            continue;
+        }
+        // SAFETY: the task's own function and data.
+        let _ = unsafe { (t.spec.run)(t.spec.user, ctx) };
+        if t.spec.period_ticks == 0 {
+            let removed = {
+                let mut h = host();
+                let i = h.tasks.iter().position(|x| x.id == t.id);
+                i.map(|i| h.tasks.remove(i))
+            };
+            if let Some(t) = removed
+                && let Some(d) = t.spec.drop
+            {
+                // SAFETY: as above.
+                unsafe { d(t.spec.user) };
+            }
+        }
+    }
+    due.len()
+}
+
+// ---- events ----
+
+unsafe extern "C" fn subscribe(
+    plugin: PluginId,
+    spec: *const SubscribeSpec,
+    out: *mut u64,
+) -> Status {
+    // SAFETY: the caller's record.
+    let spec = unsafe { *spec };
+    let mut h = host();
+    h.next += 1;
+    let id = h.next;
+    h.subs.push(Sub { id, plugin, spec });
+    // SAFETY: the caller's place.
+    unsafe { *out = id };
+    status::OK
+}
+
+unsafe extern "C" fn unsubscribe(plugin: PluginId, handler: u64) -> Status {
+    let s = {
+        let mut h = host();
+        let i = h
+            .subs
+            .iter()
+            .position(|s| s.id == handler && s.plugin == plugin);
+        i.map(|i| h.subs.remove(i))
+    };
+    if let Some(s) = s
+        && let Some(d) = s.spec.drop
+    {
+        // SAFETY: the handler's own drop function and data.
+        unsafe { d(s.spec.user) };
+    }
+    status::OK
+}
+
+static EVENTS: soulshale_abi::v2::events::Events = soulshale_abi::v2::events::Events {
+    subscribe,
+    unsubscribe,
+    ..fake::f_events::TABLE
+};
+
+/// Fires a chat message to every chat handler (of plugins that are not removed or
+/// disabled); answers, after each handler, its plugin and whether the event was cancelled.
+pub fn chat(ctx: Ctx, message: &str) -> Vec<(PluginId, bool)> {
+    let subs: Vec<Sub> = {
+        let h = host();
+        h.subs
+            .iter()
+            .filter(|s| s.spec.kind == event::PLAYER_CHAT)
+            .filter(|s| {
+                h.children
+                    .iter()
+                    .any(|c| c.id == s.plugin && !c.removed && c.state != 2)
+            })
+            .copied()
+            .collect()
+    };
+    let mut e = PlayerTextEvent {
+        header: EventHeader {
+            size: soulshale_abi::size_of::<PlayerTextEvent>(),
+            kind: event::PLAYER_CHAT,
+            cancelled: 0,
+        },
+        player: Uuid::from_u128(7),
+        name: Str::new("Alex"),
+        text: Str::new(message),
+        text_out: core::ptr::null(),
+    };
+    let mut after = Vec::new();
+    for s in subs {
+        // SAFETY: the handler's own function and data; the record lives for the call.
+        let _ = unsafe { (s.spec.run)(s.spec.user, ctx, &raw mut e.header) };
+        after.push((s.plugin, e.header.cancelled != 0));
+    }
+    after
+}
+
+// ---- commands, players, items ----
+
+unsafe extern "C" fn add_command(plugin: PluginId, spec: *const CommandSpec) -> Status {
+    // SAFETY: the caller's record.
+    let spec = unsafe { *spec };
+    host().commands.push(Cmd { plugin, spec });
+    status::OK
+}
+
+static COMMANDS: soulshale_abi::v2::commands::Commands = soulshale_abi::v2::commands::Commands {
+    add: add_command,
+    ..fake::f_commands::TABLE
+};
+
+unsafe extern "C" fn send_message(_plugin: PluginId, _player: Uuid, message: Text) -> Status {
+    host().messages.push(text(message.text));
+    status::OK
+}
+
+static PLAYERS: soulshale_abi::v2::players::Players = soulshale_abi::v2::players::Players {
+    send_message,
+    ..fake::f_players::TABLE
+};
+
+unsafe extern "C" fn to_snbt(_plugin: PluginId, stack: u64, out: *mut StrBuf) -> Status {
+    write_str(out, &format!("{{id:\"minecraft:stone\",count:{stack}}}"))
+}
+
+static ITEMS: soulshale_abi::v2::items::Items = soulshale_abi::v2::items::Items {
+    to_snbt,
+    ..fake::f_items::TABLE
+};
+
+/// Runs `/wasm <args>` as a player (its replies land in `messages`) and answers its result.
+pub fn wasm_command(command: u32, args: &[(&str, &str)]) -> i32 {
+    let cmd = host()
+        .commands
+        .iter()
+        .find(|c| c.plugin == LAYER)
+        .copied()
+        .expect("the layer added /wasm");
+    let args: Vec<CommandArg> = args
+        .iter()
+        .map(|(name, value)| CommandArg {
+            name: Str::new(name),
+            kind: 0,
+            integer: 0,
+            number: 0.0,
+            text: Str::new(value),
+            pos: BlockPos { x: 0, y: 0, z: 0 },
+            vec: Vec3 {
+                x: 0.0,
+                y: 0.0,
+                z: 0.0,
+            },
+            entities: Items::new(&[]),
+        })
+        .collect();
+    let inv = CommandInvocation {
+        size: soulshale_abi::size_of::<CommandInvocation>(),
+        command,
+        sender: Sender {
+            kind: soulshale_abi::v2::commands::sender::PLAYER,
+            entity: Uuid::from_u128(7),
+            world: WorldHandle {
+                index: 0,
+                generation: 1,
+            },
+            pos: Vec3 {
+                x: 0.0,
+                y: 0.0,
+                z: 0.0,
+            },
+        },
+        line: Str::new("wasm"),
+        args: Items::new(&args),
+    };
+    let mut result = 0i32;
+    // SAFETY: the layer's command; the records live for the call.
+    let _ = unsafe { (cmd.spec.execute)(cmd.spec.user, global(), &raw const inv, &raw mut result) };
+    result
+}
+
+// ---- the layer and the guests ----
+
+/// The root of this repository.
+pub fn repo() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
+}
+
+/// Builds the guest packages for `wasm32-wasip2` (release) and answers their components.
+pub fn build_guests(packages: &[&str]) -> Vec<PathBuf> {
+    let target = std::env::var_os("CARGO_TARGET_DIR")
+        .map_or_else(|| repo().join("target"), PathBuf::from)
+        .join("guest-tests");
+    let cargo = std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
+    let mut command = Command::new(cargo);
+    command
+        .current_dir(repo())
+        .args([
+            "build",
+            "-q",
+            "--release",
+            "--target",
+            "wasm32-wasip2",
+            "--target-dir",
+        ])
+        .arg(&target);
+    for p in packages {
+        command.args(["-p", p]);
+    }
+    assert!(
+        command.status().expect("run cargo").success(),
+        "building the guests failed"
+    );
+    packages
+        .iter()
+        .map(|p| {
+            target
+                .join("wasm32-wasip2/release")
+                .join(format!("{}.wasm", p.replace('-', "_")))
+        })
+        .collect()
+}
+
+/// A fresh `plugins/wasm/` for this test process.
+pub fn folder(name: &str) -> PathBuf {
+    let dir = std::env::temp_dir().join(format!("soulshale-wasm-{name}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    host().dir.clone_from(&dir);
+    dir
+}
+
+/// Packs a component as `<dir>/<id>.wasm` with a manifest of its imports (safe
+/// capabilities, plus `extra`), and lets `edit` change the manifest.
+pub fn install(
+    dir: &Path,
+    component: &Path,
+    id: &str,
+    extra: &[&str],
+    edit: impl FnOnce(&mut soulshale_wasm_manifest::Manifest),
+) -> PathBuf {
+    let bytes = std::fs::read(component).unwrap();
+    let read = soulshale_wasm_manifest::read(&bytes).unwrap();
+    let api = soulshale_wasm_manifest::api(&read.imports);
+    let mut permissions = soulshale_wasm_manifest::safe_capabilities(&api);
+    permissions.extend(extra.iter().map(|s| (*s).to_owned()));
+    let mut manifest = soulshale_wasm_manifest::Manifest {
+        id: id.to_owned(),
+        name: id.to_owned(),
+        version: "1.0.0".to_owned(),
+        api,
+        permissions,
+        ..Default::default()
+    };
+    edit(&mut manifest);
+    let packed = soulshale_wasm_manifest::write(&bytes, &manifest).unwrap();
+    let file = dir.join(format!("{id}.wasm"));
+    std::fs::write(&file, packed).unwrap();
+    file
+}
+
+/// Loads the layer (its `load` loads the guests of the folder) and enables it.
+pub fn start() {
+    // SAFETY: the layer's entry point.
+    let info = unsafe { &*soulshale_wasm::soulshale_plugin_abi() };
+    // SAFETY: the fake host's root table lives for the process.
+    let s = unsafe { (info.load)(&raw const ROOT, LAYER) };
+    assert_eq!(s, status::OK, "the layer loads");
+    // SAFETY: a global context.
+    let s = unsafe { (info.enable)(global()) };
+    assert_eq!(s, status::OK, "the layer enables");
+}
+
+/// Disables the layer.
+pub fn stop() {
+    // SAFETY: the layer's entry point.
+    let info = unsafe { &*soulshale_wasm::soulshale_plugin_abi() };
+    // SAFETY: a global context.
+    let _ = unsafe { (info.disable)(global()) };
+}
+
+/// The child of a guest id (the newest).
+pub fn child(id: &str) -> Option<Child> {
+    host().children.iter().rev().find(|c| c.name == id).cloned()
+}
+
+/// Whether the log has a line containing `needle`.
+pub fn logged(needle: &str) -> bool {
+    host().log.iter().any(|(_, _, m)| m.contains(needle))
+}
+
+/// The lines a guest wrote to its `result.txt`.
+pub fn results(dir: &Path, id: &str) -> Vec<String> {
+    std::fs::read_to_string(dir.join(id).join("result.txt"))
+        .unwrap_or_default()
+        .lines()
+        .map(str::to_owned)
+        .collect()
+}

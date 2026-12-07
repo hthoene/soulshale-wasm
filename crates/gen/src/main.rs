@@ -1,0 +1,79 @@
+//! `soulshale-wasm-gen [--check] [DIR]`: writes the WIT packages into `DIR` (default `wit`),
+//! or with `--check` fails when a file there differs from what the ABI gives.
+//! `soulshale-wasm-gen --emit host|guest|fake FILE` writes the host glue, the guest adapter or the tests' fake host (the
+//! crates generate them in their build scripts; this is for reading them).
+
+use std::path::{Path, PathBuf};
+use std::process::ExitCode;
+
+fn run(dir: &Path, check: bool) -> Result<(), String> {
+    let model = soulshale_wasm_gen::model::Model::build()?;
+    soulshale_wasm_gen::caps::check(&model)?;
+    let files = soulshale_wasm_gen::wit::files(&model);
+    let mut stale = Vec::new();
+    for (path, content) in &files {
+        let target = dir.join(path);
+        let current = std::fs::read_to_string(&target).unwrap_or_default();
+        if current == *content {
+            continue;
+        }
+        if check {
+            stale.push(path.clone());
+        } else {
+            if let Some(parent) = target.parent() {
+                std::fs::create_dir_all(parent)
+                    .map_err(|e| format!("{}: {e}", parent.display()))?;
+            }
+            std::fs::write(&target, content).map_err(|e| format!("{}: {e}", target.display()))?;
+        }
+    }
+    if !stale.is_empty() {
+        return Err(format!(
+            "the WIT is out of date ({}); run `cargo run -p soulshale-wasm-gen`",
+            stale.join(", ")
+        ));
+    }
+    soulshale_wasm_gen::validate(dir)
+}
+
+fn emit(what: &str, file: &Path) -> Result<(), String> {
+    let model = soulshale_wasm_gen::model::Model::build()?;
+    let code = match what {
+        "host" => soulshale_wasm_gen::host::generate(&model)?,
+        "guest" => soulshale_wasm_gen::guest::generate(&model)?,
+        "fake" => soulshale_wasm_gen::fake::generate(&model)?,
+        _ => return Err(format!("--emit {what}: host, guest or fake")),
+    };
+    std::fs::write(file, code).map_err(|e| format!("{}: {e}", file.display()))
+}
+
+fn main() -> ExitCode {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if let [flag, what, file] = args.as_slice()
+        && flag == "--emit"
+    {
+        return match emit(what, Path::new(file)) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(e) => {
+                eprintln!("error: {e}");
+                ExitCode::FAILURE
+            }
+        };
+    }
+    let mut check = false;
+    let mut dir = PathBuf::from("wit");
+    for arg in std::env::args().skip(1) {
+        if arg == "--check" {
+            check = true;
+        } else {
+            dir = PathBuf::from(arg);
+        }
+    }
+    match run(&dir, check) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("error: {e}");
+            ExitCode::FAILURE
+        }
+    }
+}

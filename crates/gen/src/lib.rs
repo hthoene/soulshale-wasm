@@ -1,0 +1,25 @@
+//! The generators of the Soulshale WebAssembly plugin layer. From the plugin ABI's definition
+//! they write the WIT packages guests build against ([`wit`]), the host glue the layer links
+//! guests with ([`host`]) and the guest adapter that emulates the native C tables inside a
+//! guest ([`guest`]), and the fake host of the layer's tests ([`fake`]). All of them come from one [`model::Model`], so they cannot disagree.
+
+pub mod caps;
+pub mod fake;
+pub mod guest;
+pub mod host;
+pub mod model;
+pub mod names;
+pub mod rust;
+pub mod wit;
+
+/// Parses and resolves the WIT folder `dir` as `wit-bindgen` and `wasm-tools` will.
+///
+/// # Errors
+/// A WIT error, with its place.
+pub fn validate(dir: &std::path::Path) -> Result<(), String> {
+    let mut resolve = wit_parser::Resolve::default();
+    resolve
+        .push_dir(dir)
+        .map(|_| ())
+        .map_err(|e| format!("{e:?}"))
+}

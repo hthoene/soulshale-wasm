@@ -1,0 +1,664 @@
+//! `/wasm`: list, info, reload, enable, disable and grant, with coloured texts, hover, click
+//! and tab completion.
+
+use core::ffi::c_void;
+use std::sync::{Arc, PoisonError};
+
+use soulshale_abi::v2::commands::{
+    CommandInvocation, CommandNode, CommandSpec, SuggestRequest, arg, node, node_index, sender,
+};
+use soulshale_abi::v2::hosting::child_state;
+use soulshale_abi::v2::{Ctx, Items, ListSink, Status, Str, Text, Uuid, status};
+
+use crate::guest::{Guest, Status as GuestStatus};
+use crate::{Action, Layer, native};
+
+/// Who gets a command's answers.
+#[derive(Clone, Copy, Debug)]
+pub enum Reply {
+    /// The console (the log).
+    Console,
+    /// A player.
+    Player(Uuid),
+}
+
+impl Reply {
+    /// Sends a text.
+    pub fn send(&self, msg: &text::Msg) {
+        let Some(layer) = crate::layer() else {
+            return;
+        };
+        match self {
+            Reply::Console => native::info(&msg.plain()),
+            Reply::Player(uuid) => {
+                if let Some(players) = layer.tables.players {
+                    let json = msg.json();
+                    // SAFETY: the host's table; the text lives during the call.
+                    let _ = unsafe { (players.send_message)(layer.id, *uuid, Text::json(&json)) };
+                }
+            }
+        }
+    }
+}
+
+/// The commands' numbers.
+mod cmd {
+    pub const LIST: u32 = 1;
+    pub const INFO: u32 = 2;
+    pub const RELOAD_ALL: u32 = 3;
+    pub const RELOAD: u32 = 4;
+    pub const ENABLE: u32 = 5;
+    pub const DISABLE: u32 = 6;
+    pub const GRANT: u32 = 7;
+}
+
+/// The suggestion providers' numbers.
+mod sug {
+    pub const LOADED: u32 = 1;
+    pub const FILES: u32 = 2;
+    pub const CAPABILITIES: u32 = 3;
+}
+
+fn literal(parent: u32, name: &'static str, executes: u32) -> CommandNode {
+    CommandNode {
+        parent,
+        kind: node::LITERAL,
+        name: Str::new(name),
+        arg_type: 0,
+        has_min: 0,
+        min: 0.0,
+        has_max: 0,
+        max: 0.0,
+        level: 3,
+        permission: Str::new(""),
+        executes,
+        suggests: 0,
+    }
+}
+
+fn argument(parent: u32, name: &'static str, suggests: u32, executes: u32) -> CommandNode {
+    CommandNode {
+        kind: node::ARGUMENT,
+        arg_type: arg::WORD,
+        suggests,
+        ..literal(parent, name, executes)
+    }
+}
+
+/// Adds `/wasm`.
+pub fn register(layer: &Layer) {
+    let Some(commands) = layer.tables.commands else {
+        return;
+    };
+    let nodes = [
+        literal(node_index::ROOT, "wasm", cmd::LIST),
+        literal(0, "list", cmd::LIST),
+        literal(0, "info", 0),
+        argument(2, "plugin", sug::FILES, cmd::INFO),
+        literal(0, "reload", cmd::RELOAD_ALL),
+        argument(4, "plugin", sug::FILES, cmd::RELOAD),
+        literal(0, "enable", 0),
+        argument(6, "plugin", sug::LOADED, cmd::ENABLE),
+        literal(0, "disable", 0),
+        argument(8, "plugin", sug::LOADED, cmd::DISABLE),
+        literal(0, "grant", 0),
+        argument(10, "plugin", sug::FILES, 0),
+        argument(11, "capability", sug::CAPABILITIES, cmd::GRANT),
+    ];
+    let spec = CommandSpec {
+        size: soulshale_abi::size_of::<CommandSpec>(),
+        nodes: Items::new(&nodes),
+        execute,
+        suggest: Some(suggest),
+        user: core::ptr::null_mut(),
+    };
+    // SAFETY: the host's table; the record lives during the call (the host copies it).
+    let s = unsafe { (commands.add)(layer.id, &raw const spec) };
+    if s != status::OK {
+        native::warn(&format!("could not add /wasm (status {s})"));
+    }
+}
+
+/// An argument of an invocation by name.
+fn arg_text(args: Items<soulshale_abi::v2::commands::CommandArg>, name: &str) -> String {
+    // SAFETY: the host's arguments, valid during the call.
+    let args = unsafe { crate::rt::slice(args.ptr, args.len) };
+    args.iter()
+        // SAFETY: as above.
+        .find(|a| unsafe { crate::rt::string(a.name) } == name)
+        // SAFETY: as above.
+        .map(|a| unsafe { crate::rt::string(a.text) })
+        .unwrap_or_default()
+}
+
+unsafe extern "C" fn execute(
+    _user: *mut c_void,
+    _ctx: Ctx,
+    invocation: *const CommandInvocation,
+    result: *mut i32,
+) -> Status {
+    // SAFETY: the host's invocation, valid during the call.
+    let (Some(inv), Some(layer)) = (unsafe { invocation.as_ref() }, crate::layer()) else {
+        return status::INVALID_ARGUMENT;
+    };
+    let reply = if inv.sender.kind == sender::PLAYER {
+        Reply::Player(inv.sender.entity)
+    } else {
+        Reply::Console
+    };
+    let id = arg_text(inv.args, "plugin");
+    let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        run(
+            layer,
+            inv.command,
+            &id,
+            &arg_text(inv.args, "capability"),
+            reply,
+        )
+    }));
+    let ok = match r {
+        Ok(ok) => ok,
+        Err(_) => {
+            reply.send(&text::Msg::new().t("The command failed (see the log).", "red"));
+            false
+        }
+    };
+    // SAFETY: the host's result place, valid during the call.
+    if let Some(out) = unsafe { result.as_mut() } {
+        *out = i32::from(ok);
+    }
+    status::OK
+}
+
+fn run(layer: &Layer, command: u32, id: &str, capability: &str, reply: Reply) -> bool {
+    match command {
+        cmd::LIST => reply.send(&text::list(layer)),
+        cmd::INFO => reply.send(&text::info(layer, id)),
+        cmd::RELOAD_ALL => {
+            reply.send(&text::Msg::new().t("Reloading every WebAssembly plugin…", "gray"));
+            layer.defer(Action::Reload(None, reply));
+        }
+        cmd::RELOAD => {
+            if layer.guest(id).is_none() && !layer.files().contains_key(id) {
+                reply.send(&text::unknown(id));
+                return false;
+            }
+            reply.send(&text::Msg::new().t(&format!("Reloading {id}…"), "gray"));
+            layer.defer(Action::Reload(Some(id.to_owned()), reply));
+        }
+        cmd::ENABLE | cmd::DISABLE => return switch(layer, id, command == cmd::ENABLE, reply),
+        cmd::GRANT => {
+            let granted = layer
+                .perms
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .grant(id, capability);
+            match granted {
+                Ok(()) => {
+                    reply.send(&text::granted(id, capability));
+                    layer.defer(Action::Reload(Some(id.to_owned()), reply));
+                }
+                Err(e) => {
+                    reply.send(&text::Msg::new().t(&e, "red"));
+                    return false;
+                }
+            }
+        }
+        _ => return false,
+    }
+    true
+}
+
+/// Pauses or resumes a guest: the host skips its handlers, tasks and commands while it is
+/// disabled.
+fn switch(layer: &Layer, id: &str, on: bool, reply: Reply) -> bool {
+    let Some(g) = layer.guest(id) else {
+        reply.send(&text::unknown(id));
+        return false;
+    };
+    match (g.status(), on) {
+        (GuestStatus::Disabled, true) => {
+            g.set_status(GuestStatus::Enabled);
+            layer.child_state(g.child(), child_state::ENABLED);
+        }
+        (GuestStatus::Enabled, false) => {
+            g.set_status(GuestStatus::Disabled);
+            layer.child_state(g.child(), child_state::DISABLED);
+        }
+        (s, _) => {
+            reply.send(&text::Msg::new().t(&format!("{id} is {} already", s.name()), "yellow"));
+            return false;
+        }
+    }
+    reply.send(&text::Msg::new().t(
+        &format!("{id} is {}", if on { "enabled" } else { "disabled" }),
+        if on { "green" } else { "gray" },
+    ));
+    true
+}
+
+unsafe extern "C" fn suggest(
+    _user: *mut c_void,
+    _ctx: Ctx,
+    request: *const SuggestRequest,
+    sink: *const ListSink<Str>,
+) -> Status {
+    // SAFETY: the host's request and sink, valid during the call.
+    let (Some(req), Some(sink), Some(layer)) = (
+        unsafe { request.as_ref() },
+        unsafe { sink.as_ref() },
+        crate::layer(),
+    ) else {
+        return status::INVALID_ARGUMENT;
+    };
+    // SAFETY: as above.
+    let typed = unsafe { crate::rt::string(req.remaining) };
+    let names: Vec<String> = match req.provider {
+        sug::LOADED => loaded(layer).iter().map(|g| g.id.clone()).collect(),
+        sug::FILES => {
+            let mut ids: Vec<String> = layer.files().into_keys().collect();
+            ids.extend(loaded(layer).iter().map(|g| g.id.clone()));
+            ids.sort();
+            ids.dedup();
+            ids
+        }
+        sug::CAPABILITIES => {
+            let id = arg_text(req.args, "plugin");
+            let perms = layer.perms.lock().unwrap_or_else(PoisonError::into_inner);
+            let mut caps: Vec<String> = soulshale_wasm_manifest::CAPABILITIES
+                .iter()
+                .filter(|(_, _, cap, d)| *d && !perms.granted(&id, cap))
+                .map(|(_, _, cap, _)| (*cap).to_owned())
+                .collect();
+            caps.sort();
+            caps.dedup();
+            caps
+        }
+        _ => Vec::new(),
+    };
+    for name in names.iter().filter(|n| n.starts_with(typed.as_str())) {
+        let s = Str::new(name);
+        // SAFETY: the host's sink; the string lives during the push.
+        unsafe { (sink.push)(sink.state, &raw const s) };
+    }
+    status::OK
+}
+
+fn loaded(layer: &Layer) -> Vec<Arc<Guest>> {
+    layer
+        .guests
+        .read()
+        .unwrap_or_else(PoisonError::into_inner)
+        .clone()
+}
+
+/// The texts of `/wasm`.
+pub mod text {
+    use std::fmt::Write as _;
+    use std::sync::PoisonError;
+    use std::sync::atomic::Ordering;
+
+    use super::{Layer, loaded};
+    use crate::guest::{Guest, Status as GuestStatus};
+
+    /// A part of a text.
+    #[derive(Debug, Default)]
+    struct Part {
+        text: String,
+        color: &'static str,
+        hover: Option<String>,
+        click: Option<(&'static str, String)>,
+    }
+
+    /// A coloured text with hover texts and clicks; plain for the console.
+    #[derive(Debug, Default)]
+    pub struct Msg {
+        parts: Vec<Part>,
+    }
+
+    fn escape(s: &str, out: &mut String) {
+        out.push('"');
+        for c in s.chars() {
+            match c {
+                '"' => out.push_str("\\\""),
+                '\\' => out.push_str("\\\\"),
+                '\n' => out.push_str("\\n"),
+                c if (c as u32) < 0x20 => {
+                    let _ = write!(out, "\\u{:04x}", c as u32);
+                }
+                c => out.push(c),
+            }
+        }
+        out.push('"');
+    }
+
+    impl Msg {
+        /// An empty text.
+        pub fn new() -> Msg {
+            Msg::default()
+        }
+
+        /// Adds a part in a colour.
+        pub fn t(mut self, text: &str, color: &'static str) -> Msg {
+            self.parts.push(Part {
+                text: text.to_owned(),
+                color,
+                ..Part::default()
+            });
+            self
+        }
+
+        /// Gives the last part a hover text.
+        pub fn hover(mut self, hover: &str) -> Msg {
+            if let Some(p) = self.parts.last_mut() {
+                p.hover = Some(hover.to_owned());
+            }
+            self
+        }
+
+        /// Makes the last part run a command when clicked.
+        pub fn run(mut self, command: &str) -> Msg {
+            if let Some(p) = self.parts.last_mut() {
+                p.click = Some(("run_command", command.to_owned()));
+            }
+            self
+        }
+
+        /// Makes the last part put a command into the chat when clicked.
+        pub fn suggest(mut self, command: &str) -> Msg {
+            if let Some(p) = self.parts.last_mut() {
+                p.click = Some(("suggest_command", command.to_owned()));
+            }
+            self
+        }
+
+        /// The text without colours.
+        pub fn plain(&self) -> String {
+            self.parts.iter().map(|p| p.text.as_str()).collect()
+        }
+
+        /// The text as a JSON text component.
+        pub fn json(&self) -> String {
+            let mut out = String::from("{\"text\":\"\",\"extra\":[");
+            for (i, p) in self.parts.iter().enumerate() {
+                if i > 0 {
+                    out.push(',');
+                }
+                out.push_str("{\"text\":");
+                escape(&p.text, &mut out);
+                let _ = write!(out, ",\"color\":\"{}\"", p.color);
+                if let Some(h) = &p.hover {
+                    out.push_str(",\"hover_event\":{\"action\":\"show_text\",\"value\":");
+                    escape(h, &mut out);
+                    out.push('}');
+                }
+                if let Some((action, command)) = &p.click {
+                    let _ = write!(
+                        out,
+                        ",\"click_event\":{{\"action\":\"{action}\",\"command\":"
+                    );
+                    escape(command, &mut out);
+                    out.push('}');
+                }
+                out.push('}');
+            }
+            out.push_str("]}");
+            out
+        }
+    }
+
+    fn color(s: GuestStatus) -> &'static str {
+        match s {
+            GuestStatus::Enabled => "green",
+            GuestStatus::Loading => "yellow",
+            GuestStatus::Disabled => "gray",
+            GuestStatus::Red | GuestStatus::Removed => "red",
+        }
+    }
+
+    /// `/wasm list`.
+    pub fn list(layer: &Layer) -> Msg {
+        let guests = loaded(layer);
+        let files = layer.files();
+        let mut msg = Msg::new().t(&format!("WebAssembly plugins ({}): ", guests.len()), "gold");
+        let mut first = true;
+        for g in &guests {
+            if !first {
+                msg = msg.t(", ", "gray");
+            }
+            first = false;
+            let s = g.status();
+            msg = msg
+                .t(&g.id, color(s))
+                .hover(&format!(
+                    "{} {}\n{}\nClick for details",
+                    g.manifest.name,
+                    g.manifest.version,
+                    s.name()
+                ))
+                .run(&format!("/wasm info {}", g.id));
+        }
+        for id in files.keys().filter(|f| !guests.iter().any(|g| &g.id == *f)) {
+            if !first {
+                msg = msg.t(", ", "gray");
+            }
+            first = false;
+            msg = msg
+                .t(id, "dark_red")
+                .hover("Not loaded (the log says why)\nClick to load it")
+                .run(&format!("/wasm reload {id}"));
+        }
+        if first {
+            msg = msg.t(
+                &format!("none (put components into {})", layer.dir.display()),
+                "gray",
+            );
+        }
+        msg
+    }
+
+    fn row(msg: Msg, key: &str, value: &str, color: &'static str) -> Msg {
+        msg.t(&format!("\n  {key}: "), "gray").t(value, color)
+    }
+
+    fn ms(ns: u64) -> String {
+        format!("{:.1} ms", ns as f64 / 1e6)
+    }
+
+    /// `/wasm info <id>`.
+    pub fn info(layer: &Layer, id: &str) -> Msg {
+        let Some(g) = layer.guest(id) else {
+            return file_info(layer, id);
+        };
+        let s = g.status();
+        let m = &g.manifest;
+        let mut msg = Msg::new()
+            .t(&format!("{} {}", m.name, m.version), "gold")
+            .t(&format!(" ({})", g.id), "gray");
+        msg = row(msg, "State", s.name(), color(s));
+        if let Some(c) = g
+            .crash
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .as_ref()
+        {
+            let first = c.lines().next().unwrap_or_default();
+            msg = row(msg, "Crash", first, "red").hover(c);
+        }
+        if !m.description.is_empty() {
+            msg = row(msg, "About", &m.description, "white");
+        }
+        msg = row(msg, "File", &g.file.display().to_string(), "white")
+            .hover(&format!("SHA-256 {}", g.sha256));
+        let (instances, memory) = g.memory();
+        let threading = if g.per_owner() {
+            "one instance per owner"
+        } else {
+            "shared"
+        };
+        msg = row(
+            msg,
+            "Instances",
+            &format!("{instances} ({threading})"),
+            "white",
+        );
+        msg = row(
+            msg,
+            "Memory",
+            &format!(
+                "{:.1} of {} MiB",
+                memory as f64 / 1048576.0,
+                g.limits.memory >> 20
+            ),
+            "white",
+        );
+        msg = row(
+            msg,
+            "Deadlines",
+            &format!(
+                "{} ms warns, {} ms stops it",
+                g.limits.tick.0, g.limits.tick.1
+            ),
+            "white",
+        )
+        .hover("Of callbacks on world threads; load, enable and global tasks get 1 s and 10 s");
+        let st = &g.stats;
+        msg = row(
+            msg,
+            "Calls",
+            &format!(
+                "{} ({} in them), {} host calls",
+                st.calls.load(Ordering::Relaxed),
+                ms(st.time_ns.load(Ordering::Relaxed)),
+                st.host_calls.load(Ordering::Relaxed)
+            ),
+            "white",
+        );
+        msg = row(
+            msg,
+            "Skipped",
+            &format!(
+                "{} re-entries, {} of other owners, {} soft deadlines",
+                st.reentry.load(Ordering::Relaxed),
+                st.other_owner.load(Ordering::Relaxed),
+                st.soft.load(Ordering::Relaxed)
+            ),
+            "white",
+        )
+        .hover("Re-entries: a callback of the plugin while it runs on the same thread is skipped");
+        let (shared, owners) = layer.domains.waited();
+        msg = row(
+            msg,
+            "Lock wait (all plugins)",
+            &format!("{} shared, {} per owner", ms(shared), ms(owners)),
+            "white",
+        );
+        msg = row(msg, "Handles", &g.handles().to_string(), "white");
+        caps(msg, layer, &g.id, &m.permissions, Some(&g))
+    }
+
+    fn caps(mut msg: Msg, layer: &Layer, id: &str, requested: &[String], g: Option<&Guest>) -> Msg {
+        msg = msg.t("\n  Capabilities: ", "gray");
+        let perms = layer.perms.lock().unwrap_or_else(PoisonError::into_inner);
+        for (i, cap) in requested.iter().enumerate() {
+            if i > 0 {
+                msg = msg.t(" ", "gray");
+            }
+            let granted = g.map_or_else(|| perms.granted(id, cap), |g| g.granted.contains(cap));
+            let dangerous = soulshale_wasm_manifest::dangerous(cap);
+            let functions = soulshale_wasm_manifest::functions_of(cap).join(", ");
+            let hover = format!(
+                "{}{}\n{}",
+                if granted { "Granted" } else { "Not granted" },
+                if dangerous {
+                    " (dangerous: granted only by the operator)"
+                } else {
+                    ""
+                },
+                if functions.is_empty() {
+                    "Its own folder /data".to_owned()
+                } else {
+                    functions
+                }
+            );
+            let c = match (granted, dangerous) {
+                (true, true) => "gold",
+                (true, false) => "green",
+                (false, _) => "red",
+            };
+            msg = msg.t(cap, c).hover(&hover);
+            if !granted {
+                msg = msg.suggest(&format!("/wasm grant {id} {cap}"));
+            }
+        }
+        msg
+    }
+
+    /// `/wasm info` of a file that is not loaded.
+    fn file_info(layer: &Layer, id: &str) -> Msg {
+        let Some(path) = layer.files().remove(id) else {
+            return unknown(id);
+        };
+        let manifest = std::fs::read(&path)
+            .map_err(|e| e.to_string())
+            .and_then(|b| soulshale_wasm_manifest::read(&b))
+            .and_then(|c| c.manifest.unwrap_or_else(|| Err("not packed".to_owned())));
+        let mut msg = Msg::new()
+            .t(id, "gold")
+            .t(" is not loaded", "red")
+            .t(" [load]", "aqua")
+            .run(&format!("/wasm reload {id}"));
+        msg = row(msg, "File", &path.display().to_string(), "white");
+        match manifest {
+            Ok(m) => caps(msg, layer, id, &m.permissions, None),
+            Err(e) => row(msg, "Manifest", &e, "red"),
+        }
+    }
+
+    /// An unknown id.
+    pub fn unknown(id: &str) -> Msg {
+        Msg::new()
+            .t(&format!("There is no WebAssembly plugin {id}. "), "red")
+            .t("[list]", "aqua")
+            .run("/wasm list")
+    }
+
+    /// A guest was loaded.
+    pub fn started(g: &Guest) -> Msg {
+        Msg::new()
+            .t(
+                &format!("{} {} ", g.manifest.name, g.manifest.version),
+                "green",
+            )
+            .t(&format!("is {}", g.status().name()), "green")
+            .t(" [info]", "aqua")
+            .run(&format!("/wasm info {}", g.id))
+    }
+
+    /// A guest could not be loaded.
+    pub fn failed(id: &str, why: &str) -> Msg {
+        Msg::new()
+            .t(&format!("{id} did not load: "), "red")
+            .t(why.lines().next().unwrap_or_default(), "white")
+            .hover(why)
+    }
+
+    /// A guest's file is gone.
+    pub fn removed(id: &str, was_loaded: bool) -> Msg {
+        Msg::new().t(
+            &if was_loaded {
+                format!("{id} is removed (its file is gone)")
+            } else {
+                format!("There is no file for {id}")
+            },
+            "yellow",
+        )
+    }
+
+    /// A capability was granted.
+    pub fn granted(id: &str, cap: &str) -> Msg {
+        Msg::new()
+            .t(&format!("Granted {cap} to {id}"), "green")
+            .t("; reloading it…", "gray")
+    }
+}
