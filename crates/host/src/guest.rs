@@ -382,6 +382,7 @@ impl Guest {
                 memory: 0,
             },
             frames: Vec::new(),
+            outs: Vec::new(),
             handles: crate::handles::Handles::default(),
             buffers: std::collections::HashMap::new(),
             pack: Vec::new(),
@@ -721,7 +722,7 @@ impl Guest {
             let s = store.data_mut();
             s.frames.push(Frame {
                 ctx: Raw(ctx.cast_const().cast()),
-                outs: Vec::new(),
+                outs: s.outs.len(),
                 event: (Raw(core::ptr::null()), u32::MAX),
             });
             s.handles.push_frame();
@@ -744,7 +745,9 @@ impl Guest {
         let r = f(&mut entry);
         let trapped = entry.trapped.take();
         let s = store.data_mut();
-        s.frames.pop();
+        if let Some(frame) = s.frames.pop() {
+            s.outs.truncate(frame.outs);
+        }
         s.handles.pop_frame();
         s.buffers.clear();
         let soft_hit = s.deadline.soft;

@@ -272,11 +272,12 @@ impl<'a> Cx<'a> {
         if ptr.is_null() {
             return 0;
         }
-        let Some(frame) = self.state.frames.last_mut() else {
+        let Some(frame) = self.state.frames.last() else {
             return 0;
         };
-        frame.outs.push((kind, crate::state::Raw(ptr)));
-        u32::try_from(frame.outs.len()).unwrap_or(0)
+        let start = frame.outs;
+        self.state.outs.push((kind, crate::state::Raw(ptr)));
+        u32::try_from(self.state.outs.len().saturating_sub(start)).unwrap_or(0)
     }
 
     /// The out record of a slot of the running callback.
@@ -285,7 +286,7 @@ impl<'a> Cx<'a> {
         self.state
             .frames
             .last()
-            .and_then(|f| index.and_then(|i| f.outs.get(i)))
+            .and_then(|f| index.and_then(|i| self.state.outs.get(f.outs.saturating_add(i))))
             .filter(|(k, _)| *k == kind)
             .map(|(_, p)| p.0)
             .ok_or_else(|| {

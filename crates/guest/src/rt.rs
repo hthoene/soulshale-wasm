@@ -140,6 +140,28 @@ impl Cx<'_> {
         p
     }
 
+    /// The out record of a slot, made once per slot and kept for every later callback: it
+    /// holds only the slot and its functions, so no callback allocates one. Slots past the
+    /// kept ones (none the host hands out) are kept for the call only.
+    pub fn kept_out<T: 'static>(
+        &mut self,
+        kept: &'static std::thread::LocalKey<RefCell<Vec<Box<T>>>>,
+        slot: u32,
+        make: fn(u32) -> T,
+    ) -> *const T {
+        const KEPT: usize = 16;
+        let index = slot as usize;
+        if index >= KEPT {
+            return self.keep_out(make(slot));
+        }
+        kept.with_borrow_mut(|v| {
+            while v.len() <= index {
+                v.push(Box::new(make(u32::try_from(v.len()).unwrap_or(0))));
+            }
+            v.get(index).map_or(core::ptr::null(), |b| &raw const **b)
+        })
+    }
+
     /// A byte sink a record passes to the host: the layer buffers what it receives, and the
     /// adapter hands it over after the call. 0 for none.
     pub fn down_sink(&mut self, sink: *const ByteSink) -> u32 {

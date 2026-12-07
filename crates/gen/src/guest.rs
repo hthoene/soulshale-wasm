@@ -300,6 +300,11 @@ fn out_record(g: &Gen<'_>, out: &mut String, o: &OutRecord) {
         );
     }
     let _ = writeln!(out, "        }}\n    }}\n");
+    let _ = writeln!(
+        out,
+        "    /// The `{}` of the slot `slot`, kept for later callbacks.\n    pub fn {name}_kept(cx: &mut Cx<'_>, slot: u32) -> *const {} {{\n        thread_local! {{ static KEPT: core::cell::RefCell<Vec<Box<{}>>> = const {{ core::cell::RefCell::new(Vec::new()) }}; }}\n        cx.kept_out(&KEPT, slot, {name})\n    }}\n",
+        o.name, o.native, o.native
+    );
     for f in &o.fns {
         out_fn(g, out, &name, o, f);
     }
