@@ -160,11 +160,16 @@ pub fn results(f: &Function) -> Vec<Ty> {
 
 /// `result<…, error>` of a list of result types.
 fn result_of(model: &Model, types: &[Ty]) -> String {
+    result_with(model, types, "error")
+}
+
+/// `result<…, err>` of a list of result types.
+fn result_with(model: &Model, types: &[Ty], err: &str) -> String {
     match types {
-        [] => "result<_, error>".to_owned(),
-        [one] => format!("result<{}, error>", ty(model, one)),
+        [] => format!("result<_, {err}>"),
+        [one] => format!("result<{}, {err}>", ty(model, one)),
         many => format!(
-            "result<tuple<{}>, error>",
+            "result<tuple<{}>, {err}>",
             many.iter()
                 .map(|t| ty(model, t))
                 .collect::<Vec<_>>()
@@ -379,6 +384,11 @@ pub fn callback_name(c: &Callback) -> String {
     kebab(&c.name)
 }
 
+/// The WIT name of the import for a changed event record (`changed-player-join-event`).
+pub fn event_changed(record: &str) -> String {
+    format!("changed-{}", kebab(record))
+}
+
 /// The WIT name of the export for the handlers of an event record (`on-player-join-event`).
 pub fn event_export(record: &str) -> String {
     format!("on-{}", kebab(record))
@@ -388,7 +398,9 @@ pub fn event_export(record: &str) -> String {
 pub fn callback_result(model: &Model, c: &Callback) -> Option<String> {
     let outs = cb_results(&c.params);
     match c.ret {
-        CbRet::Status => Some(result_of(model, &outs)),
+        // A failure is its status code alone: the reason comes from `last-error`, so a
+        // callback's result holds no string and needs no clean-up call.
+        CbRet::Status => Some(result_with(model, &outs, "s32")),
         CbRet::Bool => Some("bool".to_owned()),
         CbRet::Unit => match outs.as_slice() {
             [] => None,
@@ -414,11 +426,10 @@ pub fn guest(model: &Model) -> String {
     let _ = writeln!(out, "package soulshale:guest;\n");
     let _ = writeln!(
         out,
-        "/// The functions the layer calls back: one per callback type, and one per event record\n/// for the handlers of its kinds. `callback` is the index of the guest function the guest\n/// registered, `user` its data; the layer passes both back unchanged."
+        "/// The functions the layer calls back: one per callback type, and one per event record\n/// for the handlers of its kinds. `callback` is the index of the guest function the guest\n/// registered, `user` its data; the layer passes both back unchanged. A failed callback\n/// answers its status code; the layer asks `last-error` for the reason."
     );
     let _ = writeln!(out, "interface callbacks {{");
     let mut used = BTreeSet::new();
-    used.insert("error".to_owned());
     for c in model.callbacks.values() {
         for p in &c.params {
             needs(&p.ty, &mut used);
@@ -429,6 +440,10 @@ pub fn guest(model: &Model) -> String {
     }
     uses(&mut out, model, "guest", &used);
     out.push('\n');
+    let _ = writeln!(
+        out,
+        "    /// The reason of the last callback that failed.\n    last-error: func() -> string;\n"
+    );
     for c in model.callbacks.values() {
         if c.params.iter().any(|p| p.kind == CbKind::Event) {
             continue;
@@ -448,10 +463,32 @@ pub fn guest(model: &Model) -> String {
     }
     for r in &model.event_records {
         let name = wit_ident(&model.wit_record(r));
+        let (what, ty) = if crate::packed::is_packed(model, r) {
+            ("packed (see the layer's docs)", "list<u8>".to_owned())
+        } else {
+            ("", name.clone())
+        };
         let _ = writeln!(
             out,
-            "    /// A handler (`EventFn`) of an event whose record is `{name}`: returns the record\n    /// when the handler changed it (the layer writes back what a native handler may write).\n    {}: func(callback: u32, user: u64, event: {name}) -> result<option<{name}>, error>;\n",
+            "    /// A handler (`EventFn`) of an event whose record is `{name}`{what}: answers its\n    /// status. When the handler changed the record, the guest passes it to `{}` first.\n    {}: func(callback: u32, user: u64, event: {ty}) -> s32;\n",
+            event_changed(r),
             event_export(r)
+        );
+    }
+    let _ = writeln!(out, "}}\n");
+    let _ = writeln!(
+        out,
+        "/// What a handler changed in the record of the running event: the layer writes back what a\n/// native handler may write.\ninterface event-changes {{"
+    );
+    uses(&mut out, model, "guest", &used);
+    out.push('\n');
+    for r in &model.event_records {
+        let _ = writeln!(
+            out,
+            "    /// The changed `{}` of the running event.\n    {}: func(event: {});\n",
+            wit_ident(&model.wit_record(r)),
+            event_changed(r),
+            wit_ident(&model.wit_record(r))
         );
     }
     let _ = writeln!(out, "}}\n");
@@ -513,7 +550,10 @@ interface lifecycle {
             version(i.minor)
         );
     }
-    let _ = writeln!(out, "    export callbacks;\n    export lifecycle;\n}}");
+    let _ = writeln!(
+        out,
+        "    import event-changes;\n    export callbacks;\n    export lifecycle;\n}}"
+    );
     out
 }
 

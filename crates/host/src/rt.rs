@@ -18,7 +18,7 @@ use wasmtime::component::{
 
 use crate::glue::{Error, Exports, HANDLE_NONE};
 use crate::guest::{Bound, Guest};
-use crate::state::State;
+use crate::state::{Raw, State};
 
 pub use crate::guest::Entry;
 pub use crate::native::interface;
@@ -39,6 +39,68 @@ pub trait Convert: Sized {
         reason = "generated for both sides; the guest adapter uses it"
     )]
     fn changed(a: &Self::Native, b: &Self::Native) -> bool;
+}
+
+/// A record of the packed event path: packed into one block (see the generator's `packed`).
+pub trait Packed: Convert {
+    /// Appends the packed native record.
+    fn pack(n: &Self::Native, cx: &mut Cx<'_>, buf: &mut Vec<u8>) -> Result<(), Fail>;
+}
+
+/// A scalar of the packed encoding.
+pub trait Put: Copy {
+    /// Appends it, little-endian.
+    fn put(self, buf: &mut Vec<u8>);
+}
+
+macro_rules! put_le {
+    ($($t:ty),*) => {$(
+        impl Put for $t {
+            fn put(self, buf: &mut Vec<u8>) {
+                buf.extend_from_slice(&self.to_le_bytes());
+            }
+        }
+    )*};
+}
+put_le!(u8, u16, u32, u64, i8, i16, i32, i64, f32, f64);
+
+impl Put for bool {
+    fn put(self, buf: &mut Vec<u8>) {
+        buf.push(u8::from(self));
+    }
+}
+
+/// Packs a scalar.
+pub fn put<T: Put>(buf: &mut Vec<u8>, v: T) {
+    v.put(buf);
+}
+
+/// Packs a length. A guest has 32-bit memory: a longer one cannot reach it, and the guest
+/// refuses the block.
+pub fn put_len(buf: &mut Vec<u8>, len: usize) {
+    u32::try_from(len).unwrap_or(u32::MAX).put(buf);
+}
+
+/// Packs a string: its length and its bytes.
+///
+/// # Safety
+/// `s` is valid for the call.
+pub unsafe fn put_str(buf: &mut Vec<u8>, s: soulshale_abi::v2::Str) {
+    // SAFETY: the caller's contract.
+    let bytes = unsafe { slice(s.ptr, s.len) };
+    put_len(buf, bytes.len());
+    buf.extend_from_slice(bytes);
+}
+
+/// Packs bytes: their length and the bytes.
+///
+/// # Safety
+/// `b` is valid for the call.
+pub unsafe fn put_bytes(buf: &mut Vec<u8>, b: Bytes) {
+    // SAFETY: the caller's contract.
+    let bytes = unsafe { slice(b.ptr, b.len) };
+    put_len(buf, bytes.len());
+    buf.extend_from_slice(bytes);
 }
 
 /// A failed call: a status code and the reason.
@@ -525,13 +587,15 @@ pub unsafe extern "C" fn drop_callback(user: *mut c_void) {
     drop(cb);
 }
 
-/// Calls the guest's handler of an event record and writes back what it changed.
+/// Calls the guest's handler of an event record. What the handler changed comes back
+/// through `event-changes` ([`changed`]) during the call; the result is only its status.
 pub fn event<W>(
     e: &mut Entry<'_>,
     index: u32,
     user: u64,
     header: *mut EventHeader,
-    get: impl Fn(&Exports) -> Option<TypedFunc<(u32, u64, W), (Result<Option<W>, Error>,)>>,
+    record: u32,
+    get: impl Fn(&Exports) -> Option<TypedFunc<(u32, u64, W), (i32,)>>,
 ) -> Result<(), Fail>
 where
     W: Convert + ComponentType + Lift + Lower + Send + Sync + 'static,
@@ -542,21 +606,89 @@ where
         return Err(Fail::invalid("an event record older than this layer"));
     }
     // SAFETY: checked above: the record is at least as large as this layer's.
-    let n = unsafe { deref_mut(header.cast::<W::Native>()) }?;
+    let n = unsafe { deref(header.cast::<W::Native>()) }?;
     let w = {
         let mut cx = e.cx_borrowed();
         W::from_native(n, &mut cx)?
     };
     let f = get(e.exports()).ok_or_else(|| Fail::missing("an event handler export"))?;
-    let (r,) = e.call(&f, (index, user, w))?;
-    match r {
-        Ok(Some(w)) => {
-            let mut cx = e.cx_borrowed();
-            w.write_back(n, &mut cx)
-        }
-        Ok(None) => Ok(()),
-        Err(err) => Err(err.into()),
+    e.set_event(Raw(header.cast_const().cast()), record);
+    let r = e.call(&f, (index, user, w));
+    e.set_event(Raw(core::ptr::null()), u32::MAX);
+    match r? {
+        (status::OK,) => Ok(()),
+        (code,) => Err(e.failed(code)),
     }
+}
+
+/// Writes back a record a handler changed (`event-changes`): only into the running event,
+/// and only a record of its type.
+pub fn changed<W: Convert>(cx: &mut Cx<'_>, record: u32, w: &W) -> Result<(), Fail> {
+    let event = match cx.state.frames.last() {
+        Some(f) if f.event.1 == record && !f.event.0.0.is_null() => f.event.0.0,
+        _ => {
+            return Err(Fail::new(
+                status::WRONG_PHASE,
+                "a changed event record outside the handler of that record",
+            ));
+        }
+    };
+    // SAFETY: the record of the running event, checked by `event` to be at least as large as
+    // `W::Native`; the host keeps it valid and exclusive for the callback.
+    let n = unsafe { deref_mut(event.cast_mut().cast::<W::Native>()) }?;
+    w.write_back(n, cx)
+}
+
+/// Calls the guest's handler of a packed event record: the record goes as one block. What the
+/// handler changed comes back through `event-changes`, as on the typed path.
+pub fn event_packed<W>(
+    e: &mut Entry<'_>,
+    index: u32,
+    user: u64,
+    header: *mut EventHeader,
+    record: u32,
+    get: impl Fn(&Exports) -> Option<wasmtime::component::Func>,
+) -> Result<(), Fail>
+where
+    W: Packed,
+{
+    // SAFETY: the host passes a record of the kind its header names.
+    let size = unsafe { deref(header) }?.size as usize;
+    if size < size_of::<W::Native>() {
+        return Err(Fail::invalid("an event record older than this layer"));
+    }
+    // SAFETY: checked above: the record is at least as large as this layer's.
+    let n = unsafe { deref(header.cast::<W::Native>()) }?;
+    let f = get(e.exports()).ok_or_else(|| Fail::missing("an event handler export"))?;
+    // SAFETY: `packed_export` checked the export's type when it looked it up.
+    let f = unsafe { TypedFunc::<(u32, u64, &[u8]), (i32,)>::new_unchecked(f) };
+    let mut buf = e.take_pack();
+    let packed = {
+        let mut cx = e.cx_borrowed();
+        W::pack(n, &mut cx, &mut buf)
+    };
+    let r = packed.and_then(|()| {
+        e.set_event(Raw(header.cast_const().cast()), record);
+        let r = e.call(&f, (index, user, buf.as_slice()));
+        e.set_event(Raw(core::ptr::null()), u32::MAX);
+        r
+    });
+    e.give_pack(buf);
+    match r? {
+        (status::OK,) => Ok(()),
+        (code,) => Err(e.failed(code)),
+    }
+}
+
+/// The export of a packed event handler, its type checked; none when it is missing or has
+/// another type.
+pub fn packed_export(
+    store: &mut wasmtime::Store<State>,
+    instance: &Instance,
+    iface: Option<&ComponentExportIndex>,
+    name: &str,
+) -> Option<wasmtime::component::Func> {
+    typed::<(u32, u64, &[u8]), (i32,)>(store, instance, iface, name).map(|f| *f.func())
 }
 
 /// A typed export of a guest, or none (logged when it exists with another type).

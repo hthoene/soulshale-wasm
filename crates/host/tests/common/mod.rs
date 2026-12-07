@@ -624,8 +624,16 @@ pub fn repo() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
-/// Builds the guest packages for `wasm32-wasip2` (release) and answers their components.
+/// Builds the guest packages for `wasm32-wasip2` (release) and answers their components;
+/// `SOULSHALE_WASM_GUESTS` names a folder of prebuilt ones instead.
 pub fn build_guests(packages: &[&str]) -> Vec<PathBuf> {
+    // Prebuilt guests (a benchmark on a machine without the toolchain).
+    if let Some(dir) = std::env::var_os("SOULSHALE_WASM_GUESTS") {
+        return packages
+            .iter()
+            .map(|p| PathBuf::from(&dir).join(format!("{}.wasm", p.replace('-', "_"))))
+            .collect();
+    }
     let target = std::env::var_os("CARGO_TARGET_DIR")
         .map_or_else(|| repo().join("target"), PathBuf::from)
         .join("guest-tests");

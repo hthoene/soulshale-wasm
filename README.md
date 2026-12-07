@@ -42,7 +42,8 @@ scripts/check.sh         # everything CI runs: the quick checks, the WIT check, 
 The tests run the layer against a generated fake host: the conformance plugin calls every
 function of every interface through WebAssembly; the sandbox suite runs hostile guests; the
 C SDK test runs when `WASI_SDK_PATH` points to wasi-sdk. The benchmark of the crossing costs:
-`cargo test --release -p soulshale-wasm --test bench -- --ignored --nocapture`.
+`cargo test --release -p soulshale-wasm --test bench -- --ignored --nocapture`
+(`SOULSHALE_WASM_GUESTS=<folder>` runs it with prebuilt guests).
 
 ## Licence
 

@@ -25,6 +25,9 @@ pub struct Frame {
     pub ctx: Raw,
     /// The out records it passed, by slot.
     pub outs: Vec<(usize, Raw)>,
+    /// The record of the event it delivers (null for other callbacks) and the record's
+    /// number in the event records (what `event-changes` may write back).
+    pub event: (Raw, u32),
 }
 
 /// The deadline of the running entry, in epochs.
@@ -75,6 +78,8 @@ pub struct State {
         reason = "the native sink keeps the vector's address"
     )]
     pub buffers: HashMap<u32, Box<Vec<u8>>>,
+    /// The block packed events are packed into, kept between events.
+    pub pack: Vec<u8>,
     /// The number of the next registration (per-owner guests).
     pub seq: u32,
     /// Whether this is a per-owner guest's template instance in `load` or `enable`.

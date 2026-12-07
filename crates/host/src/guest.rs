@@ -195,6 +195,34 @@ impl Entry<'_> {
             Fail::new(status::ERROR, message)
         })
     }
+
+    /// The block to pack an event into (empty; give it back with [`Entry::give_pack`]).
+    pub fn take_pack(&mut self) -> Vec<u8> {
+        let mut buf = std::mem::take(&mut self.store.data_mut().pack);
+        buf.clear();
+        buf
+    }
+
+    /// Keeps the block for the next packed event.
+    pub fn give_pack(&mut self, buf: Vec<u8>) {
+        self.store.data_mut().pack = buf;
+    }
+
+    /// Names the record of the event the running callback delivers (null: none).
+    pub fn set_event(&mut self, event: Raw, record: u32) {
+        if let Some(frame) = self.store.data_mut().frames.last_mut() {
+            frame.event = (event, record);
+        }
+    }
+
+    /// The failure of a callback that answered `code`, with the reason the guest gives.
+    pub fn failed(&mut self, code: i32) -> Fail {
+        let message = match self.exports.last_error {
+            Some(f) => self.call(&f, ()).map_or_else(|f| f.message, |(m,)| m),
+            None => format!("status {code}"),
+        };
+        Fail::new(code, message)
+    }
 }
 
 /// A loaded guest.
@@ -356,6 +384,7 @@ impl Guest {
             frames: Vec::new(),
             handles: crate::handles::Handles::default(),
             buffers: std::collections::HashMap::new(),
+            pack: Vec::new(),
             seq: 0,
             template: false,
             replay: None,
@@ -693,6 +722,7 @@ impl Guest {
             s.frames.push(Frame {
                 ctx: Raw(ctx.cast_const().cast()),
                 outs: Vec::new(),
+                event: (Raw(core::ptr::null()), u32::MAX),
             });
             s.handles.push_frame();
             s.deadline = Deadline {

@@ -4,16 +4,20 @@ package soulshale:guest;
 
 /// The functions the layer calls back: one per callback type, and one per event record
 /// for the handlers of its kinds. `callback` is the index of the guest function the guest
-/// registered, `user` its data; the layer passes both back unchanged.
+/// registered, `user` its data; the layer passes both back unchanged. A failed callback
+/// answers its status code; the layer asks `last-error` for the reason.
 interface callbacks {
     use soulshale:ai/api@2.1.0.{goal-action, goal-mob};
     use soulshale:commands/api@2.2.0.{command-invocation, suggest-request};
-    use soulshale:core/types@2.1.0.{error, event-header};
+    use soulshale:core/types@2.1.0.{event-header};
     use soulshale:events/api@2.24.0.{action-event, advancement-criterion-event, advancement-event, anvil-damage-event, anvil-prepare-event, arm-swing-event, attribute-change-event, backup-event, beacon-apply-event, beacon-effect-event, bell-resonate-event, bell-ring-event, block-break-block-event, block-change-event, block-damage-event, block-destroy-event, block-drop-event, block-game-event, block-item-event, border-event, break-progress-event, breed-event, brew-event, brew-fuel-event, bucket-event, bundle-select-event, can-build-event, cauldron-event, change-block-event, chunk-event, chunks-saved-event, click-event, client-loaded-event, client-options-event, combust-event, compost-event, connection-close-event, container-pickup-event, cook-start-event, craft-event, craft-prepare-event, crafter-craft-event, creative-slot-event, custom-click-event, custom-event, difficulty-event, dispense-entity-event, dispense-event, drag-event, egg-throw-event, enchant-event, enchant-prepare-event, entity-block-form-event, entity-damage-event, entity-death-event, entity-drop-item-event, entity-drops-event, entity-event, entity-item-event, entity-spawn-event, entity-target-event, entity-toggle-event, equipment-change-event, exhaustion-event, exp-change-event, explode-event, fish-event, fluid-flow-event, food-level-event, form-response-event, fuel-burn-event, furnace-extract-event, game-mode-event, game-rule-event, game-signal-event, hopper-search-event, ignite-event, input-event, interact-entity-event, interact-event, item-damage-event, item-held-event, item-mend-event, item-move-event, kick-event, launch-projectile-event, lectern-event, level-change-event, lightning-event, locale-change-event, login-event, loot-event, maintenance-event, menu-event, menu-select-event, merge-event, note-play-event, overload-event, physics-event, pickup-arrow-event, pickup-event, piston-event, player-block-change-event, player-block-event, player-death-event, player-item-event, player-join-event, player-move-event, player-teleport-event, player-text-event, player-toggle-event, player-trade-event, player-world-event, players-moved-event, plugin-message-event, portal-create-event, portal-event, potion-effect-event, potion-splash-event, pre-dispense-event, pre-spawn-event, pregen-event, projectile-hit-event, projectile-launch-event, raid-event, recipe-book-click-event, recipe-book-settings-event, recipe-discover-event, redstone-event, regain-health-event, resource-pack-event, restart-event, result-prepare-event, sculk-bloom-event, server-command-event, shear-block-event, sheep-dye-event, shoot-bow-event, sign-change-event, slot-change-event, smelt-event, spawn-change-event, spawn-location-event, sponge-absorb-event, statistic-event, structure-generate-event, structure-grow-event, swap-hands-event, tame-event, target-hit-event, time-skip-event, tnt-prime-event, trade-event, trade-select-event, transform-event, unknown-command-event, unknown-entity-event, vanish-event, vehicle-block-event, vehicle-collision-event, vehicle-damage-event, vehicle-event, vehicle-move-event, voice-event, weather-change-event, world-event, world-load-event};
     use soulshale:network/api@2.3.0.{packet-event, transaction-event};
 
+    /// The reason of the last callback that failed.
+    last-error: func() -> string;
+
     /// Runs a command; `result` receives the command's result value.
-    command-fn: func(callback: u32, user: u64, invocation: command-invocation, %result: s32) -> result<s32, error>;
+    command-fn: func(callback: u32, user: u64, invocation: command-invocation, %result: s32) -> result<s32, s32>;
 
     /// Since 2.1. `GoalCheckFn` of a goal with a context (`ContextGoalSpec`).
     context-goal-check-fn: func(callback: u32, user: u64, mob: goal-mob) -> bool;
@@ -37,690 +41,1202 @@ interface callbacks {
     goal-tick-fn: func(callback: u32, user: u64, mob: goal-mob, action: goal-action) -> goal-action;
 
     /// A packet listener; the event is valid for the call.
-    packet-fn: func(callback: u32, user: u64, event: packet-event) -> result<packet-event, error>;
+    packet-fn: func(callback: u32, user: u64, event: packet-event) -> result<packet-event, s32>;
 
     /// Since 2.7. Changes an entry of a data-driven registry while the server loads its data
     /// packs (`modify_registry`): `json` is the entry as merged from every pack; a handler
     /// writes its replacement to `out` (an empty text: unchanged). An error status keeps
     /// the entry.
-    registry-entry-fn: func(callback: u32, user: u64, registry: string, entry: string, json: string, out: u32) -> result<_, error>;
+    registry-entry-fn: func(callback: u32, user: u64, registry: string, entry: string, json: string, out: u32) -> result<_, s32>;
 
     /// Answers a custom suggestion provider of a command argument.
-    suggest-fn: func(callback: u32, user: u64, request: suggest-request) -> result<list<string>, error>;
+    suggest-fn: func(callback: u32, user: u64, request: suggest-request) -> result<list<string>, s32>;
 
     /// A scheduled task.
-    task-fn: func(callback: u32, user: u64) -> result<_, error>;
+    task-fn: func(callback: u32, user: u64) -> result<_, s32>;
 
     /// A transaction handler: a client answered a transaction of the plugin.
-    transaction-fn: func(callback: u32, user: u64, event: transaction-event) -> result<_, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `player-join-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-player-join-event: func(callback: u32, user: u64, event: player-join-event) -> result<option<player-join-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `login-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-login-event: func(callback: u32, user: u64, event: login-event) -> result<option<login-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `player-text-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-player-text-event: func(callback: u32, user: u64, event: player-text-event) -> result<option<player-text-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `players-moved-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-players-moved-event: func(callback: u32, user: u64, event: players-moved-event) -> result<option<players-moved-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `player-move-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-player-move-event: func(callback: u32, user: u64, event: player-move-event) -> result<option<player-move-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `player-teleport-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-player-teleport-event: func(callback: u32, user: u64, event: player-teleport-event) -> result<option<player-teleport-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `interact-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-interact-event: func(callback: u32, user: u64, event: interact-event) -> result<option<interact-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `interact-entity-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-interact-entity-event: func(callback: u32, user: u64, event: interact-entity-event) -> result<option<interact-entity-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `player-item-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-player-item-event: func(callback: u32, user: u64, event: player-item-event) -> result<option<player-item-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `player-toggle-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-player-toggle-event: func(callback: u32, user: u64, event: player-toggle-event) -> result<option<player-toggle-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `item-held-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-item-held-event: func(callback: u32, user: u64, event: item-held-event) -> result<option<item-held-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `kick-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-kick-event: func(callback: u32, user: u64, event: kick-event) -> result<option<kick-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `statistic-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-statistic-event: func(callback: u32, user: u64, event: statistic-event) -> result<option<statistic-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `resource-pack-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-resource-pack-event: func(callback: u32, user: u64, event: resource-pack-event) -> result<option<resource-pack-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `swap-hands-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-swap-hands-event: func(callback: u32, user: u64, event: swap-hands-event) -> result<option<swap-hands-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `exp-change-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-exp-change-event: func(callback: u32, user: u64, event: exp-change-event) -> result<option<exp-change-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `launch-projectile-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-launch-projectile-event: func(callback: u32, user: u64, event: launch-projectile-event) -> result<option<launch-projectile-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `fish-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-fish-event: func(callback: u32, user: u64, event: fish-event) -> result<option<fish-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `player-block-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-player-block-event: func(callback: u32, user: u64, event: player-block-event) -> result<option<player-block-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `player-death-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-player-death-event: func(callback: u32, user: u64, event: player-death-event) -> result<option<player-death-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `player-world-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-player-world-event: func(callback: u32, user: u64, event: player-world-event) -> result<option<player-world-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `game-mode-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-game-mode-event: func(callback: u32, user: u64, event: game-mode-event) -> result<option<game-mode-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `advancement-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-advancement-event: func(callback: u32, user: u64, event: advancement-event) -> result<option<advancement-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `plugin-message-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-plugin-message-event: func(callback: u32, user: u64, event: plugin-message-event) -> result<option<plugin-message-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `custom-click-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-custom-click-event: func(callback: u32, user: u64, event: custom-click-event) -> result<option<custom-click-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `advancement-criterion-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-advancement-criterion-event: func(callback: u32, user: u64, event: advancement-criterion-event) -> result<option<advancement-criterion-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `food-level-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-food-level-event: func(callback: u32, user: u64, event: food-level-event) -> result<option<food-level-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `bucket-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-bucket-event: func(callback: u32, user: u64, event: bucket-event) -> result<option<bucket-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `locale-change-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-locale-change-event: func(callback: u32, user: u64, event: locale-change-event) -> result<option<locale-change-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `pickup-arrow-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-pickup-arrow-event: func(callback: u32, user: u64, event: pickup-arrow-event) -> result<option<pickup-arrow-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `egg-throw-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-egg-throw-event: func(callback: u32, user: u64, event: egg-throw-event) -> result<option<egg-throw-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `recipe-book-click-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-recipe-book-click-event: func(callback: u32, user: u64, event: recipe-book-click-event) -> result<option<recipe-book-click-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `client-options-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-client-options-event: func(callback: u32, user: u64, event: client-options-event) -> result<option<client-options-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `client-loaded-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-client-loaded-event: func(callback: u32, user: u64, event: client-loaded-event) -> result<option<client-loaded-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `input-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-input-event: func(callback: u32, user: u64, event: input-event) -> result<option<input-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `arm-swing-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-arm-swing-event: func(callback: u32, user: u64, event: arm-swing-event) -> result<option<arm-swing-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `unknown-entity-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-unknown-entity-event: func(callback: u32, user: u64, event: unknown-entity-event) -> result<option<unknown-entity-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `recipe-book-settings-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-recipe-book-settings-event: func(callback: u32, user: u64, event: recipe-book-settings-event) -> result<option<recipe-book-settings-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `connection-close-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-connection-close-event: func(callback: u32, user: u64, event: connection-close-event) -> result<option<connection-close-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `spawn-location-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-spawn-location-event: func(callback: u32, user: u64, event: spawn-location-event) -> result<option<spawn-location-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `server-command-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-server-command-event: func(callback: u32, user: u64, event: server-command-event) -> result<option<server-command-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `unknown-command-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-unknown-command-event: func(callback: u32, user: u64, event: unknown-command-event) -> result<option<unknown-command-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `voice-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-voice-event: func(callback: u32, user: u64, event: voice-event) -> result<option<voice-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `entity-damage-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-entity-damage-event: func(callback: u32, user: u64, event: entity-damage-event) -> result<option<entity-damage-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `entity-death-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-entity-death-event: func(callback: u32, user: u64, event: entity-death-event) -> result<option<entity-death-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `entity-spawn-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-entity-spawn-event: func(callback: u32, user: u64, event: entity-spawn-event) -> result<option<entity-spawn-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `entity-drops-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-entity-drops-event: func(callback: u32, user: u64, event: entity-drops-event) -> result<option<entity-drops-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `entity-target-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-entity-target-event: func(callback: u32, user: u64, event: entity-target-event) -> result<option<entity-target-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `explode-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-explode-event: func(callback: u32, user: u64, event: explode-event) -> result<option<explode-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `pickup-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-pickup-event: func(callback: u32, user: u64, event: pickup-event) -> result<option<pickup-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `tame-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-tame-event: func(callback: u32, user: u64, event: tame-event) -> result<option<tame-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `breed-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-breed-event: func(callback: u32, user: u64, event: breed-event) -> result<option<breed-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `portal-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-portal-event: func(callback: u32, user: u64, event: portal-event) -> result<option<portal-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `transform-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-transform-event: func(callback: u32, user: u64, event: transform-event) -> result<option<transform-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `entity-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-entity-event: func(callback: u32, user: u64, event: entity-event) -> result<option<entity-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `sheep-dye-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-sheep-dye-event: func(callback: u32, user: u64, event: sheep-dye-event) -> result<option<sheep-dye-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `entity-drop-item-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-entity-drop-item-event: func(callback: u32, user: u64, event: entity-drop-item-event) -> result<option<entity-drop-item-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `attribute-change-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-attribute-change-event: func(callback: u32, user: u64, event: attribute-change-event) -> result<option<attribute-change-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `equipment-change-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-equipment-change-event: func(callback: u32, user: u64, event: equipment-change-event) -> result<option<equipment-change-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `regain-health-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-regain-health-event: func(callback: u32, user: u64, event: regain-health-event) -> result<option<regain-health-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `combust-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-combust-event: func(callback: u32, user: u64, event: combust-event) -> result<option<combust-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `shoot-bow-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-shoot-bow-event: func(callback: u32, user: u64, event: shoot-bow-event) -> result<option<shoot-bow-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `change-block-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-change-block-event: func(callback: u32, user: u64, event: change-block-event) -> result<option<change-block-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `exhaustion-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-exhaustion-event: func(callback: u32, user: u64, event: exhaustion-event) -> result<option<exhaustion-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `item-damage-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-item-damage-event: func(callback: u32, user: u64, event: item-damage-event) -> result<option<item-damage-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `entity-item-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-entity-item-event: func(callback: u32, user: u64, event: entity-item-event) -> result<option<entity-item-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `item-mend-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-item-mend-event: func(callback: u32, user: u64, event: item-mend-event) -> result<option<item-mend-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `level-change-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-level-change-event: func(callback: u32, user: u64, event: level-change-event) -> result<option<level-change-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `entity-toggle-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-entity-toggle-event: func(callback: u32, user: u64, event: entity-toggle-event) -> result<option<entity-toggle-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `merge-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-merge-event: func(callback: u32, user: u64, event: merge-event) -> result<option<merge-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `pre-spawn-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-pre-spawn-event: func(callback: u32, user: u64, event: pre-spawn-event) -> result<option<pre-spawn-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `potion-effect-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-potion-effect-event: func(callback: u32, user: u64, event: potion-effect-event) -> result<option<potion-effect-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `action-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-action-event: func(callback: u32, user: u64, event: action-event) -> result<option<action-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `projectile-launch-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-projectile-launch-event: func(callback: u32, user: u64, event: projectile-launch-event) -> result<option<projectile-launch-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `projectile-hit-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-projectile-hit-event: func(callback: u32, user: u64, event: projectile-hit-event) -> result<option<projectile-hit-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `potion-splash-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-potion-splash-event: func(callback: u32, user: u64, event: potion-splash-event) -> result<option<potion-splash-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `vehicle-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-vehicle-event: func(callback: u32, user: u64, event: vehicle-event) -> result<option<vehicle-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `vehicle-damage-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-vehicle-damage-event: func(callback: u32, user: u64, event: vehicle-damage-event) -> result<option<vehicle-damage-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `vehicle-move-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-vehicle-move-event: func(callback: u32, user: u64, event: vehicle-move-event) -> result<option<vehicle-move-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `vehicle-block-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-vehicle-block-event: func(callback: u32, user: u64, event: vehicle-block-event) -> result<option<vehicle-block-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `vehicle-collision-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-vehicle-collision-event: func(callback: u32, user: u64, event: vehicle-collision-event) -> result<option<vehicle-collision-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `block-drop-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-block-drop-event: func(callback: u32, user: u64, event: block-drop-event) -> result<option<block-drop-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `block-change-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-block-change-event: func(callback: u32, user: u64, event: block-change-event) -> result<option<block-change-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `fluid-flow-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-fluid-flow-event: func(callback: u32, user: u64, event: fluid-flow-event) -> result<option<fluid-flow-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `ignite-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-ignite-event: func(callback: u32, user: u64, event: ignite-event) -> result<option<ignite-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `structure-grow-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-structure-grow-event: func(callback: u32, user: u64, event: structure-grow-event) -> result<option<structure-grow-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `piston-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-piston-event: func(callback: u32, user: u64, event: piston-event) -> result<option<piston-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `sign-change-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-sign-change-event: func(callback: u32, user: u64, event: sign-change-event) -> result<option<sign-change-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `dispense-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-dispense-event: func(callback: u32, user: u64, event: dispense-event) -> result<option<dispense-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `block-game-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-block-game-event: func(callback: u32, user: u64, event: block-game-event) -> result<option<block-game-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `note-play-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-note-play-event: func(callback: u32, user: u64, event: note-play-event) -> result<option<note-play-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `bell-ring-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-bell-ring-event: func(callback: u32, user: u64, event: bell-ring-event) -> result<option<bell-ring-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `bell-resonate-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-bell-resonate-event: func(callback: u32, user: u64, event: bell-resonate-event) -> result<option<bell-resonate-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `tnt-prime-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-tnt-prime-event: func(callback: u32, user: u64, event: tnt-prime-event) -> result<option<tnt-prime-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `sponge-absorb-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-sponge-absorb-event: func(callback: u32, user: u64, event: sponge-absorb-event) -> result<option<sponge-absorb-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `cauldron-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-cauldron-event: func(callback: u32, user: u64, event: cauldron-event) -> result<option<cauldron-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `physics-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-physics-event: func(callback: u32, user: u64, event: physics-event) -> result<option<physics-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `block-damage-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-block-damage-event: func(callback: u32, user: u64, event: block-damage-event) -> result<option<block-damage-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `can-build-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-can-build-event: func(callback: u32, user: u64, event: can-build-event) -> result<option<can-build-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `dispense-entity-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-dispense-entity-event: func(callback: u32, user: u64, event: dispense-entity-event) -> result<option<dispense-entity-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `loot-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-loot-event: func(callback: u32, user: u64, event: loot-event) -> result<option<loot-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `redstone-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-redstone-event: func(callback: u32, user: u64, event: redstone-event) -> result<option<redstone-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `entity-block-form-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-entity-block-form-event: func(callback: u32, user: u64, event: entity-block-form-event) -> result<option<entity-block-form-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `sculk-bloom-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-sculk-bloom-event: func(callback: u32, user: u64, event: sculk-bloom-event) -> result<option<sculk-bloom-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `block-item-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-block-item-event: func(callback: u32, user: u64, event: block-item-event) -> result<option<block-item-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `player-block-change-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-player-block-change-event: func(callback: u32, user: u64, event: player-block-change-event) -> result<option<player-block-change-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `beacon-apply-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-beacon-apply-event: func(callback: u32, user: u64, event: beacon-apply-event) -> result<option<beacon-apply-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `block-break-block-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-block-break-block-event: func(callback: u32, user: u64, event: block-break-block-event) -> result<option<block-break-block-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `break-progress-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-break-progress-event: func(callback: u32, user: u64, event: break-progress-event) -> result<option<break-progress-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `pre-dispense-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-pre-dispense-event: func(callback: u32, user: u64, event: pre-dispense-event) -> result<option<pre-dispense-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `shear-block-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-shear-block-event: func(callback: u32, user: u64, event: shear-block-event) -> result<option<shear-block-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `target-hit-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-target-hit-event: func(callback: u32, user: u64, event: target-hit-event) -> result<option<target-hit-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `block-destroy-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-block-destroy-event: func(callback: u32, user: u64, event: block-destroy-event) -> result<option<block-destroy-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `compost-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-compost-event: func(callback: u32, user: u64, event: compost-event) -> result<option<compost-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `menu-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-menu-event: func(callback: u32, user: u64, event: menu-event) -> result<option<menu-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `click-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-click-event: func(callback: u32, user: u64, event: click-event) -> result<option<click-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `drag-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-drag-event: func(callback: u32, user: u64, event: drag-event) -> result<option<drag-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `craft-prepare-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-craft-prepare-event: func(callback: u32, user: u64, event: craft-prepare-event) -> result<option<craft-prepare-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `craft-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-craft-event: func(callback: u32, user: u64, event: craft-event) -> result<option<craft-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `anvil-prepare-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-anvil-prepare-event: func(callback: u32, user: u64, event: anvil-prepare-event) -> result<option<anvil-prepare-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `smelt-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-smelt-event: func(callback: u32, user: u64, event: smelt-event) -> result<option<smelt-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `fuel-burn-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-fuel-burn-event: func(callback: u32, user: u64, event: fuel-burn-event) -> result<option<fuel-burn-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `furnace-extract-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-furnace-extract-event: func(callback: u32, user: u64, event: furnace-extract-event) -> result<option<furnace-extract-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `item-move-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-item-move-event: func(callback: u32, user: u64, event: item-move-event) -> result<option<item-move-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `enchant-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-enchant-event: func(callback: u32, user: u64, event: enchant-event) -> result<option<enchant-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `brew-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-brew-event: func(callback: u32, user: u64, event: brew-event) -> result<option<brew-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `result-prepare-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-result-prepare-event: func(callback: u32, user: u64, event: result-prepare-event) -> result<option<result-prepare-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `enchant-prepare-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-enchant-prepare-event: func(callback: u32, user: u64, event: enchant-prepare-event) -> result<option<enchant-prepare-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `cook-start-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-cook-start-event: func(callback: u32, user: u64, event: cook-start-event) -> result<option<cook-start-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `brew-fuel-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-brew-fuel-event: func(callback: u32, user: u64, event: brew-fuel-event) -> result<option<brew-fuel-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `container-pickup-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-container-pickup-event: func(callback: u32, user: u64, event: container-pickup-event) -> result<option<container-pickup-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `hopper-search-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-hopper-search-event: func(callback: u32, user: u64, event: hopper-search-event) -> result<option<hopper-search-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `crafter-craft-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-crafter-craft-event: func(callback: u32, user: u64, event: crafter-craft-event) -> result<option<crafter-craft-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `creative-slot-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-creative-slot-event: func(callback: u32, user: u64, event: creative-slot-event) -> result<option<creative-slot-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `trade-select-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-trade-select-event: func(callback: u32, user: u64, event: trade-select-event) -> result<option<trade-select-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `player-trade-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-player-trade-event: func(callback: u32, user: u64, event: player-trade-event) -> result<option<player-trade-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `trade-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-trade-event: func(callback: u32, user: u64, event: trade-event) -> result<option<trade-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `slot-change-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-slot-change-event: func(callback: u32, user: u64, event: slot-change-event) -> result<option<slot-change-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `recipe-discover-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-recipe-discover-event: func(callback: u32, user: u64, event: recipe-discover-event) -> result<option<recipe-discover-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `menu-select-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-menu-select-event: func(callback: u32, user: u64, event: menu-select-event) -> result<option<menu-select-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `beacon-effect-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-beacon-effect-event: func(callback: u32, user: u64, event: beacon-effect-event) -> result<option<beacon-effect-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `bundle-select-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-bundle-select-event: func(callback: u32, user: u64, event: bundle-select-event) -> result<option<bundle-select-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `anvil-damage-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-anvil-damage-event: func(callback: u32, user: u64, event: anvil-damage-event) -> result<option<anvil-damage-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `lectern-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-lectern-event: func(callback: u32, user: u64, event: lectern-event) -> result<option<lectern-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `chunk-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-chunk-event: func(callback: u32, user: u64, event: chunk-event) -> result<option<chunk-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `world-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-world-event: func(callback: u32, user: u64, event: world-event) -> result<option<world-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `weather-change-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-weather-change-event: func(callback: u32, user: u64, event: weather-change-event) -> result<option<weather-change-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `time-skip-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-time-skip-event: func(callback: u32, user: u64, event: time-skip-event) -> result<option<time-skip-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `portal-create-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-portal-create-event: func(callback: u32, user: u64, event: portal-create-event) -> result<option<portal-create-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `world-load-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-world-load-event: func(callback: u32, user: u64, event: world-load-event) -> result<option<world-load-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `overload-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-overload-event: func(callback: u32, user: u64, event: overload-event) -> result<option<overload-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `game-signal-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-game-signal-event: func(callback: u32, user: u64, event: game-signal-event) -> result<option<game-signal-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `spawn-change-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-spawn-change-event: func(callback: u32, user: u64, event: spawn-change-event) -> result<option<spawn-change-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `difficulty-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-difficulty-event: func(callback: u32, user: u64, event: difficulty-event) -> result<option<difficulty-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `game-rule-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-game-rule-event: func(callback: u32, user: u64, event: game-rule-event) -> result<option<game-rule-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `border-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-border-event: func(callback: u32, user: u64, event: border-event) -> result<option<border-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `lightning-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-lightning-event: func(callback: u32, user: u64, event: lightning-event) -> result<option<lightning-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `pregen-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-pregen-event: func(callback: u32, user: u64, event: pregen-event) -> result<option<pregen-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `chunks-saved-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-chunks-saved-event: func(callback: u32, user: u64, event: chunks-saved-event) -> result<option<chunks-saved-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `structure-generate-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-structure-generate-event: func(callback: u32, user: u64, event: structure-generate-event) -> result<option<structure-generate-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `raid-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-raid-event: func(callback: u32, user: u64, event: raid-event) -> result<option<raid-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `form-response-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-form-response-event: func(callback: u32, user: u64, event: form-response-event) -> result<option<form-response-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `maintenance-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-maintenance-event: func(callback: u32, user: u64, event: maintenance-event) -> result<option<maintenance-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `restart-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-restart-event: func(callback: u32, user: u64, event: restart-event) -> result<option<restart-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `backup-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-backup-event: func(callback: u32, user: u64, event: backup-event) -> result<option<backup-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `vanish-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-vanish-event: func(callback: u32, user: u64, event: vanish-event) -> result<option<vanish-event>, error>;
-
-    /// A handler (`EventFn`) of an event whose record is `custom-event`: returns the record
-    /// when the handler changed it (the layer writes back what a native handler may write).
-    on-custom-event: func(callback: u32, user: u64, event: custom-event) -> result<option<custom-event>, error>;
+    transaction-fn: func(callback: u32, user: u64, event: transaction-event) -> result<_, s32>;
+
+    /// A handler (`EventFn`) of an event whose record is `player-join-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-player-join-event` first.
+    on-player-join-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `login-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-login-event` first.
+    on-login-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `player-text-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-player-text-event` first.
+    on-player-text-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `players-moved-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-players-moved-event` first.
+    on-players-moved-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `player-move-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-player-move-event` first.
+    on-player-move-event: func(callback: u32, user: u64, event: player-move-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `player-teleport-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-player-teleport-event` first.
+    on-player-teleport-event: func(callback: u32, user: u64, event: player-teleport-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `interact-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-interact-event` first.
+    on-interact-event: func(callback: u32, user: u64, event: interact-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `interact-entity-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-interact-entity-event` first.
+    on-interact-entity-event: func(callback: u32, user: u64, event: interact-entity-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `player-item-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-player-item-event` first.
+    on-player-item-event: func(callback: u32, user: u64, event: player-item-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `player-toggle-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-player-toggle-event` first.
+    on-player-toggle-event: func(callback: u32, user: u64, event: player-toggle-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `item-held-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-item-held-event` first.
+    on-item-held-event: func(callback: u32, user: u64, event: item-held-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `kick-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-kick-event` first.
+    on-kick-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `statistic-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-statistic-event` first.
+    on-statistic-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `resource-pack-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-resource-pack-event` first.
+    on-resource-pack-event: func(callback: u32, user: u64, event: resource-pack-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `swap-hands-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-swap-hands-event` first.
+    on-swap-hands-event: func(callback: u32, user: u64, event: swap-hands-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `exp-change-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-exp-change-event` first.
+    on-exp-change-event: func(callback: u32, user: u64, event: exp-change-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `launch-projectile-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-launch-projectile-event` first.
+    on-launch-projectile-event: func(callback: u32, user: u64, event: launch-projectile-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `fish-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-fish-event` first.
+    on-fish-event: func(callback: u32, user: u64, event: fish-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `player-block-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-player-block-event` first.
+    on-player-block-event: func(callback: u32, user: u64, event: player-block-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `player-death-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-player-death-event` first.
+    on-player-death-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `player-world-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-player-world-event` first.
+    on-player-world-event: func(callback: u32, user: u64, event: player-world-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `game-mode-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-game-mode-event` first.
+    on-game-mode-event: func(callback: u32, user: u64, event: game-mode-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `advancement-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-advancement-event` first.
+    on-advancement-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `plugin-message-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-plugin-message-event` first.
+    on-plugin-message-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `custom-click-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-custom-click-event` first.
+    on-custom-click-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `advancement-criterion-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-advancement-criterion-event` first.
+    on-advancement-criterion-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `food-level-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-food-level-event` first.
+    on-food-level-event: func(callback: u32, user: u64, event: food-level-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `bucket-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-bucket-event` first.
+    on-bucket-event: func(callback: u32, user: u64, event: bucket-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `locale-change-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-locale-change-event` first.
+    on-locale-change-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `pickup-arrow-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-pickup-arrow-event` first.
+    on-pickup-arrow-event: func(callback: u32, user: u64, event: pickup-arrow-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `egg-throw-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-egg-throw-event` first.
+    on-egg-throw-event: func(callback: u32, user: u64, event: egg-throw-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `recipe-book-click-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-recipe-book-click-event` first.
+    on-recipe-book-click-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `client-options-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-client-options-event` first.
+    on-client-options-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `client-loaded-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-client-loaded-event` first.
+    on-client-loaded-event: func(callback: u32, user: u64, event: client-loaded-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `input-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-input-event` first.
+    on-input-event: func(callback: u32, user: u64, event: input-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `arm-swing-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-arm-swing-event` first.
+    on-arm-swing-event: func(callback: u32, user: u64, event: arm-swing-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `unknown-entity-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-unknown-entity-event` first.
+    on-unknown-entity-event: func(callback: u32, user: u64, event: unknown-entity-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `recipe-book-settings-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-recipe-book-settings-event` first.
+    on-recipe-book-settings-event: func(callback: u32, user: u64, event: recipe-book-settings-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `connection-close-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-connection-close-event` first.
+    on-connection-close-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `spawn-location-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-spawn-location-event` first.
+    on-spawn-location-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `server-command-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-server-command-event` first.
+    on-server-command-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `unknown-command-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-unknown-command-event` first.
+    on-unknown-command-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `voice-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-voice-event` first.
+    on-voice-event: func(callback: u32, user: u64, event: voice-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `entity-damage-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-entity-damage-event` first.
+    on-entity-damage-event: func(callback: u32, user: u64, event: entity-damage-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `entity-death-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-entity-death-event` first.
+    on-entity-death-event: func(callback: u32, user: u64, event: entity-death-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `entity-spawn-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-entity-spawn-event` first.
+    on-entity-spawn-event: func(callback: u32, user: u64, event: entity-spawn-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `entity-drops-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-entity-drops-event` first.
+    on-entity-drops-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `entity-target-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-entity-target-event` first.
+    on-entity-target-event: func(callback: u32, user: u64, event: entity-target-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `explode-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-explode-event` first.
+    on-explode-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `pickup-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-pickup-event` first.
+    on-pickup-event: func(callback: u32, user: u64, event: pickup-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `tame-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-tame-event` first.
+    on-tame-event: func(callback: u32, user: u64, event: tame-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `breed-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-breed-event` first.
+    on-breed-event: func(callback: u32, user: u64, event: breed-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `portal-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-portal-event` first.
+    on-portal-event: func(callback: u32, user: u64, event: portal-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `transform-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-transform-event` first.
+    on-transform-event: func(callback: u32, user: u64, event: transform-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `entity-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-entity-event` first.
+    on-entity-event: func(callback: u32, user: u64, event: entity-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `sheep-dye-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-sheep-dye-event` first.
+    on-sheep-dye-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `entity-drop-item-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-entity-drop-item-event` first.
+    on-entity-drop-item-event: func(callback: u32, user: u64, event: entity-drop-item-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `attribute-change-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-attribute-change-event` first.
+    on-attribute-change-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `equipment-change-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-equipment-change-event` first.
+    on-equipment-change-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `regain-health-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-regain-health-event` first.
+    on-regain-health-event: func(callback: u32, user: u64, event: regain-health-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `combust-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-combust-event` first.
+    on-combust-event: func(callback: u32, user: u64, event: combust-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `shoot-bow-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-shoot-bow-event` first.
+    on-shoot-bow-event: func(callback: u32, user: u64, event: shoot-bow-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `change-block-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-change-block-event` first.
+    on-change-block-event: func(callback: u32, user: u64, event: change-block-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `exhaustion-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-exhaustion-event` first.
+    on-exhaustion-event: func(callback: u32, user: u64, event: exhaustion-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `item-damage-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-item-damage-event` first.
+    on-item-damage-event: func(callback: u32, user: u64, event: item-damage-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `entity-item-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-entity-item-event` first.
+    on-entity-item-event: func(callback: u32, user: u64, event: entity-item-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `item-mend-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-item-mend-event` first.
+    on-item-mend-event: func(callback: u32, user: u64, event: item-mend-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `level-change-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-level-change-event` first.
+    on-level-change-event: func(callback: u32, user: u64, event: level-change-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `entity-toggle-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-entity-toggle-event` first.
+    on-entity-toggle-event: func(callback: u32, user: u64, event: entity-toggle-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `merge-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-merge-event` first.
+    on-merge-event: func(callback: u32, user: u64, event: merge-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `pre-spawn-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-pre-spawn-event` first.
+    on-pre-spawn-event: func(callback: u32, user: u64, event: pre-spawn-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `potion-effect-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-potion-effect-event` first.
+    on-potion-effect-event: func(callback: u32, user: u64, event: potion-effect-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `action-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-action-event` first.
+    on-action-event: func(callback: u32, user: u64, event: action-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `projectile-launch-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-projectile-launch-event` first.
+    on-projectile-launch-event: func(callback: u32, user: u64, event: projectile-launch-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `projectile-hit-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-projectile-hit-event` first.
+    on-projectile-hit-event: func(callback: u32, user: u64, event: projectile-hit-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `potion-splash-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-potion-splash-event` first.
+    on-potion-splash-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `vehicle-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-vehicle-event` first.
+    on-vehicle-event: func(callback: u32, user: u64, event: vehicle-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `vehicle-damage-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-vehicle-damage-event` first.
+    on-vehicle-damage-event: func(callback: u32, user: u64, event: vehicle-damage-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `vehicle-move-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-vehicle-move-event` first.
+    on-vehicle-move-event: func(callback: u32, user: u64, event: vehicle-move-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `vehicle-block-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-vehicle-block-event` first.
+    on-vehicle-block-event: func(callback: u32, user: u64, event: vehicle-block-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `vehicle-collision-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-vehicle-collision-event` first.
+    on-vehicle-collision-event: func(callback: u32, user: u64, event: vehicle-collision-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `block-drop-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-block-drop-event` first.
+    on-block-drop-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `block-change-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-block-change-event` first.
+    on-block-change-event: func(callback: u32, user: u64, event: block-change-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `fluid-flow-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-fluid-flow-event` first.
+    on-fluid-flow-event: func(callback: u32, user: u64, event: fluid-flow-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `ignite-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-ignite-event` first.
+    on-ignite-event: func(callback: u32, user: u64, event: ignite-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `structure-grow-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-structure-grow-event` first.
+    on-structure-grow-event: func(callback: u32, user: u64, event: structure-grow-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `piston-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-piston-event` first.
+    on-piston-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `sign-change-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-sign-change-event` first.
+    on-sign-change-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `dispense-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-dispense-event` first.
+    on-dispense-event: func(callback: u32, user: u64, event: dispense-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `block-game-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-block-game-event` first.
+    on-block-game-event: func(callback: u32, user: u64, event: block-game-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `note-play-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-note-play-event` first.
+    on-note-play-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `bell-ring-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-bell-ring-event` first.
+    on-bell-ring-event: func(callback: u32, user: u64, event: bell-ring-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `bell-resonate-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-bell-resonate-event` first.
+    on-bell-resonate-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `tnt-prime-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-tnt-prime-event` first.
+    on-tnt-prime-event: func(callback: u32, user: u64, event: tnt-prime-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `sponge-absorb-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-sponge-absorb-event` first.
+    on-sponge-absorb-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `cauldron-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-cauldron-event` first.
+    on-cauldron-event: func(callback: u32, user: u64, event: cauldron-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `physics-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-physics-event` first.
+    on-physics-event: func(callback: u32, user: u64, event: physics-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `block-damage-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-block-damage-event` first.
+    on-block-damage-event: func(callback: u32, user: u64, event: block-damage-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `can-build-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-can-build-event` first.
+    on-can-build-event: func(callback: u32, user: u64, event: can-build-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `dispense-entity-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-dispense-entity-event` first.
+    on-dispense-entity-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `loot-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-loot-event` first.
+    on-loot-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `redstone-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-redstone-event` first.
+    on-redstone-event: func(callback: u32, user: u64, event: redstone-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `entity-block-form-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-entity-block-form-event` first.
+    on-entity-block-form-event: func(callback: u32, user: u64, event: entity-block-form-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `sculk-bloom-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-sculk-bloom-event` first.
+    on-sculk-bloom-event: func(callback: u32, user: u64, event: sculk-bloom-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `block-item-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-block-item-event` first.
+    on-block-item-event: func(callback: u32, user: u64, event: block-item-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `player-block-change-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-player-block-change-event` first.
+    on-player-block-change-event: func(callback: u32, user: u64, event: player-block-change-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `beacon-apply-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-beacon-apply-event` first.
+    on-beacon-apply-event: func(callback: u32, user: u64, event: beacon-apply-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `block-break-block-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-block-break-block-event` first.
+    on-block-break-block-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `break-progress-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-break-progress-event` first.
+    on-break-progress-event: func(callback: u32, user: u64, event: break-progress-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `pre-dispense-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-pre-dispense-event` first.
+    on-pre-dispense-event: func(callback: u32, user: u64, event: pre-dispense-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `shear-block-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-shear-block-event` first.
+    on-shear-block-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `target-hit-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-target-hit-event` first.
+    on-target-hit-event: func(callback: u32, user: u64, event: target-hit-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `block-destroy-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-block-destroy-event` first.
+    on-block-destroy-event: func(callback: u32, user: u64, event: block-destroy-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `compost-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-compost-event` first.
+    on-compost-event: func(callback: u32, user: u64, event: compost-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `menu-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-menu-event` first.
+    on-menu-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `click-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-click-event` first.
+    on-click-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `drag-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-drag-event` first.
+    on-drag-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `craft-prepare-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-craft-prepare-event` first.
+    on-craft-prepare-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `craft-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-craft-event` first.
+    on-craft-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `anvil-prepare-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-anvil-prepare-event` first.
+    on-anvil-prepare-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `smelt-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-smelt-event` first.
+    on-smelt-event: func(callback: u32, user: u64, event: smelt-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `fuel-burn-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-fuel-burn-event` first.
+    on-fuel-burn-event: func(callback: u32, user: u64, event: fuel-burn-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `furnace-extract-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-furnace-extract-event` first.
+    on-furnace-extract-event: func(callback: u32, user: u64, event: furnace-extract-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `item-move-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-item-move-event` first.
+    on-item-move-event: func(callback: u32, user: u64, event: item-move-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `enchant-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-enchant-event` first.
+    on-enchant-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `brew-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-brew-event` first.
+    on-brew-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `result-prepare-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-result-prepare-event` first.
+    on-result-prepare-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `enchant-prepare-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-enchant-prepare-event` first.
+    on-enchant-prepare-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `cook-start-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-cook-start-event` first.
+    on-cook-start-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `brew-fuel-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-brew-fuel-event` first.
+    on-brew-fuel-event: func(callback: u32, user: u64, event: brew-fuel-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `container-pickup-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-container-pickup-event` first.
+    on-container-pickup-event: func(callback: u32, user: u64, event: container-pickup-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `hopper-search-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-hopper-search-event` first.
+    on-hopper-search-event: func(callback: u32, user: u64, event: hopper-search-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `crafter-craft-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-crafter-craft-event` first.
+    on-crafter-craft-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `creative-slot-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-creative-slot-event` first.
+    on-creative-slot-event: func(callback: u32, user: u64, event: creative-slot-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `trade-select-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-trade-select-event` first.
+    on-trade-select-event: func(callback: u32, user: u64, event: trade-select-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `player-trade-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-player-trade-event` first.
+    on-player-trade-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `trade-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-trade-event` first.
+    on-trade-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `slot-change-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-slot-change-event` first.
+    on-slot-change-event: func(callback: u32, user: u64, event: slot-change-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `recipe-discover-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-recipe-discover-event` first.
+    on-recipe-discover-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `menu-select-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-menu-select-event` first.
+    on-menu-select-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `beacon-effect-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-beacon-effect-event` first.
+    on-beacon-effect-event: func(callback: u32, user: u64, event: beacon-effect-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `bundle-select-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-bundle-select-event` first.
+    on-bundle-select-event: func(callback: u32, user: u64, event: bundle-select-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `anvil-damage-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-anvil-damage-event` first.
+    on-anvil-damage-event: func(callback: u32, user: u64, event: anvil-damage-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `lectern-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-lectern-event` first.
+    on-lectern-event: func(callback: u32, user: u64, event: lectern-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `chunk-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-chunk-event` first.
+    on-chunk-event: func(callback: u32, user: u64, event: chunk-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `world-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-world-event` first.
+    on-world-event: func(callback: u32, user: u64, event: world-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `weather-change-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-weather-change-event` first.
+    on-weather-change-event: func(callback: u32, user: u64, event: weather-change-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `time-skip-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-time-skip-event` first.
+    on-time-skip-event: func(callback: u32, user: u64, event: time-skip-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `portal-create-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-portal-create-event` first.
+    on-portal-create-event: func(callback: u32, user: u64, event: portal-create-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `world-load-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-world-load-event` first.
+    on-world-load-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `overload-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-overload-event` first.
+    on-overload-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `game-signal-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-game-signal-event` first.
+    on-game-signal-event: func(callback: u32, user: u64, event: game-signal-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `spawn-change-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-spawn-change-event` first.
+    on-spawn-change-event: func(callback: u32, user: u64, event: spawn-change-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `difficulty-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-difficulty-event` first.
+    on-difficulty-event: func(callback: u32, user: u64, event: difficulty-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `game-rule-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-game-rule-event` first.
+    on-game-rule-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `border-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-border-event` first.
+    on-border-event: func(callback: u32, user: u64, event: border-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `lightning-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-lightning-event` first.
+    on-lightning-event: func(callback: u32, user: u64, event: lightning-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `pregen-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-pregen-event` first.
+    on-pregen-event: func(callback: u32, user: u64, event: pregen-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `chunks-saved-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-chunks-saved-event` first.
+    on-chunks-saved-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `structure-generate-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-structure-generate-event` first.
+    on-structure-generate-event: func(callback: u32, user: u64, event: structure-generate-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `raid-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-raid-event` first.
+    on-raid-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `form-response-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-form-response-event` first.
+    on-form-response-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `maintenance-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-maintenance-event` first.
+    on-maintenance-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `restart-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-restart-event` first.
+    on-restart-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `backup-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-backup-event` first.
+    on-backup-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `vanish-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-vanish-event` first.
+    on-vanish-event: func(callback: u32, user: u64, event: vanish-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `custom-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-custom-event` first.
+    on-custom-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+}
+
+/// What a handler changed in the record of the running event: the layer writes back what a
+/// native handler may write.
+interface event-changes {
+    use soulshale:ai/api@2.1.0.{goal-action, goal-mob};
+    use soulshale:commands/api@2.2.0.{command-invocation, suggest-request};
+    use soulshale:core/types@2.1.0.{event-header};
+    use soulshale:events/api@2.24.0.{action-event, advancement-criterion-event, advancement-event, anvil-damage-event, anvil-prepare-event, arm-swing-event, attribute-change-event, backup-event, beacon-apply-event, beacon-effect-event, bell-resonate-event, bell-ring-event, block-break-block-event, block-change-event, block-damage-event, block-destroy-event, block-drop-event, block-game-event, block-item-event, border-event, break-progress-event, breed-event, brew-event, brew-fuel-event, bucket-event, bundle-select-event, can-build-event, cauldron-event, change-block-event, chunk-event, chunks-saved-event, click-event, client-loaded-event, client-options-event, combust-event, compost-event, connection-close-event, container-pickup-event, cook-start-event, craft-event, craft-prepare-event, crafter-craft-event, creative-slot-event, custom-click-event, custom-event, difficulty-event, dispense-entity-event, dispense-event, drag-event, egg-throw-event, enchant-event, enchant-prepare-event, entity-block-form-event, entity-damage-event, entity-death-event, entity-drop-item-event, entity-drops-event, entity-event, entity-item-event, entity-spawn-event, entity-target-event, entity-toggle-event, equipment-change-event, exhaustion-event, exp-change-event, explode-event, fish-event, fluid-flow-event, food-level-event, form-response-event, fuel-burn-event, furnace-extract-event, game-mode-event, game-rule-event, game-signal-event, hopper-search-event, ignite-event, input-event, interact-entity-event, interact-event, item-damage-event, item-held-event, item-mend-event, item-move-event, kick-event, launch-projectile-event, lectern-event, level-change-event, lightning-event, locale-change-event, login-event, loot-event, maintenance-event, menu-event, menu-select-event, merge-event, note-play-event, overload-event, physics-event, pickup-arrow-event, pickup-event, piston-event, player-block-change-event, player-block-event, player-death-event, player-item-event, player-join-event, player-move-event, player-teleport-event, player-text-event, player-toggle-event, player-trade-event, player-world-event, players-moved-event, plugin-message-event, portal-create-event, portal-event, potion-effect-event, potion-splash-event, pre-dispense-event, pre-spawn-event, pregen-event, projectile-hit-event, projectile-launch-event, raid-event, recipe-book-click-event, recipe-book-settings-event, recipe-discover-event, redstone-event, regain-health-event, resource-pack-event, restart-event, result-prepare-event, sculk-bloom-event, server-command-event, shear-block-event, sheep-dye-event, shoot-bow-event, sign-change-event, slot-change-event, smelt-event, spawn-change-event, spawn-location-event, sponge-absorb-event, statistic-event, structure-generate-event, structure-grow-event, swap-hands-event, tame-event, target-hit-event, time-skip-event, tnt-prime-event, trade-event, trade-select-event, transform-event, unknown-command-event, unknown-entity-event, vanish-event, vehicle-block-event, vehicle-collision-event, vehicle-damage-event, vehicle-event, vehicle-move-event, voice-event, weather-change-event, world-event, world-load-event};
+    use soulshale:network/api@2.3.0.{packet-event, transaction-event};
+
+    /// The changed `player-join-event` of the running event.
+    changed-player-join-event: func(event: player-join-event);
+
+    /// The changed `login-event` of the running event.
+    changed-login-event: func(event: login-event);
+
+    /// The changed `player-text-event` of the running event.
+    changed-player-text-event: func(event: player-text-event);
+
+    /// The changed `players-moved-event` of the running event.
+    changed-players-moved-event: func(event: players-moved-event);
+
+    /// The changed `player-move-event` of the running event.
+    changed-player-move-event: func(event: player-move-event);
+
+    /// The changed `player-teleport-event` of the running event.
+    changed-player-teleport-event: func(event: player-teleport-event);
+
+    /// The changed `interact-event` of the running event.
+    changed-interact-event: func(event: interact-event);
+
+    /// The changed `interact-entity-event` of the running event.
+    changed-interact-entity-event: func(event: interact-entity-event);
+
+    /// The changed `player-item-event` of the running event.
+    changed-player-item-event: func(event: player-item-event);
+
+    /// The changed `player-toggle-event` of the running event.
+    changed-player-toggle-event: func(event: player-toggle-event);
+
+    /// The changed `item-held-event` of the running event.
+    changed-item-held-event: func(event: item-held-event);
+
+    /// The changed `kick-event` of the running event.
+    changed-kick-event: func(event: kick-event);
+
+    /// The changed `statistic-event` of the running event.
+    changed-statistic-event: func(event: statistic-event);
+
+    /// The changed `resource-pack-event` of the running event.
+    changed-resource-pack-event: func(event: resource-pack-event);
+
+    /// The changed `swap-hands-event` of the running event.
+    changed-swap-hands-event: func(event: swap-hands-event);
+
+    /// The changed `exp-change-event` of the running event.
+    changed-exp-change-event: func(event: exp-change-event);
+
+    /// The changed `launch-projectile-event` of the running event.
+    changed-launch-projectile-event: func(event: launch-projectile-event);
+
+    /// The changed `fish-event` of the running event.
+    changed-fish-event: func(event: fish-event);
+
+    /// The changed `player-block-event` of the running event.
+    changed-player-block-event: func(event: player-block-event);
+
+    /// The changed `player-death-event` of the running event.
+    changed-player-death-event: func(event: player-death-event);
+
+    /// The changed `player-world-event` of the running event.
+    changed-player-world-event: func(event: player-world-event);
+
+    /// The changed `game-mode-event` of the running event.
+    changed-game-mode-event: func(event: game-mode-event);
+
+    /// The changed `advancement-event` of the running event.
+    changed-advancement-event: func(event: advancement-event);
+
+    /// The changed `plugin-message-event` of the running event.
+    changed-plugin-message-event: func(event: plugin-message-event);
+
+    /// The changed `custom-click-event` of the running event.
+    changed-custom-click-event: func(event: custom-click-event);
+
+    /// The changed `advancement-criterion-event` of the running event.
+    changed-advancement-criterion-event: func(event: advancement-criterion-event);
+
+    /// The changed `food-level-event` of the running event.
+    changed-food-level-event: func(event: food-level-event);
+
+    /// The changed `bucket-event` of the running event.
+    changed-bucket-event: func(event: bucket-event);
+
+    /// The changed `locale-change-event` of the running event.
+    changed-locale-change-event: func(event: locale-change-event);
+
+    /// The changed `pickup-arrow-event` of the running event.
+    changed-pickup-arrow-event: func(event: pickup-arrow-event);
+
+    /// The changed `egg-throw-event` of the running event.
+    changed-egg-throw-event: func(event: egg-throw-event);
+
+    /// The changed `recipe-book-click-event` of the running event.
+    changed-recipe-book-click-event: func(event: recipe-book-click-event);
+
+    /// The changed `client-options-event` of the running event.
+    changed-client-options-event: func(event: client-options-event);
+
+    /// The changed `client-loaded-event` of the running event.
+    changed-client-loaded-event: func(event: client-loaded-event);
+
+    /// The changed `input-event` of the running event.
+    changed-input-event: func(event: input-event);
+
+    /// The changed `arm-swing-event` of the running event.
+    changed-arm-swing-event: func(event: arm-swing-event);
+
+    /// The changed `unknown-entity-event` of the running event.
+    changed-unknown-entity-event: func(event: unknown-entity-event);
+
+    /// The changed `recipe-book-settings-event` of the running event.
+    changed-recipe-book-settings-event: func(event: recipe-book-settings-event);
+
+    /// The changed `connection-close-event` of the running event.
+    changed-connection-close-event: func(event: connection-close-event);
+
+    /// The changed `spawn-location-event` of the running event.
+    changed-spawn-location-event: func(event: spawn-location-event);
+
+    /// The changed `server-command-event` of the running event.
+    changed-server-command-event: func(event: server-command-event);
+
+    /// The changed `unknown-command-event` of the running event.
+    changed-unknown-command-event: func(event: unknown-command-event);
+
+    /// The changed `voice-event` of the running event.
+    changed-voice-event: func(event: voice-event);
+
+    /// The changed `entity-damage-event` of the running event.
+    changed-entity-damage-event: func(event: entity-damage-event);
+
+    /// The changed `entity-death-event` of the running event.
+    changed-entity-death-event: func(event: entity-death-event);
+
+    /// The changed `entity-spawn-event` of the running event.
+    changed-entity-spawn-event: func(event: entity-spawn-event);
+
+    /// The changed `entity-drops-event` of the running event.
+    changed-entity-drops-event: func(event: entity-drops-event);
+
+    /// The changed `entity-target-event` of the running event.
+    changed-entity-target-event: func(event: entity-target-event);
+
+    /// The changed `explode-event` of the running event.
+    changed-explode-event: func(event: explode-event);
+
+    /// The changed `pickup-event` of the running event.
+    changed-pickup-event: func(event: pickup-event);
+
+    /// The changed `tame-event` of the running event.
+    changed-tame-event: func(event: tame-event);
+
+    /// The changed `breed-event` of the running event.
+    changed-breed-event: func(event: breed-event);
+
+    /// The changed `portal-event` of the running event.
+    changed-portal-event: func(event: portal-event);
+
+    /// The changed `transform-event` of the running event.
+    changed-transform-event: func(event: transform-event);
+
+    /// The changed `entity-event` of the running event.
+    changed-entity-event: func(event: entity-event);
+
+    /// The changed `sheep-dye-event` of the running event.
+    changed-sheep-dye-event: func(event: sheep-dye-event);
+
+    /// The changed `entity-drop-item-event` of the running event.
+    changed-entity-drop-item-event: func(event: entity-drop-item-event);
+
+    /// The changed `attribute-change-event` of the running event.
+    changed-attribute-change-event: func(event: attribute-change-event);
+
+    /// The changed `equipment-change-event` of the running event.
+    changed-equipment-change-event: func(event: equipment-change-event);
+
+    /// The changed `regain-health-event` of the running event.
+    changed-regain-health-event: func(event: regain-health-event);
+
+    /// The changed `combust-event` of the running event.
+    changed-combust-event: func(event: combust-event);
+
+    /// The changed `shoot-bow-event` of the running event.
+    changed-shoot-bow-event: func(event: shoot-bow-event);
+
+    /// The changed `change-block-event` of the running event.
+    changed-change-block-event: func(event: change-block-event);
+
+    /// The changed `exhaustion-event` of the running event.
+    changed-exhaustion-event: func(event: exhaustion-event);
+
+    /// The changed `item-damage-event` of the running event.
+    changed-item-damage-event: func(event: item-damage-event);
+
+    /// The changed `entity-item-event` of the running event.
+    changed-entity-item-event: func(event: entity-item-event);
+
+    /// The changed `item-mend-event` of the running event.
+    changed-item-mend-event: func(event: item-mend-event);
+
+    /// The changed `level-change-event` of the running event.
+    changed-level-change-event: func(event: level-change-event);
+
+    /// The changed `entity-toggle-event` of the running event.
+    changed-entity-toggle-event: func(event: entity-toggle-event);
+
+    /// The changed `merge-event` of the running event.
+    changed-merge-event: func(event: merge-event);
+
+    /// The changed `pre-spawn-event` of the running event.
+    changed-pre-spawn-event: func(event: pre-spawn-event);
+
+    /// The changed `potion-effect-event` of the running event.
+    changed-potion-effect-event: func(event: potion-effect-event);
+
+    /// The changed `action-event` of the running event.
+    changed-action-event: func(event: action-event);
+
+    /// The changed `projectile-launch-event` of the running event.
+    changed-projectile-launch-event: func(event: projectile-launch-event);
+
+    /// The changed `projectile-hit-event` of the running event.
+    changed-projectile-hit-event: func(event: projectile-hit-event);
+
+    /// The changed `potion-splash-event` of the running event.
+    changed-potion-splash-event: func(event: potion-splash-event);
+
+    /// The changed `vehicle-event` of the running event.
+    changed-vehicle-event: func(event: vehicle-event);
+
+    /// The changed `vehicle-damage-event` of the running event.
+    changed-vehicle-damage-event: func(event: vehicle-damage-event);
+
+    /// The changed `vehicle-move-event` of the running event.
+    changed-vehicle-move-event: func(event: vehicle-move-event);
+
+    /// The changed `vehicle-block-event` of the running event.
+    changed-vehicle-block-event: func(event: vehicle-block-event);
+
+    /// The changed `vehicle-collision-event` of the running event.
+    changed-vehicle-collision-event: func(event: vehicle-collision-event);
+
+    /// The changed `block-drop-event` of the running event.
+    changed-block-drop-event: func(event: block-drop-event);
+
+    /// The changed `block-change-event` of the running event.
+    changed-block-change-event: func(event: block-change-event);
+
+    /// The changed `fluid-flow-event` of the running event.
+    changed-fluid-flow-event: func(event: fluid-flow-event);
+
+    /// The changed `ignite-event` of the running event.
+    changed-ignite-event: func(event: ignite-event);
+
+    /// The changed `structure-grow-event` of the running event.
+    changed-structure-grow-event: func(event: structure-grow-event);
+
+    /// The changed `piston-event` of the running event.
+    changed-piston-event: func(event: piston-event);
+
+    /// The changed `sign-change-event` of the running event.
+    changed-sign-change-event: func(event: sign-change-event);
+
+    /// The changed `dispense-event` of the running event.
+    changed-dispense-event: func(event: dispense-event);
+
+    /// The changed `block-game-event` of the running event.
+    changed-block-game-event: func(event: block-game-event);
+
+    /// The changed `note-play-event` of the running event.
+    changed-note-play-event: func(event: note-play-event);
+
+    /// The changed `bell-ring-event` of the running event.
+    changed-bell-ring-event: func(event: bell-ring-event);
+
+    /// The changed `bell-resonate-event` of the running event.
+    changed-bell-resonate-event: func(event: bell-resonate-event);
+
+    /// The changed `tnt-prime-event` of the running event.
+    changed-tnt-prime-event: func(event: tnt-prime-event);
+
+    /// The changed `sponge-absorb-event` of the running event.
+    changed-sponge-absorb-event: func(event: sponge-absorb-event);
+
+    /// The changed `cauldron-event` of the running event.
+    changed-cauldron-event: func(event: cauldron-event);
+
+    /// The changed `physics-event` of the running event.
+    changed-physics-event: func(event: physics-event);
+
+    /// The changed `block-damage-event` of the running event.
+    changed-block-damage-event: func(event: block-damage-event);
+
+    /// The changed `can-build-event` of the running event.
+    changed-can-build-event: func(event: can-build-event);
+
+    /// The changed `dispense-entity-event` of the running event.
+    changed-dispense-entity-event: func(event: dispense-entity-event);
+
+    /// The changed `loot-event` of the running event.
+    changed-loot-event: func(event: loot-event);
+
+    /// The changed `redstone-event` of the running event.
+    changed-redstone-event: func(event: redstone-event);
+
+    /// The changed `entity-block-form-event` of the running event.
+    changed-entity-block-form-event: func(event: entity-block-form-event);
+
+    /// The changed `sculk-bloom-event` of the running event.
+    changed-sculk-bloom-event: func(event: sculk-bloom-event);
+
+    /// The changed `block-item-event` of the running event.
+    changed-block-item-event: func(event: block-item-event);
+
+    /// The changed `player-block-change-event` of the running event.
+    changed-player-block-change-event: func(event: player-block-change-event);
+
+    /// The changed `beacon-apply-event` of the running event.
+    changed-beacon-apply-event: func(event: beacon-apply-event);
+
+    /// The changed `block-break-block-event` of the running event.
+    changed-block-break-block-event: func(event: block-break-block-event);
+
+    /// The changed `break-progress-event` of the running event.
+    changed-break-progress-event: func(event: break-progress-event);
+
+    /// The changed `pre-dispense-event` of the running event.
+    changed-pre-dispense-event: func(event: pre-dispense-event);
+
+    /// The changed `shear-block-event` of the running event.
+    changed-shear-block-event: func(event: shear-block-event);
+
+    /// The changed `target-hit-event` of the running event.
+    changed-target-hit-event: func(event: target-hit-event);
+
+    /// The changed `block-destroy-event` of the running event.
+    changed-block-destroy-event: func(event: block-destroy-event);
+
+    /// The changed `compost-event` of the running event.
+    changed-compost-event: func(event: compost-event);
+
+    /// The changed `menu-event` of the running event.
+    changed-menu-event: func(event: menu-event);
+
+    /// The changed `click-event` of the running event.
+    changed-click-event: func(event: click-event);
+
+    /// The changed `drag-event` of the running event.
+    changed-drag-event: func(event: drag-event);
+
+    /// The changed `craft-prepare-event` of the running event.
+    changed-craft-prepare-event: func(event: craft-prepare-event);
+
+    /// The changed `craft-event` of the running event.
+    changed-craft-event: func(event: craft-event);
+
+    /// The changed `anvil-prepare-event` of the running event.
+    changed-anvil-prepare-event: func(event: anvil-prepare-event);
+
+    /// The changed `smelt-event` of the running event.
+    changed-smelt-event: func(event: smelt-event);
+
+    /// The changed `fuel-burn-event` of the running event.
+    changed-fuel-burn-event: func(event: fuel-burn-event);
+
+    /// The changed `furnace-extract-event` of the running event.
+    changed-furnace-extract-event: func(event: furnace-extract-event);
+
+    /// The changed `item-move-event` of the running event.
+    changed-item-move-event: func(event: item-move-event);
+
+    /// The changed `enchant-event` of the running event.
+    changed-enchant-event: func(event: enchant-event);
+
+    /// The changed `brew-event` of the running event.
+    changed-brew-event: func(event: brew-event);
+
+    /// The changed `result-prepare-event` of the running event.
+    changed-result-prepare-event: func(event: result-prepare-event);
+
+    /// The changed `enchant-prepare-event` of the running event.
+    changed-enchant-prepare-event: func(event: enchant-prepare-event);
+
+    /// The changed `cook-start-event` of the running event.
+    changed-cook-start-event: func(event: cook-start-event);
+
+    /// The changed `brew-fuel-event` of the running event.
+    changed-brew-fuel-event: func(event: brew-fuel-event);
+
+    /// The changed `container-pickup-event` of the running event.
+    changed-container-pickup-event: func(event: container-pickup-event);
+
+    /// The changed `hopper-search-event` of the running event.
+    changed-hopper-search-event: func(event: hopper-search-event);
+
+    /// The changed `crafter-craft-event` of the running event.
+    changed-crafter-craft-event: func(event: crafter-craft-event);
+
+    /// The changed `creative-slot-event` of the running event.
+    changed-creative-slot-event: func(event: creative-slot-event);
+
+    /// The changed `trade-select-event` of the running event.
+    changed-trade-select-event: func(event: trade-select-event);
+
+    /// The changed `player-trade-event` of the running event.
+    changed-player-trade-event: func(event: player-trade-event);
+
+    /// The changed `trade-event` of the running event.
+    changed-trade-event: func(event: trade-event);
+
+    /// The changed `slot-change-event` of the running event.
+    changed-slot-change-event: func(event: slot-change-event);
+
+    /// The changed `recipe-discover-event` of the running event.
+    changed-recipe-discover-event: func(event: recipe-discover-event);
+
+    /// The changed `menu-select-event` of the running event.
+    changed-menu-select-event: func(event: menu-select-event);
+
+    /// The changed `beacon-effect-event` of the running event.
+    changed-beacon-effect-event: func(event: beacon-effect-event);
+
+    /// The changed `bundle-select-event` of the running event.
+    changed-bundle-select-event: func(event: bundle-select-event);
+
+    /// The changed `anvil-damage-event` of the running event.
+    changed-anvil-damage-event: func(event: anvil-damage-event);
+
+    /// The changed `lectern-event` of the running event.
+    changed-lectern-event: func(event: lectern-event);
+
+    /// The changed `chunk-event` of the running event.
+    changed-chunk-event: func(event: chunk-event);
+
+    /// The changed `world-event` of the running event.
+    changed-world-event: func(event: world-event);
+
+    /// The changed `weather-change-event` of the running event.
+    changed-weather-change-event: func(event: weather-change-event);
+
+    /// The changed `time-skip-event` of the running event.
+    changed-time-skip-event: func(event: time-skip-event);
+
+    /// The changed `portal-create-event` of the running event.
+    changed-portal-create-event: func(event: portal-create-event);
+
+    /// The changed `world-load-event` of the running event.
+    changed-world-load-event: func(event: world-load-event);
+
+    /// The changed `overload-event` of the running event.
+    changed-overload-event: func(event: overload-event);
+
+    /// The changed `game-signal-event` of the running event.
+    changed-game-signal-event: func(event: game-signal-event);
+
+    /// The changed `spawn-change-event` of the running event.
+    changed-spawn-change-event: func(event: spawn-change-event);
+
+    /// The changed `difficulty-event` of the running event.
+    changed-difficulty-event: func(event: difficulty-event);
+
+    /// The changed `game-rule-event` of the running event.
+    changed-game-rule-event: func(event: game-rule-event);
+
+    /// The changed `border-event` of the running event.
+    changed-border-event: func(event: border-event);
+
+    /// The changed `lightning-event` of the running event.
+    changed-lightning-event: func(event: lightning-event);
+
+    /// The changed `pregen-event` of the running event.
+    changed-pregen-event: func(event: pregen-event);
+
+    /// The changed `chunks-saved-event` of the running event.
+    changed-chunks-saved-event: func(event: chunks-saved-event);
+
+    /// The changed `structure-generate-event` of the running event.
+    changed-structure-generate-event: func(event: structure-generate-event);
+
+    /// The changed `raid-event` of the running event.
+    changed-raid-event: func(event: raid-event);
+
+    /// The changed `form-response-event` of the running event.
+    changed-form-response-event: func(event: form-response-event);
+
+    /// The changed `maintenance-event` of the running event.
+    changed-maintenance-event: func(event: maintenance-event);
+
+    /// The changed `restart-event` of the running event.
+    changed-restart-event: func(event: restart-event);
+
+    /// The changed `backup-event` of the running event.
+    changed-backup-event: func(event: backup-event);
+
+    /// The changed `vanish-event` of the running event.
+    changed-vanish-event: func(event: vanish-event);
+
+    /// The changed `custom-event` of the running event.
+    changed-custom-event: func(event: custom-event);
 
 }
 
@@ -786,6 +1302,7 @@ world plugin {
     import soulshale:loot/api@2.0.0;
     import soulshale:raids/api@2.0.0;
     import soulshale:maps/api@2.0.0;
+    import event-changes;
     export callbacks;
     export lifecycle;
 }

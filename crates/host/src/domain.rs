@@ -40,6 +40,10 @@ thread_local! {
 /// operation; only a thread that has to wait sleeps (and is timed).
 #[derive(Debug)]
 pub struct Domain {
+    #[cfg_attr(
+        not(debug_assertions),
+        allow(dead_code, reason = "debug builds check the lock order")
+    )]
     rank: u64,
     /// The thread that holds it (0: free).
     owner: AtomicU64,
