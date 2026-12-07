@@ -173,6 +173,19 @@ threading = "per-owner"   # optional, see below
   are made by the first; the others see the same results. Keep state that worlds share
   outside the plugin (files, the server's data).
 
+### Writing an SDK for another language
+
+Guests build against the WIT in `wit/`. Three things are not plain WIT:
+
+- A callback answers a status code (`s32`, 0 for OK); on a failure the layer calls
+  `last-error` for the reason.
+- A handler that changed its event record passes the record to its `changed-…` function of
+  `event-changes` before it returns.
+- Event records with strings, bytes or lists arrive **packed**, as one `list<u8>`: the fields
+  in order, little-endian; numbers as their WIT type, `bool` as one byte, handles as `u64`,
+  out slots as `u32`; strings and bytes as a `u32` length and the bytes; lists as a `u32`
+  count and the elements; records as their fields. The record's `size` field is not sent.
+
 ### Performance
 
 A call from a plugin into the server costs a few tens of nanoseconds more than a native

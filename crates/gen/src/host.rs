@@ -40,6 +40,7 @@ pub fn generate(model: &Model) -> Result<String, String> {
     for r in model.records.values() {
         g.record_impl(&mut out, r);
     }
+    crate::packed::host(&g, &mut out);
     tables(model, &mut out);
     exports(&g, &mut out);
     callbacks(&g, &mut out)?;
@@ -56,7 +57,11 @@ pub fn generate(model: &Model) -> Result<String, String> {
             rust_snake(i.area)
         );
     }
-    let _ = writeln!(out, "    link_outs(linker)\n}}\n");
+    let _ = writeln!(
+        out,
+        "    link_event_changes(linker)?;\n    link_outs(linker)\n}}\n"
+    );
+    event_changes(&g, &mut out);
     for i in model.interfaces.iter().filter(|i| !i.excluded()) {
         interface(&g, &mut out, i)?;
     }
@@ -147,7 +152,7 @@ fn callback_ret(g: &Gen<'_>, c: &Callback) -> String {
         ),
     };
     match c.ret {
-        CbRet::Status => format!("(Result<{value}, Error>,)"),
+        CbRet::Status => format!("(Result<{value}, i32>,)"),
         CbRet::Bool => "(bool,)".to_owned(),
         CbRet::Unit if outs.is_empty() => "()".to_owned(),
         CbRet::Unit => format!("({value},)"),
@@ -174,7 +179,7 @@ fn is_event(c: &Callback) -> bool {
 fn exports(g: &Gen<'_>, out: &mut String) {
     let _ = writeln!(
         out,
-        "/// The functions a guest exports for callbacks (none: an older guest lacks it).\n#[derive(Clone)]\npub struct Exports {{"
+        "/// The functions a guest exports for callbacks (none: an older guest lacks it).\n#[derive(Clone)]\npub struct Exports {{\n    pub last_error: Option<TypedFunc<(), (String,)>>,"
     );
     for c in g.model.callbacks.values().filter(|c| !is_event(c)) {
         let _ = writeln!(
@@ -187,15 +192,21 @@ fn exports(g: &Gen<'_>, out: &mut String) {
     }
     for r in &g.model.event_records {
         let w = g.record_path(r);
+        let ty = if crate::packed::is_packed(g.model, r) {
+            // Typed per call (its block is borrowed): checked when looked up.
+            "wasmtime::component::Func".to_owned()
+        } else {
+            format!("TypedFunc<(u32, u64, {w}), (i32,)>")
+        };
         let _ = writeln!(
             out,
-            "    pub {}: Option<TypedFunc<(u32, u64, {w}), (Result<Option<{w}>, Error>,)>>,",
+            "    pub {}: Option<{ty}>,",
             rust_snake(&wit::event_export(r))
         );
     }
     let _ = writeln!(
         out,
-        "}}\n\nimpl Exports {{\n    /// Looks the exports up.\n    pub fn new(store: &mut Store<State>, instance: &Instance) -> Exports {{\n        let iface = instance.get_export_index(&mut *store, None, \"soulshale:guest/callbacks\");\n        Exports {{"
+        "}}\n\nimpl Exports {{\n    /// Looks the exports up.\n    pub fn new(store: &mut Store<State>, instance: &Instance) -> Exports {{\n        let iface = instance.get_export_index(&mut *store, None, \"soulshale:guest/callbacks\");\n        Exports {{\n            last_error: rt::typed(store, instance, iface.as_ref(), \"last-error\"),"
     );
     for c in g.model.callbacks.values().filter(|c| !is_event(c)) {
         let _ = writeln!(
@@ -206,9 +217,14 @@ fn exports(g: &Gen<'_>, out: &mut String) {
         );
     }
     for r in &g.model.event_records {
+        let lookup = if crate::packed::is_packed(g.model, r) {
+            "rt::packed_export"
+        } else {
+            "rt::typed"
+        };
         let _ = writeln!(
             out,
-            "            {}: rt::typed(store, instance, iface.as_ref(), \"{}\"),",
+            "            {}: {lookup}(store, instance, iface.as_ref(), \"{}\"),",
             rust_snake(&wit::event_export(r)),
             wit::event_export(r)
         );
@@ -308,7 +324,9 @@ fn callbacks(g: &Gen<'_>, out: &mut String) -> Result<(), String> {
             .filter(|p| matches!(p.kind, CbKind::InOut | CbKind::Sink))
             .collect();
         let value = match c.ret {
-            CbRet::Status => "let v = r.0.map_err(Fail::from)?;",
+            CbRet::Status => {
+                "let v = match r.0 { Ok(v) => v, Err(code) => return Err(e.failed(code)) };"
+            }
             CbRet::Bool => "return Ok(r.0);",
             CbRet::Unit if results.is_empty() => "let _ = r; return Ok(());",
             CbRet::Unit => "let v = r.0;",
@@ -423,13 +441,31 @@ fn trampolines(g: &Gen<'_>, out: &mut String) -> Result<(), String> {
     Ok(())
 }
 
+/// `event-changes`: a handler's changed record, written back into the running event. A call
+/// outside that event's handler traps the guest.
+fn event_changes(g: &Gen<'_>, out: &mut String) {
+    let _ = writeln!(
+        out,
+        "fn link_event_changes(linker: &mut Linker<State>) -> wasmtime::Result<()> {{\n    let mut inst = linker.instance(\"soulshale:guest/event-changes\")?;"
+    );
+    for (record, r) in g.model.event_records.iter().enumerate() {
+        let _ = writeln!(
+            out,
+            "    inst.func_wrap(\"{}\", |mut store: StoreContextMut<'_, State>, (w,): ({},)| -> wasmtime::Result<()> {{\n        rt::host_call(&mut store, |cx| rt::changed(cx, {record}, &w)).map_err(|e| wasmtime::Error::msg(e.message))\n    }})?;",
+            wit::event_changed(r),
+            g.record_path(r)
+        );
+    }
+    let _ = writeln!(out, "    Ok(())\n}}\n");
+}
+
 /// The dispatch of an event to the export of its record.
 fn events(g: &Gen<'_>, out: &mut String) {
     let _ = writeln!(
         out,
         "/// Calls the guest's handler of the event's record.\nfn dispatch_event(e: &mut Entry<'_>, index: u32, user: u64, event: *mut soulshale_abi::v2::EventHeader) -> Result<(), Fail> {{\n    let kind = unsafe {{ rt::deref(event) }}?.kind;\n    match kind {{"
     );
-    for r in &g.model.event_records {
+    for (record, r) in g.model.event_records.iter().enumerate() {
         let kinds: Vec<String> = g
             .model
             .events
@@ -445,9 +481,14 @@ fn events(g: &Gen<'_>, out: &mut String) {
         } else {
             kinds.join(" | ")
         };
+        let call = if crate::packed::is_packed(g.model, r) {
+            "event_packed"
+        } else {
+            "event"
+        };
         let _ = writeln!(
             out,
-            "        {pattern} => rt::event::<{}>(e, index, user, event, |x| x.{export}.clone()),",
+            "        {pattern} => rt::{call}::<{}>(e, index, user, event, {record}, |x| x.{export}),",
             g.record_path(r)
         );
     }

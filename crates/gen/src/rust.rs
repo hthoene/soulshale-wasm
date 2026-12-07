@@ -422,7 +422,15 @@ impl Gen<'_> {
                 _ => {}
             }
         }
-        let body = if terms.is_empty() {
+        // A list the handler may change is changed in place (`before` shares its elements), so
+        // such a record always goes back.
+        let lists = r
+            .fields
+            .iter()
+            .any(|f| Self::writes_back(r, f) && matches!(f.ty, Ty::ListMut(_)));
+        let body = if lists {
+            "true".to_owned()
+        } else if terms.is_empty() {
             "false".to_owned()
         } else {
             terms.join("\n            || ")

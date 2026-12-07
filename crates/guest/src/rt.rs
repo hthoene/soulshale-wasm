@@ -166,7 +166,7 @@ impl Cx<'_> {
 }
 
 thread_local! {
-    static STATE: RefCell<State> = const { RefCell::new(State { frames: Vec::new(), next: 0, error: None }) };
+    static STATE: RefCell<State> = const { RefCell::new(State { frames: Vec::new(), next: 0, error: None, failed: None }) };
 }
 
 /// The running callbacks and the last error.
@@ -177,6 +177,8 @@ struct State {
     next: usize,
     /// The message of the last failed call.
     error: Option<String>,
+    /// The reason of the last failed callback, until the layer asks for it.
+    failed: Option<String>,
 }
 
 /// Runs `f` as a callback frame (with a fresh context when `with_ctx`).
@@ -198,6 +200,25 @@ pub fn callback<T>(
     drop(cx);
     STATE.with_borrow_mut(|s| s.frames.pop());
     r.map_err(Error::from)
+}
+
+/// Runs `f` as a callback frame whose failure is its status code alone; the reason waits for
+/// the layer's `last-error`.
+pub fn callback_status<T>(
+    with_ctx: bool,
+    f: impl FnOnce(&mut Cx<'_>) -> Result<T, Fail>,
+) -> Result<T, Status> {
+    callback(with_ctx, f).map_err(|e| {
+        STATE.with_borrow_mut(|s| s.failed = Some(e.message));
+        e.code
+    })
+}
+
+/// The reason of the last failed callback (`last-error`).
+pub fn failed_reason() -> String {
+    STATE
+        .with_borrow_mut(|s| s.failed.take())
+        .unwrap_or_default()
 }
 
 /// The context of the running callback (null in one without a context).
@@ -476,12 +497,43 @@ unsafe extern "C" fn collect_push<N, W, F: FnMut(&N, &mut Cx<'_>) -> Result<W, F
     }
 }
 
-/// Calls the plugin's handler of an event record; returns the record when it changed.
-pub fn event<W: Convert>(callback_index: u32, user: u64, event: W) -> Result<Option<W>, Error> {
-    callback(true, |cx| {
+/// Calls the plugin's handler of an event record and answers its status; a changed record
+/// goes to the layer through `changed` first.
+pub fn event<W: Convert>(
+    callback_index: u32,
+    user: u64,
+    event: W,
+    changed: impl FnOnce(&W),
+) -> Status {
+    deliver::<W>(callback_index, user, |cx| event.to_native(cx), changed)
+}
+
+/// [`event`] for a record of the packed path: the native record is unpacked from the block,
+/// its strings and bytes point into it.
+pub fn event_packed<W: Packed>(
+    callback_index: u32,
+    user: u64,
+    block: &[u8],
+    changed: impl FnOnce(&W),
+) -> Status {
+    deliver::<W>(
+        callback_index,
+        user,
+        |cx| W::unpack(&mut Reader { block, at: 0 }, cx),
+        changed,
+    )
+}
+
+fn deliver<W: Convert>(
+    callback_index: u32,
+    user: u64,
+    native: impl FnOnce(&mut Cx<'_>) -> Result<W::Native, Fail>,
+    changed: impl FnOnce(&W),
+) -> Status {
+    let r = callback_status(true, |cx| {
         // SAFETY: the layer passes back the index the plugin subscribed with an `EventFn`.
         let f: soulshale_abi::v2::events::EventFn = unsafe { function(callback_index) }?;
-        let mut n = event.to_native(cx)?;
+        let mut n = native(cx)?;
         let header = core::ptr::from_mut(&mut n).cast::<EventHeader>();
         // SAFETY: every event record opens with its header.
         unsafe { (*header).size = soulshale_abi::size_of::<W::Native>() };
@@ -489,11 +541,101 @@ pub fn event<W: Convert>(callback_index: u32, user: u64, event: W) -> Result<Opt
         // SAFETY: the plugin's handler with its own user data and a record of its kind.
         check(unsafe { f(user as usize as *mut c_void, ctx(), header) })?;
         if W::changed(&before, &n) {
-            Ok(Some(W::from_native(&n, cx)?))
-        } else {
-            Ok(None)
+            changed(&W::from_native(&n, cx)?);
         }
-    })
+        Ok(())
+    });
+    match r {
+        Ok(()) => status::OK,
+        Err(code) => code,
+    }
+}
+
+/// A record of the packed event path (see the layer's generator, `packed`).
+pub trait Packed: Convert {
+    /// The native record of a block; its strings and bytes point into the block.
+    fn unpack(r: &mut Reader<'_>, cx: &mut Cx<'_>) -> Result<Self::Native, Fail>;
+}
+
+/// Reads a packed block.
+pub struct Reader<'a> {
+    block: &'a [u8],
+    at: usize,
+}
+
+/// A scalar of the packed encoding.
+pub trait Get: Sized {
+    /// Reads it from little-endian bytes of its size.
+    fn get(bytes: &[u8]) -> Self;
+    /// Its size.
+    const SIZE: usize;
+}
+
+macro_rules! get_le {
+    ($($t:ty),*) => {$(
+        impl Get for $t {
+            const SIZE: usize = size_of::<$t>();
+            fn get(bytes: &[u8]) -> Self {
+                let mut a = [0; size_of::<$t>()];
+                a.copy_from_slice(bytes);
+                <$t>::from_le_bytes(a)
+            }
+        }
+    )*};
+}
+get_le!(u8, u16, u32, u64, i8, i16, i32, i64, f32, f64);
+
+impl Get for bool {
+    const SIZE: usize = 1;
+    fn get(bytes: &[u8]) -> Self {
+        bytes[0] != 0
+    }
+}
+
+impl<'a> Reader<'a> {
+    fn take(&mut self, n: usize) -> Result<&'a [u8], Fail> {
+        let end = self.at.checked_add(n).filter(|e| *e <= self.block.len());
+        let Some(end) = end else {
+            return Err(Fail::invalid("a packed event record cut short"));
+        };
+        let bytes = &self.block[self.at..end];
+        self.at = end;
+        Ok(bytes)
+    }
+
+    /// A scalar.
+    pub fn get<T: Get>(&mut self) -> Result<T, Fail> {
+        self.take(T::SIZE).map(T::get)
+    }
+
+    /// A length or count; never more than the bytes left.
+    pub fn len(&mut self) -> Result<usize, Fail> {
+        let n = self.get::<u32>()? as usize;
+        if n > self.block.len() - self.at {
+            return Err(Fail::invalid("a packed event record cut short"));
+        }
+        Ok(n)
+    }
+
+    /// A string in the block.
+    pub fn str(&mut self) -> Result<Str, Fail> {
+        let n = self.len()?;
+        let bytes = self.take(n)?;
+        Ok(Str {
+            ptr: bytes.as_ptr(),
+            len: bytes.len(),
+        })
+    }
+
+    /// Bytes in the block.
+    pub fn bytes(&mut self) -> Result<Bytes, Fail> {
+        let n = self.len()?;
+        let bytes = self.take(n)?;
+        Ok(Bytes {
+            ptr: bytes.as_ptr(),
+            len: bytes.len(),
+        })
+    }
 }
 
 /// The message of the last failed call.

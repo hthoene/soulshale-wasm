@@ -35,6 +35,7 @@ pub fn generate(model: &Model) -> Result<String, String> {
     for i in &model.interfaces {
         interface(&g, &mut out, i)?;
     }
+    crate::packed::guest(&g, &mut out);
     lookup(model, &mut out);
     exports(&g, &mut out);
     Ok(out)
@@ -428,12 +429,30 @@ fn exports(g: &Gen<'_>, out: &mut String) {
         }
         callback(g, out, c);
     }
+    let _ = writeln!(
+        out,
+        "    fn last_error() -> String {{\n        rt::failed_reason()\n    }}\n"
+    );
     for r in &g.model.event_records {
         let w = g.record_path(r);
+        let arg = if Ty::Record(r.clone()).is_copy(g.model) {
+            "*w"
+        } else {
+            "w"
+        };
+        let (ty, call) = if crate::packed::is_packed(g.model, r) {
+            (
+                "Vec<u8>",
+                format!("rt::event_packed::<{w}>(callback, user, &event"),
+            )
+        } else {
+            (w.as_str(), "rt::event(callback, user, event".to_owned())
+        };
         let _ = writeln!(
             out,
-            "    fn {}(callback: u32, user: u64, event: {w}) -> Result<Option<{w}>, w::core::types::Error> {{\n        rt::event(callback, user, event)\n    }}\n",
-            rust_snake(&wit::event_export(r))
+            "    fn {}(callback: u32, user: u64, event: {ty}) -> i32 {{\n        {call}, |w| w::guest::event_changes::{}({arg}))\n    }}\n",
+            rust_snake(&wit::event_export(r)),
+            rust_snake(&wit::event_changed(r))
         );
     }
     let _ = writeln!(out, "}}");
@@ -462,7 +481,7 @@ fn callback(g: &Gen<'_>, out: &mut String, c: &Callback) {
         ),
     };
     let ret = match c.ret {
-        CbRet::Status => format!(" -> Result<{value_ty}, w::core::types::Error>"),
+        CbRet::Status => format!(" -> Result<{value_ty}, i32>"),
         CbRet::Bool => " -> bool".to_owned(),
         CbRet::Unit if results.is_empty() => String::new(),
         CbRet::Unit => format!(" -> {value_ty}"),
@@ -491,7 +510,7 @@ fn callback(g: &Gen<'_>, out: &mut String, c: &Callback) {
     }
     let _ = writeln!(
         out,
-        "        let r = rt::callback({with_ctx}, |cx| {{\n            let f: {} = unsafe {{ rt::function(callback) }}?;",
+        "        let r = rt::callback_status({with_ctx}, |cx| {{\n            let f: {} = unsafe {{ rt::function(callback) }}?;",
         c.native
     );
     let mut args = vec!["user as usize as *mut core::ffi::c_void".to_owned()];
