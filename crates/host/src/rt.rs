@@ -822,6 +822,27 @@ pub unsafe fn deref_mut<'a, T>(p: *mut T) -> Result<&'a mut T, Fail> {
     unsafe { p.as_mut() }.ok_or_else(|| Fail::invalid("a null pointer"))
 }
 
+/// The records of a native list whose elements start with their `size` and are that many
+/// bytes apart (a newer server's records are longer); none when they are shorter than `T`.
+///
+/// # Safety
+/// `ptr` points to `len` such records (or `len` is 0).
+pub unsafe fn records<'a, T: 'a>(ptr: *const T, len: usize) -> impl Iterator<Item = &'a T> {
+    let stride = if len == 0 || ptr.is_null() {
+        0
+    } else {
+        // SAFETY: the caller's contract; the size comes first.
+        unsafe { ptr.cast::<u32>().read() as usize }
+    };
+    let len = if stride >= size_of::<T>() && stride.is_multiple_of(align_of::<T>()) {
+        len
+    } else {
+        0
+    };
+    // SAFETY: the caller's contract: element `i` starts `i * stride` bytes in.
+    (0..len).map(move |i| unsafe { &*ptr.byte_add(i * stride) })
+}
+
 /// The elements of a native list.
 ///
 /// # Safety

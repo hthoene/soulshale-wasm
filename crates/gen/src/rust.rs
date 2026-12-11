@@ -80,7 +80,7 @@ impl Gen<'_> {
             Ty::Handle(_) | Ty::User => "u64".to_owned(),
             Ty::Str => "String".to_owned(),
             Ty::Bytes => "Vec<u8>".to_owned(),
-            Ty::Record(r) => self.record_path(r),
+            Ty::Record(r) | Ty::Ptr(r) => self.record_path(r),
             Ty::List(t) | Ty::ListMut(t) => format!("Vec<{}>", self.wit_ty(t)),
             Ty::Callback { .. } | Ty::Out(_) => "u32".to_owned(),
         }
@@ -96,6 +96,7 @@ impl Gen<'_> {
             Ty::Str => "soulshale_abi::Str".to_owned(),
             Ty::Bytes => "soulshale_abi::Bytes".to_owned(),
             Ty::Record(r) => self.native_record(r),
+            Ty::Ptr(r) => format!("*const {}", self.native_record(r)),
             Ty::List(t) => format!("soulshale_abi::Items<{}>", self.native_ty(t)),
             Ty::ListMut(t) => format!("soulshale_abi::ItemsMut<{}>", self.native_ty(t)),
             Ty::Callback { name, optional } => {
@@ -120,6 +121,11 @@ impl Gen<'_> {
         }
     }
 
+    /// Whether `t` is a record that starts with its size.
+    fn is_sized(&self, t: &Ty) -> bool {
+        matches!(t, Ty::Record(r) if self.model.records.get(r).is_some_and(|r| r.fields.first().is_some_and(crate::model::Field::is_size)))
+    }
+
     /// The Rust path of a native record.
     pub fn native_record(&self, name: &str) -> String {
         self.model
@@ -138,6 +144,10 @@ impl Gen<'_> {
             Ty::Str => format!("soulshale_abi::Str::new({e}.as_str())"),
             Ty::Bytes => format!("soulshale_abi::Bytes::new({e}.as_slice())"),
             Ty::Record(_) => format!("Convert::to_native({e}, cx)?"),
+            // Kept for the call like a list of one.
+            Ty::Ptr(_) => {
+                format!("{{ let v = Convert::to_native({e}, cx)?; cx.items(vec![v]).ptr }}")
+            }
             Ty::List(inner) => {
                 if inner.same_repr() {
                     format!("soulshale_abi::Items::new({e}.as_slice())")
@@ -187,9 +197,16 @@ impl Gen<'_> {
             Ty::Str => format!("unsafe {{ rt::string(*{e}) }}"),
             Ty::Bytes => format!("unsafe {{ rt::bytes(*{e}) }}"),
             Ty::Record(_) => format!("Convert::from_native({e}, cx)?"),
+            Ty::Ptr(_) => format!("Convert::from_native(unsafe {{ rt::deref(*{e}) }}?, cx)?"),
             Ty::List(inner) | Ty::ListMut(inner) => {
                 if inner.same_repr() {
                     format!("unsafe {{ rt::slice({e}.ptr, {e}.len) }}.to_vec()")
+                } else if self.is_sized(inner) {
+                    // Records with a size are `size` bytes apart.
+                    format!(
+                        "unsafe {{ rt::records({e}.ptr, {e}.len) }}.map(|v| Ok({})).collect::<Result<Vec<_>, Fail>>()?",
+                        self.from_native(inner, "v")
+                    )
                 } else {
                     format!(
                         "unsafe {{ rt::slice({e}.ptr, {e}.len) }}.iter().map(|v| Ok({})).collect::<Result<Vec<_>, Fail>>()?",

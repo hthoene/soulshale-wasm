@@ -25,7 +25,7 @@ pub fn ty(model: &Model, t: &Ty) -> String {
         Ty::Handle(_) => "u64".to_owned(),
         Ty::Str => "string".to_owned(),
         Ty::Bytes => "list<u8>".to_owned(),
-        Ty::Record(r) => wit_ident(&model.wit_record(r)),
+        Ty::Record(r) | Ty::Ptr(r) => wit_ident(&model.wit_record(r)),
         Ty::List(t) | Ty::ListMut(t) => format!("list<{}>", ty(model, t)),
         Ty::Callback { .. } | Ty::Out(_) => "u32".to_owned(),
         Ty::User => "u64".to_owned(),
@@ -114,7 +114,7 @@ fn uses(out: &mut String, model: &Model, unit: &str, types: &BTreeSet<String>) {
 /// The names a type needs: records by their ABI name, core aliases by their WIT name.
 fn needs(t: &Ty, out: &mut BTreeSet<String>) {
     match t {
-        Ty::Record(r) => {
+        Ty::Record(r) | Ty::Ptr(r) => {
             out.insert(r.clone());
         }
         Ty::List(t) | Ty::ListMut(t) => needs(t, out),

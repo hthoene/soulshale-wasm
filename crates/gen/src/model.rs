@@ -156,6 +156,9 @@ pub enum Ty {
     User,
     /// `*const TextOut` and the other out records: a slot valid during a callback.
     Out(String),
+    /// `*const T` of a record `T` the reader only reads (a command's sender): the record itself
+    /// in WIT.
+    Ptr(String),
 }
 
 impl Ty {
@@ -178,7 +181,7 @@ impl Ty {
     pub fn is_copy(&self, model: &Model) -> bool {
         match self {
             Ty::Str | Ty::Bytes | Ty::List(_) | Ty::ListMut(_) => false,
-            Ty::Record(r) => model
+            Ty::Record(r) | Ty::Ptr(r) => model
                 .records
                 .get(r)
                 .is_some_and(|r| r.fields.iter().all(|f| f.ty.is_copy(model))),
@@ -197,7 +200,7 @@ impl Ty {
         match self {
             Ty::Handle(_) => true,
             Ty::List(t) | Ty::ListMut(t) => t.has_handle(model),
-            Ty::Record(r) => model
+            Ty::Record(r) | Ty::Ptr(r) => model
                 .records
                 .get(r)
                 .is_some_and(|r| r.fields.iter().any(|f| f.ty.has_handle(model))),
@@ -208,7 +211,7 @@ impl Ty {
     /// The records this type names, directly or as list elements.
     fn records(&self, out: &mut Vec<String>) {
         match self {
-            Ty::Record(r) => out.push(r.clone()),
+            Ty::Record(r) | Ty::Ptr(r) => out.push(r.clone()),
             Ty::List(t) | Ty::ListMut(t) => t.records(out),
             _ => {}
         }
@@ -627,9 +630,13 @@ impl Builder {
         if let Some(inner) = generic(&ty, "Option") {
             return self.callback_ty(inner, true, at);
         }
-        if let Some(out) = ty.strip_prefix("*const") {
-            self.out_record(out, at)?;
-            return Ok(Ty::Out(out.to_owned()));
+        if let Some(inner) = ty.strip_prefix("*const") {
+            if !self.is_out_record(inner) && self.source.structs.contains_key(inner) {
+                self.record(inner);
+                return Ok(Ty::Ptr(inner.to_owned()));
+            }
+            self.out_record(inner, at)?;
+            return Ok(Ty::Out(inner.to_owned()));
         }
         if self.source.structs.contains_key(&ty) {
             self.record(&ty);

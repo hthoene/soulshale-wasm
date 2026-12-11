@@ -11,52 +11,52 @@
 
 #include "soulshale.h"
 
-static const SsHostRoot *root;
-static SsPluginId self;
-static const SsPlayers *players;
-static const SsEvents *events;
+static const SoulHostRoot *root;
+static SoulPluginId self;
+static const SoulPlayers *players;
+static const SoulEvents *events;
 
-static SsStr str(const char *s) {
-    SsStr out = { (const uint8_t *)s, strlen(s) };
+static SoulStr str(const char *s) {
+    SoulStr out = { (const uint8_t *)s, strlen(s) };
     return out;
 }
 
-static SsStatus on_join(void *user, SsContext *ctx, SsEventHeader *header) {
+static SoulStatus on_join(void *user, SoulContext *ctx, SoulEventHeader *header) {
     (void)user;
     (void)ctx;
-    const SsPlayerJoinEvent *join = (const SsPlayerJoinEvent *)header;
-    SsText text = { str("Hello from C in WebAssembly!"), SS_TEXT_FORMAT_PLAIN };
+    const SoulPlayerJoinEvent *join = (const SoulPlayerJoinEvent *)header;
+    SoulText text = { str("Hello from C in WebAssembly!"), SOUL_TEXT_FORMAT_PLAIN };
     return players->send_message(self, join->player, text);
 }
 
-static SsStatus load(const SsHostRoot *host, SsPluginId plugin) {
+static SoulStatus load(const SoulHostRoot *host, SoulPluginId plugin) {
     root = host;
     self = plugin;
     uint16_t minor = 0;
-    players = root->interface(plugin, str(SS_PLAYERS_NAME), SS_PLAYERS_MAJOR, 0, &minor);
-    events = root->interface(plugin, str(SS_EVENTS_NAME), SS_EVENTS_MAJOR, 0, &minor);
+    players = root->interface(plugin, str(SOUL_PLAYERS_NAME), SOUL_PLAYERS_MAJOR, 0, &minor);
+    events = root->interface(plugin, str(SOUL_EVENTS_NAME), SOUL_EVENTS_MAJOR, 0, &minor);
     if (players == NULL || events == NULL) {
-        return SS_STATUS_UNSUPPORTED;
+        return SOUL_STATUS_UNSUPPORTED;
     }
-    root->log(plugin, SS_LOG_LEVEL_INFO, str("hello from C"));
-    SsSubscribeSpec spec = {
-        sizeof(SsSubscribeSpec), SS_EVENT_PLAYER_JOIN, 0, 0, on_join, NULL, NULL,
+    root->log(plugin, SOUL_LOG_LEVEL_INFO, str("hello from C"));
+    SoulSubscribeSpec spec = {
+        sizeof(SoulSubscribeSpec), SOUL_EVENT_PLAYER_JOIN, 0, 0, on_join, NULL, NULL,
     };
     uint64_t handler = 0;
     return events->subscribe(plugin, &spec, &handler);
 }
 
-static SsStatus lifecycle(SsContext *ctx) {
+static SoulStatus lifecycle(SoulContext *ctx) {
     (void)ctx;
-    return SS_STATUS_OK;
+    return SOUL_STATUS_OK;
 }
 
-const SsPluginInfo *soulshale_plugin_abi(void) {
-    static SsPluginInfo info;
-    info.size = sizeof(SsPluginInfo);
+const SoulPluginInfo *soulshale_plugin_abi(void) {
+    static SoulPluginInfo info;
+    info.size = sizeof(SoulPluginInfo);
     info.abi_major = 1;
     info.abi_minor = 0;
-    info.panic_strategy = SS_PANIC_STRATEGY_UNWIND;
+    info.panic_strategy = SOUL_PANIC_STRATEGY_UNWIND;
     info.data_version = 0;
     info.sdk_version = str("c");
     info.target = str("wasm32-wasip2");

@@ -40,7 +40,7 @@ fn allocates(model: &Model, t: &Ty) -> bool {
 
 fn packable(model: &Model, t: &Ty) -> bool {
     match t {
-        Ty::Callback { .. } | Ty::User => false,
+        Ty::Callback { .. } | Ty::User | Ty::Ptr(_) => false,
         Ty::List(t) | Ty::ListMut(t) => {
             !matches!(**t, Ty::List(_) | Ty::ListMut(_)) && packable(model, t)
         }
