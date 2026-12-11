@@ -27,7 +27,7 @@ package soulshale:network@2.3.0;
     /// - `network_limits::MAX_CHANNELS = 128`
     /// - `network_limits::MAX_PENDING_TRANSACTIONS = 65536`
 interface api {
-    use soulshale:core/types@2.1.0.{error, uuid};
+    use soulshale:core/types@2.2.0.{error, uuid};
 
     /// What a packet listener sees.
     record packet-event {

@@ -30,7 +30,7 @@ package soulshale:recipes@2.2.0;
     /// - `choice_kind::ITEM = 1`
     /// - `choice_kind::TAG = 2`
 interface api {
-    use soulshale:core/types@2.1.0.{error, uuid, world-handle};
+    use soulshale:core/types@2.2.0.{error, uuid, world-handle};
 
     /// A symbol of a shaped recipe's pattern with its ingredient.
     record pattern-key {

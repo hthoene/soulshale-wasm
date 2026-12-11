@@ -322,7 +322,7 @@ package soulshale:entities@2.15.0;
     /// - `attribute_op::ADD_MULTIPLIED_TOTAL = 2`
     /// - `entity_limits::MAX_BOX_SIDE = 2048`
 interface api {
-    use soulshale:core/types@2.1.0.{aabb, block-pos, data-value, error, location-record, text, uuid, value, vec3, world-handle};
+    use soulshale:core/types@2.2.0.{aabb, block-pos, data-value, error, location-record, text, uuid, value, vec3, world-handle};
 
     /// Since 1.2. An action of an entity (`Entities::act`).
     record action-spec {

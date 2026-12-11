@@ -7,7 +7,7 @@ package soulshale:bedrock@2.0.0;
     /// Constants (the native ABI's, by group):
     /// - `form_limits::MAX_FORM_JSON = 262144`
 interface api {
-    use soulshale:core/types@2.1.0.{error, uuid};
+    use soulshale:core/types@2.2.0.{error, uuid};
 
     /// What the Bedrock frontend knows about a player (`player`).
     record bedrock-player {

@@ -4,7 +4,7 @@ package soulshale:items@2.1.0;
 
 /// Item stacks.
 interface api {
-    use soulshale:core/types@2.1.0.{data-value, error};
+    use soulshale:core/types@2.2.0.{data-value, error};
 
     /// A new stack of an item type; `status::NOT_FOUND` for an unknown item.
     create: func(kind: u32, count: u32) -> result<u64, error>;

@@ -11,7 +11,7 @@ package soulshale:maps@2.0.0;
     /// - `map_limits::COLORS = 16384`
     /// - `map_limits::MAX_SCALE = 4`
 interface api {
-    use soulshale:core/types@2.1.0.{error, uuid};
+    use soulshale:core/types@2.2.0.{error, uuid};
 
     /// The state of a map.
     record map-info {

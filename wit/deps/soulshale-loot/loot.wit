@@ -9,7 +9,7 @@ package soulshale:loot@2.0.0;
     /// - `loot_flag::ENTITY = 2`
     /// - `loot_flag::KILLER = 4`
 interface api {
-    use soulshale:core/types@2.1.0.{error, uuid, vec3, world-handle};
+    use soulshale:core/types@2.2.0.{error, uuid, vec3, world-handle};
 
     /// The context of a roll (`LootParams`): a chest-like context at `origin`, an entity's
     /// with `loot_flag::ENTITY`.

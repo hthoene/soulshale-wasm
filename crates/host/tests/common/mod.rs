@@ -578,6 +578,7 @@ pub fn wasm_command(command: u32, args: &[(&str, &str)]) -> i32 {
     let args: Vec<CommandArg> = args
         .iter()
         .map(|(name, value)| CommandArg {
+            size: soulshale_abi::size_of::<CommandArg>(),
             name: Str::new(name),
             kind: 0,
             integer: 0,
@@ -592,22 +593,24 @@ pub fn wasm_command(command: u32, args: &[(&str, &str)]) -> i32 {
             entities: Items::new(&[]),
         })
         .collect();
+    let sender = Sender {
+        size: soulshale_abi::size_of::<Sender>(),
+        kind: soulshale_abi::commands::sender::PLAYER,
+        entity: Uuid::from_u128(7),
+        world: WorldHandle {
+            index: 0,
+            generation: 1,
+        },
+        pos: Vec3 {
+            x: 0.0,
+            y: 0.0,
+            z: 0.0,
+        },
+    };
     let inv = CommandInvocation {
         size: soulshale_abi::size_of::<CommandInvocation>(),
         command,
-        sender: Sender {
-            kind: soulshale_abi::commands::sender::PLAYER,
-            entity: Uuid::from_u128(7),
-            world: WorldHandle {
-                index: 0,
-                generation: 1,
-            },
-            pos: Vec3 {
-                x: 0.0,
-                y: 0.0,
-                z: 0.0,
-            },
-        },
+        sender: &raw const sender,
         line: Str::new("wasm"),
         args: Items::new(&args),
     };

@@ -4,7 +4,7 @@ package soulshale:lifecycle@2.0.0;
 
 /// The plugin's folder, the other plugins and services.
 interface api {
-    use soulshale:core/types@2.1.0.{error};
+    use soulshale:core/types@2.2.0.{error};
 
     /// An enabled plugin (`plugins`).
     record plugin-entry {

@@ -122,8 +122,7 @@ pub fn register(layer: &Layer) {
 /// An argument of an invocation by name.
 fn arg_text(args: Items<soulshale_abi::commands::CommandArg>, name: &str) -> String {
     // SAFETY: the host's arguments, valid during the call.
-    let args = unsafe { crate::rt::slice(args.ptr, args.len) };
-    args.iter()
+    unsafe { crate::rt::records(args.ptr, args.len) }
         // SAFETY: as above.
         .find(|a| unsafe { crate::rt::string(a.name) } == name)
         // SAFETY: as above.
@@ -141,10 +140,15 @@ unsafe extern "C" fn execute(
     let (Some(inv), Some(layer)) = (unsafe { invocation.as_ref() }, crate::layer()) else {
         return status::INVALID_ARGUMENT;
     };
-    let reply = if inv.sender.kind == sender::PLAYER {
-        Reply::Player(inv.sender.entity)
-    } else {
-        Reply::Console
+    // SAFETY: the host's sender, valid during the call.
+    let reply = match unsafe { inv.sender.as_ref() } {
+        Some(s)
+            if s.size as usize >= size_of::<soulshale_abi::commands::Sender>()
+                && s.kind == sender::PLAYER =>
+        {
+            Reply::Player(s.entity)
+        }
+        _ => Reply::Console,
     };
     let id = arg_text(inv.args, "plugin");
     let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {

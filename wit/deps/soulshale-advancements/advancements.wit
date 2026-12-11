@@ -9,7 +9,7 @@ package soulshale:advancements@2.1.0;
     /// - `advancement_frame::CHALLENGE = 1`
     /// - `advancement_frame::GOAL = 2`
 interface api {
-    use soulshale:core/types@2.1.0.{error, uuid};
+    use soulshale:core/types@2.2.0.{error, uuid};
 
     /// How an advancement shows in the advancement screen.
     record advancement-display {
