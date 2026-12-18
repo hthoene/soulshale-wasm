@@ -24,7 +24,7 @@ package soulshale:ai@2.1.0;
     /// - `npc_flag::LISTED = 1`
     /// - `npc_flag::AI = 2`
 interface api {
-    use soulshale:core/types@2.2.0.{block-pos, error, uuid, vec3, world-handle};
+    use soulshale:core/types@2.3.0.{block-pos, error, uuid, vec3, world-handle};
 
     /// Since 1.1. A goal a plugin adds to one mob whose functions get a context
     /// (`add_context_goal`), as Paper's `Goal` calls the API in `shouldActivate` and `tick`.

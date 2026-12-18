@@ -45,6 +45,11 @@ pub const EXCLUDED: &[(&str, &str, &str)] = &[
         "the permission provider passes native data (Ptr) and is called from every thread",
     ),
     (
+        "soulshale.slots",
+        "permissions_with_location",
+        "the permission provider passes native data (Ptr) and is called from every thread",
+    ),
+    (
         "soulshale.worldgen",
         "transform",
         "transformers run on world generation threads, which a guest's lock must not wait on",
@@ -186,6 +191,19 @@ impl Ty {
                 .get(r)
                 .is_some_and(|r| r.fields.iter().all(|f| f.ty.is_copy(model))),
             _ => true,
+        }
+    }
+
+    /// Whether all zero bits are a native value of the type (so a list of it the callee fills
+    /// can start zeroed): numbers, handles, empty strings and bytes, records of these.
+    pub fn zero_valid(&self, model: &Model) -> bool {
+        match self {
+            Ty::Prim(_) | Ty::Bool | Ty::Alias(..) | Ty::Handle(_) | Ty::Str | Ty::Bytes => true,
+            Ty::Record(r) => model
+                .records
+                .get(r)
+                .is_some_and(|r| r.fields.iter().all(|f| f.ty.zero_valid(model))),
+            _ => false,
         }
     }
 

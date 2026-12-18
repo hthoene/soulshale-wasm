@@ -20,6 +20,7 @@ const WIT_KEYWORDS: &[&str] = &[
     "include",
     "interface",
     "list",
+    "map",
     "own",
     "option",
     "package",

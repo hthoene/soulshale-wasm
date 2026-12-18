@@ -10,7 +10,7 @@ package soulshale:raids@2.0.0;
     /// - `raid_status::LOSS = 2`
     /// - `raid_status::STOPPED = 3`
 interface api {
-    use soulshale:core/types@2.2.0.{block-pos, error, uuid, world-handle};
+    use soulshale:core/types@2.3.0.{block-pos, error, uuid, world-handle};
 
     /// One raid (`list`).
     record raid-info {

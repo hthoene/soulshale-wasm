@@ -22,7 +22,7 @@ package soulshale:bossbars@2.1.0;
     /// - `bossbar_flag::PLAY_MUSIC = 2`
     /// - `bossbar_flag::CREATE_FOG = 4`
 interface api {
-    use soulshale:core/types@2.2.0.{error, text, uuid};
+    use soulshale:core/types@2.3.0.{error, text, uuid};
 
     /// A boss bar with its name and players (`info`).
     record boss-bar-info {

@@ -25,7 +25,7 @@ const OVERRIDES: &[(&str, &str, &str)] = &[(
 /// The host glue as Rust source.
 ///
 /// # Errors
-/// A shape the glue does not support (e.g. a filled list of records).
+/// A shape the glue does not support (e.g. a filled list of records with lists).
 pub fn generate(model: &Model) -> Result<String, String> {
     let g = Gen {
         model,
@@ -629,7 +629,7 @@ fn call(g: &Gen<'_>, out: &mut String, f: &Function) -> Result<(), String> {
                 args.push(format!("&mut {a}"));
             }
             ParamKind::Fill => {
-                if !matches!(p.ty, Ty::Prim(_) | Ty::Alias(..) | Ty::Handle(_)) {
+                if !p.ty.zero_valid(g.model) {
                     return Err(format!("{}: a filled list of {:?}", f.name, p.ty));
                 }
                 let _ = writeln!(

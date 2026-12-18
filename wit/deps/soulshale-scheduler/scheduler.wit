@@ -4,7 +4,7 @@ package soulshale:scheduler@2.0.0;
 
 /// Tasks on owners.
 interface api {
-    use soulshale:core/types@2.2.0.{error, owner, uuid};
+    use soulshale:core/types@2.3.0.{error, owner, uuid};
 
     /// A task to schedule.
     record task-spec {

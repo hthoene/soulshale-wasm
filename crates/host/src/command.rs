@@ -111,6 +111,7 @@ pub fn register(layer: &Layer) {
         execute,
         suggest: Some(suggest),
         user: core::ptr::null_mut(),
+        flags: 0,
     };
     // SAFETY: the host's table; the record lives during the call (the host copies it).
     let s = unsafe { (commands.add)(layer.id, &raw const spec) };

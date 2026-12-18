@@ -47,4 +47,4 @@ C SDK test runs when `WASI_SDK_PATH` points to wasi-sdk. The benchmark of the cr
 
 ## Licence
 
-Apache 2.0.
+Licensed under the [Apache License, Version 2.0](LICENSE); see [NOTICE](NOTICE).
