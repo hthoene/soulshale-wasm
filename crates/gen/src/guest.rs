@@ -87,7 +87,7 @@ fn stub(out: &mut String, f: &Function, why: &str) {
     let first = if f.takes_ctx { "Ctx" } else { "PluginId" };
     let mut params = vec![format!("_first: {first}")];
     for (name, ty) in &f.native_params {
-        params.push(format!("_{name}: {ty}"));
+        params.push(format!("_p_{name}: {ty}"));
     }
     if let Some(r) = &f.native_result {
         params.push(format!("_out: OutParam<{r}>"));

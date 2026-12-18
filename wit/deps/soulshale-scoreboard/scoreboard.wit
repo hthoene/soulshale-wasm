@@ -26,7 +26,7 @@ package soulshale:scoreboard@2.1.0;
     /// - `team_option::DEATH_MESSAGE_VISIBILITY = 7`
     /// - `team_option::COLLISION_RULE = 8`
 interface api {
-    use soulshale:core/types@2.2.0.{error, text};
+    use soulshale:core/types@2.3.0.{error, text};
 
     /// An objective of the main scoreboard (`objectives`). Since 1.1.
     record objective-info {

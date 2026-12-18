@@ -14,7 +14,7 @@ package soulshale:chunks@2.4.0;
     /// - `chunk_limits::MAX_CAPTURE_BATCH = 4096`
     /// - `chunk_request_flag::GENERATE = 1`
 interface api {
-    use soulshale:core/types@2.2.0.{block-pos, error, world-handle};
+    use soulshale:core/types@2.3.0.{block-pos, error, world-handle};
 
     /// A batch of whole sections of one chunk for `read` and `write`.
     record chunk-data {

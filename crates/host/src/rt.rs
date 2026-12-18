@@ -903,8 +903,8 @@ pub fn zeroed_vec<T: Copy>(len: u32) -> Result<Vec<T>, Fail> {
             "a list longer than 16777216 elements",
         ));
     }
-    // SAFETY: only numbers and handles are filled (checked by the generator), for which all
-    // zero bits are a value.
+    // SAFETY: only types for which all zero bits are a value are filled (checked by the
+    // generator: `Ty::zero_valid`).
     Ok(vec![unsafe { core::mem::zeroed::<T>() }; len as usize])
 }
 
