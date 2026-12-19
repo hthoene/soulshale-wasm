@@ -76,6 +76,12 @@ deadline = 100           # ms: stops the plugin
 soft-deadline = 10       # ms: a warning, once
 ```
 
+A garbage collection in a plugin that uses the WebAssembly GC heap (Java) cannot be stopped
+halfway: it copies up to half the heap before the deadline is checked again. With the default
+limit that takes milliseconds; with a limit like `max-memory = 1024` a plugin that keeps its
+heap nearly full can pause its thread for several hundred milliseconds before it is stopped.
+Give large limits only to plugins you trust.
+
 ### When a plugin crashes
 
 A crash (a panic, an endless loop past its deadline, running out of memory, a stack overflow)
@@ -279,6 +285,9 @@ TeaVM compiles a subset of the JDK, so not every Java program runs:
 - Objects live in the WebAssembly GC heap, which counts towards the plugin's memory. Allocating
   an object costs a few microseconds today, much more than on a JVM: keep handlers that run
   often low on allocations.
+- Only about a quarter of the memory limit holds live objects: the heap grows by doubling and
+  stops below the limit (64 MiB give a 32 MiB heap), and the collector keeps half of it free to
+  copy into. As a rule of thumb, set the limit to 4 × the live objects you expect.
 
 ### The manifest
 

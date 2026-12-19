@@ -171,18 +171,20 @@ fn stand_in(module: &str) -> Body {
 struct Plan {
     /// The new index of each old function index.
     map: Vec<u32>,
-    /// The kept imports by old import ordinal.
-    kept: Vec<usize>,
+    /// By old import ordinal: the new index of a kept import.
+    kept: Vec<Option<u32>>,
     /// The stand-ins: old import ordinal and body.
     stands: Vec<(usize, Body)>,
 }
 
 fn plan(s: &Shape) -> Result<Plan, String> {
     let mut how = Vec::new();
-    let mut kept = Vec::new();
+    let mut kept = vec![None; s.funcs.len()];
+    let mut k = 0u32;
     for (i, (module, name, _)) in s.funcs.iter().enumerate() {
         if is_wit(module) {
-            kept.push(i);
+            kept[i] = Some(k);
+            k += 1;
             how.push(None);
             continue;
         }
@@ -201,13 +203,12 @@ fn plan(s: &Shape) -> Result<Plan, String> {
         how.push(Some(stand));
     }
     let imports = s.funcs.len() as u32;
-    let k = kept.len() as u32;
     let defined = s.defined.len() as u32;
     let mut stands = Vec::new();
     let mut map = vec![0; s.funcs.len()];
     for (i, h) in how.iter().enumerate() {
         map[i] = match h {
-            None => kept.iter().position(|&x| x == i).unwrap_or(0) as u32,
+            None => kept[i].unwrap_or(0),
             Some(Stand::Call(old)) => {
                 if *old < imports {
                     return Err(format!("{} exports an import", s.funcs[i].1));
@@ -339,7 +340,7 @@ pub fn adapt(core: &[u8]) -> Result<Vec<u8>, String> {
                 for import in reader.into_imports() {
                     let import = import.map_err(|e| e.to_string())?;
                     if let TypeRef::Func(ty) = import.ty {
-                        if plan.kept.contains(&ordinal) {
+                        if plan.kept.get(ordinal).is_some_and(Option::is_some) {
                             imports.import(import.module, import.name, EntityType::Function(ty));
                         }
                         ordinal += 1;
@@ -541,4 +542,41 @@ pub fn componentize(core: &[u8], wit: &Path) -> Result<Vec<u8>, String> {
         .map_err(|e| format!("{e:#}"))?
         .encode()
         .map_err(|e| format!("{e:#}"))
+}
+
+#[cfg(test)]
+#[allow(clippy::expect_used, reason = "a test: a failed step fails it")]
+mod tests {
+    use super::*;
+
+    /// Many imports, kept and replaced in turn: each keeps its place among the kept ones, and
+    /// planning stays linear (a quadratic lookup takes minutes at this size).
+    #[test]
+    fn plan_maps_many_imports() {
+        let n = 200_000;
+        let mut s = Shape::default();
+        for i in 0..n {
+            let module = if i % 2 == 0 {
+                "soulshale:guest/api"
+            } else {
+                "teavm"
+            };
+            s.funcs.push((module.into(), format!("f{i}"), 0));
+        }
+        s.defined = vec![0; 3];
+        let plan = plan(&s).expect("plan");
+        let k = (n / 2) as u32;
+        for i in 0..n {
+            let half = (i / 2) as u32;
+            if i % 2 == 0 {
+                assert_eq!(plan.kept[i], Some(half));
+                assert_eq!(plan.map[i], half);
+            } else {
+                assert_eq!(plan.kept[i], None);
+                assert_eq!(plan.map[i], k + 3 + half);
+            }
+        }
+        assert_eq!(&plan.map[n..], &[k, k + 1, k + 2]);
+        assert_eq!(plan.stands.len(), n / 2);
+    }
 }
