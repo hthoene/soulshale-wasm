@@ -164,6 +164,9 @@ pub enum Ty {
     /// `*const T` of a record `T` the reader only reads (a command's sender): the record itself
     /// in WIT.
     Ptr(String),
+    /// `*mut T` of a primitive in a record a callback reads: a value the callback may set
+    /// (`SuggestRequest::start`); its value in WIT, and the callback returns it.
+    Slot(Prim),
 }
 
 impl Ty {
@@ -405,6 +408,8 @@ pub struct CbParam {
     pub kind: CbKind,
     /// Its type (the element type for [`CbKind::Sink`], the record for [`CbKind::Out`]).
     pub ty: Ty,
+    /// The [`Ty::Slot`] fields of a [`CbKind::In`] record: the callback returns their values.
+    pub slots: Vec<(String, Prim)>,
 }
 
 /// What a callback type returns.
@@ -629,6 +634,9 @@ impl Builder {
             "*mutc_void" => return Ok(Ty::User),
             _ => {}
         }
+        if let Some(p) = ty.strip_prefix("*mut").and_then(Prim::parse) {
+            return Ok(Ty::Slot(p));
+        }
         if ALIASES.contains(&ty.as_str()) {
             let alias = self
                 .source
@@ -716,18 +724,41 @@ impl Builder {
                 } else {
                     (CbKind::In, self.ty(inner, None, &at)?)
                 }
+            } else if ty == "*mutc_void" {
+                (CbKind::Value, Ty::User)
             } else if let Some(inner) = ty.strip_prefix("*mut") {
                 (CbKind::InOut, self.ty(inner, None, &at)?)
             } else {
                 (CbKind::Value, self.ty(ty, None, &at)?)
             };
+            let slots = match (&kind, &ty) {
+                (CbKind::In, Ty::Record(r)) => self.slots(r),
+                _ => Vec::new(),
+            };
             out.push(CbParam {
                 name: name.clone(),
                 kind,
                 ty,
+                slots,
             });
         }
         Ok(out)
+    }
+
+    /// The `*mut` primitive fields of a record (its [`Ty::Slot`]s).
+    fn slots(&self, name: &str) -> Vec<(String, Prim)> {
+        self.source
+            .structs
+            .get(name)
+            .map_or_else(Vec::new, |(s, _)| {
+                s.fields
+                    .iter()
+                    .filter_map(|f| {
+                        let p = normalize(f.ty).strip_prefix("*mut").and_then(Prim::parse)?;
+                        Some((f.name.to_owned(), p))
+                    })
+                    .collect()
+            })
     }
 
     fn is_out_record(&self, name: &str) -> bool {

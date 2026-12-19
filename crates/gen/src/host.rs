@@ -45,6 +45,7 @@ pub fn generate(model: &Model) -> Result<String, String> {
     exports(&g, &mut out);
     callbacks(&g, &mut out)?;
     trampolines(&g, &mut out)?;
+    out_trampolines(&g, &mut out)?;
     events(&g, &mut out);
     let _ = writeln!(
         out,
@@ -318,10 +319,14 @@ fn callbacks(g: &Gen<'_>, out: &mut String) -> Result<(), String> {
             "        let f = e.exports().{export}.clone().ok_or_else(|| Fail::missing(\"{}\"))?;\n        let r = e.call(&f, args)?;",
             wit::callback_name(c)
         );
-        let results: Vec<&CbParam> = c
+        // The results in order: `InOut` values and sinks, the slots of read records.
+        let results: Vec<(&CbParam, Option<&str>)> = c
             .params
             .iter()
-            .filter(|p| matches!(p.kind, CbKind::InOut | CbKind::Sink))
+            .flat_map(|p| match p.kind {
+                CbKind::InOut | CbKind::Sink => vec![(p, None)],
+                _ => p.slots.iter().map(|(s, _)| (p, Some(s.as_str()))).collect(),
+            })
             .collect();
         let value = match c.ret {
             CbRet::Status => {
@@ -339,7 +344,16 @@ fn callbacks(g: &Gen<'_>, out: &mut String) -> Result<(), String> {
                 (0..results.len()).map(|i| format!("v.{i}")).collect()
             };
             let _ = writeln!(out, "        let cx = &mut e.cx_borrowed();");
-            for (p, v) in results.iter().zip(&parts) {
+            for ((p, slot), v) in results.iter().zip(&parts) {
+                if let Some(s) = slot {
+                    let _ = writeln!(
+                        out,
+                        "        unsafe {{ rt::set_slot(rt::deref(p_{}).map(|r| r.{})?, {v}) }};",
+                        p.name,
+                        raw_ident(s)
+                    );
+                    continue;
+                }
                 match p.kind {
                     CbKind::InOut if matches!(p.ty, Ty::Record(_)) => {
                         let _ = writeln!(
@@ -401,44 +415,93 @@ fn trampolines(g: &Gen<'_>, out: &mut String) -> Result<(), String> {
                 .callbacks
                 .get(name)
                 .ok_or_else(|| format!("{}.{}: unknown callback {name}", r.name, f.name))?;
-            let params: Vec<String> = c
-                .params
-                .iter()
-                .map(|p| format!(", p_{}: {}", p.name, cb_native(g, p)))
-                .collect();
-            let ctx = c
-                .params
-                .iter()
-                .find(|p| p.kind == CbKind::Ctx)
-                .map_or("core::ptr::null_mut()".to_owned(), |p| {
-                    format!("p_{}", p.name)
-                });
-            let args: String = c
-                .params
-                .iter()
-                .filter(|p| p.kind != CbKind::Ctx)
-                .map(|p| format!(", p_{}", p.name))
-                .collect();
-            let call = format!(
-                "rt::callback(user, {i}, {ctx}, |e, index, user| call::{}(e, index, user{args}))",
-                rust_snake(&kebab(&c.name))
-            );
-            let body = match c.ret {
-                CbRet::Status => format!("rt::status({call})"),
-                CbRet::Bool => format!("u32::from({call}.unwrap_or(false))"),
-                CbRet::Unit => format!("let _ = {call};"),
-            };
-            let _ = writeln!(
-                out,
-                "    pub unsafe extern \"C\" fn {}(user: *mut core::ffi::c_void{}){} {{\n        {body}\n    }}\n",
-                raw_ident(&f.name),
-                params.concat(),
-                cb_ret_native(c.ret)
-            );
+            trampoline(g, out, &raw_ident(&f.name), i, c);
         }
         let _ = writeln!(out, "}}\n");
     }
     Ok(())
+}
+
+/// The trampolines of the callbacks guests pass to out functions (`ChatRendererOut::set`),
+/// one module per out record, named `<function>_<parameter>`.
+fn out_trampolines(g: &Gen<'_>, out: &mut String) -> Result<(), String> {
+    for o in g.model.outs.values() {
+        let fns: Vec<(&OutFn, Vec<(&CbParam, &str)>)> = o
+            .fns
+            .iter()
+            .map(|f| {
+                let cbs = f
+                    .params
+                    .iter()
+                    .filter_map(|p| match &p.ty {
+                        Ty::Callback { name, .. } => Some((p, name.as_str())),
+                        _ => None,
+                    })
+                    .collect::<Vec<_>>();
+                (f, cbs)
+            })
+            .filter(|(_, cbs)| !cbs.is_empty())
+            .collect();
+        if fns.is_empty() {
+            continue;
+        }
+        let _ = writeln!(
+            out,
+            "/// The trampolines of the callbacks passed to `{}`.\nmod cb_out_{} {{\n    use super::*;\n",
+            o.name,
+            rust_snake(&kebab(&o.name))
+        );
+        for (f, cbs) in fns {
+            for (i, (p, name)) in cbs.iter().enumerate() {
+                let c = g.model.callbacks.get(*name).ok_or_else(|| {
+                    format!(
+                        "{}.{}({}): unknown callback {name}",
+                        o.name, f.field, p.name
+                    )
+                })?;
+                trampoline(g, out, &format!("{}_{}", f.field, p.name), i, c);
+            }
+        }
+        let _ = writeln!(out, "}}\n");
+    }
+    Ok(())
+}
+
+/// A trampoline the native host calls for the guest function `i` of a callback's data.
+fn trampoline(g: &Gen<'_>, out: &mut String, fn_name: &str, i: usize, c: &Callback) {
+    let params: Vec<String> = c
+        .params
+        .iter()
+        .map(|p| format!(", p_{}: {}", p.name, cb_native(g, p)))
+        .collect();
+    let ctx = c
+        .params
+        .iter()
+        .find(|p| p.kind == CbKind::Ctx)
+        .map_or("core::ptr::null_mut()".to_owned(), |p| {
+            format!("p_{}", p.name)
+        });
+    let args: String = c
+        .params
+        .iter()
+        .filter(|p| p.kind != CbKind::Ctx)
+        .map(|p| format!(", p_{}", p.name))
+        .collect();
+    let call = format!(
+        "rt::callback(user, {i}, {ctx}, |e, index, user| call::{}(e, index, user{args}))",
+        rust_snake(&kebab(&c.name))
+    );
+    let body = match c.ret {
+        CbRet::Status => format!("rt::status({call})"),
+        CbRet::Bool => format!("u32::from({call}.unwrap_or(false))"),
+        CbRet::Unit => format!("let _ = {call};"),
+    };
+    let _ = writeln!(
+        out,
+        "    pub unsafe extern \"C\" fn {fn_name}(user: *mut core::ffi::c_void{}){} {{\n        {body}\n    }}\n",
+        params.concat(),
+        cb_ret_native(c.ret)
+    );
 }
 
 /// `event-changes`: a handler's changed record, written back into the running event. A call
@@ -785,8 +848,64 @@ fn out_fn(g: &Gen<'_>, out: &mut String, index: usize, o: &OutRecord, f: &OutFn)
         types.join(", ")
     );
     let mut args = vec!["o.state".to_owned()];
+    // Callbacks the guest passes: kept by the layer until the guest stops (the host keeps
+    // them without dropping them), passed with that as their data.
+    let cbs: Vec<&CbParam> = f
+        .params
+        .iter()
+        .filter(|p| matches!(p.ty, Ty::Callback { .. }))
+        .collect();
+    if !cbs.is_empty() {
+        let fns: Vec<String> = cbs.iter().map(|p| format!("w_{}", p.name)).collect();
+        let user = f
+            .params
+            .iter()
+            .find(|p| p.ty == Ty::User)
+            .map_or("0".to_owned(), |p| format!("w_{}", p.name));
+        let _ = writeln!(
+            out,
+            "            let cb_user = if {} {{ core::ptr::null_mut() }} else {{ cx.kept_callback(&[{}], {user})? }};",
+            fns.iter()
+                .map(|f| format!("{f} == 0"))
+                .collect::<Vec<_>>()
+                .join(" && "),
+            fns.join(", ")
+        );
+    }
     for p in &f.params {
+        if let Ty::Callback { name, optional } = &p.ty {
+            let target = format!(
+                "cb_out_{}::{}_{} as {}",
+                rust_snake(&kebab(&o.name)),
+                f.field,
+                p.name,
+                g.model
+                    .callbacks
+                    .get(name)
+                    .map_or_else(|| name.clone(), |c| c.native.clone())
+            );
+            let value = if *optional {
+                format!("(w_{} != 0).then_some({target})", p.name)
+            } else {
+                let _ = writeln!(
+                    out,
+                    "            if w_{} == 0 {{ return Err(Fail::invalid(\"`{}` is required\")); }}",
+                    p.name, p.name
+                );
+                target
+            };
+            let _ = writeln!(out, "            let a_{} = {value};", p.name);
+            args.push(format!("a_{}", p.name));
+            continue;
+        }
         match p.kind {
+            CbKind::Ctx => {
+                let _ = writeln!(out, "            let a_{} = cx.ctx()?;", p.name);
+                args.push(format!("a_{}", p.name));
+            }
+            CbKind::Value if p.ty == Ty::User && !cbs.is_empty() => {
+                args.push("cb_user".to_owned());
+            }
             CbKind::InOut => {
                 let _ = writeln!(
                     out,

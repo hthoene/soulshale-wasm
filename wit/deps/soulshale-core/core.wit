@@ -231,6 +231,9 @@ interface host {
     /// `ByteSink.write` of the out slot `slot`.
     byte-sink-write: func(slot: u32, data: list<u8>) -> result<_, error>;
 
+    /// `ChatRendererOut.set` of the out slot `slot`.
+    chat-renderer-out-set: func(slot: u32, render: u32, user: u64) -> result<_, error>;
+
     /// `ItemsOut.set` of the out slot `slot`.
     items-out-set: func(slot: u32, items: list<u64>) -> result<_, error>;
 

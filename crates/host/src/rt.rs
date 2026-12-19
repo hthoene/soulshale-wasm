@@ -332,6 +332,25 @@ impl<'a> Cx<'a> {
         Ok(b as *mut c_void)
     }
 
+    /// The user data of a callback the host keeps without dropping it until the plugin is
+    /// disabled (a chat renderer): one per functions, data and instance, freed when the guest
+    /// stops, so setting the same one again does not grow.
+    pub fn kept_callback(&mut self, fns: &[u32], user: u64) -> Result<*mut c_void, Fail> {
+        let guest = self
+            .state
+            .guest
+            .upgrade()
+            .ok_or_else(|| Fail::new(status::DISABLED, "the plugin is being removed"))?;
+        let bound = if !guest.per_owner() {
+            Bound::Any
+        } else if self.state.template {
+            Bound::Template(self.state.seq)
+        } else {
+            Bound::Instance(self.state.owner)
+        };
+        Ok(guest.kept_callback(fns, user, bound))
+    }
+
     /// The running callback's context.
     pub fn ctx(&self) -> Result<Ctx, Fail> {
         match self.state.frames.last() {
@@ -820,6 +839,27 @@ pub unsafe fn deref<'a, T>(p: *const T) -> Result<&'a T, Fail> {
 pub unsafe fn deref_mut<'a, T>(p: *mut T) -> Result<&'a mut T, Fail> {
     // SAFETY: the caller's contract.
     unsafe { p.as_mut() }.ok_or_else(|| Fail::invalid("a null pointer"))
+}
+
+/// The value behind a slot of a record (`SuggestRequest::start`): one the callee may set;
+/// the default for none.
+///
+/// # Safety
+/// `p` is null or valid for the call.
+pub unsafe fn slot<T: Copy + Default>(p: *mut T) -> T {
+    // SAFETY: the caller's contract.
+    unsafe { p.as_ref() }.copied().unwrap_or_default()
+}
+
+/// Sets the value behind a slot of a record; nothing for none.
+///
+/// # Safety
+/// `p` is null or valid for the call.
+pub unsafe fn set_slot<T>(p: *mut T, v: T) {
+    // SAFETY: the caller's contract.
+    if let Some(d) = unsafe { p.as_mut() } {
+        *d = v;
+    }
 }
 
 /// The records of a native list whose elements start with their `size` and are that many

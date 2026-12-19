@@ -180,6 +180,7 @@ impl Layer {
             drop: None,
             user: core::ptr::null_mut(),
             retired: None,
+            flags: 0,
         };
         let mut id = 0u64;
         // SAFETY: the host's table; the record lives during the call.
@@ -397,6 +398,7 @@ impl Layer {
             // SAFETY: the host's table.
             let _ = unsafe { (self.hosting.remove_child)(self.id, guest.child()) };
         }
+        guest.free_kept();
         engine::guest_removed();
         state
     }

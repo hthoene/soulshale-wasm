@@ -524,6 +524,12 @@ pub fn chat(ctx: Ctx, message: &str) -> Vec<(PluginId, bool)> {
         name: Str::new("Alex"),
         text: Str::new(message),
         text_out: core::ptr::null(),
+        recipients: soulshale_abi::Items::EMPTY,
+        receives: soulshale_abi::ItemsMut {
+            ptr: core::ptr::null_mut(),
+            len: 0,
+        },
+        renderer_out: core::ptr::null(),
     };
     let mut after = Vec::new();
     for s in subs {
