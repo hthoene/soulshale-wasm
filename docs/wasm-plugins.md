@@ -162,9 +162,9 @@ threading = "per-owner"   # optional, see below
   `WRONG_PHASE`.
 - **Handles** (item stacks, containers, chunk captures) are numbers of this plugin: a handle
   it did not get, or one it released, answers `NOT_FOUND`.
-- **Not available:** services (`provide_service`, `find_service`), world generation
-  providers, the permission provider, structure transformers and plugin hosting. They answer
-  `UNSUPPORTED`.
+- **Not available:** native service tables (`provide_service`, `find_service`; the standard
+  contracts of `soulshale.services` work), world generation providers, the permission
+  provider, structure transformers and plugin hosting. They answer `UNSUPPORTED`.
 - **Re-entry:** while the plugin runs on a thread, a callback of it on the same thread (an
   event it causes itself) is skipped.
 - **Threads:** a plugin has no threads of its own. Its calls run one at a time, in every

@@ -254,6 +254,8 @@ pub struct Guest {
     results: Mutex<Option<Arc<Records>>>,
     warned: AtomicBool,
     stopped: AtomicBool,
+    /// The callbacks the host keeps without dropping them ([`Cx::kept_callback`](crate::rt::Cx::kept_callback)), as addresses.
+    kept: Mutex<Vec<usize>>,
 }
 
 /// Which deadlines an entry gets.
@@ -291,6 +293,44 @@ impl Guest {
             results: Mutex::new(None),
             warned: AtomicBool::new(false),
             stopped: AtomicBool::new(false),
+            kept: Mutex::new(Vec::new()),
+        }
+    }
+
+    /// The kept callback of `fns`, `user` and `bound`, made on first use.
+    pub fn kept_callback(
+        self: &Arc<Self>,
+        fns: &[u32],
+        user: u64,
+        bound: Bound,
+    ) -> *mut core::ffi::c_void {
+        let mut kept = self.kept.lock().unwrap_or_else(PoisonError::into_inner);
+        let found = kept.iter().copied().find(|&b| {
+            // SAFETY: made below and freed only by `free_kept`, which empties the list.
+            let cb = unsafe { &*(b as *const crate::rt::Callback) };
+            cb.fns == fns && cb.user == user && cb.bound == bound
+        });
+        let b = found.unwrap_or_else(|| {
+            let b = Box::into_raw(Box::new(crate::rt::Callback {
+                guest: Arc::clone(self),
+                fns: fns.to_vec(),
+                user,
+                drop: None,
+                bound,
+            })) as usize;
+            kept.push(b);
+            b
+        });
+        b as *mut core::ffi::c_void
+    }
+
+    /// Frees the kept callbacks, once the host calls none of them any more (its child is
+    /// removed).
+    pub fn free_kept(&self) {
+        let kept = std::mem::take(&mut *self.kept.lock().unwrap_or_else(PoisonError::into_inner));
+        for b in kept {
+            // SAFETY: made by `kept_callback`; the host no longer has it.
+            drop(unsafe { Box::from_raw(b as *mut crate::rt::Callback) });
         }
     }
 

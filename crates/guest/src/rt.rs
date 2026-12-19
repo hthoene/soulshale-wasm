@@ -344,6 +344,16 @@ pub unsafe fn deref_mut<'a, T>(p: *mut T) -> Result<&'a mut T, Fail> {
     unsafe { p.as_mut() }.ok_or_else(|| Fail::invalid("a null pointer"))
 }
 
+/// The value behind a slot of a record (`SuggestRequest::start`): one the callee may set;
+/// the default for none.
+///
+/// # Safety
+/// `p` is null or valid for the call.
+pub unsafe fn slot<T: Copy + Default>(p: *mut T) -> T {
+    // SAFETY: the caller's contract.
+    unsafe { p.as_ref() }.copied().unwrap_or_default()
+}
+
 /// The records of a native list whose elements start with their `size` and are that many
 /// bytes apart (a newer server's records are longer); none when they are shorter than `T`.
 ///

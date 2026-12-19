@@ -75,7 +75,7 @@ impl Gen<'_> {
     /// The Rust type of a WIT value.
     pub fn wit_ty(&self, t: &Ty) -> String {
         match t {
-            Ty::Prim(p) | Ty::Alias(_, p) => p.rust().to_owned(),
+            Ty::Prim(p) | Ty::Alias(_, p) | Ty::Slot(p) => p.rust().to_owned(),
             Ty::Bool => "bool".to_owned(),
             Ty::Handle(_) | Ty::User => "u64".to_owned(),
             Ty::Str => "String".to_owned(),
@@ -97,6 +97,7 @@ impl Gen<'_> {
             Ty::Bytes => "soulshale_abi::Bytes".to_owned(),
             Ty::Record(r) => self.native_record(r),
             Ty::Ptr(r) => format!("*const {}", self.native_record(r)),
+            Ty::Slot(p) => format!("*mut {}", p.rust()),
             Ty::List(t) => format!("soulshale_abi::Items<{}>", self.native_ty(t)),
             Ty::ListMut(t) => format!("soulshale_abi::ItemsMut<{}>", self.native_ty(t)),
             Ty::Callback { name, optional } => {
@@ -148,6 +149,8 @@ impl Gen<'_> {
             Ty::Ptr(_) => {
                 format!("{{ let v = Convert::to_native({e}, cx)?; cx.items(vec![v]).ptr }}")
             }
+            // Kept for the call like a list of one; read back with `rt::slot`.
+            Ty::Slot(_) => format!("cx.items_mut(vec![*{e}]).ptr"),
             Ty::List(inner) => {
                 if inner.same_repr() {
                     format!("soulshale_abi::Items::new({e}.as_slice())")
@@ -198,6 +201,7 @@ impl Gen<'_> {
             Ty::Bytes => format!("unsafe {{ rt::bytes(*{e}) }}"),
             Ty::Record(_) => format!("Convert::from_native({e}, cx)?"),
             Ty::Ptr(_) => format!("Convert::from_native(unsafe {{ rt::deref(*{e}) }}?, cx)?"),
+            Ty::Slot(_) => format!("unsafe {{ rt::slot(*{e}) }}"),
             Ty::List(inner) | Ty::ListMut(inner) => {
                 if inner.same_repr() {
                     format!("unsafe {{ rt::slice({e}.ptr, {e}.len) }}.to_vec()")

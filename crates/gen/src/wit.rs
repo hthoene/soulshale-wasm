@@ -19,7 +19,7 @@ use crate::names::{kebab, wit_ident};
 /// A type in WIT.
 pub fn ty(model: &Model, t: &Ty) -> String {
     match t {
-        Ty::Prim(p) => p.wit().to_owned(),
+        Ty::Prim(p) | Ty::Slot(p) => p.wit().to_owned(),
         Ty::Bool => "bool".to_owned(),
         Ty::Alias(_, p) => p.wit().to_owned(),
         Ty::Handle(_) => "u64".to_owned(),
@@ -276,14 +276,15 @@ pub fn out_fn_name(record: &str, f: &OutFn) -> String {
     format!("{}-{}", kebab(record), kebab(&f.field))
 }
 
-/// The results of a callback or out function: `InOut` values and sink lists.
+/// The results of a callback or out function: `InOut` values, the slots of read records and
+/// sink lists.
 pub fn cb_results(params: &[CbParam]) -> Vec<Ty> {
     params
         .iter()
-        .filter_map(|p| match p.kind {
-            CbKind::InOut => Some(p.ty.clone()),
-            CbKind::Sink => Some(Ty::List(Box::new(p.ty.clone()))),
-            _ => None,
+        .flat_map(|p| match p.kind {
+            CbKind::InOut => vec![p.ty.clone()],
+            CbKind::Sink => vec![Ty::List(Box::new(p.ty.clone()))],
+            _ => p.slots.iter().map(|(_, s)| Ty::Prim(*s)).collect(),
         })
         .collect()
 }

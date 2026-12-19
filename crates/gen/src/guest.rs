@@ -329,6 +329,8 @@ fn out_fn(g: &Gen<'_>, out: &mut String, name: &str, o: &OutRecord, f: &OutFn) {
     let mut args = vec!["state as usize as u32".to_owned()];
     for p in &f.params {
         match p.kind {
+            // The layer passes the running callback's own.
+            CbKind::Ctx => {}
             CbKind::InOut => {
                 let _ = writeln!(
                     out,
@@ -503,8 +505,14 @@ fn callback(g: &Gen<'_>, out: &mut String, c: &Callback) {
     let fallback = c
         .params
         .iter()
-        .filter(|p| p.kind == CbKind::InOut)
-        .map(|p| format!("p_{}.clone()", p.name))
+        .flat_map(|p| match p.kind {
+            CbKind::InOut => vec![format!("p_{}.clone()", p.name)],
+            _ => p
+                .slots
+                .iter()
+                .map(|(s, _)| format!("p_{}.{}", p.name, crate::rust::field(s)))
+                .collect(),
+        })
         .collect::<Vec<_>>();
     if c.ret == CbRet::Unit && !results.is_empty() {
         let value = if fallback.len() == 1 {
@@ -589,15 +597,20 @@ fn callback(g: &Gen<'_>, out: &mut String, c: &Callback) {
         }
     }
     let mut values = Vec::new();
-    for p in c
-        .params
-        .iter()
-        .filter(|p| matches!(p.kind, CbKind::InOut | CbKind::Sink))
-    {
-        values.push(match p.kind {
-            CbKind::Sink => format!("a_{}.finish()?", p.name),
-            _ => g.from_native(&p.ty, &format!("&a_{}", p.name)),
-        });
+    for p in &c.params {
+        match p.kind {
+            CbKind::Sink => values.push(format!("a_{}.finish()?", p.name)),
+            CbKind::InOut => values.push(g.from_native(&p.ty, &format!("&a_{}", p.name))),
+            _ => {
+                for (s, _) in &p.slots {
+                    values.push(format!(
+                        "unsafe {{ rt::slot(a_{}.{}) }}",
+                        p.name,
+                        raw_ident(s)
+                    ));
+                }
+            }
+        }
     }
     let value = match (c.ret, values.len()) {
         (CbRet::Bool, _) => "b".to_owned(),
