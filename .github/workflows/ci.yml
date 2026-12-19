@@ -32,7 +32,7 @@ jobs:
           curl -sSL "https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-${WASI_SDK_VERSION}/wasi-sdk-${WASI_SDK_VERSION}.0-x86_64-linux.tar.gz" \
             | tar xz -C ~/wasi-sdk --strip-components=1
       # The Go and C# SDKs: Go and componentize-go, the .NET 10 SDK and the NuGet packages of
-      # componentize-dotnet (the tests build the examples with them).
+      # componentize-dotnet (the tests build the examples with them, like the Java one below).
       - uses: actions/setup-go@v5
         with:
           go-version: "1.27.x"
@@ -58,4 +58,12 @@ jobs:
         with:
           path: ~/.nuget/packages
           key: nuget-${{ hashFiles('sdk/dotnet/Soulshale.props') }}
+      # The Java SDK: a JDK and Gradle (which caches TeaVM and the other dependencies).
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.9.4"
       - run: WASI_SDK_PATH="$HOME/wasi-sdk" SOULSHALE_SDK_TESTS=require scripts/check.sh

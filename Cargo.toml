@@ -19,7 +19,7 @@ soulshale-conformance = { git = "https://github.com/hthoene/soulshale", rev = "0
 soulshale-wasm-guest = { path = "crates/guest" }
 soulshale-wasm-manifest = { path = "crates/manifest" }
 soulshale-wasm-gen = { path = "crates/gen" }
-wasmtime = { version = "=51.0.1", default-features = false, features = ["cranelift", "component-model", "pulley", "parallel-compilation", "runtime", "std", "cache"] }
+wasmtime = { version = "=51.0.1", default-features = false, features = ["cranelift", "component-model", "gc", "gc-copying", "pulley", "parallel-compilation", "runtime", "std", "cache"] }
 wasmtime-wasi = { version = "=51.0.1", default-features = false }
 wit-bindgen = { version = "=0.57.1", default-features = false, features = ["macros"] }
 wit-parser = "0.263"

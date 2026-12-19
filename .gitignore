@@ -2,3 +2,5 @@
 /.cargo/config.toml
 /examples/*/bin/
 /examples/*/obj/
+/examples/*/build/
+/examples/*/.gradle/

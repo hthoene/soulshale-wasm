@@ -1,0 +1,53 @@
+// Builds a Soulshale WebAssembly plugin from Java with TeaVM. Apply it after the plugins
+// `java` and `org.teavm` (0.17.1):
+//
+//   apply(from = "<soulshale-wasm>/sdk/java/soulshale.gradle")
+//
+// It adds the SDK's sources, sets TeaVM's WebAssembly GC target up and registers two tasks:
+// `soulshaleComponent` (build/soulshale/component.wasm, the component of the plugin) and
+// `soulshalePlugin` (build/soulshale/<project name>.wasm, packed with the project's
+// wasm-plugin.toml: put it into the server's plugins/wasm/). Both run the soulshale-wasm tool:
+// from PATH, or the one the Gradle property `soulshaleWasm` names.
+
+def sdk = buildscript.sourceFile.parentFile
+def wit = new File(sdk, '../../wit').canonicalFile
+def tool = project.findProperty('soulshaleWasm') ?: 'soulshale-wasm'
+
+sourceSets.main.java.srcDirs += [new File(sdk, 'src/main/java'), new File(sdk, 'src/generated/java')]
+
+dependencies {
+    implementation 'org.teavm:teavm-interop:0.17.1'
+}
+
+teavm {
+    wasmGC {
+        mainClass = 'soulshale.Exports'
+        targetFileName = 'plugin.wasm'
+        obfuscated = false
+        copyRuntime = false
+    }
+}
+
+def core = layout.buildDirectory.file('generated/teavm/wasm-gc/plugin.wasm')
+def component = layout.buildDirectory.file('soulshale/component.wasm')
+def packed = layout.buildDirectory.file("soulshale/${project.name}.wasm")
+
+tasks.register('soulshaleComponent', Exec) {
+    group = 'soulshale'
+    description = 'Builds the WebAssembly component of the plugin.'
+    dependsOn 'generateWasmGC'
+    inputs.file(core)
+    outputs.file(component)
+    doFirst { component.get().asFile.parentFile.mkdirs() }
+    commandLine tool, 'componentize-java', core.get().asFile, '--wit', wit, '-o', component.get().asFile
+}
+
+tasks.register('soulshalePlugin', Exec) {
+    group = 'soulshale'
+    description = 'Builds the plugin: the component with the manifest of wasm-plugin.toml.'
+    dependsOn 'soulshaleComponent'
+    inputs.file(component)
+    inputs.file('wasm-plugin.toml')
+    outputs.file(packed)
+    commandLine tool, 'pack', component.get().asFile, '--manifest', file('wasm-plugin.toml'), '-o', packed.get().asFile
+}

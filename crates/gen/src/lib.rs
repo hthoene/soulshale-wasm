@@ -4,7 +4,7 @@
 //! guest ([`guest`]), and the fake host of the layer's tests ([`fake`]); event records with strings, bytes or lists
 //! travel packed ([`packed`]). All of them come from one [`model::Model`], so they cannot disagree.
 //! The SDKs of other languages get what their binding generators cannot know ([`sdk`], [`go`],
-//! [`csharp`]).
+//! [`csharp`], [`java`]).
 
 pub mod caps;
 pub mod csharp;
@@ -12,6 +12,8 @@ pub mod fake;
 pub mod go;
 pub mod guest;
 pub mod host;
+pub mod java;
+pub mod java_abi;
 pub mod model;
 pub mod names;
 pub mod packed;

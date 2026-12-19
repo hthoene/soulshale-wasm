@@ -1,5 +1,5 @@
 //! `soulshale-wasm-gen [--check] [DIR]`: writes the WIT packages into `DIR` (default `wit`) and
-//! the generated code of the Go and C# SDKs into `sdk/` next to it, or with `--check` fails
+//! the generated code of the Go, C# and Java SDKs into `sdk/` next to it, or with `--check` fails
 //! when a file differs from what the ABI gives.
 //! `soulshale-wasm-gen --emit host|guest|fake FILE` writes the host glue, the guest adapter or the tests' fake host (the
 //! crates generate them in their build scripts; this is for reading them).
@@ -37,7 +37,48 @@ fn run(dir: &Path, check: bool) -> Result<(), String> {
             soulshale_wasm_gen::csharp::generate(&model, &w)?,
         ),
     ];
-    sync(&sdk, check, "the SDKs' generated code")
+    sync(&sdk, check, "the SDKs' generated code")?;
+    let java_dir = root.join("sdk/java/src/generated/java");
+    let java: Vec<(PathBuf, String)> = soulshale_wasm_gen::java::generate(&model, &w)?
+        .into_iter()
+        .map(|(path, content)| (java_dir.join(path), content))
+        .collect();
+    sync(&java, check, "the Java SDK's generated code")?;
+    prune(&java_dir, &java, check)
+}
+
+/// Removes files of the generated folder `dir` the generator no longer writes, or with
+/// `check` fails when there is one.
+fn prune(dir: &Path, files: &[(PathBuf, String)], check: bool) -> Result<(), String> {
+    let mut extra = Vec::new();
+    let mut stack = vec![dir.to_path_buf()];
+    while let Some(d) = stack.pop() {
+        let Ok(entries) = std::fs::read_dir(&d) else {
+            continue;
+        };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                stack.push(path);
+            } else if !files.iter().any(|(p, _)| *p == path) {
+                extra.push(path);
+            }
+        }
+    }
+    if extra.is_empty() {
+        return Ok(());
+    }
+    if check {
+        let names: Vec<String> = extra.iter().map(|p| p.display().to_string()).collect();
+        return Err(format!(
+            "the Java SDK's generated code has files the generator does not write ({}); run `cargo run -p soulshale-wasm-gen`",
+            names.join(", ")
+        ));
+    }
+    for path in extra {
+        std::fs::remove_file(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+    }
+    Ok(())
 }
 
 /// Writes the files that differ, or with `check` fails when one does.

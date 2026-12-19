@@ -1235,6 +1235,10 @@ name = "soulshale-wasm-pack"
 version = "0.1.0"
 dependencies = [
  "soulshale-wasm-manifest",
+ "wasm-encoder 0.263.0",
+ "wasmparser 0.263.0",
+ "wit-component 0.263.0",
+ "wit-parser 0.263.0",
 ]
 
 [[package]]

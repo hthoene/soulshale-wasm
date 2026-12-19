@@ -8,16 +8,17 @@ plugin API as native plugins. See [docs/wasm-plugins.md](docs/wasm-plugins.md).
 
 | Path | What it is |
 |---|---|
-| `crates/gen` | `soulshale-wasm-gen`: generates the WIT, the host glue, the guest adapter, the capability table, the tests' fake host and the Go and C# SDKs' generated code from the plugin ABI's definition (`soulshale-abi`) |
+| `crates/gen` | `soulshale-wasm-gen`: generates the WIT, the host glue, the guest adapter, the capability table, the tests' fake host and the Go, C# and Java SDKs' generated code from the plugin ABI's definition (`soulshale-abi`) |
 | `wit/` | The generated WIT packages guests build against (checked in; `--check` in CI) |
 | `crates/host` | `soulshale-wasm`: the layer (wasmtime, permissions, deadlines, domains, `/wasm`) |
 | `crates/guest` | `soulshale-wasm-guest`: the guest adapter, the plugin ABI's host inside a component |
 | `crates/manifest` | The manifest in the component and the capabilities |
-| `crates/pack` | `soulshale-wasm pack` / `inspect` |
+| `crates/pack` | `soulshale-wasm pack` / `inspect` / `componentize-java` (TeaVM's module to a component) |
 | `sdk/c` | The C/C++ SDK (`build.sh`, with wasi-sdk) |
 | `sdk/go` | The Go SDK (`build.sh`, with componentize-go; bindings from `bindings.sh`) |
 | `sdk/dotnet` | The C# SDK (`Soulshale.props`, `build.sh`, with componentize-dotnet) |
-| `examples/` | `hello` (Rust), `hello-c` (C), `hello-go` (Go), `hello-dotnet` (C#), `conformance` (every function of the ABI) |
+| `sdk/java` | The Java SDK (`soulshale.gradle`, `build.sh`, with TeaVM; bindings generated into `src/generated`) |
+| `examples/` | `hello` (Rust), `hello-c` (C), `hello-go` (Go), `hello-dotnet` (C#), `hello-java` (Java), `conformance` (every function of the ABI) |
 | `tests/guests/hostile` | The hostile guest of the sandbox suite |
 | `package/` | The layer's `plugin.toml` |
 
@@ -43,9 +44,9 @@ scripts/check.sh         # everything CI runs: the quick checks, the WIT check, 
 
 The tests run the layer against a generated fake host: the conformance plugin calls every
 function of every interface through WebAssembly; the sandbox suite runs hostile guests; the
-C SDK test runs when `WASI_SDK_PATH` points to wasi-sdk, the Go and C# SDK tests when
-componentize-go and Go or the .NET 10 SDK are installed (`SOULSHALE_SDK_TESTS=require` fails
-without them). The benchmark of the crossing costs:
+C SDK test runs when `WASI_SDK_PATH` points to wasi-sdk, the Go, C# and Java SDK tests when
+componentize-go and Go, the .NET 10 SDK, or a JDK and Gradle are installed
+(`SOULSHALE_SDK_TESTS=require` fails without them). The benchmark of the crossing costs:
 `cargo test --release -p soulshale-wasm --test bench -- --ignored --nocapture`
 (`SOULSHALE_WASM_GUESTS=<folder>` runs it with prebuilt guests).
 

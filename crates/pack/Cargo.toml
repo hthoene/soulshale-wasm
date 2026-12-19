@@ -14,6 +14,10 @@ path = "src/main.rs"
 
 [dependencies]
 soulshale-wasm-manifest.workspace = true
+wasm-encoder = { workspace = true, features = ["wasmparser"] }
+wasmparser.workspace = true
+wit-component.workspace = true
+wit-parser.workspace = true
 
 [lints]
 workspace = true

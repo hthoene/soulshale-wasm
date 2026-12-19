@@ -10,8 +10,8 @@ Soulshale runs plugins built as **WebAssembly components** next to native ones. 
 - one `.wasm` file runs on every platform the server runs on.
 
 The plugin API is the same as for native plugins: the Rust SDK and the C header work
-unchanged, and plugins can also be written in Go and C#, with bindings generated from the same
-definition of the API. Native plugins stay the fastest path; WebAssembly costs a little on every
+unchanged, and plugins can also be written in Go, C# and Java, with bindings generated from the
+same definition of the API. Native plugins stay the fastest path; WebAssembly costs a little on every
 crossing (see *Performance*).
 
 ## For server operators
@@ -211,6 +211,75 @@ a `SoulshaleException` (`Plugin.Call` turns the binding's exception into one); a
 handler throws fails the callback with its status. `examples/hello-dotnet` greets players and
 adds `/hello`.
 
+### Java
+
+The Java SDK (`sdk/java`) compiles Java with [TeaVM](https://teavm.org) 0.17.1 (from Maven
+Central) to WebAssembly GC; `soulshale-wasm componentize-java` turns TeaVM's module into a
+component. It builds with JDK 21 or newer and Gradle 9. The project applies
+`sdk/java/soulshale.gradle` after the plugins `java` and `org.teavm`, and names its plugin class
+in `src/main/resources/META-INF/services/soulshale.Plugin`:
+
+```kotlin
+plugins {
+    java
+    id("org.teavm") version "0.17.1"
+}
+
+repositories {
+    mavenCentral()
+}
+
+apply(from = "path/to/soulshale-wasm/sdk/java/soulshale.gradle")
+```
+
+```java
+package my;
+
+import soulshale.Events;
+import soulshale.Plugin;
+import soulshale.wit.CoreTypes;
+
+public final class MyPlugin extends Plugin {
+    @Override
+    public void load(CoreTypes.Owner owner) {
+        Events.onPlayerJoin(e -> sendMessage(e.player, plain("Welcome, " + e.name + "!")));
+    }
+}
+```
+
+```sh
+gradle soulshalePlugin      # build/soulshale/<project>.wasm, packed with wasm-plugin.toml
+```
+
+The plugin API is in `soulshale.wit`, one class per interface (`PlayersApi`, `EventsApi`,
+`CoreTypes`, …) with its records as nested classes of public fields; the constants are in
+`soulshale.Abi` (`Abi.LogLevel.INFO`, `Abi.Event.PLAYER_JOIN`, …). Unsigned WIT numbers use the
+Java type of their width (`u32` as `int`, `u64` as `long`; `u8` and `u16` as `int`). A failed
+call throws a `SoulshaleException`; an exception a handler throws fails the callback with its
+status. A handler may change its record (`e.header.cancelled = 1`). Specs that take a callback
+get its index from `Callbacks.register` with a type of `soulshale.Fns`; `Plugin.command` and
+`Plugin.schedule` cover simple commands and tasks. `examples/hello-java` greets players and
+adds `/hello`.
+
+TeaVM compiles a subset of the JDK, so not every Java program runs:
+
+- **No reflection** beyond what TeaVM resolves while it compiles (`ServiceLoader` with
+  `META-INF/services` works), so libraries built on reflection, bytecode generation or JNI do
+  not.
+- **No threads:** `Thread.start`, `Thread.sleep` and timers fail. Use the scheduler
+  (`Plugin.schedule`).
+- **No files or network** through Java's classes, and no local time zone (`java.time` in UTC
+  works; `Date.toString` does not).
+- Many libraries are unavailable: TeaVM fails the build when a class or method they need is
+  missing from its class library. `java.util` collections, strings, `StringBuilder`,
+  `String.format`, streams and lambdas work.
+- `Math` comes from the SDK (the fdlibm algorithms, within the 1 ulp Java allows),
+  `System.currentTimeMillis` and `Math.random` from WASI, and `System.out` and `System.err` go to
+  the server's log.
+- Objects live in the WebAssembly GC heap, which counts towards the plugin's memory. Allocating
+  an object costs a few microseconds today, much more than on a JVM: keep handlers that run
+  often low on allocations.
+
 ### The manifest
 
 `soulshale-wasm pack` writes the manifest into the component and prints the capabilities it
@@ -253,7 +322,7 @@ threading = "per-owner"   # optional, see below
 
 ### Writing an SDK for another language
 
-Guests build against the WIT in `wit/`; the Go and C# SDKs show how. Three things are not plain
+Guests build against the WIT in `wit/`; the Go, C# and Java SDKs show how. Three things are not plain
 WIT:
 
 - A callback answers a status code (`s32`, 0 for OK); on a failure the layer calls
@@ -272,7 +341,9 @@ WIT:
 
 `soulshale-wasm-gen` writes what the binding generators cannot know for the Go and C# SDKs:
 the callback exports behind the callback table, unpacking and change checks of the event
-records, a subscribe function per event kind and the constants.
+records, a subscribe function per event kind and the constants. For Java, which has no binding
+generator for components, it writes the bindings as well (the canonical ABI over TeaVM's
+`@Import`, `@Export` and `Address`).
 
 ### Performance
 

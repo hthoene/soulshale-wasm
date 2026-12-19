@@ -4,13 +4,17 @@
 //!   inserts the manifest (its `api` taken from the component's imports; without
 //!   `permissions` it requests every safe capability) and shows the capabilities.
 //! - `soulshale-wasm inspect <plugin.wasm>` shows a plugin's manifest and imports.
+//! - `soulshale-wasm componentize-java <teavm.wasm> --wit <wit folder> -o <out.wasm>` makes a
+//!   component of the module TeaVM built for a Java plugin ([`teavm`]).
+
+mod teavm;
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use soulshale_wasm_manifest::{self as manifest, Manifest};
 
-const USAGE: &str = "usage:\n  soulshale-wasm pack <component.wasm> [--manifest wasm-plugin.toml] [-o <out.wasm>]\n  soulshale-wasm inspect <plugin.wasm>";
+const USAGE: &str = "usage:\n  soulshale-wasm pack <component.wasm> [--manifest wasm-plugin.toml] [-o <out.wasm>]\n  soulshale-wasm inspect <plugin.wasm>\n  soulshale-wasm componentize-java <teavm.wasm> --wit <wit folder> -o <out.wasm>";
 
 fn read(path: &Path) -> Result<Vec<u8>, String> {
     std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))
@@ -105,6 +109,26 @@ fn run(args: &[String]) -> Result<(), String> {
             pack(Path::new(input), &manifest_path, output)
         }
         [cmd, input] if cmd == "inspect" => inspect(Path::new(input)),
+        [cmd, input, rest @ ..] if cmd == "componentize-java" => {
+            let mut wit = None;
+            let mut output = None;
+            let mut it = rest.iter();
+            while let Some(flag) = it.next() {
+                let value = it.next().ok_or(USAGE)?;
+                match flag.as_str() {
+                    "--wit" => wit = Some(PathBuf::from(value)),
+                    "-o" | "--output" => output = Some(PathBuf::from(value)),
+                    _ => return Err(USAGE.to_owned()),
+                }
+            }
+            let (Some(wit), Some(output)) = (wit, output) else {
+                return Err(USAGE.to_owned());
+            };
+            let component = teavm::componentize(&read(Path::new(input))?, &wit)?;
+            std::fs::write(&output, component).map_err(|e| format!("{}: {e}", output.display()))?;
+            println!("wrote {}", output.display());
+            Ok(())
+        }
         _ => Err(USAGE.to_owned()),
     }
 }

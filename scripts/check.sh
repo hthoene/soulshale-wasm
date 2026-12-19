@@ -3,7 +3,8 @@
 # the Go bindings, and the tests (the generator, the manifest, and the layer's suites against the
 # fake host: conformance of every function through WebAssembly, the sandbox suite, versions and
 # the SDKs: C when WASI_SDK_PATH points to wasi-sdk, Go with componentize-go, C# with the .NET
-# SDK; SOULSHALE_SDK_TESTS=require makes a missing Go or .NET toolchain fail).
+# SDK, Java with a JDK and Gradle; SOULSHALE_SDK_TESTS=require makes a missing Go, .NET or Java
+# toolchain fail).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
