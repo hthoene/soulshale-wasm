@@ -437,11 +437,12 @@ impl Guest {
         let mut store = Store::new(engine, state);
         store.limiter(|s| &mut s.limits);
         store.epoch_deadline_callback(deadline_reached);
-        store.set_epoch_deadline(u64::MAX / 2);
-        let instance = self
-            .pre
-            .instantiate(&mut store)
-            .map_err(|e| Fail::new(status::ERROR, format!("instantiating: {e:#}")))?;
+        // Instantiating runs the component's start functions: guest code, under a deadline.
+        self.arm_start(&mut store);
+        let instance = self.pre.instantiate(&mut store);
+        Self::disarm(&mut store);
+        let instance =
+            instance.map_err(|e| Fail::new(status::ERROR, format!("instantiating: {e:#}")))?;
         let exports = Exports::new(&mut store, &instance);
         let life = Lifecycle::new(&mut store, &instance);
         Ok(Slot {
@@ -449,6 +450,22 @@ impl Guest {
             exports,
             life,
         })
+    }
+
+    /// Arms the hard lifecycle deadline for guest code that runs outside an entry (the start
+    /// functions of an instance and `info`): the deadline callback stops it at once.
+    fn arm_start(&self, store: &mut Store<State>) {
+        store.data_mut().deadline = Deadline {
+            soft: true,
+            ..Deadline::default()
+        };
+        store.set_epoch_deadline((self.limits.lifecycle.1 / crate::engine::EPOCH_MS).max(1));
+    }
+
+    /// Ends [`Guest::arm_start`]: no deadline until the next entry sets its own.
+    fn disarm(store: &mut Store<State>) {
+        store.data_mut().deadline = Deadline::default();
+        store.set_epoch_deadline(u64::MAX / 2);
     }
 
     /// Makes the template instance (the global owner's) and reads the guest's info.
@@ -465,7 +482,10 @@ impl Guest {
                 exports: &slot.exports,
                 trapped: None,
             };
-            entry.call(&f, ())?.0.ok_or_else(|| {
+            self.arm_start(entry.store);
+            let info = entry.call(&f, ());
+            Self::disarm(entry.store);
+            info?.0.ok_or_else(|| {
                 Fail::invalid("the component exports no plugin (no `soulshale_plugin_abi`)")
             })?
         };
@@ -642,7 +662,12 @@ impl Guest {
             .unwrap_or_else(PoisonError::into_inner)
             .clone()
             .ok_or_else(|| Fail::new(status::WRONG_PHASE, "the plugin is not enabled yet"))?;
-        let slot = self.instantiate(key)?;
+        let slot = self.instantiate(key).inspect_err(|f| {
+            self.trap(
+                &format!("its instance for {key:?} did not start: {}", f.message),
+                false,
+            );
+        })?;
         {
             let mut store = slot.store.lock().unwrap_or_else(PoisonError::into_inner);
             store.data_mut().replay = Some(Replay {
