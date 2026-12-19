@@ -1,0 +1,5 @@
+# The manifest `soulshale-wasm pack` writes into the component.
+id = "hello-go"
+name = "Hello from Go"
+version = "1.0.0"
+description = "Greets players when they join and answers /hello, written in Go."

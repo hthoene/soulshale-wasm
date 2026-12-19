@@ -1,0 +1,39 @@
+<!--
+  The C# SDK of Soulshale's WebAssembly plugins. Import it into a plugin's project:
+
+    <Project Sdk="Microsoft.NET.Sdk">
+      <Import Project="path/to/soulshale-wasm/sdk/dotnet/Soulshale.props" />
+    </Project>
+
+  It builds the project into a WebAssembly component with componentize-dotnet (NativeAOT-LLVM),
+  generates the bindings of the plugin API from the WIT and compiles the SDK's sources with the
+  plugin's. Needs the .NET 10 SDK on Linux or Windows (x64).
+-->
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Library</OutputType>
+    <RuntimeIdentifier>wasi-wasm</RuntimeIdentifier>
+    <UseAppHost>false</UseAppHost>
+    <PublishTrimmed>true</PublishTrimmed>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SelfContained>true</SelfContained>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- A plugin registers itself from a module initializer (see Plugin). -->
+    <NoWarn>$(NoWarn);CA2255</NoWarn>
+    <!-- The NativeAOT-LLVM compiler comes from the .NET team's experimental feed. -->
+    <RestoreAdditionalProjectSources>https://pkgs.dev.azure.com/dnceng/public/_packaging/dotnet-experimental/nuget/v3/index.json</RestoreAdditionalProjectSources>
+    <SoulshaleSdk>$(MSBuildThisFileDirectory)</SoulshaleSdk>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BytecodeAlliance.Componentize.DotNet.Wasm.SDK" Version="0.8.0-preview00011" />
+    <PackageReference Include="runtime.$(NETCoreSdkPortableRuntimeIdentifier).microsoft.dotnet.ilcompiler.llvm" Version="10.0.0-rc.1.26306.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Wit Include="$(SoulshaleSdk)../../wit" World="plugin" />
+    <Compile Include="$(SoulshaleSdk)Soulshale.cs;$(SoulshaleSdk)Generated.cs" Visible="false" />
+  </ItemGroup>
+</Project>

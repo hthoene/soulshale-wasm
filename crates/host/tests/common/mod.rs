@@ -19,7 +19,7 @@ use std::process::Command;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use soulshale_abi::commands::{CommandArg, CommandInvocation, CommandSpec, Sender};
-use soulshale_abi::events::{PlayerTextEvent, SubscribeSpec, event};
+use soulshale_abi::events::{PlayerJoinEvent, PlayerTextEvent, SubscribeSpec, event};
 use soulshale_abi::hosting::{ChildPlugin, Hosting};
 use soulshale_abi::lifecycle::Lifecycle;
 use soulshale_abi::scheduler::{Scheduler, TaskSpec};
@@ -540,6 +540,43 @@ pub fn chat(ctx: Ctx, message: &str) -> Vec<(PluginId, bool)> {
     after
 }
 
+/// Fires a join of the player Alex to every join handler (of plugins that are not removed or
+/// disabled).
+pub fn join(ctx: Ctx) {
+    let subs: Vec<Sub> = {
+        let h = host();
+        h.subs
+            .iter()
+            .filter(|s| s.spec.kind == event::PLAYER_JOIN)
+            .filter(|s| {
+                h.children
+                    .iter()
+                    .any(|c| c.id == s.plugin && !c.removed && c.state != 2)
+            })
+            .copied()
+            .collect()
+    };
+    let mut e = PlayerJoinEvent {
+        header: EventHeader {
+            size: soulshale_abi::size_of::<PlayerJoinEvent>(),
+            kind: event::PLAYER_JOIN,
+            cancelled: 0,
+        },
+        player: Uuid::from_u128(7),
+        name: Str::new("Alex"),
+        world: WorldHandle {
+            index: 0,
+            generation: 1,
+        },
+        message: Str::new(""),
+        message_out: core::ptr::null(),
+    };
+    for s in subs {
+        // SAFETY: the handler's own function and data; the record lives for the call.
+        let _ = unsafe { (s.spec.run)(s.spec.user, ctx, &raw mut e.header) };
+    }
+}
+
 // ---- commands, players, items ----
 
 unsafe extern "C" fn add_command(plugin: PluginId, spec: *const CommandSpec) -> Status {
@@ -575,12 +612,18 @@ static ITEMS: soulshale_abi::items::Items = soulshale_abi::items::Items {
 
 /// Runs `/wasm <args>` as a player (its replies land in `messages`) and answers its result.
 pub fn wasm_command(command: u32, args: &[(&str, &str)]) -> i32 {
+    run_command(LAYER, command, "wasm", args)
+}
+
+/// Runs the command numbered `command` of the first command tree `plugin` added, as a player
+/// (its replies land in `messages`), and answers its result.
+pub fn run_command(plugin: PluginId, command: u32, line: &str, args: &[(&str, &str)]) -> i32 {
     let cmd = host()
         .commands
         .iter()
-        .find(|c| c.plugin == LAYER)
+        .find(|c| c.plugin == plugin)
         .copied()
-        .expect("the layer added /wasm");
+        .expect("the plugin added a command");
     let args: Vec<CommandArg> = args
         .iter()
         .map(|(name, value)| CommandArg {
@@ -617,7 +660,7 @@ pub fn wasm_command(command: u32, args: &[(&str, &str)]) -> i32 {
         size: soulshale_abi::size_of::<CommandInvocation>(),
         command,
         sender: &raw const sender,
-        line: Str::new("wasm"),
+        line: Str::new(line),
         args: Items::new(&args),
     };
     let mut result = 0i32;
@@ -751,4 +794,59 @@ pub fn results(dir: &Path, id: &str) -> Vec<String> {
         .lines()
         .map(str::to_owned)
         .collect()
+}
+
+// ---- the SDKs of other languages ----
+
+/// Whether `tool` runs (asked for its version with `arg`); a missing one skips the test, or
+/// fails it in CI.
+pub fn toolchain(tool: &str, arg: &str) -> bool {
+    let found = std::process::Command::new(tool)
+        .arg(arg)
+        .output()
+        .is_ok_and(|o| o.status.success());
+    if !found {
+        assert!(
+            std::env::var("SOULSHALE_SDK_TESTS").as_deref() != Ok("require"),
+            "{tool} is missing"
+        );
+        eprintln!("skipped: {tool} is missing");
+    }
+    found
+}
+
+/// Builds an example with its SDK's build script, installs and starts it, and checks what it
+/// does: its log line, its greeting when a player joins and its reply to `/hello`.
+pub fn run_example(script: &str, example: &str, id: &str, language: &str) {
+    let dir = folder(id);
+    let out = dir.join(format!("{id}.build.wasm"));
+    let status = std::process::Command::new(repo().join(script))
+        .arg(repo().join(example))
+        .arg(&out)
+        .status()
+        .unwrap();
+    assert!(status.success(), "the {language} example builds");
+    install(&dir, &out, id, &[], |_| {});
+    std::fs::remove_file(&out).unwrap();
+    start();
+    let plugin = child(id).expect("it loads");
+    assert_eq!(plugin.state, soulshale_abi::hosting::child_state::ENABLED);
+    assert!(logged(&format!("hello from {language}")));
+    join(global());
+    assert!(
+        host()
+            .messages
+            .iter()
+            .any(|m| m.contains(&format!("Hello from {language} in WebAssembly, Alex!"))),
+        "it greets a player who joins"
+    );
+    assert_eq!(run_command(plugin.id, 1, "hello", &[]), 1);
+    assert!(
+        host()
+            .messages
+            .iter()
+            .any(|m| m == &format!("Hello from {language}!")),
+        "/hello replies"
+    );
+    stop();
 }

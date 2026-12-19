@@ -10,8 +10,9 @@ Soulshale runs plugins built as **WebAssembly components** next to native ones. 
 - one `.wasm` file runs on every platform the server runs on.
 
 The plugin API is the same as for native plugins: the Rust SDK and the C header work
-unchanged. Native plugins stay the fastest path; WebAssembly costs a little on every crossing
-(see *Performance*).
+unchanged, and plugins can also be written in Go and C#, with bindings generated from the same
+definition of the API. Native plugins stay the fastest path; WebAssembly costs a little on every
+crossing (see *Performance*).
 
 ## For server operators
 
@@ -133,6 +134,83 @@ WASI_SDK_PATH=/opt/wasi-sdk sdk/c/build.sh my_plugin.c my-plugin.wasm
 soulshale-wasm pack my-plugin.wasm --manifest wasm-plugin.toml
 ```
 
+### Go
+
+The Go SDK (`sdk/go`, module `github.com/hthoene/soulshale-wasm/sdk/go`) builds with Go 1.27.1
+or newer and [componentize-go](https://github.com/bytecodealliance/componentize-go). The plugin
+API is in the generated packages under `bindings/imports` (one per interface, e.g.
+`soulshale_players_api`); the package `soulshale` adds the lifecycle, a subscribe function per
+event kind (`OnPlayerJoin`, …), commands and the constants of the API (`LogLevelInfo`, …).
+
+```go
+package main
+
+import (
+	ss "github.com/hthoene/soulshale-wasm/sdk/go"
+	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_core_types"
+	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_events_api"
+)
+
+func init() {
+	ss.Register(ss.Plugin{Load: func(soulshale_core_types.Owner) error {
+		_, err := ss.OnPlayerJoin(func(e *soulshale_events_api.PlayerJoinEvent) error {
+			return ss.SendMessage(e.Player, ss.Plain("Welcome, "+e.Name+"!"))
+		})
+		return err
+	}})
+}
+
+func main() {}
+```
+
+```sh
+sdk/go/build.sh my-plugin/ my-plugin.wasm     # the folder of the plugin's go.mod
+soulshale-wasm pack my-plugin.wasm --manifest wasm-plugin.toml
+```
+
+`examples/hello-go` greets players and adds `/hello`. A handler gets the event's record and
+may change it (`e.Header.Cancelled = 1`); a failed call answers an `*soulshale.Error`, and
+`soulshale.Check` turns the result of any binding call into a value and an error.
+
+### C#
+
+The C# SDK (`sdk/dotnet`) builds with the .NET 10 SDK (Linux or Windows, x64) and
+[componentize-dotnet](https://github.com/bytecodealliance/componentize-dotnet), which compiles
+the plugin ahead of time and generates the bindings of the API at build time. The project
+imports `Soulshale.props`:
+
+```xml
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="path/to/soulshale-wasm/sdk/dotnet/Soulshale.props" />
+</Project>
+```
+
+```csharp
+using System.Runtime.CompilerServices;
+using Soulshale;
+
+public sealed class MyPlugin : Plugin
+{
+    [ModuleInitializer]
+    internal static void Init() => Register(new MyPlugin());
+
+    public override void Load(CoreTypes.Owner owner) =>
+        Events.OnPlayerJoin((ref EventsApi.PlayerJoinEvent e) =>
+            SendMessage(e.player, Plain($"Welcome, {e.name}!")));
+}
+```
+
+```sh
+sdk/dotnet/build.sh MyPlugin.csproj my-plugin.wasm
+soulshale-wasm pack my-plugin.wasm --manifest wasm-plugin.toml
+```
+
+The interfaces of the API have short names (`PlayersApi`, `EventsApi`, `CoreTypes`, …), the
+constants are in `Soulshale.Abi` (`LogLevel.Info`, `Event.PlayerJoin`, …). A failed call throws
+a `SoulshaleException` (`Plugin.Call` turns the binding's exception into one); an exception a
+handler throws fails the callback with its status. `examples/hello-dotnet` greets players and
+adds `/hello`.
+
 ### The manifest
 
 `soulshale-wasm pack` writes the manifest into the component and prints the capabilities it
@@ -175,7 +253,8 @@ threading = "per-owner"   # optional, see below
 
 ### Writing an SDK for another language
 
-Guests build against the WIT in `wit/`. Three things are not plain WIT:
+Guests build against the WIT in `wit/`; the Go and C# SDKs show how. Three things are not plain
+WIT:
 
 - A callback answers a status code (`s32`, 0 for OK); on a failure the layer calls
   `last-error` for the reason.
@@ -188,6 +267,12 @@ Guests build against the WIT in `wit/`. Three things are not plain WIT:
   A block of at most 104 bytes comes through `on-packed-inline` instead, as the first `len`
   bytes of 13 little-endian `u64` parameters (no allocation in the guest); `head` holds the
   callback index and the record's number (its place among the `on-…-event` functions).
+  `on-packed-inline` is optional: without it, every packed record comes as a `list<u8>`
+  (the Go SDK has none, since Go cannot export a function with that many parameters).
+
+`soulshale-wasm-gen` writes what the binding generators cannot know for the Go and C# SDKs:
+the callback exports behind the callback table, unpacking and change checks of the event
+records, a subscribe function per event kind and the constants.
 
 ### Performance
 
