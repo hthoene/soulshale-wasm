@@ -3,15 +3,20 @@
 //! guests with ([`host`]) and the guest adapter that emulates the native C tables inside a
 //! guest ([`guest`]), and the fake host of the layer's tests ([`fake`]); event records with strings, bytes or lists
 //! travel packed ([`packed`]). All of them come from one [`model::Model`], so they cannot disagree.
+//! The SDKs of other languages get what their binding generators cannot know ([`sdk`], [`go`],
+//! [`csharp`]).
 
 pub mod caps;
+pub mod csharp;
 pub mod fake;
+pub mod go;
 pub mod guest;
 pub mod host;
 pub mod model;
 pub mod names;
 pub mod packed;
 pub mod rust;
+pub mod sdk;
 pub mod wit;
 
 /// Parses and resolves the WIT folder `dir` as `wit-bindgen` and `wasm-tools` will.

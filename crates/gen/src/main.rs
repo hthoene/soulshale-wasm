@@ -1,5 +1,6 @@
-//! `soulshale-wasm-gen [--check] [DIR]`: writes the WIT packages into `DIR` (default `wit`),
-//! or with `--check` fails when a file there differs from what the ABI gives.
+//! `soulshale-wasm-gen [--check] [DIR]`: writes the WIT packages into `DIR` (default `wit`) and
+//! the generated code of the Go and C# SDKs into `sdk/` next to it, or with `--check` fails
+//! when a file differs from what the ABI gives.
 //! `soulshale-wasm-gen --emit host|guest|fake FILE` writes the host glue, the guest adapter or the tests' fake host (the
 //! crates generate them in their build scripts; this is for reading them).
 
@@ -9,31 +10,62 @@ use std::process::ExitCode;
 fn run(dir: &Path, check: bool) -> Result<(), String> {
     let model = soulshale_wasm_gen::model::Model::build()?;
     soulshale_wasm_gen::caps::check(&model)?;
-    let files = soulshale_wasm_gen::wit::files(&model);
+    let wit: Vec<(PathBuf, String)> = soulshale_wasm_gen::wit::files(&model)
+        .into_iter()
+        .map(|(path, content)| (dir.join(path), content))
+        .collect();
+    sync(&wit, check, "the WIT")?;
+    soulshale_wasm_gen::validate(dir)?;
+    // The SDKs of other languages live next to the WIT folder.
+    let root = dir.parent().unwrap_or(Path::new("."));
+    let w = soulshale_wasm_gen::sdk::Wit::load(dir)?;
+    let sdk = vec![
+        (
+            root.join("sdk/go/wit/guest.wit"),
+            soulshale_wasm_gen::wit::guest_with(&model, false),
+        ),
+        (
+            root.join("sdk/go/bindings/exports/export_soulshale_guest_callbacks/callbacks.go"),
+            soulshale_wasm_gen::go::callbacks(&w)?,
+        ),
+        (
+            root.join("sdk/go/generated.go"),
+            soulshale_wasm_gen::go::root(&model, &w)?,
+        ),
+        (
+            root.join("sdk/dotnet/Generated.cs"),
+            soulshale_wasm_gen::csharp::generate(&model, &w)?,
+        ),
+    ];
+    sync(&sdk, check, "the SDKs' generated code")
+}
+
+/// Writes the files that differ, or with `check` fails when one does.
+fn sync(files: &[(PathBuf, String)], check: bool, what: &str) -> Result<(), String> {
     let mut stale = Vec::new();
-    for (path, content) in &files {
-        let target = dir.join(path);
-        let current = std::fs::read_to_string(&target).unwrap_or_default();
+    for (target, content) in files {
+        let current = std::fs::read_to_string(target).unwrap_or_default();
         if current == *content {
             continue;
         }
         if check {
-            stale.push(path.clone());
+            stale.push(target.display().to_string());
         } else {
             if let Some(parent) = target.parent() {
                 std::fs::create_dir_all(parent)
                     .map_err(|e| format!("{}: {e}", parent.display()))?;
             }
-            std::fs::write(&target, content).map_err(|e| format!("{}: {e}", target.display()))?;
+            std::fs::write(target, content).map_err(|e| format!("{}: {e}", target.display()))?;
         }
     }
-    if !stale.is_empty() {
-        return Err(format!(
-            "the WIT is out of date ({}); run `cargo run -p soulshale-wasm-gen`",
+    if stale.is_empty() {
+        Ok(())
+    } else {
+        Err(format!(
+            "{what} is out of date ({}); run `cargo run -p soulshale-wasm-gen`",
             stale.join(", ")
-        ));
+        ))
     }
-    soulshale_wasm_gen::validate(dir)
 }
 
 fn emit(what: &str, file: &Path) -> Result<(), String> {

@@ -419,6 +419,12 @@ pub fn callback_result(model: &Model, c: &Callback) -> Option<String> {
 
 /// The root package: the interfaces a guest exports and the world `plugin`.
 pub fn guest(model: &Model) -> String {
+    guest_with(model, true)
+}
+
+/// [`guest`], with `on-packed-inline` or without it: the layer delivers packed events as a
+/// `list<u8>` to a guest that lacks it (Go cannot export a function with that many parameters).
+pub fn guest_with(model: &Model, inline: bool) -> String {
     let mut out = String::new();
     let _ = writeln!(
         out,
@@ -445,16 +451,9 @@ pub fn guest(model: &Model) -> String {
         out,
         "    /// The reason of the last callback that failed.\n    last-error: func() -> string;\n"
     );
-    let _ = writeln!(
-        out,
-        "    /// The handler of a packed event record whose block fits {} bytes, so that it travels\n    /// in the parameters (no allocation in the guest): `head` is the callback index and the\n    /// record's number (`callback | number << 32`, numbered in the order of the `on-…-event`\n    /// functions below, from 0), the block is the first `len` bytes of the little-endian\n    /// words `w0` to `w{}`. Answers the status.\n    on-packed-inline: func(head: u64, user: u64, len: u32, {}) -> s32;\n",
-        crate::packed::INLINE_WORDS * 8,
-        crate::packed::INLINE_WORDS - 1,
-        (0..crate::packed::INLINE_WORDS)
-            .map(|i| format!("w{i}: u64"))
-            .collect::<Vec<_>>()
-            .join(", ")
-    );
+    if inline {
+        inline_export(&mut out);
+    }
     for c in model.callbacks.values() {
         if c.params.iter().any(|p| p.kind == CbKind::Event) {
             continue;
@@ -566,6 +565,20 @@ interface lifecycle {
         "    import event-changes;\n    export callbacks;\n    export lifecycle;\n}}"
     );
     out
+}
+
+/// `on-packed-inline` of the callbacks.
+fn inline_export(out: &mut String) {
+    let _ = writeln!(
+        out,
+        "    /// The handler of a packed event record whose block fits {} bytes, so that it travels\n    /// in the parameters (no allocation in the guest): `head` is the callback index and the\n    /// record's number (`callback | number << 32`, numbered in the order of the `on-…-event`\n    /// functions below, from 0), the block is the first `len` bytes of the little-endian\n    /// words `w0` to `w{}`. Answers the status.\n    on-packed-inline: func(head: u64, user: u64, len: u32, {}) -> s32;\n",
+        crate::packed::INLINE_WORDS * 8,
+        crate::packed::INLINE_WORDS - 1,
+        (0..crate::packed::INLINE_WORDS)
+            .map(|i| format!("w{i}: u64"))
+            .collect::<Vec<_>>()
+            .join(", ")
+    );
 }
 
 /// Every file of the WIT folder: (relative path, content).

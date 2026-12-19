@@ -1,0 +1,4 @@
+# The world and the WIT a plugin that uses this module builds against (componentize-go finds
+# this file through the plugin's go.mod).
+worlds = ["soulshale:guest/plugin"]
+wit_paths = ["wit"]
