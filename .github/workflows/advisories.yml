@@ -1,0 +1,45 @@
+name: Advisories
+
+# RustSec advisories against the lockfile, between pushes: once a day and on demand. Findings
+# reach the project inbox and turn this run red; no other workflow waits for it.
+on:
+  schedule:
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  advisories:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny
+      - name: Check RustSec advisories
+        env:
+          SIGNAL_KEY: ${{ secrets.PLAINBOARD_SIGNAL_KEY }}
+          SIGNAL_URL: ${{ vars.PLAINBOARD_SIGNAL_URL }}
+        run: |
+          cargo deny --log-level warn check advisories 2> advisories.txt && exit 0
+          cat advisories.txt
+          ids=$(grep -oE 'RUSTSEC-[0-9]{4}-[0-9]{4}' advisories.txt | sort -u | tr '\n' ' ' || true)
+          {
+            echo "cargo-deny found advisories in the lockfile: ${ids:-see the log}"
+            echo
+            echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo
+            echo '```'
+            head -c 60000 advisories.txt
+            echo '```'
+          } > summary.md
+          if [[ -n $SIGNAL_KEY && -n $SIGNAL_URL ]]; then
+            curl -sS --max-time 10 --retry 2 --retry-delay 5 -H "Authorization: Bearer $SIGNAL_KEY" \
+              -F "title=cargo deny: RustSec advisories in soulshale-wasm" -F severity=warn \
+              -F category=rustsec -F source=soulshale-wasm -F dedupe_key=rustsec-soulshale-wasm \
+              -F "text=<summary.md" "$SIGNAL_URL" > /dev/null || true
+          fi
+          exit 1
