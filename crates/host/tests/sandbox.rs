@@ -21,6 +21,42 @@ fn mode(dir: &std::path::Path, id: &str, mode: &str) {
     std::fs::write(dir.join(id).join("mode"), mode).unwrap();
 }
 
+/// A component whose only module loops in its start function.
+fn start_loop() -> Vec<u8> {
+    use wasm_encoder::{
+        BlockType, CodeSection, Component, Function, FunctionSection, InstanceSection, Instruction,
+        Module, ModuleArg, ModuleSection, StartSection, TypeSection,
+    };
+    let mut types = TypeSection::new();
+    types.ty().function([], []);
+    let mut functions = FunctionSection::new();
+    functions.function(0);
+    let mut endless = Function::new([]);
+    for i in [
+        Instruction::Loop(BlockType::Empty),
+        Instruction::Br(0),
+        Instruction::End,
+        Instruction::End,
+    ] {
+        endless.instruction(&i);
+    }
+    let mut code = CodeSection::new();
+    code.function(&endless);
+    let mut module = Module::new();
+    module
+        .section(&types)
+        .section(&functions)
+        .section(&StartSection { function_index: 0 })
+        .section(&code);
+    let mut instances = InstanceSection::new();
+    instances.instantiate(0, [] as [(&str, ModuleArg); 0]);
+    let mut component = Component::new();
+    component
+        .section(&ModuleSection(&module))
+        .section(&instances);
+    component.finish()
+}
+
 #[test]
 fn hostile_guests_stay_in_their_sandbox() {
     let wasm = common::build_guests(&["soulshale-wasm-test-hostile"]).remove(0);
@@ -61,7 +97,17 @@ fn hostile_guests_stay_in_their_sandbox() {
         m.threading = soulshale_wasm_manifest::Threading::PerOwner;
     });
 
+    // Loops in the start function of its module, before the layer calls any export.
+    let build = dir.join("start-loop.build.wasm");
+    std::fs::write(&build, start_loop()).unwrap();
+    install(&dir, &build, "start-loop", &[], |_| {});
+    std::fs::remove_file(&build).unwrap();
+
     common::start();
+
+    // The lifecycle deadline ends an endless start function: the guest does not load.
+    assert!(child("start-loop").is_none(), "it never started");
+    assert!(logged("start-loop ran longer than its hard deadline"));
 
     // Refused before it runs, with the line to add.
     assert!(

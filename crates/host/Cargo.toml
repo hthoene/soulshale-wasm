@@ -22,6 +22,9 @@ toml_edit = "0.25"
 wasmtime.workspace = true
 wasmtime-wasi = { workspace = true, features = ["p2"] }
 
+[dev-dependencies]
+wasm-encoder.workspace = true
+
 [build-dependencies]
 soulshale-wasm-gen.workspace = true
 
