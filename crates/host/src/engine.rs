@@ -9,7 +9,7 @@ use std::time::Duration;
 
 use sha2::{Digest, Sha256};
 use wasmtime::component::Component;
-use wasmtime::{Config, Engine};
+use wasmtime::{Collector, Config, Engine};
 
 /// The epochs since the engine started (one per millisecond while guests are loaded).
 static EPOCH: AtomicU64 = AtomicU64::new(0);
@@ -41,6 +41,10 @@ pub fn engine() -> Result<&'static Engine, String> {
             config.epoch_interruption(true);
             config.max_wasm_stack(MAX_STACK);
             config.parallel_compilation(true);
+            // Guests built for WebAssembly GC (Java through TeaVM) keep their objects in a GC
+            // heap; the copying collector frees cycles too, and the heap grows through the
+            // store's limiter like linear memory.
+            config.collector(Collector::Copying);
             Engine::new(&config).map_err(|e| format!("{e}"))
         })
         .as_ref()

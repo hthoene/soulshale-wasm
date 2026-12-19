@@ -8,3 +8,9 @@ Minecraft
 Minecraft is a trademark of Mojang AB. Soulshale is not an official Minecraft product and is
 not approved by, associated with or endorsed by Mojang or Microsoft. The name "Minecraft" is
 used only to describe what Soulshale is compatible with.
+
+Java SDK math
+-------------
+sdk/java/src/main/java/soulshale/internal/Fdlibm.java is ported from the Rust libm crate (MIT,
+Copyright (c) 2018 Jorge Aparicio), which derives from musl (MIT) and fdlibm (Copyright (C) 1993
+Sun Microsystems, Inc.); their notices are kept in that file.
