@@ -18,9 +18,25 @@ crossing (see *Performance*).
 
 ### Installing
 
-1. Put the `wasm` package (its `plugin.toml` and the library) into `plugins/wasm/`.
-2. Put WebAssembly plugins (`*.wasm`) into the same folder, `plugins/wasm/`.
-3. Start the server. The layer writes `plugins/wasm/permissions.toml` on its first start.
+1. Put WebAssembly plugins (`*.wasm`) into `plugins/wasm/`.
+2. Start the server. It finds them and installs the layer into `plugins/wasm/` by itself: the
+   release made for this Soulshale version, downloaded from this repository's GitHub releases
+   and checked against the SHA-256 the server pins for it (as it does for Paper and Spigot
+   plugins). The layer writes `plugins/wasm/permissions.toml` on its first start.
+
+A layer older than the release made for the server is replaced by it at startup; the plugins,
+`permissions.toml` and the plugins' folders stay. Settings in the server's `soulshale.toml`:
+
+```toml
+[plugins.wasm]
+auto-setup = true    # false: no download; the log names the archive and its SHA-256
+auto-update = true   # false: keep the installed layer (one you built or chose yourself)
+```
+
+Offline servers: download `wasm-<version>-<target>.tar.gz` of the release the log names, put
+it into `plugins/` and start the server; it checks and unpacks it. To install a layer of your
+own, run `scripts/package.sh` in this repository and copy `build/dist/plugins/wasm/` into the
+server's `plugins/`.
 
 ```
 plugins/wasm/

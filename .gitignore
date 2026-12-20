@@ -4,3 +4,4 @@
 /examples/*/obj/
 /examples/*/build/
 /examples/*/.gradle/
+/build
