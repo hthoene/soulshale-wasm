@@ -1,6 +1,6 @@
-# The package description the server reads before it loads the library. Put this folder with
-# the built library into the server's plugins/ folder; WebAssembly plugins go into
-# plugins/wasm/ (the layer's data folder).
+# The package description the server reads before it loads the library. scripts/package.sh
+# puts it with the built library into build/dist/plugins/wasm/ and the release archive;
+# WebAssembly plugins go into plugins/wasm/ (the layer's data folder) too.
 id = "wasm"
 name = "WebAssembly plugins"
 version = "0.1.0"

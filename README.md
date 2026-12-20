@@ -30,10 +30,21 @@ the SDKs' generated code cannot disagree. A new ABI minor: update the `soulshale
 
 ```sh
 cargo build --release -p soulshale-wasm          # the layer: target/release/libsoulshale_wasm.so
+scripts/package.sh                               # the layer package: build/dist/plugins/wasm/
 cargo build --release --target wasm32-wasip2 -p soulshale-wasm-example-hello
 cargo run -p soulshale-wasm-pack -- pack target/wasm32-wasip2/release/soulshale_wasm_example_hello.wasm \
     --manifest examples/hello/wasm-plugin.toml
 ```
+
+## Releases
+
+Soulshale installs the layer by itself when `plugins/wasm/` holds WebAssembly plugins: it pins
+a release of this repository per Soulshale version. A tag `v<version>` (the version of
+`package/plugin.toml` and `Cargo.toml`) makes `.github/workflows/release.yml` build
+`wasm-<version>-<target>.tar.gz` for Linux (x86_64, aarch64), Windows (x86_64) and macOS
+(aarch64, x86_64) and publish them with `SHA256SUMS`, build provenance attestations and a
+Sigstore signature; a manual run of the workflow is a dry run. Soulshale then pins it with
+`scripts/release/pin-layer.sh wasm <version>`.
 
 ## Checks
 
