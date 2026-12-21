@@ -134,6 +134,12 @@ public final class Fns {
         void run(soulshale.wit.CoreTypes.Uuid player, String group, String world, int kind, String key, int out) throws Exception;
     }
 
+    /** {@code http-fn} */
+    @FunctionalInterface
+    public interface HttpFn {
+        void run(soulshale.wit.NetworkApi.HttpEvent event) throws Exception;
+    }
+
     /** {@code packet-fn} */
     @FunctionalInterface
     public interface PacketFn {

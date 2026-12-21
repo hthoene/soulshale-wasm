@@ -42,6 +42,9 @@ package soulshale.wit;
  * - `event::PLAYER_CUSTOM_CLICK = 290`
  * - `event::PLAYER_ADVANCEMENT_CRITERION_REVOKE = 321`
  * - `event::PLAYER_ADVANCEMENT_REVOKE = 322`
+ * - `event::PLAYER_TRACK_ENTITY = 323`
+ * - `event::PLAYER_UNTRACK_ENTITY = 324`
+ * - `event::BLOCK_COMMAND = 325`
  * - `event::PLAYER_FOOD_LEVEL_CHANGE = 291`
  * - `event::PLAYER_BUCKET = 292`
  * - `event::PLAYER_LOCALE_CHANGE = 293`
@@ -211,6 +214,7 @@ package soulshale.wit;
  * - `event::LECTERN_TAKE = 1573`
  * - `event::LECTERN_INSERT = 1574`
  * - `event::LECTERN_PAGE = 1575`
+ * - `event::TRADE_RESULT_UPDATE = 1576`
  * - `event::CHUNK_LOAD = 1793`
  * - `event::CHUNK_UNLOAD = 1794`
  * - `event::WORLD_SAVE = 1795`
@@ -266,6 +270,8 @@ package soulshale.wit;
  * - `subscribe_flag::CONCURRENT = 4`
  * - `subscribe_flag::BATCH = 8`
  * - `subscribe_flag::BATCH_ONCE = 16`
+ * - `subscribe_flag::SOLE = 32`
+ * - `subscribe_flag::NOT_SOLE = 64`
  * - `item_frame_action::PLACE = 0`
  * - `item_frame_action::REMOVE = 1`
  * - `item_frame_action::ROTATE = 2`
@@ -293,6 +299,8 @@ package soulshale.wit;
  * - `teleport_cause::SPECTATE = 5`
  * - `teleport_cause::END_GATEWAY = 6`
  * - `teleport_cause::DISMOUNT = 7`
+ * - `teleport_cause::NETHER_PORTAL = 8`
+ * - `teleport_cause::END_PORTAL = 9`
  * - `resource_pack_status::SUCCESSFULLY_LOADED = 0`
  * - `resource_pack_status::DECLINED = 1`
  * - `resource_pack_status::FAILED_DOWNLOAD = 2`
@@ -469,6 +477,7 @@ package soulshale.wit;
  * - `gameplay_action::SLIME_CHANGE_DIRECTION = 55`
  * - `gameplay_action::PLAYER_NATURAL_SPAWN = 56`
  * - `gameplay_action::ENTITY_INTERACT = 57`
+ * - `gameplay_action::ARROW_BODY_COUNT = 58`
  * - `hanging_cause::DEFAULT = 0`
  * - `hanging_cause::ENTITY = 1`
  * - `hanging_cause::EXPLOSION = 2`
@@ -1223,6 +1232,45 @@ public final class EventsApi {
             this.pos = pos;
             this.oldState = oldState;
             this.newState = newState;
+        }
+    }
+
+    /**
+     * `BLOCK_COMMAND`. Since 1.39.
+     */
+    public static final class BlockCommandEvent {
+        /**
+         * Header; cancellable: the command does not run.
+         */
+        public soulshale.wit.CoreTypes.EventHeader header;
+        /**
+         * The command line without `/`.
+         */
+        public String command;
+        /**
+         * Replaces the command line that runs (plain).
+         */
+        public int commandOut;
+        /**
+         * The command block's world and block corner; a minecart's world and position.
+         */
+        public soulshale.wit.CoreTypes.LocationRecord location;
+        /**
+         * The command block minecart; nil for a command block.
+         */
+        public soulshale.wit.CoreTypes.Uuid entity;
+
+        /** A record of zero values. */
+        public BlockCommandEvent() {
+        }
+
+        /** A record of these values. */
+        public BlockCommandEvent(soulshale.wit.CoreTypes.EventHeader header, String command, int commandOut, soulshale.wit.CoreTypes.LocationRecord location, soulshale.wit.CoreTypes.Uuid entity) {
+            this.header = header;
+            this.command = command;
+            this.commandOut = commandOut;
+            this.location = location;
+            this.entity = entity;
         }
     }
 
@@ -3231,13 +3279,37 @@ public final class EventsApi {
          * enchantment's effect count as met.
          */
         public float protection;
+        /**
+         * Since 1.41. The entity's armour (`getArmorValue`) when the event fires: what
+         * the server reduces the damage with after the event unless the damage type
+         * bypasses armour. 0 for an entity without armour.
+         */
+        public float armor;
+        /**
+         * Since 1.41. Its armour toughness (`ARMOR_TOUGHNESS`) when the event fires.
+         */
+        public float toughness;
+        /**
+         * Since 1.41. The amplifier of its Resistance effect, -1 for none.
+         */
+        public int resistance;
+        /**
+         * Since 1.41. Its absorption (`getAbsorptionAmount`), which takes the damage left
+         * before its health.
+         */
+        public float absorption;
+        /**
+         * Since 1.41. It wears something on its head: damage of `#damages_helmet` is cut
+         * to three quarters (Bukkit's `HARD_HAT` modifier).
+         */
+        public boolean helmet;
 
         /** A record of zero values. */
         public EntityDamageEvent() {
         }
 
         /** A record of these values. */
-        public EntityDamageEvent(soulshale.wit.CoreTypes.EventHeader header, soulshale.wit.CoreTypes.WorldHandle world, soulshale.wit.CoreTypes.Uuid entity, int kind, int damageType, float amount, soulshale.wit.CoreTypes.Uuid attacker, soulshale.wit.CoreTypes.Uuid direct, float protection) {
+        public EntityDamageEvent(soulshale.wit.CoreTypes.EventHeader header, soulshale.wit.CoreTypes.WorldHandle world, soulshale.wit.CoreTypes.Uuid entity, int kind, int damageType, float amount, soulshale.wit.CoreTypes.Uuid attacker, soulshale.wit.CoreTypes.Uuid direct, float protection, float armor, float toughness, int resistance, float absorption, boolean helmet) {
             this.header = header;
             this.world = world;
             this.entity = entity;
@@ -3247,6 +3319,11 @@ public final class EventsApi {
             this.attacker = attacker;
             this.direct = direct;
             this.protection = protection;
+            this.armor = armor;
+            this.toughness = toughness;
+            this.resistance = resistance;
+            this.absorption = absorption;
+            this.helmet = helmet;
         }
     }
 
@@ -6215,17 +6292,29 @@ public final class EventsApi {
          * The entity whose travel created it (`Uuid::NIL` when fire lit it).
          */
         public soulshale.wit.CoreTypes.Uuid entity;
+        /**
+         * Since 1.39. Every block the portal sets (a traveller's exit: its platform, frame
+         * and portal blocks; fire: the portal blocks), each once, in the order of its last
+         * change; read it only when the header's size covers it.
+         */
+        public java.util.List<soulshale.wit.CoreTypes.BlockPos> blocks;
+        /**
+         * Since 1.39. The state each of `Self::blocks` gets.
+         */
+        public int[] states;
 
         /** A record of zero values. */
         public PortalCreateEvent() {
         }
 
         /** A record of these values. */
-        public PortalCreateEvent(soulshale.wit.CoreTypes.EventHeader header, soulshale.wit.CoreTypes.WorldHandle world, soulshale.wit.CoreTypes.BlockPos pos, soulshale.wit.CoreTypes.Uuid entity) {
+        public PortalCreateEvent(soulshale.wit.CoreTypes.EventHeader header, soulshale.wit.CoreTypes.WorldHandle world, soulshale.wit.CoreTypes.BlockPos pos, soulshale.wit.CoreTypes.Uuid entity, java.util.List<soulshale.wit.CoreTypes.BlockPos> blocks, int[] states) {
             this.header = header;
             this.world = world;
             this.pos = pos;
             this.entity = entity;
+            this.blocks = blocks;
+            this.states = states;
         }
     }
 
@@ -6961,7 +7050,7 @@ public final class EventsApi {
     }
 
     /**
-     * Since 1.5. `PREPARE_RESULT`.
+     * Since 1.5. `PREPARE_RESULT`, since 1.39 `TRADE_RESULT_UPDATE`.
      */
     public static final class ResultPrepareEvent {
         /**
@@ -8083,6 +8172,56 @@ public final class EventsApi {
     }
 
     /**
+     * `PLAYER_TRACK_ENTITY` and `PLAYER_UNTRACK_ENTITY`. Since 1.37.
+     */
+    public static final class TrackEntityEvent {
+        /**
+         * Header; cancellable for `PLAYER_TRACK_ENTITY`.
+         */
+        public soulshale.wit.CoreTypes.EventHeader header;
+        /**
+         * The player.
+         */
+        public soulshale.wit.CoreTypes.Uuid player;
+        /**
+         * The entity.
+         */
+        public soulshale.wit.CoreTypes.Uuid entity;
+        /**
+         * Its type.
+         */
+        public int kind;
+        /**
+         * `PLAYER_UNTRACK_ENTITY`: the entity left its world (removed, unloaded) and reads
+         * of it fail; `at` is where it was last.
+         */
+        public boolean removed;
+        /**
+         * Where the entity is, or was last.
+         */
+        public soulshale.wit.CoreTypes.LocationRecord at;
+        /**
+         * Its network id (`Entity.getEntityId`), for a removed entity too.
+         */
+        public int networkId;
+
+        /** A record of zero values. */
+        public TrackEntityEvent() {
+        }
+
+        /** A record of these values. */
+        public TrackEntityEvent(soulshale.wit.CoreTypes.EventHeader header, soulshale.wit.CoreTypes.Uuid player, soulshale.wit.CoreTypes.Uuid entity, int kind, boolean removed, soulshale.wit.CoreTypes.LocationRecord at, int networkId) {
+            this.header = header;
+            this.player = player;
+            this.entity = entity;
+            this.kind = kind;
+            this.removed = removed;
+            this.at = at;
+            this.networkId = networkId;
+        }
+    }
+
+    /**
      * Since 1.5. `VILLAGER_ACQUIRE_TRADE` and `VILLAGER_REPLENISH_TRADE`.
      */
     public static final class TradeEvent {
@@ -8594,7 +8733,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.36.0", name = "subscribe")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.42.0", name = "subscribe")
     private static native void subscribe$(int p0, int p1, int p2, int p3, int p4, long p5, int p6);
 
     /**
@@ -8625,7 +8764,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.36.0", name = "unsubscribe")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.42.0", name = "unsubscribe")
     private static native void unsubscribe$(long p0, int p1);
 
     /**
@@ -8650,7 +8789,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.36.0", name = "kind-of")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.42.0", name = "kind-of")
     private static native void kindOf$(int p0, int p1, int p2);
 
     /**
@@ -8680,7 +8819,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.36.0", name = "fire")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.42.0", name = "fire")
     private static native void fire$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -8714,7 +8853,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.36.0", name = "fired-kinds")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.42.0", name = "fired-kinds")
     private static native void firedKinds$(int p0);
 
     /**
@@ -8749,7 +8888,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.36.0", name = "take-stages")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.42.0", name = "take-stages")
     private static native void takeStages$(int p0, int p1);
 
     /**
@@ -8783,7 +8922,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.36.0", name = "fire-voice")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.42.0", name = "fire-voice")
     private static native void fireVoice$(int p0, long p1, long p2, int p3, int p4);
 
     /**
@@ -8810,6 +8949,37 @@ public final class EventsApi {
             }
             int t8 = t1 + 4;
             return (org.teavm.interop.Address.fromInt(t8).getByte() != 0);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.42.0", name = "set-armed")
+    private static native void setArmed$(long p0, int p1, int p2);
+
+    /**
+     * Since 1.40. Arms or rests a handler of the plugin by its handle, at any time: a
+     * handler that rests does not make its kind wanted, so while every handler of a
+     * built-in kind rests the server builds no such event (a dispatch for other
+     * handlers still calls it). A handler is armed when it is added; one that is never
+     * rested behaves as before. For a layer that subscribes for listeners of its own
+     * and has none at the moment: it arms the handler before such a listener may hear
+     * the next event. `crate::status::NOT_FOUND` for no handler of the plugin.
+     */
+    public static void setArmed(long handler, boolean armed) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            setArmed$(handler, (armed ? 1 : 0), t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
         } finally {
             soulshale.internal.Canon.release(m);
         }

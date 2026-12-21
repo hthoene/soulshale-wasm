@@ -237,6 +237,8 @@ pub struct Guest {
     pub sha256: String,
     /// The capabilities it has.
     pub granted: Vec<String>,
+    /// Its language files (locale and JSON), registered before each `load`.
+    pub lang: Vec<(String, Vec<u8>)>,
     /// Its limits.
     pub limits: Limits,
     /// Its child id (0 until it has one).
@@ -272,6 +274,7 @@ impl Guest {
         file: PathBuf,
         sha256: String,
         granted: Vec<String>,
+        lang: Vec<(String, Vec<u8>)>,
         limits: Limits,
         pre: InstancePre<State>,
     ) -> Guest {
@@ -281,6 +284,7 @@ impl Guest {
             file,
             sha256,
             granted,
+            lang,
             limits,
             child: Arc::new(AtomicU32::new(0)),
             status: AtomicU8::new(Status::Loading as u8),

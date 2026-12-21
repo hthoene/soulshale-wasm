@@ -12,26 +12,28 @@
 //     soulshale:client@2.2.0
 //     soulshale:commands@2.8.0
 //     soulshale:data@2.8.0
-//     soulshale:entities@2.20.0
-//     soulshale:events@2.36.0
-//     soulshale:network@2.4.0
+//     soulshale:entities@2.22.0
+//     soulshale:events@2.42.0
+//     soulshale:fakeplayers@2.1.0
+//     soulshale:network@2.6.0
 //     soulshale:services@2.0.0
-//     soulshale:slots@2.9.0
+//     soulshale:slots@2.13.0
 //     soulshale:lifecycle@2.1.0
 //     soulshale:scoreboard@2.1.0
-//     soulshale:server@2.9.0
+//     soulshale:server@2.10.0
 //     soulshale:worlds@2.19.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.8.0
-//     soulshale:menu-targets@2.0.0
+//     soulshale:menu-targets@2.1.0
 //     soulshale:menu-storage@2.1.0
 //     soulshale:recipes@2.4.0
-//     soulshale:scheduler@2.1.0
+//     soulshale:scheduler@2.2.0
 //     soulshale:loot@2.0.0
 //     soulshale:raids@2.0.0
 //     soulshale:maps@2.0.0
 //     soulshale:structures@2.0.0
 //     soulshale:trim@2.0.0
+//     soulshale:translations@2.0.0
 //     soulshale:guest
 
 package soulshale_scheduler_api
@@ -71,7 +73,7 @@ type TaskSpec struct {
 	Flags uint32
 }
 
-//go:wasmimport soulshale:scheduler/api@2.1.0 schedule
+//go:wasmimport soulshale:scheduler/api@2.2.0 schedule
 func wasm_import_schedule(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 int32, arg6 int64, arg7 int64, arg8 int64, arg9 int64, arg10 int32, arg11 int32, arg12 int64, arg13 int32, arg14 int32, arg15 uintptr)
 
 func Schedule(spec TaskSpec) witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -97,7 +99,7 @@ func Schedule(spec TaskSpec) witTypes.Result[uint64, soulshale_core_types.Error]
 
 }
 
-//go:wasmimport soulshale:scheduler/api@2.1.0 cancel
+//go:wasmimport soulshale:scheduler/api@2.2.0 cancel
 func wasm_import_cancel(arg0 int64, arg1 uintptr)
 
 func Cancel(task uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -123,7 +125,7 @@ func Cancel(task uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Err
 
 }
 
-//go:wasmimport soulshale:scheduler/api@2.1.0 current
+//go:wasmimport soulshale:scheduler/api@2.2.0 current
 func wasm_import_current(arg0 uintptr)
 
 func Current() witTypes.Result[soulshale_core_types.Owner, soulshale_core_types.Error] {
@@ -149,7 +151,7 @@ func Current() witTypes.Result[soulshale_core_types.Owner, soulshale_core_types.
 
 }
 
-//go:wasmimport soulshale:scheduler/api@2.1.0 of-entity
+//go:wasmimport soulshale:scheduler/api@2.2.0 of-entity
 func wasm_import_of_entity(arg0 int64, arg1 int64, arg2 uintptr)
 
 func OfEntity(entity soulshale_core_types.Uuid) witTypes.Result[soulshale_core_types.Owner, soulshale_core_types.Error] {

@@ -146,6 +146,11 @@ func GroupsValueFn(callback uint32, _ uint64, p0 soulshale_core_types.Uuid, p1 s
 	return get(callback).(func(soulshale_core_types.Uuid, string, string, uint32, string, uint32) witTypes.Result[witTypes.Unit, int32])(p0, p1, p2, p3, p4, p5)
 }
 
+// HttpFn is `http-fn`.
+func HttpFn(callback uint32, _ uint64, p0 soulshale_network_api.HttpEvent) witTypes.Result[witTypes.Unit, int32] {
+	return get(callback).(func(soulshale_network_api.HttpEvent) witTypes.Result[witTypes.Unit, int32])(p0)
+}
+
 // PacketFn is `packet-fn`.
 func PacketFn(callback uint32, _ uint64, p0 soulshale_network_api.PacketEvent) witTypes.Result[soulshale_network_api.PacketEvent, int32] {
 	return get(callback).(func(soulshale_network_api.PacketEvent) witTypes.Result[soulshale_network_api.PacketEvent, int32])(p0)
@@ -408,6 +413,11 @@ func OnSpawnLocationEvent(callback uint32, _ uint64, p0 []uint8) int32 {
 
 // OnServerCommandEvent is `on-server-command-event`.
 func OnServerCommandEvent(callback uint32, _ uint64, p0 []uint8) int32 {
+	return get(callback).(func([]uint8) int32)(p0)
+}
+
+// OnBlockCommandEvent is `on-block-command-event`.
+func OnBlockCommandEvent(callback uint32, _ uint64, p0 []uint8) int32 {
 	return get(callback).(func([]uint8) int32)(p0)
 }
 
@@ -952,8 +962,8 @@ func OnTimeSkipEvent(callback uint32, _ uint64, p0 soulshale_events_api.TimeSkip
 }
 
 // OnPortalCreateEvent is `on-portal-create-event`.
-func OnPortalCreateEvent(callback uint32, _ uint64, p0 soulshale_events_api.PortalCreateEvent) int32 {
-	return get(callback).(func(soulshale_events_api.PortalCreateEvent) int32)(p0)
+func OnPortalCreateEvent(callback uint32, _ uint64, p0 []uint8) int32 {
+	return get(callback).(func([]uint8) int32)(p0)
 }
 
 // OnWorldLoadEvent is `on-world-load-event`.
@@ -1074,6 +1084,11 @@ func OnPermissionsEvent(callback uint32, _ uint64, p0 []uint8) int32 {
 // OnPickItemEvent is `on-pick-item-event`.
 func OnPickItemEvent(callback uint32, _ uint64, p0 soulshale_events_api.PickItemEvent) int32 {
 	return get(callback).(func(soulshale_events_api.PickItemEvent) int32)(p0)
+}
+
+// OnTrackEntityEvent is `on-track-entity-event`.
+func OnTrackEntityEvent(callback uint32, _ uint64, p0 soulshale_events_api.TrackEntityEvent) int32 {
+	return get(callback).(func(soulshale_events_api.TrackEntityEvent) int32)(p0)
 }
 
 // OnChunkEntitiesEvent is `on-chunk-entities-event`.

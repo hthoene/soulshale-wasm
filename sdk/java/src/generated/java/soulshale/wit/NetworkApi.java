@@ -28,9 +28,95 @@ package soulshale.wit;
  * - `network_limits::MAX_PLUGIN_MESSAGE = 32767`
  * - `network_limits::MAX_CHANNELS = 128`
  * - `network_limits::MAX_PENDING_TRANSACTIONS = 65536`
+ * - `network_limits::MAX_FILTER = 256`
+ * - `http_event::REQUEST = 0`
+ * - `http_event::DATA = 1`
+ * - `http_event::WRITABLE = 2`
+ * - `http_event::CLOSED = 3`
+ * - `http_limits::MAX_HEAD = 8192`
+ * - `http_limits::MAX_BUFFERED = 4194304`
+ * - `http_limits::IDLE_SECONDS = 30`
  */
 public final class NetworkApi {
     private NetworkApi() {
+    }
+
+    /**
+     * Since 1.5. What an HTTP handler sees.
+     */
+    public static final class HttpEvent {
+        /**
+         * One of `http_event`.
+         */
+        public int kind;
+        /**
+         * The connection, a number unique in this server run.
+         */
+        public long connection;
+        /**
+         * The connection's remote address, as `PacketEvent::address`.
+         */
+        public String address;
+        /**
+         * `http_event::REQUEST`: the head; `http_event::DATA`: the bytes; else empty.
+         */
+        public byte[] data;
+
+        /** A record of zero values. */
+        public HttpEvent() {
+        }
+
+        /** A record of these values. */
+        public HttpEvent(int kind, long connection, String address, byte[] data) {
+            this.kind = kind;
+            this.connection = connection;
+            this.address = address;
+            this.data = data;
+        }
+    }
+
+    /**
+     * Since 1.5. An HTTP handler for `subscribe_http`.
+     */
+    public static final class HttpSpec {
+        /**
+         * The handler. It runs on network threads, for many connections at once, with a
+         * context that owns no world; the events of one connection come one at a time and
+         * in order. It may block: other connections go on meanwhile. Like a packet listener
+         * with `packet_listen::CONCURRENT` it runs without a `serialized` plugin's lock:
+         * the handler and what it touches must be thread-safe.
+         */
+        public int run;
+        /**
+         * Frees `user` once the handler is removed and no call is running; no event
+         * follows.
+         */
+        public int drop;
+        /**
+         * Passed to `run` and `drop`.
+         */
+        public long user;
+
+        /** A record of zero values. */
+        public HttpSpec() {
+        }
+
+        /** A record of these values. */
+        public HttpSpec(int run, int drop, long user) {
+            this.run = run;
+            this.drop = drop;
+            this.user = user;
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof HttpSpec o && run == o.run && drop == o.drop && user == o.user;
+        }
+
+        @Override
+        public int hashCode() {
+            return java.util.Objects.hash(run, drop, user);
+        }
     }
 
     /**
@@ -144,13 +230,21 @@ public final class NetworkApi {
          * Passed to `run` and `drop`.
          */
         public long user;
+        /**
+         * Since 1.6. The listener only sees packets whose body (as it would see it: after
+         * the replacements of earlier listeners) contains these bytes, e.g. a string tag
+         * named `translate`; the host tests that before it calls the plugin. Empty (or a
+         * smaller record): every packet. At most `network_limits::MAX_FILTER` bytes,
+         * copied by the host.
+         */
+        public byte[] filter;
 
         /** A record of zero values. */
         public PacketSpec() {
         }
 
         /** A record of these values. */
-        public PacketSpec(int direction, int state, int id, int priority, int flags, int run, int drop, long user) {
+        public PacketSpec(int direction, int state, int id, int priority, int flags, int run, int drop, long user, byte[] filter) {
             this.direction = direction;
             this.state = state;
             this.id = id;
@@ -159,16 +253,7 @@ public final class NetworkApi {
             this.run = run;
             this.drop = drop;
             this.user = user;
-        }
-
-        @Override
-        public boolean equals(Object other) {
-            return other instanceof PacketSpec o && direction == o.direction && state == o.state && id == o.id && priority == o.priority && flags == o.flags && run == o.run && drop == o.drop && user == o.user;
-        }
-
-        @Override
-        public int hashCode() {
-            return java.util.Objects.hash(direction, state, id, priority, flags, run, drop, user);
+            this.filter = filter;
         }
     }
 
@@ -247,35 +332,38 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.4.0", name = "subscribe")
-    private static native void subscribe$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, long p7, int p8);
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "subscribe")
+    private static native void subscribe$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, long p7, int p8, int p9, int p10);
 
     /**
      * Adds a packet listener; writes its handle. At any time and from any thread. Packet
-     * types without a listener cost the server nothing.
+     * types without a listener cost the server nothing. Since 1.6
+     * `status::INVALID_ARGUMENT` for a filter longer than `network_limits::MAX_FILTER`.
      */
     public static long subscribe(soulshale.wit.NetworkApi.PacketSpec spec) {
         long m = soulshale.internal.Canon.mark();
         try {
-            int t1 = soulshale.internal.Canon.alloc(24, 8);
-            subscribe$(spec.direction, spec.state, spec.id, spec.priority, spec.flags, spec.run, spec.drop, spec.user, t1);
-            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
-                int t2 = t1 + 8;
-                int t3 = t2 + 0;
-                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
-                int t5 = t2 + 4;
-                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
-                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
-                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            int t1 = soulshale.internal.Canon.bytes(spec.filter);
+            int t2 = soulshale.internal.Canon.length;
+            int t3 = soulshale.internal.Canon.alloc(24, 8);
+            subscribe$(spec.direction, spec.state, spec.id, spec.priority, spec.flags, spec.run, spec.drop, spec.user, t1, t2, t3);
+            if (org.teavm.interop.Address.fromInt(t3).getByte() != 0) {
+                int t4 = t3 + 8;
+                int t5 = t4 + 0;
+                int t6 = org.teavm.interop.Address.fromInt(t5).getInt();
+                int t7 = t4 + 4;
+                String t8 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t7).getInt(), org.teavm.interop.Address.fromInt(t7 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t9 = new soulshale.wit.CoreTypes.Error(t6, t8);
+                throw new soulshale.SoulshaleException(t9.code, t9.message);
             }
-            int t8 = t1 + 8;
-            return org.teavm.interop.Address.fromInt(t8).getLong();
+            int t10 = t3 + 8;
+            return org.teavm.interop.Address.fromInt(t10).getLong();
         } finally {
             soulshale.internal.Canon.release(m);
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.4.0", name = "unsubscribe")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "unsubscribe")
     private static native void unsubscribe$(long p0, int p1);
 
     /**
@@ -300,7 +388,7 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.4.0", name = "packet-id")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "packet-id")
     private static native void packetId$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -331,7 +419,7 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.4.0", name = "packet-name")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "packet-name")
     private static native void packetName$(int p0, int p1, int p2, int p3);
 
     /**
@@ -358,7 +446,7 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.4.0", name = "protocol-version")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "protocol-version")
     private static native void protocolVersion$(int p0);
 
     /**
@@ -385,7 +473,7 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.4.0", name = "send")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "send")
     private static native void send$(long p0, long p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -413,7 +501,7 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.4.0", name = "receive")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "receive")
     private static native void receive$(long p0, long p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -443,7 +531,7 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.4.0", name = "register-channel")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "register-channel")
     private static native void registerChannel$(int p0, int p1, int p2);
 
     /**
@@ -471,7 +559,7 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.4.0", name = "send-plugin-message")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "send-plugin-message")
     private static native void sendPluginMessage$(long p0, long p1, int p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -500,7 +588,7 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.4.0", name = "subscribe-transactions")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "subscribe-transactions")
     private static native void subscribeTransactions$(int p0, int p1, long p2, int p3);
 
     /**
@@ -529,7 +617,7 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.4.0", name = "unsubscribe-transactions")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "unsubscribe-transactions")
     private static native void unsubscribeTransactions$(long p0, int p1);
 
     /**
@@ -554,7 +642,7 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.4.0", name = "send-transaction")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "send-transaction")
     private static native void sendTransaction$(long p0, long p1, int p2);
 
     /**
@@ -582,7 +670,7 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.4.0", name = "send-connection")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "send-connection")
     private static native void sendConnection$(long p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -614,7 +702,7 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.4.0", name = "receive-connection")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "receive-connection")
     private static native void receiveConnection$(long p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -645,7 +733,7 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.4.0", name = "hold-configuration")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "hold-configuration")
     private static native void holdConfiguration$(long p0, int p1);
 
     /**
@@ -674,7 +762,7 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.4.0", name = "release-configuration")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "release-configuration")
     private static native void releaseConfiguration$(long p0, int p1);
 
     /**
@@ -699,7 +787,7 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.4.0", name = "reconfigure")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "reconfigure")
     private static native void reconfigure$(long p0, long p1, int p2);
 
     /**
@@ -727,7 +815,7 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.4.0", name = "set-login-profile")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "set-login-profile")
     private static native void setLoginProfile$(long p0, long p1, long p2, int p3, int p4, int p5, int p6, int p7);
 
     /**
@@ -766,7 +854,7 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.4.0", name = "decode")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "decode")
     private static native void decode$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -803,7 +891,7 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.4.0", name = "encode")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "encode")
     private static native void encode$(int p0, int p1, int p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -830,6 +918,121 @@ public final class NetworkApi {
             }
             int t10 = t3 + 4;
             return soulshale.internal.Canon.liftBytes(org.teavm.interop.Address.fromInt(t10).getInt(), org.teavm.interop.Address.fromInt(t10 + 4).getInt());
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "subscribe-http")
+    private static native void subscribeHttp$(int p0, int p1, long p2, int p3);
+
+    /**
+     * Since 1.5. Adds a handler for HTTP requests on the game port (a plugin that serves
+     * its resource pack there); writes its handle. From then on the game port tells HTTP
+     * apart from Minecraft by the first bytes of a connection; without a handler it does
+     * not wait for them. A connection a handler took belongs to its plugin: it stays open
+     * when the handler is removed (without further events) and is closed when the plugin
+     * is unloaded.
+     */
+    public static long subscribeHttp(soulshale.wit.NetworkApi.HttpSpec spec) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(24, 8);
+            subscribeHttp$(spec.run, spec.drop, spec.user, t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 8;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 8;
+            return org.teavm.interop.Address.fromInt(t8).getLong();
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "unsubscribe-http")
+    private static native void unsubscribeHttp$(long p0, int p1);
+
+    /**
+     * Since 1.5. Removes an HTTP handler by its handle; calls that are running finish
+     * first.
+     */
+    public static void unsubscribeHttp(long handler) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            unsubscribeHttp$(handler, t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "http-write")
+    private static native void httpWrite$(long p0, int p1, int p2, int p3);
+
+    /**
+     * Since 1.5. Writes bytes to a connection the plugin took (or is asked about in a
+     * `http_event::REQUEST` call), in call order, from any thread.
+     * `status::LIMIT` when `http_limits::MAX_BUFFERED` would be exceeded
+     * (`http_event::WRITABLE` follows), `status::NOT_FOUND` once it is closed or
+     * closing, `status::INVALID_ARGUMENT` for more than `MAX_BUFFERED` bytes at once.
+     */
+    public static void httpWrite(long connection, byte[] data) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.bytes(data);
+            int t2 = soulshale.internal.Canon.length;
+            int t3 = soulshale.internal.Canon.alloc(16, 4);
+            httpWrite$(connection, t1, t2, t3);
+            if (org.teavm.interop.Address.fromInt(t3).getByte() != 0) {
+                int t4 = t3 + 4;
+                int t5 = t4 + 0;
+                int t6 = org.teavm.interop.Address.fromInt(t5).getInt();
+                int t7 = t4 + 4;
+                String t8 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t7).getInt(), org.teavm.interop.Address.fromInt(t7 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t9 = new soulshale.wit.CoreTypes.Error(t6, t8);
+                throw new soulshale.SoulshaleException(t9.code, t9.message);
+            }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "http-close")
+    private static native void httpClose$(long p0, int p1);
+
+    /**
+     * Since 1.5. Closes a connection the plugin took once what was written is sent.
+     * `status::NOT_FOUND` once it is closed or closing.
+     */
+    public static void httpClose(long connection) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            httpClose$(connection, t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
         } finally {
             soulshale.internal.Canon.release(m);
         }

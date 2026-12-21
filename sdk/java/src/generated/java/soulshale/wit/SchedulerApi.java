@@ -69,7 +69,7 @@ public final class SchedulerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:scheduler/api@2.1.0", name = "schedule")
+    @org.teavm.interop.Import(module = "soulshale:scheduler/api@2.2.0", name = "schedule")
     private static native void schedule$(int p0, int p1, int p2, int p3, int p4, int p5, long p6, long p7, long p8, long p9, int p10, int p11, long p12, int p13, int p14, int p15);
 
     /**
@@ -98,7 +98,7 @@ public final class SchedulerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:scheduler/api@2.1.0", name = "cancel")
+    @org.teavm.interop.Import(module = "soulshale:scheduler/api@2.2.0", name = "cancel")
     private static native void cancel$(long p0, int p1);
 
     /**
@@ -123,7 +123,7 @@ public final class SchedulerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:scheduler/api@2.1.0", name = "current")
+    @org.teavm.interop.Import(module = "soulshale:scheduler/api@2.2.0", name = "current")
     private static native void current$(int p0);
 
     /**
@@ -172,7 +172,7 @@ public final class SchedulerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:scheduler/api@2.1.0", name = "of-entity")
+    @org.teavm.interop.Import(module = "soulshale:scheduler/api@2.2.0", name = "of-entity")
     private static native void ofEntity$(long p0, long p1, int p2);
 
     /**

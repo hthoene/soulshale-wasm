@@ -595,6 +595,16 @@ impl<'a> Abi<'a> {
                 c.close("}");
                 Ok(o)
             }
+            Some(TypeDefKind::Tuple(tuple)) if tuple.types.len() == 2 => {
+                let mut parts = Vec::new();
+                for (t, off) in tuple.types.iter().zip(self.offsets(&tuple.types)) {
+                    let e = self.load(t, &format!("{a} + {off}"), c)?;
+                    let v = c.tmp();
+                    c.line(&format!("{} {v} = {e};", self.boxed(t)?));
+                    parts.push(v);
+                }
+                Ok(format!("new {}({})", self.ty(t)?, parts.join(", ")))
+            }
             Some(TypeDefKind::Type(inner)) => self.load(inner, &a, c),
             other => Err(format!("loading {other:?}")),
         }

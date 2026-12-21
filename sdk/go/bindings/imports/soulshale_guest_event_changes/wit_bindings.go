@@ -12,26 +12,28 @@
 //     soulshale:client@2.2.0
 //     soulshale:commands@2.8.0
 //     soulshale:data@2.8.0
-//     soulshale:entities@2.20.0
-//     soulshale:events@2.36.0
-//     soulshale:network@2.4.0
+//     soulshale:entities@2.22.0
+//     soulshale:events@2.42.0
+//     soulshale:fakeplayers@2.1.0
+//     soulshale:network@2.6.0
 //     soulshale:services@2.0.0
-//     soulshale:slots@2.9.0
+//     soulshale:slots@2.13.0
 //     soulshale:lifecycle@2.1.0
 //     soulshale:scoreboard@2.1.0
-//     soulshale:server@2.9.0
+//     soulshale:server@2.10.0
 //     soulshale:worlds@2.19.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.8.0
-//     soulshale:menu-targets@2.0.0
+//     soulshale:menu-targets@2.1.0
 //     soulshale:menu-storage@2.1.0
 //     soulshale:recipes@2.4.0
-//     soulshale:scheduler@2.1.0
+//     soulshale:scheduler@2.2.0
 //     soulshale:loot@2.0.0
 //     soulshale:raids@2.0.0
 //     soulshale:maps@2.0.0
 //     soulshale:structures@2.0.0
 //     soulshale:trim@2.0.0
+//     soulshale:translations@2.0.0
 //     soulshale:guest
 
 package soulshale_guest_event_changes
@@ -69,6 +71,7 @@ type BellResonateEvent = soulshale_events_api.BellResonateEvent
 type BellRingEvent = soulshale_events_api.BellRingEvent
 type BlockBreakBlockEvent = soulshale_events_api.BlockBreakBlockEvent
 type BlockChangeEvent = soulshale_events_api.BlockChangeEvent
+type BlockCommandEvent = soulshale_events_api.BlockCommandEvent
 type BlockDamageEvent = soulshale_events_api.BlockDamageEvent
 type BlockDestroyEvent = soulshale_events_api.BlockDestroyEvent
 type BlockDropEvent = soulshale_events_api.BlockDropEvent
@@ -222,6 +225,7 @@ type TargetHitEvent = soulshale_events_api.TargetHitEvent
 type TickEvent = soulshale_events_api.TickEvent
 type TimeSkipEvent = soulshale_events_api.TimeSkipEvent
 type TntPrimeEvent = soulshale_events_api.TntPrimeEvent
+type TrackEntityEvent = soulshale_events_api.TrackEntityEvent
 type TradeEvent = soulshale_events_api.TradeEvent
 type TradeSelectEvent = soulshale_events_api.TradeSelectEvent
 type TransformEvent = soulshale_events_api.TransformEvent
@@ -236,6 +240,7 @@ type VoiceEvent = soulshale_events_api.VoiceEvent
 type WeatherChangeEvent = soulshale_events_api.WeatherChangeEvent
 type WorldEvent = soulshale_events_api.WorldEvent
 type WorldLoadEvent = soulshale_events_api.WorldLoadEvent
+type HttpEvent = soulshale_network_api.HttpEvent
 type PacketEvent = soulshale_network_api.PacketEvent
 type TransactionEvent = soulshale_network_api.TransactionEvent
 type EconomyResult = soulshale_services_api.EconomyResult
@@ -952,6 +957,19 @@ func ChangedServerCommandEvent(event soulshale_events_api.ServerCommandEvent) {
 
 }
 
+//go:wasmimport soulshale:guest/event-changes changed-block-command-event
+func wasm_import_changed_block_command_event(arg0 int32, arg1 int32, arg2 uintptr, arg3 uint32, arg4 int32, arg5 int32, arg6 int32, arg7 float64, arg8 float64, arg9 float64, arg10 float32, arg11 float32, arg12 int64, arg13 int64)
+
+func ChangedBlockCommandEvent(event soulshale_events_api.BlockCommandEvent) {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	utf8 := unsafe.Pointer(unsafe.StringData((event).Command))
+	pinner.Pin(utf8)
+	wasm_import_changed_block_command_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), uintptr(utf8), uint32(len((event).Command)), int32((event).CommandOut), int32((((event).Location).World).Index), int32((((event).Location).World).Generation), (((event).Location).Pos).X, (((event).Location).Pos).Y, (((event).Location).Pos).Z, ((event).Location).Yaw, ((event).Location).Pitch, int64(((event).Entity).Hi), int64(((event).Entity).Lo))
+
+}
+
 //go:wasmimport soulshale:guest/event-changes changed-unknown-command-event
 func wasm_import_changed_unknown_command_event(arg0 int32, arg1 int32, arg2 int64, arg3 int64, arg4 uintptr, arg5 uint32, arg6 uintptr, arg7 uint32, arg8 int32)
 
@@ -983,11 +1001,39 @@ func ChangedVoiceEvent(event soulshale_events_api.VoiceEvent) {
 }
 
 //go:wasmimport soulshale:guest/event-changes changed-entity-damage-event
-func wasm_import_changed_entity_damage_event(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int64, arg5 int64, arg6 int32, arg7 int32, arg8 float32, arg9 int64, arg10 int64, arg11 int64, arg12 int64, arg13 float32)
+func wasm_import_changed_entity_damage_event(arg0 uintptr)
 
 func ChangedEntityDamageEvent(event soulshale_events_api.EntityDamageEvent) {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
 
-	wasm_import_changed_entity_damage_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int32(((event).World).Index), int32(((event).World).Generation), int64(((event).Entity).Hi), int64(((event).Entity).Lo), int32((event).Kind), int32((event).DamageType), (event).Amount, int64(((event).Attacker).Hi), int64(((event).Attacker).Lo), int64(((event).Direct).Hi), int64(((event).Direct).Lo), (event).Protection)
+	returnArea := uintptr(witRuntime.Allocate(pinner, 104, 8))
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 0)) = int32(((event).Header).Kind)
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)) = int32(((event).Header).Cancelled)
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 8)) = int32(((event).World).Index)
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 12)) = int32(((event).World).Generation)
+	*(*int64)(unsafe.Add(unsafe.Pointer(returnArea), 16)) = int64(((event).Entity).Hi)
+	*(*int64)(unsafe.Add(unsafe.Pointer(returnArea), 24)) = int64(((event).Entity).Lo)
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 32)) = int32((event).Kind)
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 36)) = int32((event).DamageType)
+	*(*float32)(unsafe.Add(unsafe.Pointer(returnArea), 40)) = (event).Amount
+	*(*int64)(unsafe.Add(unsafe.Pointer(returnArea), 48)) = int64(((event).Attacker).Hi)
+	*(*int64)(unsafe.Add(unsafe.Pointer(returnArea), 56)) = int64(((event).Attacker).Lo)
+	*(*int64)(unsafe.Add(unsafe.Pointer(returnArea), 64)) = int64(((event).Direct).Hi)
+	*(*int64)(unsafe.Add(unsafe.Pointer(returnArea), 72)) = int64(((event).Direct).Lo)
+	*(*float32)(unsafe.Add(unsafe.Pointer(returnArea), 80)) = (event).Protection
+	*(*float32)(unsafe.Add(unsafe.Pointer(returnArea), 84)) = (event).Armor
+	*(*float32)(unsafe.Add(unsafe.Pointer(returnArea), 88)) = (event).Toughness
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 92)) = (event).Resistance
+	*(*float32)(unsafe.Add(unsafe.Pointer(returnArea), 96)) = (event).Absorption
+	var result int32
+	if (event).Helmet {
+		result = 1
+	} else {
+		result = 0
+	}
+	*(*int8)(unsafe.Add(unsafe.Pointer(returnArea), 100)) = int8(result)
+	wasm_import_changed_entity_damage_event(returnArea)
 
 }
 
@@ -2471,11 +2517,26 @@ func ChangedTimeSkipEvent(event soulshale_events_api.TimeSkipEvent) {
 }
 
 //go:wasmimport soulshale:guest/event-changes changed-portal-create-event
-func wasm_import_changed_portal_create_event(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 int32, arg6 int32, arg7 int64, arg8 int64)
+func wasm_import_changed_portal_create_event(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 int32, arg6 int32, arg7 int64, arg8 int64, arg9 uintptr, arg10 uint32, arg11 uintptr, arg12 uint32)
 
 func ChangedPortalCreateEvent(event soulshale_events_api.PortalCreateEvent) {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
 
-	wasm_import_changed_portal_create_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int32(((event).World).Index), int32(((event).World).Generation), ((event).Pos).X, ((event).Pos).Y, ((event).Pos).Z, int64(((event).Entity).Hi), int64(((event).Entity).Lo))
+	slice := (event).Blocks
+	length := uint32(len(slice))
+	result := witRuntime.Allocate(pinner, uintptr(length*12), 4)
+	for index, element := range slice {
+		base := unsafe.Add(result, index*12)
+		*(*int32)(unsafe.Add(unsafe.Pointer(base), 0)) = (element).X
+		*(*int32)(unsafe.Add(unsafe.Pointer(base), 4)) = (element).Y
+		*(*int32)(unsafe.Add(unsafe.Pointer(base), 8)) = (element).Z
+
+	}
+
+	data := unsafe.Pointer(unsafe.SliceData((event).States))
+	pinner.Pin(data)
+	wasm_import_changed_portal_create_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int32(((event).World).Index), int32(((event).World).Generation), ((event).Pos).X, ((event).Pos).Y, ((event).Pos).Z, int64(((event).Entity).Hi), int64(((event).Entity).Lo), uintptr(result), length, uintptr(data), uint32(len((event).States)))
 
 }
 
@@ -2885,6 +2946,21 @@ func ChangedPickItemEvent(event soulshale_events_api.PickItemEvent) {
 		result = 0
 	}
 	wasm_import_changed_pick_item_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int32(((event).World).Index), int32(((event).World).Generation), int64(((event).Player).Hi), int64(((event).Player).Lo), ((event).Pos).X, ((event).Pos).Y, ((event).Pos).Z, int64(((event).Entity).Hi), int64(((event).Entity).Lo), int64((event).Item), result, (event).TargetSlot, (event).SourceSlot)
+
+}
+
+//go:wasmimport soulshale:guest/event-changes changed-track-entity-event
+func wasm_import_changed_track_entity_event(arg0 int32, arg1 int32, arg2 int64, arg3 int64, arg4 int64, arg5 int64, arg6 int32, arg7 int32, arg8 int32, arg9 int32, arg10 float64, arg11 float64, arg12 float64, arg13 float32, arg14 float32, arg15 int32)
+
+func ChangedTrackEntityEvent(event soulshale_events_api.TrackEntityEvent) {
+
+	var result int32
+	if (event).Removed {
+		result = 1
+	} else {
+		result = 0
+	}
+	wasm_import_changed_track_entity_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int64(((event).Player).Hi), int64(((event).Player).Lo), int64(((event).Entity).Hi), int64(((event).Entity).Lo), int32((event).Kind), result, int32((((event).At).World).Index), int32((((event).At).World).Generation), (((event).At).Pos).X, (((event).At).Pos).Y, (((event).At).Pos).Z, ((event).At).Yaw, ((event).At).Pitch, (event).NetworkId)
 
 }
 

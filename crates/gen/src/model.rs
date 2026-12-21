@@ -55,6 +55,11 @@ pub const EXCLUDED: &[(&str, &str, &str)] = &[
         "transformers run on world generation threads, which a guest's lock must not wait on",
     ),
     (
+        "soulshale.scheduler",
+        "thread_ctx",
+        "a context for a plugin's own thread: guests have no threads of their own",
+    ),
+    (
         "soulshale.hosting",
         "*",
         "for plugins that host plugins: guests do not host plugins",

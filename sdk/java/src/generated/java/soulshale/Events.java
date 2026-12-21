@@ -529,6 +529,16 @@ public final class Events {
         return EventSupport.subscribe(Abi.Event.SERVER_COMMAND, EventSupport.packed(Packing::unpackServerCommandEvent, Packing::changedServerCommandEvent, soulshale.wit.GuestEventChanges::changedServerCommandEvent, handler), priority, flags);
     }
 
+    /** Subscribes {@code handler} to {@code event::BLOCK_COMMAND} at the normal priority. */
+    public static long onBlockCommand(Handler<soulshale.wit.EventsApi.BlockCommandEvent> handler) {
+        return onBlockCommand(handler, Abi.Priority.NORMAL, 0);
+    }
+
+    /** Subscribes {@code handler} to {@code event::BLOCK_COMMAND} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
+    public static long onBlockCommand(Handler<soulshale.wit.EventsApi.BlockCommandEvent> handler, int priority, int flags) {
+        return EventSupport.subscribe(Abi.Event.BLOCK_COMMAND, EventSupport.packed(Packing::unpackBlockCommandEvent, Packing::changedBlockCommandEvent, soulshale.wit.GuestEventChanges::changedBlockCommandEvent, handler), priority, flags);
+    }
+
     /** Subscribes {@code handler} to {@code event::UNKNOWN_COMMAND} at the normal priority. */
     public static long onUnknownCommand(Handler<soulshale.wit.EventsApi.UnknownCommandEvent> handler) {
         return onUnknownCommand(handler, Abi.Priority.NORMAL, 0);
@@ -1819,6 +1829,16 @@ public final class Events {
         return EventSupport.subscribe(Abi.Event.PREPARE_RESULT, EventSupport.packed(Packing::unpackResultPrepareEvent, Packing::changedResultPrepareEvent, soulshale.wit.GuestEventChanges::changedResultPrepareEvent, handler), priority, flags);
     }
 
+    /** Subscribes {@code handler} to {@code event::TRADE_RESULT_UPDATE} at the normal priority. */
+    public static long onTradeResultUpdate(Handler<soulshale.wit.EventsApi.ResultPrepareEvent> handler) {
+        return onTradeResultUpdate(handler, Abi.Priority.NORMAL, 0);
+    }
+
+    /** Subscribes {@code handler} to {@code event::TRADE_RESULT_UPDATE} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
+    public static long onTradeResultUpdate(Handler<soulshale.wit.EventsApi.ResultPrepareEvent> handler, int priority, int flags) {
+        return EventSupport.subscribe(Abi.Event.TRADE_RESULT_UPDATE, EventSupport.packed(Packing::unpackResultPrepareEvent, Packing::changedResultPrepareEvent, soulshale.wit.GuestEventChanges::changedResultPrepareEvent, handler), priority, flags);
+    }
+
     /** Subscribes {@code handler} to {@code event::ENCHANT_PREPARE} at the normal priority. */
     public static long onEnchantPrepare(Handler<soulshale.wit.EventsApi.EnchantPrepareEvent> handler) {
         return onEnchantPrepare(handler, Abi.Priority.NORMAL, 0);
@@ -2116,7 +2136,7 @@ public final class Events {
 
     /** Subscribes {@code handler} to {@code event::PORTAL_CREATE} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
     public static long onPortalCreate(Handler<soulshale.wit.EventsApi.PortalCreateEvent> handler, int priority, int flags) {
-        return EventSupport.subscribe(Abi.Event.PORTAL_CREATE, EventSupport.plain(Packing::changedPortalCreateEvent, soulshale.wit.GuestEventChanges::changedPortalCreateEvent, handler), priority, flags);
+        return EventSupport.subscribe(Abi.Event.PORTAL_CREATE, EventSupport.packed(Packing::unpackPortalCreateEvent, Packing::changedPortalCreateEvent, soulshale.wit.GuestEventChanges::changedPortalCreateEvent, handler), priority, flags);
     }
 
     /** Subscribes {@code handler} to {@code event::WORLD_LOAD} at the normal priority. */
@@ -2457,6 +2477,26 @@ public final class Events {
     /** Subscribes {@code handler} to {@code event::PLAYER_PICK_ENTITY} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
     public static long onPlayerPickEntity(Handler<soulshale.wit.EventsApi.PickItemEvent> handler, int priority, int flags) {
         return EventSupport.subscribe(Abi.Event.PLAYER_PICK_ENTITY, EventSupport.plain(Packing::changedPickItemEvent, soulshale.wit.GuestEventChanges::changedPickItemEvent, handler), priority, flags);
+    }
+
+    /** Subscribes {@code handler} to {@code event::PLAYER_TRACK_ENTITY} at the normal priority. */
+    public static long onPlayerTrackEntity(Handler<soulshale.wit.EventsApi.TrackEntityEvent> handler) {
+        return onPlayerTrackEntity(handler, Abi.Priority.NORMAL, 0);
+    }
+
+    /** Subscribes {@code handler} to {@code event::PLAYER_TRACK_ENTITY} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
+    public static long onPlayerTrackEntity(Handler<soulshale.wit.EventsApi.TrackEntityEvent> handler, int priority, int flags) {
+        return EventSupport.subscribe(Abi.Event.PLAYER_TRACK_ENTITY, EventSupport.plain(Packing::changedTrackEntityEvent, soulshale.wit.GuestEventChanges::changedTrackEntityEvent, handler), priority, flags);
+    }
+
+    /** Subscribes {@code handler} to {@code event::PLAYER_UNTRACK_ENTITY} at the normal priority. */
+    public static long onPlayerUntrackEntity(Handler<soulshale.wit.EventsApi.TrackEntityEvent> handler) {
+        return onPlayerUntrackEntity(handler, Abi.Priority.NORMAL, 0);
+    }
+
+    /** Subscribes {@code handler} to {@code event::PLAYER_UNTRACK_ENTITY} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
+    public static long onPlayerUntrackEntity(Handler<soulshale.wit.EventsApi.TrackEntityEvent> handler, int priority, int flags) {
+        return EventSupport.subscribe(Abi.Event.PLAYER_UNTRACK_ENTITY, EventSupport.plain(Packing::changedTrackEntityEvent, soulshale.wit.GuestEventChanges::changedTrackEntityEvent, handler), priority, flags);
     }
 
     /** Subscribes {@code handler} to {@code event::ENTITIES_LOAD} at the normal priority. */

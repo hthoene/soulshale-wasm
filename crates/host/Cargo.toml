@@ -23,6 +23,8 @@ wasmtime.workspace = true
 wasmtime-wasi = { workspace = true, features = ["p2"] }
 
 [dev-dependencies]
+soulshale-nbt.workspace = true
+soulshale-plugin-host.workspace = true
 wasm-encoder.workspace = true
 
 [build-dependencies]

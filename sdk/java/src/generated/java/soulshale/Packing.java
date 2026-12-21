@@ -283,6 +283,22 @@ final class Packing {
             || a.newState != b.newState;
     }
 
+    static soulshale.wit.EventsApi.BlockCommandEvent unpackBlockCommandEvent(Reader r) {
+        soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
+        String f1 = r.str();
+        int f2 = r.s32();
+        soulshale.wit.CoreTypes.LocationRecord f3 = unpackLocationRecord(r);
+        soulshale.wit.CoreTypes.Uuid f4 = unpackUuid(r);
+        return new soulshale.wit.EventsApi.BlockCommandEvent(f0, f1, f2, f3, f4);
+    }
+
+    static boolean changedBlockCommandEvent(soulshale.wit.EventsApi.BlockCommandEvent a, soulshale.wit.EventsApi.BlockCommandEvent b) {
+        return changedEventHeader(a.header, b.header)
+            || a.commandOut != b.commandOut
+            || changedLocationRecord(a.location, b.location)
+            || changedUuid(a.entity, b.entity);
+    }
+
     static soulshale.wit.EventsApi.BlockDamageEvent unpackBlockDamageEvent(Reader r) {
         soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
         soulshale.wit.CoreTypes.WorldHandle f1 = unpackWorldHandle(r);
@@ -1121,7 +1137,12 @@ final class Packing {
         soulshale.wit.CoreTypes.Uuid f6 = unpackUuid(r);
         soulshale.wit.CoreTypes.Uuid f7 = unpackUuid(r);
         float f8 = r.f32();
-        return new soulshale.wit.EventsApi.EntityDamageEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8);
+        float f9 = r.f32();
+        float f10 = r.f32();
+        int f11 = r.s32();
+        float f12 = r.f32();
+        boolean f13 = r.bool();
+        return new soulshale.wit.EventsApi.EntityDamageEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12, f13);
     }
 
     static boolean changedEntityDamageEvent(soulshale.wit.EventsApi.EntityDamageEvent a, soulshale.wit.EventsApi.EntityDamageEvent b) {
@@ -1133,7 +1154,12 @@ final class Packing {
             || a.amount != b.amount
             || changedUuid(a.attacker, b.attacker)
             || changedUuid(a.direct, b.direct)
-            || a.protection != b.protection;
+            || a.protection != b.protection
+            || a.armor != b.armor
+            || a.toughness != b.toughness
+            || a.resistance != b.resistance
+            || a.absorption != b.absorption
+            || a.helmet != b.helmet;
     }
 
     static soulshale.wit.EventsApi.EntityDeathEvent unpackEntityDeathEvent(Reader r) {
@@ -2439,14 +2465,25 @@ final class Packing {
         soulshale.wit.CoreTypes.WorldHandle f1 = unpackWorldHandle(r);
         soulshale.wit.CoreTypes.BlockPos f2 = unpackBlockPos(r);
         soulshale.wit.CoreTypes.Uuid f3 = unpackUuid(r);
-        return new soulshale.wit.EventsApi.PortalCreateEvent(f0, f1, f2, f3);
+        int nf4 = r.count();
+        java.util.ArrayList<soulshale.wit.CoreTypes.BlockPos> f4 = new java.util.ArrayList<>(nf4);
+        for (int i = 0; i < nf4; i++) {
+            f4.add(unpackBlockPos(r));
+        }
+        int[] f5 = new int[r.count()];
+        for (int i = 0; i < f5.length; i++) {
+            f5[i] = r.s32();
+        }
+        return new soulshale.wit.EventsApi.PortalCreateEvent(f0, f1, f2, f3, f4, f5);
     }
 
     static boolean changedPortalCreateEvent(soulshale.wit.EventsApi.PortalCreateEvent a, soulshale.wit.EventsApi.PortalCreateEvent b) {
         return changedEventHeader(a.header, b.header)
             || changedWorldHandle(a.world, b.world)
             || changedBlockPos(a.pos, b.pos)
-            || changedUuid(a.entity, b.entity);
+            || changedUuid(a.entity, b.entity)
+            || EventSupport.changedList(a.blocks, b.blocks, (x, y) -> changedBlockPos(x, y))
+            || !java.util.Arrays.equals(a.states, b.states);
     }
 
     static soulshale.wit.EventsApi.PortalEvent unpackPortalEvent(Reader r) {
@@ -3213,6 +3250,27 @@ final class Packing {
             || changedUuid(a.entity, b.entity)
             || a.hasSource != b.hasSource
             || changedBlockPos(a.source, b.source);
+    }
+
+    static soulshale.wit.EventsApi.TrackEntityEvent unpackTrackEntityEvent(Reader r) {
+        soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
+        soulshale.wit.CoreTypes.Uuid f1 = unpackUuid(r);
+        soulshale.wit.CoreTypes.Uuid f2 = unpackUuid(r);
+        int f3 = r.s32();
+        boolean f4 = r.bool();
+        soulshale.wit.CoreTypes.LocationRecord f5 = unpackLocationRecord(r);
+        int f6 = r.s32();
+        return new soulshale.wit.EventsApi.TrackEntityEvent(f0, f1, f2, f3, f4, f5, f6);
+    }
+
+    static boolean changedTrackEntityEvent(soulshale.wit.EventsApi.TrackEntityEvent a, soulshale.wit.EventsApi.TrackEntityEvent b) {
+        return changedEventHeader(a.header, b.header)
+            || changedUuid(a.player, b.player)
+            || changedUuid(a.entity, b.entity)
+            || a.kind != b.kind
+            || a.removed != b.removed
+            || changedLocationRecord(a.at, b.at)
+            || a.networkId != b.networkId;
     }
 
     static soulshale.wit.EventsApi.TradeEvent unpackTradeEvent(Reader r) {

@@ -44,6 +44,10 @@ pub const DANGEROUS: &[(&str, &str, &str)] = &[
     ("soulshale.worlds", "create", "worlds.manage"),
     ("soulshale.worlds", "open", "worlds.manage"),
     ("soulshale.worlds", "unload", "worlds.manage"),
+    ("soulshale.network", "subscribe_http", "network.http"),
+    ("soulshale.fakeplayers", "place", "players.fake"),
+    ("soulshale.fakeplayers", "remove", "players.fake"),
+    ("soulshale.fakeplayers", "take_packet", "players.fake"),
 ];
 
 /// The capability of the guest's own files (`/data`), granted by default.

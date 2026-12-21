@@ -12,26 +12,28 @@
 //     soulshale:client@2.2.0
 //     soulshale:commands@2.8.0
 //     soulshale:data@2.8.0
-//     soulshale:entities@2.20.0
-//     soulshale:events@2.36.0
-//     soulshale:network@2.4.0
+//     soulshale:entities@2.22.0
+//     soulshale:events@2.42.0
+//     soulshale:fakeplayers@2.1.0
+//     soulshale:network@2.6.0
 //     soulshale:services@2.0.0
-//     soulshale:slots@2.9.0
+//     soulshale:slots@2.13.0
 //     soulshale:lifecycle@2.1.0
 //     soulshale:scoreboard@2.1.0
-//     soulshale:server@2.9.0
+//     soulshale:server@2.10.0
 //     soulshale:worlds@2.19.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.8.0
-//     soulshale:menu-targets@2.0.0
+//     soulshale:menu-targets@2.1.0
 //     soulshale:menu-storage@2.1.0
 //     soulshale:recipes@2.4.0
-//     soulshale:scheduler@2.1.0
+//     soulshale:scheduler@2.2.0
 //     soulshale:loot@2.0.0
 //     soulshale:raids@2.0.0
 //     soulshale:maps@2.0.0
 //     soulshale:structures@2.0.0
 //     soulshale:trim@2.0.0
+//     soulshale:translations@2.0.0
 //     soulshale:guest
 
 package soulshale_slots_api
@@ -44,6 +46,7 @@ import (
 	"unsafe"
 )
 
+type BlockBox = soulshale_core_types.BlockBox
 type BlockPos = soulshale_core_types.BlockPos
 type Error = soulshale_core_types.Error
 
@@ -100,6 +103,9 @@ type DensityInstance struct {
 	// The axes its value depends on (`density_axis` bits): along the others it is
 	// sampled once per column or plane.
 	Axes uint32
+	// Since 1.13. Bits of `density_flag` (0 set by the host). Records that end before
+	// this field have none.
+	Flags uint32
 }
 
 // One chunk of a generator batch, or with `radius` > 0 the area around it: dense block
@@ -129,6 +135,16 @@ type GenChunk struct {
 	// without a built-in terrain part and in the populate step. Empty when the call
 	// has none.
 	Biomes []uint32
+	// Since 1.12. The boxes of the structure pieces that reach the area in the
+	// populate step: what the built-in features step places there, also in chunks of
+	// the area it has not decorated yet (pieces of starts more than 8 chunks from the
+	// centre are left out). Since 1.13 also in the terrain steps (`NOISE`, `SURFACE`,
+	// `BEDROCK`, `CAVES`): the pieces the features step will place in the chunk. A
+	// piece that settles on the ground only when it is placed (a temple, an igloo, a
+	// shipwreck) reaches over the world's whole height until then. Empty in the biome
+	// step and without built-in `STRUCTURES`. Records that end before this field have
+	// none.
+	Structures []soulshale_core_types.BlockBox
 }
 
 // The world a generator is created for.
@@ -176,7 +192,7 @@ type PlayerDataWorld struct {
 	Dir string
 }
 
-//go:wasmimport soulshale:slots/api@2.9.0 player-data
+//go:wasmimport soulshale:slots/api@2.13.0 player-data
 func wasm_import_player_data(arg0 int64, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 int32, arg6 uintptr)
 
 func PlayerData(spec PlayerDataSpec) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -202,8 +218,8 @@ func PlayerData(spec PlayerDataSpec) witTypes.Result[witTypes.Unit, soulshale_co
 
 }
 
-//go:wasmimport soulshale:slots/api@2.9.0 mark-post-processing
-func wasm_import_mark_post_processing(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 uintptr, arg6 uint32, arg7 uintptr, arg8 uint32, arg9 uintptr, arg10 uint32, arg11 uintptr)
+//go:wasmimport soulshale:slots/api@2.13.0 mark-post-processing
+func wasm_import_mark_post_processing(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 uintptr, arg6 uint32, arg7 uintptr, arg8 uint32, arg9 uintptr, arg10 uint32, arg11 uintptr, arg12 uint32, arg13 uintptr)
 
 func MarkPostProcessing(chunk GenChunk, positions []soulshale_core_types.BlockPos) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
 	pinner := &runtime.Pinner{}
@@ -214,36 +230,50 @@ func MarkPostProcessing(chunk GenChunk, positions []soulshale_core_types.BlockPo
 	pinner.Pin(data)
 	data0 := unsafe.Pointer(unsafe.SliceData((chunk).Biomes))
 	pinner.Pin(data0)
-	slice := positions
+	slice := (chunk).Structures
 	length := uint32(len(slice))
-	result := witRuntime.Allocate(pinner, uintptr(length*12), 4)
+	result := witRuntime.Allocate(pinner, uintptr(length*24), 4)
 	for index, element := range slice {
-		base := unsafe.Add(result, index*12)
+		base := unsafe.Add(result, index*24)
+		*(*int32)(unsafe.Add(unsafe.Pointer(base), 0)) = ((element).Min).X
+		*(*int32)(unsafe.Add(unsafe.Pointer(base), 4)) = ((element).Min).Y
+		*(*int32)(unsafe.Add(unsafe.Pointer(base), 8)) = ((element).Min).Z
+		*(*int32)(unsafe.Add(unsafe.Pointer(base), 12)) = ((element).Max).X
+		*(*int32)(unsafe.Add(unsafe.Pointer(base), 16)) = ((element).Max).Y
+		*(*int32)(unsafe.Add(unsafe.Pointer(base), 20)) = ((element).Max).Z
+
+	}
+
+	slice1 := positions
+	length3 := uint32(len(slice1))
+	result2 := witRuntime.Allocate(pinner, uintptr(length3*12), 4)
+	for index, element := range slice1 {
+		base := unsafe.Add(result2, index*12)
 		*(*int32)(unsafe.Add(unsafe.Pointer(base), 0)) = (element).X
 		*(*int32)(unsafe.Add(unsafe.Pointer(base), 4)) = (element).Y
 		*(*int32)(unsafe.Add(unsafe.Pointer(base), 8)) = (element).Z
 
 	}
 
-	wasm_import_mark_post_processing((chunk).X, (chunk).Z, int32((chunk).Radius), (chunk).MinY, int32((chunk).Height), uintptr(data), uint32(len((chunk).Blocks)), uintptr(data0), uint32(len((chunk).Biomes)), uintptr(result), length, returnArea)
-	var result1 witTypes.Result[witTypes.Unit, soulshale_core_types.Error]
+	wasm_import_mark_post_processing((chunk).X, (chunk).Z, int32((chunk).Radius), (chunk).MinY, int32((chunk).Height), uintptr(data), uint32(len((chunk).Blocks)), uintptr(data0), uint32(len((chunk).Biomes)), uintptr(result), length, uintptr(result2), length3, returnArea)
+	var result4 witTypes.Result[witTypes.Unit, soulshale_core_types.Error]
 	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
 	case 0:
 
-		result1 = witTypes.Ok[witTypes.Unit, soulshale_core_types.Error](witTypes.Unit{})
+		result4 = witTypes.Ok[witTypes.Unit, soulshale_core_types.Error](witTypes.Unit{})
 	case 1:
 		value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
 
-		result1 = witTypes.Err[witTypes.Unit, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value})
+		result4 = witTypes.Err[witTypes.Unit, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value})
 	default:
 		panic("unreachable")
 	}
-	result2 := result1
-	return result2
+	result5 := result4
+	return result5
 
 }
 
-//go:wasmimport soulshale:slots/api@2.9.0 density-function
+//go:wasmimport soulshale:slots/api@2.13.0 density-function
 func wasm_import_density_function(arg0 uintptr, arg1 uint32, arg2 int64, arg3 int32, arg4 int32, arg5 int32, arg6 uintptr)
 
 func DensityFunction(spec DensityFunctionSpec) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {

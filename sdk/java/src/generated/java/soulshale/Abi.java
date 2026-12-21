@@ -707,6 +707,15 @@ public final class Abi {
         public static final int Z = 4;
     }
 
+    /** The constants {@code density_flag::…}. */
+    public static final class DensityFlag {
+        private DensityFlag() {
+        }
+
+        /** {@code density_flag::WRAP} */
+        public static final int WRAP = 1;
+    }
+
     /** The constants {@code destroy_flag::…}. */
     public static final class DestroyFlag {
         private DestroyFlag() {
@@ -1205,6 +1214,12 @@ public final class Abi {
         public static final int PLAYER_ADVANCEMENT_CRITERION_REVOKE = 321;
         /** {@code event::PLAYER_ADVANCEMENT_REVOKE} */
         public static final int PLAYER_ADVANCEMENT_REVOKE = 322;
+        /** {@code event::PLAYER_TRACK_ENTITY} */
+        public static final int PLAYER_TRACK_ENTITY = 323;
+        /** {@code event::PLAYER_UNTRACK_ENTITY} */
+        public static final int PLAYER_UNTRACK_ENTITY = 324;
+        /** {@code event::BLOCK_COMMAND} */
+        public static final int BLOCK_COMMAND = 325;
         /** {@code event::PLAYER_FOOD_LEVEL_CHANGE} */
         public static final int PLAYER_FOOD_LEVEL_CHANGE = 291;
         /** {@code event::PLAYER_BUCKET} */
@@ -1543,6 +1558,8 @@ public final class Abi {
         public static final int LECTERN_INSERT = 1574;
         /** {@code event::LECTERN_PAGE} */
         public static final int LECTERN_PAGE = 1575;
+        /** {@code event::TRADE_RESULT_UPDATE} */
+        public static final int TRADE_RESULT_UPDATE = 1576;
         /** {@code event::CHUNK_LOAD} */
         public static final int CHUNK_LOAD = 1793;
         /** {@code event::CHUNK_UNLOAD} */
@@ -1708,6 +1725,15 @@ public final class Abi {
         public static final int WEST = 4;
         /** {@code face::EAST} */
         public static final int EAST = 5;
+    }
+
+    /** The constants {@code fake_player_limits::…}. */
+    public static final class FakePlayerLimits {
+        private FakePlayerLimits() {
+        }
+
+        /** {@code fake_player_limits::KEPT_PACKETS} */
+        public static final int KEPT_PACKETS = 64;
     }
 
     /** The constants {@code feature_flag::…}. */
@@ -1892,6 +1918,8 @@ public final class Abi {
         public static final int PLAYER_NATURAL_SPAWN = 56;
         /** {@code gameplay_action::ENTITY_INTERACT} */
         public static final int ENTITY_INTERACT = 57;
+        /** {@code gameplay_action::ARROW_BODY_COUNT} */
+        public static final int ARROW_BODY_COUNT = 58;
     }
 
     /** The constants {@code gen_stage::…}. */
@@ -2068,6 +2096,34 @@ public final class Abi {
         public static final int DESTINATION = 1;
         /** {@code hopper_search::FOUND} */
         public static final int FOUND = 2;
+    }
+
+    /** The constants {@code http_event::…}. */
+    public static final class HttpEvent {
+        private HttpEvent() {
+        }
+
+        /** {@code http_event::REQUEST} */
+        public static final int REQUEST = 0;
+        /** {@code http_event::DATA} */
+        public static final int DATA = 1;
+        /** {@code http_event::WRITABLE} */
+        public static final int WRITABLE = 2;
+        /** {@code http_event::CLOSED} */
+        public static final int CLOSED = 3;
+    }
+
+    /** The constants {@code http_limits::…}. */
+    public static final class HttpLimits {
+        private HttpLimits() {
+        }
+
+        /** {@code http_limits::MAX_HEAD} */
+        public static final int MAX_HEAD = 8192;
+        /** {@code http_limits::MAX_BUFFERED} */
+        public static final int MAX_BUFFERED = 4194304;
+        /** {@code http_limits::IDLE_SECONDS} */
+        public static final int IDLE_SECONDS = 30;
     }
 
     /** The constants {@code ignite_cause::…}. */
@@ -2410,6 +2466,10 @@ public final class Abi {
         public static final int TRADER = 5;
         /** {@code menu_owner::STATION} */
         public static final int STATION = 6;
+        /** {@code menu_owner::ENTITY} */
+        public static final int ENTITY = 7;
+        /** {@code menu_owner::MOUNT} */
+        public static final int MOUNT = 8;
     }
 
     /** The constants {@code mirror::…}. */
@@ -2491,6 +2551,8 @@ public final class Abi {
         public static final int MAX_CHANNELS = 128;
         /** {@code network_limits::MAX_PENDING_TRANSACTIONS} */
         public static final int MAX_PENDING_TRANSACTIONS = 65536;
+        /** {@code network_limits::MAX_FILTER} */
+        public static final int MAX_FILTER = 256;
     }
 
     /** The constants {@code node::…}. */
@@ -3952,6 +4014,10 @@ public final class Abi {
         public static final int BATCH = 8;
         /** {@code subscribe_flag::BATCH_ONCE} */
         public static final int BATCH_ONCE = 16;
+        /** {@code subscribe_flag::SOLE} */
+        public static final int SOLE = 32;
+        /** {@code subscribe_flag::NOT_SOLE} */
+        public static final int NOT_SOLE = 64;
     }
 
     /** The constants {@code support_type::…}. */
@@ -4069,6 +4135,10 @@ public final class Abi {
         public static final int END_GATEWAY = 6;
         /** {@code teleport_cause::DISMOUNT} */
         public static final int DISMOUNT = 7;
+        /** {@code teleport_cause::NETHER_PORTAL} */
+        public static final int NETHER_PORTAL = 8;
+        /** {@code teleport_cause::END_PORTAL} */
+        public static final int END_PORTAL = 9;
     }
 
     /** The constants {@code text_format::…}. */
@@ -4193,6 +4263,17 @@ public final class Abi {
         public static final int SPLIT = 8;
         /** {@code transform_reason::METAMORPHOSIS} */
         public static final int METAMORPHOSIS = 9;
+    }
+
+    /** The constants {@code translation_limits::…}. */
+    public static final class TranslationLimits {
+        private TranslationLimits() {
+        }
+
+        /** {@code translation_limits::MAX_JSON} */
+        public static final int MAX_JSON = 4194304;
+        /** {@code translation_limits::MAX_KEYS} */
+        public static final int MAX_KEYS = 65536;
     }
 
     /** The constants {@code trim_folder::…}. */
