@@ -51,6 +51,13 @@ a release of this repository per Soulshale version. A tag `v<version>` (the vers
 Sigstore signature; a manual run of the workflow is a dry run. Soulshale then pins it with
 `scripts/release/pin-layer.sh wasm <version>`.
 
+`.github/workflows/release-if-changed.yml` releases only when the code changed since the newest
+tag and CI of main is green: it sets the version (input `version`, default the next patch
+version) on main, pushes the tag and publishes it through `release.yml`. Run it by hand under
+Actions > "release if changed" > Run workflow on main. The Soulshale release train runs it when it
+cuts a server release whose sources contain the layer's `soulshale-*` revision, and pins the
+result.
+
 ## Checks
 
 ```sh

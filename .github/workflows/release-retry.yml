@@ -8,7 +8,7 @@ name: release retry
 # times. A job that ran and failed or timed out is never started again here.
 on:
   workflow_run:
-    workflows: [release]
+    workflows: [release, release if changed]
     types: [completed]
 
 permissions:
