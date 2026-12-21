@@ -4,6 +4,11 @@ The WebAssembly plugin layer of Soulshale: a native plugin (`wasm`) that runs pl
 WebAssembly components with [wasmtime](https://wasmtime.dev), each sandboxed, with the same
 plugin API as native plugins. See [docs/wasm-plugins.md](docs/wasm-plugins.md).
 
+**Building a plugin with an AI agent?** Start with
+[Building plugins with an AI agent](https://github.com/hthoene/soulshale/blob/dev/docs/plugins-agents.md):
+how plugins reach the game, where to look things up, rules with examples, recipes and an
+`AGENTS.md` template for plugin repositories.
+
 ## Layout
 
 | Path | What it is |

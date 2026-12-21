@@ -1,0 +1,28 @@
+# Agent guide
+
+This repository is the WebAssembly plugin layer of Soulshale and its SDKs (Rust, C, Go, C#,
+Java). See the [README](README.md) for the layout, building and checks
+(`scripts/quick-check.sh`, `scripts/check.sh`), and [docs/wasm-plugins.md](docs/wasm-plugins.md)
+for operators and plugin authors. Write code, comments and documentation in English.
+
+## Helping someone build a WebAssembly plugin
+
+Read [Building plugins with an AI agent](https://github.com/hthoene/soulshale/blob/dev/docs/plugins-agents.md)
+first and suggest copying its
+[AGENTS.md template](https://github.com/hthoene/soulshale/blob/dev/docs/plugin-agents-template.md)
+into the plugin's repository. For WebAssembly in particular:
+
+- Request only the capabilities the plugin uses (`permissions` in `wasm-plugin.toml`); a
+  dangerous one needs the operator's grant. `soulshale-wasm inspect` shows what a component
+  requests.
+- A plugin has no threads, no network and only its own folder (`/data`); callbacks on a world
+  thread warn after 5 ms and stop the plugin after 50 ms. Keep handlers short.
+- Use `threading = "per-owner"` for frequent events; each world then has its own instance.
+- Rust plugins take the `soulshale-plugin` revision this repository's `Cargo.toml` pins, so the
+  SDK and the guest adapter agree.
+
+## Changing this repository
+
+Everything generated (WIT, host glue, guest adapter, capabilities, SDK bindings) comes from the
+plugin ABI's definition in `soulshale-abi`: change the generator (`crates/gen`), not its output,
+and run `cargo run -p soulshale-wasm-gen -- wit`.

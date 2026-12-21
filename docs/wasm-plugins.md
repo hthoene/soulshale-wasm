@@ -121,6 +121,12 @@ The commands need permission level 3.
 
 ## For plugin authors
 
+Building a plugin with an AI agent? Start with
+[Building plugins with an AI agent](https://github.com/hthoene/soulshale/blob/dev/docs/plugins-agents.md)
+(native and WebAssembly plugins alike) and copy its
+[AGENTS.md template](https://github.com/hthoene/soulshale/blob/dev/docs/plugin-agents-template.md)
+into your plugin's repository.
+
 ### Rust
 
 Write the plugin as usual with `soulshale-plugin`, add the guest adapter and build for
