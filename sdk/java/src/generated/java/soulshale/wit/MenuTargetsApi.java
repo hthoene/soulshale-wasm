@@ -12,6 +12,8 @@ package soulshale.wit;
  * - `menu_owner::ENDER = 4`
  * - `menu_owner::TRADER = 5`
  * - `menu_owner::STATION = 6`
+ * - `menu_owner::ENTITY = 7`
+ * - `menu_owner::MOUNT = 8`
  */
 public final class MenuTargetsApi {
     private MenuTargetsApi() {
@@ -30,7 +32,7 @@ public final class MenuTargetsApi {
          */
         public soulshale.wit.CoreTypes.WorldHandle world;
         /**
-         * The player or merchant that owns the contents.
+         * The player, merchant or entity that owns the contents.
          */
         public soulshale.wit.CoreTypes.Uuid entity;
         /**
@@ -76,7 +78,7 @@ public final class MenuTargetsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:menu-targets/api@2.0.0", name = "identity")
+    @org.teavm.interop.Import(module = "soulshale:menu-targets/api@2.1.0", name = "identity")
     private static native void identity$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -103,7 +105,7 @@ public final class MenuTargetsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:menu-targets/api@2.0.0", name = "open-target")
+    @org.teavm.interop.Import(module = "soulshale:menu-targets/api@2.1.0", name = "open-target")
     private static native void openTarget$(int p0, int p1);
 
     /**
@@ -182,7 +184,7 @@ public final class MenuTargetsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:menu-targets/api@2.0.0", name = "close-target")
+    @org.teavm.interop.Import(module = "soulshale:menu-targets/api@2.1.0", name = "close-target")
     private static native void closeTarget$(long p0, long p1, long p2, int p3);
 
     /**
@@ -209,7 +211,7 @@ public final class MenuTargetsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:menu-targets/api@2.0.0", name = "open-remote")
+    @org.teavm.interop.Import(module = "soulshale:menu-targets/api@2.1.0", name = "open-remote")
     private static native void openRemote$(int p0, int p1);
 
     /**
@@ -288,7 +290,7 @@ public final class MenuTargetsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:menu-targets/api@2.0.0", name = "close-remote")
+    @org.teavm.interop.Import(module = "soulshale:menu-targets/api@2.1.0", name = "close-remote")
     private static native void closeRemote$(long p0, long p1, long p2, int p3);
 
     /**

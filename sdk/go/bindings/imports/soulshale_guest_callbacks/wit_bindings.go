@@ -12,26 +12,28 @@
 //     soulshale:client@2.2.0
 //     soulshale:commands@2.8.0
 //     soulshale:data@2.8.0
-//     soulshale:entities@2.20.0
-//     soulshale:events@2.36.0
-//     soulshale:network@2.4.0
+//     soulshale:entities@2.22.0
+//     soulshale:events@2.42.0
+//     soulshale:fakeplayers@2.1.0
+//     soulshale:network@2.6.0
 //     soulshale:services@2.0.0
-//     soulshale:slots@2.9.0
+//     soulshale:slots@2.13.0
 //     soulshale:lifecycle@2.1.0
 //     soulshale:scoreboard@2.1.0
-//     soulshale:server@2.9.0
+//     soulshale:server@2.10.0
 //     soulshale:worlds@2.19.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.8.0
-//     soulshale:menu-targets@2.0.0
+//     soulshale:menu-targets@2.1.0
 //     soulshale:menu-storage@2.1.0
 //     soulshale:recipes@2.4.0
-//     soulshale:scheduler@2.1.0
+//     soulshale:scheduler@2.2.0
 //     soulshale:loot@2.0.0
 //     soulshale:raids@2.0.0
 //     soulshale:maps@2.0.0
 //     soulshale:structures@2.0.0
 //     soulshale:trim@2.0.0
+//     soulshale:translations@2.0.0
 //     soulshale:guest
 
 package soulshale_guest_callbacks
@@ -66,6 +68,7 @@ type BellResonateEvent = soulshale_events_api.BellResonateEvent
 type BellRingEvent = soulshale_events_api.BellRingEvent
 type BlockBreakBlockEvent = soulshale_events_api.BlockBreakBlockEvent
 type BlockChangeEvent = soulshale_events_api.BlockChangeEvent
+type BlockCommandEvent = soulshale_events_api.BlockCommandEvent
 type BlockDamageEvent = soulshale_events_api.BlockDamageEvent
 type BlockDestroyEvent = soulshale_events_api.BlockDestroyEvent
 type BlockDropEvent = soulshale_events_api.BlockDropEvent
@@ -219,6 +222,7 @@ type TargetHitEvent = soulshale_events_api.TargetHitEvent
 type TickEvent = soulshale_events_api.TickEvent
 type TimeSkipEvent = soulshale_events_api.TimeSkipEvent
 type TntPrimeEvent = soulshale_events_api.TntPrimeEvent
+type TrackEntityEvent = soulshale_events_api.TrackEntityEvent
 type TradeEvent = soulshale_events_api.TradeEvent
 type TradeSelectEvent = soulshale_events_api.TradeSelectEvent
 type TransformEvent = soulshale_events_api.TransformEvent
@@ -233,6 +237,7 @@ type VoiceEvent = soulshale_events_api.VoiceEvent
 type WeatherChangeEvent = soulshale_events_api.WeatherChangeEvent
 type WorldEvent = soulshale_events_api.WorldEvent
 type WorldLoadEvent = soulshale_events_api.WorldLoadEvent
+type HttpEvent = soulshale_network_api.HttpEvent
 type PacketEvent = soulshale_network_api.PacketEvent
 type TransactionEvent = soulshale_network_api.TransactionEvent
 type EconomyResult = soulshale_services_api.EconomyResult

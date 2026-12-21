@@ -163,6 +163,9 @@ const EventPlayerPluginMessage uint32 = 289
 const EventPlayerCustomClick uint32 = 290
 const EventPlayerAdvancementCriterionRevoke uint32 = 321
 const EventPlayerAdvancementRevoke uint32 = 322
+const EventPlayerTrackEntity uint32 = 323
+const EventPlayerUntrackEntity uint32 = 324
+const EventBlockCommand uint32 = 325
 const EventPlayerFoodLevelChange uint32 = 291
 const EventPlayerBucket uint32 = 292
 const EventPlayerLocaleChange uint32 = 293
@@ -332,6 +335,7 @@ const EventAnvilDamage uint32 = 1572
 const EventLecternTake uint32 = 1573
 const EventLecternInsert uint32 = 1574
 const EventLecternPage uint32 = 1575
+const EventTradeResultUpdate uint32 = 1576
 const EventChunkLoad uint32 = 1793
 const EventChunkUnload uint32 = 1794
 const EventWorldSave uint32 = 1795
@@ -387,6 +391,8 @@ const SubscribeFlagNested uint32 = 2
 const SubscribeFlagConcurrent uint32 = 4
 const SubscribeFlagBatch uint32 = 8
 const SubscribeFlagBatchOnce uint32 = 16
+const SubscribeFlagSole uint32 = 32
+const SubscribeFlagNotSole uint32 = 64
 const ItemFrameActionPlace uint32 = 0
 const ItemFrameActionRemove uint32 = 1
 const ItemFrameActionRotate uint32 = 2
@@ -414,6 +420,8 @@ const TeleportCauseConsumable uint32 = 4
 const TeleportCauseSpectate uint32 = 5
 const TeleportCauseEndGateway uint32 = 6
 const TeleportCauseDismount uint32 = 7
+const TeleportCauseNetherPortal uint32 = 8
+const TeleportCauseEndPortal uint32 = 9
 const ResourcePackStatusSuccessfullyLoaded uint32 = 0
 const ResourcePackStatusDeclined uint32 = 1
 const ResourcePackStatusFailedDownload uint32 = 2
@@ -590,6 +598,7 @@ const GameplayActionSlimeWander uint32 = 54
 const GameplayActionSlimeChangeDirection uint32 = 55
 const GameplayActionPlayerNaturalSpawn uint32 = 56
 const GameplayActionEntityInteract uint32 = 57
+const GameplayActionArrowBodyCount uint32 = 58
 const HangingCauseDefault uint32 = 0
 const HangingCauseEntity uint32 = 1
 const HangingCauseExplosion uint32 = 2
@@ -1330,6 +1339,8 @@ const MenuOwnerPlayer uint32 = 3
 const MenuOwnerEnder uint32 = 4
 const MenuOwnerTrader uint32 = 5
 const MenuOwnerStation uint32 = 6
+const MenuOwnerEntity uint32 = 7
+const MenuOwnerMount uint32 = 8
 const RecipeTypeUnknown uint32 = 0
 const RecipeTypeShaped uint32 = 1
 const RecipeTypeShapeless uint32 = 2
@@ -1379,6 +1390,14 @@ const NetworkLimitsMaxBody uint32 = 8388608
 const NetworkLimitsMaxPluginMessage uint32 = 32767
 const NetworkLimitsMaxChannels uint32 = 128
 const NetworkLimitsMaxPendingTransactions uint32 = 65536
+const NetworkLimitsMaxFilter uint32 = 256
+const HttpEventRequest uint32 = 0
+const HttpEventData uint32 = 1
+const HttpEventWritable uint32 = 2
+const HttpEventClosed uint32 = 3
+const HttpLimitsMaxHead uint32 = 8192
+const HttpLimitsMaxBuffered uint32 = 4194304
+const HttpLimitsIdleSeconds uint32 = 30
 const GenStageAfterSurface uint32 = 1
 const GenStageAfterFeatures uint32 = 2
 const GenStepNoise uint32 = 1
@@ -1398,6 +1417,7 @@ const GeneratorFlagBlockEntities uint32 = 2
 const DensityAxisX uint32 = 1
 const DensityAxisY uint32 = 2
 const DensityAxisZ uint32 = 4
+const DensityFlagWrap uint32 = 1
 const FormLimitsMaxFormJson uint32 = 262144
 const LootFlagSeed uint32 = 1
 const LootFlagEntity uint32 = 2
@@ -1517,6 +1537,9 @@ const ProtectionActionEnter uint32 = 5
 const ProtectionAnswerAbstain uint32 = 0
 const ProtectionAnswerAllow uint32 = 1
 const ProtectionAnswerDeny uint32 = 2
+const FakePlayerLimitsKeptPackets uint32 = 64
+const TranslationLimitsMaxJson uint32 = 4194304
+const TranslationLimitsMaxKeys uint32 = 65536
 
 // OnPlayerJoin subscribes h to the events of `event::PLAYER_JOIN`.
 func OnPlayerJoin(h func(e *soulshale_events_api.PlayerJoinEvent) error, opts ...SubscribeOption) (uint64, error) {
@@ -1776,6 +1799,11 @@ func OnPlayerSpawnLocation(h func(e *soulshale_events_api.SpawnLocationEvent) er
 // OnServerCommand subscribes h to the events of `event::SERVER_COMMAND`.
 func OnServerCommand(h func(e *soulshale_events_api.ServerCommandEvent) error, opts ...SubscribeOption) (uint64, error) {
 	return subscribe(EventServerCommand, packed(unpackServerCommandEvent, changedServerCommandEvent, soulshale_guest_event_changes.ChangedServerCommandEvent, h), opts)
+}
+
+// OnBlockCommand subscribes h to the events of `event::BLOCK_COMMAND`.
+func OnBlockCommand(h func(e *soulshale_events_api.BlockCommandEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventBlockCommand, packed(unpackBlockCommandEvent, changedBlockCommandEvent, soulshale_guest_event_changes.ChangedBlockCommandEvent, h), opts)
 }
 
 // OnUnknownCommand subscribes h to the events of `event::UNKNOWN_COMMAND`.
@@ -2423,6 +2451,11 @@ func OnPrepareResult(h func(e *soulshale_events_api.ResultPrepareEvent) error, o
 	return subscribe(EventPrepareResult, packed(unpackResultPrepareEvent, changedResultPrepareEvent, soulshale_guest_event_changes.ChangedResultPrepareEvent, h), opts)
 }
 
+// OnTradeResultUpdate subscribes h to the events of `event::TRADE_RESULT_UPDATE`.
+func OnTradeResultUpdate(h func(e *soulshale_events_api.ResultPrepareEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventTradeResultUpdate, packed(unpackResultPrepareEvent, changedResultPrepareEvent, soulshale_guest_event_changes.ChangedResultPrepareEvent, h), opts)
+}
+
 // OnEnchantPrepare subscribes h to the events of `event::ENCHANT_PREPARE`.
 func OnEnchantPrepare(h func(e *soulshale_events_api.EnchantPrepareEvent) error, opts ...SubscribeOption) (uint64, error) {
 	return subscribe(EventEnchantPrepare, packed(unpackEnchantPrepareEvent, changedEnchantPrepareEvent, soulshale_guest_event_changes.ChangedEnchantPrepareEvent, h), opts)
@@ -2570,7 +2603,7 @@ func OnTimeSkip(h func(e *soulshale_events_api.TimeSkipEvent) error, opts ...Sub
 
 // OnPortalCreate subscribes h to the events of `event::PORTAL_CREATE`.
 func OnPortalCreate(h func(e *soulshale_events_api.PortalCreateEvent) error, opts ...SubscribeOption) (uint64, error) {
-	return subscribe(EventPortalCreate, plain(changedPortalCreateEvent, soulshale_guest_event_changes.ChangedPortalCreateEvent, h), opts)
+	return subscribe(EventPortalCreate, packed(unpackPortalCreateEvent, changedPortalCreateEvent, soulshale_guest_event_changes.ChangedPortalCreateEvent, h), opts)
 }
 
 // OnWorldLoad subscribes h to the events of `event::WORLD_LOAD`.
@@ -2741,6 +2774,16 @@ func OnPlayerPickBlock(h func(e *soulshale_events_api.PickItemEvent) error, opts
 // OnPlayerPickEntity subscribes h to the events of `event::PLAYER_PICK_ENTITY`.
 func OnPlayerPickEntity(h func(e *soulshale_events_api.PickItemEvent) error, opts ...SubscribeOption) (uint64, error) {
 	return subscribe(EventPlayerPickEntity, plain(changedPickItemEvent, soulshale_guest_event_changes.ChangedPickItemEvent, h), opts)
+}
+
+// OnPlayerTrackEntity subscribes h to the events of `event::PLAYER_TRACK_ENTITY`.
+func OnPlayerTrackEntity(h func(e *soulshale_events_api.TrackEntityEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventPlayerTrackEntity, plain(changedTrackEntityEvent, soulshale_guest_event_changes.ChangedTrackEntityEvent, h), opts)
+}
+
+// OnPlayerUntrackEntity subscribes h to the events of `event::PLAYER_UNTRACK_ENTITY`.
+func OnPlayerUntrackEntity(h func(e *soulshale_events_api.TrackEntityEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventPlayerUntrackEntity, plain(changedTrackEntityEvent, soulshale_guest_event_changes.ChangedTrackEntityEvent, h), opts)
 }
 
 // OnEntitiesLoad subscribes h to the events of `event::ENTITIES_LOAD`.
@@ -3055,6 +3098,22 @@ func changedBlockChangeEvent(a, b *soulshale_events_api.BlockChangeEvent) bool {
 		changedBlockPos(&a.Pos, &b.Pos) ||
 		a.OldState != b.OldState ||
 		a.NewState != b.NewState
+}
+
+func unpackBlockCommandEvent(r *reader) (v soulshale_events_api.BlockCommandEvent) {
+	v.Header = unpackEventHeader(r)
+	v.Command = r.str()
+	v.CommandOut = r.u32()
+	v.Location = unpackLocationRecord(r)
+	v.Entity = unpackUuid(r)
+	return
+}
+
+func changedBlockCommandEvent(a, b *soulshale_events_api.BlockCommandEvent) bool {
+	return changedEventHeader(&a.Header, &b.Header) ||
+		a.CommandOut != b.CommandOut ||
+		changedLocationRecord(&a.Location, &b.Location) ||
+		changedUuid(&a.Entity, &b.Entity)
 }
 
 func unpackBlockDamageEvent(r *reader) (v soulshale_events_api.BlockDamageEvent) {
@@ -3893,6 +3952,11 @@ func unpackEntityDamageEvent(r *reader) (v soulshale_events_api.EntityDamageEven
 	v.Attacker = unpackUuid(r)
 	v.Direct = unpackUuid(r)
 	v.Protection = r.f32()
+	v.Armor = r.f32()
+	v.Toughness = r.f32()
+	v.Resistance = r.i32()
+	v.Absorption = r.f32()
+	v.Helmet = r.boolean()
 	return
 }
 
@@ -3905,7 +3969,12 @@ func changedEntityDamageEvent(a, b *soulshale_events_api.EntityDamageEvent) bool
 		a.Amount != b.Amount ||
 		changedUuid(&a.Attacker, &b.Attacker) ||
 		changedUuid(&a.Direct, &b.Direct) ||
-		a.Protection != b.Protection
+		a.Protection != b.Protection ||
+		a.Armor != b.Armor ||
+		a.Toughness != b.Toughness ||
+		a.Resistance != b.Resistance ||
+		a.Absorption != b.Absorption ||
+		a.Helmet != b.Helmet
 }
 
 func unpackEntityDeathEvent(r *reader) (v soulshale_events_api.EntityDeathEvent) {
@@ -5204,6 +5273,14 @@ func unpackPortalCreateEvent(r *reader) (v soulshale_events_api.PortalCreateEven
 	v.World = unpackWorldHandle(r)
 	v.Pos = unpackBlockPos(r)
 	v.Entity = unpackUuid(r)
+	v.Blocks = make([]soulshale_core_types.BlockPos, r.count())
+	for i1 := range v.Blocks {
+		v.Blocks[i1] = unpackBlockPos(r)
+	}
+	v.States = make([]uint32, r.count())
+	for i1 := range v.States {
+		v.States[i1] = r.u32()
+	}
 	return
 }
 
@@ -5211,7 +5288,9 @@ func changedPortalCreateEvent(a, b *soulshale_events_api.PortalCreateEvent) bool
 	return changedEventHeader(&a.Header, &b.Header) ||
 		changedWorldHandle(&a.World, &b.World) ||
 		changedBlockPos(&a.Pos, &b.Pos) ||
-		changedUuid(&a.Entity, &b.Entity)
+		changedUuid(&a.Entity, &b.Entity) ||
+		changedList(len(a.Blocks), len(b.Blocks), func(i int) bool { return changedBlockPos(&a.Blocks[i], &b.Blocks[i]) }) ||
+		changedList(len(a.States), len(b.States), func(i int) bool { return a.States[i] != b.States[i] })
 }
 
 func unpackPortalEvent(r *reader) (v soulshale_events_api.PortalEvent) {
@@ -5973,6 +6052,27 @@ func changedTntPrimeEvent(a, b *soulshale_events_api.TntPrimeEvent) bool {
 		changedUuid(&a.Entity, &b.Entity) ||
 		a.HasSource != b.HasSource ||
 		changedBlockPos(&a.Source, &b.Source)
+}
+
+func unpackTrackEntityEvent(r *reader) (v soulshale_events_api.TrackEntityEvent) {
+	v.Header = unpackEventHeader(r)
+	v.Player = unpackUuid(r)
+	v.Entity = unpackUuid(r)
+	v.Kind = r.u32()
+	v.Removed = r.boolean()
+	v.At = unpackLocationRecord(r)
+	v.NetworkId = r.i32()
+	return
+}
+
+func changedTrackEntityEvent(a, b *soulshale_events_api.TrackEntityEvent) bool {
+	return changedEventHeader(&a.Header, &b.Header) ||
+		changedUuid(&a.Player, &b.Player) ||
+		changedUuid(&a.Entity, &b.Entity) ||
+		a.Kind != b.Kind ||
+		a.Removed != b.Removed ||
+		changedLocationRecord(&a.At, &b.At) ||
+		a.NetworkId != b.NetworkId
 }
 
 func unpackTradeEvent(r *reader) (v soulshale_events_api.TradeEvent) {

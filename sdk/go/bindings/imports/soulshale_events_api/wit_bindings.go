@@ -12,26 +12,28 @@
 //     soulshale:client@2.2.0
 //     soulshale:commands@2.8.0
 //     soulshale:data@2.8.0
-//     soulshale:entities@2.20.0
-//     soulshale:events@2.36.0
-//     soulshale:network@2.4.0
+//     soulshale:entities@2.22.0
+//     soulshale:events@2.42.0
+//     soulshale:fakeplayers@2.1.0
+//     soulshale:network@2.6.0
 //     soulshale:services@2.0.0
-//     soulshale:slots@2.9.0
+//     soulshale:slots@2.13.0
 //     soulshale:lifecycle@2.1.0
 //     soulshale:scoreboard@2.1.0
-//     soulshale:server@2.9.0
+//     soulshale:server@2.10.0
 //     soulshale:worlds@2.19.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.8.0
-//     soulshale:menu-targets@2.0.0
+//     soulshale:menu-targets@2.1.0
 //     soulshale:menu-storage@2.1.0
 //     soulshale:recipes@2.4.0
-//     soulshale:scheduler@2.1.0
+//     soulshale:scheduler@2.2.0
 //     soulshale:loot@2.0.0
 //     soulshale:raids@2.0.0
 //     soulshale:maps@2.0.0
 //     soulshale:structures@2.0.0
 //     soulshale:trim@2.0.0
+//     soulshale:translations@2.0.0
 //     soulshale:guest
 
 package soulshale_events_api
@@ -287,6 +289,20 @@ type BlockChangeEvent struct {
 	// The state it gets (`block_state::NONE` for leaves that decay and burnt blocks:
 	// they become air).
 	NewState uint32
+}
+
+// `BLOCK_COMMAND`. Since 1.39.
+type BlockCommandEvent struct {
+	// Header; cancellable: the command does not run.
+	Header soulshale_core_types.EventHeader
+	// The command line without `/`.
+	Command string
+	// Replaces the command line that runs (plain).
+	CommandOut uint32
+	// The command block's world and block corner; a minecart's world and position.
+	Location soulshale_core_types.LocationRecord
+	// The command block minecart; nil for a command block.
+	Entity soulshale_core_types.Uuid
 }
 
 // `BLOCK_DAMAGE` and `BLOCK_DAMAGE_ABORT`.
@@ -1029,6 +1045,20 @@ type EntityDamageEvent struct {
 	// for none or damage that bypasses enchantments. Chance conditions of an
 	// enchantment's effect count as met.
 	Protection float32
+	// Since 1.41. The entity's armour (`getArmorValue`) when the event fires: what
+	// the server reduces the damage with after the event unless the damage type
+	// bypasses armour. 0 for an entity without armour.
+	Armor float32
+	// Since 1.41. Its armour toughness (`ARMOR_TOUGHNESS`) when the event fires.
+	Toughness float32
+	// Since 1.41. The amplifier of its Resistance effect, -1 for none.
+	Resistance int32
+	// Since 1.41. Its absorption (`getAbsorptionAmount`), which takes the damage left
+	// before its health.
+	Absorption float32
+	// Since 1.41. It wears something on its head: damage of `#damages_helmet` is cut
+	// to three quarters (Bukkit's `HARD_HAT` modifier).
+	Helmet bool
 }
 
 // `ENTITY_DEATH`.
@@ -2121,6 +2151,12 @@ type PortalCreateEvent struct {
 	Pos soulshale_core_types.BlockPos
 	// The entity whose travel created it (`Uuid::NIL` when fire lit it).
 	Entity soulshale_core_types.Uuid
+	// Since 1.39. Every block the portal sets (a traveller's exit: its platform, frame
+	// and portal blocks; fire: the portal blocks), each once, in the order of its last
+	// change; read it only when the header's size covers it.
+	Blocks []soulshale_core_types.BlockPos
+	// Since 1.39. The state each of `Self::blocks` gets.
+	States []uint32
 }
 
 // `ENTITY_PORTAL`.
@@ -2390,7 +2426,7 @@ type RestartEvent struct {
 	Reason string
 }
 
-// Since 1.5. `PREPARE_RESULT`.
+// Since 1.5. `PREPARE_RESULT`, since 1.39 `TRADE_RESULT_UPDATE`.
 type ResultPrepareEvent struct {
 	// Header (not cancellable).
 	Header soulshale_core_types.EventHeader
@@ -2802,6 +2838,25 @@ type TntPrimeEvent struct {
 	Source soulshale_core_types.BlockPos
 }
 
+// `PLAYER_TRACK_ENTITY` and `PLAYER_UNTRACK_ENTITY`. Since 1.37.
+type TrackEntityEvent struct {
+	// Header; cancellable for `PLAYER_TRACK_ENTITY`.
+	Header soulshale_core_types.EventHeader
+	// The player.
+	Player soulshale_core_types.Uuid
+	// The entity.
+	Entity soulshale_core_types.Uuid
+	// Its type.
+	Kind uint32
+	// `PLAYER_UNTRACK_ENTITY`: the entity left its world (removed, unloaded) and reads
+	// of it fail; `at` is where it was last.
+	Removed bool
+	// Where the entity is, or was last.
+	At soulshale_core_types.LocationRecord
+	// Its network id (`Entity.getEntityId`), for a removed entity too.
+	NetworkId int32
+}
+
 // Since 1.5. `VILLAGER_ACQUIRE_TRADE` and `VILLAGER_REPLENISH_TRADE`.
 type TradeEvent struct {
 	// Header; cancellable.
@@ -2985,7 +3040,7 @@ type WorldLoadEvent struct {
 	Save bool
 }
 
-//go:wasmimport soulshale:events/api@2.36.0 subscribe
+//go:wasmimport soulshale:events/api@2.42.0 subscribe
 func wasm_import_subscribe(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 int64, arg6 uintptr)
 
 func Subscribe(spec SubscribeSpec) witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -3011,7 +3066,7 @@ func Subscribe(spec SubscribeSpec) witTypes.Result[uint64, soulshale_core_types.
 
 }
 
-//go:wasmimport soulshale:events/api@2.36.0 unsubscribe
+//go:wasmimport soulshale:events/api@2.42.0 unsubscribe
 func wasm_import_unsubscribe(arg0 int64, arg1 uintptr)
 
 func Unsubscribe(handler uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -3037,7 +3092,7 @@ func Unsubscribe(handler uint64) witTypes.Result[witTypes.Unit, soulshale_core_t
 
 }
 
-//go:wasmimport soulshale:events/api@2.36.0 kind-of
+//go:wasmimport soulshale:events/api@2.42.0 kind-of
 func wasm_import_kind_of(arg0 uintptr, arg1 uint32, arg2 uintptr)
 
 func KindOf(name string) witTypes.Result[uint32, soulshale_core_types.Error] {
@@ -3065,7 +3120,7 @@ func KindOf(name string) witTypes.Result[uint32, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:events/api@2.36.0 fire
+//go:wasmimport soulshale:events/api@2.42.0 fire
 func wasm_import_fire(arg0 int32, arg1 int32, arg2 uintptr, arg3 uint32, arg4 uintptr)
 
 func Fire(ctx bool, kind uint32, data []uint8) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -3099,7 +3154,7 @@ func Fire(ctx bool, kind uint32, data []uint8) witTypes.Result[bool, soulshale_c
 
 }
 
-//go:wasmimport soulshale:events/api@2.36.0 fired-kinds
+//go:wasmimport soulshale:events/api@2.42.0 fired-kinds
 func wasm_import_fired_kinds(arg0 uintptr)
 
 func FiredKinds() witTypes.Result[[]uint32, soulshale_core_types.Error] {
@@ -3126,7 +3181,7 @@ func FiredKinds() witTypes.Result[[]uint32, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:events/api@2.36.0 take-stages
+//go:wasmimport soulshale:events/api@2.42.0 take-stages
 func wasm_import_take_stages(arg0 int32, arg1 uintptr)
 
 func TakeStages(ctx bool) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -3158,7 +3213,7 @@ func TakeStages(ctx bool) witTypes.Result[bool, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:events/api@2.36.0 fire-voice
+//go:wasmimport soulshale:events/api@2.42.0 fire-voice
 func wasm_import_fire_voice(arg0 int32, arg1 int64, arg2 int64, arg3 int32, arg4 uintptr)
 
 func FireVoice(kind uint32, player soulshale_core_types.Uuid, whispering bool) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -3182,6 +3237,38 @@ func FireVoice(kind uint32, player soulshale_core_types.Uuid, whispering bool) w
 		value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
 
 		result0 = witTypes.Err[bool, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value})
+	default:
+		panic("unreachable")
+	}
+	result1 := result0
+	return result1
+
+}
+
+//go:wasmimport soulshale:events/api@2.42.0 set-armed
+func wasm_import_set_armed(arg0 int64, arg1 int32, arg2 uintptr)
+
+func SetArmed(handler uint64, armed bool) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	var result int32
+	if armed {
+		result = 1
+	} else {
+		result = 0
+	}
+	wasm_import_set_armed(int64(handler), result, returnArea)
+	var result0 witTypes.Result[witTypes.Unit, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+
+		result0 = witTypes.Ok[witTypes.Unit, soulshale_core_types.Error](witTypes.Unit{})
+	case 1:
+		value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result0 = witTypes.Err[witTypes.Unit, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value})
 	default:
 		panic("unreachable")
 	}

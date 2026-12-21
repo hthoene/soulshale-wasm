@@ -17,6 +17,14 @@ pub use caps::{CAPABILITIES, INTERFACES};
 /// The name of the custom section.
 pub const SECTION: &str = "soulshale:manifest";
 
+/// The prefix of the custom sections with the plugin's language files: `soulshale:lang/<locale>`
+/// holds `lang/<locale>.json` (a JSON object of keys and patterns), which the layer registers
+/// as the plugin's translations (`soulshale.translations`) before its `load`.
+pub const LANG_SECTION: &str = "soulshale:lang/";
+
+/// The longest language file a component may hold, in bytes (the server's limit).
+pub const MAX_LANG_BYTES: usize = 4 << 20;
+
 /// The capability of the guest's own files (`/data`), granted by default.
 pub const STORAGE: &str = "storage";
 
@@ -188,8 +196,22 @@ pub struct Component {
     pub manifest: Option<Result<Manifest, String>>,
     /// The names of its instance imports, e.g. `soulshale:players/api@2.3.0`.
     pub imports: Vec<String>,
+    /// Its language files: locale and JSON, in the order of the component.
+    pub lang: Vec<(String, Vec<u8>)>,
     /// The byte range of each manifest section (header included).
     sections: Vec<std::ops::Range<usize>>,
+    /// The byte range of each language section (header included).
+    lang_sections: Vec<std::ops::Range<usize>>,
+}
+
+/// The byte range of a custom section with its header.
+fn section_range(range: std::ops::Range<u64>) -> std::ops::Range<usize> {
+    let (start, end) = (
+        usize::try_from(range.start).unwrap_or(usize::MAX),
+        usize::try_from(range.end).unwrap_or(usize::MAX),
+    );
+    let header = 1 + leb_len(end.saturating_sub(start));
+    start.saturating_sub(header)..end
 }
 
 /// The length of an unsigned LEB128 number.
@@ -241,15 +263,16 @@ pub fn read(bytes: &[u8]) -> Result<Component, String> {
             wasmparser::Payload::CustomSection(reader)
                 if depth == 1 && reader.name() == SECTION =>
             {
-                let range = reader.range();
-                let (start, end) = (
-                    usize::try_from(range.start).unwrap_or(usize::MAX),
-                    usize::try_from(range.end).unwrap_or(usize::MAX),
-                );
-                let header = 1 + leb_len(end.saturating_sub(start));
-                component.sections.push(start.saturating_sub(header)..end);
+                component.sections.push(section_range(reader.range()));
                 let text = String::from_utf8_lossy(reader.data()).into_owned();
                 component.manifest = Some(Manifest::parse(&text));
+            }
+            wasmparser::Payload::CustomSection(reader)
+                if depth == 1 && reader.name().starts_with(LANG_SECTION) =>
+            {
+                component.lang_sections.push(section_range(reader.range()));
+                let locale = reader.name().trim_start_matches(LANG_SECTION).to_owned();
+                component.lang.push((locale, reader.data().to_vec()));
             }
             _ => {}
         }
@@ -265,23 +288,65 @@ pub fn read(bytes: &[u8]) -> Result<Component, String> {
 /// # Errors
 /// Not a component.
 pub fn write(bytes: &[u8], manifest: &Manifest) -> Result<Vec<u8>, String> {
+    write_with(bytes, manifest, None)
+}
+
+/// [`write`], and with `lang` (locale and JSON) as the language files when given (the old ones
+/// replaced); `None` keeps them.
+///
+/// # Errors
+/// Not a component, or an invalid locale or a file beyond [`MAX_LANG_BYTES`].
+pub fn write_with(
+    bytes: &[u8],
+    manifest: &Manifest,
+    lang: Option<&[(String, Vec<u8>)]>,
+) -> Result<Vec<u8>, String> {
     let component = read(bytes)?;
+    for (locale, json) in lang.unwrap_or_default() {
+        if !valid_locale(locale) {
+            return Err(format!("lang/{locale}.json: {locale:?} is no locale"));
+        }
+        if json.len() > MAX_LANG_BYTES {
+            return Err(format!("lang/{locale}.json is larger than 4 MiB"));
+        }
+    }
+    let mut drop: Vec<&std::ops::Range<usize>> = component.sections.iter().collect();
+    if lang.is_some() {
+        drop.extend(&component.lang_sections);
+    }
+    drop.sort_by_key(|r| r.start);
     let mut out = Vec::with_capacity(bytes.len() + 1024);
     let mut at = 0;
-    for range in &component.sections {
+    for range in drop {
         out.extend_from_slice(&bytes[at..range.start]);
         at = range.end;
     }
     out.extend_from_slice(&bytes[at..]);
-    let text = manifest.to_toml();
-    let mut body = Vec::new();
-    leb(SECTION.len(), &mut body);
-    body.extend_from_slice(SECTION.as_bytes());
-    body.extend_from_slice(text.as_bytes());
-    out.push(0);
-    leb(body.len(), &mut out);
-    out.extend_from_slice(&body);
+    section(SECTION, manifest.to_toml().as_bytes(), &mut out);
+    for (locale, json) in lang.unwrap_or_default() {
+        section(&format!("{LANG_SECTION}{locale}"), json, &mut out);
+    }
     Ok(out)
+}
+
+/// Appends a custom section.
+fn section(name: &str, data: &[u8], out: &mut Vec<u8>) {
+    let mut body = Vec::with_capacity(name.len() + data.len() + 5);
+    leb(name.len(), &mut body);
+    body.extend_from_slice(name.as_bytes());
+    body.extend_from_slice(data);
+    out.push(0);
+    leb(body.len(), out);
+    out.extend_from_slice(&body);
+}
+
+/// Whether `locale` names a locale the server takes (`en_us`, `ru`).
+pub fn valid_locale(locale: &str) -> bool {
+    !locale.is_empty()
+        && locale.len() <= 32
+        && locale
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
 }
 
 /// The interface (`soulshale.players`) and minor of an import name

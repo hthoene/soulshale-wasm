@@ -12,26 +12,28 @@
 //     soulshale:client@2.2.0
 //     soulshale:commands@2.8.0
 //     soulshale:data@2.8.0
-//     soulshale:entities@2.20.0
-//     soulshale:events@2.36.0
-//     soulshale:network@2.4.0
+//     soulshale:entities@2.22.0
+//     soulshale:events@2.42.0
+//     soulshale:fakeplayers@2.1.0
+//     soulshale:network@2.6.0
 //     soulshale:services@2.0.0
-//     soulshale:slots@2.9.0
+//     soulshale:slots@2.13.0
 //     soulshale:lifecycle@2.1.0
 //     soulshale:scoreboard@2.1.0
-//     soulshale:server@2.9.0
+//     soulshale:server@2.10.0
 //     soulshale:worlds@2.19.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.8.0
-//     soulshale:menu-targets@2.0.0
+//     soulshale:menu-targets@2.1.0
 //     soulshale:menu-storage@2.1.0
 //     soulshale:recipes@2.4.0
-//     soulshale:scheduler@2.1.0
+//     soulshale:scheduler@2.2.0
 //     soulshale:loot@2.0.0
 //     soulshale:raids@2.0.0
 //     soulshale:maps@2.0.0
 //     soulshale:structures@2.0.0
 //     soulshale:trim@2.0.0
+//     soulshale:translations@2.0.0
 //     soulshale:guest
 
 package soulshale_menu_targets_api
@@ -56,7 +58,7 @@ type MenuTarget struct {
 	Kind uint32
 	// The owning world.
 	World soulshale_core_types.WorldHandle
-	// The player or merchant that owns the contents.
+	// The player, merchant or entity that owns the contents.
 	Entity soulshale_core_types.Uuid
 	// Block position or first half.
 	Pos soulshale_core_types.BlockPos
@@ -72,7 +74,7 @@ type MenuTarget struct {
 	Session uint64
 }
 
-//go:wasmimport soulshale:menu-targets/api@2.0.0 identity
+//go:wasmimport soulshale:menu-targets/api@2.1.0 identity
 func wasm_import_identity(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 uintptr)
 
 func Identity(world soulshale_core_types.WorldHandle, pos soulshale_core_types.BlockPos) witTypes.Result[uint32, soulshale_core_types.Error] {
@@ -98,7 +100,7 @@ func Identity(world soulshale_core_types.WorldHandle, pos soulshale_core_types.B
 
 }
 
-//go:wasmimport soulshale:menu-targets/api@2.0.0 open-target
+//go:wasmimport soulshale:menu-targets/api@2.1.0 open-target
 func wasm_import_open_target(arg0 uintptr, arg1 uintptr)
 
 func OpenTarget(player soulshale_core_types.Uuid, target MenuTarget, name string, title soulshale_core_types.Text) witTypes.Result[uint32, soulshale_core_types.Error] {
@@ -156,7 +158,7 @@ func OpenTarget(player soulshale_core_types.Uuid, target MenuTarget, name string
 
 }
 
-//go:wasmimport soulshale:menu-targets/api@2.0.0 close-target
+//go:wasmimport soulshale:menu-targets/api@2.1.0 close-target
 func wasm_import_close_target(arg0 int64, arg1 int64, arg2 int64, arg3 uintptr)
 
 func CloseTarget(player soulshale_core_types.Uuid, session uint64) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -182,7 +184,7 @@ func CloseTarget(player soulshale_core_types.Uuid, session uint64) witTypes.Resu
 
 }
 
-//go:wasmimport soulshale:menu-targets/api@2.0.0 open-remote
+//go:wasmimport soulshale:menu-targets/api@2.1.0 open-remote
 func wasm_import_open_remote(arg0 uintptr, arg1 uintptr)
 
 func OpenRemote(player soulshale_core_types.Uuid, target MenuTarget, name string, title soulshale_core_types.Text) witTypes.Result[uint32, soulshale_core_types.Error] {
@@ -240,7 +242,7 @@ func OpenRemote(player soulshale_core_types.Uuid, target MenuTarget, name string
 
 }
 
-//go:wasmimport soulshale:menu-targets/api@2.0.0 close-remote
+//go:wasmimport soulshale:menu-targets/api@2.1.0 close-remote
 func wasm_import_close_remote(arg0 int64, arg1 int64, arg2 int64, arg3 uintptr)
 
 func CloseRemote(player soulshale_core_types.Uuid, session uint64) witTypes.Result[bool, soulshale_core_types.Error] {

@@ -25,6 +25,7 @@ package soulshale.wit;
  * - `density_axis::X = 1`
  * - `density_axis::Y = 2`
  * - `density_axis::Z = 4`
+ * - `density_flag::WRAP = 1`
  */
 public final class SlotsApi {
     private SlotsApi() {
@@ -165,27 +166,33 @@ public final class SlotsApi {
          * sampled once per column or plane.
          */
         public int axes;
+        /**
+         * Since 1.13. Bits of `density_flag` (0 set by the host). Records that end before
+         * this field have none.
+         */
+        public int flags;
 
         /** A record of zero values. */
         public DensityInstance() {
         }
 
         /** A record of these values. */
-        public DensityInstance(long instance, float min, float max, int axes) {
+        public DensityInstance(long instance, float min, float max, int axes, int flags) {
             this.instance = instance;
             this.min = min;
             this.max = max;
             this.axes = axes;
+            this.flags = flags;
         }
 
         @Override
         public boolean equals(Object other) {
-            return other instanceof DensityInstance o && instance == o.instance && min == o.min && max == o.max && axes == o.axes;
+            return other instanceof DensityInstance o && instance == o.instance && min == o.min && max == o.max && axes == o.axes && flags == o.flags;
         }
 
         @Override
         public int hashCode() {
-            return java.util.Objects.hash(instance, min, max, axes);
+            return java.util.Objects.hash(instance, min, max, axes, flags);
         }
     }
 
@@ -232,13 +239,25 @@ public final class SlotsApi {
          * has none.
          */
         public int[] biomes;
+        /**
+         * Since 1.12. The boxes of the structure pieces that reach the area in the
+         * populate step: what the built-in features step places there, also in chunks of
+         * the area it has not decorated yet (pieces of starts more than 8 chunks from the
+         * centre are left out). Since 1.13 also in the terrain steps (`NOISE`, `SURFACE`,
+         * `BEDROCK`, `CAVES`): the pieces the features step will place in the chunk. A
+         * piece that settles on the ground only when it is placed (a temple, an igloo, a
+         * shipwreck) reaches over the world's whole height until then. Empty in the biome
+         * step and without built-in `STRUCTURES`. Records that end before this field have
+         * none.
+         */
+        public java.util.List<soulshale.wit.CoreTypes.BlockBox> structures;
 
         /** A record of zero values. */
         public GenChunk() {
         }
 
         /** A record of these values. */
-        public GenChunk(int x, int z, int radius, int minY, int height, int[] blocks, int[] biomes) {
+        public GenChunk(int x, int z, int radius, int minY, int height, int[] blocks, int[] biomes, java.util.List<soulshale.wit.CoreTypes.BlockBox> structures) {
             this.x = x;
             this.z = z;
             this.radius = radius;
@@ -246,6 +265,7 @@ public final class SlotsApi {
             this.height = height;
             this.blocks = blocks;
             this.biomes = biomes;
+            this.structures = structures;
         }
     }
 
@@ -379,7 +399,7 @@ public final class SlotsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:slots/api@2.9.0", name = "player-data")
+    @org.teavm.interop.Import(module = "soulshale:slots/api@2.13.0", name = "player-data")
     private static native void playerData$(long p0, int p1, int p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -407,8 +427,8 @@ public final class SlotsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:slots/api@2.9.0", name = "mark-post-processing")
-    private static native void markPostProcessing$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11);
+    @org.teavm.interop.Import(module = "soulshale:slots/api@2.13.0", name = "mark-post-processing")
+    private static native void markPostProcessing$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11, int p12, int p13);
 
     /**
      * Since 1.7. Marks blocks of a generator call's record for post-processing when their
@@ -444,38 +464,61 @@ public final class SlotsApi {
             }
             soulshale.internal.Canon.length = t10;
             int t14 = soulshale.internal.Canon.length;
-            java.util.List<soulshale.wit.CoreTypes.BlockPos> t16 = positions;
+            java.util.List<soulshale.wit.CoreTypes.BlockBox> t16 = chunk.structures;
             int t17 = t16 == null ? 0 : t16.size();
-            int t15 = soulshale.internal.Canon.alloc(t17 * 12, 4);
+            int t15 = soulshale.internal.Canon.alloc(t17 * 24, 4);
             for (int t18 = 0; t18 < t17; t18++) {
-                soulshale.wit.CoreTypes.BlockPos t19 = t16.get(t18);
-                int t20 = t15 + t18 * 12;
+                soulshale.wit.CoreTypes.BlockBox t19 = t16.get(t18);
+                int t20 = t15 + t18 * 24;
                 int t21 = t20 + 0;
-                org.teavm.interop.Address.fromInt(t21).putInt(t19.x);
-                int t22 = t20 + 4;
-                org.teavm.interop.Address.fromInt(t22).putInt(t19.y);
-                int t23 = t20 + 8;
-                org.teavm.interop.Address.fromInt(t23).putInt(t19.z);
+                int t22 = t21 + 0;
+                org.teavm.interop.Address.fromInt(t22).putInt(t19.min.x);
+                int t23 = t21 + 4;
+                org.teavm.interop.Address.fromInt(t23).putInt(t19.min.y);
+                int t24 = t21 + 8;
+                org.teavm.interop.Address.fromInt(t24).putInt(t19.min.z);
+                int t25 = t20 + 12;
+                int t26 = t25 + 0;
+                org.teavm.interop.Address.fromInt(t26).putInt(t19.max.x);
+                int t27 = t25 + 4;
+                org.teavm.interop.Address.fromInt(t27).putInt(t19.max.y);
+                int t28 = t25 + 8;
+                org.teavm.interop.Address.fromInt(t28).putInt(t19.max.z);
             }
             soulshale.internal.Canon.length = t17;
-            int t24 = soulshale.internal.Canon.length;
-            int t25 = soulshale.internal.Canon.alloc(16, 4);
-            markPostProcessing$(chunk.x, chunk.z, chunk.radius, chunk.minY, chunk.height, t1, t7, t8, t14, t15, t24, t25);
-            if (org.teavm.interop.Address.fromInt(t25).getByte() != 0) {
-                int t26 = t25 + 4;
-                int t27 = t26 + 0;
-                int t28 = org.teavm.interop.Address.fromInt(t27).getInt();
-                int t29 = t26 + 4;
-                String t30 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t29).getInt(), org.teavm.interop.Address.fromInt(t29 + 4).getInt());
-                soulshale.wit.CoreTypes.Error t31 = new soulshale.wit.CoreTypes.Error(t28, t30);
-                throw new soulshale.SoulshaleException(t31.code, t31.message);
+            int t29 = soulshale.internal.Canon.length;
+            java.util.List<soulshale.wit.CoreTypes.BlockPos> t31 = positions;
+            int t32 = t31 == null ? 0 : t31.size();
+            int t30 = soulshale.internal.Canon.alloc(t32 * 12, 4);
+            for (int t33 = 0; t33 < t32; t33++) {
+                soulshale.wit.CoreTypes.BlockPos t34 = t31.get(t33);
+                int t35 = t30 + t33 * 12;
+                int t36 = t35 + 0;
+                org.teavm.interop.Address.fromInt(t36).putInt(t34.x);
+                int t37 = t35 + 4;
+                org.teavm.interop.Address.fromInt(t37).putInt(t34.y);
+                int t38 = t35 + 8;
+                org.teavm.interop.Address.fromInt(t38).putInt(t34.z);
+            }
+            soulshale.internal.Canon.length = t32;
+            int t39 = soulshale.internal.Canon.length;
+            int t40 = soulshale.internal.Canon.alloc(16, 4);
+            markPostProcessing$(chunk.x, chunk.z, chunk.radius, chunk.minY, chunk.height, t1, t7, t8, t14, t15, t29, t30, t39, t40);
+            if (org.teavm.interop.Address.fromInt(t40).getByte() != 0) {
+                int t41 = t40 + 4;
+                int t42 = t41 + 0;
+                int t43 = org.teavm.interop.Address.fromInt(t42).getInt();
+                int t44 = t41 + 4;
+                String t45 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t44).getInt(), org.teavm.interop.Address.fromInt(t44 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t46 = new soulshale.wit.CoreTypes.Error(t43, t45);
+                throw new soulshale.SoulshaleException(t46.code, t46.message);
             }
         } finally {
             soulshale.internal.Canon.release(m);
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:slots/api@2.9.0", name = "density-function")
+    @org.teavm.interop.Import(module = "soulshale:slots/api@2.13.0", name = "density-function")
     private static native void densityFunction$(int p0, int p1, long p2, int p3, int p4, int p5, int p6);
 
     /**

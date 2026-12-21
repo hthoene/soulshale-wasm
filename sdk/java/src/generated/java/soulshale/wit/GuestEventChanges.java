@@ -981,6 +981,23 @@ public final class GuestEventChanges {
         }
     }
 
+    @org.teavm.interop.Import(module = "soulshale:guest/event-changes", name = "changed-block-command-event")
+    private static native void changedBlockCommandEvent$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, double p7, double p8, double p9, float p10, float p11, long p12, long p13);
+
+    /**
+     * The changed `block-command-event` of the running event.
+     */
+    public static void changedBlockCommandEvent(soulshale.wit.EventsApi.BlockCommandEvent event) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.string(event.command);
+            int t2 = soulshale.internal.Canon.length;
+            changedBlockCommandEvent$(event.header.kind, event.header.cancelled, t1, t2, event.commandOut, event.location.world.index, event.location.world.generation, event.location.pos.x, event.location.pos.y, event.location.pos.z, event.location.yaw, event.location.pitch, event.entity.hi, event.entity.lo);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
     @org.teavm.interop.Import(module = "soulshale:guest/event-changes", name = "changed-unknown-command-event")
     private static native void changedUnknownCommandEvent$(int p0, int p1, long p2, long p3, int p4, int p5, int p6, int p7, int p8);
 
@@ -1016,7 +1033,7 @@ public final class GuestEventChanges {
     }
 
     @org.teavm.interop.Import(module = "soulshale:guest/event-changes", name = "changed-entity-damage-event")
-    private static native void changedEntityDamageEvent$(int p0, int p1, int p2, int p3, long p4, long p5, int p6, int p7, float p8, long p9, long p10, long p11, long p12, float p13);
+    private static native void changedEntityDamageEvent$(int p0);
 
     /**
      * The changed `entity-damage-event` of the running event.
@@ -1024,7 +1041,52 @@ public final class GuestEventChanges {
     public static void changedEntityDamageEvent(soulshale.wit.EventsApi.EntityDamageEvent event) {
         long m = soulshale.internal.Canon.mark();
         try {
-            changedEntityDamageEvent$(event.header.kind, event.header.cancelled, event.world.index, event.world.generation, event.entity.hi, event.entity.lo, event.kind, event.damageType, event.amount, event.attacker.hi, event.attacker.lo, event.direct.hi, event.direct.lo, event.protection);
+            int t1 = soulshale.internal.Canon.alloc(104, 8);
+            int t2 = t1 + 0;
+            int t3 = t2 + 0;
+            int t4 = t3 + 0;
+            org.teavm.interop.Address.fromInt(t4).putInt(event.header.kind);
+            int t5 = t3 + 4;
+            org.teavm.interop.Address.fromInt(t5).putInt(event.header.cancelled);
+            int t6 = t2 + 8;
+            int t7 = t6 + 0;
+            org.teavm.interop.Address.fromInt(t7).putInt(event.world.index);
+            int t8 = t6 + 4;
+            org.teavm.interop.Address.fromInt(t8).putInt(event.world.generation);
+            int t9 = t2 + 16;
+            int t10 = t9 + 0;
+            org.teavm.interop.Address.fromInt(t10).putLong(event.entity.hi);
+            int t11 = t9 + 8;
+            org.teavm.interop.Address.fromInt(t11).putLong(event.entity.lo);
+            int t12 = t2 + 32;
+            org.teavm.interop.Address.fromInt(t12).putInt(event.kind);
+            int t13 = t2 + 36;
+            org.teavm.interop.Address.fromInt(t13).putInt(event.damageType);
+            int t14 = t2 + 40;
+            org.teavm.interop.Address.fromInt(t14).putFloat(event.amount);
+            int t15 = t2 + 48;
+            int t16 = t15 + 0;
+            org.teavm.interop.Address.fromInt(t16).putLong(event.attacker.hi);
+            int t17 = t15 + 8;
+            org.teavm.interop.Address.fromInt(t17).putLong(event.attacker.lo);
+            int t18 = t2 + 64;
+            int t19 = t18 + 0;
+            org.teavm.interop.Address.fromInt(t19).putLong(event.direct.hi);
+            int t20 = t18 + 8;
+            org.teavm.interop.Address.fromInt(t20).putLong(event.direct.lo);
+            int t21 = t2 + 80;
+            org.teavm.interop.Address.fromInt(t21).putFloat(event.protection);
+            int t22 = t2 + 84;
+            org.teavm.interop.Address.fromInt(t22).putFloat(event.armor);
+            int t23 = t2 + 88;
+            org.teavm.interop.Address.fromInt(t23).putFloat(event.toughness);
+            int t24 = t2 + 92;
+            org.teavm.interop.Address.fromInt(t24).putInt(event.resistance);
+            int t25 = t2 + 96;
+            org.teavm.interop.Address.fromInt(t25).putFloat(event.absorption);
+            int t26 = t2 + 100;
+            org.teavm.interop.Address.fromInt(t26).putByte((byte) (event.helmet ? 1 : 0));
+            changedEntityDamageEvent$(t1);
         } finally {
             soulshale.internal.Canon.release(m);
         }
@@ -3178,7 +3240,7 @@ public final class GuestEventChanges {
     }
 
     @org.teavm.interop.Import(module = "soulshale:guest/event-changes", name = "changed-portal-create-event")
-    private static native void changedPortalCreateEvent$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, long p7, long p8);
+    private static native void changedPortalCreateEvent$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, long p7, long p8, int p9, int p10, int p11, int p12);
 
     /**
      * The changed `portal-create-event` of the running event.
@@ -3186,7 +3248,32 @@ public final class GuestEventChanges {
     public static void changedPortalCreateEvent(soulshale.wit.EventsApi.PortalCreateEvent event) {
         long m = soulshale.internal.Canon.mark();
         try {
-            changedPortalCreateEvent$(event.header.kind, event.header.cancelled, event.world.index, event.world.generation, event.pos.x, event.pos.y, event.pos.z, event.entity.hi, event.entity.lo);
+            java.util.List<soulshale.wit.CoreTypes.BlockPos> t2 = event.blocks;
+            int t3 = t2 == null ? 0 : t2.size();
+            int t1 = soulshale.internal.Canon.alloc(t3 * 12, 4);
+            for (int t4 = 0; t4 < t3; t4++) {
+                soulshale.wit.CoreTypes.BlockPos t5 = t2.get(t4);
+                int t6 = t1 + t4 * 12;
+                int t7 = t6 + 0;
+                org.teavm.interop.Address.fromInt(t7).putInt(t5.x);
+                int t8 = t6 + 4;
+                org.teavm.interop.Address.fromInt(t8).putInt(t5.y);
+                int t9 = t6 + 8;
+                org.teavm.interop.Address.fromInt(t9).putInt(t5.z);
+            }
+            soulshale.internal.Canon.length = t3;
+            int t10 = soulshale.internal.Canon.length;
+            int[] t12 = event.states;
+            int t13 = t12 == null ? 0 : t12.length;
+            int t11 = soulshale.internal.Canon.alloc(t13 * 4, 4);
+            for (int t14 = 0; t14 < t13; t14++) {
+                int t15 = t12[t14];
+                int t16 = t11 + t14 * 4;
+                org.teavm.interop.Address.fromInt(t16).putInt(t15);
+            }
+            soulshale.internal.Canon.length = t13;
+            int t17 = soulshale.internal.Canon.length;
+            changedPortalCreateEvent$(event.header.kind, event.header.cancelled, event.world.index, event.world.generation, event.pos.x, event.pos.y, event.pos.z, event.entity.hi, event.entity.lo, t1, t10, t11, t17);
         } finally {
             soulshale.internal.Canon.release(m);
         }
@@ -3712,6 +3799,21 @@ public final class GuestEventChanges {
         long m = soulshale.internal.Canon.mark();
         try {
             changedPickItemEvent$(event.header.kind, event.header.cancelled, event.world.index, event.world.generation, event.player.hi, event.player.lo, event.pos.x, event.pos.y, event.pos.z, event.entity.hi, event.entity.lo, event.item, (event.includeData ? 1 : 0), event.targetSlot, event.sourceSlot);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/event-changes", name = "changed-track-entity-event")
+    private static native void changedTrackEntityEvent$(int p0, int p1, long p2, long p3, long p4, long p5, int p6, int p7, int p8, int p9, double p10, double p11, double p12, float p13, float p14, int p15);
+
+    /**
+     * The changed `track-entity-event` of the running event.
+     */
+    public static void changedTrackEntityEvent(soulshale.wit.EventsApi.TrackEntityEvent event) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            changedTrackEntityEvent$(event.header.kind, event.header.cancelled, event.player.hi, event.player.lo, event.entity.hi, event.entity.lo, event.kind, (event.removed ? 1 : 0), event.at.world.index, event.at.world.generation, event.at.pos.x, event.at.pos.y, event.at.pos.z, event.at.yaw, event.at.pitch, event.networkId);
         } finally {
             soulshale.internal.Canon.release(m);
         }

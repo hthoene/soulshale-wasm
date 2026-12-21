@@ -61,7 +61,8 @@ plugin:
   (`commands.console`), raw packets (`network.packets`), the login (`network.login`),
   restarting the server (`server.restart`), the whitelist and bans (`server.access`),
   registries (`data.registries`), kicking (`players.kick`), transfers (`players.transfer`),
-  player profiles (`players.profile`) and loading worlds (`worlds.manage`).
+  player profiles (`players.profile`), loading worlds (`worlds.manage`), answering HTTP requests
+  on the game port (`network.http`) and placing players without a client (`players.fake`).
 
 When a plugin asks for a dangerous capability you have not granted, it does not load. The
 console shows the exact line to add:
@@ -331,6 +332,26 @@ threading = "per-owner"   # optional, see below
 ```
 
 `soulshale-wasm inspect my-plugin.wasm` shows the manifest and the imports of a component.
+
+### Translations
+
+A plugin's own text keys are translated by the server for each player, as for a native plugin
+([Plugin translations](https://github.com/hthoene/soulshale/blob/dev/docs/plugins.md#plugin-translations)).
+Put one file per locale into `lang/` beside `wasm-plugin.toml`, in the format of Minecraft's
+language files (`lang/en_us.json`, `lang/ru_ru.json`, `lang/de.json`):
+
+```json
+{ "myplugin.greeting": "Hello, %s!" }
+```
+
+`soulshale-wasm pack` puts them into the component (`--lang <folder>` names another folder;
+`inspect` lists them), and the layer registers them before the plugin's `load`. Send the key
+as a translatable text (`Component::translatable("myplugin.greeting").args([name])` in Rust)
+and each player sees the pattern of their language, else of its language alone, else of
+`en_us`. At runtime the plugin adds or removes patterns through `soulshale.translations`
+(`soulshale_plugin::translations::register` in Rust; the `translations` interface in the
+other SDKs). Item names and lore stay untranslated, as on Paper; `translations.pattern`
+gives the pattern for them. The `hello` example answers `/hello` this way.
 
 ### What differs from a native plugin
 

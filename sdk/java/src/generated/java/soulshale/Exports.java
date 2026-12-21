@@ -506,25 +506,29 @@ final class Exports {
         float t32 = org.teavm.interop.Address.fromInt(t31).getFloat();
         int t33 = t26 + 16;
         int t34 = org.teavm.interop.Address.fromInt(t33).getInt();
-        soulshale.wit.SlotsApi.DensityInstance t35 = new soulshale.wit.SlotsApi.DensityInstance(t28, t30, t32, t34);
-        int t36 = soulshale.internal.Canon.alloc(32, 8);
+        int t35 = t26 + 20;
+        int t36 = org.teavm.interop.Address.fromInt(t35).getInt();
+        soulshale.wit.SlotsApi.DensityInstance t37 = new soulshale.wit.SlotsApi.DensityInstance(t28, t30, t32, t34, t36);
+        int t38 = soulshale.internal.Canon.alloc(32, 8);
         try {
-            soulshale.wit.SlotsApi.DensityInstance t37 = ((soulshale.Fns.DensityCreateFn) soulshale.Callbacks.get(t2)).run(t25, t35);
-            org.teavm.interop.Address.fromInt(t36).putByte((byte) 0);
-            int t38 = t36 + 8;
-            int t39 = t38 + 0;
-            org.teavm.interop.Address.fromInt(t39).putLong(t37.instance);
+            soulshale.wit.SlotsApi.DensityInstance t39 = ((soulshale.Fns.DensityCreateFn) soulshale.Callbacks.get(t2)).run(t25, t37);
+            org.teavm.interop.Address.fromInt(t38).putByte((byte) 0);
             int t40 = t38 + 8;
-            org.teavm.interop.Address.fromInt(t40).putFloat(t37.min);
-            int t41 = t38 + 12;
-            org.teavm.interop.Address.fromInt(t41).putFloat(t37.max);
-            int t42 = t38 + 16;
-            org.teavm.interop.Address.fromInt(t42).putInt(t37.axes);
+            int t41 = t40 + 0;
+            org.teavm.interop.Address.fromInt(t41).putLong(t39.instance);
+            int t42 = t40 + 8;
+            org.teavm.interop.Address.fromInt(t42).putFloat(t39.min);
+            int t43 = t40 + 12;
+            org.teavm.interop.Address.fromInt(t43).putFloat(t39.max);
+            int t44 = t40 + 16;
+            org.teavm.interop.Address.fromInt(t44).putInt(t39.axes);
+            int t45 = t40 + 20;
+            org.teavm.interop.Address.fromInt(t45).putInt(t39.flags);
         } catch (Throwable e) {
-            org.teavm.interop.Address.fromInt(t36).putByte((byte) 1);
-            org.teavm.interop.Address.fromInt(t36 + 8).putInt(soulshale.Callbacks.fail(e));
+            org.teavm.interop.Address.fromInt(t38).putByte((byte) 1);
+            org.teavm.interop.Address.fromInt(t38 + 8).putInt(soulshale.Callbacks.fail(e));
         }
-        return t36;
+        return t38;
     }
 
     @org.teavm.interop.Export(name = "cabi_post_soulshale:guest/callbacks#density-create-fn")
@@ -1088,6 +1092,32 @@ final class Exports {
 
     @org.teavm.interop.Export(name = "cabi_post_soulshale:guest/callbacks#groups-value-fn")
     public static void post$callbacks$groupsValueFn(int area) {
+        soulshale.internal.Canon.exit();
+    }
+
+    @org.teavm.interop.Export(name = "soulshale:guest/callbacks#http-fn")
+    public static int callbacks$httpFn(int p0, long p1, int p2, long p3, int p4, int p5, int p6, int p7) {
+        soulshale.internal.Canon.enter();
+        int t1 = p0;
+        long t2 = p1;
+        int t3 = p2;
+        long t4 = p3;
+        String t5 = soulshale.internal.Canon.liftString(p4, p5);
+        byte[] t6 = soulshale.internal.Canon.liftBytes(p6, p7);
+        soulshale.wit.NetworkApi.HttpEvent t7 = new soulshale.wit.NetworkApi.HttpEvent(t3, t4, t5, t6);
+        int t8 = soulshale.internal.Canon.alloc(8, 4);
+        try {
+            ((soulshale.Fns.HttpFn) soulshale.Callbacks.get(t1)).run(t7);
+            org.teavm.interop.Address.fromInt(t8).putByte((byte) 0);
+        } catch (Throwable e) {
+            org.teavm.interop.Address.fromInt(t8).putByte((byte) 1);
+            org.teavm.interop.Address.fromInt(t8 + 4).putInt(soulshale.Callbacks.fail(e));
+        }
+        return t8;
+    }
+
+    @org.teavm.interop.Export(name = "cabi_post_soulshale:guest/callbacks#http-fn")
+    public static void post$callbacks$httpFn(int area) {
         soulshale.internal.Canon.exit();
     }
 
@@ -3088,6 +3118,21 @@ final class Exports {
         }
     }
 
+    @org.teavm.interop.Export(name = "soulshale:guest/callbacks#on-block-command-event")
+    public static int callbacks$onBlockCommandEvent(int p0, long p1, int p2, int p3) {
+        soulshale.internal.Canon.enter();
+        try {
+            int t1 = p0;
+            long t2 = p1;
+            byte[] t3 = soulshale.internal.Canon.liftBytes(p2, p3);
+            int t5;
+            t5 = soulshale.EventSupport.runPacked(t1, t3);
+            return t5;
+        } finally {
+            soulshale.internal.Canon.exit();
+        }
+    }
+
     @org.teavm.interop.Export(name = "soulshale:guest/callbacks#on-unknown-command-event")
     public static int callbacks$onUnknownCommandEvent(int p0, long p1, int p2, int p3) {
         soulshale.internal.Canon.enter();
@@ -3134,54 +3179,116 @@ final class Exports {
     }
 
     @org.teavm.interop.Export(name = "soulshale:guest/callbacks#on-entity-damage-event")
-    public static int callbacks$onEntityDamageEvent(int p0, long p1, int p2, int p3, int p4, int p5, long p6, long p7, int p8, int p9, float p10, long p11, long p12, long p13, long p14, float p15) {
+    public static int callbacks$onEntityDamageEvent(int p0) {
         soulshale.internal.Canon.enter();
         try {
-            int t1 = p0;
-            long t2 = p1;
-            int t3 = p2;
-            int t4 = p3;
-            soulshale.wit.CoreTypes.EventHeader t5 = new soulshale.wit.CoreTypes.EventHeader(t3, t4);
-            int t6 = p4;
-            int t7 = p5;
-            soulshale.wit.CoreTypes.WorldHandle t8 = new soulshale.wit.CoreTypes.WorldHandle(t6, t7);
-            long t9 = p6;
-            long t10 = p7;
-            soulshale.wit.CoreTypes.Uuid t11 = new soulshale.wit.CoreTypes.Uuid(t9, t10);
-            int t12 = p8;
-            int t13 = p9;
-            float t14 = p10;
-            long t15 = p11;
-            long t16 = p12;
-            soulshale.wit.CoreTypes.Uuid t17 = new soulshale.wit.CoreTypes.Uuid(t15, t16);
-            long t18 = p13;
-            long t19 = p14;
-            soulshale.wit.CoreTypes.Uuid t20 = new soulshale.wit.CoreTypes.Uuid(t18, t19);
-            float t21 = p15;
-            soulshale.wit.EventsApi.EntityDamageEvent t22 = new soulshale.wit.EventsApi.EntityDamageEvent(t5, t8, t11, t12, t13, t14, t17, t20, t21);
-            int t23 = p2;
-            int t24 = p3;
-            soulshale.wit.CoreTypes.EventHeader t25 = new soulshale.wit.CoreTypes.EventHeader(t23, t24);
-            int t26 = p4;
-            int t27 = p5;
-            soulshale.wit.CoreTypes.WorldHandle t28 = new soulshale.wit.CoreTypes.WorldHandle(t26, t27);
-            long t29 = p6;
-            long t30 = p7;
-            soulshale.wit.CoreTypes.Uuid t31 = new soulshale.wit.CoreTypes.Uuid(t29, t30);
-            int t32 = p8;
-            int t33 = p9;
-            float t34 = p10;
-            long t35 = p11;
-            long t36 = p12;
-            soulshale.wit.CoreTypes.Uuid t37 = new soulshale.wit.CoreTypes.Uuid(t35, t36);
-            long t38 = p13;
-            long t39 = p14;
-            soulshale.wit.CoreTypes.Uuid t40 = new soulshale.wit.CoreTypes.Uuid(t38, t39);
-            float t41 = p15;
-            soulshale.wit.EventsApi.EntityDamageEvent t42 = new soulshale.wit.EventsApi.EntityDamageEvent(t25, t28, t31, t32, t33, t34, t37, t40, t41);
-            int t44;
-            t44 = soulshale.EventSupport.runPlain(t1, t22, t42);
-            return t44;
+            int t1 = p0 + 0;
+            int t2 = org.teavm.interop.Address.fromInt(t1).getInt();
+            int t3 = p0 + 8;
+            long t4 = org.teavm.interop.Address.fromInt(t3).getLong();
+            int t5 = p0 + 16;
+            int t6 = t5 + 0;
+            int t7 = t6 + 0;
+            int t8 = org.teavm.interop.Address.fromInt(t7).getInt();
+            int t9 = t6 + 4;
+            int t10 = org.teavm.interop.Address.fromInt(t9).getInt();
+            soulshale.wit.CoreTypes.EventHeader t11 = new soulshale.wit.CoreTypes.EventHeader(t8, t10);
+            int t12 = t5 + 8;
+            int t13 = t12 + 0;
+            int t14 = org.teavm.interop.Address.fromInt(t13).getInt();
+            int t15 = t12 + 4;
+            int t16 = org.teavm.interop.Address.fromInt(t15).getInt();
+            soulshale.wit.CoreTypes.WorldHandle t17 = new soulshale.wit.CoreTypes.WorldHandle(t14, t16);
+            int t18 = t5 + 16;
+            int t19 = t18 + 0;
+            long t20 = org.teavm.interop.Address.fromInt(t19).getLong();
+            int t21 = t18 + 8;
+            long t22 = org.teavm.interop.Address.fromInt(t21).getLong();
+            soulshale.wit.CoreTypes.Uuid t23 = new soulshale.wit.CoreTypes.Uuid(t20, t22);
+            int t24 = t5 + 32;
+            int t25 = org.teavm.interop.Address.fromInt(t24).getInt();
+            int t26 = t5 + 36;
+            int t27 = org.teavm.interop.Address.fromInt(t26).getInt();
+            int t28 = t5 + 40;
+            float t29 = org.teavm.interop.Address.fromInt(t28).getFloat();
+            int t30 = t5 + 48;
+            int t31 = t30 + 0;
+            long t32 = org.teavm.interop.Address.fromInt(t31).getLong();
+            int t33 = t30 + 8;
+            long t34 = org.teavm.interop.Address.fromInt(t33).getLong();
+            soulshale.wit.CoreTypes.Uuid t35 = new soulshale.wit.CoreTypes.Uuid(t32, t34);
+            int t36 = t5 + 64;
+            int t37 = t36 + 0;
+            long t38 = org.teavm.interop.Address.fromInt(t37).getLong();
+            int t39 = t36 + 8;
+            long t40 = org.teavm.interop.Address.fromInt(t39).getLong();
+            soulshale.wit.CoreTypes.Uuid t41 = new soulshale.wit.CoreTypes.Uuid(t38, t40);
+            int t42 = t5 + 80;
+            float t43 = org.teavm.interop.Address.fromInt(t42).getFloat();
+            int t44 = t5 + 84;
+            float t45 = org.teavm.interop.Address.fromInt(t44).getFloat();
+            int t46 = t5 + 88;
+            float t47 = org.teavm.interop.Address.fromInt(t46).getFloat();
+            int t48 = t5 + 92;
+            int t49 = org.teavm.interop.Address.fromInt(t48).getInt();
+            int t50 = t5 + 96;
+            float t51 = org.teavm.interop.Address.fromInt(t50).getFloat();
+            int t52 = t5 + 100;
+            boolean t53 = (org.teavm.interop.Address.fromInt(t52).getByte() != 0);
+            soulshale.wit.EventsApi.EntityDamageEvent t54 = new soulshale.wit.EventsApi.EntityDamageEvent(t11, t17, t23, t25, t27, t29, t35, t41, t43, t45, t47, t49, t51, t53);
+            int t55 = p0 + 16;
+            int t56 = t55 + 0;
+            int t57 = t56 + 0;
+            int t58 = org.teavm.interop.Address.fromInt(t57).getInt();
+            int t59 = t56 + 4;
+            int t60 = org.teavm.interop.Address.fromInt(t59).getInt();
+            soulshale.wit.CoreTypes.EventHeader t61 = new soulshale.wit.CoreTypes.EventHeader(t58, t60);
+            int t62 = t55 + 8;
+            int t63 = t62 + 0;
+            int t64 = org.teavm.interop.Address.fromInt(t63).getInt();
+            int t65 = t62 + 4;
+            int t66 = org.teavm.interop.Address.fromInt(t65).getInt();
+            soulshale.wit.CoreTypes.WorldHandle t67 = new soulshale.wit.CoreTypes.WorldHandle(t64, t66);
+            int t68 = t55 + 16;
+            int t69 = t68 + 0;
+            long t70 = org.teavm.interop.Address.fromInt(t69).getLong();
+            int t71 = t68 + 8;
+            long t72 = org.teavm.interop.Address.fromInt(t71).getLong();
+            soulshale.wit.CoreTypes.Uuid t73 = new soulshale.wit.CoreTypes.Uuid(t70, t72);
+            int t74 = t55 + 32;
+            int t75 = org.teavm.interop.Address.fromInt(t74).getInt();
+            int t76 = t55 + 36;
+            int t77 = org.teavm.interop.Address.fromInt(t76).getInt();
+            int t78 = t55 + 40;
+            float t79 = org.teavm.interop.Address.fromInt(t78).getFloat();
+            int t80 = t55 + 48;
+            int t81 = t80 + 0;
+            long t82 = org.teavm.interop.Address.fromInt(t81).getLong();
+            int t83 = t80 + 8;
+            long t84 = org.teavm.interop.Address.fromInt(t83).getLong();
+            soulshale.wit.CoreTypes.Uuid t85 = new soulshale.wit.CoreTypes.Uuid(t82, t84);
+            int t86 = t55 + 64;
+            int t87 = t86 + 0;
+            long t88 = org.teavm.interop.Address.fromInt(t87).getLong();
+            int t89 = t86 + 8;
+            long t90 = org.teavm.interop.Address.fromInt(t89).getLong();
+            soulshale.wit.CoreTypes.Uuid t91 = new soulshale.wit.CoreTypes.Uuid(t88, t90);
+            int t92 = t55 + 80;
+            float t93 = org.teavm.interop.Address.fromInt(t92).getFloat();
+            int t94 = t55 + 84;
+            float t95 = org.teavm.interop.Address.fromInt(t94).getFloat();
+            int t96 = t55 + 88;
+            float t97 = org.teavm.interop.Address.fromInt(t96).getFloat();
+            int t98 = t55 + 92;
+            int t99 = org.teavm.interop.Address.fromInt(t98).getInt();
+            int t100 = t55 + 96;
+            float t101 = org.teavm.interop.Address.fromInt(t100).getFloat();
+            int t102 = t55 + 100;
+            boolean t103 = (org.teavm.interop.Address.fromInt(t102).getByte() != 0);
+            soulshale.wit.EventsApi.EntityDamageEvent t104 = new soulshale.wit.EventsApi.EntityDamageEvent(t61, t67, t73, t75, t77, t79, t85, t91, t93, t95, t97, t99, t101, t103);
+            int t106;
+            t106 = soulshale.EventSupport.runPlain(t2, t54, t104);
+            return t106;
         } finally {
             soulshale.internal.Canon.exit();
         }
@@ -7173,42 +7280,15 @@ final class Exports {
     }
 
     @org.teavm.interop.Export(name = "soulshale:guest/callbacks#on-portal-create-event")
-    public static int callbacks$onPortalCreateEvent(int p0, long p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, long p9, long p10) {
+    public static int callbacks$onPortalCreateEvent(int p0, long p1, int p2, int p3) {
         soulshale.internal.Canon.enter();
         try {
             int t1 = p0;
             long t2 = p1;
-            int t3 = p2;
-            int t4 = p3;
-            soulshale.wit.CoreTypes.EventHeader t5 = new soulshale.wit.CoreTypes.EventHeader(t3, t4);
-            int t6 = p4;
-            int t7 = p5;
-            soulshale.wit.CoreTypes.WorldHandle t8 = new soulshale.wit.CoreTypes.WorldHandle(t6, t7);
-            int t9 = p6;
-            int t10 = p7;
-            int t11 = p8;
-            soulshale.wit.CoreTypes.BlockPos t12 = new soulshale.wit.CoreTypes.BlockPos(t9, t10, t11);
-            long t13 = p9;
-            long t14 = p10;
-            soulshale.wit.CoreTypes.Uuid t15 = new soulshale.wit.CoreTypes.Uuid(t13, t14);
-            soulshale.wit.EventsApi.PortalCreateEvent t16 = new soulshale.wit.EventsApi.PortalCreateEvent(t5, t8, t12, t15);
-            int t17 = p2;
-            int t18 = p3;
-            soulshale.wit.CoreTypes.EventHeader t19 = new soulshale.wit.CoreTypes.EventHeader(t17, t18);
-            int t20 = p4;
-            int t21 = p5;
-            soulshale.wit.CoreTypes.WorldHandle t22 = new soulshale.wit.CoreTypes.WorldHandle(t20, t21);
-            int t23 = p6;
-            int t24 = p7;
-            int t25 = p8;
-            soulshale.wit.CoreTypes.BlockPos t26 = new soulshale.wit.CoreTypes.BlockPos(t23, t24, t25);
-            long t27 = p9;
-            long t28 = p10;
-            soulshale.wit.CoreTypes.Uuid t29 = new soulshale.wit.CoreTypes.Uuid(t27, t28);
-            soulshale.wit.EventsApi.PortalCreateEvent t30 = new soulshale.wit.EventsApi.PortalCreateEvent(t19, t22, t26, t29);
-            int t32;
-            t32 = soulshale.EventSupport.runPlain(t1, t16, t30);
-            return t32;
+            byte[] t3 = soulshale.internal.Canon.liftBytes(p2, p3);
+            int t5;
+            t5 = soulshale.EventSupport.runPacked(t1, t3);
+            return t5;
         } finally {
             soulshale.internal.Canon.exit();
         }
@@ -7985,6 +8065,114 @@ final class Exports {
             int t90;
             t90 = soulshale.EventSupport.runPlain(t2, t46, t88);
             return t90;
+        } finally {
+            soulshale.internal.Canon.exit();
+        }
+    }
+
+    @org.teavm.interop.Export(name = "soulshale:guest/callbacks#on-track-entity-event")
+    public static int callbacks$onTrackEntityEvent(int p0) {
+        soulshale.internal.Canon.enter();
+        try {
+            int t1 = p0 + 0;
+            int t2 = org.teavm.interop.Address.fromInt(t1).getInt();
+            int t3 = p0 + 8;
+            long t4 = org.teavm.interop.Address.fromInt(t3).getLong();
+            int t5 = p0 + 16;
+            int t6 = t5 + 0;
+            int t7 = t6 + 0;
+            int t8 = org.teavm.interop.Address.fromInt(t7).getInt();
+            int t9 = t6 + 4;
+            int t10 = org.teavm.interop.Address.fromInt(t9).getInt();
+            soulshale.wit.CoreTypes.EventHeader t11 = new soulshale.wit.CoreTypes.EventHeader(t8, t10);
+            int t12 = t5 + 8;
+            int t13 = t12 + 0;
+            long t14 = org.teavm.interop.Address.fromInt(t13).getLong();
+            int t15 = t12 + 8;
+            long t16 = org.teavm.interop.Address.fromInt(t15).getLong();
+            soulshale.wit.CoreTypes.Uuid t17 = new soulshale.wit.CoreTypes.Uuid(t14, t16);
+            int t18 = t5 + 24;
+            int t19 = t18 + 0;
+            long t20 = org.teavm.interop.Address.fromInt(t19).getLong();
+            int t21 = t18 + 8;
+            long t22 = org.teavm.interop.Address.fromInt(t21).getLong();
+            soulshale.wit.CoreTypes.Uuid t23 = new soulshale.wit.CoreTypes.Uuid(t20, t22);
+            int t24 = t5 + 40;
+            int t25 = org.teavm.interop.Address.fromInt(t24).getInt();
+            int t26 = t5 + 44;
+            boolean t27 = (org.teavm.interop.Address.fromInt(t26).getByte() != 0);
+            int t28 = t5 + 48;
+            int t29 = t28 + 0;
+            int t30 = t29 + 0;
+            int t31 = org.teavm.interop.Address.fromInt(t30).getInt();
+            int t32 = t29 + 4;
+            int t33 = org.teavm.interop.Address.fromInt(t32).getInt();
+            soulshale.wit.CoreTypes.WorldHandle t34 = new soulshale.wit.CoreTypes.WorldHandle(t31, t33);
+            int t35 = t28 + 8;
+            int t36 = t35 + 0;
+            double t37 = org.teavm.interop.Address.fromInt(t36).getDouble();
+            int t38 = t35 + 8;
+            double t39 = org.teavm.interop.Address.fromInt(t38).getDouble();
+            int t40 = t35 + 16;
+            double t41 = org.teavm.interop.Address.fromInt(t40).getDouble();
+            soulshale.wit.CoreTypes.Vec3 t42 = new soulshale.wit.CoreTypes.Vec3(t37, t39, t41);
+            int t43 = t28 + 32;
+            float t44 = org.teavm.interop.Address.fromInt(t43).getFloat();
+            int t45 = t28 + 36;
+            float t46 = org.teavm.interop.Address.fromInt(t45).getFloat();
+            soulshale.wit.CoreTypes.LocationRecord t47 = new soulshale.wit.CoreTypes.LocationRecord(t34, t42, t44, t46);
+            int t48 = t5 + 88;
+            int t49 = org.teavm.interop.Address.fromInt(t48).getInt();
+            soulshale.wit.EventsApi.TrackEntityEvent t50 = new soulshale.wit.EventsApi.TrackEntityEvent(t11, t17, t23, t25, t27, t47, t49);
+            int t51 = p0 + 16;
+            int t52 = t51 + 0;
+            int t53 = t52 + 0;
+            int t54 = org.teavm.interop.Address.fromInt(t53).getInt();
+            int t55 = t52 + 4;
+            int t56 = org.teavm.interop.Address.fromInt(t55).getInt();
+            soulshale.wit.CoreTypes.EventHeader t57 = new soulshale.wit.CoreTypes.EventHeader(t54, t56);
+            int t58 = t51 + 8;
+            int t59 = t58 + 0;
+            long t60 = org.teavm.interop.Address.fromInt(t59).getLong();
+            int t61 = t58 + 8;
+            long t62 = org.teavm.interop.Address.fromInt(t61).getLong();
+            soulshale.wit.CoreTypes.Uuid t63 = new soulshale.wit.CoreTypes.Uuid(t60, t62);
+            int t64 = t51 + 24;
+            int t65 = t64 + 0;
+            long t66 = org.teavm.interop.Address.fromInt(t65).getLong();
+            int t67 = t64 + 8;
+            long t68 = org.teavm.interop.Address.fromInt(t67).getLong();
+            soulshale.wit.CoreTypes.Uuid t69 = new soulshale.wit.CoreTypes.Uuid(t66, t68);
+            int t70 = t51 + 40;
+            int t71 = org.teavm.interop.Address.fromInt(t70).getInt();
+            int t72 = t51 + 44;
+            boolean t73 = (org.teavm.interop.Address.fromInt(t72).getByte() != 0);
+            int t74 = t51 + 48;
+            int t75 = t74 + 0;
+            int t76 = t75 + 0;
+            int t77 = org.teavm.interop.Address.fromInt(t76).getInt();
+            int t78 = t75 + 4;
+            int t79 = org.teavm.interop.Address.fromInt(t78).getInt();
+            soulshale.wit.CoreTypes.WorldHandle t80 = new soulshale.wit.CoreTypes.WorldHandle(t77, t79);
+            int t81 = t74 + 8;
+            int t82 = t81 + 0;
+            double t83 = org.teavm.interop.Address.fromInt(t82).getDouble();
+            int t84 = t81 + 8;
+            double t85 = org.teavm.interop.Address.fromInt(t84).getDouble();
+            int t86 = t81 + 16;
+            double t87 = org.teavm.interop.Address.fromInt(t86).getDouble();
+            soulshale.wit.CoreTypes.Vec3 t88 = new soulshale.wit.CoreTypes.Vec3(t83, t85, t87);
+            int t89 = t74 + 32;
+            float t90 = org.teavm.interop.Address.fromInt(t89).getFloat();
+            int t91 = t74 + 36;
+            float t92 = org.teavm.interop.Address.fromInt(t91).getFloat();
+            soulshale.wit.CoreTypes.LocationRecord t93 = new soulshale.wit.CoreTypes.LocationRecord(t80, t88, t90, t92);
+            int t94 = t51 + 88;
+            int t95 = org.teavm.interop.Address.fromInt(t94).getInt();
+            soulshale.wit.EventsApi.TrackEntityEvent t96 = new soulshale.wit.EventsApi.TrackEntityEvent(t57, t63, t69, t71, t73, t93, t95);
+            int t98;
+            t98 = soulshale.EventSupport.runPlain(t2, t50, t96);
+            return t98;
         } finally {
             soulshale.internal.Canon.exit();
         }

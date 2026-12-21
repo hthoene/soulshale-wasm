@@ -23,7 +23,7 @@ use std::sync::{Arc, Mutex, OnceLock, PoisonError, RwLock};
 use soulshale_abi::hosting::{ChildPlugin, Hosting, child_state};
 use soulshale_abi::scheduler::{Scheduler, TaskSpec};
 use soulshale_abi::{
-    ABI_MAJOR, ABI_MINOR, Ctx, HostRoot, Owner, PluginId, PluginInfo, Status, Str, owner,
+    ABI_MAJOR, ABI_MINOR, Bytes, Ctx, HostRoot, Owner, PluginId, PluginInfo, Status, Str, owner,
     panic_strategy, plugin_flag, status,
 };
 use wasmtime::component::Linker;
@@ -291,6 +291,7 @@ impl Layer {
             path.to_owned(),
             sha256,
             granted,
+            component.lang,
             limits,
             pre,
         ));
@@ -337,6 +338,7 @@ impl Layer {
             return Err(native::last_error(self.root).unwrap_or_else(|| format!("status {s}")));
         }
         guest.set_child(child);
+        self.translations(guest);
         guest.load().map_err(|f| {
             if f.code == status::PANICKED {
                 crashes::crashed(&self.dir, &guest.id);
@@ -351,6 +353,29 @@ impl Layer {
             self.enable_guest(guest, ctx)?;
         }
         Ok(())
+    }
+
+    /// Registers a guest's language files as its child's translations, as the server reads a
+    /// native package's `lang/` before its `load`. A file the server refuses is logged.
+    fn translations(&self, guest: &Guest) {
+        if guest.lang.is_empty() {
+            return;
+        }
+        let Some(t) = self.tables.translations else {
+            native::warn(&format!(
+                "{}: this server does not translate plugin texts; its lang/ files are unused",
+                guest.id
+            ));
+            return;
+        };
+        for (locale, json) in &guest.lang {
+            // SAFETY: the host's table; the string and bytes live during the call.
+            let s = unsafe { (t.add)(guest.child(), Str::new(locale), Bytes::new(json)) };
+            if s != status::OK {
+                let why = native::last_error(self.root).unwrap_or_else(|| format!("status {s}"));
+                native::warn(&format!("{}: lang/{locale}.json: {why}", guest.id));
+            }
+        }
     }
 
     fn enable_guest(&self, guest: &Arc<Guest>, ctx: Ctx) -> Result<(), String> {
