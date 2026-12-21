@@ -1,0 +1,110 @@
+name: release if changed
+
+# Releases the layer when its code changed since the newest release tag v<version> (anything but
+# Markdown, docs/, examples/, tests and .github/): sets the next version (the input, or the patch
+# version after the newest tag) in Cargo.toml, Cargo.lock and package/plugin.toml, commits that
+# to main, pushes the tag and publishes it with release.yml. Without changes, or when CI of the
+# head of main is not green, it publishes nothing. Started by hand (Actions > release if changed >
+# Run workflow) or by the Soulshale release train when it cuts a server release, which then pins
+# the new release (scripts/release/pin-layer.sh wasm <version> in the server repository).
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release (e.g. 0.2.0); empty = the next patch version
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-if-changed
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      # The version commit on main and the tag.
+      contents: write
+      actions: read
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Changes since the newest release
+        id: changes
+        run: |
+          last="$(git tag -l 'v*' --sort=-v:refname | head -n 1)"
+          [[ -n "$last" ]]
+          changed="$(git diff --name-only "$last" HEAD -- . ':!*.md' ':!docs' ':!examples' ':!tests' \
+              ':!crates/*/tests' ':!.github')"
+          echo "last=$last" >> "$GITHUB_OUTPUT"
+          if [[ -z "$changed" ]]; then
+            echo "::notice::No code changes since $last: nothing to release"
+          else
+            printf 'Changed since %s:\n%s\n' "$last" "$changed"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: CI of the head is green
+        if: steps.changes.outputs.changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          result="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&event=push" \
+              -q '[.workflow_runs[] | select(.status == "completed")][0].conclusion // "none"')"
+          if [[ "$result" != success ]]; then
+            echo "::error::CI of $GITHUB_SHA on main is '$result', not green: nothing released"
+            exit 1
+          fi
+      - run: rustup toolchain install --profile minimal
+        if: steps.changes.outputs.changed
+      - name: Version commit and tag
+        id: release
+        if: steps.changes.outputs.changed
+        env:
+          LAST: ${{ steps.changes.outputs.last }}
+          INPUT: ${{ inputs.version }}
+        run: |
+          old="$(sed -n 's/^version = "\(.*\)"/\1/p' package/plugin.toml)"
+          version="${INPUT#v}"
+          if [[ -z "$version" ]]; then
+            [[ "${LAST#v}" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]] \
+              || { echo "::error::$LAST is no x.y.z version: give the version"; exit 1; }
+            version="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.$((BASH_REMATCH[3] + 1))"
+          fi
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] \
+            || { echo "::error::not a version: $version"; exit 1; }
+          if git rev-parse -q --verify "refs/tags/v$version" > /dev/null; then
+            echo "::error::v$version exists already"
+            exit 1
+          fi
+          if [[ "$old" != "$version" ]]; then
+            sed -i "s/^version = \"$old\"$/version = \"$version\"/" package/plugin.toml
+            sed -i "0,/^version = \"$old\"$/s//version = \"$version\"/" Cargo.toml
+            cargo update --workspace
+            [[ -z "$(git status --porcelain -- . ':!Cargo.toml' ':!Cargo.lock' ':!package/plugin.toml')" ]]
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -qam "Set the layer version to $version for its release"
+          fi
+          git tag "v$version"
+          # Fails when main moved meanwhile: start it again.
+          git push --atomic origin "HEAD:refs/heads/main" "refs/tags/v$version"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+
+  release:
+    needs: prepare
+    if: needs.prepare.outputs.tag
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    uses: ./.github/workflows/release.yml
+    with:
+      tag: ${{ needs.prepare.outputs.tag }}
