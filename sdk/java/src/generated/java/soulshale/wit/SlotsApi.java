@@ -171,28 +171,40 @@ public final class SlotsApi {
          * this field have none.
          */
         public int flags;
+        /**
+         * Since 1.14. Identifies the settings its values depend on (0 set by the host: not
+         * told). With a key on every density function of a world the host keeps what it
+         * searches with them (the stronghold positions) for the next start, which otherwise
+         * searches again. The key must change with everything besides the plugin's library
+         * and version, the host's version, the density function type and the `GenWorld`
+         * that changes a value: a hash of the configuration in effect, of other files read.
+         * Any number but 0 when there is nothing of that kind. Records that end before this
+         * field have none.
+         */
+        public long key;
 
         /** A record of zero values. */
         public DensityInstance() {
         }
 
         /** A record of these values. */
-        public DensityInstance(long instance, float min, float max, int axes, int flags) {
+        public DensityInstance(long instance, float min, float max, int axes, int flags, long key) {
             this.instance = instance;
             this.min = min;
             this.max = max;
             this.axes = axes;
             this.flags = flags;
+            this.key = key;
         }
 
         @Override
         public boolean equals(Object other) {
-            return other instanceof DensityInstance o && instance == o.instance && min == o.min && max == o.max && axes == o.axes && flags == o.flags;
+            return other instanceof DensityInstance o && instance == o.instance && min == o.min && max == o.max && axes == o.axes && flags == o.flags && key == o.key;
         }
 
         @Override
         public int hashCode() {
-            return java.util.Objects.hash(instance, min, max, axes, flags);
+            return java.util.Objects.hash(instance, min, max, axes, flags, key);
         }
     }
 
@@ -303,13 +315,18 @@ public final class SlotsApi {
          * The world's biome keys by numeric biome id (registry order).
          */
         public java.util.List<String> biomes;
+        /**
+         * Since 1.15, present when `size` covers it. The UUID of the world
+         * (`WorldInfo::uid`); nil where `name` is empty.
+         */
+        public soulshale.wit.CoreTypes.Uuid uid;
 
         /** A record of zero values. */
         public GenWorld() {
         }
 
         /** A record of these values. */
-        public GenWorld(String dimension, int minY, int height, long seed, String name, String generatorId, java.util.List<String> biomes) {
+        public GenWorld(String dimension, int minY, int height, long seed, String name, String generatorId, java.util.List<String> biomes, soulshale.wit.CoreTypes.Uuid uid) {
             this.dimension = dimension;
             this.minY = minY;
             this.height = height;
@@ -317,6 +334,7 @@ public final class SlotsApi {
             this.name = name;
             this.generatorId = generatorId;
             this.biomes = biomes;
+            this.uid = uid;
         }
     }
 
@@ -399,7 +417,7 @@ public final class SlotsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:slots/api@2.13.0", name = "player-data")
+    @org.teavm.interop.Import(module = "soulshale:slots/api@2.15.0", name = "player-data")
     private static native void playerData$(long p0, int p1, int p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -427,7 +445,7 @@ public final class SlotsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:slots/api@2.13.0", name = "mark-post-processing")
+    @org.teavm.interop.Import(module = "soulshale:slots/api@2.15.0", name = "mark-post-processing")
     private static native void markPostProcessing$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11, int p12, int p13);
 
     /**
@@ -518,7 +536,7 @@ public final class SlotsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:slots/api@2.13.0", name = "density-function")
+    @org.teavm.interop.Import(module = "soulshale:slots/api@2.15.0", name = "density-function")
     private static native void densityFunction$(int p0, int p1, long p2, int p3, int p4, int p5, int p6);
 
     /**

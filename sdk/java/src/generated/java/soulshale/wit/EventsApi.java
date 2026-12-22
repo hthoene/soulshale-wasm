@@ -497,6 +497,10 @@ package soulshale.wit;
  * - `unleash_reason::DISTANCE = 2`
  * - `unleash_reason::LEASHED_GONE = 3`
  * - `unleash_reason::UNKNOWN = 4`
+ * - `fail_move_flag::ALLOWED = 1`
+ * - `fail_move_flag::WARN = 2`
+ * - `fail_move_flag::CLIPPED = 4`
+ * - `fail_move_flag::UNLOADED_CHUNK = 8`
  * - `knockback_cause::DAMAGE = 0`
  * - `knockback_cause::ENTITY_ATTACK = 1`
  * - `knockback_cause::EXPLOSION = 2`
@@ -5002,13 +5006,19 @@ public final class EventsApi {
          * the protocol allows is ignored.
          */
         public int profileOut;
+        /**
+         * Since 1.46. `hostname` with the host exactly as the client sent it, up to a NUL:
+         * clients since 26.4 append what the player typed when it leads elsewhere
+         * (`mc.example.org.?_o=example.org%3A25565:25565`, Paper's `getHostname`).
+         */
+        public String handshakeHost;
 
         /** A record of zero values. */
         public LoginEvent() {
         }
 
         /** A record of these values. */
-        public LoginEvent(soulshale.wit.CoreTypes.EventHeader header, soulshale.wit.CoreTypes.Uuid player, String name, String address, int reason, String message, int messageOut, String hostname, String properties, int profileOut) {
+        public LoginEvent(soulshale.wit.CoreTypes.EventHeader header, soulshale.wit.CoreTypes.Uuid player, String name, String address, int reason, String message, int messageOut, String hostname, String properties, int profileOut, String handshakeHost) {
             this.header = header;
             this.player = player;
             this.name = name;
@@ -5019,6 +5029,7 @@ public final class EventsApi {
             this.hostname = hostname;
             this.properties = properties;
             this.profileOut = profileOut;
+            this.handshakeHost = handshakeHost;
         }
     }
 
@@ -7347,7 +7358,7 @@ public final class EventsApi {
          */
         public String address;
         /**
-         * The host name and port the client connected to.
+         * The host name and port the client connected to (e.g. `mc.example.org:25565`).
          */
         public String hostname;
         /**
@@ -7402,13 +7413,18 @@ public final class EventsApi {
          * The protocol version the client compares with its own; changeable.
          */
         public int protocol;
+        /**
+         * Since 1.46. `hostname` with the host exactly as the client sent it, up to a NUL
+         * (`LoginEvent::handshake_host`).
+         */
+        public String handshakeHost;
 
         /** A record of zero values. */
         public ServerListPingEvent() {
         }
 
         /** A record of these values. */
-        public ServerListPingEvent(soulshale.wit.CoreTypes.EventHeader header, String address, String hostname, int clientProtocol, String motd, int motdOut, int online, int max, boolean hidePlayers, String sample, int sampleOut, String favicon, int faviconOut, String version, int versionOut, int protocol) {
+        public ServerListPingEvent(soulshale.wit.CoreTypes.EventHeader header, String address, String hostname, int clientProtocol, String motd, int motdOut, int online, int max, boolean hidePlayers, String sample, int sampleOut, String favicon, int faviconOut, String version, int versionOut, int protocol, String handshakeHost) {
             this.header = header;
             this.address = address;
             this.hostname = hostname;
@@ -7425,6 +7441,7 @@ public final class EventsApi {
             this.version = version;
             this.versionOut = versionOut;
             this.protocol = protocol;
+            this.handshakeHost = handshakeHost;
         }
     }
 
@@ -8909,7 +8926,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.45.0", name = "subscribe")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.47.0", name = "subscribe")
     private static native void subscribe$(int p0, int p1, int p2, int p3, int p4, long p5, int p6);
 
     /**
@@ -8940,7 +8957,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.45.0", name = "unsubscribe")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.47.0", name = "unsubscribe")
     private static native void unsubscribe$(long p0, int p1);
 
     /**
@@ -8965,7 +8982,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.45.0", name = "kind-of")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.47.0", name = "kind-of")
     private static native void kindOf$(int p0, int p1, int p2);
 
     /**
@@ -8995,7 +9012,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.45.0", name = "fire")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.47.0", name = "fire")
     private static native void fire$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -9029,7 +9046,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.45.0", name = "fired-kinds")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.47.0", name = "fired-kinds")
     private static native void firedKinds$(int p0);
 
     /**
@@ -9064,7 +9081,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.45.0", name = "take-stages")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.47.0", name = "take-stages")
     private static native void takeStages$(int p0, int p1);
 
     /**
@@ -9098,7 +9115,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.45.0", name = "fire-voice")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.47.0", name = "fire-voice")
     private static native void fireVoice$(int p0, long p1, long p2, int p3, int p4);
 
     /**
@@ -9130,7 +9147,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.45.0", name = "set-armed")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.47.0", name = "set-armed")
     private static native void setArmed$(long p0, int p1, int p2);
 
     /**

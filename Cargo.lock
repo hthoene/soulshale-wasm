@@ -1540,21 +1540,21 @@ dependencies = [
 
 [[package]]
 name = "soulshale-abi"
-version = "0.1.0-beta.35"
-source = "git+https://github.com/hthoene/soulshale?rev=282e37086833300d3f947c4486ceb6ddd718111e#282e37086833300d3f947c4486ceb6ddd718111e"
+version = "0.1.0-beta.36"
+source = "git+https://github.com/hthoene/soulshale?rev=a609e2e48f6e94fc8b5ad57a520ee400d2973df6#a609e2e48f6e94fc8b5ad57a520ee400d2973df6"
 
 [[package]]
 name = "soulshale-conformance"
-version = "0.1.0-beta.35"
-source = "git+https://github.com/hthoene/soulshale?rev=282e37086833300d3f947c4486ceb6ddd718111e#282e37086833300d3f947c4486ceb6ddd718111e"
+version = "0.1.0-beta.36"
+source = "git+https://github.com/hthoene/soulshale?rev=a609e2e48f6e94fc8b5ad57a520ee400d2973df6#a609e2e48f6e94fc8b5ad57a520ee400d2973df6"
 dependencies = [
  "soulshale-abi",
 ]
 
 [[package]]
 name = "soulshale-handover"
-version = "0.1.0-beta.35"
-source = "git+https://github.com/hthoene/soulshale?rev=282e37086833300d3f947c4486ceb6ddd718111e#282e37086833300d3f947c4486ceb6ddd718111e"
+version = "0.1.0-beta.36"
+source = "git+https://github.com/hthoene/soulshale?rev=a609e2e48f6e94fc8b5ad57a520ee400d2973df6#a609e2e48f6e94fc8b5ad57a520ee400d2973df6"
 dependencies = [
  "log",
  "loom",
@@ -1564,17 +1564,17 @@ dependencies = [
 [[package]]
 name = "soulshale-keys"
 version = "1.0.0"
-source = "git+https://github.com/hthoene/soulshale?rev=282e37086833300d3f947c4486ceb6ddd718111e#282e37086833300d3f947c4486ceb6ddd718111e"
+source = "git+https://github.com/hthoene/soulshale?rev=a609e2e48f6e94fc8b5ad57a520ee400d2973df6#a609e2e48f6e94fc8b5ad57a520ee400d2973df6"
 
 [[package]]
 name = "soulshale-nbt"
-version = "0.1.0-beta.35"
-source = "git+https://github.com/hthoene/soulshale?rev=282e37086833300d3f947c4486ceb6ddd718111e#282e37086833300d3f947c4486ceb6ddd718111e"
+version = "0.1.0-beta.36"
+source = "git+https://github.com/hthoene/soulshale?rev=a609e2e48f6e94fc8b5ad57a520ee400d2973df6#a609e2e48f6e94fc8b5ad57a520ee400d2973df6"
 
 [[package]]
 name = "soulshale-platform"
-version = "0.1.0-beta.35"
-source = "git+https://github.com/hthoene/soulshale?rev=282e37086833300d3f947c4486ceb6ddd718111e#282e37086833300d3f947c4486ceb6ddd718111e"
+version = "0.1.0-beta.36"
+source = "git+https://github.com/hthoene/soulshale?rev=a609e2e48f6e94fc8b5ad57a520ee400d2973df6#a609e2e48f6e94fc8b5ad57a520ee400d2973df6"
 dependencies = [
  "getrandom 0.4.3",
  "jiff",
@@ -1592,7 +1592,7 @@ dependencies = [
 [[package]]
 name = "soulshale-plugin"
 version = "1.0.1"
-source = "git+https://github.com/hthoene/soulshale?rev=282e37086833300d3f947c4486ceb6ddd718111e#282e37086833300d3f947c4486ceb6ddd718111e"
+source = "git+https://github.com/hthoene/soulshale?rev=a609e2e48f6e94fc8b5ad57a520ee400d2973df6#a609e2e48f6e94fc8b5ad57a520ee400d2973df6"
 dependencies = [
  "soulshale-abi",
  "soulshale-keys",
@@ -1600,8 +1600,8 @@ dependencies = [
 
 [[package]]
 name = "soulshale-plugin-host"
-version = "0.1.0-beta.35"
-source = "git+https://github.com/hthoene/soulshale?rev=282e37086833300d3f947c4486ceb6ddd718111e#282e37086833300d3f947c4486ceb6ddd718111e"
+version = "0.1.0-beta.36"
+source = "git+https://github.com/hthoene/soulshale?rev=a609e2e48f6e94fc8b5ad57a520ee400d2973df6#a609e2e48f6e94fc8b5ad57a520ee400d2973df6"
 dependencies = [
  "arc-swap",
  "log",

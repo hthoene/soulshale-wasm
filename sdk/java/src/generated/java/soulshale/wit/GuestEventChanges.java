@@ -38,7 +38,7 @@ public final class GuestEventChanges {
     public static void changedLoginEvent(soulshale.wit.EventsApi.LoginEvent event) {
         long m = soulshale.internal.Canon.mark();
         try {
-            int t1 = soulshale.internal.Canon.alloc(80, 8);
+            int t1 = soulshale.internal.Canon.alloc(88, 8);
             int t2 = t1 + 0;
             int t3 = t2 + 0;
             int t4 = t3 + 0;
@@ -76,6 +76,10 @@ public final class GuestEventChanges {
             org.teavm.interop.Address.fromInt(t19 + 4).putInt(soulshale.internal.Canon.length);
             int t21 = t2 + 72;
             org.teavm.interop.Address.fromInt(t21).putInt(event.profileOut);
+            int t22 = t2 + 76;
+            int t23 = soulshale.internal.Canon.string(event.handshakeHost);
+            org.teavm.interop.Address.fromInt(t22).putInt(t23);
+            org.teavm.interop.Address.fromInt(t22 + 4).putInt(soulshale.internal.Canon.length);
             changedLoginEvent$(t1);
         } finally {
             soulshale.internal.Canon.release(m);
@@ -3909,7 +3913,7 @@ public final class GuestEventChanges {
     public static void changedServerListPingEvent(soulshale.wit.EventsApi.ServerListPingEvent event) {
         long m = soulshale.internal.Canon.mark();
         try {
-            int t1 = soulshale.internal.Canon.alloc(92, 4);
+            int t1 = soulshale.internal.Canon.alloc(100, 4);
             int t2 = t1 + 0;
             int t3 = t2 + 0;
             int t4 = t3 + 0;
@@ -3958,6 +3962,10 @@ public final class GuestEventChanges {
             org.teavm.interop.Address.fromInt(t25).putInt(event.versionOut);
             int t26 = t2 + 88;
             org.teavm.interop.Address.fromInt(t26).putInt(event.protocol);
+            int t27 = t2 + 92;
+            int t28 = soulshale.internal.Canon.string(event.handshakeHost);
+            org.teavm.interop.Address.fromInt(t27).putInt(t28);
+            org.teavm.interop.Address.fromInt(t27 + 4).putInt(soulshale.internal.Canon.length);
             changedServerListPingEvent$(t1);
         } finally {
             soulshale.internal.Canon.release(m);

@@ -1827,6 +1827,21 @@ public final class Abi {
         public static final int EAST = 5;
     }
 
+    /** The constants {@code fail_move_flag::…}. */
+    public static final class FailMoveFlag {
+        private FailMoveFlag() {
+        }
+
+        /** {@code fail_move_flag::ALLOWED} */
+        public static final int ALLOWED = 1;
+        /** {@code fail_move_flag::WARN} */
+        public static final int WARN = 2;
+        /** {@code fail_move_flag::CLIPPED} */
+        public static final int CLIPPED = 4;
+        /** {@code fail_move_flag::UNLOADED_CHUNK} */
+        public static final int UNLOADED_CHUNK = 8;
+    }
+
     /** The constants {@code fake_player_limits::…}. */
     public static final class FakePlayerLimits {
         private FakePlayerLimits() {
@@ -4575,6 +4590,8 @@ public final class Abi {
         public static final int LOADED = 1;
         /** {@code world_flag::EXTRA} */
         public static final int EXTRA = 2;
+        /** {@code world_flag::FLAT} */
+        public static final int FLAT = 4;
     }
 
     /** The constants {@code world_prop::…}. */

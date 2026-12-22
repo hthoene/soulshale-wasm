@@ -9,20 +9,20 @@
 //     soulshale:blocks@2.14.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.4.0
-//     soulshale:players@2.22.0
+//     soulshale:players@2.24.0
 //     soulshale:client@2.2.0
 //     soulshale:commands@2.8.0
 //     soulshale:data@2.8.0
 //     soulshale:entities@2.24.0
-//     soulshale:events@2.45.0
+//     soulshale:events@2.47.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:network@2.6.0
 //     soulshale:services@2.1.0
-//     soulshale:slots@2.13.0
+//     soulshale:slots@2.15.0
 //     soulshale:lifecycle@2.1.0
 //     soulshale:scoreboard@2.1.0
-//     soulshale:server@2.10.0
-//     soulshale:worlds@2.19.0
+//     soulshale:server@2.11.0
+//     soulshale:worlds@2.21.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.8.0
 //     soulshale:menu-targets@2.2.0
@@ -280,7 +280,7 @@ func ChangedLoginEvent(event soulshale_events_api.LoginEvent) {
 	pinner := &runtime.Pinner{}
 	defer pinner.Unpin()
 
-	returnArea := uintptr(witRuntime.Allocate(pinner, (32 + 12*4), 8))
+	returnArea := uintptr(witRuntime.Allocate(pinner, (32 + 14*4), 8))
 	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 0)) = int32(((event).Header).Kind)
 	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)) = int32(((event).Header).Cancelled)
 	*(*int64)(unsafe.Add(unsafe.Pointer(returnArea), 8)) = int64(((event).Player).Hi)
@@ -308,6 +308,10 @@ func ChangedLoginEvent(event soulshale_events_api.LoginEvent) {
 	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (24 + 11*4))) = uint32(uint32(len((event).Properties)))
 	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (24 + 10*4))) = uint32(uintptr(uintptr(utf83)))
 	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), (24 + 12*4))) = int32((event).ProfileOut)
+	utf84 := unsafe.Pointer(unsafe.StringData((event).HandshakeHost))
+	pinner.Pin(utf84)
+	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (24 + 14*4))) = uint32(uint32(len((event).HandshakeHost)))
+	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (24 + 13*4))) = uint32(uintptr(uintptr(utf84)))
 	wasm_import_changed_login_event(returnArea)
 
 }
@@ -3067,7 +3071,7 @@ func ChangedServerListPingEvent(event soulshale_events_api.ServerListPingEvent) 
 	pinner := &runtime.Pinner{}
 	defer pinner.Unpin()
 
-	returnArea := uintptr(witRuntime.Allocate(pinner, (32 + 15*4), 4))
+	returnArea := uintptr(witRuntime.Allocate(pinner, (32 + 17*4), 4))
 	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 0)) = int32(((event).Header).Kind)
 	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)) = int32(((event).Header).Cancelled)
 	utf8 := unsafe.Pointer(unsafe.StringData((event).Address))
@@ -3109,6 +3113,10 @@ func ChangedServerListPingEvent(event soulshale_events_api.ServerListPingEvent) 
 	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (24 + 13*4))) = uint32(uintptr(uintptr(utf84)))
 	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), (24 + 15*4))) = int32((event).VersionOut)
 	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), (28 + 15*4))) = (event).Protocol
+	utf85 := unsafe.Pointer(unsafe.StringData((event).HandshakeHost))
+	pinner.Pin(utf85)
+	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (32 + 16*4))) = uint32(uint32(len((event).HandshakeHost)))
+	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (32 + 15*4))) = uint32(uintptr(uintptr(utf85)))
 	wasm_import_changed_server_list_ping_event(returnArea)
 
 }

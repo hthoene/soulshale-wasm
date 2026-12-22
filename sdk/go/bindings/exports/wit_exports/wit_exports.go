@@ -9,20 +9,20 @@
 //     soulshale:blocks@2.14.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.4.0
-//     soulshale:players@2.22.0
+//     soulshale:players@2.24.0
 //     soulshale:client@2.2.0
 //     soulshale:commands@2.8.0
 //     soulshale:data@2.8.0
 //     soulshale:entities@2.24.0
-//     soulshale:events@2.45.0
+//     soulshale:events@2.47.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:network@2.6.0
 //     soulshale:services@2.1.0
-//     soulshale:slots@2.13.0
+//     soulshale:slots@2.15.0
 //     soulshale:lifecycle@2.1.0
 //     soulshale:scoreboard@2.1.0
-//     soulshale:server@2.10.0
-//     soulshale:worlds@2.19.0
+//     soulshale:server@2.11.0
+//     soulshale:worlds@2.21.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.8.0
 //     soulshale:menu-targets@2.2.0
@@ -450,7 +450,7 @@ func wasm_export_soulshale_guest_callbacks_density_create_fn(arg0 uintptr) uintp
 	}
 
 	witRuntime.Unpin()
-	result3 := export_soulshale_guest_callbacks.DensityCreateFn(uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 0))), uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), 8))), soulshale_slots_api.GenWorld{Dimension: value, MinY: *(*int32)(unsafe.Add(unsafe.Pointer(arg0), (16 + 2*4))), Height: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), (20 + 2*4)))), Seed: *(*int64)(unsafe.Add(unsafe.Pointer(arg0), (24 + 2*4))), Name: value0, GeneratorId: value1, Biomes: result}, soulshale_slots_api.DensityInstance{Instance: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), (32 + 8*4)))), Min: *(*float32)(unsafe.Add(unsafe.Pointer(arg0), (40 + 8*4))), Max: *(*float32)(unsafe.Add(unsafe.Pointer(arg0), (44 + 8*4))), Axes: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), (48 + 8*4)))), Flags: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), (52 + 8*4))))})
+	result3 := export_soulshale_guest_callbacks.DensityCreateFn(uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 0))), uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), 8))), soulshale_slots_api.GenWorld{Dimension: value, MinY: *(*int32)(unsafe.Add(unsafe.Pointer(arg0), (16 + 2*4))), Height: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), (20 + 2*4)))), Seed: *(*int64)(unsafe.Add(unsafe.Pointer(arg0), (24 + 2*4))), Name: value0, GeneratorId: value1, Biomes: result, Uid: soulshale_core_types.Uuid{Hi: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), (32 + 8*4)))), Lo: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), (40 + 8*4))))}}, soulshale_slots_api.DensityInstance{Instance: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), (48 + 8*4)))), Min: *(*float32)(unsafe.Add(unsafe.Pointer(arg0), (56 + 8*4))), Max: *(*float32)(unsafe.Add(unsafe.Pointer(arg0), (60 + 8*4))), Axes: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), (64 + 8*4)))), Flags: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), (68 + 8*4)))), Key: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), (72 + 8*4))))})
 
 	switch result3.Tag() {
 	case witTypes.ResultOk:
@@ -461,6 +461,7 @@ func wasm_export_soulshale_guest_callbacks_density_create_fn(arg0 uintptr) uintp
 		*(*float32)(unsafe.Add(unsafe.Pointer(exportReturnArea), 20)) = (payload).Max
 		*(*int32)(unsafe.Add(unsafe.Pointer(exportReturnArea), 24)) = int32((payload).Axes)
 		*(*int32)(unsafe.Add(unsafe.Pointer(exportReturnArea), 28)) = int32((payload).Flags)
+		*(*int64)(unsafe.Add(unsafe.Pointer(exportReturnArea), 32)) = int64((payload).Key)
 
 	case witTypes.ResultErr:
 		payload := result3.Err()

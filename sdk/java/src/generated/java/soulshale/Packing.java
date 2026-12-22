@@ -1903,7 +1903,8 @@ final class Packing {
         String f7 = r.str();
         String f8 = r.str();
         int f9 = r.s32();
-        return new soulshale.wit.EventsApi.LoginEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8, f9);
+        String f10 = r.str();
+        return new soulshale.wit.EventsApi.LoginEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8, f9, f10);
     }
 
     static boolean changedLoginEvent(soulshale.wit.EventsApi.LoginEvent a, soulshale.wit.EventsApi.LoginEvent b) {
@@ -2933,7 +2934,8 @@ final class Packing {
         String f13 = r.str();
         int f14 = r.s32();
         int f15 = r.s32();
-        return new soulshale.wit.EventsApi.ServerListPingEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12, f13, f14, f15);
+        String f16 = r.str();
+        return new soulshale.wit.EventsApi.ServerListPingEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12, f13, f14, f15, f16);
     }
 
     static boolean changedServerListPingEvent(soulshale.wit.EventsApi.ServerListPingEvent a, soulshale.wit.EventsApi.ServerListPingEvent b) {
