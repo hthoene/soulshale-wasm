@@ -62,7 +62,8 @@ plugin:
 | Capability | What it allows |
 |---|---|
 | `commands.console` | Running console commands |
-| `commands.run` | Running commands as the console, a player, an entity or a command block, changing a command somebody else runs and refusing one of the console |
+| `commands.run` | Running commands as the console, a player, an entity or a command block, changing a command somebody else runs, and writing commands into blocks, entities, items and structures (command blocks and their minecarts, signs that run a command) or advancements that run a function |
+| `commands.watch` | Seeing the command lines that players, the console and command blocks run, and refusing them |
 | `commands.storage` | Writing the command storage (`/data ... storage`), which all data packs and plugins share |
 | `commands.permissions` | Giving players, or everyone, permission nodes that are not the plugin's own |
 | `network.packets` | Raw packets |
@@ -93,6 +94,16 @@ Without approval a plugin may still set defaults and grants for its own permissi
 that start with its id: `my-plugin.use` or `myplugin.use` for the id `my-plugin`. Nodes of the
 server (`minecraft.…`, `bukkit.…`, `soulshale.…`) and of other installed plugins stay closed to
 it, even with `commands.permissions`.
+
+Data without a command needs no approval: signs, containers, spawners, entities, items and
+structures work as before. When data does hold a command, the whole call answers `DENIED` and
+nothing is written.
+
+A plugin always gets the commands it adds itself. Without `commands.watch` it may add handlers
+for the command events (`PLAYER_COMMAND`, `SERVER_COMMAND`, `BLOCK_COMMAND`, `UNKNOWN_COMMAND`,
+`TAB_COMPLETE`), but they are not called; the same goes for `COOKIE_RESPONSE` without
+`players.cookies`. `/wasm` stays yours: no plugin sees, refuses or changes it, whatever its
+capabilities.
 
 When a plugin asks for a dangerous capability you have not granted, it does not load. The
 console shows the exact command, `/wasm grant my-plugin commands.console` (the plugin reloads),

@@ -22,6 +22,7 @@ pub const MAX_KEPT: usize = 1024;
 const STACK: usize = 0;
 const CONTAINER: usize = 1;
 const CAPTURE: usize = 2;
+const TEMPLATE: usize = 3;
 
 /// A chunk a guest keeps loaded: the world's index and the chunk's place.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -87,6 +88,40 @@ impl Cx<'_> {
             let _ = unsafe { (items.components)(self.plugin(), host, &raw const sink) };
         }
         bytes
+    }
+
+    /// The stack of a network form as NBT.
+    pub(crate) fn wire_nbt(&self, wire: &[u8]) -> Option<Vec<u8>> {
+        let items = crate::layer()?.tables.items?;
+        let mut stack = 0u64;
+        // SAFETY: the host's table; the bytes and the result live during the call.
+        let made =
+            unsafe { (items.from_wire)(self.plugin(), Bytes::new(wire), (&raw mut stack).cast()) };
+        if made != status::OK || stack == 0 {
+            return None;
+        }
+        let nbt = crate::native::read_bytes(|sink| {
+            // SAFETY: the host's table and the stack made above.
+            unsafe { (items.to_nbt)(self.plugin(), stack, sink) }
+        });
+        // SAFETY: as above; nothing else has the handle.
+        let _ = unsafe { (items.release)(self.plugin(), stack) };
+        nbt.ok()
+    }
+
+    /// The host's handle of a guest's structure template.
+    pub(crate) fn template(&self, id: u64) -> Option<u64> {
+        self.state.handles.get(TEMPLATE, id)
+    }
+
+    /// The structure file of a host's template.
+    pub(crate) fn template_file(&self, host: u64) -> Option<Vec<u8>> {
+        let structures = crate::layer()?.tables.structures?;
+        crate::native::read_bytes(|sink| {
+            // SAFETY: the host's table; the sink lives during the call.
+            unsafe { (structures.save)(self.plugin(), host, sink) }
+        })
+        .ok()
     }
 
     fn template_bytes(&self, host: u64) -> usize {

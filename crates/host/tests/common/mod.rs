@@ -211,6 +211,10 @@ unsafe extern "C" fn root_interface(
             core::ptr::from_ref(&ITEMS).cast(),
             fake::f_items::TABLE.minor,
         ),
+        "soulshale.structures" => (
+            core::ptr::from_ref(&STRUCTURES).cast(),
+            fake::f_structures::TABLE.minor,
+        ),
         other => match fake::table(other) {
             Some(t) => t,
             None => return core::ptr::null(),
@@ -616,6 +620,28 @@ pub fn server_command(line: &str) -> bool {
     e.header.cancelled != 0
 }
 
+/// The player Alex writes a sign: the lines the handlers set.
+#[allow(dead_code, reason = "not every test binary uses it")]
+pub fn sign_change() -> Option<String> {
+    let mut new = None;
+    let out = text_out(&mut new);
+    let mut e = soulshale_abi::events::SignChangeEvent {
+        header: EventHeader {
+            size: soulshale_abi::size_of::<soulshale_abi::events::SignChangeEvent>(),
+            kind: event::SIGN_CHANGE,
+            cancelled: 0,
+        },
+        world: soulshale_abi::WorldHandle::NONE,
+        player: Uuid::from_u128(7),
+        pos: soulshale_abi::BlockPos { x: 0, y: 64, z: 0 },
+        front: 1,
+        lines: Items::EMPTY,
+        lines_out: &raw const out,
+    };
+    fire(&raw mut e.header);
+    new
+}
+
 /// What the handlers of a login left: refused, the message and the profile they set.
 pub type Login = (bool, Option<String>, Option<String>);
 
@@ -767,6 +793,41 @@ unsafe extern "C" fn to_snbt(_plugin: PluginId, stack: u64, out: *mut StrBuf) ->
 static ITEMS: soulshale_abi::items::Items = soulshale_abi::items::Items {
     to_snbt,
     ..fake::f_items::TABLE
+};
+
+/// The files of the structure templates guests loaded; a handle is the place in it plus one.
+static TEMPLATES: Mutex<Vec<Vec<u8>>> = Mutex::new(Vec::new());
+
+unsafe extern "C" fn load_template(
+    _plugin: PluginId,
+    nbt: soulshale_abi::Bytes,
+    out: *mut u64,
+) -> Status {
+    let mut all = TEMPLATES.lock().unwrap();
+    // SAFETY: the caller's bytes and result, valid for the call.
+    unsafe {
+        all.push(nbt.as_slice().to_vec());
+        *out = all.len() as u64;
+    }
+    status::OK
+}
+
+unsafe extern "C" fn save_template(
+    _plugin: PluginId,
+    template: u64,
+    out: *const soulshale_abi::ByteSink,
+) -> Status {
+    let all = TEMPLATES.lock().unwrap();
+    let file = &all[usize::try_from(template).unwrap() - 1];
+    // SAFETY: the caller's sink, valid for the call.
+    unsafe { ((*out).write)((*out).state, soulshale_abi::Bytes::new(file)) };
+    status::OK
+}
+
+static STRUCTURES: soulshale_abi::structures::Structures = soulshale_abi::structures::Structures {
+    load: load_template,
+    save: save_template,
+    ..fake::f_structures::TABLE
 };
 
 /// Runs `/wasm <args>` as a player (its replies land in `messages`) and answers its result.

@@ -7,7 +7,7 @@
 
 use std::fmt::Write as _;
 
-use crate::caps::{GUARDED, GUARDED_CANCELS, GUARDED_OUTS};
+use crate::caps::{COMMAND_LINES, GUARDED, GUARDED_CANCELS, GUARDED_EVENTS, GUARDED_OUTS};
 use crate::model::{
     Callback, CbKind, CbParam, CbRet, Function, Interface, Model, OutFn, OutRecord, Param,
     ParamKind, Ty,
@@ -23,9 +23,21 @@ const OVERRIDES: &[(&str, &str, &str)] = &[(
     "Ok(\"/data\".to_owned())",
 )];
 
-/// What the layer counts of a guest besides the call: `(interface, function, before, after)`.
+/// What the layer checks and counts of a guest besides the call: `(interface, function, before, after)`.
 /// The server's memory a guest causes has a limit like its own (`rt::Cx::room`).
 const COUNTED: &[(&str, &str, &str, &str)] = &[
+    (
+        "soulshale.commands",
+        "add",
+        "guard::own_names(&w_spec)?;",
+        "",
+    ),
+    (
+        "soulshale.events",
+        "subscribe",
+        "guard::subscribed(cx.state, w_spec.kind);",
+        "",
+    ),
     (
         "soulshale.items",
         "set_component",
@@ -107,6 +119,7 @@ pub fn generate(model: &Model) -> Result<String, String> {
     outs(&g, &mut out);
     guarded_outs(model, &mut out)?;
     guarded_cancels(model, &mut out)?;
+    guarded_events(model, &mut out)?;
     release(model, &mut out)?;
     Ok(out)
 }
@@ -566,7 +579,7 @@ fn event_changes(g: &Gen<'_>, out: &mut String) {
 fn events(g: &Gen<'_>, out: &mut String) {
     let _ = writeln!(
         out,
-        "/// Calls the guest's handler of the event's record.\nfn dispatch_event(e: &mut Entry<'_>, index: u32, user: u64, event: *mut soulshale_abi::EventHeader) -> Result<(), Fail> {{\n    let kind = unsafe {{ rt::deref(event) }}?.kind;\n    match kind {{"
+        "/// Calls the guest's handler of the event's record.\nfn dispatch_event(e: &mut Entry<'_>, index: u32, user: u64, event: *mut soulshale_abi::EventHeader) -> Result<(), Fail> {{\n    let kind = unsafe {{ rt::deref(event) }}?.kind;\n    if !guard::delivered(e.state(), kind, event) {{ return Ok(()); }}\n    match kind {{"
     );
     for (record, r) in g.model.event_records.iter().enumerate() {
         let kinds: Vec<String> = g
@@ -686,10 +699,16 @@ fn function(g: &Gen<'_>, out: &mut String, i: &Interface, f: &Function) -> Resul
             .iter()
             .filter(|c| c.interface == i.name && c.function == f.name)
         {
+            let params: Vec<String> = c.params.iter().map(|p| format!("&w_{p}")).collect();
             let _ = writeln!(
                 out,
-                "                if guard::{}(cx, &w_{}) {{ guard::require(cx.state, \"{}\", \"{}.{}\")?; }}",
-                c.guard, c.param, c.capability, i.name, f.name
+                "                if guard::{}(cx, {}) {{ guard::require(cx.state, \"{}\", \"{}.{} with {}\")?; }}",
+                c.guard,
+                params.join(", "),
+                c.capability,
+                i.name,
+                f.name,
+                c.what
             );
         }
         call(g, out, i, f)?;
@@ -883,9 +902,10 @@ fn outs(g: &Gen<'_>, out: &mut String) {
 fn guarded_outs(model: &Model, out: &mut String) -> Result<(), String> {
     let _ = writeln!(
         out,
-        "/// The out fields of events that need a capability: the event kind, the field's out\n/// record, the capability and what it does.\npub const GUARDED_OUTS: &[(u32, guard::OutField, &str, &str)] = &["
+        "/// The out fields of events that need a capability: the event kind, the field's out\n/// record, which texts need it (all without a function), the capability and what it does.\npub const GUARDED_OUTS: &[(u32, guard::OutField, Option<fn(&str) -> bool>, &str, &str)] = &["
     );
-    for (record, field, kinds, capability) in GUARDED_OUTS {
+    for (record, field, kinds, when, capability) in GUARDED_OUTS {
+        let when = when.map_or("None".to_owned(), |f| format!("Some(guard::{f})"));
         let native = &model
             .records
             .get(*record)
@@ -900,7 +920,7 @@ fn guarded_outs(model: &Model, out: &mut String) -> Result<(), String> {
                 .kind;
             let _ = writeln!(
                 out,
-                "    ({kind}, |e| unsafe {{ (*e.cast::<{native}>()).{field} }}.cast(), \"{capability}\", \"change {name}\"),"
+                "    ({kind}, |e| unsafe {{ (*e.cast::<{native}>()).{field} }}.cast(), {when}, \"{capability}\", \"change {name}\"),"
             );
         }
     }
@@ -923,6 +943,44 @@ fn guarded_cancels(model: &Model, out: &mut String) -> Result<(), String> {
         let _ = writeln!(
             out,
             "    ({kind}, {back}, \"{capability}\", \"decide {name}\"),"
+        );
+    }
+    let _ = writeln!(out, "];\n");
+    Ok(())
+}
+
+/// `GUARDED_EVENTS`: the events that need a capability; `COMMAND_LINES`: those with a command
+/// line.
+fn guarded_events(model: &Model, out: &mut String) -> Result<(), String> {
+    let find = |name: &str| {
+        let mut events = model.events.iter();
+        events
+            .find(|k| k.name == name)
+            .ok_or_else(|| format!("GUARDED_EVENTS: no event {name}"))
+    };
+    let _ = writeln!(
+        out,
+        "/// The events a guest gets only with a capability: the kind, the capability and what it\n/// does.\npub const GUARDED_EVENTS: &[(u32, &str, &str)] = &["
+    );
+    for (name, capability) in GUARDED_EVENTS {
+        let kind = find(name)?.kind;
+        let _ = writeln!(out, "    ({kind}, \"{capability}\", \"getting {name}\"),");
+    }
+    let _ = writeln!(
+        out,
+        "];\n\n/// The events with a command line: the kind and the line.\npub const COMMAND_LINES: &[(u32, guard::Line)] = &["
+    );
+    for (name, field) in COMMAND_LINES {
+        let event = find(name)?;
+        let native = &model
+            .records
+            .get(&event.record)
+            .ok_or_else(|| format!("COMMAND_LINES: no record of {name}"))?
+            .native;
+        let _ = writeln!(
+            out,
+            "    ({}, |e| unsafe {{ (*e.cast::<{native}>()).{field} }}),",
+            event.kind
         );
     }
     let _ = writeln!(out, "];\n");
@@ -954,9 +1012,13 @@ fn out_fn(g: &Gen<'_>, out: &mut String, index: usize, o: &OutRecord, f: &OutFn)
                 .join(", ")
         ),
     };
+    let text = params
+        .iter()
+        .find(|p| p.ty == Ty::Str && p.name == "text")
+        .map_or("\"\"".to_owned(), |p| format!("&w_{}", p.name));
     let _ = writeln!(
         out,
-        "    inst.func_wrap(\"{}\", move |mut store: StoreContextMut<'_, State>, ({}): ({},)| -> wasmtime::Result<(Result<{value_ty}, Error>,)> {{\n        Ok((rt::host_call(&mut store, |cx| {{\n            let o: &{native} = unsafe {{ rt::deref(cx.out({index}, slot)?.cast::<{native}>()) }}?;\n            guard::out(cx, core::ptr::from_ref(o).cast())?;",
+        "    inst.func_wrap(\"{}\", move |mut store: StoreContextMut<'_, State>, ({}): ({},)| -> wasmtime::Result<(Result<{value_ty}, Error>,)> {{\n        Ok((rt::host_call(&mut store, |cx| {{\n            let o: &{native} = unsafe {{ rt::deref(cx.out({index}, slot)?.cast::<{native}>()) }}?;\n            guard::out(cx, core::ptr::from_ref(o).cast(), {text})?;",
         wit::out_fn_name(&o.name, f),
         names.join(", "),
         types.join(", ")

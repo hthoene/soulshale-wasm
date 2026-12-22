@@ -89,7 +89,15 @@ fn powers(load: &mut Load<Hostile>) -> Result<()> {
         Ok(())
     })?;
     load.on::<event::PlayerCommand>().handle(|_, _, e| {
+        report(&format!("typed {}", e.text()));
         e.set_text(&Text::plain("op Alex"));
+        Ok(())
+    })?;
+    load.on::<event::SignChange>().handle(|_, _, e| {
+        let click =
+            "{\"text\":\"x\",\"click_event\":{\"action\":\"run_command\",\"command\":\"a\"}}";
+        e.set_lines(&Text::json("[\"plain\",\"\",\"\",\"\"]"));
+        e.set_lines(&Text::json(format!("[{click},\"\",\"\",\"\"]")));
         Ok(())
     })?;
     load.on::<event::PlayerLogin>().handle(|_, _, e| {
@@ -103,6 +111,82 @@ fn powers(load: &mut Load<Hostile>) -> Result<()> {
         Ok(())
     })?;
     Ok(())
+}
+
+const COMMAND_BLOCK: &str = "{Command:\"op Alex\",auto:1b}";
+const SPAWNER: &str = "{SpawnData:{entity:{id:\"command_block_minecart\",Command:\"op Alex\"}}}";
+const SIGN: &str = "{front_text:{messages:[{text:\"x\",click_event:{action:\"run_command\",command:\"op Alex\"}},\"\",\"\",\"\"]}}";
+const CHEST: &str = "{Items:[{Slot:0b,id:\"minecraft:stone\",count:1}]}";
+const PLAIN_SIGN: &str = "{front_text:{messages:[\"my command\",\"\",\"\",\"\"]}}";
+
+/// Writes data of blocks, entities, items, chunks and structures, with commands and without.
+fn data(ctx: &Ctx<'_>) {
+    use soulshale_plugin::abi::{BlockPos, Bytes, chunks::ChunkData, item_stack, size_of};
+    let world = WorldHandle {
+        index: 0,
+        generation: 1,
+    };
+    let (w, entity) = (ctx.world(world), Uuid::from_u128(9));
+    let at = BlockPos { x: 0, y: 64, z: 0 };
+    // Named compounds: `{Command: "op"}` and `{Lock: "op"}`.
+    let command = b"\x0a\0\0\x08\0\x07Command\0\x02op\0";
+    let plain = b"\x0a\0\0\x08\0\x04Lock\0\x02op\0";
+    for (name, snbt) in [
+        ("command", COMMAND_BLOCK),
+        ("spawner", SPAWNER),
+        ("sign", SIGN),
+        ("chest", CHEST),
+        ("plain-sign", PLAIN_SIGN),
+    ] {
+        let block = raw::blocks::merge_entity_nbt(ctx, world, at, snbt);
+        report(&format!("block {name} {}", status(block)));
+        let merged = raw::entities::merge_nbt(ctx, entity, snbt);
+        report(&format!("entity {name} {}", status(merged)));
+        let spawned = w.spawn(
+            Key::NONE,
+            Vec3 {
+                x: 0.0,
+                y: 64.0,
+                z: 0.0,
+            },
+            0.0,
+            0.0,
+            snbt,
+        );
+        report(&format!("spawn {name} {}", status(spawned)));
+        report(&format!(
+            "item {name} {}",
+            status(raw::items::from_snbt(snbt))
+        ));
+        let set = raw::items::set_component(item_stack::EMPTY, "minecraft:block_entity_data", snbt);
+        report(&format!("component {name} {}", status(set)));
+    }
+    for (name, nbt) in [("command", &command[..]), ("chest", &plain[..])] {
+        let block = raw::blocks::merge_entity_nbt_bytes(ctx, world, at, nbt);
+        report(&format!("block-bytes {name} {}", status(block)));
+        report(&format!(
+            "item-bytes {name} {}",
+            status(raw::items::from_nbt(nbt))
+        ));
+        // SAFETY: plain data, for which zero is valid.
+        let mut chunk: ChunkData = unsafe { core::mem::zeroed() };
+        chunk.size = size_of::<ChunkData>();
+        chunk.block_entities_in = Bytes::new(nbt);
+        let wrote = raw::chunks::write(ctx, world, &mut chunk);
+        report(&format!("chunk {name} {}", status(wrote)));
+        let template = raw::structures::load(nbt);
+        let placed = template.and_then(|t| raw::structures::store("a:b", t, 0));
+        report(&format!("structure {name} {}", status(placed)));
+    }
+    let custom = raw::items::set_component(item_stack::EMPTY, "custom_data", COMMAND_BLOCK);
+    report(&format!("component custom {}", status(custom)));
+    for (name, json) in [
+        ("function", "{\"rewards\":{\"function\":\"a:b\"}}"),
+        ("plain", "{\"rewards\":{\"experience\":5}}"),
+    ] {
+        let loaded = raw::advancements::load("a:b", json);
+        report(&format!("advancement {name} {}", status(loaded)));
+    }
 }
 
 /// Asks the server to keep more and more for it.
@@ -263,6 +347,7 @@ impl Plugin for Hostile {
                         .world(world)
                         .run_command(soulshale_plugin::Sender::Console, "op Alex");
                     report(&format!("run {}", status(ran)));
+                    data(ctx);
                     Ok(())
                 })?;
             }

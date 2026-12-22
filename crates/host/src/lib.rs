@@ -39,6 +39,7 @@ mod native;
 mod perms;
 mod quota;
 mod rt;
+mod scan;
 mod state;
 mod wait;
 
