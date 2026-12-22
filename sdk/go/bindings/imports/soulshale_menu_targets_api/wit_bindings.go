@@ -4,19 +4,20 @@
 //     soulshale:core@2.3.0
 //     soulshale:advancements@2.2.0
 //     soulshale:ai@2.1.0
+//     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:blocks@2.13.0
+//     soulshale:blocks@2.14.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.4.0
 //     soulshale:players@2.22.0
 //     soulshale:client@2.2.0
 //     soulshale:commands@2.8.0
 //     soulshale:data@2.8.0
-//     soulshale:entities@2.22.0
-//     soulshale:events@2.42.0
+//     soulshale:entities@2.24.0
+//     soulshale:events@2.44.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:network@2.6.0
-//     soulshale:services@2.0.0
+//     soulshale:services@2.1.0
 //     soulshale:slots@2.13.0
 //     soulshale:lifecycle@2.1.0
 //     soulshale:scoreboard@2.1.0
@@ -24,7 +25,7 @@
 //     soulshale:worlds@2.19.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.8.0
-//     soulshale:menu-targets@2.1.0
+//     soulshale:menu-targets@2.2.0
 //     soulshale:menu-storage@2.1.0
 //     soulshale:recipes@2.4.0
 //     soulshale:scheduler@2.2.0
@@ -74,7 +75,7 @@ type MenuTarget struct {
 	Session uint64
 }
 
-//go:wasmimport soulshale:menu-targets/api@2.1.0 identity
+//go:wasmimport soulshale:menu-targets/api@2.2.0 identity
 func wasm_import_identity(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 uintptr)
 
 func Identity(world soulshale_core_types.WorldHandle, pos soulshale_core_types.BlockPos) witTypes.Result[uint32, soulshale_core_types.Error] {
@@ -100,7 +101,7 @@ func Identity(world soulshale_core_types.WorldHandle, pos soulshale_core_types.B
 
 }
 
-//go:wasmimport soulshale:menu-targets/api@2.1.0 open-target
+//go:wasmimport soulshale:menu-targets/api@2.2.0 open-target
 func wasm_import_open_target(arg0 uintptr, arg1 uintptr)
 
 func OpenTarget(player soulshale_core_types.Uuid, target MenuTarget, name string, title soulshale_core_types.Text) witTypes.Result[uint32, soulshale_core_types.Error] {
@@ -158,7 +159,7 @@ func OpenTarget(player soulshale_core_types.Uuid, target MenuTarget, name string
 
 }
 
-//go:wasmimport soulshale:menu-targets/api@2.1.0 close-target
+//go:wasmimport soulshale:menu-targets/api@2.2.0 close-target
 func wasm_import_close_target(arg0 int64, arg1 int64, arg2 int64, arg3 uintptr)
 
 func CloseTarget(player soulshale_core_types.Uuid, session uint64) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -184,7 +185,7 @@ func CloseTarget(player soulshale_core_types.Uuid, session uint64) witTypes.Resu
 
 }
 
-//go:wasmimport soulshale:menu-targets/api@2.1.0 open-remote
+//go:wasmimport soulshale:menu-targets/api@2.2.0 open-remote
 func wasm_import_open_remote(arg0 uintptr, arg1 uintptr)
 
 func OpenRemote(player soulshale_core_types.Uuid, target MenuTarget, name string, title soulshale_core_types.Text) witTypes.Result[uint32, soulshale_core_types.Error] {
@@ -242,7 +243,7 @@ func OpenRemote(player soulshale_core_types.Uuid, target MenuTarget, name string
 
 }
 
-//go:wasmimport soulshale:menu-targets/api@2.1.0 close-remote
+//go:wasmimport soulshale:menu-targets/api@2.2.0 close-remote
 func wasm_import_close_remote(arg0 int64, arg1 int64, arg2 int64, arg3 uintptr)
 
 func CloseRemote(player soulshale_core_types.Uuid, session uint64) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -251,6 +252,85 @@ func CloseRemote(player soulshale_core_types.Uuid, session uint64) witTypes.Resu
 
 	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
 	wasm_import_close_remote(int64((player).Hi), int64((player).Lo), int64(session), returnArea)
+	var result witTypes.Result[bool, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+
+		result = witTypes.Ok[bool, soulshale_core_types.Error]((uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 4))) != 0))
+	case 1:
+		value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result = witTypes.Err[bool, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value})
+	default:
+		panic("unreachable")
+	}
+	result0 := result
+	return result0
+
+}
+
+//go:wasmimport soulshale:menu-targets/api@2.2.0 prepare-target
+func wasm_import_prepare_target(arg0 uintptr, arg1 uintptr)
+
+func PrepareTarget(player soulshale_core_types.Uuid, target MenuTarget, name string) witTypes.Result[bool, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (96 + 2*4), 8))
+	*(*int64)(unsafe.Add(unsafe.Pointer(returnArea), 0)) = int64((player).Hi)
+	*(*int64)(unsafe.Add(unsafe.Pointer(returnArea), 8)) = int64((player).Lo)
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 16)) = int32((target).Kind)
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 20)) = int32(((target).World).Index)
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 24)) = int32(((target).World).Generation)
+	*(*int64)(unsafe.Add(unsafe.Pointer(returnArea), 32)) = int64(((target).Entity).Hi)
+	*(*int64)(unsafe.Add(unsafe.Pointer(returnArea), 40)) = int64(((target).Entity).Lo)
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 48)) = ((target).Pos).X
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 52)) = ((target).Pos).Y
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 56)) = ((target).Pos).Z
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 60)) = ((target).Other).X
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 64)) = ((target).Other).Y
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 68)) = ((target).Other).Z
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 72)) = int32((target).First)
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 76)) = int32((target).Second)
+	var result int32
+	if (target).Reachable {
+		result = 1
+	} else {
+		result = 0
+	}
+	*(*int8)(unsafe.Add(unsafe.Pointer(returnArea), 80)) = int8(result)
+	*(*int64)(unsafe.Add(unsafe.Pointer(returnArea), 88)) = int64((target).Session)
+	utf8 := unsafe.Pointer(unsafe.StringData(name))
+	pinner.Pin(utf8)
+	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (96 + 1*4))) = uint32(uint32(len(name)))
+	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 96)) = uint32(uintptr(uintptr(utf8)))
+	wasm_import_prepare_target(returnArea, returnArea)
+	var result0 witTypes.Result[bool, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+
+		result0 = witTypes.Ok[bool, soulshale_core_types.Error]((uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 4))) != 0))
+	case 1:
+		value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result0 = witTypes.Err[bool, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value})
+	default:
+		panic("unreachable")
+	}
+	result1 := result0
+	return result1
+
+}
+
+//go:wasmimport soulshale:menu-targets/api@2.2.0 unlocks
+func wasm_import_unlocks(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 int64, arg6 uintptr)
+
+func Unlocks(world soulshale_core_types.WorldHandle, pos soulshale_core_types.BlockPos, item uint64) witTypes.Result[bool, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	wasm_import_unlocks(int32((world).Index), int32((world).Generation), (pos).X, (pos).Y, (pos).Z, int64(item), returnArea)
 	var result witTypes.Result[bool, soulshale_core_types.Error]
 	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
 	case 0:

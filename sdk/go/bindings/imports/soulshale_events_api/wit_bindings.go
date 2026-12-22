@@ -4,19 +4,20 @@
 //     soulshale:core@2.3.0
 //     soulshale:advancements@2.2.0
 //     soulshale:ai@2.1.0
+//     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:blocks@2.13.0
+//     soulshale:blocks@2.14.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.4.0
 //     soulshale:players@2.22.0
 //     soulshale:client@2.2.0
 //     soulshale:commands@2.8.0
 //     soulshale:data@2.8.0
-//     soulshale:entities@2.22.0
-//     soulshale:events@2.42.0
+//     soulshale:entities@2.24.0
+//     soulshale:events@2.44.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:network@2.6.0
-//     soulshale:services@2.0.0
+//     soulshale:services@2.1.0
 //     soulshale:slots@2.13.0
 //     soulshale:lifecycle@2.1.0
 //     soulshale:scoreboard@2.1.0
@@ -24,7 +25,7 @@
 //     soulshale:worlds@2.19.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.8.0
-//     soulshale:menu-targets@2.1.0
+//     soulshale:menu-targets@2.2.0
 //     soulshale:menu-storage@2.1.0
 //     soulshale:recipes@2.4.0
 //     soulshale:scheduler@2.2.0
@@ -804,6 +805,8 @@ type CraftPrepareEvent struct {
 	// The result; changeable (write another stack, which the host copies, or change
 	// this one).
 	Result uint64
+	// Since 1.43. Bits of `craft_prepare`.
+	Flags uint32
 }
 
 // Since 1.5. `CRAFTER_CRAFT`.
@@ -1723,6 +1726,24 @@ type MenuEvent struct {
 	Flags uint32
 }
 
+// Since 1.43. `MENU_LOCK`.
+type MenuLockEvent struct {
+	// Header (not cancellable).
+	Header soulshale_core_types.EventHeader
+	// The player.
+	Player soulshale_core_types.Uuid
+	// The world.
+	World soulshale_core_types.WorldHandle
+	// The block.
+	Pos soulshale_core_types.BlockPos
+	// Whether the menu opens: the block has no lock, the main-hand item unlocks it or
+	// the player is a spectator; changeable.
+	Allowed bool
+	// Whether a menu that stays shut sends the player the locked message and sound;
+	// changeable, for handlers that tell the player themselves.
+	Notify bool
+}
+
 // Since 1.5. `MENU_SELECT`.
 type MenuSelectEvent struct {
 	// Header; cancellable: the selection stays.
@@ -1946,6 +1967,30 @@ type PlayerBlockEvent struct {
 	Experience int32
 	// Since 1.34. `BLOCK_BREAK`: drop items and fire `BLOCK_DROP`, changeable.
 	DropItems bool
+}
+
+// Since 1.44. `PLAYER_CONFIGURE`.
+type PlayerConfigureEvent struct {
+	// Header (not cancellable).
+	Header soulshale_core_types.EventHeader
+	// The player who joins.
+	Player soulshale_core_types.Uuid
+	// Its name.
+	Name string
+	// Its IP address.
+	Address string
+	// The address and port the client connected to, from its handshake
+	// (e.g. `mc.example.org:25565`); empty when unknown.
+	Hostname string
+	// The client's language as it sent it (e.g. `en_us`); empty when it has not yet.
+	Locale string
+	// The client's protocol version (its own for an older client, also behind a
+	// Soulshale proxy; other proxies show theirs).
+	Protocol int32
+	// The number of its connection (`soulshale.network`).
+	Connection uint64
+	// Offers the player resource packs.
+	PacksOut uint32
 }
 
 // `PLAYER_DEATH`.
@@ -3040,7 +3085,7 @@ type WorldLoadEvent struct {
 	Save bool
 }
 
-//go:wasmimport soulshale:events/api@2.42.0 subscribe
+//go:wasmimport soulshale:events/api@2.44.0 subscribe
 func wasm_import_subscribe(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 int64, arg6 uintptr)
 
 func Subscribe(spec SubscribeSpec) witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -3066,7 +3111,7 @@ func Subscribe(spec SubscribeSpec) witTypes.Result[uint64, soulshale_core_types.
 
 }
 
-//go:wasmimport soulshale:events/api@2.42.0 unsubscribe
+//go:wasmimport soulshale:events/api@2.44.0 unsubscribe
 func wasm_import_unsubscribe(arg0 int64, arg1 uintptr)
 
 func Unsubscribe(handler uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -3092,7 +3137,7 @@ func Unsubscribe(handler uint64) witTypes.Result[witTypes.Unit, soulshale_core_t
 
 }
 
-//go:wasmimport soulshale:events/api@2.42.0 kind-of
+//go:wasmimport soulshale:events/api@2.44.0 kind-of
 func wasm_import_kind_of(arg0 uintptr, arg1 uint32, arg2 uintptr)
 
 func KindOf(name string) witTypes.Result[uint32, soulshale_core_types.Error] {
@@ -3120,7 +3165,7 @@ func KindOf(name string) witTypes.Result[uint32, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:events/api@2.42.0 fire
+//go:wasmimport soulshale:events/api@2.44.0 fire
 func wasm_import_fire(arg0 int32, arg1 int32, arg2 uintptr, arg3 uint32, arg4 uintptr)
 
 func Fire(ctx bool, kind uint32, data []uint8) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -3154,7 +3199,7 @@ func Fire(ctx bool, kind uint32, data []uint8) witTypes.Result[bool, soulshale_c
 
 }
 
-//go:wasmimport soulshale:events/api@2.42.0 fired-kinds
+//go:wasmimport soulshale:events/api@2.44.0 fired-kinds
 func wasm_import_fired_kinds(arg0 uintptr)
 
 func FiredKinds() witTypes.Result[[]uint32, soulshale_core_types.Error] {
@@ -3181,7 +3226,7 @@ func FiredKinds() witTypes.Result[[]uint32, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:events/api@2.42.0 take-stages
+//go:wasmimport soulshale:events/api@2.44.0 take-stages
 func wasm_import_take_stages(arg0 int32, arg1 uintptr)
 
 func TakeStages(ctx bool) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -3213,7 +3258,7 @@ func TakeStages(ctx bool) witTypes.Result[bool, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:events/api@2.42.0 fire-voice
+//go:wasmimport soulshale:events/api@2.44.0 fire-voice
 func wasm_import_fire_voice(arg0 int32, arg1 int64, arg2 int64, arg3 int32, arg4 uintptr)
 
 func FireVoice(kind uint32, player soulshale_core_types.Uuid, whispering bool) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -3245,7 +3290,7 @@ func FireVoice(kind uint32, player soulshale_core_types.Uuid, whispering bool) w
 
 }
 
-//go:wasmimport soulshale:events/api@2.42.0 set-armed
+//go:wasmimport soulshale:events/api@2.44.0 set-armed
 func wasm_import_set_armed(arg0 int64, arg1 int32, arg2 uintptr)
 
 func SetArmed(handler uint64, armed bool) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {

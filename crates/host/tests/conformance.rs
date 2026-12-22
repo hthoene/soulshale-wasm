@@ -11,7 +11,7 @@
 
 mod common;
 
-use common::{chat, child, global, install};
+use common::{chat, child, configure, global, install};
 use soulshale_abi::hosting::child_state;
 
 #[test]
@@ -39,6 +39,7 @@ fn every_function_answers_through_the_layer() {
     let c = child("conformance").expect("the conformance plugin loads");
     assert_eq!(c.state, child_state::ENABLED);
     chat(global(), "hi");
+    assert_eq!(configure(), ["https://example.com/pack.zip"]);
 
     let results = std::fs::read_to_string(dir.join("conformance/conformance.txt"))
         .expect("the conformance plugin wrote its results");

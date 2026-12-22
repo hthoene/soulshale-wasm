@@ -19,7 +19,9 @@ use std::process::Command;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use soulshale_abi::commands::{CommandArg, CommandInvocation, CommandSpec, Sender};
-use soulshale_abi::events::{PlayerJoinEvent, PlayerTextEvent, SubscribeSpec, event};
+use soulshale_abi::events::{
+    PlayerConfigureEvent, PlayerJoinEvent, PlayerTextEvent, ResourcePacksOut, SubscribeSpec, event,
+};
 use soulshale_abi::hosting::{ChildPlugin, Hosting};
 use soulshale_abi::lifecycle::Lifecycle;
 use soulshale_abi::scheduler::{Scheduler, TaskSpec};
@@ -538,6 +540,60 @@ pub fn chat(ctx: Ctx, message: &str) -> Vec<(PluginId, bool)> {
         after.push((s.plugin, e.header.cancelled != 0));
     }
     after
+}
+
+/// The resource packs the handlers of `PLAYER_CONFIGURE` offer the player Alex: their URLs.
+#[allow(dead_code, reason = "not every test binary uses it")]
+pub fn configure() -> Vec<String> {
+    unsafe extern "C" fn add(
+        state: *mut c_void,
+        _id: Uuid,
+        url: Str,
+        _hash: Str,
+        _prompt: soulshale_abi::Text,
+        _required: soulshale_abi::Bool,
+    ) -> Status {
+        // SAFETY: `state` is the list below, and the texts live for the call.
+        let (packs, url) = unsafe { (&mut *state.cast::<Vec<String>>(), url.to_str()) };
+        let url = url.unwrap_or_default();
+        if url.is_empty() {
+            return status::INVALID_ARGUMENT;
+        }
+        packs.push(url.to_owned());
+        status::OK
+    }
+    let subs: Vec<Sub> = host()
+        .subs
+        .iter()
+        .filter(|s| s.spec.kind == event::PLAYER_CONFIGURE)
+        .copied()
+        .collect();
+    let mut packs: Vec<String> = Vec::new();
+    let out = ResourcePacksOut {
+        size: soulshale_abi::size_of::<ResourcePacksOut>(),
+        state: (&raw mut packs).cast(),
+        add,
+    };
+    let mut e = PlayerConfigureEvent {
+        header: EventHeader {
+            size: soulshale_abi::size_of::<PlayerConfigureEvent>(),
+            kind: event::PLAYER_CONFIGURE,
+            cancelled: 0,
+        },
+        player: Uuid::from_u128(7),
+        name: Str::new("Alex"),
+        address: Str::new("127.0.0.1"),
+        hostname: Str::new("localhost:25565"),
+        locale: Str::new("en_us"),
+        protocol: 770,
+        connection: 1,
+        packs_out: &raw const out,
+    };
+    for s in subs {
+        // SAFETY: the handler's own function and data; the record lives for the call.
+        let _ = unsafe { (s.spec.run)(s.spec.user, global(), &raw mut e.header) };
+    }
+    packs
 }
 
 /// Fires a join of the player Alex to every join handler (of plugins that are not removed or
