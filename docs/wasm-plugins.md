@@ -426,6 +426,10 @@ gives the pattern for them. The `hello` example answers `/hello` this way.
 - **Not available:** native service tables (`provide_service`, `find_service`; the standard
   contracts of `soulshale.services` work), world generation providers, the permission
   provider, structure transformers and plugin hosting. They answer `UNSUPPORTED`.
+- **Fields a later server added to a record** are empty, zero or nil: records keep the shape
+  they were released with, so plugins keep loading without a rebuild. Today these are
+  `handshake_host` (login, server list ping, client info), `uid` of a world and `flags` of
+  `CraftPrepareEvent`.
 - **Re-entry:** while the plugin runs on a thread, a callback of it on the same thread (an
   event it causes itself) is skipped.
 - **Threads:** a plugin has no threads of its own. Its calls run one at a time, in every

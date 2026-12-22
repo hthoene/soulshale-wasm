@@ -277,7 +277,22 @@ impl Gen<'_> {
             };
             let _ = writeln!(out, "            {name}: {value},");
         }
+        self.late_fields(out, r);
         let _ = writeln!(out, "        }})\n    }}\n");
+    }
+
+    /// The fields of a native record its WIT record lacks: empty, zero or nil. The record keeps
+    /// its full size, since the SDK refuses events that are smaller than its own.
+    pub fn late_fields(&self, out: &mut String, r: &Record) {
+        for f in &r.late {
+            let value = match f.ty {
+                Ty::Str => "soulshale_abi::Str::EMPTY".to_owned(),
+                Ty::Bytes => "soulshale_abi::Bytes::EMPTY".to_owned(),
+                // SAFETY of the emitted code: `Model::keep_released` checked `zero_valid`.
+                _ => "unsafe { core::mem::zeroed() }".to_owned(),
+            };
+            let _ = writeln!(out, "            {}: {value},", raw_ident(&f.name));
+        }
     }
 
     /// The host side of a registration record: the callback box and the trampolines.

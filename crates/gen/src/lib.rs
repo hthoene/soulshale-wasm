@@ -17,6 +17,7 @@ pub mod java_abi;
 pub mod model;
 pub mod names;
 pub mod packed;
+pub mod released;
 pub mod rust;
 pub mod sdk;
 pub mod wit;

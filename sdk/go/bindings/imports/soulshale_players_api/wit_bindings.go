@@ -119,11 +119,6 @@ type ClientInfo struct {
 	// (`host:port`, e.g. `mc.example.org:25565`; the target of an `SRV` record), empty
 	// when unknown; present when `size` covers it.
 	VirtualHost string
-	// Since 1.23. `virtual_host` with the host exactly as the client sent it, up to a
-	// NUL: clients since 26.4 append what the player typed when it leads elsewhere
-	// (`mc.example.org.?_o=example.org%3A25565:25565`, Paper's `getVirtualHost`);
-	// present when `size` covers it.
-	HandshakeHost string
 }
 
 // Since 1.4. An equipment slot as one player sees it (`send_equipment`).
@@ -419,31 +414,30 @@ func Client(player soulshale_core_types.Uuid) witTypes.Result[[]ClientInfo, soul
 
 	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
 	wasm_import_client(int64((player).Hi), int64((player).Lo), returnArea)
-	var result5 witTypes.Result[[]ClientInfo, soulshale_core_types.Error]
+	var result4 witTypes.Result[[]ClientInfo, soulshale_core_types.Error]
 	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
 	case 0:
 		result := make([]ClientInfo, 0, *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4))))
 		for index := 0; index < int(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))); index++ {
-			base := unsafe.Add(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 4)))), index*(16+11*4))
+			base := unsafe.Add(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 4)))), index*(16+9*4))
 			value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (16 + 1*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (16 + 2*4))))
 			value0 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (16 + 3*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (16 + 4*4))))
 			value1 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (16 + 5*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (16 + 6*4))))
 			value2 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (16 + 7*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (16 + 8*4))))
-			value3 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (16 + 9*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (16 + 10*4))))
 
-			result = append(result, ClientInfo{Edition: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), 0))), Protocol: *(*int32)(unsafe.Add(unsafe.Pointer(base), 4)), Flags: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), 8))), InputMode: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), 12))), DeviceOs: *(*int32)(unsafe.Add(unsafe.Pointer(base), 16)), Version: value, Brand: value0, Address: value1, VirtualHost: value2, HandshakeHost: value3})
+			result = append(result, ClientInfo{Edition: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), 0))), Protocol: *(*int32)(unsafe.Add(unsafe.Pointer(base), 4)), Flags: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), 8))), InputMode: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), 12))), DeviceOs: *(*int32)(unsafe.Add(unsafe.Pointer(base), 16)), Version: value, Brand: value0, Address: value1, VirtualHost: value2})
 		}
 
-		result5 = witTypes.Ok[[]ClientInfo, soulshale_core_types.Error](result)
+		result4 = witTypes.Ok[[]ClientInfo, soulshale_core_types.Error](result)
 	case 1:
-		value4 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+		value3 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
 
-		result5 = witTypes.Err[[]ClientInfo, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value4})
+		result4 = witTypes.Err[[]ClientInfo, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value3})
 	default:
 		panic("unreachable")
 	}
-	result6 := result5
-	return result6
+	result5 := result4
+	return result5
 
 }
 

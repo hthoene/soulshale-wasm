@@ -50,7 +50,6 @@ import (
 type BlockBox = soulshale_core_types.BlockBox
 type BlockPos = soulshale_core_types.BlockPos
 type Error = soulshale_core_types.Error
-type Uuid = soulshale_core_types.Uuid
 
 // Since 1.8. A density function type `<plugin>:<name>`: a terrain or climate function
 // the built-in generator samples like its own (`GenDensity`).
@@ -108,15 +107,6 @@ type DensityInstance struct {
 	// Since 1.13. Bits of `density_flag` (0 set by the host). Records that end before
 	// this field have none.
 	Flags uint32
-	// Since 1.14. Identifies the settings its values depend on (0 set by the host: not
-	// told). With a key on every density function of a world the host keeps what it
-	// searches with them (the stronghold positions) for the next start, which otherwise
-	// searches again. The key must change with everything besides the plugin's library
-	// and version, the host's version, the density function type and the `GenWorld`
-	// that changes a value: a hash of the configuration in effect, of other files read.
-	// Any number but 0 when there is nothing of that kind. Records that end before this
-	// field have none.
-	Key uint64
 }
 
 // One chunk of a generator batch, or with `radius` > 0 the area around it: dense block
@@ -176,9 +166,6 @@ type GenWorld struct {
 	GeneratorId string
 	// The world's biome keys by numeric biome id (registry order).
 	Biomes []string
-	// Since 1.15, present when `size` covers it. The UUID of the world
-	// (`WorldInfo::uid`); nil where `name` is empty.
-	Uid soulshale_core_types.Uuid
 }
 
 // Since 1.2. A player data store: where the server keeps its players' records

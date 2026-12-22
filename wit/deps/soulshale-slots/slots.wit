@@ -26,7 +26,7 @@ package soulshale:slots@2.15.0;
     /// - `density_axis::Z = 4`
     /// - `density_flag::WRAP = 1`
 interface api {
-    use soulshale:core/types@2.3.0.{block-box, block-pos, error, uuid};
+    use soulshale:core/types@2.3.0.{block-box, block-pos, error};
 
     /// Since 1.8. A density function type `<plugin>:<name>`: a terrain or climate function
     /// the built-in generator samples like its own (`GenDensity`).
@@ -84,15 +84,6 @@ interface api {
         /// Since 1.13. Bits of `density_flag` (0 set by the host). Records that end before
         /// this field have none.
         %flags: u32,
-        /// Since 1.14. Identifies the settings its values depend on (0 set by the host: not
-        /// told). With a key on every density function of a world the host keeps what it
-        /// searches with them (the stronghold positions) for the next start, which otherwise
-        /// searches again. The key must change with everything besides the plugin's library
-        /// and version, the host's version, the density function type and the `GenWorld`
-        /// that changes a value: a hash of the configuration in effect, of other files read.
-        /// Any number but 0 when there is nothing of that kind. Records that end before this
-        /// field have none.
-        key: u64,
     }
 
     /// One chunk of a generator batch, or with `radius` > 0 the area around it: dense block
@@ -152,9 +143,6 @@ interface api {
         generator-id: string,
         /// The world's biome keys by numeric biome id (registry order).
         biomes: list<string>,
-        /// Since 1.15, present when `size` covers it. The UUID of the world
-        /// (`WorldInfo::uid`); nil where `name` is empty.
-        uid: uuid,
     }
 
     /// Since 1.2. A player data store: where the server keeps its players' records

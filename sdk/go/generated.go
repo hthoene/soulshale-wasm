@@ -3743,15 +3743,13 @@ func unpackCraftPrepareEvent(r *reader) (v soulshale_events_api.CraftPrepareEven
 	v.Player = unpackUuid(r)
 	v.Recipe = r.str()
 	v.Result = r.u64()
-	v.Flags = r.u32()
 	return
 }
 
 func changedCraftPrepareEvent(a, b *soulshale_events_api.CraftPrepareEvent) bool {
 	return changedEventHeader(&a.Header, &b.Header) ||
 		changedUuid(&a.Player, &b.Player) ||
-		a.Result != b.Result ||
-		a.Flags != b.Flags
+		a.Result != b.Result
 }
 
 func unpackCrafterCraftEvent(r *reader) (v soulshale_events_api.CrafterCraftEvent) {
@@ -4769,7 +4767,6 @@ func unpackLoginEvent(r *reader) (v soulshale_events_api.LoginEvent) {
 	v.Hostname = r.str()
 	v.Properties = r.str()
 	v.ProfileOut = r.u32()
-	v.HandshakeHost = r.str()
 	return
 }
 
@@ -5792,7 +5789,6 @@ func unpackServerListPingEvent(r *reader) (v soulshale_events_api.ServerListPing
 	v.Version = r.str()
 	v.VersionOut = r.u32()
 	v.Protocol = r.i32()
-	v.HandshakeHost = r.str()
 	return
 }
 

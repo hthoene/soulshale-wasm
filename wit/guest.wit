@@ -286,10 +286,6 @@ interface callbacks {
     /// status. When the handler changed the record, the guest passes it to `changed-player-world-event` first.
     on-player-world-event: func(callback: u32, user: u64, event: player-world-event) -> s32;
 
-    /// A handler (`EventFn`) of an event whose record is `respawn-location-event`: answers its
-    /// status. When the handler changed the record, the guest passes it to `changed-respawn-location-event` first.
-    on-respawn-location-event: func(callback: u32, user: u64, event: respawn-location-event) -> s32;
-
     /// A handler (`EventFn`) of an event whose record is `game-mode-event`: answers its
     /// status. When the handler changed the record, the guest passes it to `changed-game-mode-event` first.
     on-game-mode-event: func(callback: u32, user: u64, event: game-mode-event) -> s32;
@@ -377,10 +373,6 @@ interface callbacks {
     /// A handler (`EventFn`) of an event whose record is `unknown-command-event`packed (see the layer's docs): answers its
     /// status. When the handler changed the record, the guest passes it to `changed-unknown-command-event` first.
     on-unknown-command-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
-
-    /// A handler (`EventFn`) of an event whose record is `player-configure-event`packed (see the layer's docs): answers its
-    /// status. When the handler changed the record, the guest passes it to `changed-player-configure-event` first.
-    on-player-configure-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
 
     /// A handler (`EventFn`) of an event whose record is `voice-event`: answers its
     /// status. When the handler changed the record, the guest passes it to `changed-voice-event` first.
@@ -726,10 +718,6 @@ interface callbacks {
     /// status. When the handler changed the record, the guest passes it to `changed-result-prepare-event` first.
     on-result-prepare-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
 
-    /// A handler (`EventFn`) of an event whose record is `menu-lock-event`: answers its
-    /// status. When the handler changed the record, the guest passes it to `changed-menu-lock-event` first.
-    on-menu-lock-event: func(callback: u32, user: u64, event: menu-lock-event) -> s32;
-
     /// A handler (`EventFn`) of an event whose record is `enchant-prepare-event`packed (see the layer's docs): answers its
     /// status. When the handler changed the record, the guest passes it to `changed-enchant-prepare-event` first.
     on-enchant-prepare-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
@@ -942,6 +930,18 @@ interface callbacks {
     /// status. When the handler changed the record, the guest passes it to `changed-custom-event` first.
     on-custom-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
 
+    /// A handler (`EventFn`) of an event whose record is `respawn-location-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-respawn-location-event` first.
+    on-respawn-location-event: func(callback: u32, user: u64, event: respawn-location-event) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `player-configure-event`packed (see the layer's docs): answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-player-configure-event` first.
+    on-player-configure-event: func(callback: u32, user: u64, event: list<u8>) -> s32;
+
+    /// A handler (`EventFn`) of an event whose record is `menu-lock-event`: answers its
+    /// status. When the handler changed the record, the guest passes it to `changed-menu-lock-event` first.
+    on-menu-lock-event: func(callback: u32, user: u64, event: menu-lock-event) -> s32;
+
 }
 
 /// What a handler changed in the record of the running event: the layer writes back what a
@@ -1019,9 +1019,6 @@ interface event-changes {
     /// The changed `player-world-event` of the running event.
     changed-player-world-event: func(event: player-world-event);
 
-    /// The changed `respawn-location-event` of the running event.
-    changed-respawn-location-event: func(event: respawn-location-event);
-
     /// The changed `game-mode-event` of the running event.
     changed-game-mode-event: func(event: game-mode-event);
 
@@ -1087,9 +1084,6 @@ interface event-changes {
 
     /// The changed `unknown-command-event` of the running event.
     changed-unknown-command-event: func(event: unknown-command-event);
-
-    /// The changed `player-configure-event` of the running event.
-    changed-player-configure-event: func(event: player-configure-event);
 
     /// The changed `voice-event` of the running event.
     changed-voice-event: func(event: voice-event);
@@ -1349,9 +1343,6 @@ interface event-changes {
     /// The changed `result-prepare-event` of the running event.
     changed-result-prepare-event: func(event: result-prepare-event);
 
-    /// The changed `menu-lock-event` of the running event.
-    changed-menu-lock-event: func(event: menu-lock-event);
-
     /// The changed `enchant-prepare-event` of the running event.
     changed-enchant-prepare-event: func(event: enchant-prepare-event);
 
@@ -1510,6 +1501,15 @@ interface event-changes {
 
     /// The changed `custom-event` of the running event.
     changed-custom-event: func(event: custom-event);
+
+    /// The changed `respawn-location-event` of the running event.
+    changed-respawn-location-event: func(event: respawn-location-event);
+
+    /// The changed `player-configure-event` of the running event.
+    changed-player-configure-event: func(event: player-configure-event);
+
+    /// The changed `menu-lock-event` of the running event.
+    changed-menu-lock-event: func(event: menu-lock-event);
 
 }
 

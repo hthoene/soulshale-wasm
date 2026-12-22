@@ -315,10 +315,6 @@ type WorldInfo struct {
 	// default world's overworld (Paper's `World.getWorldPath`). Empty before the world
 	// was first loaded.
 	DimensionDir string
-	// Since 1.20, present when `size` covers it. The UUID plugins know the world by
-	// (Bukkit's `World.getUID`): the one Paper keeps in its folder. It stays the same
-	// over restarts. Nil before the world was first loaded.
-	Uid soulshale_core_types.Uuid
 }
 
 //go:wasmimport soulshale:worlds/api@2.21.0 list
@@ -367,13 +363,13 @@ func Info(world soulshale_core_types.WorldHandle) witTypes.Result[[]WorldInfo, s
 	case 0:
 		result := make([]WorldInfo, 0, *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4))))
 		for index := 0; index < int(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))); index++ {
-			base := unsafe.Add(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 4)))), index*(48+8*4))
+			base := unsafe.Add(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 4)))), index*(32+8*4))
 			value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), 24))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (24 + 1*4))))
 			value0 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (24 + 2*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (24 + 3*4))))
 			value1 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (32 + 4*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (32 + 5*4))))
 			value2 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (32 + 6*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (32 + 7*4))))
 
-			result = append(result, WorldInfo{World: soulshale_core_types.WorldHandle{Index: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), 0))), Generation: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), 4)))}, Environment: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), 8))), Flags: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), 12))), Seed: *(*int64)(unsafe.Add(unsafe.Pointer(base), 16)), Dimension: value, Folder: value0, MinY: *(*int32)(unsafe.Add(unsafe.Pointer(base), (24 + 4*4))), Height: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), (28 + 4*4)))), DimensionType: value1, DimensionDir: value2, Uid: soulshale_core_types.Uuid{Hi: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(base), (32 + 8*4)))), Lo: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(base), (40 + 8*4))))}})
+			result = append(result, WorldInfo{World: soulshale_core_types.WorldHandle{Index: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), 0))), Generation: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), 4)))}, Environment: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), 8))), Flags: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), 12))), Seed: *(*int64)(unsafe.Add(unsafe.Pointer(base), 16)), Dimension: value, Folder: value0, MinY: *(*int32)(unsafe.Add(unsafe.Pointer(base), (24 + 4*4))), Height: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), (28 + 4*4)))), DimensionType: value1, DimensionDir: value2})
 		}
 
 		result4 = witTypes.Ok[[]WorldInfo, soulshale_core_types.Error](result)

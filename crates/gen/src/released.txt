@@ -1,0 +1,1596 @@
+# Shapes and event numbers of the WIT that plugins were built against (released.rs).
+# Written by `cargo run -p soulshale-wasm-gen`. Never edit or remove a line: plugins built
+# against it would no longer load.
+event player-join-event
+event login-event
+event player-text-event
+event players-moved-event
+event player-move-event
+event player-teleport-event
+event interact-event
+event interact-entity-event
+event player-item-event
+event player-toggle-event
+event item-held-event
+event kick-event
+event statistic-event
+event resource-pack-event
+event swap-hands-event
+event exp-change-event
+event launch-projectile-event
+event fish-event
+event player-block-event
+event player-death-event
+event player-world-event
+event game-mode-event
+event advancement-event
+event plugin-message-event
+event custom-click-event
+event advancement-criterion-event
+event food-level-event
+event bucket-event
+event locale-change-event
+event pickup-arrow-event
+event egg-throw-event
+event recipe-book-click-event
+event client-options-event
+event client-loaded-event
+event input-event
+event arm-swing-event
+event unknown-entity-event
+event recipe-book-settings-event
+event connection-close-event
+event spawn-location-event
+event server-command-event
+event block-command-event
+event unknown-command-event
+event voice-event
+event entity-damage-event
+event entity-death-event
+event entity-spawn-event
+event entity-drops-event
+event entity-target-event
+event explode-event
+event pickup-event
+event tame-event
+event breed-event
+event portal-event
+event transform-event
+event entity-event
+event sheep-dye-event
+event entity-drop-item-event
+event attribute-change-event
+event equipment-change-event
+event regain-health-event
+event combust-event
+event shoot-bow-event
+event change-block-event
+event exhaustion-event
+event item-damage-event
+event entity-item-event
+event item-mend-event
+event level-change-event
+event entity-toggle-event
+event merge-event
+event pre-spawn-event
+event potion-effect-event
+event action-event
+event projectile-launch-event
+event projectile-hit-event
+event potion-splash-event
+event vehicle-event
+event vehicle-damage-event
+event vehicle-move-event
+event vehicle-block-event
+event vehicle-collision-event
+event block-drop-event
+event block-change-event
+event fluid-flow-event
+event ignite-event
+event structure-grow-event
+event piston-event
+event sign-change-event
+event dispense-event
+event block-game-event
+event note-play-event
+event bell-ring-event
+event bell-resonate-event
+event tnt-prime-event
+event sponge-absorb-event
+event cauldron-event
+event physics-event
+event block-damage-event
+event can-build-event
+event dispense-entity-event
+event loot-event
+event redstone-event
+event entity-block-form-event
+event sculk-bloom-event
+event block-item-event
+event player-block-change-event
+event beacon-apply-event
+event block-break-block-event
+event break-progress-event
+event pre-dispense-event
+event shear-block-event
+event target-hit-event
+event block-destroy-event
+event compost-event
+event physics-batch-event
+event menu-event
+event click-event
+event drag-event
+event craft-prepare-event
+event craft-event
+event anvil-prepare-event
+event smelt-event
+event fuel-burn-event
+event furnace-extract-event
+event item-move-event
+event enchant-event
+event brew-event
+event result-prepare-event
+event enchant-prepare-event
+event cook-start-event
+event brew-fuel-event
+event container-pickup-event
+event hopper-search-event
+event crafter-craft-event
+event creative-slot-event
+event trade-select-event
+event player-trade-event
+event trade-event
+event slot-change-event
+event recipe-discover-event
+event menu-select-event
+event beacon-effect-event
+event bundle-select-event
+event anvil-damage-event
+event lectern-event
+event chunk-event
+event world-event
+event weather-change-event
+event time-skip-event
+event portal-create-event
+event world-load-event
+event overload-event
+event game-signal-event
+event spawn-change-event
+event difficulty-event
+event game-rule-event
+event border-event
+event lightning-event
+event pregen-event
+event chunks-saved-event
+event structure-generate-event
+event structures-locate-event
+event raid-event
+event form-response-event
+event maintenance-event
+event restart-event
+event backup-event
+event tab-complete-event
+event edit-book-event
+event harvest-block-event
+event item-frame-change-event
+event cookie-event
+event permissions-event
+event pick-item-event
+event track-entity-event
+event chunk-entities-event
+event server-list-ping-event
+event tick-event
+event plugin-state-event
+event reload-event
+event custom-event
+record soulshale:advancements/advancement-display title: string, description: string, icon: u64, background: string, frame: u32, show-toast: bool, announce-to-chat: bool, hidden: bool, x: f32, y: f32
+record soulshale:advancements/advancement-info key: string, parent: string, root: string, children: list<string>, criteria: list<string>, requirements: list<advancement-requirement>, name: string, has-display: bool, display: advancement-display, reward-experience: s32
+record soulshale:advancements/advancement-requirement criteria: list<string>
+record soulshale:advancements/criterion-progress criterion: string, done: bool, obtained: s64
+record soulshale:advancements/toast-spec icon: u64, title: text, frame: u32
+func soulshale:advancements/api/list func() -> result<list<string>, error>
+func soulshale:advancements/api/info func(key: string) -> result<list<advancement-info>, error>
+func soulshale:advancements/api/progress func(player: uuid, key: string) -> result<list<criterion-progress>, error>
+func soulshale:advancements/api/load func(key: string, json: string) -> result<bool, error>
+func soulshale:advancements/api/remove func(key: string) -> result<bool, error>
+func soulshale:advancements/api/toast func(player: uuid, spec: toast-spec) -> result<_, error>
+record soulshale:ai/context-goal-spec priority: s32, flags: u32, target: bool, key: u32, can-use: u32, can-continue: u32, start: u32, stop: u32, tick: u32, drop: u32, user: u64
+record soulshale:ai/goal-action actions: u32, move-to: vec3, speed: f64, look-at: vec3, target: uuid
+record soulshale:ai/goal-info key: u32, id: u64, priority: s32, flags: u32, running: bool, target: bool
+record soulshale:ai/goal-mob mob: uuid, world: world-handle, pos: vec3, yaw: f32, pitch: f32, health: f32, on-ground: bool, navigating: bool, target: uuid, target-pos: vec3, game-time: s64
+record soulshale:ai/goal-spec priority: s32, flags: u32, target: bool, can-use: u32, can-continue: u32, start: u32, stop: u32, tick: u32, drop: u32, user: u64
+record soulshale:ai/npc-spec kind: u32, pos: vec3, yaw: f32, pitch: f32, uuid: uuid, name: string, properties: string, flags: u32
+record soulshale:ai/path-point flags: u32, pos: block-pos
+func soulshale:ai/api/target func(mob: uuid) -> result<uuid, error>
+func soulshale:ai/api/set-target func(mob: uuid, target: uuid) -> result<_, error>
+func soulshale:ai/api/navigate func(mob: uuid, to: vec3, speed: f64) -> result<_, error>
+func soulshale:ai/api/move-to func(mob: uuid, to: vec3, speed: f64) -> result<_, error>
+func soulshale:ai/api/attack func(mob: uuid, target: uuid) -> result<bool, error>
+func soulshale:ai/api/add-goal func(mob: uuid, goal: goal-spec) -> result<u64, error>
+func soulshale:ai/api/remove-goal func(mob: uuid, goal: u64) -> result<_, error>
+func soulshale:ai/api/clear-goals func(mob: uuid, which: u32) -> result<_, error>
+func soulshale:ai/api/spawn-npc func(world: world-handle, spec: npc-spec) -> result<uuid, error>
+func soulshale:ai/api/set-npc-profile func(npc: uuid, name: string, properties: string) -> result<_, error>
+func soulshale:ai/api/add-context-goal func(mob: uuid, goal: context-goal-spec) -> result<u64, error>
+func soulshale:ai/api/goals func(mob: uuid) -> result<list<goal-info>, error>
+func soulshale:ai/api/remove-vanilla-goals func(mob: uuid, key: u32) -> result<_, error>
+func soulshale:ai/api/find-path func(mob: uuid, to: vec3, reach: s32) -> result<list<path-point>, error>
+func soulshale:ai/api/path func(mob: uuid) -> result<list<path-point>, error>
+func soulshale:ai/api/nav-flags func(mob: uuid) -> result<u32, error>
+func soulshale:ai/api/set-nav-flags func(mob: uuid, flags: u32) -> result<_, error>
+func soulshale:ai/api/look-at func(mob: uuid, at: vec3, yaw-speed: f32, pitch-max: f32) -> result<_, error>
+record soulshale:bedrock/bedrock-player xuid: string, username: string, java-name: string, version: string, language: string, device-model: string, device-os: s32, ui-profile: s32, input-mode: s32
+func soulshale:bedrock/api/player func(player: uuid) -> result<list<bedrock-player>, error>
+func soulshale:bedrock/api/send-form func(player: uuid, json: string) -> result<u32, error>
+record soulshale:blocks/bell-state shaking: u32, shaking-ticks: s32, resonating: u32, resonating-ticks: s32
+record soulshale:blocks/block-action-spec action: u32, arg: s64, target: uuid, at: block-pos, data: string
+record soulshale:blocks/block-update state: u32, mode: u32, force: bool, identity: u32, nbt: list<u8>, remove: list<string>
+record soulshale:blocks/light-record sky: u32, block: u32
+record soulshale:blocks/read-key-record table: u64, epoch: u64
+func soulshale:blocks/api/parse-state func(text: string) -> result<u32, error>
+func soulshale:blocks/api/state-text func(state: u32) -> result<string, error>
+func soulshale:blocks/api/state-type func(state: u32) -> result<u32, error>
+func soulshale:blocks/api/get func(world: world-handle, pos: block-pos) -> result<u32, error>
+func soulshale:blocks/api/set func(world: world-handle, pos: block-pos, state: u32, mode: u32) -> result<bool, error>
+func soulshale:blocks/api/get-box func(world: world-handle, area: block-box, out: u32) -> result<list<u32>, error>
+func soulshale:blocks/api/set-box func(world: world-handle, area: block-box, states: list<u32>, mode: u32) -> result<u64, error>
+func soulshale:blocks/api/entity-nbt func(world: world-handle, pos: block-pos) -> result<string, error>
+func soulshale:blocks/api/merge-entity-nbt func(world: world-handle, pos: block-pos, snbt: string) -> result<_, error>
+func soulshale:blocks/api/biome func(world: world-handle, pos: block-pos) -> result<u32, error>
+func soulshale:blocks/api/set-biome func(world: world-handle, area: block-box, biome: u32) -> result<_, error>
+func soulshale:blocks/api/light func(world: world-handle, pos: block-pos) -> result<light-record, error>
+func soulshale:blocks/api/destroy func(world: world-handle, pos: block-pos, tool: u64, breaker: uuid, flags: u32) -> result<bool, error>
+func soulshale:blocks/api/drops func(world: world-handle, pos: block-pos, tool: u64, breaker: uuid) -> result<list<u64>, error>
+func soulshale:blocks/api/signal func(world: world-handle, pos: block-pos, face: u32, kind: u32) -> result<u32, error>
+func soulshale:blocks/api/bone-meal func(world: world-handle, pos: block-pos, face: u32) -> result<bool, error>
+func soulshale:blocks/api/tick-block func(world: world-handle, pos: block-pos, kind: u32) -> result<_, error>
+func soulshale:blocks/api/can-survive func(world: world-handle, pos: block-pos, state: u32) -> result<bool, error>
+func soulshale:blocks/api/ring-bell func(world: world-handle, pos: block-pos, entity: uuid, face: u32) -> result<bool, error>
+func soulshale:blocks/api/bell func(world: world-handle, pos: block-pos) -> result<bell-state, error>
+func soulshale:blocks/api/release-bees func(world: world-handle, pos: block-pos) -> result<list<uuid>, error>
+func soulshale:blocks/api/add-bee func(world: world-handle, pos: block-pos, bee: uuid) -> result<bool, error>
+func soulshale:blocks/api/face-sturdy func(state: u32, face: u32, support: u32) -> result<bool, error>
+func soulshale:blocks/api/state-shape func(state: u32, pos: block-pos) -> result<list<aabb>, error>
+func soulshale:blocks/api/dispense func(world: world-handle, pos: block-pos) -> result<bool, error>
+func soulshale:blocks/api/stop-jukebox func(world: world-handle, pos: block-pos) -> result<bool, error>
+func soulshale:blocks/api/destroy-progress func(world: world-handle, pos: block-pos, player: uuid) -> result<f32, error>
+func soulshale:blocks/api/is-suffocating func(world: world-handle, pos: block-pos) -> result<bool, error>
+func soulshale:blocks/api/prop func(world: world-handle, pos: block-pos, prop: u32) -> result<value, error>
+func soulshale:blocks/api/set-prop func(world: world-handle, pos: block-pos, prop: u32, value: value) -> result<_, error>
+func soulshale:blocks/api/act func(world: world-handle, pos: block-pos, spec: block-action-spec) -> result<value, error>
+func soulshale:blocks/api/read-key func(world: world-handle) -> result<read-key-record, error>
+func soulshale:blocks/api/heights func(world: world-handle, chunk-x: s32, chunk-z: s32, heightmap: u32, out: u32) -> result<list<s32>, error>
+func soulshale:blocks/api/data func(world: world-handle, pos: block-pos, key: string) -> result<list<data-value>, error>
+func soulshale:blocks/api/set-data func(world: world-handle, pos: block-pos, key: string, value: data-value) -> result<_, error>
+func soulshale:blocks/api/remove-data func(world: world-handle, pos: block-pos, key: string) -> result<_, error>
+func soulshale:blocks/api/data-keys func(world: world-handle, pos: block-pos) -> result<list<string>, error>
+func soulshale:blocks/api/entity-nbt-bytes func(world: world-handle, pos: block-pos) -> result<list<u8>, error>
+func soulshale:blocks/api/merge-entity-nbt-bytes func(world: world-handle, pos: block-pos, nbt: list<u8>) -> result<_, error>
+func soulshale:blocks/api/update-state func(world: world-handle, pos: block-pos, spec: block-update) -> result<bool, error>
+record soulshale:bossbars/boss-bar-info key: string, name: string, state: boss-bar-state, players: list<uuid>
+record soulshale:bossbars/boss-bar-state value: s32, max: s32, color: u32, style: u32, visible: bool
+record soulshale:bossbars/entity-bar-info name: string, state: entity-bar-state, players: list<uuid>
+record soulshale:bossbars/entity-bar-state progress: f32, color: u32, style: u32, flags: u32, visible: bool
+func soulshale:bossbars/api/create func(key: string, name: text) -> result<_, error>
+func soulshale:bossbars/api/remove func(key: string) -> result<_, error>
+func soulshale:bossbars/api/get func(key: string) -> result<boss-bar-state, error>
+func soulshale:bossbars/api/set func(key: string, state: boss-bar-state) -> result<_, error>
+func soulshale:bossbars/api/set-name func(key: string, name: text) -> result<_, error>
+func soulshale:bossbars/api/show func(key: string, player: uuid, shown: bool) -> result<_, error>
+func soulshale:bossbars/api/list func() -> result<list<string>, error>
+func soulshale:bossbars/api/info func(key: string) -> result<list<boss-bar-info>, error>
+func soulshale:bossbars/api/entity-bar func(entity: uuid) -> result<list<entity-bar-info>, error>
+func soulshale:bossbars/api/set-entity-bar func(entity: uuid, state: entity-bar-state) -> result<_, error>
+func soulshale:bossbars/api/set-entity-bar-name func(entity: uuid, name: text) -> result<_, error>
+func soulshale:bossbars/api/show-entity-bar func(entity: uuid, player: uuid, shown: bool) -> result<_, error>
+record soulshale:chunks/chunk-data x: s32, z: s32, flags: u32, sections: list<chunk-section>, block-entities-out: u32, block-entities-in: list<u8>, changed: u32
+record soulshale:chunks/chunk-request-spec run: u32, drop: u32, user: u64
+record soulshale:chunks/chunk-section y: s32, palette: list<u32>, palette-len: u32, indices: list<u16>, biomes: list<u32>
+record soulshale:chunks/structure-ref structure: u32, min: block-pos, max: block-pos
+func soulshale:chunks/api/state func(world: world-handle, x: s32, z: s32) -> result<u32, error>
+func soulshale:chunks/api/load func(world: world-handle, x: s32, z: s32) -> result<_, error>
+func soulshale:chunks/api/set-force-loaded func(world: world-handle, x: s32, z: s32, loaded: bool) -> result<_, error>
+func soulshale:chunks/api/set-ticket func(world: world-handle, x: s32, z: s32, held: bool) -> result<_, error>
+func soulshale:chunks/api/capture func(world: world-handle, x: s32, z: s32) -> result<u64, error>
+func soulshale:chunks/api/capture-nbt func(capture: u64) -> result<list<u8>, error>
+func soulshale:chunks/api/read func(world: world-handle, data: chunk-data) -> result<chunk-data, error>
+func soulshale:chunks/api/write func(world: world-handle, data: chunk-data) -> result<chunk-data, error>
+func soulshale:chunks/api/read-queued func(world: world-handle, data: chunk-data) -> result<chunk-data, error>
+func soulshale:chunks/api/write-queued func(world: world-handle, data: chunk-data) -> result<chunk-data, error>
+func soulshale:chunks/api/request func(world: world-handle, x: s32, z: s32, flags: u32, spec: chunk-request-spec) -> result<u64, error>
+func soulshale:chunks/api/unload func(world: world-handle, x: s32, z: s32, save: bool) -> result<bool, error>
+func soulshale:chunks/api/is-force-loaded func(world: world-handle, x: s32, z: s32) -> result<bool, error>
+func soulshale:chunks/api/force-loaded func(world: world-handle) -> result<list<s64>, error>
+func soulshale:chunks/api/refresh func(world: world-handle, x: s32, z: s32) -> result<bool, error>
+func soulshale:chunks/api/structures func(world: world-handle, x: s32, z: s32) -> result<list<structure-ref>, error>
+func soulshale:chunks/api/set-inhabited-time func(world: world-handle, x: s32, z: s32, ticks: s64) -> result<_, error>
+func soulshale:chunks/api/light func(world: world-handle, x: s32, z: s32) -> result<list<u8>, error>
+func soulshale:chunks/api/loaded func(world: world-handle) -> result<list<s64>, error>
+func soulshale:chunks/api/capture-queued func(world: world-handle, chunks: list<s64>, out: u32) -> result<list<u64>, error>
+func soulshale:chunks/api/release-capture func(capture: u64) -> result<_, error>
+record soulshale:client/animation-spec kind: u32, target: s32, amount: s32, yaw: f32, data: s32
+record soulshale:client/bar-spec name: text, progress: f32, color: u32, style: u32, flags: u32
+record soulshale:client/client-border center-x: f64, center-z: f64, diameter: f64, target: f64, lerp-ticks: s64, warning-blocks: s32, warning-time: s32
+record soulshale:client/fake-entity-spec kind: u32, uuid: uuid, at: location-record, nbt: list<u8>, range: f64
+record soulshale:client/level-event-spec pos: block-pos, event: s32, data: s32, flags: u32
+record soulshale:client/look-spec flags: u32, anchor: u32, pos: vec3, entity: s32, entity-anchor: u32
+record soulshale:client/map-cursor kind: u32, x: s32, z: s32, rotation: u32, name: text
+record soulshale:client/map-update-record flags: u32, scale: u32, x: u32, z: u32, width: u32, height: u32, colors: list<u8>, cursors: list<map-cursor>
+record soulshale:client/objective-spec name: string, display: text, render-type: u32, number-format: u32, format-value: text
+record soulshale:client/score-spec value: s32, display: text, number-format: u32, format-value: text
+record soulshale:client/server-link kind: u32, label: text, url: string
+record soulshale:client/shown-effect effect: u32, amplifier: s32, duration: s32, flags: u32
+record soulshale:client/tab-entry-record uuid: uuid, name: string, properties: string, flags: u32, latency: s32, game-mode: u32, display-name: text, order: s32
+record soulshale:client/team-spec name: string, display: text, prefix: text, suffix: text, color: string, flags: u32, nametag-visibility: string, death-message-visibility: string, collision-rule: string
+func soulshale:client/api/bar-create func(spec: bar-spec) -> result<u64, error>
+func soulshale:client/api/bar-set func(bar: u64, spec: bar-spec) -> result<_, error>
+func soulshale:client/api/bar-show func(bar: u64, viewers: list<uuid>, shown: bool) -> result<_, error>
+func soulshale:client/api/bar-release func(bar: u64) -> result<_, error>
+func soulshale:client/api/board-create func() -> result<u64, error>
+func soulshale:client/api/board-objective func(board: u64, spec: objective-spec) -> result<_, error>
+func soulshale:client/api/board-objective-remove func(board: u64, name: string) -> result<_, error>
+func soulshale:client/api/board-display func(board: u64, slot: u32, objective: string) -> result<_, error>
+func soulshale:client/api/board-score func(board: u64, objective: string, holder: string, spec: score-spec) -> result<_, error>
+func soulshale:client/api/board-score-reset func(board: u64, objective: string, holder: string) -> result<_, error>
+func soulshale:client/api/board-team func(board: u64, spec: team-spec) -> result<_, error>
+func soulshale:client/api/board-team-remove func(board: u64, name: string) -> result<_, error>
+func soulshale:client/api/board-team-members func(board: u64, team: string, holders: list<string>, add: bool) -> result<_, error>
+func soulshale:client/api/board-show func(player: uuid, board: u64) -> result<_, error>
+func soulshale:client/api/board-release func(board: u64) -> result<_, error>
+func soulshale:client/api/set-border func(player: uuid, border: option<client-border>) -> result<_, error>
+func soulshale:client/api/animate func(entity: s32, spec: animation-spec, viewers: list<uuid>) -> result<_, error>
+func soulshale:client/api/block-damage func(world: world-handle, pos: block-pos, source: s32, stage: s32, viewers: list<uuid>) -> result<_, error>
+func soulshale:client/api/level-event func(world: world-handle, spec: level-event-spec, viewers: list<uuid>) -> result<_, error>
+func soulshale:client/api/show-health func(player: uuid, health: f32, food: s32, saturation: f32) -> result<_, error>
+func soulshale:client/api/show-experience func(player: uuid, progress: f32, level: s32, total: s32) -> result<_, error>
+func soulshale:client/api/show-effect func(player: uuid, entity: s32, spec: shown-effect) -> result<_, error>
+func soulshale:client/api/hide-effect func(player: uuid, entity: s32, effect: u32) -> result<_, error>
+func soulshale:client/api/camera func(player: uuid, entity: s32) -> result<_, error>
+func soulshale:client/api/clear-title func(player: uuid, reset: bool) -> result<_, error>
+func soulshale:client/api/show-screen func(player: uuid, screen: u32) -> result<_, error>
+func soulshale:client/api/look-at func(player: uuid, spec: look-spec) -> result<_, error>
+func soulshale:client/api/show-op-level func(player: uuid, level: u32) -> result<_, error>
+func soulshale:client/api/show-block-entity func(player: uuid, pos: block-pos, kind: u32, nbt: list<u8>) -> result<_, error>
+func soulshale:client/api/fake-spawn func(spec: fake-entity-spec) -> result<s32, error>
+func soulshale:client/api/fake-move func(id: s32, to: location-record) -> result<_, error>
+func soulshale:client/api/fake-data func(id: s32, nbt: list<u8>) -> result<_, error>
+func soulshale:client/api/fake-equipment func(id: s32, items: list<equipment-item>) -> result<_, error>
+func soulshale:client/api/fake-show func(id: s32, viewers: list<uuid>, shown: bool) -> result<_, error>
+func soulshale:client/api/fake-remove func(id: s32) -> result<_, error>
+func soulshale:client/api/tab-entry func(entry: tab-entry-record, viewers: list<uuid>) -> result<_, error>
+func soulshale:client/api/tab-remove func(uuid: uuid, viewers: list<uuid>) -> result<_, error>
+func soulshale:client/api/tab-listed func(viewer: uuid, player: uuid, listed: bool) -> result<_, error>
+func soulshale:client/api/map-update func(map: s32, spec: map-update-record, viewers: list<uuid>) -> result<_, error>
+func soulshale:client/api/store-cookie func(player: uuid, key: string, value: list<u8>) -> result<_, error>
+func soulshale:client/api/server-links func(player: uuid, links: list<server-link>) -> result<_, error>
+func soulshale:client/api/chat-completions func(player: uuid, action: u32, entries: list<string>) -> result<_, error>
+func soulshale:client/api/request-cookie func(player: uuid, key: string) -> result<_, error>
+func soulshale:client/api/entity-view func(viewer: uuid, entity: s32, nbt: list<u8>) -> result<_, error>
+record soulshale:commands/command-arg name: string, kind: u32, integer: s64, number: f64, text: string, pos: block-pos, vec: vec3, entities: list<uuid>
+record soulshale:commands/command-invocation command: u32, sender: sender, line: string, args: list<command-arg>
+record soulshale:commands/command-node parent: u32, kind: u32, name: string, arg-type: u32, has-min: bool, min: f64, has-max: bool, max: f64, level: u32, permission: string, executes: u32, suggests: u32
+record soulshale:commands/command-result known: bool, parsed: bool, successes: s32, result: s32
+record soulshale:commands/command-spec nodes: list<command-node>, execute: u32, suggest: u32, user: u64, flags: u32, registries: list<string>
+record soulshale:commands/sender kind: u32, entity: uuid, world: world-handle, pos: vec3
+record soulshale:commands/server-command name: string, permission: string, level: u32, alias: bool
+record soulshale:commands/suggest-request provider: u32, sender: sender, remaining: string, args: list<command-arg>, has-rotation: bool, yaw: f32, pitch: f32, start: u32
+func soulshale:commands/api/add func(spec: command-spec) -> result<_, error>
+func soulshale:commands/api/run-console func(line: string) -> result<_, error>
+func soulshale:commands/api/update func(player: uuid) -> result<_, error>
+func soulshale:commands/api/register-permission func(node: string, fallback: u32) -> result<_, error>
+func soulshale:commands/api/has-permission func(player: uuid, node: string) -> result<bool, error>
+func soulshale:commands/api/run func(world: world-handle, sender: sender, line: string) -> result<command-result, error>
+func soulshale:commands/api/server-commands func() -> result<list<server-command>, error>
+func soulshale:commands/api/grant func(player: uuid, node: string, value: bool, ticks: u32) -> result<u64, error>
+func soulshale:commands/api/revoke func(grant: u64) -> result<_, error>
+func soulshale:commands/api/remove func(name: string) -> result<bool, error>
+func soulshale:commands/api/storage func(id: string) -> result<list<u8>, error>
+func soulshale:commands/api/set-storage func(id: string, nbt: list<u8>) -> result<_, error>
+func soulshale:commands/api/storage-keys func() -> result<list<string>, error>
+record soulshale:core/error code: s32, message: string
+record soulshale:core/aabb min: vec3, max: vec3
+record soulshale:core/block-box min: block-pos, max: block-pos
+record soulshale:core/block-pos x: s32, y: s32, z: s32
+record soulshale:core/data-value kind: u32, bytes: list<u8>
+record soulshale:core/event-header kind: u32, cancelled: u32
+record soulshale:core/location-record world: world-handle, pos: vec3, yaw: f32, pitch: f32
+record soulshale:core/owner kind: u32, world: world-handle, pos: block-pos, entity: uuid
+record soulshale:core/text text: string, format: u32
+record soulshale:core/uuid hi: u64, lo: u64
+record soulshale:core/value tag: u32, i: s64, f: f64, v: vec3, uuid: uuid, key: u32, text: string
+record soulshale:core/vec3 x: f64, y: f64, z: f64
+record soulshale:core/world-handle index: u32, generation: u32
+func soulshale:core/host/log func(level: u32, message: string)
+func soulshale:core/host/take-bytes func(slot: u32) -> list<u8>
+func soulshale:core/host/byte-sink-write func(slot: u32, data: list<u8>) -> result<_, error>
+func soulshale:core/host/chat-renderer-out-set func(slot: u32, render: u32, user: u64) -> result<_, error>
+func soulshale:core/host/items-out-set func(slot: u32, items: list<u64>) -> result<_, error>
+func soulshale:core/host/packet-out-set func(slot: u32, body: list<u8>) -> result<_, error>
+func soulshale:core/host/packet-out-insert func(slot: u32, place: u32, body: list<u8>) -> result<_, error>
+func soulshale:core/host/packet-out-transaction func(slot: u32, place: u32, id: s32) -> result<s32, error>
+func soulshale:core/host/text-out-set func(slot: u32, text: string, format: u32) -> result<_, error>
+record soulshale:data/attribute-info syncable: u32, default-value: f64, min: f64, max: f64
+record soulshale:data/block-state-info-record flags: u32, light-emission: u32, map-color: u32, push-reaction: u32, destroy-speed: f32, sound-volume: f32, sound-pitch: f32, break-sound: u32, step-sound: u32, place-sound: u32, hit-sound: u32, fall-sound: u32
+record soulshale:data/block-type-info default-state: u32, state-count: u32, flags: u32, hardness: f32, blast-resistance: f32, friction: f32, speed-factor: f32, jump-factor: f32, first-state: u32
+record soulshale:data/entity-type-info category: u32, flags: u32, width: f32, height: f32, eye-height: f32
+record soulshale:data/game-info data-version: s32, protocol: s32, minecraft: string, brand: string, version: string
+record soulshale:data/item-type-info max-stack-size: u32, max-damage: u32, block-state: u32, flags: u32, rarity: u32, equip-slot: u32
+record soulshale:data/registry-modifier-spec registry: string, entry: string, run: u32, drop: u32, user: u64
+func soulshale:data/api/config-load func(defaults: string) -> result<_, error>
+func soulshale:data/api/config-string func(key: string) -> result<string, error>
+func soulshale:data/api/config-int func(key: string) -> result<s64, error>
+func soulshale:data/api/config-float func(key: string) -> result<f64, error>
+func soulshale:data/api/config-bool func(key: string) -> result<bool, error>
+func soulshale:data/api/config-toml func(key: string) -> result<string, error>
+func soulshale:data/api/config-set func(key: string, toml: string) -> result<_, error>
+func soulshale:data/api/config-save func() -> result<_, error>
+func soulshale:data/api/server-rule func(name: string) -> result<string, error>
+func soulshale:data/api/key func(name: string) -> result<u32, error>
+func soulshale:data/api/key-name func(key: u32) -> result<string, error>
+func soulshale:data/api/registry-entries func(registry: string) -> result<list<string>, error>
+func soulshale:data/api/registry-entry func(registry: string, entry: string) -> result<string, error>
+func soulshale:data/api/registry-tags func(registry: string) -> result<list<string>, error>
+func soulshale:data/api/tag-entries func(registry: string, tag: string) -> result<list<string>, error>
+func soulshale:data/api/data-pack-dir func() -> result<string, error>
+func soulshale:data/api/data-packs func() -> result<list<string>, error>
+func soulshale:data/api/block-type func(block: u32) -> result<block-type-info, error>
+func soulshale:data/api/item-type func(item: u32) -> result<item-type-info, error>
+func soulshale:data/api/block-state-info func(state: u32) -> result<block-state-info-record, error>
+func soulshale:data/api/entity-type func(kind: u32) -> result<entity-type-info, error>
+func soulshale:data/api/attribute func(attribute: u32) -> result<attribute-info, error>
+func soulshale:data/api/modify-registry func(spec: registry-modifier-spec) -> result<_, error>
+func soulshale:data/api/game func() -> result<list<game-info>, error>
+record soulshale:entities/action-spec action: u32, arg: s64, target: uuid, pos: block-pos, data: string
+record soulshale:entities/attribute-modifier id: string, amount: f64, operation: u32
+record soulshale:entities/attribute-value base: f64, value: f64
+record soulshale:entities/damage-spec kind: u32, causing: uuid, direct: uuid, has-pos: u32, pos: vec3
+record soulshale:entities/effect-spec effect: u32, duration-ticks: s32, amplifier: s32, flags: u32
+record soulshale:entities/entity-info uuid: uuid, pos: vec3, yaw: f32, pitch: f32, kind: u32
+record soulshale:entities/spawn-spec kind: u32, pos: vec3, yaw: f32, pitch: f32, nbt: string
+func soulshale:entities/api/location func(entity: uuid) -> result<location-record, error>
+func soulshale:entities/api/kind func(entity: uuid) -> result<u32, error>
+func soulshale:entities/api/teleport func(entity: uuid, to: location-record) -> result<_, error>
+func soulshale:entities/api/set-velocity func(entity: uuid, velocity: vec3) -> result<_, error>
+func soulshale:entities/api/spawn func(world: world-handle, spec: spawn-spec) -> result<uuid, error>
+func soulshale:entities/api/remove func(entity: uuid) -> result<_, error>
+func soulshale:entities/api/near func(world: world-handle, center: vec3, radius: f64, kind: u32) -> result<list<uuid>, error>
+func soulshale:entities/api/in-box func(world: world-handle, area: aabb, kind: u32) -> result<list<entity-info>, error>
+func soulshale:entities/api/get func(entity: uuid, prop: u32) -> result<value, error>
+func soulshale:entities/api/set func(entity: uuid, prop: u32, value: value) -> result<_, error>
+func soulshale:entities/api/name func(entity: uuid) -> result<string, error>
+func soulshale:entities/api/set-name func(entity: uuid, name: text) -> result<_, error>
+func soulshale:entities/api/passengers func(entity: uuid) -> result<list<uuid>, error>
+func soulshale:entities/api/vehicle func(entity: uuid) -> result<uuid, error>
+func soulshale:entities/api/mount func(entity: uuid, vehicle: uuid) -> result<_, error>
+func soulshale:entities/api/dismount func(entity: uuid) -> result<_, error>
+func soulshale:entities/api/attribute func(entity: uuid, attribute: u32) -> result<attribute-value, error>
+func soulshale:entities/api/set-attribute-base func(entity: uuid, attribute: u32, base: f64) -> result<_, error>
+func soulshale:entities/api/modifiers func(entity: uuid, attribute: u32) -> result<list<attribute-modifier>, error>
+func soulshale:entities/api/add-modifier func(entity: uuid, attribute: u32, modifier: attribute-modifier) -> result<_, error>
+func soulshale:entities/api/remove-modifier func(entity: uuid, attribute: u32, id: string) -> result<_, error>
+func soulshale:entities/api/add-effect func(entity: uuid, effect: effect-spec) -> result<_, error>
+func soulshale:entities/api/remove-effect func(entity: uuid, effect: u32) -> result<_, error>
+func soulshale:entities/api/nbt func(entity: uuid) -> result<string, error>
+func soulshale:entities/api/merge-nbt func(entity: uuid, snbt: string) -> result<_, error>
+func soulshale:entities/api/data func(entity: uuid, key: string) -> result<list<data-value>, error>
+func soulshale:entities/api/set-data func(entity: uuid, key: string, value: data-value) -> result<_, error>
+func soulshale:entities/api/remove-data func(entity: uuid, key: string) -> result<_, error>
+func soulshale:entities/api/data-keys func(entity: uuid) -> result<list<string>, error>
+func soulshale:entities/api/viewers func(entity: uuid) -> result<list<uuid>, error>
+func soulshale:entities/api/register-attribute func(entity: uuid, attribute: u32) -> result<bool, error>
+func soulshale:entities/api/act func(entity: uuid, spec: action-spec) -> result<value, error>
+func soulshale:entities/api/damage func(entity: uuid, amount: f32, source: damage-spec) -> result<bool, error>
+func soulshale:entities/api/act-text func(entity: uuid, spec: action-spec) -> result<string, error>
+func soulshale:entities/api/touch-attribute func(entity: uuid, attribute: u32) -> result<_, error>
+func soulshale:entities/api/velocity func(entity: uuid) -> result<vec3, error>
+func soulshale:entities/api/get-many func(entity: uuid, props: list<u32>, out: u32) -> result<list<value>, error>
+func soulshale:entities/api/nbt-bytes func(entity: uuid) -> result<list<u8>, error>
+func soulshale:entities/api/merge-nbt-bytes func(entity: uuid, nbt: list<u8>) -> result<_, error>
+func soulshale:entities/api/drop-slot func(player: uuid, slot: u32, expected: u64, count: u32, spec: spawn-spec) -> result<uuid, error>
+func soulshale:entities/api/prepare-mob func(world: world-handle, kind: u32, pos: vec3) -> result<u64, error>
+func soulshale:entities/api/spawn-prepared func(world: world-handle, draft: u64, spec: spawn-spec) -> result<uuid, error>
+func soulshale:entities/api/discard-prepared func(draft: u64) -> result<_, error>
+func soulshale:entities/api/prepared-property func(draft: u64, prop: u32) -> result<f64, error>
+func soulshale:entities/api/set-prepared-property func(draft: u64, prop: u32, value: f64) -> result<_, error>
+func soulshale:entities/api/prepared-attribute func(draft: u64, attribute: u32) -> result<attribute-value, error>
+func soulshale:entities/api/set-prepared-base func(draft: u64, attribute: u32, base: f64) -> result<_, error>
+func soulshale:entities/api/prepared-slot func(draft: u64, slot: u32) -> result<u64, error>
+func soulshale:entities/api/set-prepared-slot func(draft: u64, slot: u32, stack: u64) -> result<_, error>
+func soulshale:entities/api/prepared-data func(draft: u64) -> result<string, error>
+func soulshale:entities/api/in-box-into func(world: world-handle, area: aabb, kind: u32, found: u32) -> result<tuple<list<entity-info>, u32>, error>
+func soulshale:entities/api/all-into func(world: world-handle, kind: u32, found: u32) -> result<tuple<list<entity-info>, u32>, error>
+func soulshale:entities/api/watch-removal func(entity: uuid, watch: bool) -> result<_, error>
+record soulshale:events/action-event header: event-header, action: u32, entity: uuid, kind: u32, other: uuid, other-kind: u32, holder: uuid, cause: u32, key: u32, item: u64, other-item: u64, pos: block-pos, from: location-record, to: location-record, amount: f64, value: s32, extra: s32, flags: u32
+record soulshale:events/advancement-criterion-event header: event-header, player: uuid, advancement: string, criterion: string
+record soulshale:events/advancement-event header: event-header, player: uuid, advancement: string, message: string, message-out: u32
+record soulshale:events/anvil-damage-event header: event-header, player: uuid, pos: block-pos, state: u32, damage: s32
+record soulshale:events/anvil-prepare-event header: event-header, player: uuid, result: u64, cost: s32, name: string
+record soulshale:events/arm-swing-event header: event-header, player: uuid, hand: u32
+record soulshale:events/attribute-change-event header: event-header, entity: uuid, kind: u32, attribute: u32, change: u32, modifier: string, amount: f64, operation: u32
+record soulshale:events/backup-event header: event-header, path: string, ok: bool
+record soulshale:events/beacon-apply-event header: event-header, world: world-handle, pos: block-pos, player: uuid, effect: u32, amplifier: s32, duration: s32, primary: bool
+record soulshale:events/beacon-effect-event header: event-header, player: uuid, pos: block-pos, primary: u32, secondary: u32, consume: bool
+record soulshale:events/bell-resonate-event header: event-header, world: world-handle, pos: block-pos, raiders: list<uuid>, reveal: list<bool>
+record soulshale:events/bell-ring-event header: event-header, world: world-handle, pos: block-pos, face: u32, entity: uuid
+record soulshale:events/block-break-block-event header: event-header, world: world-handle, pos: block-pos, state: u32, source: block-pos, drops: list<u64>, drops-out: u32
+record soulshale:events/block-change-event header: event-header, world: world-handle, pos: block-pos, old-state: u32, new-state: u32
+record soulshale:events/block-command-event header: event-header, command: string, command-out: u32, location: location-record, entity: uuid
+record soulshale:events/block-damage-event header: event-header, world: world-handle, player: uuid, pos: block-pos, state: u32, face: u32, item: u64, insta-break: bool
+record soulshale:events/block-destroy-event header: event-header, world: world-handle, pos: block-pos, old-state: u32, new-state: u32, drops: bool, effect: bool
+record soulshale:events/block-drop-event header: event-header, world: world-handle, player: uuid, pos: block-pos, state: u32, drops: list<u64>, drops-out: u32, experience: s32, block-entity: string
+record soulshale:events/block-game-event header: event-header, world: world-handle, pos: block-pos, event: u32, source: uuid
+record soulshale:events/block-item-event header: event-header, world: world-handle, pos: block-pos, state: u32, item: u64
+record soulshale:events/border-event header: event-header, world: world-handle, old-size: f64, new-size: f64, duration: s64, old-x: f64, old-z: f64, new-x: f64, new-z: f64
+record soulshale:events/break-progress-event header: event-header, world: world-handle, pos: block-pos, entity: uuid, progress: f32
+record soulshale:events/breed-event header: event-header, child: uuid, mother: uuid, father: uuid, breeder: uuid, experience: s32
+record soulshale:events/brew-event header: event-header, world: world-handle, pos: block-pos, results: list<u64>, results-out: u32
+record soulshale:events/brew-fuel-event header: event-header, world: world-handle, pos: block-pos, fuel: u64, power: s32, consume: bool
+record soulshale:events/bucket-event header: event-header, world: world-handle, player: uuid, action: u32, hand: u32, pos: block-pos, clicked: block-pos, face: u32, bucket: u64, result: u64
+record soulshale:events/bundle-select-event header: event-header, player: uuid, slot: s32, bundle: u64, previous: s32, selected: s32
+record soulshale:events/can-build-event header: event-header, world: world-handle, player: uuid, pos: block-pos, state: u32, hand: u32, buildable: bool
+record soulshale:events/cauldron-event header: event-header, world: world-handle, pos: block-pos, old-state: u32, new-state: u32, entity: uuid, reason: u32
+record soulshale:events/change-block-event header: event-header, world: world-handle, entity: uuid, kind: u32, pos: block-pos, state: u32
+record soulshale:events/chat-render-request viewer: uuid, player: uuid, name: string, display-name: string, message: string
+record soulshale:events/chunk-entities-event header: event-header, world: world-handle, x: s32, z: s32, entities: list<uuid>
+record soulshale:events/chunk-event header: event-header, world: world-handle, x: s32, z: s32, generated: bool
+record soulshale:events/chunks-saved-event header: event-header, world: world-handle, chunks: list<s64>
+record soulshale:events/click-event header: event-header, player: uuid, menu-type: string, slot: s32, button: s32, click: u32, item: u64, cursor: u64, flags: u32
+record soulshale:events/client-loaded-event header: event-header, player: uuid, timed-out: bool
+record soulshale:events/client-options-event header: event-header, player: uuid, locale: string, view-distance: s32, chat-visibility: u32, chat-colors: bool, skin-parts: u32, main-hand: u32, text-filtering: bool, server-listings: bool, particle-status: u32
+record soulshale:events/combust-event header: event-header, entity: uuid, kind: u32, seconds: f32, cause: u32, combuster: uuid, pos: block-pos
+record soulshale:events/compost-event header: event-header, world: world-handle, pos: block-pos, entity: uuid, item: u64, raise: bool
+record soulshale:events/connection-close-event header: event-header, player: uuid, name: string, address: string
+record soulshale:events/container-pickup-event header: event-header, world: world-handle, pos: vec3, minecart: uuid, entity: uuid, item: u64
+record soulshale:events/cook-start-event header: event-header, world: world-handle, pos: block-pos, state: u32, input: u64, recipe: string, ticks: s32
+record soulshale:events/cookie-event header: event-header, player: uuid, key: string, present: bool, value: list<u8>
+record soulshale:events/craft-event header: event-header, player: uuid, recipe: string, result: u64, click: u32, button: s32
+record soulshale:events/craft-prepare-event header: event-header, player: uuid, recipe: string, result: u64
+record soulshale:events/crafter-craft-event header: event-header, world: world-handle, pos: block-pos, recipe: string, result: u64
+record soulshale:events/creative-slot-event header: event-header, player: uuid, slot: s32, item: u64
+record soulshale:events/custom-click-event header: event-header, player: uuid, id: string, payload: string
+record soulshale:events/custom-event header: event-header, name: string, source: string, data: list<u8>
+record soulshale:events/difficulty-event header: event-header, world: world-handle, difficulty: u32, previous: u32, by-command: bool, player: uuid
+record soulshale:events/dispense-entity-event header: event-header, world: world-handle, pos: block-pos, state: u32, item: u64, entity: uuid, drops: list<u64>, drops-out: u32
+record soulshale:events/dispense-event header: event-header, world: world-handle, pos: block-pos, state: u32, item: u64
+record soulshale:events/drag-event header: event-header, player: uuid, menu-type: string, slots: list<s32>, drag: u32, cursor: u64, flags: u32
+record soulshale:events/edit-book-event header: event-header, player: uuid, slot: u32, previous: u64, book: u64, signing: bool, book-out: u32
+record soulshale:events/egg-throw-event header: event-header, world: world-handle, player: uuid, egg: uuid, hatching: bool, hatches: u32, hatch-type: u32
+record soulshale:events/enchant-event header: event-header, player: uuid, pos: block-pos, item: u64, cost: s32, enchantments: string
+record soulshale:events/enchant-offer enchantment: u32, level: s32, cost: s32
+record soulshale:events/enchant-prepare-event header: event-header, player: uuid, pos: block-pos, item: u64, bonus: s32, offers: list<enchant-offer>
+record soulshale:events/entity-block-form-event header: event-header, world: world-handle, pos: block-pos, old-state: u32, new-state: u32, entity: uuid
+record soulshale:events/entity-damage-event header: event-header, world: world-handle, entity: uuid, kind: u32, damage-type: u32, amount: f32, attacker: uuid, direct: uuid, protection: f32, armor: f32, toughness: f32, resistance: s32, absorption: f32, helmet: bool
+record soulshale:events/entity-death-event header: event-header, world: world-handle, entity: uuid, kind: u32, damage-type: u32, killer: uuid
+record soulshale:events/entity-drop-item-event header: event-header, entity: uuid, kind: u32, item: u32, drop: uuid
+record soulshale:events/entity-drops-event header: event-header, world: world-handle, entity: uuid, kind: u32, killer: uuid, damage-type: u32, drops: list<u64>, drops-out: u32, experience: s32
+record soulshale:events/entity-event header: event-header, entity: uuid, kind: u32
+record soulshale:events/entity-item-event header: event-header, entity: uuid, kind: u32, item: u64
+record soulshale:events/entity-spawn-event header: event-header, entity: uuid, kind: u32, reason: u32, at: location-record, parent: uuid
+record soulshale:events/entity-target-event header: event-header, entity: uuid, target: uuid, reason: u32
+record soulshale:events/entity-toggle-event header: event-header, entity: uuid, kind: u32, toggle: u32, on: bool
+record soulshale:events/equipment-change slot: u32, old-item: u64, new-item: u64
+record soulshale:events/equipment-change-event header: event-header, entity: uuid, kind: u32, changes: list<equipment-change>
+record soulshale:events/exhaustion-event header: event-header, player: uuid, reason: u32, amount: f32
+record soulshale:events/exp-change-event header: event-header, player: uuid, orb: uuid, amount: s32
+record soulshale:events/explode-event header: event-header, world: world-handle, source: uuid, source-pos: block-pos, source-state: u32, center: vec3, radius: f32, flags: u32, blocks: list<block-pos>, destroy: list<u8>
+record soulshale:events/fish-event header: event-header, player: uuid, state: u32, hook: uuid, caught: uuid, hand: u32, experience: s32, item: u64
+record soulshale:events/fluid-flow-event header: event-header, world: world-handle, from: block-pos, pos: block-pos, old-state: u32, new-state: u32
+record soulshale:events/food-level-event header: event-header, player: uuid, food-level: s32, item: u64
+record soulshale:events/form-response-event header: event-header, player: uuid, form: u32, closed: bool, data: string
+record soulshale:events/fuel-burn-event header: event-header, world: world-handle, pos: block-pos, state: u32, fuel: u64, burn-ticks: s32
+record soulshale:events/furnace-extract-event header: event-header, player: uuid, pos: block-pos, item: u64, experience: s32
+record soulshale:events/game-mode-event header: event-header, player: uuid, from: u32, to: u32
+record soulshale:events/game-rule-event header: event-header, world: world-handle, player: uuid, rule: string, value: string, value-out: u32
+record soulshale:events/game-signal-event header: event-header, world: world-handle, event: u32, at: vec3, entity: uuid, radius: s32
+record soulshale:events/harvest-block-event header: event-header, world: world-handle, player: uuid, pos: block-pos, hand: u32, drops: list<u64>, drops-out: u32
+record soulshale:events/hopper-search-event header: event-header, world: world-handle, pos: block-pos, search: block-pos, flags: u32
+record soulshale:events/ignite-event header: event-header, world: world-handle, pos: block-pos, cause: u32, entity: uuid, player: uuid
+record soulshale:events/input-event header: event-header, player: uuid, keys: u32
+record soulshale:events/interact-entity-event header: event-header, player: uuid, entity: uuid, hand: u32, item: u64, point: vec3
+record soulshale:events/interact-event header: event-header, world: world-handle, player: uuid, action: u32, hand: u32, item: u64, pos: block-pos, face: u32, state: u32, cursor: vec3, has-cursor: bool
+record soulshale:events/item-damage-event header: event-header, entity: uuid, kind: u32, item: u64, damage: s32, original: s32
+record soulshale:events/item-frame-change-event header: event-header, player: uuid, frame: uuid, action: u32, item: u64, item-out: u32
+record soulshale:events/item-held-event header: event-header, player: uuid, slot: u32, previous: u32
+record soulshale:events/item-mend-event header: event-header, player: uuid, item: u64, slot: u32, orb: uuid, repair: s32, experience: s32
+record soulshale:events/item-move-event header: event-header, world: world-handle, from: vec3, to: vec3, minecart: uuid, item: u64
+record soulshale:events/kick-event header: event-header, player: uuid, reason: string, reason-out: u32
+record soulshale:events/launch-projectile-event header: event-header, player: uuid, projectile: u32
+record soulshale:events/lectern-event header: event-header, player: uuid, pos: block-pos, book: u64, page: s32, new-page: s32
+record soulshale:events/level-change-event header: event-header, player: uuid, old-level: s32, new-level: s32
+record soulshale:events/lightning-event header: event-header, world: world-handle, bolt: uuid, pos: vec3, visual: bool, cause: u32
+record soulshale:events/locale-change-event header: event-header, player: uuid, locale: string
+record soulshale:events/login-event header: event-header, player: uuid, name: string, address: string, reason: u32, message: string, message-out: u32, hostname: string, properties: string, profile-out: u32
+record soulshale:events/loot-event header: event-header, world: world-handle, pos: block-pos, entity: uuid, player: uuid, loot-table: string, drops: list<u64>, drops-out: u32
+record soulshale:events/maintenance-event header: event-header, on: bool, reason: string
+record soulshale:events/menu-event header: event-header, player: uuid, menu-type: string, container: u32, title: string, pos: block-pos, has-pos: bool, flags: u32
+record soulshale:events/menu-select-event header: event-header, player: uuid, menu-type: string, index: s32, key: string, key-out: u32
+record soulshale:events/merge-event header: event-header, entity: uuid, kind: u32, target: uuid
+record soulshale:events/note-play-event header: event-header, world: world-handle, pos: block-pos, instrument: string, note: s32
+record soulshale:events/overload-event header: event-header, world: world-handle, level: u32, previous: u32, mspt: f64, sheds: string
+record soulshale:events/permissions-event header: event-header, player: uuid, node: string, change: u32
+record soulshale:events/physics-batch-event header: event-header, world: world-handle, source-state: u32, entries: list<physics-entry>
+record soulshale:events/physics-entry pos: block-pos, state: u32, source: block-pos, cancelled: u32
+record soulshale:events/physics-event header: event-header, world: world-handle, pos: block-pos, state: u32, source: block-pos, source-state: u32
+record soulshale:events/pick-item-event header: event-header, world: world-handle, player: uuid, pos: block-pos, entity: uuid, item: u64, include-data: bool, target-slot: s32, source-slot: s32
+record soulshale:events/pickup-arrow-event header: event-header, world: world-handle, player: uuid, arrow: uuid, item: u64
+record soulshale:events/pickup-event header: event-header, entity: uuid, item-entity: uuid, item: u64, count: u32
+record soulshale:events/piston-event header: event-header, world: world-handle, pos: block-pos, state: u32, extending: bool, facing: u32, moved: list<block-pos>, broken: list<block-pos>
+record soulshale:events/player-block-change-event header: event-header, world: world-handle, player: uuid, pos: block-pos, old-state: u32, new-state: u32
+record soulshale:events/player-block-event header: event-header, world: world-handle, player: uuid, pos: block-pos, state: u32, against: block-pos, hand: u32, item: u64, experience: s32, drop-items: bool
+record soulshale:events/player-death-event header: event-header, world: world-handle, player: uuid, damage-type: u32, killer: uuid, message: string, message-out: u32, keep-inventory: bool
+record soulshale:events/player-item-event header: event-header, player: uuid, item: u64, hand: u32, entity: uuid
+record soulshale:events/player-join-event header: event-header, player: uuid, name: string, world: world-handle, message: string, message-out: u32
+record soulshale:events/player-move player: uuid, from: vec3, to: vec3
+record soulshale:events/player-move-event header: event-header, player: uuid, from: location-record, to: location-record, flags: u32
+record soulshale:events/player-teleport-event header: event-header, player: uuid, cause: u32, from: location-record, to: location-record
+record soulshale:events/player-text-event header: event-header, player: uuid, name: string, text: string, text-out: u32, recipients: list<uuid>, receives: list<bool>, renderer-out: u32
+record soulshale:events/player-toggle-event header: event-header, player: uuid, on: bool
+record soulshale:events/player-trade-event header: event-header, player: uuid, merchant: uuid, index: s32, trade: string, reward-exp: bool, increase-uses: bool
+record soulshale:events/player-world-event header: event-header, player: uuid, from: world-handle, to: location-record
+record soulshale:events/players-moved-event header: event-header, world: world-handle, moves: list<player-move>
+record soulshale:events/plugin-message-event header: event-header, player: uuid, channel: string, data: list<u8>
+record soulshale:events/plugin-state-event header: event-header, plugin: string, version: string
+record soulshale:events/portal-create-event header: event-header, world: world-handle, pos: block-pos, entity: uuid, blocks: list<block-pos>, states: list<u32>
+record soulshale:events/portal-event header: event-header, entity: uuid, portal: u32, from: location-record, to: location-record
+record soulshale:events/potion-effect-event header: event-header, entity: uuid, kind: u32, effect: u32, action: u32, cause: u32, source: uuid, had-old: bool, old-amplifier: s32, old-duration: s32, old-flags: u32, has-new: bool, new-amplifier: s32, new-duration: s32, new-flags: u32, replace: bool
+record soulshale:events/potion-splash-event header: event-header, potion: uuid, shooter: uuid, entities: list<uuid>, intensities: list<f64>
+record soulshale:events/pre-dispense-event header: event-header, world: world-handle, pos: block-pos, state: u32, item: u64, slot: s32
+record soulshale:events/pre-spawn-event header: event-header, kind: u32, at: location-record, reason: u32, spawner: block-pos, abort: bool
+record soulshale:events/pregen-event header: event-header, world: world-handle, center-x: s32, center-z: s32, radius: s32, chunks: u64, finished: bool
+record soulshale:events/projectile-hit-event header: event-header, projectile: uuid, shooter: uuid, entity: uuid, pos: block-pos, state: u32, face: u32
+record soulshale:events/projectile-launch-event header: event-header, projectile: uuid, kind: u32, shooter: uuid
+record soulshale:events/raid-event header: event-header, world: world-handle, raid: s32, center: block-pos, player: uuid, leader: uuid, entities: list<uuid>, reason: u32
+record soulshale:events/recipe-book-click-event header: event-header, player: uuid, recipe: string, make-all: bool
+record soulshale:events/recipe-book-settings-event header: event-header, player: uuid, book: u32, open: bool, filtering: bool
+record soulshale:events/recipe-discover-event header: event-header, player: uuid, recipe: string, notify: bool
+record soulshale:events/redstone-event header: event-header, world: world-handle, pos: block-pos, state: u32, old-power: s32, new-power: s32
+record soulshale:events/regain-health-event header: event-header, entity: uuid, kind: u32, amount: f32, reason: u32, fast: bool
+record soulshale:events/reload-event header: event-header, cause: u32
+record soulshale:events/resource-pack-event header: event-header, player: uuid, pack: uuid, status: u32
+record soulshale:events/restart-event header: event-header, seconds: u32, reason: string
+record soulshale:events/result-prepare-event header: event-header, player: uuid, menu-type: string, result: u64
+record soulshale:events/sculk-bloom-event header: event-header, world: world-handle, pos: block-pos, charge: s32
+record soulshale:events/server-command-event header: event-header, sender: u32, command: string, command-out: u32, address: string
+record soulshale:events/server-list-ping-event header: event-header, address: string, hostname: string, client-protocol: s32, motd: string, motd-out: u32, online: s32, max: s32, hide-players: bool, sample: string, sample-out: u32, favicon: string, favicon-out: u32, version: string, version-out: u32, protocol: s32
+record soulshale:events/shear-block-event header: event-header, world: world-handle, player: uuid, pos: block-pos, state: u32, item: u64, hand: u32, drops: list<u64>, drops-out: u32
+record soulshale:events/sheep-dye-event header: event-header, entity: uuid, player: uuid, color: string
+record soulshale:events/shoot-bow-event header: event-header, shooter: uuid, kind: u32, bow: u64, consumable: u64, projectile: uuid, projectile-kind: u32, hand: u32, force: f32
+record soulshale:events/sign-change-event header: event-header, world: world-handle, player: uuid, pos: block-pos, front: bool, lines: list<string>, lines-out: u32
+record soulshale:events/slot-change-event header: event-header, player: uuid, slot: s32, old-item: u64, new-item: u64, advancements: bool
+record soulshale:events/smelt-event header: event-header, world: world-handle, pos: block-pos, state: u32, input: u64, result: u64
+record soulshale:events/spawn-change-event header: event-header, world: world-handle, from: location-record, to: location-record
+record soulshale:events/spawn-location-event header: event-header, player: uuid, name: string, new-player: bool, location: location-record
+record soulshale:events/sponge-absorb-event header: event-header, world: world-handle, pos: block-pos, blocks: list<block-pos>, keep: list<bool>
+record soulshale:events/statistic-event header: event-header, player: uuid, statistic: string, value: s32, previous: s32
+record soulshale:events/structure-generate-event header: event-header, world: world-handle, structure: u32, chunk-x: s32, chunk-z: s32, bounds: block-box
+record soulshale:events/structure-grow-event header: event-header, world: world-handle, pos: block-pos, state: u32, player: uuid
+record soulshale:events/structures-locate-event header: event-header, world: world-handle, origin: block-pos, structures: list<u32>, structures-out: u32, radius: s32, find-unexplored: bool, found: bool, result: block-pos, result-structure: u32
+record soulshale:events/subscribe-spec kind: u32, priority: s32, flags: u32, run: u32, drop: u32, user: u64
+record soulshale:events/swap-hands-event header: event-header, player: uuid, main-hand: u64, off-hand: u64
+record soulshale:events/tab-complete-event header: event-header, player: uuid, line: string, start: u32, suggestions: list<string>, suggestions-out: u32
+record soulshale:events/tame-event header: event-header, entity: uuid, owner: uuid
+record soulshale:events/target-hit-event header: event-header, world: world-handle, pos: block-pos, projectile: uuid, face: u32, signal: s32
+record soulshale:events/tick-event header: event-header, tick: u64, duration: u64, remaining: s64
+record soulshale:events/time-skip-event header: event-header, world: world-handle, ticks: s64, reason: u32
+record soulshale:events/tnt-prime-event header: event-header, world: world-handle, pos: block-pos, cause: u32, entity: uuid, has-source: bool, source: block-pos
+record soulshale:events/track-entity-event header: event-header, player: uuid, entity: uuid, kind: u32, removed: bool, at: location-record, network-id: s32
+record soulshale:events/trade-event header: event-header, merchant: uuid, kind: u32, index: s32, trade: string, trade-out: u32
+record soulshale:events/trade-select-event header: event-header, player: uuid, merchant: uuid, index: s32
+record soulshale:events/transform-event header: event-header, entity: uuid, kind: u32, new-entity: uuid, new-kind: u32, reason: u32
+record soulshale:events/unknown-command-event header: event-header, player: uuid, command: string, message: string, message-out: u32
+record soulshale:events/unknown-entity-event header: event-header, player: uuid, entity-id: s32, attack: bool, hand: u32, point: vec3
+record soulshale:events/vehicle-block-event header: event-header, vehicle: uuid, pos: block-pos, velocity: vec3
+record soulshale:events/vehicle-collision-event header: event-header, vehicle: uuid, entity: uuid, flags: u32
+record soulshale:events/vehicle-damage-event header: event-header, vehicle: uuid, attacker: uuid, damage-type: u32, damage: f64
+record soulshale:events/vehicle-event header: event-header, passenger: uuid, vehicle: uuid
+record soulshale:events/vehicle-move-event header: event-header, vehicle: uuid, from: location-record, to: location-record
+record soulshale:events/voice-event header: event-header, player: uuid, whispering: bool
+record soulshale:events/weather-change-event header: event-header, world: world-handle, to: u32, from: u32, cause: u32, thunder: u32
+record soulshale:events/world-event header: event-header, world: world-handle
+record soulshale:events/world-load-event header: event-header, world: world-handle, dimension: string, folder: string, save: bool
+func soulshale:events/api/subscribe func(spec: subscribe-spec) -> result<u64, error>
+func soulshale:events/api/unsubscribe func(handler: u64) -> result<_, error>
+func soulshale:events/api/kind-of func(name: string) -> result<u32, error>
+func soulshale:events/api/fire func(ctx: bool, kind: u32, data: list<u8>) -> result<bool, error>
+func soulshale:events/api/fired-kinds func() -> result<list<u32>, error>
+func soulshale:events/api/take-stages func(ctx: bool) -> result<bool, error>
+func soulshale:events/api/fire-voice func(kind: u32, player: uuid, whispering: bool) -> result<bool, error>
+func soulshale:events/api/set-armed func(handler: u64, armed: bool) -> result<_, error>
+record soulshale:fakeplayers/fake-player-spec id: uuid, name: string, properties: string, at: location-record, view-distance: s32
+func soulshale:fakeplayers/api/place func(spec: fake-player-spec) -> result<_, error>
+func soulshale:fakeplayers/api/remove func(player: uuid) -> result<_, error>
+func soulshale:fakeplayers/api/take-packet func(player: uuid) -> result<list<u8>, error>
+record soulshale:inventories/anvil-state repair-item-count-cost: s32, maximum-repair-cost: s32, bypass-enchantment-level-restriction: bool
+record soulshale:inventories/holder kind: u32, entity: uuid, pos: block-pos, world: world-handle, container: u64
+record soulshale:inventories/menu-spec menu-type: string, title: text, items: list<slot-item>, container: u64, bound: bool, block: block-pos, offers: string
+record soulshale:inventories/merchant-menu-info entity: uuid, selected: s32
+record soulshale:inventories/merchant-offer uses: s32, buy: u64, buy-b: u64, sell: u64, max-uses: s32, xp: s32, price-multiplier: f32, demand: s32, special-price: s32, reward-exp: bool
+record soulshale:inventories/slot-content item: u32, count: s32, stack: u64
+record soulshale:inventories/slot-item slot: u32, stack: u64
+func soulshale:inventories/api/slot func(holder: uuid, slot: string) -> result<u64, error>
+func soulshale:inventories/api/set-slot func(holder: uuid, slot: string, stack: u64) -> result<_, error>
+func soulshale:inventories/api/give func(player: uuid, stack: u64) -> result<_, error>
+func soulshale:inventories/api/open-menu func(player: uuid, spec: menu-spec) -> result<u32, error>
+func soulshale:inventories/api/menu-slot func(player: uuid, slot: u32) -> result<u64, error>
+func soulshale:inventories/api/set-menu-slot func(player: uuid, slot: u32, stack: u64) -> result<_, error>
+func soulshale:inventories/api/close-menu func(player: uuid) -> result<_, error>
+func soulshale:inventories/api/create-container func(size: u32) -> result<u64, error>
+func soulshale:inventories/api/release-container func(container: u64) -> result<_, error>
+func soulshale:inventories/api/container-slot func(container: u64, slot: u32) -> result<u64, error>
+func soulshale:inventories/api/set-container-slot func(container: u64, slot: u32, stack: u64) -> result<_, error>
+func soulshale:inventories/api/container-version func(container: u64) -> result<u64, error>
+func soulshale:inventories/api/set-menu-title func(player: uuid, title: text) -> result<_, error>
+func soulshale:inventories/api/menu-cursor func(player: uuid) -> result<u64, error>
+func soulshale:inventories/api/set-menu-cursor func(player: uuid, stack: u64) -> result<_, error>
+func soulshale:inventories/api/menu-data func(player: uuid, index: u32) -> result<s32, error>
+func soulshale:inventories/api/set-menu-data func(player: uuid, index: u32, value: s32) -> result<_, error>
+func soulshale:inventories/api/anvil-text func(player: uuid) -> result<string, error>
+func soulshale:inventories/api/anvil func(player: uuid) -> result<anvil-state, error>
+func soulshale:inventories/api/set-anvil func(player: uuid, state: anvil-state) -> result<_, error>
+func soulshale:inventories/api/menu-recipe func(player: uuid) -> result<u32, error>
+func soulshale:inventories/api/merchant func(player: uuid) -> result<merchant-menu-info, error>
+func soulshale:inventories/api/menu-offers func(player: uuid) -> result<string, error>
+func soulshale:inventories/api/broadcast-changes func(player: uuid) -> result<_, error>
+func soulshale:inventories/api/move-slot func(holder: uuid, from: string, to: string, count: u32) -> result<u32, error>
+func soulshale:inventories/api/swap-slots func(holder: uuid, a: string, b: string) -> result<_, error>
+func soulshale:inventories/api/take-into func(holder: uuid, slot: string, container: u64, container-slot: u32, count: u32) -> result<u32, error>
+func soulshale:inventories/api/holder-size func(holder: holder) -> result<u32, error>
+func soulshale:inventories/api/slots func(holder: holder, first: u32, out: u32) -> result<list<u64>, error>
+func soulshale:inventories/api/set-slots func(holder: holder, first: u32, stacks: list<u64>) -> result<_, error>
+func soulshale:inventories/api/offers func(holder: holder) -> result<list<merchant-offer>, error>
+func soulshale:inventories/api/set-offers func(holder: holder, offers: list<merchant-offer>) -> result<_, error>
+func soulshale:inventories/api/holder-max-stack func(holder: holder) -> result<u32, error>
+func soulshale:inventories/api/set-holder-max-stack func(holder: holder, max: u32) -> result<_, error>
+func soulshale:inventories/api/slot-contents func(holder: holder, first: u32, out: u32) -> result<list<slot-content>, error>
+func soulshale:inventories/api/set-slot-contents func(holder: holder, first: u32, contents: list<slot-content>) -> result<_, error>
+func soulshale:items/api/create func(kind: u32, count: u32) -> result<u64, error>
+func soulshale:items/api/from-snbt func(snbt: string) -> result<u64, error>
+func soulshale:items/api/to-snbt func(stack: u64) -> result<string, error>
+func soulshale:items/api/from-nbt func(nbt: list<u8>) -> result<u64, error>
+func soulshale:items/api/to-nbt func(stack: u64) -> result<list<u8>, error>
+func soulshale:items/api/copy func(stack: u64) -> result<u64, error>
+func soulshale:items/api/release func(stack: u64) -> result<_, error>
+func soulshale:items/api/kind func(stack: u64) -> result<u32, error>
+func soulshale:items/api/count func(stack: u64) -> result<u32, error>
+func soulshale:items/api/set-count func(stack: u64, count: u32) -> result<_, error>
+func soulshale:items/api/same func(a: u64, b: u64) -> result<bool, error>
+func soulshale:items/api/component func(stack: u64, name: string) -> result<string, error>
+func soulshale:items/api/set-component func(stack: u64, name: string, snbt: string) -> result<_, error>
+func soulshale:items/api/data func(stack: u64, key: string) -> result<list<data-value>, error>
+func soulshale:items/api/set-data func(stack: u64, key: string, value: data-value) -> result<_, error>
+func soulshale:items/api/remove-data func(stack: u64, key: string) -> result<_, error>
+func soulshale:items/api/data-keys func(stack: u64) -> result<list<string>, error>
+func soulshale:items/api/enchant-with-levels func(stack: u64, levels: s32, treasure: bool, seed: s64) -> result<u64, error>
+func soulshale:items/api/damage-item func(stack: u64, amount: s32, infinite: bool) -> result<u64, error>
+func soulshale:items/api/fuel-ticks func(stack: u64) -> result<s32, error>
+func soulshale:items/api/components func(stack: u64) -> result<list<u8>, error>
+func soulshale:items/api/set-components func(stack: u64, nbt: list<u8>) -> result<_, error>
+func soulshale:items/api/reset-component func(stack: u64, name: string) -> result<_, error>
+func soulshale:items/api/wire-len func(wire: list<u8>) -> result<u32, error>
+func soulshale:items/api/from-wire func(wire: list<u8>) -> result<u64, error>
+func soulshale:items/api/to-wire func(stack: u64) -> result<list<u8>, error>
+record soulshale:lifecycle/plugin-entry id: string, version: string
+func soulshale:lifecycle/api/data-dir func() -> result<string, error>
+func soulshale:lifecycle/api/plugins func() -> result<list<plugin-entry>, error>
+func soulshale:lifecycle/api/keep-awake func(awake: bool) -> result<_, error>
+record soulshale:loot/loot-params flags: u32, origin: vec3, entity: uuid, killer: uuid, luck: f32, seed: s64
+func soulshale:loot/api/roll func(world: world-handle, table: u32, params: loot-params) -> result<list<u64>, error>
+record soulshale:maps/map-info flags: u32, scale: u32, center-x: s32, center-z: s32, dimension: u32
+func soulshale:maps/api/info func(id: s32) -> result<map-info, error>
+func soulshale:maps/api/set-info func(id: s32, info: map-info) -> result<_, error>
+func soulshale:maps/api/create func(dimension: u32, x: s32, z: s32, scale: u32, flags: u32) -> result<s32, error>
+func soulshale:maps/api/colors func(id: s32, out: u32) -> result<list<u8>, error>
+func soulshale:maps/api/holders func(id: s32) -> result<list<uuid>, error>
+func soulshale:maps/api/set-plugin-drawn func(id: s32, drawn: bool) -> result<_, error>
+func soulshale:menu-storage/api/track func(container: u64) -> result<_, error>
+func soulshale:menu-storage/api/deposits func(container: u64) -> result<string, error>
+func soulshale:menu-storage/api/attach func(player: uuid, session: u64, first: u64, second: u64) -> result<_, error>
+func soulshale:menu-storage/api/restore func(player: uuid, stack: u64) -> result<bool, error>
+func soulshale:menu-storage/api/restore-saved func(player: uuid, stack: u64, receipt: uuid) -> result<bool, error>
+record soulshale:menu-targets/menu-target kind: u32, world: world-handle, entity: uuid, pos: block-pos, other: block-pos, first: u32, second: u32, reachable: bool, session: u64
+func soulshale:menu-targets/api/identity func(world: world-handle, pos: block-pos) -> result<u32, error>
+func soulshale:menu-targets/api/open-target func(player: uuid, target: menu-target, name: string, title: text) -> result<u32, error>
+func soulshale:menu-targets/api/close-target func(player: uuid, session: u64) -> result<bool, error>
+func soulshale:menu-targets/api/open-remote func(player: uuid, target: menu-target, name: string, title: text) -> result<u32, error>
+func soulshale:menu-targets/api/close-remote func(player: uuid, session: u64) -> result<bool, error>
+record soulshale:network/http-event kind: u32, connection: u64, address: string, data: list<u8>
+record soulshale:network/http-spec run: u32, drop: u32, user: u64
+record soulshale:network/packet-event direction: u32, state: u32, id: s32, cancelled: bool, flags: u32, protocol: s32, connection: u64, player: uuid, body: list<u8>, out: u32, address: string
+record soulshale:network/packet-spec direction: u32, state: u32, id: s32, priority: s32, flags: u32, run: u32, drop: u32, user: u64, filter: list<u8>
+record soulshale:network/transaction-event id: s32, connection: u64, player: uuid, round-trip: u64
+record soulshale:network/transaction-spec run: u32, drop: u32, user: u64
+func soulshale:network/api/subscribe func(spec: packet-spec) -> result<u64, error>
+func soulshale:network/api/unsubscribe func(listener: u64) -> result<_, error>
+func soulshale:network/api/packet-id func(state: u32, direction: u32, name: string) -> result<s32, error>
+func soulshale:network/api/packet-name func(state: u32, direction: u32, id: s32) -> result<string, error>
+func soulshale:network/api/protocol-version func() -> result<s32, error>
+func soulshale:network/api/send func(player: uuid, body: list<u8>, flags: u32) -> result<_, error>
+func soulshale:network/api/receive func(player: uuid, body: list<u8>, flags: u32) -> result<_, error>
+func soulshale:network/api/register-channel func(channel: string) -> result<_, error>
+func soulshale:network/api/send-plugin-message func(player: uuid, channel: string, data: list<u8>) -> result<_, error>
+func soulshale:network/api/subscribe-transactions func(spec: transaction-spec) -> result<u64, error>
+func soulshale:network/api/unsubscribe-transactions func(handler: u64) -> result<_, error>
+func soulshale:network/api/send-transaction func(player: uuid) -> result<s32, error>
+func soulshale:network/api/send-connection func(connection: u64, body: list<u8>, flags: u32) -> result<_, error>
+func soulshale:network/api/receive-connection func(connection: u64, body: list<u8>, flags: u32) -> result<_, error>
+func soulshale:network/api/hold-configuration func(connection: u64) -> result<_, error>
+func soulshale:network/api/release-configuration func(connection: u64) -> result<_, error>
+func soulshale:network/api/reconfigure func(player: uuid) -> result<_, error>
+func soulshale:network/api/set-login-profile func(connection: u64, uuid: uuid, name: string, properties: string) -> result<_, error>
+func soulshale:network/api/decode func(state: u32, direction: u32, body: list<u8>, flags: u32) -> result<list<u8>, error>
+func soulshale:network/api/encode func(state: u32, direction: u32, id: s32, value: list<u8>, flags: u32) -> result<list<u8>, error>
+func soulshale:network/api/subscribe-http func(spec: http-spec) -> result<u64, error>
+func soulshale:network/api/unsubscribe-http func(handler: u64) -> result<_, error>
+func soulshale:network/api/http-write func(connection: u64, data: list<u8>) -> result<_, error>
+func soulshale:network/api/http-close func(connection: u64) -> result<_, error>
+record soulshale:players/block-change pos: block-pos, state: u32
+record soulshale:players/chat-spec chat-type: string, message: text, sender: text, target: text
+record soulshale:players/click-callback-spec run: u32, drop: u32, user: u64, uses: u32, ttl-seconds: u32, player: uuid
+record soulshale:players/client-info edition: u32, protocol: s32, flags: u32, input-mode: u32, device-os: s32, version: string, brand: string, address: string, virtual-host: string
+record soulshale:players/equipment-item slot: u32, stack: u64
+record soulshale:players/known-player player: uuid, name: string, last-seen: s64
+record soulshale:players/particle-spec particle: string, pos: vec3, delta: vec3, speed: f32, count: s32, force: bool
+record soulshale:players/play-times-record played-before: bool, first-played: s64, last-played: s64, last-login: s64, last-seen: s64
+record soulshale:players/player-info world: world-handle, game-mode: u32, op-level: u32, ping: s32
+record soulshale:players/player-position player: uuid, world: world-handle, pos: vec3, eye: vec3, yaw: f32, pitch: f32, flags: u32
+record soulshale:players/player-state flags: u32, pos: vec3, bounds: aabb, velocity: vec3, yaw: f32, pitch: f32, fall-distance: f64, attack-strength: f32, input: u32, teleport-id: s32
+record soulshale:players/resource-pack-spec id: uuid, url: string, hash: string, prompt: text, required: bool
+record soulshale:players/sign-spec front: list<text>, back: list<text>, color: string, flags: u32
+record soulshale:players/sound-spec sound: string, source: u32, pos: vec3, volume: f32, pitch: f32, seed: s64
+record soulshale:players/title-spec title: text, subtitle: text, fade-in-ticks: s32, stay-ticks: s32, fade-out-ticks: s32
+func soulshale:players/api/online func() -> result<list<uuid>, error>
+func soulshale:players/api/find func(name: string) -> result<uuid, error>
+func soulshale:players/api/name func(player: uuid) -> result<string, error>
+func soulshale:players/api/info func(player: uuid) -> result<player-info, error>
+func soulshale:players/api/client func(player: uuid) -> result<list<client-info>, error>
+func soulshale:players/api/send-message func(player: uuid, message: text) -> result<_, error>
+func soulshale:players/api/send-action-bar func(player: uuid, text: text) -> result<_, error>
+func soulshale:players/api/send-title func(player: uuid, title: title-spec) -> result<_, error>
+func soulshale:players/api/set-tab-list func(player: uuid, header: text, footer: text) -> result<_, error>
+func soulshale:players/api/play-sound func(player: uuid, sound: sound-spec) -> result<_, error>
+func soulshale:players/api/stop-sound func(player: uuid, sound: string, source: u32) -> result<_, error>
+func soulshale:players/api/spawn-particle func(player: uuid, particles: particle-spec) -> result<_, error>
+func soulshale:players/api/kick func(player: uuid, reason: text) -> result<_, error>
+func soulshale:players/api/transfer func(player: uuid, host: string, port: u32) -> result<_, error>
+func soulshale:players/api/move-to func(player: uuid, to: location-record) -> result<_, error>
+func soulshale:players/api/saved-data func(player: uuid) -> result<list<u8>, error>
+func soulshale:players/api/save-data func(player: uuid, nbt: list<u8>) -> result<_, error>
+func soulshale:players/api/state func(player: uuid) -> result<player-state, error>
+func soulshale:players/api/statistic func(player: uuid, name: string) -> result<s32, error>
+func soulshale:players/api/set-statistic func(player: uuid, name: string, value: s32) -> result<_, error>
+func soulshale:players/api/advancement-done func(player: uuid, advancement: string) -> result<bool, error>
+func soulshale:players/api/set-advancement func(player: uuid, advancement: string, criterion: string, granted: bool) -> result<_, error>
+func soulshale:players/api/set-entity-hidden func(player: uuid, entity: uuid, hidden: bool) -> result<_, error>
+func soulshale:players/api/show-dialog func(player: uuid, dialog: string) -> result<_, error>
+func soulshale:players/api/clear-dialog func(player: uuid) -> result<_, error>
+func soulshale:players/api/chat func(player: uuid, text: string) -> result<_, error>
+func soulshale:players/api/send-block-changes func(player: uuid, changes: list<block-change>) -> result<_, error>
+func soulshale:players/api/send-sign func(player: uuid, pos: block-pos, sign: sign-spec) -> result<_, error>
+func soulshale:players/api/send-equipment func(player: uuid, entity: s32, items: list<equipment-item>) -> result<_, error>
+func soulshale:players/api/push-resource-pack func(player: uuid, pack: resource-pack-spec) -> result<_, error>
+func soulshale:players/api/pop-resource-pack func(player: uuid, id: uuid, all: bool) -> result<_, error>
+func soulshale:players/api/set-list-name func(player: uuid, name: text) -> result<_, error>
+func soulshale:players/api/set-list-order func(player: uuid, order: s32) -> result<_, error>
+func soulshale:players/api/cooldown func(player: uuid, group: string) -> result<s32, error>
+func soulshale:players/api/set-cooldown func(player: uuid, group: string, ticks: s32) -> result<_, error>
+func soulshale:players/api/open-book func(player: uuid, book: u64) -> result<_, error>
+func soulshale:players/api/open-sign func(player: uuid, pos: block-pos, front: bool) -> result<_, error>
+func soulshale:players/api/play-times func(player: uuid) -> result<play-times-record, error>
+func soulshale:players/api/set-profile func(player: uuid, name: string, properties: string) -> result<_, error>
+func soulshale:players/api/open-merchant func(player: uuid, merchant: uuid, force: bool) -> result<_, error>
+func soulshale:players/api/sent-chunks func(player: uuid) -> result<list<s64>, error>
+func soulshale:players/api/position func(player: uuid) -> result<player-position, error>
+func soulshale:players/api/positions func() -> result<list<player-position>, error>
+func soulshale:players/api/set-display-name func(player: uuid, name: text) -> result<_, error>
+func soulshale:players/api/profile-properties func(player: uuid) -> result<string, error>
+func soulshale:players/api/load-data func(player: uuid) -> result<_, error>
+func soulshale:players/api/refresh func(player: uuid, respawn: bool) -> result<_, error>
+func soulshale:players/api/save-live func(player: uuid) -> result<_, error>
+func soulshale:players/api/known func() -> result<list<known-player>, error>
+func soulshale:players/api/send-chat func(player: uuid, chat: chat-spec) -> result<_, error>
+func soulshale:players/api/delete-chat func(player: uuid, signature: list<u8>) -> result<_, error>
+func soulshale:players/api/resend-inventory func(player: uuid) -> result<_, error>
+func soulshale:players/api/request-respawn func(player: uuid) -> result<_, error>
+func soulshale:players/api/spectator-target func(player: uuid) -> result<uuid, error>
+func soulshale:players/api/move-now func(player: uuid, to: location-record) -> result<_, error>
+func soulshale:players/api/hidden-by-default func() -> result<list<uuid>, error>
+func soulshale:players/api/item-use-hand func(player: uuid) -> result<s32, error>
+func soulshale:players/api/find-known func(name: string) -> result<list<known-player>, error>
+func soulshale:players/api/lookup-profile func(name: string, id: uuid, flags: u32) -> result<string, error>
+func soulshale:players/api/click-callback func(spec: click-callback-spec) -> result<u64, error>
+record soulshale:raids/raid-info id: u32, center: block-pos, status: u32, bad-omen-level: u32, groups-spawned: u32, total-groups: u32, started: bool, active-ticks: s64, total-health: f32
+func soulshale:raids/api/list func(world: world-handle) -> result<list<raid-info>, error>
+func soulshale:raids/api/raiders func(world: world-handle, id: u32) -> result<list<uuid>, error>
+func soulshale:raids/api/heroes func(world: world-handle, id: u32) -> result<list<uuid>, error>
+func soulshale:raids/api/set-bad-omen func(world: world-handle, id: u32, level: u32) -> result<bool, error>
+record soulshale:recipes/pattern-key symbol: u32, ingredient: recipe-ingredient
+record soulshale:recipes/recipe key: string, recipe-type: u32, category: u32, group: string, result: u64, pattern: list<string>, keys: list<pattern-key>, ingredients: list<recipe-ingredient>, experience: f32, cooking-time: s32, show-notification: bool, trim-pattern: string
+record soulshale:recipes/recipe-choice kind: u32, key: string
+record soulshale:recipes/recipe-ingredient choices: list<recipe-choice>
+func soulshale:recipes/api/list func() -> result<list<string>, error>
+func soulshale:recipes/api/info func(key: string) -> result<list<recipe>, error>
+func soulshale:recipes/api/add func(recipe: recipe) -> result<bool, error>
+func soulshale:recipes/api/remove func(key: string) -> result<bool, error>
+func soulshale:recipes/api/discover func(player: uuid, key: string, discovered: bool) -> result<bool, error>
+func soulshale:recipes/api/discovered func(player: uuid) -> result<list<string>, error>
+func soulshale:recipes/api/clear func() -> result<_, error>
+func soulshale:recipes/api/craft func(world: world-handle, grid: list<u64>) -> result<list<u64>, error>
+func soulshale:recipes/api/craft-recipe func(world: world-handle, grid: list<u64>) -> result<string, error>
+record soulshale:scheduler/task-spec owner: owner, delay-ticks: u64, period-ticks: u64, run: u32, drop: u32, user: u64, retired: u32, flags: u32
+func soulshale:scheduler/api/schedule func(spec: task-spec) -> result<u64, error>
+func soulshale:scheduler/api/cancel func(task: u64) -> result<_, error>
+func soulshale:scheduler/api/current func() -> result<owner, error>
+func soulshale:scheduler/api/of-entity func(entity: uuid) -> result<owner, error>
+record soulshale:scoreboard/objective-info name: string, criterion: string, display: string, render-type: u32, number-format: u32, format-value: string, slots: list<u32>
+record soulshale:scoreboard/score-info holder: string, value: s32, locked: bool, display: string, number-format: u32, format-value: string
+record soulshale:scoreboard/team-info name: string, display-name: string, prefix: string, suffix: string, color: string, friendly-fire: bool, see-friendly-invisibles: bool, nametag-visibility: string, death-message-visibility: string, collision-rule: string, members: list<string>
+func soulshale:scoreboard/api/objective-add func(name: string, criterion: string, display: text) -> result<_, error>
+func soulshale:scoreboard/api/objective-remove func(name: string) -> result<_, error>
+func soulshale:scoreboard/api/objective-display func(slot: u32, name: string) -> result<_, error>
+func soulshale:scoreboard/api/score func(objective: string, holder: string) -> result<s32, error>
+func soulshale:scoreboard/api/score-set func(objective: string, holder: string, value: s32) -> result<_, error>
+func soulshale:scoreboard/api/score-reset func(objective: string, holder: string) -> result<_, error>
+func soulshale:scoreboard/api/team-add func(name: string) -> result<_, error>
+func soulshale:scoreboard/api/team-remove func(name: string) -> result<_, error>
+func soulshale:scoreboard/api/team-join func(team: string, holder: string) -> result<_, error>
+func soulshale:scoreboard/api/team-leave func(holder: string) -> result<_, error>
+func soulshale:scoreboard/api/team-set func(team: string, option: u32, value: string) -> result<_, error>
+func soulshale:scoreboard/api/team-of func(holder: string) -> result<string, error>
+func soulshale:scoreboard/api/teams func() -> result<list<string>, error>
+func soulshale:scoreboard/api/team func(name: string) -> result<list<team-info>, error>
+func soulshale:scoreboard/api/objectives func() -> result<list<objective-info>, error>
+func soulshale:scoreboard/api/objective-set func(name: string, display: text, render-type: u32) -> result<_, error>
+func soulshale:scoreboard/api/objective-set-format func(name: string, format: u32, value: text) -> result<_, error>
+func soulshale:scoreboard/api/scores func(objective: string) -> result<list<score-info>, error>
+func soulshale:scoreboard/api/holders func() -> result<list<string>, error>
+func soulshale:scoreboard/api/score-set-locked func(objective: string, holder: string, locked: bool) -> result<_, error>
+func soulshale:scoreboard/api/score-set-display func(objective: string, holder: string, display: text) -> result<_, error>
+func soulshale:scoreboard/api/score-set-format func(objective: string, holder: string, format: u32, value: text) -> result<_, error>
+record soulshale:server/access-entry list: u32, player: uuid, name: string, reason: string
+record soulshale:server/server-stats tick: u64, mspt: f64, tps: f64, tick-rate: f64, online: u32, max-players: u32
+record soulshale:server/tick-window-stats ticks: u32, tps: f64, mean: f64, median: f64, p95: f64, min: f64, max: f64, percentile: f64
+func soulshale:server/api/stats func() -> result<server-stats, error>
+func soulshale:server/api/set-motd func(motd: text) -> result<_, error>
+func soulshale:server/api/broadcast func(message: text) -> result<_, error>
+func soulshale:server/api/access-set func(entry: access-entry, add: bool) -> result<_, error>
+func soulshale:server/api/access-get func(list: u32, player: uuid, name: string) -> result<bool, error>
+func soulshale:server/api/access-list func(list: u32) -> result<list<uuid>, error>
+func soulshale:server/api/tick-state func() -> result<u32, error>
+func soulshale:server/api/set-pause-allowed func(allowed: bool) -> result<_, error>
+func soulshale:server/api/save-players func() -> result<_, error>
+func soulshale:server/api/whitelist-enforced func() -> result<bool, error>
+func soulshale:server/api/set-whitelist-enforced func(enforced: bool) -> result<_, error>
+func soulshale:server/api/spawn-protection func() -> result<s32, error>
+func soulshale:server/api/set-spawn-protection func(radius: s32) -> result<_, error>
+func soulshale:server/api/respawn-world func() -> result<world-handle, error>
+func soulshale:server/api/maintenance func() -> result<bool, error>
+func soulshale:server/api/set-maintenance func(on: bool, reason: string) -> result<_, error>
+func soulshale:server/api/schedule-restart func(seconds: u32, reason: string) -> result<_, error>
+func soulshale:server/api/cancel-restart func() -> result<bool, error>
+func soulshale:server/api/start-backup func() -> result<_, error>
+func soulshale:server/api/start-pregen func(world: world-handle, center-x: s32, center-z: s32, radius: s32) -> result<_, error>
+func soulshale:server/api/cancel-pregen func(world: world-handle) -> result<bool, error>
+func soulshale:server/api/tick-times func() -> result<list<s64>, error>
+func soulshale:server/api/set-max-players func(max: s32) -> result<_, error>
+func soulshale:server/api/set-pause-when-empty func(seconds: s32) -> result<_, error>
+func soulshale:server/api/set-respawn-world func(world: world-handle) -> result<_, error>
+func soulshale:server/api/update-resources func() -> result<_, error>
+func soulshale:server/api/next-entity-id func() -> result<s32, error>
+func soulshale:server/api/frozen-ticks-to-run func() -> result<s32, error>
+func soulshale:server/api/ban-entries func(list: u32) -> result<list<string>, error>
+func soulshale:server/api/idle-timeout func() -> result<s32, error>
+func soulshale:server/api/default-game-mode func() -> result<s32, error>
+func soulshale:server/api/request-sprint func(ticks: s32) -> result<bool, error>
+func soulshale:server/api/save-players-now func() -> result<_, error>
+func soulshale:server/api/tick-window func(ticks: u32, percentile: f64) -> result<tick-window-stats, error>
+record soulshale:services/economy-result reason: u32, balance: f64
+record soulshale:services/economy-spec priority: u32, fractional-digits: s32, user: u64, drop: u32, has-account: u32, create-account: u32, balance: u32, change: u32, text: u32
+record soulshale:services/groups-listener user: u64, drop: u32, changed: u32
+record soulshale:services/groups-spec priority: u32, user: u64, drop: u32, list: u32, value: u32
+record soulshale:services/placeholder-spec priority: u32, namespace: string, user: u64, drop: u32, resolve: u32
+record soulshale:services/protection-query action: u32, player: uuid, world: world-handle, pos: block-pos, target: uuid
+record soulshale:services/protection-spec priority: u32, user: u64, drop: u32, check: u32
+record soulshale:services/service-provider contract: u32, priority: u32, plugin: string, name: string
+func soulshale:services/api/placeholder-register func(spec: placeholder-spec) -> result<_, error>
+func soulshale:services/api/placeholder-unregister func(namespace: string) -> result<_, error>
+func soulshale:services/api/placeholder-resolve func(player: option<uuid>, text: string, flags: u32) -> result<string, error>
+func soulshale:services/api/placeholder-value func(namespace: string, params: string, player: option<uuid>) -> result<string, error>
+func soulshale:services/api/economy-register func(spec: economy-spec) -> result<_, error>
+func soulshale:services/api/economy-unregister func() -> result<_, error>
+func soulshale:services/api/economy-has-account func(account: uuid) -> result<bool, error>
+func soulshale:services/api/economy-create-account func(account: uuid) -> result<_, error>
+func soulshale:services/api/economy-balance func(account: uuid, currency: string) -> result<f64, error>
+func soulshale:services/api/economy-change func(kind: u32, account: uuid, other: uuid, currency: string, amount: f64) -> result<economy-result, error>
+func soulshale:services/api/economy-text func(kind: u32, currency: string, amount: f64) -> result<string, error>
+func soulshale:services/api/economy-digits func() -> result<s32, error>
+func soulshale:services/api/groups-register func(spec: groups-spec) -> result<_, error>
+func soulshale:services/api/groups-unregister func() -> result<_, error>
+func soulshale:services/api/groups-list func(player: option<uuid>, world: string) -> result<list<string>, error>
+func soulshale:services/api/groups-value func(player: option<uuid>, group: string, world: string, kind: u32, key: string) -> result<string, error>
+func soulshale:services/api/groups-listen func(listener: groups-listener) -> result<_, error>
+func soulshale:services/api/groups-changed func(player: option<uuid>, group: string) -> result<_, error>
+func soulshale:services/api/protection-register func(spec: protection-spec) -> result<_, error>
+func soulshale:services/api/protection-unregister func() -> result<_, error>
+func soulshale:services/api/may func(query: protection-query) -> result<bool, error>
+func soulshale:services/api/providers func(contract: u32) -> result<list<service-provider>, error>
+record soulshale:slots/density-function-spec name: string, user: u64, create: u32, destroy: u32, sample: u32
+record soulshale:slots/density-grid min-x: s32, min-y: s32, min-z: s32, step-x: s32, step-y: s32, step-z: s32, count-x: u32, count-y: u32, count-z: u32
+record soulshale:slots/density-instance instance: u64, min: f32, max: f32, axes: u32, flags: u32
+record soulshale:slots/gen-chunk x: s32, z: s32, radius: u32, min-y: s32, height: u32, blocks: list<u32>, biomes: list<u32>, structures: list<block-box>
+record soulshale:slots/gen-world dimension: string, min-y: s32, height: u32, seed: s64, name: string, generator-id: string, biomes: list<string>
+record soulshale:slots/player-data-spec user: u64, open: u32, read: u32, write: u32, known: u32, close: u32
+record soulshale:slots/player-data-world name: string, dir: string
+func soulshale:slots/api/player-data func(spec: player-data-spec) -> result<_, error>
+func soulshale:slots/api/mark-post-processing func(chunk: gen-chunk, positions: list<block-pos>) -> result<_, error>
+func soulshale:slots/api/density-function func(spec: density-function-spec) -> result<_, error>
+record soulshale:structures/place-spec pos: block-pos, rotation: u32, mirror: u32, integrity: f32, seed: s64, flags: u32, palette: s32
+record soulshale:structures/template-info extent: block-pos, palettes: u32, blocks: u32, entities: u32
+func soulshale:structures/api/load func(nbt: list<u8>) -> result<u64, error>
+func soulshale:structures/api/save func(template: u64) -> result<list<u8>, error>
+func soulshale:structures/api/find func(key: string) -> result<u64, error>
+func soulshale:structures/api/capture func(world: world-handle, area: block-box, flags: u32) -> result<u64, error>
+func soulshale:structures/api/place func(world: world-handle, template: u64, spec: place-spec) -> result<bool, error>
+func soulshale:structures/api/info func(template: u64) -> result<template-info, error>
+func soulshale:structures/api/release func(template: u64) -> result<_, error>
+func soulshale:structures/api/store func(key: string, template: u64, flags: u32) -> result<_, error>
+func soulshale:structures/api/forget func(key: string, flags: u32) -> result<_, error>
+func soulshale:translations/api/add func(locale: string, json: list<u8>) -> result<_, error>
+func soulshale:translations/api/set-default-locale func(locale: string) -> result<_, error>
+func soulshale:translations/api/clear func() -> result<_, error>
+func soulshale:translations/api/pattern func(key: string, locale: string) -> result<string, error>
+record soulshale:trim/trim-area x: s32, z: s32, radius: s32, keep: u32
+record soulshale:trim/trim-chunk x: s32, z: s32, keep: u32, inhabited-ticks: s64, bytes: u64, stamp: u64
+record soulshale:trim/trim-region x: s32, z: s32
+record soulshale:trim/trim-removed removed: u64, freed: u64, gone: bool
+record soulshale:trim/trim-restored restored: u64, present: u64, damaged: bool, gone: bool
+record soulshale:trim/trim-run created: u64, bytes: u64
+record soulshale:trim/trim-world format: u32, view-distance: s32, plugin-generator: bool, free-bytes: u64, backups: bool
+func soulshale:trim/api/world func(world: world-handle) -> result<trim-world, error>
+func soulshale:trim/api/generator func(world: world-handle) -> result<string, error>
+func soulshale:trim/api/dimension func(world: world-handle) -> result<string, error>
+func soulshale:trim/api/regions func(world: world-handle, folder: u32) -> result<list<trim-region>, error>
+func soulshale:trim/api/scan-region func(world: world-handle, x: s32, z: s32, max-inhabited-ticks: s64) -> result<list<trim-chunk>, error>
+func soulshale:trim/api/places func(world: world-handle, protect-radius: s32, spawn-radius: s32) -> result<list<trim-area>, error>
+func soulshale:trim/api/poi-places func(world: world-handle, x: s32, z: s32, protect-radius: s32) -> result<list<trim-area>, error>
+func soulshale:trim/api/run-create func(world: world-handle) -> result<string, error>
+func soulshale:trim/api/runs func(world: world-handle) -> result<string, error>
+func soulshale:trim/api/run-info func(world: world-handle, run: string) -> result<trim-run, error>
+func soulshale:trim/api/run-read func(world: world-handle, run: string) -> result<list<u8>, error>
+func soulshale:trim/api/run-write func(world: world-handle, run: string, json: list<u8>) -> result<_, error>
+func soulshale:trim/api/run-remove func(world: world-handle, run: string) -> result<_, error>
+func soulshale:trim/api/remove func(world: world-handle, run: string, chunks: list<s64>, stamps: list<u64>, max-inhabited-ticks: s64) -> result<trim-removed, error>
+func soulshale:trim/api/undo-files func(world: world-handle, run: string) -> result<u32, error>
+func soulshale:trim/api/restore func(world: world-handle, run: string, index: u32) -> result<trim-restored, error>
+func soulshale:trim/api/backup func(label: string) -> result<_, error>
+func soulshale:trim/api/busy func() -> result<bool, error>
+record soulshale:worlds/biome-hit pos: block-pos, biome: u32
+record soulshale:worlds/biome-search from: block-pos, biomes: string, radius: s32, horizontal-step: s32, vertical-step: s32
+record soulshale:worlds/border-info center-x: f64, center-z: f64, diameter: f64, target: f64, lerp-ticks: s64, damage-per-block: f64, safe-zone: f64, warning-blocks: s32, warning-time: s32
+record soulshale:worlds/broadcast-record range: f64, except: uuid
+record soulshale:worlds/clock-info total-ticks: s64, rate: f32, paused: bool
+record soulshale:worlds/dragon-fight-info dragon: uuid, portal: block-pos, has-portal: bool, previously-killed: bool, dragon-killed: bool, respawn-phase: s32, gateways-left: u32, crystals: u32
+record soulshale:worlds/explosion-spec center: vec3, radius: f32, flags: u32, source: uuid
+record soulshale:worlds/feature-block pos: block-pos, state: u32
+record soulshale:worlds/feature-spec feature: string, origin: block-pos, flags: u32, seed: s64
+record soulshale:worlds/move-query flags: u32, bounds: aabb, movement: vec3, step-height: f32
+record soulshale:worlds/move-result flags: u32, movement: vec3
+record soulshale:worlds/poi-hit pos: block-pos, kind: u32
+record soulshale:worlds/ray-hit kind: u32, pos: vec3, block: block-pos, face: u32, entity: uuid
+record soulshale:worlds/ray-spec from: vec3, to: vec3, flags: u32, ignore: uuid
+record soulshale:worlds/structure-hit pos: block-pos, structure: u32
+record soulshale:worlds/weather-info weather: u32, rain-time: s32, thunder-time: s32, clear-time: s32, raining: bool, thundering: bool
+record soulshale:worlds/world-create name: string, environment: u32, generator: string, seed: s64, flags: u32, dimension-type: string, spawn: vec3, spawn-yaw: f32
+record soulshale:worlds/world-info world: world-handle, environment: u32, flags: u32, seed: s64, dimension: string, folder: string, min-y: s32, height: u32, dimension-type: string, dimension-dir: string
+func soulshale:worlds/api/list func() -> result<list<world-handle>, error>
+func soulshale:worlds/api/info func(world: world-handle) -> result<list<world-info>, error>
+func soulshale:worlds/api/find func(name: string) -> result<world-handle, error>
+func soulshale:worlds/api/create func(spec: world-create) -> result<world-handle, error>
+func soulshale:worlds/api/open func(spec: world-create) -> result<world-handle, error>
+func soulshale:worlds/api/unload func(world: world-handle, save: bool) -> result<_, error>
+func soulshale:worlds/api/time func(world: world-handle) -> result<s64, error>
+func soulshale:worlds/api/set-time func(world: world-handle, time: s64) -> result<_, error>
+func soulshale:worlds/api/weather func(world: world-handle) -> result<weather-info, error>
+func soulshale:worlds/api/set-weather func(world: world-handle, weather: u32, duration-ticks: s32) -> result<_, error>
+func soulshale:worlds/api/game-rule func(world: world-handle, rule: string) -> result<string, error>
+func soulshale:worlds/api/set-game-rule func(world: world-handle, rule: string, value: string) -> result<_, error>
+func soulshale:worlds/api/spawn func(world: world-handle) -> result<location-record, error>
+func soulshale:worlds/api/set-spawn func(world: world-handle, to: location-record) -> result<_, error>
+func soulshale:worlds/api/border func(world: world-handle) -> result<border-info, error>
+func soulshale:worlds/api/set-border func(world: world-handle, border: border-info) -> result<_, error>
+func soulshale:worlds/api/explode func(world: world-handle, spec: explosion-spec) -> result<_, error>
+func soulshale:worlds/api/raytrace func(world: world-handle, ray: ray-spec) -> result<ray-hit, error>
+func soulshale:worlds/api/collision-boxes func(world: world-handle, area: aabb, flags: u32) -> result<list<aabb>, error>
+func soulshale:worlds/api/box-check func(world: world-handle, area: aabb, flags: u32) -> result<u32, error>
+func soulshale:worlds/api/collide-move func(world: world-handle, query: move-query) -> result<move-result, error>
+func soulshale:worlds/api/strike-lightning func(world: world-handle, pos: vec3, flags: u32) -> result<uuid, error>
+func soulshale:worlds/api/game-time func(world: world-handle) -> result<s64, error>
+func soulshale:worlds/api/sky-darken func(world: world-handle) -> result<s32, error>
+func soulshale:worlds/api/view-distance func(world: world-handle) -> result<s32, error>
+func soulshale:worlds/api/set-view-distance func(world: world-handle, distance: s32) -> result<_, error>
+func soulshale:worlds/api/simulation-distance func(world: world-handle) -> result<s32, error>
+func soulshale:worlds/api/set-simulation-distance func(world: world-handle, distance: s32) -> result<_, error>
+func soulshale:worlds/api/place-feature func(world: world-handle, spec: feature-spec) -> result<list<feature-block>, error>
+func soulshale:worlds/api/spawn-limit func(world: world-handle, category: u32) -> result<s32, error>
+func soulshale:worlds/api/set-spawn-limit func(world: world-handle, category: u32, limit: s32) -> result<_, error>
+func soulshale:worlds/api/ticks-per-spawn func(world: world-handle, category: u32) -> result<s32, error>
+func soulshale:worlds/api/set-ticks-per-spawn func(world: world-handle, category: u32, ticks: s32) -> result<_, error>
+func soulshale:worlds/api/spawn-flags func(world: world-handle) -> result<u32, error>
+func soulshale:worlds/api/set-spawn-flags func(world: world-handle, flags: u32) -> result<_, error>
+func soulshale:worlds/api/bonus-chest func(world: world-handle) -> result<bool, error>
+func soulshale:worlds/api/game-event func(world: world-handle, event: u32, pos: vec3, source: uuid) -> result<_, error>
+func soulshale:worlds/api/locate-structure func(world: world-handle, from: block-pos, structure: string, radius: s32, skip-known: bool) -> result<structure-hit, error>
+func soulshale:worlds/api/dragon-fight func(world: world-handle) -> result<dragon-fight-info, error>
+func soulshale:worlds/api/dragon-fight-act func(world: world-handle, action: u32, arg: s64) -> result<bool, error>
+func soulshale:worlds/api/locate-biome func(world: world-handle, search: biome-search) -> result<biome-hit, error>
+func soulshale:worlds/api/prop func(world: world-handle, prop: u32) -> result<value, error>
+func soulshale:worlds/api/set-prop func(world: world-handle, prop: u32, value: value) -> result<_, error>
+func soulshale:worlds/api/lightning-target func(world: world-handle, pos: block-pos, rod-only: bool) -> result<value, error>
+func soulshale:worlds/api/plugin-data func(world: world-handle, scope: u32, x: s32, z: s32) -> result<list<u8>, error>
+func soulshale:worlds/api/set-plugin-data func(world: world-handle, scope: u32, x: s32, z: s32, nbt: list<u8>) -> result<_, error>
+func soulshale:worlds/api/respawn-position func(world: world-handle, at: location-record, forced: bool) -> result<location-record, error>
+func soulshale:worlds/api/poi func(world: world-handle, center: block-pos, radius: s32, occupancy: u32) -> result<list<poi-hit>, error>
+func soulshale:worlds/api/clock func(world: world-handle, clock: u32) -> result<clock-info, error>
+func soulshale:worlds/api/set-clock func(world: world-handle, clock: u32, info: clock-info) -> result<_, error>
+func soulshale:worlds/api/structure-at func(world: world-handle, pos: block-pos, structure: string) -> result<bool, error>
+func soulshale:worlds/api/particles func(world: world-handle, particles: particle-spec, to: broadcast-record) -> result<_, error>
+func soulshale:worlds/api/play-sound func(world: world-handle, sound: sound-spec, to: broadcast-record) -> result<_, error>
+func soulshale:worlds/api/plan-feature func(spec: feature-spec, min: block-pos, states: list<u32>) -> result<list<feature-block>, error>
+func soulshale:worlds/api/save-now func(world: world-handle, flush: bool) -> result<_, error>
+func soulshale:worlds/api/unload-now func(world: world-handle, save: bool) -> result<_, error>
+func soulshale:guest/callbacks/last-error func() -> string
+func soulshale:guest/callbacks/on-packed-inline func(head: u64, user: u64, len: u32, w0: u64, w1: u64, w2: u64, w3: u64, w4: u64, w5: u64, w6: u64, w7: u64, w8: u64, w9: u64, w10: u64, w11: u64, w12: u64) -> s32
+func soulshale:guest/callbacks/chat-render-fn func(callback: u32, user: u64, request: chat-render-request, out: u32) -> result<_, s32>
+func soulshale:guest/callbacks/click-callback-fn func(callback: u32, user: u64, player: uuid, payload: string) -> result<_, s32>
+func soulshale:guest/callbacks/command-fn func(callback: u32, user: u64, invocation: command-invocation, result: s32) -> result<s32, s32>
+func soulshale:guest/callbacks/context-goal-check-fn func(callback: u32, user: u64, mob: goal-mob) -> bool
+func soulshale:guest/callbacks/context-goal-fn func(callback: u32, user: u64, mob: goal-mob)
+func soulshale:guest/callbacks/context-goal-tick-fn func(callback: u32, user: u64, mob: goal-mob, action: goal-action) -> goal-action
+func soulshale:guest/callbacks/density-create-fn func(callback: u32, user: u64, world: gen-world, out: density-instance) -> result<density-instance, s32>
+func soulshale:guest/callbacks/density-destroy-fn func(callback: u32, user: u64)
+func soulshale:guest/callbacks/density-sample-fn func(callback: u32, user: u64, grid: density-grid, out: list<f32>) -> result<_, s32>
+func soulshale:guest/callbacks/drop-fn func(callback: u32, user: u64)
+func soulshale:guest/callbacks/economy-balance-fn func(callback: u32, user: u64, account: uuid, currency: string, out: f64) -> result<f64, s32>
+func soulshale:guest/callbacks/economy-change-fn func(callback: u32, user: u64, kind: u32, account: uuid, other: uuid, currency: string, amount: f64, result: economy-result) -> result<economy-result, s32>
+func soulshale:guest/callbacks/economy-create-fn func(callback: u32, user: u64, account: uuid) -> result<_, s32>
+func soulshale:guest/callbacks/economy-has-fn func(callback: u32, user: u64, account: uuid, out: bool) -> result<bool, s32>
+func soulshale:guest/callbacks/economy-text-fn func(callback: u32, user: u64, kind: u32, currency: string, amount: f64, out: u32) -> result<_, s32>
+func soulshale:guest/callbacks/goal-check-fn func(callback: u32, user: u64, mob: goal-mob) -> bool
+func soulshale:guest/callbacks/goal-fn func(callback: u32, user: u64, mob: goal-mob)
+func soulshale:guest/callbacks/goal-tick-fn func(callback: u32, user: u64, mob: goal-mob, action: goal-action) -> goal-action
+func soulshale:guest/callbacks/groups-changed-fn func(callback: u32, user: u64, player: uuid, group: string)
+func soulshale:guest/callbacks/groups-list-fn func(callback: u32, user: u64, player: uuid, world: string) -> result<list<string>, s32>
+func soulshale:guest/callbacks/groups-value-fn func(callback: u32, user: u64, player: uuid, group: string, world: string, kind: u32, key: string, out: u32) -> result<_, s32>
+func soulshale:guest/callbacks/http-fn func(callback: u32, user: u64, event: http-event) -> result<_, s32>
+func soulshale:guest/callbacks/packet-fn func(callback: u32, user: u64, event: packet-event) -> result<packet-event, s32>
+func soulshale:guest/callbacks/placeholder-fn func(callback: u32, user: u64, player: uuid, params: string, out: u32) -> result<_, s32>
+func soulshale:guest/callbacks/player-data-close-fn func(callback: u32, user: u64)
+func soulshale:guest/callbacks/player-data-known-fn func(callback: u32, user: u64) -> result<list<uuid>, s32>
+func soulshale:guest/callbacks/player-data-open-fn func(callback: u32, user: u64, world: player-data-world) -> result<_, s32>
+func soulshale:guest/callbacks/player-data-read-fn func(callback: u32, user: u64, player: uuid, record: u32, out: u32) -> result<_, s32>
+func soulshale:guest/callbacks/player-data-write-fn func(callback: u32, user: u64, player: uuid, record: u32, data: list<u8>) -> result<_, s32>
+func soulshale:guest/callbacks/protection-fn func(callback: u32, user: u64, query: protection-query, out: u32) -> result<u32, s32>
+func soulshale:guest/callbacks/registry-entry-fn func(callback: u32, user: u64, registry: string, entry: string, json: string, out: u32) -> result<_, s32>
+func soulshale:guest/callbacks/suggest-fn func(callback: u32, user: u64, request: suggest-request) -> result<tuple<u32, list<string>>, s32>
+func soulshale:guest/callbacks/task-fn func(callback: u32, user: u64) -> result<_, s32>
+func soulshale:guest/callbacks/transaction-fn func(callback: u32, user: u64, event: transaction-event) -> result<_, s32>
+func soulshale:guest/callbacks/on-player-join-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-login-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-player-text-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-players-moved-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-player-move-event func(callback: u32, user: u64, event: player-move-event) -> s32
+func soulshale:guest/callbacks/on-player-teleport-event func(callback: u32, user: u64, event: player-teleport-event) -> s32
+func soulshale:guest/callbacks/on-interact-event func(callback: u32, user: u64, event: interact-event) -> s32
+func soulshale:guest/callbacks/on-interact-entity-event func(callback: u32, user: u64, event: interact-entity-event) -> s32
+func soulshale:guest/callbacks/on-player-item-event func(callback: u32, user: u64, event: player-item-event) -> s32
+func soulshale:guest/callbacks/on-player-toggle-event func(callback: u32, user: u64, event: player-toggle-event) -> s32
+func soulshale:guest/callbacks/on-item-held-event func(callback: u32, user: u64, event: item-held-event) -> s32
+func soulshale:guest/callbacks/on-kick-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-statistic-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-resource-pack-event func(callback: u32, user: u64, event: resource-pack-event) -> s32
+func soulshale:guest/callbacks/on-swap-hands-event func(callback: u32, user: u64, event: swap-hands-event) -> s32
+func soulshale:guest/callbacks/on-exp-change-event func(callback: u32, user: u64, event: exp-change-event) -> s32
+func soulshale:guest/callbacks/on-launch-projectile-event func(callback: u32, user: u64, event: launch-projectile-event) -> s32
+func soulshale:guest/callbacks/on-fish-event func(callback: u32, user: u64, event: fish-event) -> s32
+func soulshale:guest/callbacks/on-player-block-event func(callback: u32, user: u64, event: player-block-event) -> s32
+func soulshale:guest/callbacks/on-player-death-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-player-world-event func(callback: u32, user: u64, event: player-world-event) -> s32
+func soulshale:guest/callbacks/on-game-mode-event func(callback: u32, user: u64, event: game-mode-event) -> s32
+func soulshale:guest/callbacks/on-advancement-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-plugin-message-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-custom-click-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-advancement-criterion-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-food-level-event func(callback: u32, user: u64, event: food-level-event) -> s32
+func soulshale:guest/callbacks/on-bucket-event func(callback: u32, user: u64, event: bucket-event) -> s32
+func soulshale:guest/callbacks/on-locale-change-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-pickup-arrow-event func(callback: u32, user: u64, event: pickup-arrow-event) -> s32
+func soulshale:guest/callbacks/on-egg-throw-event func(callback: u32, user: u64, event: egg-throw-event) -> s32
+func soulshale:guest/callbacks/on-recipe-book-click-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-client-options-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-client-loaded-event func(callback: u32, user: u64, event: client-loaded-event) -> s32
+func soulshale:guest/callbacks/on-input-event func(callback: u32, user: u64, event: input-event) -> s32
+func soulshale:guest/callbacks/on-arm-swing-event func(callback: u32, user: u64, event: arm-swing-event) -> s32
+func soulshale:guest/callbacks/on-unknown-entity-event func(callback: u32, user: u64, event: unknown-entity-event) -> s32
+func soulshale:guest/callbacks/on-recipe-book-settings-event func(callback: u32, user: u64, event: recipe-book-settings-event) -> s32
+func soulshale:guest/callbacks/on-connection-close-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-spawn-location-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-server-command-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-block-command-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-unknown-command-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-voice-event func(callback: u32, user: u64, event: voice-event) -> s32
+func soulshale:guest/callbacks/on-entity-damage-event func(callback: u32, user: u64, event: entity-damage-event) -> s32
+func soulshale:guest/callbacks/on-entity-death-event func(callback: u32, user: u64, event: entity-death-event) -> s32
+func soulshale:guest/callbacks/on-entity-spawn-event func(callback: u32, user: u64, event: entity-spawn-event) -> s32
+func soulshale:guest/callbacks/on-entity-drops-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-entity-target-event func(callback: u32, user: u64, event: entity-target-event) -> s32
+func soulshale:guest/callbacks/on-explode-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-pickup-event func(callback: u32, user: u64, event: pickup-event) -> s32
+func soulshale:guest/callbacks/on-tame-event func(callback: u32, user: u64, event: tame-event) -> s32
+func soulshale:guest/callbacks/on-breed-event func(callback: u32, user: u64, event: breed-event) -> s32
+func soulshale:guest/callbacks/on-portal-event func(callback: u32, user: u64, event: portal-event) -> s32
+func soulshale:guest/callbacks/on-transform-event func(callback: u32, user: u64, event: transform-event) -> s32
+func soulshale:guest/callbacks/on-entity-event func(callback: u32, user: u64, event: entity-event) -> s32
+func soulshale:guest/callbacks/on-sheep-dye-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-entity-drop-item-event func(callback: u32, user: u64, event: entity-drop-item-event) -> s32
+func soulshale:guest/callbacks/on-attribute-change-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-equipment-change-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-regain-health-event func(callback: u32, user: u64, event: regain-health-event) -> s32
+func soulshale:guest/callbacks/on-combust-event func(callback: u32, user: u64, event: combust-event) -> s32
+func soulshale:guest/callbacks/on-shoot-bow-event func(callback: u32, user: u64, event: shoot-bow-event) -> s32
+func soulshale:guest/callbacks/on-change-block-event func(callback: u32, user: u64, event: change-block-event) -> s32
+func soulshale:guest/callbacks/on-exhaustion-event func(callback: u32, user: u64, event: exhaustion-event) -> s32
+func soulshale:guest/callbacks/on-item-damage-event func(callback: u32, user: u64, event: item-damage-event) -> s32
+func soulshale:guest/callbacks/on-entity-item-event func(callback: u32, user: u64, event: entity-item-event) -> s32
+func soulshale:guest/callbacks/on-item-mend-event func(callback: u32, user: u64, event: item-mend-event) -> s32
+func soulshale:guest/callbacks/on-level-change-event func(callback: u32, user: u64, event: level-change-event) -> s32
+func soulshale:guest/callbacks/on-entity-toggle-event func(callback: u32, user: u64, event: entity-toggle-event) -> s32
+func soulshale:guest/callbacks/on-merge-event func(callback: u32, user: u64, event: merge-event) -> s32
+func soulshale:guest/callbacks/on-pre-spawn-event func(callback: u32, user: u64, event: pre-spawn-event) -> s32
+func soulshale:guest/callbacks/on-potion-effect-event func(callback: u32, user: u64, event: potion-effect-event) -> s32
+func soulshale:guest/callbacks/on-action-event func(callback: u32, user: u64, event: action-event) -> s32
+func soulshale:guest/callbacks/on-projectile-launch-event func(callback: u32, user: u64, event: projectile-launch-event) -> s32
+func soulshale:guest/callbacks/on-projectile-hit-event func(callback: u32, user: u64, event: projectile-hit-event) -> s32
+func soulshale:guest/callbacks/on-potion-splash-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-vehicle-event func(callback: u32, user: u64, event: vehicle-event) -> s32
+func soulshale:guest/callbacks/on-vehicle-damage-event func(callback: u32, user: u64, event: vehicle-damage-event) -> s32
+func soulshale:guest/callbacks/on-vehicle-move-event func(callback: u32, user: u64, event: vehicle-move-event) -> s32
+func soulshale:guest/callbacks/on-vehicle-block-event func(callback: u32, user: u64, event: vehicle-block-event) -> s32
+func soulshale:guest/callbacks/on-vehicle-collision-event func(callback: u32, user: u64, event: vehicle-collision-event) -> s32
+func soulshale:guest/callbacks/on-block-drop-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-block-change-event func(callback: u32, user: u64, event: block-change-event) -> s32
+func soulshale:guest/callbacks/on-fluid-flow-event func(callback: u32, user: u64, event: fluid-flow-event) -> s32
+func soulshale:guest/callbacks/on-ignite-event func(callback: u32, user: u64, event: ignite-event) -> s32
+func soulshale:guest/callbacks/on-structure-grow-event func(callback: u32, user: u64, event: structure-grow-event) -> s32
+func soulshale:guest/callbacks/on-piston-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-sign-change-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-dispense-event func(callback: u32, user: u64, event: dispense-event) -> s32
+func soulshale:guest/callbacks/on-block-game-event func(callback: u32, user: u64, event: block-game-event) -> s32
+func soulshale:guest/callbacks/on-note-play-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-bell-ring-event func(callback: u32, user: u64, event: bell-ring-event) -> s32
+func soulshale:guest/callbacks/on-bell-resonate-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-tnt-prime-event func(callback: u32, user: u64, event: tnt-prime-event) -> s32
+func soulshale:guest/callbacks/on-sponge-absorb-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-cauldron-event func(callback: u32, user: u64, event: cauldron-event) -> s32
+func soulshale:guest/callbacks/on-physics-event func(callback: u32, user: u64, event: physics-event) -> s32
+func soulshale:guest/callbacks/on-block-damage-event func(callback: u32, user: u64, event: block-damage-event) -> s32
+func soulshale:guest/callbacks/on-can-build-event func(callback: u32, user: u64, event: can-build-event) -> s32
+func soulshale:guest/callbacks/on-dispense-entity-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-loot-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-redstone-event func(callback: u32, user: u64, event: redstone-event) -> s32
+func soulshale:guest/callbacks/on-entity-block-form-event func(callback: u32, user: u64, event: entity-block-form-event) -> s32
+func soulshale:guest/callbacks/on-sculk-bloom-event func(callback: u32, user: u64, event: sculk-bloom-event) -> s32
+func soulshale:guest/callbacks/on-block-item-event func(callback: u32, user: u64, event: block-item-event) -> s32
+func soulshale:guest/callbacks/on-player-block-change-event func(callback: u32, user: u64, event: player-block-change-event) -> s32
+func soulshale:guest/callbacks/on-beacon-apply-event func(callback: u32, user: u64, event: beacon-apply-event) -> s32
+func soulshale:guest/callbacks/on-block-break-block-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-break-progress-event func(callback: u32, user: u64, event: break-progress-event) -> s32
+func soulshale:guest/callbacks/on-pre-dispense-event func(callback: u32, user: u64, event: pre-dispense-event) -> s32
+func soulshale:guest/callbacks/on-shear-block-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-target-hit-event func(callback: u32, user: u64, event: target-hit-event) -> s32
+func soulshale:guest/callbacks/on-block-destroy-event func(callback: u32, user: u64, event: block-destroy-event) -> s32
+func soulshale:guest/callbacks/on-compost-event func(callback: u32, user: u64, event: compost-event) -> s32
+func soulshale:guest/callbacks/on-physics-batch-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-menu-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-click-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-drag-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-craft-prepare-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-craft-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-anvil-prepare-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-smelt-event func(callback: u32, user: u64, event: smelt-event) -> s32
+func soulshale:guest/callbacks/on-fuel-burn-event func(callback: u32, user: u64, event: fuel-burn-event) -> s32
+func soulshale:guest/callbacks/on-furnace-extract-event func(callback: u32, user: u64, event: furnace-extract-event) -> s32
+func soulshale:guest/callbacks/on-item-move-event func(callback: u32, user: u64, event: item-move-event) -> s32
+func soulshale:guest/callbacks/on-enchant-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-brew-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-result-prepare-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-enchant-prepare-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-cook-start-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-brew-fuel-event func(callback: u32, user: u64, event: brew-fuel-event) -> s32
+func soulshale:guest/callbacks/on-container-pickup-event func(callback: u32, user: u64, event: container-pickup-event) -> s32
+func soulshale:guest/callbacks/on-hopper-search-event func(callback: u32, user: u64, event: hopper-search-event) -> s32
+func soulshale:guest/callbacks/on-crafter-craft-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-creative-slot-event func(callback: u32, user: u64, event: creative-slot-event) -> s32
+func soulshale:guest/callbacks/on-trade-select-event func(callback: u32, user: u64, event: trade-select-event) -> s32
+func soulshale:guest/callbacks/on-player-trade-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-trade-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-slot-change-event func(callback: u32, user: u64, event: slot-change-event) -> s32
+func soulshale:guest/callbacks/on-recipe-discover-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-menu-select-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-beacon-effect-event func(callback: u32, user: u64, event: beacon-effect-event) -> s32
+func soulshale:guest/callbacks/on-bundle-select-event func(callback: u32, user: u64, event: bundle-select-event) -> s32
+func soulshale:guest/callbacks/on-anvil-damage-event func(callback: u32, user: u64, event: anvil-damage-event) -> s32
+func soulshale:guest/callbacks/on-lectern-event func(callback: u32, user: u64, event: lectern-event) -> s32
+func soulshale:guest/callbacks/on-chunk-event func(callback: u32, user: u64, event: chunk-event) -> s32
+func soulshale:guest/callbacks/on-world-event func(callback: u32, user: u64, event: world-event) -> s32
+func soulshale:guest/callbacks/on-weather-change-event func(callback: u32, user: u64, event: weather-change-event) -> s32
+func soulshale:guest/callbacks/on-time-skip-event func(callback: u32, user: u64, event: time-skip-event) -> s32
+func soulshale:guest/callbacks/on-portal-create-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-world-load-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-overload-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-game-signal-event func(callback: u32, user: u64, event: game-signal-event) -> s32
+func soulshale:guest/callbacks/on-spawn-change-event func(callback: u32, user: u64, event: spawn-change-event) -> s32
+func soulshale:guest/callbacks/on-difficulty-event func(callback: u32, user: u64, event: difficulty-event) -> s32
+func soulshale:guest/callbacks/on-game-rule-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-border-event func(callback: u32, user: u64, event: border-event) -> s32
+func soulshale:guest/callbacks/on-lightning-event func(callback: u32, user: u64, event: lightning-event) -> s32
+func soulshale:guest/callbacks/on-pregen-event func(callback: u32, user: u64, event: pregen-event) -> s32
+func soulshale:guest/callbacks/on-chunks-saved-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-structure-generate-event func(callback: u32, user: u64, event: structure-generate-event) -> s32
+func soulshale:guest/callbacks/on-structures-locate-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-raid-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-form-response-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-maintenance-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-restart-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-backup-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-tab-complete-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-edit-book-event func(callback: u32, user: u64, event: edit-book-event) -> s32
+func soulshale:guest/callbacks/on-harvest-block-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-item-frame-change-event func(callback: u32, user: u64, event: item-frame-change-event) -> s32
+func soulshale:guest/callbacks/on-cookie-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-permissions-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-pick-item-event func(callback: u32, user: u64, event: pick-item-event) -> s32
+func soulshale:guest/callbacks/on-track-entity-event func(callback: u32, user: u64, event: track-entity-event) -> s32
+func soulshale:guest/callbacks/on-chunk-entities-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-server-list-ping-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-tick-event func(callback: u32, user: u64, event: tick-event) -> s32
+func soulshale:guest/callbacks/on-plugin-state-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-reload-event func(callback: u32, user: u64, event: reload-event) -> s32
+func soulshale:guest/callbacks/on-custom-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/event-changes/changed-player-join-event func(event: player-join-event)
+func soulshale:guest/event-changes/changed-login-event func(event: login-event)
+func soulshale:guest/event-changes/changed-player-text-event func(event: player-text-event)
+func soulshale:guest/event-changes/changed-players-moved-event func(event: players-moved-event)
+func soulshale:guest/event-changes/changed-player-move-event func(event: player-move-event)
+func soulshale:guest/event-changes/changed-player-teleport-event func(event: player-teleport-event)
+func soulshale:guest/event-changes/changed-interact-event func(event: interact-event)
+func soulshale:guest/event-changes/changed-interact-entity-event func(event: interact-entity-event)
+func soulshale:guest/event-changes/changed-player-item-event func(event: player-item-event)
+func soulshale:guest/event-changes/changed-player-toggle-event func(event: player-toggle-event)
+func soulshale:guest/event-changes/changed-item-held-event func(event: item-held-event)
+func soulshale:guest/event-changes/changed-kick-event func(event: kick-event)
+func soulshale:guest/event-changes/changed-statistic-event func(event: statistic-event)
+func soulshale:guest/event-changes/changed-resource-pack-event func(event: resource-pack-event)
+func soulshale:guest/event-changes/changed-swap-hands-event func(event: swap-hands-event)
+func soulshale:guest/event-changes/changed-exp-change-event func(event: exp-change-event)
+func soulshale:guest/event-changes/changed-launch-projectile-event func(event: launch-projectile-event)
+func soulshale:guest/event-changes/changed-fish-event func(event: fish-event)
+func soulshale:guest/event-changes/changed-player-block-event func(event: player-block-event)
+func soulshale:guest/event-changes/changed-player-death-event func(event: player-death-event)
+func soulshale:guest/event-changes/changed-player-world-event func(event: player-world-event)
+func soulshale:guest/event-changes/changed-game-mode-event func(event: game-mode-event)
+func soulshale:guest/event-changes/changed-advancement-event func(event: advancement-event)
+func soulshale:guest/event-changes/changed-plugin-message-event func(event: plugin-message-event)
+func soulshale:guest/event-changes/changed-custom-click-event func(event: custom-click-event)
+func soulshale:guest/event-changes/changed-advancement-criterion-event func(event: advancement-criterion-event)
+func soulshale:guest/event-changes/changed-food-level-event func(event: food-level-event)
+func soulshale:guest/event-changes/changed-bucket-event func(event: bucket-event)
+func soulshale:guest/event-changes/changed-locale-change-event func(event: locale-change-event)
+func soulshale:guest/event-changes/changed-pickup-arrow-event func(event: pickup-arrow-event)
+func soulshale:guest/event-changes/changed-egg-throw-event func(event: egg-throw-event)
+func soulshale:guest/event-changes/changed-recipe-book-click-event func(event: recipe-book-click-event)
+func soulshale:guest/event-changes/changed-client-options-event func(event: client-options-event)
+func soulshale:guest/event-changes/changed-client-loaded-event func(event: client-loaded-event)
+func soulshale:guest/event-changes/changed-input-event func(event: input-event)
+func soulshale:guest/event-changes/changed-arm-swing-event func(event: arm-swing-event)
+func soulshale:guest/event-changes/changed-unknown-entity-event func(event: unknown-entity-event)
+func soulshale:guest/event-changes/changed-recipe-book-settings-event func(event: recipe-book-settings-event)
+func soulshale:guest/event-changes/changed-connection-close-event func(event: connection-close-event)
+func soulshale:guest/event-changes/changed-spawn-location-event func(event: spawn-location-event)
+func soulshale:guest/event-changes/changed-server-command-event func(event: server-command-event)
+func soulshale:guest/event-changes/changed-block-command-event func(event: block-command-event)
+func soulshale:guest/event-changes/changed-unknown-command-event func(event: unknown-command-event)
+func soulshale:guest/event-changes/changed-voice-event func(event: voice-event)
+func soulshale:guest/event-changes/changed-entity-damage-event func(event: entity-damage-event)
+func soulshale:guest/event-changes/changed-entity-death-event func(event: entity-death-event)
+func soulshale:guest/event-changes/changed-entity-spawn-event func(event: entity-spawn-event)
+func soulshale:guest/event-changes/changed-entity-drops-event func(event: entity-drops-event)
+func soulshale:guest/event-changes/changed-entity-target-event func(event: entity-target-event)
+func soulshale:guest/event-changes/changed-explode-event func(event: explode-event)
+func soulshale:guest/event-changes/changed-pickup-event func(event: pickup-event)
+func soulshale:guest/event-changes/changed-tame-event func(event: tame-event)
+func soulshale:guest/event-changes/changed-breed-event func(event: breed-event)
+func soulshale:guest/event-changes/changed-portal-event func(event: portal-event)
+func soulshale:guest/event-changes/changed-transform-event func(event: transform-event)
+func soulshale:guest/event-changes/changed-entity-event func(event: entity-event)
+func soulshale:guest/event-changes/changed-sheep-dye-event func(event: sheep-dye-event)
+func soulshale:guest/event-changes/changed-entity-drop-item-event func(event: entity-drop-item-event)
+func soulshale:guest/event-changes/changed-attribute-change-event func(event: attribute-change-event)
+func soulshale:guest/event-changes/changed-equipment-change-event func(event: equipment-change-event)
+func soulshale:guest/event-changes/changed-regain-health-event func(event: regain-health-event)
+func soulshale:guest/event-changes/changed-combust-event func(event: combust-event)
+func soulshale:guest/event-changes/changed-shoot-bow-event func(event: shoot-bow-event)
+func soulshale:guest/event-changes/changed-change-block-event func(event: change-block-event)
+func soulshale:guest/event-changes/changed-exhaustion-event func(event: exhaustion-event)
+func soulshale:guest/event-changes/changed-item-damage-event func(event: item-damage-event)
+func soulshale:guest/event-changes/changed-entity-item-event func(event: entity-item-event)
+func soulshale:guest/event-changes/changed-item-mend-event func(event: item-mend-event)
+func soulshale:guest/event-changes/changed-level-change-event func(event: level-change-event)
+func soulshale:guest/event-changes/changed-entity-toggle-event func(event: entity-toggle-event)
+func soulshale:guest/event-changes/changed-merge-event func(event: merge-event)
+func soulshale:guest/event-changes/changed-pre-spawn-event func(event: pre-spawn-event)
+func soulshale:guest/event-changes/changed-potion-effect-event func(event: potion-effect-event)
+func soulshale:guest/event-changes/changed-action-event func(event: action-event)
+func soulshale:guest/event-changes/changed-projectile-launch-event func(event: projectile-launch-event)
+func soulshale:guest/event-changes/changed-projectile-hit-event func(event: projectile-hit-event)
+func soulshale:guest/event-changes/changed-potion-splash-event func(event: potion-splash-event)
+func soulshale:guest/event-changes/changed-vehicle-event func(event: vehicle-event)
+func soulshale:guest/event-changes/changed-vehicle-damage-event func(event: vehicle-damage-event)
+func soulshale:guest/event-changes/changed-vehicle-move-event func(event: vehicle-move-event)
+func soulshale:guest/event-changes/changed-vehicle-block-event func(event: vehicle-block-event)
+func soulshale:guest/event-changes/changed-vehicle-collision-event func(event: vehicle-collision-event)
+func soulshale:guest/event-changes/changed-block-drop-event func(event: block-drop-event)
+func soulshale:guest/event-changes/changed-block-change-event func(event: block-change-event)
+func soulshale:guest/event-changes/changed-fluid-flow-event func(event: fluid-flow-event)
+func soulshale:guest/event-changes/changed-ignite-event func(event: ignite-event)
+func soulshale:guest/event-changes/changed-structure-grow-event func(event: structure-grow-event)
+func soulshale:guest/event-changes/changed-piston-event func(event: piston-event)
+func soulshale:guest/event-changes/changed-sign-change-event func(event: sign-change-event)
+func soulshale:guest/event-changes/changed-dispense-event func(event: dispense-event)
+func soulshale:guest/event-changes/changed-block-game-event func(event: block-game-event)
+func soulshale:guest/event-changes/changed-note-play-event func(event: note-play-event)
+func soulshale:guest/event-changes/changed-bell-ring-event func(event: bell-ring-event)
+func soulshale:guest/event-changes/changed-bell-resonate-event func(event: bell-resonate-event)
+func soulshale:guest/event-changes/changed-tnt-prime-event func(event: tnt-prime-event)
+func soulshale:guest/event-changes/changed-sponge-absorb-event func(event: sponge-absorb-event)
+func soulshale:guest/event-changes/changed-cauldron-event func(event: cauldron-event)
+func soulshale:guest/event-changes/changed-physics-event func(event: physics-event)
+func soulshale:guest/event-changes/changed-block-damage-event func(event: block-damage-event)
+func soulshale:guest/event-changes/changed-can-build-event func(event: can-build-event)
+func soulshale:guest/event-changes/changed-dispense-entity-event func(event: dispense-entity-event)
+func soulshale:guest/event-changes/changed-loot-event func(event: loot-event)
+func soulshale:guest/event-changes/changed-redstone-event func(event: redstone-event)
+func soulshale:guest/event-changes/changed-entity-block-form-event func(event: entity-block-form-event)
+func soulshale:guest/event-changes/changed-sculk-bloom-event func(event: sculk-bloom-event)
+func soulshale:guest/event-changes/changed-block-item-event func(event: block-item-event)
+func soulshale:guest/event-changes/changed-player-block-change-event func(event: player-block-change-event)
+func soulshale:guest/event-changes/changed-beacon-apply-event func(event: beacon-apply-event)
+func soulshale:guest/event-changes/changed-block-break-block-event func(event: block-break-block-event)
+func soulshale:guest/event-changes/changed-break-progress-event func(event: break-progress-event)
+func soulshale:guest/event-changes/changed-pre-dispense-event func(event: pre-dispense-event)
+func soulshale:guest/event-changes/changed-shear-block-event func(event: shear-block-event)
+func soulshale:guest/event-changes/changed-target-hit-event func(event: target-hit-event)
+func soulshale:guest/event-changes/changed-block-destroy-event func(event: block-destroy-event)
+func soulshale:guest/event-changes/changed-compost-event func(event: compost-event)
+func soulshale:guest/event-changes/changed-physics-batch-event func(event: physics-batch-event)
+func soulshale:guest/event-changes/changed-menu-event func(event: menu-event)
+func soulshale:guest/event-changes/changed-click-event func(event: click-event)
+func soulshale:guest/event-changes/changed-drag-event func(event: drag-event)
+func soulshale:guest/event-changes/changed-craft-prepare-event func(event: craft-prepare-event)
+func soulshale:guest/event-changes/changed-craft-event func(event: craft-event)
+func soulshale:guest/event-changes/changed-anvil-prepare-event func(event: anvil-prepare-event)
+func soulshale:guest/event-changes/changed-smelt-event func(event: smelt-event)
+func soulshale:guest/event-changes/changed-fuel-burn-event func(event: fuel-burn-event)
+func soulshale:guest/event-changes/changed-furnace-extract-event func(event: furnace-extract-event)
+func soulshale:guest/event-changes/changed-item-move-event func(event: item-move-event)
+func soulshale:guest/event-changes/changed-enchant-event func(event: enchant-event)
+func soulshale:guest/event-changes/changed-brew-event func(event: brew-event)
+func soulshale:guest/event-changes/changed-result-prepare-event func(event: result-prepare-event)
+func soulshale:guest/event-changes/changed-enchant-prepare-event func(event: enchant-prepare-event)
+func soulshale:guest/event-changes/changed-cook-start-event func(event: cook-start-event)
+func soulshale:guest/event-changes/changed-brew-fuel-event func(event: brew-fuel-event)
+func soulshale:guest/event-changes/changed-container-pickup-event func(event: container-pickup-event)
+func soulshale:guest/event-changes/changed-hopper-search-event func(event: hopper-search-event)
+func soulshale:guest/event-changes/changed-crafter-craft-event func(event: crafter-craft-event)
+func soulshale:guest/event-changes/changed-creative-slot-event func(event: creative-slot-event)
+func soulshale:guest/event-changes/changed-trade-select-event func(event: trade-select-event)
+func soulshale:guest/event-changes/changed-player-trade-event func(event: player-trade-event)
+func soulshale:guest/event-changes/changed-trade-event func(event: trade-event)
+func soulshale:guest/event-changes/changed-slot-change-event func(event: slot-change-event)
+func soulshale:guest/event-changes/changed-recipe-discover-event func(event: recipe-discover-event)
+func soulshale:guest/event-changes/changed-menu-select-event func(event: menu-select-event)
+func soulshale:guest/event-changes/changed-beacon-effect-event func(event: beacon-effect-event)
+func soulshale:guest/event-changes/changed-bundle-select-event func(event: bundle-select-event)
+func soulshale:guest/event-changes/changed-anvil-damage-event func(event: anvil-damage-event)
+func soulshale:guest/event-changes/changed-lectern-event func(event: lectern-event)
+func soulshale:guest/event-changes/changed-chunk-event func(event: chunk-event)
+func soulshale:guest/event-changes/changed-world-event func(event: world-event)
+func soulshale:guest/event-changes/changed-weather-change-event func(event: weather-change-event)
+func soulshale:guest/event-changes/changed-time-skip-event func(event: time-skip-event)
+func soulshale:guest/event-changes/changed-portal-create-event func(event: portal-create-event)
+func soulshale:guest/event-changes/changed-world-load-event func(event: world-load-event)
+func soulshale:guest/event-changes/changed-overload-event func(event: overload-event)
+func soulshale:guest/event-changes/changed-game-signal-event func(event: game-signal-event)
+func soulshale:guest/event-changes/changed-spawn-change-event func(event: spawn-change-event)
+func soulshale:guest/event-changes/changed-difficulty-event func(event: difficulty-event)
+func soulshale:guest/event-changes/changed-game-rule-event func(event: game-rule-event)
+func soulshale:guest/event-changes/changed-border-event func(event: border-event)
+func soulshale:guest/event-changes/changed-lightning-event func(event: lightning-event)
+func soulshale:guest/event-changes/changed-pregen-event func(event: pregen-event)
+func soulshale:guest/event-changes/changed-chunks-saved-event func(event: chunks-saved-event)
+func soulshale:guest/event-changes/changed-structure-generate-event func(event: structure-generate-event)
+func soulshale:guest/event-changes/changed-structures-locate-event func(event: structures-locate-event)
+func soulshale:guest/event-changes/changed-raid-event func(event: raid-event)
+func soulshale:guest/event-changes/changed-form-response-event func(event: form-response-event)
+func soulshale:guest/event-changes/changed-maintenance-event func(event: maintenance-event)
+func soulshale:guest/event-changes/changed-restart-event func(event: restart-event)
+func soulshale:guest/event-changes/changed-backup-event func(event: backup-event)
+func soulshale:guest/event-changes/changed-tab-complete-event func(event: tab-complete-event)
+func soulshale:guest/event-changes/changed-edit-book-event func(event: edit-book-event)
+func soulshale:guest/event-changes/changed-harvest-block-event func(event: harvest-block-event)
+func soulshale:guest/event-changes/changed-item-frame-change-event func(event: item-frame-change-event)
+func soulshale:guest/event-changes/changed-cookie-event func(event: cookie-event)
+func soulshale:guest/event-changes/changed-permissions-event func(event: permissions-event)
+func soulshale:guest/event-changes/changed-pick-item-event func(event: pick-item-event)
+func soulshale:guest/event-changes/changed-track-entity-event func(event: track-entity-event)
+func soulshale:guest/event-changes/changed-chunk-entities-event func(event: chunk-entities-event)
+func soulshale:guest/event-changes/changed-server-list-ping-event func(event: server-list-ping-event)
+func soulshale:guest/event-changes/changed-tick-event func(event: tick-event)
+func soulshale:guest/event-changes/changed-plugin-state-event func(event: plugin-state-event)
+func soulshale:guest/event-changes/changed-reload-event func(event: reload-event)
+func soulshale:guest/event-changes/changed-custom-event func(event: custom-event)
+record soulshale:guest/plugin-info abi-minor: u16, flags: u32, sdk-version: string, data-version: s32, save-state: bool, restore-state: bool
+func soulshale:guest/lifecycle/info func() -> option<plugin-info>
+func soulshale:guest/lifecycle/load func(owner: owner) -> result<_, error>
+func soulshale:guest/lifecycle/enable func() -> result<_, error>
+func soulshale:guest/lifecycle/disable func() -> result<_, error>
+func soulshale:guest/lifecycle/save-state func() -> result<list<u8>, error>
+func soulshale:guest/lifecycle/restore-state func(state: list<u8>) -> result<_, error>
+event respawn-location-event
+event player-configure-event
+event menu-lock-event
+func soulshale:guest/callbacks/audio-category-fn func(callback: u32, user: u64, spec: audio-category-spec) -> result<_, s32>
+func soulshale:guest/callbacks/audio-category-remove-fn func(callback: u32, user: u64, id: string) -> result<_, s32>
+func soulshale:guest/callbacks/audio-close-fn func(callback: u32, user: u64, handle: u64)
+func soulshale:guest/callbacks/audio-codec-fn func(callback: u32, user: u64, codec: u64, data: list<u8>, out: u32) -> result<_, s32>
+func soulshale:guest/callbacks/audio-codec-open-fn func(callback: u32, user: u64, kind: u32, mode: u32, out: u64) -> result<u64, s32>
+func soulshale:guest/callbacks/audio-frame-fn func(callback: u32, user: u64, channel: u64, format: u32, data: list<u8>, flags: u32) -> result<_, s32>
+func soulshale:guest/callbacks/audio-open-fn func(callback: u32, user: u64, spec: audio-channel-spec, out: u64) -> result<u64, s32>
+func soulshale:guest/callbacks/audio-state-fn func(callback: u32, user: u64, player: uuid, out: audio-voice-state) -> result<audio-voice-state, s32>
+func soulshale:guest/callbacks/audio-target-fn func(callback: u32, user: u64, channel: u64, player: uuid, add: bool) -> result<_, s32>
+func soulshale:guest/callbacks/audio-update-fn func(callback: u32, user: u64, channel: u64, spec: audio-channel-spec) -> result<_, s32>
+func soulshale:guest/callbacks/on-respawn-location-event func(callback: u32, user: u64, event: respawn-location-event) -> s32
+func soulshale:guest/callbacks/on-player-configure-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-menu-lock-event func(callback: u32, user: u64, event: menu-lock-event) -> s32
+func soulshale:guest/event-changes/changed-respawn-location-event func(event: respawn-location-event)
+func soulshale:guest/event-changes/changed-player-configure-event func(event: player-configure-event)
+func soulshale:guest/event-changes/changed-menu-lock-event func(event: menu-lock-event)
+func soulshale:core/host/resource-packs-out-add func(slot: u32, id: uuid, url: string, hash: string, prompt: text, required: bool) -> result<_, error>
+record soulshale:events/menu-lock-event header: event-header, player: uuid, world: world-handle, pos: block-pos, allowed: bool, notify: bool
+record soulshale:events/player-configure-event header: event-header, player: uuid, name: string, address: string, hostname: string, locale: string, protocol: s32, connection: u64, packs-out: u32
+record soulshale:events/respawn-location-event header: event-header, player: uuid, reason: u32, bed: bool, anchor: bool, missing: bool, location: location-record
+func soulshale:players/api/display-name func(player: uuid) -> result<string, error>
+func soulshale:players/api/list-name func(player: uuid) -> result<string, error>
+record soulshale:server/server-version protocol: s32, game: string, software: string, software-version: string
+func soulshale:server/api/version func() -> result<list<server-version>, error>
+func soulshale:server/api/motd func() -> result<string, error>
+func soulshale:entities/api/teleport-with func(entity: uuid, to: location-record, flags: u32) -> result<_, error>
+func soulshale:entities/api/move-now func(entity: uuid, to: location-record, flags: u32) -> result<_, error>
+func soulshale:blocks/api/state-outline func(state: u32, pos: block-pos) -> result<list<aabb>, error>
+func soulshale:menu-targets/api/prepare-target func(player: uuid, target: menu-target, name: string) -> result<bool, error>
+func soulshale:menu-targets/api/unlocks func(world: world-handle, pos: block-pos, item: u64) -> result<bool, error>
+record soulshale:audio/audio-category-spec id: string, name: string, description: string, icon: list<u8>
+record soulshale:audio/audio-channel-spec kind: u32, id: uuid, world: world-handle, pos: vec3, entity: uuid, distance: f32, flags: u32, category: string
+record soulshale:audio/audio-spec priority: u32, distance: f64, user: u64, drop: u32, open: u32, update: u32, target: u32, frame: u32, close: u32, codec-open: u32, codec: u32, category: u32, category-remove: u32, state: u32
+record soulshale:audio/audio-voice-state flags: u32, group: uuid
+func soulshale:audio/api/provider-register func(spec: audio-spec) -> result<_, error>
+func soulshale:audio/api/provider-unregister func() -> result<_, error>
+func soulshale:audio/api/distance func() -> result<f64, error>
+func soulshale:audio/api/open func(spec: audio-channel-spec) -> result<u64, error>
+func soulshale:audio/api/update func(channel: u64, spec: audio-channel-spec) -> result<_, error>
+func soulshale:audio/api/target func(channel: u64, player: uuid, add: bool) -> result<_, error>
+func soulshale:audio/api/frame func(channel: u64, format: u32, data: list<u8>, flags: u32) -> result<_, error>
+func soulshale:audio/api/close func(handle: u64) -> result<_, error>
+func soulshale:audio/api/codec-open func(kind: u32, mode: u32) -> result<u64, error>
+func soulshale:audio/api/codec func(codec: u64, data: list<u8>) -> result<list<u8>, error>
+func soulshale:audio/api/category func(spec: audio-category-spec) -> result<_, error>
+func soulshale:audio/api/category-remove func(id: string) -> result<_, error>
+func soulshale:audio/api/voice-state func(player: uuid) -> result<audio-voice-state, error>

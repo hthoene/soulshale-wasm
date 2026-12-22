@@ -10,7 +10,16 @@ use std::process::ExitCode;
 fn run(dir: &Path, check: bool) -> Result<(), String> {
     let model = soulshale_wasm_gen::model::Model::build()?;
     soulshale_wasm_gen::caps::check(&model)?;
-    let wit: Vec<(PathBuf, String)> = soulshale_wasm_gen::wit::files(&model)
+    let files = soulshale_wasm_gen::wit::files(&model);
+    let events: Vec<String> = model
+        .event_records
+        .iter()
+        .map(|r| model.wit_record(r))
+        .collect();
+    let released = soulshale_wasm_gen::released::merged(&soulshale_wasm_gen::released::lines(
+        &files, &events,
+    ))?;
+    let wit: Vec<(PathBuf, String)> = files
         .into_iter()
         .map(|(path, content)| (dir.join(path), content))
         .collect();
@@ -18,6 +27,8 @@ fn run(dir: &Path, check: bool) -> Result<(), String> {
     soulshale_wasm_gen::validate(dir)?;
     // The SDKs of other languages live next to the WIT folder.
     let root = dir.parent().unwrap_or(Path::new("."));
+    let list = root.join("crates/gen/src/released.txt");
+    sync(&[(list, released)], check, "the list of released shapes")?;
     let w = soulshale_wasm_gen::sdk::Wit::load(dir)?;
     let sdk = vec![
         (
