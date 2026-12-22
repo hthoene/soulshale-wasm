@@ -165,8 +165,17 @@ Give large limits only to plugins you trust.
 A crash (a panic, an endless loop past its deadline, running out of memory, a stack overflow)
 stops only that plugin. It is disabled at once, removed in the next tick, and what it still
 held is released (item stacks are logged with their contents). `/plugins` and `/wasm list`
-show it as crashed. `/wasm reload <id>` starts it again. A plugin that crashed while starting
-at the last two starts is skipped once.
+show it as crashed. It starts again on its own after 10 seconds, 1 minute and 5 minutes; after the
+fourth crash it stays off (`restart = false` in `permissions.toml`: after the first). Half an hour
+without a crash starts the count anew.
+`/wasm reload <id>` starts it at any time. A plugin that crashed while starting at the last two
+starts is skipped once.
+
+A plugin that protects something can name the events that stay cancelled until it runs again, with
+`cancel-on-crash = ["BLOCK_BREAK"]` in its manifest. If your server must not run without a plugin at
+all, add it to `required` under `[plugins]` in `soulshale.toml`: until it runs again, also between
+these restarts, only operators can join
+([Required plugins](https://github.com/hthoene/soulshale/blob/dev/docs/plugins.md#required-plugins)).
 
 ### `/wasm`
 

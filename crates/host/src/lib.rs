@@ -127,6 +127,11 @@ pub fn layer() -> Option<&'static Layer> {
     LAYER.get()
 }
 
+/// `child_state::CRASHED` of `soulshale.hosting` 1.3: a crashed guest is not running for the
+/// server (`plugins.required`), also while its events stay cancelled. An older server refuses the
+/// state and goes on as before.
+pub(crate) const CHILD_CRASHED: u32 = 3;
+
 /// Bits of a guest's flags its child keeps.
 const CHILD_FLAGS: u32 = plugin_flag::REGION_SAFE;
 

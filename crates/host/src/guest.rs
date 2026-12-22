@@ -1118,6 +1118,7 @@ impl Guest {
             self.id, self.id
         ));
         if let Some(layer) = crate::layer() {
+            layer.child_state(self.child(), crate::CHILD_CRASHED);
             if starting || !self.guards() {
                 layer.child_state(self.child(), soulshale_abi::hosting::child_state::DISABLED);
             }
