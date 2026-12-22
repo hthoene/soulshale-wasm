@@ -1,7 +1,7 @@
 //! The state of one guest instance (its wasmtime store's data).
 
 use core::ffi::c_void;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::Weak;
 
 use soulshale_abi::PluginId;
@@ -10,6 +10,7 @@ use wasmtime_wasi::{ResourceTable, WasiCtx, WasiCtxView, WasiView};
 use crate::domain::OwnerKey;
 use crate::guest::Guest;
 use crate::handles::Handles;
+use crate::quota::Hold;
 
 /// A native pointer kept during one callback on one thread.
 #[derive(Clone, Copy, Debug)]
@@ -39,6 +40,30 @@ pub struct Deadline {
     pub rest: u64,
     /// Whether the soft deadline was reached.
     pub soft: bool,
+    /// The epoch at which the entry ends even when the server took the time (host calls do not
+    /// count towards the deadlines above).
+    pub end: u64,
+}
+
+impl Deadline {
+    /// The epochs left to the hard deadline.
+    pub fn left(&self, now: u64) -> u64 {
+        let rest = if self.soft { 0 } else { self.rest };
+        let hard = self.at.saturating_add(rest).min(self.end);
+        hard.saturating_sub(now)
+    }
+
+    /// Gives the entry back the epochs `spent` in the server up to `now`; the epochs to its
+    /// next deadline.
+    pub fn give_back(&mut self, spent: u64, now: u64) -> u64 {
+        self.at = self.at.saturating_add(spent);
+        if now >= self.end {
+            self.at = now;
+            self.soft = true;
+            return 0;
+        }
+        self.at.min(self.end).saturating_sub(now).max(1)
+    }
 }
 
 /// What the instances of a per-owner guest replay: the template's registration results, and
@@ -74,6 +99,8 @@ pub struct State {
     pub outs: Vec<(usize, Raw)>,
     /// The guest's handles.
     pub handles: Handles,
+    /// The chunks it keeps loaded.
+    pub chunks: HashSet<Hold>,
     /// Byte sinks a guest passed in records, by slot (boxed: the sinks point to them while the
     /// map grows).
     #[allow(
@@ -106,39 +133,92 @@ impl WasiView for State {
     }
 }
 
-/// The memory and table limits of an instance, and its memory in use.
+/// The memory limit of an instance, and its memory in use.
 #[derive(Debug)]
 pub struct Limiter {
-    /// The most bytes of linear memory, over all memories of the component.
+    /// The most bytes, over all linear memories, GC heaps and tables of the component.
     pub max_memory: usize,
-    /// The bytes of linear memory in use.
+    /// The bytes in use.
     pub memory: usize,
 }
 
-/// The most elements of one table.
-const MAX_TABLE: usize = 1 << 20;
+/// The most core instances and the most tables of a component (a packed plugin has less than
+/// ten).
+const MAX_INSTANCES: usize = 100;
+/// The most linear memories of a component: each reserves gigabytes of address space.
+const MAX_MEMORIES: usize = 20;
+/// The bytes of a table's element.
+const ELEMENT: usize = size_of::<usize>();
+
+impl Limiter {
+    /// Counts something that grows from `current` to `desired` bytes; false when it may not.
+    fn grow(&mut self, current: usize, desired: usize) -> bool {
+        let total = self.memory.saturating_sub(current).saturating_add(desired);
+        if total > self.max_memory {
+            return false;
+        }
+        self.memory = total;
+        true
+    }
+}
 
 impl wasmtime::ResourceLimiter for Limiter {
     fn memory_growing(
         &mut self,
         current: usize,
         desired: usize,
-        _maximum: Option<usize>,
+        maximum: Option<usize>,
     ) -> wasmtime::Result<bool> {
-        let total = self.memory.saturating_sub(current).saturating_add(desired);
-        if total > self.max_memory {
-            return Ok(false);
-        }
-        self.memory = total;
-        Ok(true)
+        Ok(maximum.is_none_or(|m| desired <= m) && self.grow(current, desired))
     }
 
     fn table_growing(
         &mut self,
-        _current: usize,
+        current: usize,
         desired: usize,
-        _maximum: Option<usize>,
+        maximum: Option<usize>,
     ) -> wasmtime::Result<bool> {
-        Ok(desired <= MAX_TABLE)
+        Ok(maximum.is_none_or(|m| desired <= m)
+            && self.grow(
+                current.saturating_mul(ELEMENT),
+                desired.saturating_mul(ELEMENT),
+            ))
+    }
+
+    fn instances(&self) -> usize {
+        MAX_INSTANCES
+    }
+
+    fn tables(&self) -> usize {
+        MAX_INSTANCES
+    }
+
+    fn memories(&self) -> usize {
+        MAX_MEMORIES
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_server_s_time_ends_an_entry_too() {
+        let mut d = Deadline {
+            at: 5,
+            rest: 45,
+            soft: false,
+            end: 1000,
+        };
+        assert_eq!(d.left(0), 50);
+        // The server's time moves the deadline: 2 of the 5 epochs of the guest passed.
+        assert_eq!(d.give_back(100, 102), 3);
+        assert_eq!(d.left(102), 48);
+        // Up to the end of the entry.
+        assert_eq!(d.give_back(890, 994), 1);
+        assert_eq!(d.left(994), 6);
+        assert_eq!(d.give_back(10, 1004), 0);
+        assert!(d.soft, "the next check stops the guest");
+        assert_eq!(d.left(1004), 0);
     }
 }

@@ -63,18 +63,21 @@ fn hostile_guests_stay_in_their_sandbox() {
     let dir = common::folder("sandbox");
     std::fs::write(
         dir.join("permissions.toml"),
-        "auto-grant = \"safe\"\n[grants]\n[limits.memory]\nmemory = 16\n[limits.loop]\ndeadline = 20\n",
+        "auto-grant = \"safe\"\n[grants]\n[limits.memory]\nmemory = 16\n[limits.loop]\ndeadline = 20\n[limits.sleep]\ndeadline = 20\n[limits.hoard]\ndeadline = 1000\n",
     )
     .unwrap();
     let ids = [
         "loop",
+        "sleep",
         "memory",
         "stack",
         "handles",
         "files",
+        "links",
         "denied",
         "event-trap",
         "tasks",
+        "hoard",
         "panic-load",
     ];
     for id in ids {
@@ -145,6 +148,10 @@ fn hostile_guests_stay_in_their_sandbox() {
         assert!(r.iter().any(|l| l == line), "{line}: {r:?}");
     }
 
+    // A link out of its folder leads nowhere.
+    let r = results(&dir, "links");
+    assert!(r.iter().any(|l| l == "through false"), "{r:?}");
+
     // A function it does not request answers DENIED.
     let r = results(&dir, "denied");
     assert!(
@@ -186,10 +193,15 @@ fn hostile_guests_stay_in_their_sandbox() {
     );
     assert!(logged("event-trap crashed"));
 
-    // Runaway code: the hard deadline stops an endless loop, the limit a memory bomb, the
+    // Runaway code: the hard deadline stops an endless loop and a long wait, the limit a memory bomb, the
     // stack a recursion. Each only stops its own guest.
+    let started = std::time::Instant::now();
     run_tasks(world(0));
-    for id in ["loop", "memory", "stack"] {
+    assert!(
+        started.elapsed() < std::time::Duration::from_secs(15),
+        "a wait ends at the deadline"
+    );
+    for id in ["loop", "sleep", "memory", "stack"] {
         assert_eq!(
             child(id).unwrap().state,
             child_state::DISABLED,
@@ -200,9 +212,14 @@ fn hostile_guests_stay_in_their_sandbox() {
             "{id}: the crash is logged"
         );
     }
+    // What the server keeps for a guest has a limit.
+    let r = results(&dir, "hoard");
+    for line in ["chunks Some(4096)", "tasks true"] {
+        assert!(r.iter().any(|l| l == line), "{line}: {r:?}");
+    }
     // The layer removes the crashed guests in the next global phase.
     run_tasks(global());
-    for id in ["loop", "memory", "stack", "event-trap", "corrupt"] {
+    for id in ["loop", "sleep", "memory", "stack", "event-trap", "corrupt"] {
         assert!(child(id).unwrap().removed, "{id} is removed");
     }
 

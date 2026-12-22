@@ -12,6 +12,7 @@ mod caps {
     include!(concat!(env!("OUT_DIR"), "/caps.rs"));
 }
 
+use caps::RETIRED;
 pub use caps::{CAPABILITIES, INTERFACES};
 
 /// The name of the custom section.
@@ -107,6 +108,37 @@ pub fn valid_id(id: &str) -> bool {
             .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_' || b == b'-')
 }
 
+/// Ids no plugin may have: a plugin's folder lies beside the layer's library, so it would be
+/// one the server reads a plugin package from (its libraries, translations, data and resource
+/// packs) or the layer's own id.
+const RESERVED: [&str; 5] = ["native", "lang", "data", "assets", "wasm"];
+
+/// Whether Windows keeps the name for a device.
+fn device(id: &str) -> bool {
+    let number = id.strip_prefix("com").or_else(|| id.strip_prefix("lpt"));
+    ["con", "prn", "aux", "nul"].contains(&id)
+        || number.is_some_and(|n| n.len() == 1 && n.as_bytes()[0].is_ascii_digit())
+}
+
+/// Checks that a plugin may have the id: a valid one ([`valid_id`]) that is not reserved.
+///
+/// # Errors
+/// Why not, and what to do.
+pub fn check_id(id: &str) -> Result<(), String> {
+    if !valid_id(id) {
+        return Err(format!(
+            "`id` \"{id}\" must be 1 to 64 of a-z, 0-9, _ and -"
+        ));
+    }
+    if RESERVED.contains(&id) || device(id) {
+        return Err(format!(
+            "`id` \"{id}\" is reserved: the server or the system uses a folder of that name; \
+             pack the plugin with another id and give its folder the same name"
+        ));
+    }
+    Ok(())
+}
+
 impl Manifest {
     /// Parses a manifest.
     ///
@@ -115,11 +147,7 @@ impl Manifest {
     pub fn parse(text: &str) -> Result<Manifest, String> {
         let table: toml::Table = text.parse().map_err(|e| format!("{e}"))?;
         let id = string(&table, "id");
-        if !valid_id(&id) {
-            return Err(format!(
-                "`id` \"{id}\" must be 1 to 64 of a-z, 0-9, _ and -"
-            ));
-        }
+        check_id(&id)?;
         let mut api = BTreeMap::new();
         if let Some(t) = table.get("api").and_then(toml::Value::as_table) {
             for (name, v) in t {
@@ -265,7 +293,10 @@ pub fn read(bytes: &[u8]) -> Result<Component, String> {
             {
                 component.sections.push(section_range(reader.range()));
                 let text = String::from_utf8_lossy(reader.data()).into_owned();
-                component.manifest = Some(Manifest::parse(&text));
+                component.manifest = Some(Manifest::parse(&text).map(|mut m| {
+                    m.permissions.retain(|c| !RETIRED.contains(&c.as_str()));
+                    m
+                }));
             }
             wasmparser::Payload::CustomSection(reader)
                 if depth == 1 && reader.name().starts_with(LANG_SECTION) =>

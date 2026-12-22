@@ -31,13 +31,16 @@ use wasmtime::component::Linker;
 mod command;
 mod domain;
 mod engine;
+mod guard;
 mod guest;
 mod handles;
 mod logpipe;
 mod native;
 mod perms;
+mod quota;
 mod rt;
 mod state;
+mod wait;
 
 /// The generated glue between the guests' imports and exports and the native tables.
 #[allow(
@@ -50,6 +53,7 @@ mod state;
     reason = "generated from the ABI's definition"
 )]
 mod glue {
+    use crate::guard;
     use crate::rt::{self, Convert, Cx, Entry, Fail};
     use crate::state::State;
     use wasmtime::component::{
@@ -126,6 +130,30 @@ impl Layer {
             owner::EXCLUSIVE => Hold::Exclusive,
             _ => Hold::Owner(OwnerKey::Global),
         }
+    }
+
+    /// Counts the time a tick waited for the guest with a child id.
+    pub(crate) fn kept_waiting(&self, child: PluginId, spent: u64, now: u64) {
+        let guests = self.guests.read().unwrap_or_else(PoisonError::into_inner);
+        let guest = guests.iter().find(|g| g.child() == child).cloned();
+        drop(guests);
+        if let Some(guest) = guest {
+            guest.kept_waiting(spent, now);
+        }
+    }
+
+    /// Whether `ctx` is of a thread that runs the server's ticks (it owns something).
+    pub(crate) fn owns(&self, ctx: Ctx) -> bool {
+        if ctx.is_null() {
+            return false;
+        }
+        let mut out = core::mem::MaybeUninit::<Owner>::uninit();
+        // SAFETY: the host's table; `ctx` is the context the host passed to the callback.
+        if unsafe { (self.scheduler.current)(ctx, out.as_mut_ptr()) } != status::OK {
+            return false;
+        }
+        // SAFETY: written by the host on OK.
+        unsafe { out.assume_init() }.kind != owner::BACKGROUND
     }
 
     /// Changes a child's state.
@@ -249,9 +277,7 @@ impl Layer {
                 }
             }
         };
-        if !soulshale_wasm_manifest::valid_id(&manifest.id) {
-            return Err(format!("the id `{}` is not valid", manifest.id));
-        }
+        soulshale_wasm_manifest::check_id(&manifest.id)?;
         if let Some(i) = imported.keys().find(|i| !manifest.api.contains_key(*i)) {
             return Err(format!(
                 "it imports {i}, which its manifest does not declare (pack it again)"
@@ -277,6 +303,7 @@ impl Layer {
         let engine = engine::engine()?;
         let mut linker = Linker::new(engine);
         wasmtime_wasi::p2::add_to_linker_sync(&mut linker).map_err(|e| format!("{e:#}"))?;
+        wait::link(&mut linker).map_err(|e| format!("{e:#}"))?;
         let allow = |i: &str, f: &str| {
             soulshale_wasm_manifest::capability(i, f)
                 .is_some_and(|c| granted.iter().any(|g| g == c))

@@ -6,6 +6,7 @@ use std::any::Any;
 use std::cell::RefCell;
 use std::panic::AssertUnwindSafe;
 use std::sync::Arc;
+use std::sync::atomic::Ordering;
 
 use soulshale_abi::{
     ByteSink, Bytes, Ctx, EventHeader, Items, ItemsMut, ListSink, PluginId, Status, StrBuf, status,
@@ -18,10 +19,12 @@ use wasmtime::component::{
 
 use crate::glue::{Error, Exports, HANDLE_NONE};
 use crate::guest::{Bound, Guest};
+use crate::quota;
 use crate::state::{Raw, State};
 
 pub use crate::guest::Entry;
 pub use crate::native::interface;
+pub use crate::quota::Hold;
 
 /// A WIT record and its native record.
 pub trait Convert: Sized {
@@ -179,6 +182,40 @@ pub struct Callback {
     pub bound: Bound,
 }
 
+impl Callback {
+    /// A callback of `guest`, counted with its others.
+    pub fn new(
+        guest: Arc<Guest>,
+        fns: &[u32],
+        user: u64,
+        drop: Option<usize>,
+        bound: Bound,
+    ) -> Result<Callback, Fail> {
+        let before = guest.callbacks.fetch_add(1, Ordering::Relaxed);
+        // Made before the check: its drop counts it back.
+        let callback = Callback {
+            guest,
+            fns: fns.to_vec(),
+            user,
+            drop,
+            bound,
+        };
+        if before >= quota::MAX_CALLBACKS {
+            return Err(quota::limit(format!(
+                "this plugin has {} callbacks (handlers, tasks, commands), its limit",
+                quota::MAX_CALLBACKS
+            )));
+        }
+        Ok(callback)
+    }
+}
+
+impl Drop for Callback {
+    fn drop(&mut self) {
+        self.guest.callbacks.fetch_sub(1, Ordering::Relaxed);
+    }
+}
+
 /// The conversion context of one call: the guest's state, what the call keeps alive, and
 /// whether handles from the host are the guest's own (results) or borrowed (callback
 /// arguments).
@@ -220,7 +257,12 @@ impl<'a> Cx<'a> {
         if HANDLE_NONE.get(kind).copied().flatten() == Some(host) {
             return host;
         }
-        self.state.handles.insert(kind, host, self.owned)
+        let bytes = if self.owned {
+            self.host_bytes(kind, host)
+        } else {
+            0
+        };
+        self.state.handles.insert(kind, host, self.owned, bytes)
     }
 
     /// A handle the call released.
@@ -320,13 +362,8 @@ impl<'a> Cx<'a> {
         } else {
             Bound::Instance(self.state.owner)
         };
-        let b = Box::into_raw(Box::new(Callback {
-            guest,
-            fns: fns.to_vec(),
-            user,
-            drop,
-            bound,
-        })) as usize;
+        let callback = Callback::new(guest, fns, user, drop, bound)?;
+        let b = Box::into_raw(Box::new(callback)) as usize;
         PENDING.with_borrow_mut(|p| p.push(b));
         self.pending.push(b);
         Ok(b as *mut c_void)
@@ -348,7 +385,7 @@ impl<'a> Cx<'a> {
         } else {
             Bound::Instance(self.state.owner)
         };
-        Ok(guest.kept_callback(fns, user, bound))
+        guest.kept_callback(fns, user, bound)
     }
 
     /// The running callback's context.
@@ -360,6 +397,14 @@ impl<'a> Cx<'a> {
                 "this function needs the context of a running callback",
             )),
         }
+    }
+
+    /// An IP address, empty for a guest that may not read them.
+    pub fn address(&self, address: soulshale_abi::Str) -> soulshale_abi::Str {
+        if address.len == 0 || crate::guard::addresses(self.state) {
+            return address;
+        }
+        soulshale_abi::Str::EMPTY
     }
 
     /// The guest's plugin id.
@@ -533,13 +578,8 @@ pub fn host_call<T>(
     };
     let spent = crate::engine::epoch().saturating_sub(start);
     if spent > 0 {
-        let state = store.data_mut();
-        state.deadline.at += spent;
-        let left = state
-            .deadline
-            .at
-            .saturating_sub(crate::engine::epoch())
-            .max(1);
+        let now = crate::engine::epoch();
+        let left = store.data_mut().deadline.give_back(spent, now);
         store.set_epoch_deadline(left);
     }
     r.map_err(Error::from)
@@ -656,7 +696,13 @@ pub fn changed<W: Convert>(cx: &mut Cx<'_>, record: u32, w: &W) -> Result<(), Fa
     // SAFETY: the record of the running event, checked by `event` to be at least as large as
     // `W::Native`; the host keeps it valid and exclusive for the callback.
     let n = unsafe { deref_mut(event.cast_mut().cast::<W::Native>()) }?;
-    w.write_back(n, cx)
+    let header = event.cast_mut().cast::<EventHeader>();
+    // SAFETY: every record starts with its header.
+    let before = unsafe { *header };
+    let written = w.write_back(n, cx);
+    // SAFETY: as above; the borrow of the record ended.
+    crate::guard::cancel(cx.state, before, unsafe { &mut *header });
+    written
 }
 
 /// The words of a block that travels in the parameters of `on-packed-inline`.
@@ -782,17 +828,6 @@ where
             ));
             None
         }
-    }
-}
-
-/// `DENIED` for a function whose capability the guest did not request.
-pub fn denied(interface: &str, function: &str) -> Error {
-    let cap = soulshale_wasm_manifest::capability(interface, function).unwrap_or("?");
-    Error {
-        code: status::DENIED,
-        message: format!(
-            "{interface}.{function} needs the capability `{cap}`, which this plugin does not request"
-        ),
     }
 }
 

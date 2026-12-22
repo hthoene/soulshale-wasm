@@ -1,0 +1,119 @@
+# What plugins may use without the owner's approval (caps.rs): somebody looked at each function
+# and found that it changes the game world, shows something to players or reads, and does not
+# act as an operator, run commands, decide who may join or what players may do, answer for the
+# server to other plugins, tell who a player is outside the game, or reach files outside the
+# plugin's folder. A function that is not here is dangerous. `interface: functions`, and `events: Record.field` for the
+# out fields of events. A line may repeat its group.
+soulshale.advancements: info list load progress remove toast
+soulshale.ai: add_context_goal add_goal attack clear_goals find_path goals look_at move_to
+soulshale.ai: nav_flags navigate path remove_goal remove_vanilla_goals set_nav_flags
+soulshale.ai: set_npc_profile set_target spawn_npc target
+soulshale.audio: category category_remove close codec codec_open distance frame open
+soulshale.audio: provider_register provider_unregister target update voice_state
+soulshale.bedrock: player send_form
+soulshale.blocks: act add_bee bell biome bone_meal can_survive data data_keys destroy
+soulshale.blocks: destroy_progress dispense drops entity_nbt entity_nbt_bytes face_sturdy get
+soulshale.blocks: get_box heights is_suffocating light merge_entity_nbt merge_entity_nbt_bytes
+soulshale.blocks: parse_state prop read_key release_bees remove_data ring_bell set set_biome
+soulshale.blocks: set_box set_data set_prop signal state_outline state_shape state_text state_type
+soulshale.blocks: stop_jukebox tick_block update_state
+soulshale.bossbars: create entity_bar get info list remove set set_entity_bar set_entity_bar_name
+soulshale.bossbars: set_name show show_entity_bar
+soulshale.chunks: capture capture_nbt capture_queued force_loaded is_force_loaded light load
+soulshale.chunks: loaded read read_queued refresh release_capture request set_force_loaded
+soulshale.chunks: set_inhabited_time set_ticket state structures unload write write_queued
+soulshale.client: animate bar_create bar_release bar_set bar_show block_damage board_create
+soulshale.client: board_display board_objective board_objective_remove board_release board_score
+soulshale.client: board_score_reset board_show board_team board_team_members board_team_remove
+soulshale.client: camera chat_completions clear_title entity_view fake_data fake_equipment
+soulshale.client: fake_move fake_remove fake_show fake_spawn hide_effect level_event look_at
+soulshale.client: map_update server_links set_border show_block_entity show_effect
+soulshale.client: show_experience show_health show_op_level show_screen tab_entry
+soulshale.client: tab_listed tab_remove
+soulshale.commands: add has_permission remove revoke server_commands storage
+soulshale.commands: storage_keys update
+soulshale.data: attribute block_state_info block_type config_bool config_float config_int
+soulshale.data: config_load config_save config_set config_string config_toml data_pack_dir
+soulshale.data: data_packs entity_type game item_type key key_name registry_entries registry_entry
+soulshale.data: registry_tags server_rule tag_entries
+soulshale.entities: act act_text add_effect add_modifier all_into attribute damage data data_keys
+soulshale.entities: discard_prepared dismount drop_slot get get_many in_box in_box_into kind
+soulshale.entities: location merge_nbt merge_nbt_bytes modifiers mount move_now name nbt nbt_bytes
+soulshale.entities: near passengers prepare_mob prepared_attribute prepared_data prepared_property
+soulshale.entities: prepared_slot register_attribute remove remove_data remove_effect
+soulshale.entities: remove_modifier set set_attribute_base set_data set_name set_prepared_base
+soulshale.entities: set_prepared_property set_prepared_slot set_velocity spawn spawn_prepared
+soulshale.entities: teleport teleport_with touch_attribute vehicle velocity viewers watch_removal
+soulshale.events: fire fire_voice fired_kinds kind_of set_armed take_stages unsubscribe
+soulshale.inventories: anvil anvil_text broadcast_changes close_menu container_slot
+soulshale.inventories: container_version create_container give holder_max_stack holder_size
+soulshale.inventories: menu_cursor menu_data menu_offers menu_recipe menu_slot merchant move_slot
+soulshale.inventories: offers open_menu release_container set_anvil set_container_slot
+soulshale.inventories: set_holder_max_stack set_menu_cursor set_menu_data set_menu_slot
+soulshale.inventories: set_menu_title set_offers set_slot set_slot_contents set_slots slot
+soulshale.inventories: slot_contents slots swap_slots take_into
+soulshale.items: component components copy count create damage_item data data_keys
+soulshale.items: enchant_with_levels from_nbt from_snbt from_wire fuel_ticks kind release
+soulshale.items: remove_data reset_component same set_component set_components set_count set_data
+soulshale.items: to_nbt to_snbt to_wire wire_len
+soulshale.lifecycle: data_dir keep_awake plugins
+soulshale.loot: roll
+soulshale.maps: colors create holders info set_info set_plugin_drawn
+soulshale.menu_storage: attach deposits restore restore_saved track
+soulshale.menu_targets: close_remote close_target identity open_remote open_target prepare_target
+soulshale.menu_targets: unlocks
+soulshale.network: decode encode http_close http_write packet_id packet_name protocol_version
+soulshale.network: register_channel unsubscribe unsubscribe_http unsubscribe_transactions
+soulshale.players: advancement_done chat clear_dialog click_callback client cooldown delete_chat
+soulshale.players: display_name find find_known hidden_by_default info item_use_hand known
+soulshale.players: list_name load_data lookup_profile move_now move_to name online open_book
+soulshale.players: open_merchant open_sign play_sound play_times pop_resource_pack position
+soulshale.players: positions profile_properties push_resource_pack refresh request_respawn
+soulshale.players: resend_inventory save_live send_action_bar
+soulshale.players: send_block_changes send_chat send_equipment send_message send_sign send_title
+soulshale.players: sent_chunks set_advancement set_cooldown set_display_name set_entity_hidden
+soulshale.players: set_list_name set_list_order set_statistic set_tab_list show_dialog
+soulshale.players: spawn_particle spectator_target state statistic stop_sound
+soulshale.raids: heroes list raiders set_bad_omen
+soulshale.recipes: add clear craft craft_recipe discover discovered info list remove
+soulshale.scheduler: cancel current of_entity schedule
+soulshale.scoreboard: holders objective_add objective_display objective_remove objective_set
+soulshale.scoreboard: objective_set_format objectives score score_reset score_set
+soulshale.scoreboard: score_set_display score_set_format score_set_locked scores team team_add
+soulshale.scoreboard: team_join team_leave team_of team_remove team_set teams
+soulshale.server: access_get broadcast default_game_mode
+soulshale.server: frozen_ticks_to_run idle_timeout maintenance motd next_entity_id request_sprint
+soulshale.server: respawn_world save_players save_players_now
+soulshale.server: set_motd set_pause_allowed set_pause_when_empty set_respawn_world
+soulshale.server: spawn_protection stats tick_state tick_times tick_window
+soulshale.server: update_resources version whitelist_enforced
+soulshale.services: economy_balance economy_change economy_create_account economy_digits
+soulshale.services: economy_has_account economy_text economy_unregister
+soulshale.services: groups_changed groups_list groups_listen groups_unregister
+soulshale.services: groups_value may placeholder_register placeholder_resolve
+soulshale.services: placeholder_unregister placeholder_value
+soulshale.services: protection_unregister providers
+soulshale.slots: density_function mark_post_processing
+soulshale.structures: capture find forget info load place release save store
+soulshale.translations: add clear pattern set_default_locale
+soulshale.trim: busy dimension generator places poi_places regions run_info run_read runs
+soulshale.trim: scan_region undo_files world
+soulshale.worlds: bonus_chest border box_check clock collide_move collision_boxes dragon_fight
+soulshale.worlds: dragon_fight_act explode find game_event game_rule game_time info
+soulshale.worlds: lightning_target list locate_biome locate_structure particles place_feature
+soulshale.worlds: plan_feature play_sound plugin_data poi prop raytrace respawn_position save_now
+soulshale.worlds: set_border set_clock set_game_rule set_plugin_data set_prop
+soulshale.worlds: set_simulation_distance set_spawn set_spawn_flags set_spawn_limit
+soulshale.worlds: set_ticks_per_spawn set_time set_view_distance set_weather simulation_distance
+soulshale.worlds: sky_darken spawn spawn_flags spawn_limit strike_lightning structure_at
+soulshale.worlds: ticks_per_spawn time view_distance weather
+events: AdvancementEvent.message_out BlockBreakBlockEvent.drops_out BlockDropEvent.drops_out
+events: BrewEvent.results_out DispenseEntityEvent.drops_out EditBookEvent.book_out
+events: EntityDropsEvent.drops_out GameRuleEvent.value_out HarvestBlockEvent.drops_out
+events: ItemFrameChangeEvent.item_out KickEvent.reason_out LoginEvent.message_out
+events: LootEvent.drops_out MenuSelectEvent.key_out PlayerConfigureEvent.packs_out
+events: PlayerDeathEvent.message_out PlayerJoinEvent.message_out PlayerTextEvent.renderer_out
+events: ServerListPingEvent.favicon_out ServerListPingEvent.motd_out
+events: ServerListPingEvent.sample_out ServerListPingEvent.version_out ShearBlockEvent.drops_out
+events: SignChangeEvent.lines_out StructuresLocateEvent.structures_out
+events: TabCompleteEvent.suggestions_out TradeEvent.trade_out UnknownCommandEvent.message_out

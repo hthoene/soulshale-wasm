@@ -89,8 +89,7 @@ pub fn host(g: &Gen<'_>, out: &mut String) {
             r.native
         );
         for f in r.fields.iter().filter(|f| !f.is_size()) {
-            let e = format!("&n.{}", raw_ident(&f.name));
-            let _ = writeln!(out, "        {}", put(g, &f.ty, &e));
+            let _ = writeln!(out, "        {}", put(g, &f.ty, &g.read(r, f)));
         }
         let _ = writeln!(out, "        Ok(())\n    }}\n}}\n");
     }

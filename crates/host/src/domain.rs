@@ -53,6 +53,8 @@ pub struct Domain {
     waiters: AtomicU32,
     sleep: Mutex<()>,
     free: Condvar,
+    /// Who holds the shared domain: the guest's child id, 0 for nobody.
+    pub holder: AtomicU32,
     /// Nanoseconds threads waited for it.
     pub waited: AtomicU64,
 }
@@ -66,6 +68,7 @@ impl Domain {
             waiters: AtomicU32::new(0),
             sleep: Mutex::new(()),
             free: Condvar::new(),
+            holder: AtomicU32::new(0),
             waited: AtomicU64::new(0),
         }
     }

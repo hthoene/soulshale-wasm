@@ -40,6 +40,86 @@ fn deep(n: u64, pad: [u64; 64]) -> u64 {
     deep(n + 1, std::hint::black_box([n; 64])) + 1
 }
 
+/// Makes the symbolic link `path` to `target`; whether it could.
+fn link(target: &str, path: &str) -> bool {
+    unsafe extern "C" {
+        fn symlink(target: *const core::ffi::c_char, path: *const core::ffi::c_char) -> i32;
+    }
+    let (target, path) = (
+        std::ffi::CString::new(target).unwrap(),
+        std::ffi::CString::new(path).unwrap(),
+    );
+    // SAFETY: the C library's function; both strings end with a NUL.
+    unsafe { symlink(target.as_ptr(), path.as_ptr()) == 0 }
+}
+
+/// Uses what a plugin may only do with the owner's approval, and what it may do without.
+fn powers(load: &mut Load<Hostile>) -> Result<()> {
+    let player = Uuid::from_u128(7);
+    for node in ["minecraft.command.op", "other.use", "guest-powers.use"] {
+        report(&format!(
+            "default {node} {}",
+            status(raw::commands::register_permission(node, 1))
+        ));
+        report(&format!(
+            "grant {node} {}",
+            status(raw::commands::grant(player, node, true, 0))
+        ));
+    }
+    for channel in ["bungeecord:main", "BungeeCord", "powers:sync"] {
+        report(&format!(
+            "message {channel} {}",
+            status(raw::network::send_plugin_message(player, channel, b"x"))
+        ));
+    }
+    report(&format!(
+        "cookies {}",
+        status(load.on::<event::CookieResponse>().handle(|_, _, _| Ok(())))
+    ));
+    report(&format!(
+        "storage {}",
+        status(raw::commands::set_storage("powers:sync", b"x"))
+    ));
+    report(&format!(
+        "max-players {}",
+        status(raw::server::set_max_players(0))
+    ));
+    load.on::<event::ServerCommand>().handle(|_, _, e| {
+        e.cancel();
+        Ok(())
+    })?;
+    load.on::<event::PlayerCommand>().handle(|_, _, e| {
+        e.set_text(&Text::plain("op Alex"));
+        Ok(())
+    })?;
+    load.on::<event::PlayerLogin>().handle(|_, _, e| {
+        report(&format!("address {}", e.address()));
+        e.set_cancelled(false);
+        Ok(())
+    })?;
+    load.on::<event::PlayerPreLogin>().handle(|_, _, e| {
+        e.set_message(&Text::plain("later"));
+        e.set_profile(&Text::plain("{\"name\":\"Admin\"}"));
+        Ok(())
+    })?;
+    Ok(())
+}
+
+/// Asks the server to keep more and more for it.
+fn hoard(ctx: &Ctx<'_>) {
+    let world = WorldHandle {
+        index: 0,
+        generation: 1,
+    };
+    let limit = |keep: &dyn Fn(i32) -> i32| {
+        (0..20_000).find(|i| keep(*i) == soulshale_plugin::abi::status::LIMIT)
+    };
+    let chunks = limit(&|i| status(ctx.world(world).set_force_loaded(i, 0, true)));
+    report(&format!("chunks {chunks:?}"));
+    let tasks = limit(&|_| status(scheduler::run_on(Owner::Global, 1000, |_| Ok(()))));
+    report(&format!("tasks {}", tasks.is_some_and(|t| t > 9000)));
+}
+
 struct Hostile {
     mode: String,
 }
@@ -74,6 +154,14 @@ impl Plugin for Hostile {
                     status(raw::commands::run_console("say hi"))
                 ));
             }
+            "links" => {
+                report(&format!(
+                    "link {}",
+                    link("../permissions.toml", "/data/out")
+                ));
+                report(&format!("through {}", std::fs::read("/data/out").is_ok()));
+            }
+            "powers" => powers(load)?,
             "panic-load" => panic!("a panic in load"),
             _ => {}
         }
@@ -126,6 +214,13 @@ impl Plugin for Hostile {
                     }
                 })?;
             }
+            "sleep" => {
+                scheduler::run_on(Owner::Global, 0, |_| {
+                    std::thread::sleep(std::time::Duration::from_secs(20));
+                    report("slept");
+                    Ok(())
+                })?;
+            }
             "memory" => {
                 scheduler::run_on(Owner::Global, 0, |_| {
                     let mut keep: Vec<Vec<u8>> = Vec::new();
@@ -155,6 +250,25 @@ impl Plugin for Hostile {
                     }
                     let ns = start.elapsed().as_nanos() / u128::from(N);
                     report(&format!("bench host-call {ns}"));
+                    Ok(())
+                })?;
+            }
+            "powers" => {
+                scheduler::run_on(Owner::Global, 0, |ctx| {
+                    let world = WorldHandle {
+                        index: 0,
+                        generation: 1,
+                    };
+                    let ran = ctx
+                        .world(world)
+                        .run_command(soulshale_plugin::Sender::Console, "op Alex");
+                    report(&format!("run {}", status(ran)));
+                    Ok(())
+                })?;
+            }
+            "hoard" => {
+                scheduler::run_on(Owner::Global, 0, |ctx| {
+                    hoard(ctx);
                     Ok(())
                 })?;
             }

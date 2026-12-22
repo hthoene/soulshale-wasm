@@ -376,10 +376,20 @@ impl Gen<'_> {
                 out,
                 "            {}: {},",
                 field(&f.name),
-                self.from_native(&f.ty, &format!("&n.{}", raw_ident(&f.name)))
+                self.from_native(&f.ty, &self.read(r, f))
             );
         }
         let _ = writeln!(out, "        }})\n    }}\n");
+    }
+
+    /// The reference to a native field: on the host, addresses only for guests that may read
+    /// them.
+    pub fn read(&self, r: &Record, f: &crate::model::Field) -> String {
+        let name = raw_ident(&f.name);
+        if self.side == Side::Host && crate::caps::is_address(&r.name, &f.name) {
+            return format!("&cx.address(n.{name})");
+        }
+        format!("&n.{name}")
     }
 
     /// Whether a field is written back (plain data a handler may change).

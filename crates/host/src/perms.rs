@@ -34,6 +34,7 @@ max-deadline = 1000
 const MEMORY_MIB: u64 = 64;
 /// Default deadlines in milliseconds.
 const TICK: (u64, u64) = (5, 50);
+const GLOBAL: (u64, u64) = (1_000, 2_000);
 const LIFECYCLE: (u64, u64) = (1_000, 10_000);
 
 /// The operator's grants and limits.
@@ -97,8 +98,9 @@ impl Perms {
             || self.listed(id).iter().any(|c| c == capability)
     }
 
-    /// The capabilities of `manifest` that are granted, or why it may not load (with the line
-    /// to add).
+    /// The capabilities `manifest` gets: those it requests and those the operator lists for it
+    /// besides (an older plugin does not name every capability it uses), or why it may not load
+    /// (with the line to add).
     ///
     /// # Errors
     /// An unknown capability, or one that is not granted.
@@ -114,22 +116,27 @@ impl Perms {
             .filter(|c| !self.granted(&manifest.id, c))
             .collect();
         if missing.is_empty() {
-            return Ok(manifest.permissions.clone());
+            let mut granted = manifest.permissions.clone();
+            granted.extend(self.listed(&manifest.id).into_iter().filter(|c| known(c)));
+            granted.sort();
+            granted.dedup();
+            return Ok(granted);
         }
         let mut line = self.listed(&manifest.id);
         line.extend(missing.iter().map(|c| (*c).clone()));
         let list: Vec<String> = line.iter().map(|c| format!("\"{c}\"")).collect();
+        let names: Vec<String> = missing.iter().map(|c| format!("`{c}`")).collect();
+        let commands: Vec<String> = missing
+            .iter()
+            .map(|c| format!("`/wasm grant {} {c}`", manifest.id))
+            .collect();
         Err(format!(
-            "it requests {} that the operator has not granted; to grant, add under [grants] in {}:\n    {} = [{}]\n  or run `/wasm grant {} <capability>`",
-            missing
-                .iter()
-                .map(|c| format!("`{c}`"))
-                .collect::<Vec<_>>()
-                .join(", "),
+            "it requests {} that the operator has not granted; to grant, run {}, or add under [grants] in {}:\n    {} = [{}]",
+            names.join(", "),
+            commands.join(" and "),
             self.path.display(),
             manifest.id,
             list.join(", "),
-            manifest.id,
         ))
     }
 
@@ -187,6 +194,7 @@ impl Perms {
             memory: usize::try_from(memory << 20).unwrap_or(usize::MAX),
             tick: (soft, hard),
             lifecycle: LIFECYCLE,
+            global: (GLOBAL.0, GLOBAL.1.max(hard)),
         }
     }
 }

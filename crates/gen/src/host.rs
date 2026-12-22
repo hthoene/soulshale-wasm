@@ -7,6 +7,7 @@
 
 use std::fmt::Write as _;
 
+use crate::caps::{GUARDED, GUARDED_CANCELS, GUARDED_OUTS};
 use crate::model::{
     Callback, CbKind, CbParam, CbRet, Function, Interface, Model, OutFn, OutRecord, Param,
     ParamKind, Ty,
@@ -21,6 +22,43 @@ const OVERRIDES: &[(&str, &str, &str)] = &[(
     "data_dir",
     "Ok(\"/data\".to_owned())",
 )];
+
+/// What the layer counts of a guest besides the call: `(interface, function, before, after)`.
+/// The server's memory a guest causes has a limit like its own (`rt::Cx::room`).
+const COUNTED: &[(&str, &str, &str, &str)] = &[
+    (
+        "soulshale.items",
+        "set_component",
+        ROOM,
+        "cx.weigh(w_stack);",
+    ),
+    (
+        "soulshale.items",
+        "set_components",
+        ROOM,
+        "cx.weigh(w_stack);",
+    ),
+    ("soulshale.items", "set_data", ROOM, "cx.weigh(w_stack);"),
+    (
+        "soulshale.inventories",
+        "set_container_slot",
+        ROOM,
+        "cx.weigh_slot(w_container, w_slot, w_stack);",
+    ),
+    (
+        "soulshale.chunks",
+        "set_force_loaded",
+        "cx.hold_chunk(rt::Hold::Forced(w_world.index, w_x, w_z), w_loaded)?;",
+        "",
+    ),
+    (
+        "soulshale.chunks",
+        "set_ticket",
+        "cx.hold_chunk(rt::Hold::Ticket(w_world.index, w_x, w_z), w_held)?;",
+        "",
+    ),
+];
+const ROOM: &str = "cx.room()?;";
 
 /// The host glue as Rust source.
 ///
@@ -67,6 +105,8 @@ pub fn generate(model: &Model) -> Result<String, String> {
         interface(&g, &mut out, i)?;
     }
     outs(&g, &mut out);
+    guarded_outs(model, &mut out)?;
+    guarded_cancels(model, &mut out)?;
     release(model, &mut out)?;
     Ok(out)
 }
@@ -642,18 +682,39 @@ fn function(g: &Gen<'_>, out: &mut String, i: &Interface, f: &Function) -> Resul
     {
         let _ = writeln!(out, "                {body}");
     } else {
-        call(g, out, f)?;
+        for c in GUARDED
+            .iter()
+            .filter(|c| c.interface == i.name && c.function == f.name)
+        {
+            let _ = writeln!(
+                out,
+                "                if guard::{}(cx, &w_{}) {{ guard::require(cx.state, \"{}\", \"{}.{}\")?; }}",
+                c.guard, c.param, c.capability, i.name, f.name
+            );
+        }
+        call(g, out, i, f)?;
     }
     let _ = writeln!(
         out,
-        "            }}),))\n        }})?;\n    }} else {{\n        inst.func_wrap(\"{wit_name}\", move |_store: StoreContextMut<'_, State>, _args: {tuple}| -> wasmtime::Result<({result},)> {{\n            Ok((Err(rt::denied(\"{}\", \"{}\")),))\n        }})?;\n    }}",
+        "            }}),))\n        }})?;\n    }} else {{\n        inst.func_wrap(\"{wit_name}\", move |store: StoreContextMut<'_, State>, _args: {tuple}| -> wasmtime::Result<({result},)> {{\n            Ok((Err(guard::denied(store.data(), \"{}\", \"{}\")),))\n        }})?;\n    }}",
         i.name, f.name
     );
     Ok(())
 }
 
 /// The body of a linker function: convert, call, convert back.
-fn call(g: &Gen<'_>, out: &mut String, f: &Function) -> Result<(), String> {
+fn call(g: &Gen<'_>, out: &mut String, i: &Interface, f: &Function) -> Result<(), String> {
+    let counted = COUNTED
+        .iter()
+        .find(|(n, name, ..)| *n == i.name && *name == f.name);
+    let fills = f.params.iter().filter(|p| p.kind == ParamKind::Fill);
+    let gives = f.result.iter().chain(fills.map(|p| &p.ty));
+    let before = match counted {
+        Some((_, _, before, _)) => before,
+        None if gives.into_iter().any(|t| t.has_handle(g.model)) => ROOM,
+        None => "",
+    };
+    let _ = writeln!(out, "                {before}");
     let first = if f.takes_ctx {
         "cx.ctx()?"
     } else {
@@ -772,6 +833,9 @@ fn call(g: &Gen<'_>, out: &mut String, f: &Function) -> Result<(), String> {
             );
         }
     }
+    if let Some((.., after)) = counted {
+        let _ = writeln!(out, "                {after}");
+    }
     let mut values = Vec::new();
     for p in f.params.iter().filter(|p| p.kind == ParamKind::InOut) {
         values.push(g.from_native(&p.ty, &format!("&a_{}", p.name)));
@@ -815,6 +879,56 @@ fn outs(g: &Gen<'_>, out: &mut String) {
     let _ = writeln!(out, "    Ok(())\n}}\n");
 }
 
+/// `GUARDED_OUTS`: the out fields of events that need a capability, by event kind.
+fn guarded_outs(model: &Model, out: &mut String) -> Result<(), String> {
+    let _ = writeln!(
+        out,
+        "/// The out fields of events that need a capability: the event kind, the field's out\n/// record, the capability and what it does.\npub const GUARDED_OUTS: &[(u32, guard::OutField, &str, &str)] = &["
+    );
+    for (record, field, kinds, capability) in GUARDED_OUTS {
+        let native = &model
+            .records
+            .get(*record)
+            .ok_or_else(|| format!("GUARDED_OUTS: no event record {record}"))?
+            .native;
+        for name in *kinds {
+            let kind = model
+                .events
+                .iter()
+                .find(|k| k.name == *name && k.record == *record)
+                .ok_or_else(|| format!("GUARDED_OUTS: no event {name} with {record}"))?
+                .kind;
+            let _ = writeln!(
+                out,
+                "    ({kind}, |e| unsafe {{ (*e.cast::<{native}>()).{field} }}.cast(), \"{capability}\", \"change {name}\"),"
+            );
+        }
+    }
+    let _ = writeln!(out, "];\n");
+    Ok(())
+}
+
+/// `GUARDED_CANCELS`: the events whose cancellation needs a capability.
+fn guarded_cancels(model: &Model, out: &mut String) -> Result<(), String> {
+    let _ = writeln!(
+        out,
+        "/// The events whose cancellation needs a capability: the event kind, whether only taking\n/// it back does, the capability and what it does.\npub const GUARDED_CANCELS: &[(u32, bool, &str, &str)] = &["
+    );
+    for (name, back, capability) in GUARDED_CANCELS {
+        let mut events = model.events.iter();
+        let kind = events
+            .find(|k| k.name == *name)
+            .ok_or_else(|| format!("GUARDED_CANCELS: no event {name}"))?
+            .kind;
+        let _ = writeln!(
+            out,
+            "    ({kind}, {back}, \"{capability}\", \"decide {name}\"),"
+        );
+    }
+    let _ = writeln!(out, "];\n");
+    Ok(())
+}
+
 fn out_fn(g: &Gen<'_>, out: &mut String, index: usize, o: &OutRecord, f: &OutFn) {
     let native = &o.native;
     let params: Vec<&CbParam> = f
@@ -842,7 +956,7 @@ fn out_fn(g: &Gen<'_>, out: &mut String, index: usize, o: &OutRecord, f: &OutFn)
     };
     let _ = writeln!(
         out,
-        "    inst.func_wrap(\"{}\", move |mut store: StoreContextMut<'_, State>, ({}): ({},)| -> wasmtime::Result<(Result<{value_ty}, Error>,)> {{\n        Ok((rt::host_call(&mut store, |cx| {{\n            let o: &{native} = unsafe {{ rt::deref(cx.out({index}, slot)?.cast::<{native}>()) }}?;",
+        "    inst.func_wrap(\"{}\", move |mut store: StoreContextMut<'_, State>, ({}): ({},)| -> wasmtime::Result<(Result<{value_ty}, Error>,)> {{\n        Ok((rt::host_call(&mut store, |cx| {{\n            let o: &{native} = unsafe {{ rt::deref(cx.out({index}, slot)?.cast::<{native}>()) }}?;\n            guard::out(cx, core::ptr::from_ref(o).cast())?;",
         wit::out_fn_name(&o.name, f),
         names.join(", "),
         types.join(", ")

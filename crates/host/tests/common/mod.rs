@@ -20,14 +20,15 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use soulshale_abi::commands::{CommandArg, CommandInvocation, CommandSpec, Sender};
 use soulshale_abi::events::{
-    PlayerConfigureEvent, PlayerJoinEvent, PlayerTextEvent, ResourcePacksOut, SubscribeSpec, event,
+    LoginEvent, PlayerConfigureEvent, PlayerJoinEvent, PlayerTextEvent, ResourcePacksOut,
+    ServerCommandEvent, SubscribeSpec, event,
 };
 use soulshale_abi::hosting::{ChildPlugin, Hosting};
 use soulshale_abi::lifecycle::Lifecycle;
 use soulshale_abi::scheduler::{Scheduler, TaskSpec};
 use soulshale_abi::{
     ABI_MAJOR, ABI_MINOR, BlockPos, Ctx, EventHeader, HostRoot, Items, Owner, PluginId, Status,
-    Str, StrBuf, Text, Uuid, Vec3, WorldHandle, owner, status,
+    Str, StrBuf, Text, TextOut, Uuid, Vec3, WorldHandle, owner, status,
 };
 
 /// The generated stub tables.
@@ -540,6 +541,108 @@ pub fn chat(ctx: Ctx, message: &str) -> Vec<(PluginId, bool)> {
         after.push((s.plugin, e.header.cancelled != 0));
     }
     after
+}
+
+/// Calls every handler of the event's kind with it.
+fn fire(e: *mut EventHeader) {
+    // SAFETY: the caller's record.
+    let kind = unsafe { (*e).kind };
+    let subs: Vec<Sub> = host()
+        .subs
+        .iter()
+        .filter(|s| s.spec.kind == kind)
+        .copied()
+        .collect();
+    for s in subs {
+        // SAFETY: the handler's own function and data; the record lives for the call.
+        let _ = unsafe { (s.spec.run)(s.spec.user, global(), e) };
+    }
+}
+
+unsafe extern "C" fn set_text(state: *mut c_void, new: Str, _format: u32) {
+    // SAFETY: `state` is the text of a [`text_out`].
+    unsafe { *state.cast::<Option<String>>() = Some(text(new)) };
+}
+
+fn text_out(new: &mut Option<String>) -> TextOut {
+    TextOut {
+        size: soulshale_abi::size_of::<TextOut>(),
+        state: core::ptr::from_mut(new).cast(),
+        set: set_text,
+    }
+}
+
+/// The player Alex runs the command `line`: the line a handler puts in its place.
+pub fn player_command(line: &str) -> Option<String> {
+    let mut new = None;
+    let out = text_out(&mut new);
+    let mut e = PlayerTextEvent {
+        header: EventHeader {
+            size: soulshale_abi::size_of::<PlayerTextEvent>(),
+            kind: event::PLAYER_COMMAND,
+            cancelled: 0,
+        },
+        player: Uuid::from_u128(7),
+        name: Str::new("Alex"),
+        text: Str::new(line),
+        text_out: &raw const out,
+        recipients: Items::EMPTY,
+        receives: soulshale_abi::ItemsMut {
+            ptr: core::ptr::null_mut(),
+            len: 0,
+        },
+        renderer_out: core::ptr::null(),
+    };
+    fire(&raw mut e.header);
+    new
+}
+
+/// Somebody types the command `line` in the console: whether a handler cancelled it.
+pub fn server_command(line: &str) -> bool {
+    let mut new = None;
+    let out = text_out(&mut new);
+    let mut e = ServerCommandEvent {
+        header: EventHeader {
+            size: soulshale_abi::size_of::<ServerCommandEvent>(),
+            kind: event::SERVER_COMMAND,
+            cancelled: 0,
+        },
+        command: Str::new(line),
+        command_out: &raw const out,
+        sender: 0,
+        address: Str::EMPTY,
+    };
+    fire(&raw mut e.header);
+    e.header.cancelled != 0
+}
+
+/// What the handlers of a login left: refused, the message and the profile they set.
+pub type Login = (bool, Option<String>, Option<String>);
+
+/// The player Alex logs in (`kind`: one of the login events), refused by the server or not.
+pub fn login(kind: u32, refused: bool) -> Login {
+    let (mut message, mut profile) = (None, None);
+    let (message_out, profile_out) = (text_out(&mut message), text_out(&mut profile));
+    let mut e = LoginEvent {
+        header: EventHeader {
+            size: soulshale_abi::size_of::<LoginEvent>(),
+            kind,
+            cancelled: u32::from(refused),
+        },
+        player: Uuid::from_u128(7),
+        name: Str::new("Alex"),
+        address: Str::new("127.0.0.1"),
+        reason: u32::from(refused),
+        message: Str::EMPTY,
+        message_out: &raw const message_out,
+        hostname: Str::new("localhost:25565"),
+        properties: Str::EMPTY,
+        profile_out: &raw const profile_out,
+        handshake_host: Str::new("localhost:25565"),
+    };
+    fire(&raw mut e.header);
+    let refused = e.header.cancelled != 0;
+    (refused, message, profile)
 }
 
 /// The resource packs the handlers of `PLAYER_CONFIGURE` offer the player Alex: their URLs.
