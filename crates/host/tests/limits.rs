@@ -103,7 +103,9 @@ fn failed_and_crashed(dir: &Path) {
         common::run_tasks(global());
     }
     assert!(logged("b-guard crashed"));
-    assert!(!child("b-guard").unwrap().removed);
+    let crashed = child("b-guard").unwrap();
+    assert!(!crashed.removed);
+    assert_eq!(crashed.state, 3, "called, but not running for the server");
     let loads = |dir| {
         let r = results(dir, "b-guard");
         r.iter().filter(|l| l.starts_with("load ")).count()
