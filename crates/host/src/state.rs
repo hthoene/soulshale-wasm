@@ -2,7 +2,8 @@
 
 use core::ffi::c_void;
 use std::collections::{HashMap, HashSet};
-use std::sync::Weak;
+use std::sync::{Arc, Weak};
+use std::time::Duration;
 
 use soulshale_abi::PluginId;
 use wasmtime_wasi::{ResourceTable, WasiCtx, WasiCtxView, WasiView};
@@ -43,7 +44,16 @@ pub struct Deadline {
     /// The epoch at which the entry ends even when the server took the time (host calls do not
     /// count towards the deadlines above).
     pub end: u64,
+    /// The thread's CPU time at the soft deadline (`None`: unknown).
+    pub cpu: Option<Duration>,
+    /// Milliseconds the guest waited by its own wish (a sleep) since the soft deadline.
+    pub slept: u64,
+    /// Epochs the hard deadline was moved for time the thread did not run.
+    pub moved: u64,
 }
+
+/// The most epochs a hard deadline moves in all when the thread does not run.
+const MAX_MOVED: u64 = 1000;
 
 impl Deadline {
     /// The epochs left to the hard deadline.
@@ -51,6 +61,34 @@ impl Deadline {
         let rest = if self.soft { 0 } else { self.rest };
         let hard = self.at.saturating_add(rest).min(self.end);
         hard.saturating_sub(now)
+    }
+
+    /// The soft deadline was reached at `now`; the epochs to the hard one.
+    pub fn warned(&mut self, cpu: Option<Duration>, now: u64) -> u64 {
+        self.soft = true;
+        self.cpu = cpu;
+        self.slept = 0;
+        self.at = (now + self.rest).min(self.end);
+        self.at.saturating_sub(now).max(1)
+    }
+
+    /// The hard deadline was reached at `now`: the epochs the guest still gets when the thread
+    /// did not run all the time since the soft one (a busy or paused machine), none when the
+    /// guest used it up.
+    pub fn stalled(&mut self, cpu: Option<Duration>, now: u64) -> Option<u64> {
+        let ran = cpu?.saturating_sub(self.cpu?).as_millis();
+        let used = u64::try_from(ran).ok()?.saturating_add(self.slept) / crate::engine::EPOCH_MS;
+        let more = self
+            .rest
+            .saturating_sub(used)
+            .min(MAX_MOVED.saturating_sub(self.moved))
+            .min(self.end.saturating_sub(now));
+        if more == 0 {
+            return None;
+        }
+        self.moved += more;
+        self.at = now + more;
+        Some(more)
     }
 
     /// Gives the entry back the epochs `spent` in the server up to `now`; the epochs to its
@@ -84,6 +122,10 @@ pub struct State {
     pub child: PluginId,
     /// The guest.
     pub guest: Weak<Guest>,
+    /// Its way into the server log, shared with the guest's other instances.
+    pub log: Arc<crate::logpipe::GuestLog>,
+    /// The use of its folder, shared likewise.
+    pub folder: Arc<crate::folder::Folder>,
     /// The owner this instance serves.
     pub owner: OwnerKey,
     /// WASI.
@@ -205,12 +247,42 @@ mod tests {
     use super::*;
 
     #[test]
+    fn time_the_thread_did_not_run_does_not_count() {
+        let ms = Duration::from_millis;
+        let mut d = Deadline {
+            at: 5,
+            rest: 45,
+            end: 10_000,
+            ..Deadline::default()
+        };
+        assert_eq!(d.warned(Some(ms(100)), 5), 45);
+        // It ran 5 of the 45 ms: it gets the other 40, and then only what is still left.
+        assert_eq!(d.stalled(Some(ms(105)), 50), Some(40));
+        assert_eq!(d.stalled(Some(ms(145)), 90), None);
+        // A sleep counts as used, and so does everything when the time is unknown.
+        d.warned(Some(ms(200)), 100);
+        d.slept = 45;
+        assert_eq!(d.stalled(Some(ms(200)), 145), None);
+        d.warned(None, 200);
+        assert_eq!(d.stalled(None, 245), None);
+        // A machine that stands still for long ends it as well.
+        d.warned(Some(ms(300)), 300);
+        let mut now = 345;
+        while let Some(more) = d.stalled(Some(ms(300)), now) {
+            now += more;
+        }
+        assert_eq!(d.moved, MAX_MOVED);
+        assert!(now <= 345 + MAX_MOVED);
+    }
+
+    #[test]
     fn the_server_s_time_ends_an_entry_too() {
         let mut d = Deadline {
             at: 5,
             rest: 45,
             soft: false,
             end: 1000,
+            ..Deadline::default()
         };
         assert_eq!(d.left(0), 50);
         // The server's time moves the deadline: 2 of the 5 epochs of the guest passed.

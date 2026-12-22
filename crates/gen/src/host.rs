@@ -58,6 +58,12 @@ const COUNTED: &[(&str, &str, &str, &str)] = &[
         "cx.weigh_slot(w_container, w_slot, w_stack);",
     ),
     (
+        "soulshale.bedrock",
+        "send_form",
+        "",
+        "guard::sent_form(cx.state, r);",
+    ),
+    (
         "soulshale.chunks",
         "set_force_loaded",
         "cx.hold_chunk(rt::Hold::Forced(w_world.index, w_x, w_z), w_loaded)?;",
@@ -544,7 +550,11 @@ fn trampoline(g: &Gen<'_>, out: &mut String, fn_name: &str, i: usize, c: &Callba
         "rt::callback(user, {i}, {ctx}, |e, index, user| call::{}(e, index, user{args}))",
         rust_snake(&kebab(&c.name))
     );
+    let event = c.params.iter().find(|p| p.kind == CbKind::Event);
     let body = match c.ret {
+        CbRet::Status if let Some(e) = event => {
+            format!("rt::status(guard::handled(user, p_{}, {call}))", e.name)
+        }
         CbRet::Status => format!("rt::status({call})"),
         CbRet::Bool => format!("u32::from({call}.unwrap_or(false))"),
         CbRet::Unit => format!("let _ = {call};"),
@@ -623,6 +633,15 @@ fn events(g: &Gen<'_>, out: &mut String) {
         out,
         "/// Event kinds guests cannot subscribe to.\npub const EXCLUDED_EVENTS: &[u32] = &[{}];\n",
         excluded.join(", ")
+    );
+    let named = g.model.events.iter().filter(|k| k.excluded.is_none());
+    let names: Vec<String> = named
+        .map(|k| format!("(\"{}\", {})", k.name, k.kind))
+        .collect();
+    let _ = writeln!(
+        out,
+        "/// The event kinds guests can subscribe to, by name.\npub const EVENT_NAMES: &[(&str, u32)] = &[{}];\n",
+        names.join(", ")
     );
 }
 
@@ -777,7 +796,7 @@ fn call(g: &Gen<'_>, out: &mut String, i: &Interface, f: &Function) -> Result<()
                 }
                 let _ = writeln!(
                     out,
-                    "                let mut {a}: Vec<{}> = rt::zeroed_vec({w})?;",
+                    "                let mut {a}: Vec<{}> = rt::zeroed_vec(&*cx, {w})?;",
                     g.native_ty(&p.ty)
                 );
                 args.push(format!(

@@ -11,24 +11,32 @@ pub fn log(root: &HostRoot, plugin: PluginId, level: u32, message: &str) {
     unsafe { (root.log)(plugin, level, Str::new(message)) };
 }
 
+/// The longest message of the layer itself.
+const MAX_OWN: usize = 16 << 10;
+
+/// A message of the layer, which may hold text of a guest (why it failed, its manifest).
+fn own(message: &str) -> String {
+    crate::clean::text(message, MAX_OWN)
+}
+
 /// Logs a warning under the layer.
 pub fn warn(message: &str) {
     if let Some(l) = crate::layer() {
-        log(l.root, l.id, log_level::WARN, message);
+        log(l.root, l.id, log_level::WARN, &own(message));
     }
 }
 
 /// Logs information under the layer.
 pub fn info(message: &str) {
     if let Some(l) = crate::layer() {
-        log(l.root, l.id, log_level::INFO, message);
+        log(l.root, l.id, log_level::INFO, &own(message));
     }
 }
 
 /// Logs an error under the layer.
 pub fn error(message: &str) {
     if let Some(l) = crate::layer() {
-        log(l.root, l.id, log_level::ERROR, message);
+        log(l.root, l.id, log_level::ERROR, &own(message));
     }
 }
 

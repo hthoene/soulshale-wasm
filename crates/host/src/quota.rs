@@ -18,6 +18,9 @@ pub const MAX_CALLBACKS: usize = 10_000;
 /// The most callbacks the server keeps until the guest stops (chat renderers).
 pub const MAX_KEPT: usize = 1024;
 
+/// The most forms whose answers a guest still gets.
+pub const MAX_FORMS: usize = 4096;
+
 /// The kinds of handles, as `HANDLE_KINDS` lists them.
 const STACK: usize = 0;
 const CONTAINER: usize = 1;

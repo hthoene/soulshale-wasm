@@ -1,4 +1,4 @@
-//! `/wasm`: list, info, reload, enable, disable and grant, with coloured texts, hover, click
+//! `/wasm`: list, info, reload, enable, disable, grant and approve, with coloured texts, hover, click
 //! and tab completion.
 
 use core::ffi::c_void;
@@ -50,6 +50,7 @@ mod cmd {
     pub const ENABLE: u32 = 5;
     pub const DISABLE: u32 = 6;
     pub const GRANT: u32 = 7;
+    pub const APPROVE: u32 = 8;
 }
 
 /// The suggestion providers' numbers.
@@ -57,6 +58,7 @@ mod sug {
     pub const LOADED: u32 = 1;
     pub const FILES: u32 = 2;
     pub const CAPABILITIES: u32 = 3;
+    pub const WAITING: u32 = 4;
 }
 
 fn literal(parent: u32, name: &'static str, executes: u32) -> CommandNode {
@@ -104,6 +106,8 @@ pub fn register(layer: &Layer) {
         literal(0, "grant", 0),
         argument(10, "plugin", sug::FILES, 0),
         argument(11, "capability", sug::CAPABILITIES, cmd::GRANT),
+        literal(0, "approve", 0),
+        argument(13, "plugin", sug::WAITING, cmd::APPROVE),
     ];
     let spec = CommandSpec {
         size: soulshale_abi::size_of::<CommandSpec>(),
@@ -185,7 +189,7 @@ fn run(layer: &Layer, command: u32, id: &str, capability: &str, reply: Reply) ->
             layer.defer(Action::Reload(None, reply));
         }
         cmd::RELOAD => {
-            if layer.guest(id).is_none() && !layer.files().contains_key(id) {
+            if layer.guest(id).is_none() && !layer.present().contains_key(id) {
                 reply.send(&text::unknown(id));
                 return false;
             }
@@ -210,9 +214,45 @@ fn run(layer: &Layer, command: u32, id: &str, capability: &str, reply: Reply) ->
                 }
             }
         }
+        cmd::APPROVE => {
+            if let Err(e) = approve(layer, id, reply) {
+                reply.send(&text::Msg::new().t(&e, "red"));
+                return false;
+            }
+        }
         _ => return false,
     }
     true
+}
+
+/// Gives the id a waiting file wants to that file and loads it.
+fn approve(layer: &Layer, name: &str, reply: Reply) -> Result<(), String> {
+    let mut files = layer.files.lock().unwrap_or_else(PoisonError::into_inner);
+    let waiting = files.waiting.iter();
+    let found = waiting
+        .clone()
+        .find(|w| crate::files::stem(&w.path) == name)
+        .or_else(|| waiting.clone().find(|w| w.id == name))
+        .cloned()
+        .ok_or_else(|| format!("No plugin file {name} waits for an approval"))?;
+    if layer.guest(&found.id).is_some_and(|g| g.file != found.path) {
+        return Err(format!(
+            "The id {id} is in use; remove its file and run /wasm reload {id} first",
+            id = found.id
+        ));
+    }
+    // What the operator saw, not what the file became since.
+    let bytes = layer.read_file(&found.path)?;
+    if crate::sha256_hex(&bytes) != found.sha256 {
+        return Err(format!(
+            "{name} changed since; run /wasm reload {name} and look again"
+        ));
+    }
+    files.approve(&found)?;
+    drop(files);
+    reply.send(&text::approved(name, &found.id));
+    layer.defer(Action::Load(found.path, reply));
+    Ok(())
 }
 
 /// Pauses or resumes a guest: the host skips its handlers, tasks and commands while it is
@@ -262,11 +302,16 @@ unsafe extern "C" fn suggest(
     let names: Vec<String> = match req.provider {
         sug::LOADED => loaded(layer).iter().map(|g| g.id.clone()).collect(),
         sug::FILES => {
-            let mut ids: Vec<String> = layer.files().into_keys().collect();
+            let mut ids: Vec<String> = layer.present().into_keys().collect();
             ids.extend(loaded(layer).iter().map(|g| g.id.clone()));
             ids.sort();
             ids.dedup();
             ids
+        }
+        sug::WAITING => {
+            let files = layer.files.lock().unwrap_or_else(PoisonError::into_inner);
+            let waiting = files.waiting.iter();
+            waiting.map(|w| crate::files::stem(&w.path)).collect()
         }
         sug::CAPABILITIES => {
             let id = arg_text(req.args, "plugin");
@@ -425,7 +470,7 @@ pub mod text {
     /// `/wasm list`.
     pub fn list(layer: &Layer) -> Msg {
         let guests = loaded(layer);
-        let files = layer.files();
+        let files = layer.present();
         let mut msg = Msg::new().t(&format!("WebAssembly plugins ({}): ", guests.len()), "gold");
         let mut first = true;
         for g in &guests {
@@ -444,7 +489,8 @@ pub mod text {
                 ))
                 .run(&format!("/wasm info {}", g.id));
         }
-        for id in files.keys().filter(|f| !guests.iter().any(|g| &g.id == *f)) {
+        let loaded = |path| guests.iter().any(|g| &g.file == path);
+        for (id, _) in files.iter().filter(|(_, path)| !loaded(*path)) {
             if !first {
                 msg = msg.t(", ", "gray");
             }
@@ -607,7 +653,7 @@ pub mod text {
 
     /// `/wasm info` of a file that is not loaded.
     fn file_info(layer: &Layer, id: &str) -> Msg {
-        let Some(path) = layer.files().remove(id) else {
+        let Some(path) = layer.present().remove(id) else {
             return unknown(id);
         };
         let manifest = std::fs::read(&path)
@@ -664,6 +710,13 @@ pub mod text {
             },
             "yellow",
         )
+    }
+
+    /// An id was given to a file.
+    pub fn approved(file: &str, id: &str) -> Msg {
+        Msg::new()
+            .t(&format!("{file} has the id {id} now"), "green")
+            .t("; loading it…", "gray")
     }
 
     /// A capability was granted.

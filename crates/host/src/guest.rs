@@ -2,9 +2,10 @@
 //! and statistics, and every entry into it — callbacks from the host and the lifecycle.
 
 use std::any::Any;
-use std::path::PathBuf;
+use std::collections::VecDeque;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU32, AtomicU64, AtomicUsize, Ordering};
-use std::sync::{Arc, Mutex, PoisonError, RwLock};
+use std::sync::{Arc, Mutex, PoisonError, RwLock, TryLockError};
 use std::time::Instant;
 
 use soulshale_abi::{Ctx, PluginId, log_level, owner, status};
@@ -14,13 +15,18 @@ use wasmtime::{Store, UpdateDeadline};
 use wasmtime_wasi::{FsPerms, WasiCtxBuilder};
 
 use crate::domain::{Domain, Guard, Held, Hold, OwnerKey};
+use crate::folder::Folder;
 use crate::glue::{Error, Exports};
+use crate::logpipe::GuestLog;
 use crate::quota;
 use crate::rt::{Callback, Cx, Fail};
 use crate::state::{Deadline, Frame, Limiter, Raw, Replay, State};
 
 /// Every how many calls a guest's callback time is measured.
 const SAMPLE: u64 = 16;
+
+/// The most bytes of a crash that are kept and logged.
+const MAX_CRASH: usize = 8 << 10;
 
 /// The most open files and streams of an instance.
 const MAX_RESOURCES: usize = 1024;
@@ -104,6 +110,27 @@ pub struct Limits {
     pub lifecycle: (u64, u64),
     /// Soft and hard deadline of callbacks on the main thread, in milliseconds.
     pub global: (u64, u64),
+    /// The share of the time the server's ticks may wait for it over long, in percent.
+    pub load: u64,
+    /// Bytes its folder may grow to.
+    pub storage: u64,
+    /// Files and folders in its folder.
+    pub files: u64,
+    /// Lines a second it may log over long.
+    pub log_lines: u32,
+    /// Whether it starts again by itself after a crash.
+    pub restart: bool,
+}
+
+/// What a guest may do: the operator's decisions and its manifest's.
+#[derive(Debug)]
+pub struct Access {
+    /// The capabilities it has.
+    pub granted: Vec<String>,
+    /// Its limits.
+    pub limits: Limits,
+    /// The kinds of events that are cancelled while it is crashed.
+    pub closed: Vec<u32>,
 }
 
 /// What a guest reports about itself (`lifecycle.info`).
@@ -166,7 +193,6 @@ pub struct Slot {
     store: Mutex<Store<State>>,
     exports: Exports,
     life: Lifecycle,
-    busy: Busy,
 }
 
 /// One entry into a guest instance: what the generated calls use.
@@ -274,6 +300,13 @@ pub struct Guest {
     kept: Mutex<Vec<usize>>,
     /// How many callbacks it has registered.
     pub callbacks: AtomicUsize,
+    /// The kinds of events that are cancelled while it is crashed.
+    pub closed: Vec<u32>,
+    /// The ids of the forms it sent last.
+    pub forms: Mutex<VecDeque<u32>>,
+    log: Arc<GuestLog>,
+    folder: Arc<Folder>,
+    busy: Busy,
 }
 
 /// Which deadlines an entry gets.
@@ -305,36 +338,80 @@ impl Phase {
     }
 }
 
-/// How long a guest may keep ticks waiting, in milliseconds: [`BUSY`] in each [`WINDOW`].
-const WINDOW: u64 = 30_000;
-const BUSY: u64 = 27_000;
+/// How many milliseconds a guest may keep the server's ticks waiting beyond its share
+/// ([`Limits::load`]): without a pause it reaches that after 30 seconds at a share of 50 %.
+const BURST: f64 = 15_000.0;
 /// How long a tick waits for a callback on another thread until that counts, in milliseconds.
 const LONG_WAIT: u64 = 250;
 
-/// The time an instance kept ticks waiting.
+/// The time a guest kept the server's ticks waiting beyond its share.
 #[derive(Debug, Default)]
 struct Busy {
-    /// The epoch at which the window started.
-    start: AtomicU64,
-    /// The epochs in it.
-    used: AtomicU64,
+    over: Mutex<Over>,
+    /// How many of its instances run in a tick now, and since when: worlds that tick at the
+    /// same time wait together.
+    running: AtomicU32,
+    since: AtomicU64,
+}
+
+#[derive(Debug, Default)]
+struct Over {
+    /// Milliseconds.
+    level: f64,
+    /// The epoch of the last change.
+    at: u64,
+    warned: bool,
+}
+
+/// What [`Busy::add`] finds.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Verdict {
+    Fine,
+    /// Half of [`BURST`], the first time.
+    Warn,
+    /// More than [`BURST`].
+    Stop,
 }
 
 impl Busy {
-    /// Adds `spent` epochs that ended at `now`; whether that is too much.
-    fn add(&self, spent: u64, now: u64) -> bool {
+    /// Adds `spent` epochs that ended at `now` for a guest with the share `load` in percent.
+    fn add(&self, spent: u64, now: u64, load: u64) -> Verdict {
         if spent == 0 {
-            return false;
+            return Verdict::Fine;
         }
-        let start = self.start.load(Ordering::Relaxed);
-        if now.saturating_sub(start) * crate::engine::EPOCH_MS >= WINDOW {
-            self.start
-                .store(now.saturating_sub(spent), Ordering::Relaxed);
-            self.used.store(spent, Ordering::Relaxed);
+        let mut over = self.over.lock().unwrap_or_else(PoisonError::into_inner);
+        #[allow(clippy::cast_precision_loss, reason = "milliseconds of a server's run")]
+        let (spent, passed, share) = (
+            (spent * crate::engine::EPOCH_MS) as f64,
+            (now.saturating_sub(over.at) * crate::engine::EPOCH_MS) as f64,
+            load as f64 / 100.0,
+        );
+        over.level = (over.level - passed * share).max(0.0) + spent;
+        over.at = now;
+        if over.level > BURST {
+            Verdict::Stop
+        } else if over.level > BURST / 2.0 && !std::mem::replace(&mut over.warned, true) {
+            Verdict::Warn
         } else {
-            self.used.fetch_add(spent, Ordering::Relaxed);
+            Verdict::Fine
         }
-        self.used.load(Ordering::Relaxed) * crate::engine::EPOCH_MS > BUSY
+    }
+
+    /// An instance starts in a tick.
+    fn enter(&self, now: u64) {
+        if self.running.fetch_add(1, Ordering::AcqRel) == 0 {
+            self.since.store(now, Ordering::Release);
+        }
+    }
+
+    /// An instance ends in a tick; the epochs the ticks waited once the last one ends.
+    fn leave(&self, now: u64) -> u64 {
+        let since = self.since.load(Ordering::Acquire);
+        if self.running.fetch_sub(1, Ordering::AcqRel) == 1 {
+            now.saturating_sub(since)
+        } else {
+            0
+        }
     }
 }
 
@@ -344,20 +421,34 @@ impl Guest {
         manifest: Manifest,
         file: PathBuf,
         sha256: String,
-        granted: Vec<String>,
         lang: Vec<(String, Vec<u8>)>,
-        limits: Limits,
+        access: Access,
+        dir: &Path,
         pre: InstancePre<State>,
     ) -> Guest {
+        let Access {
+            granted,
+            limits,
+            closed,
+        } = access;
+        let id = manifest.id.clone();
+        let child = Arc::new(AtomicU32::new(0));
+        let log = GuestLog::new(&id, Arc::clone(&child), limits.log_lines);
+        let folder = Folder::new(&id, dir.join(&id), limits.storage, limits.files);
         Guest {
-            id: manifest.id.clone(),
+            id,
             manifest,
             file,
             sha256,
             granted,
             lang,
             limits,
-            child: Arc::new(AtomicU32::new(0)),
+            closed,
+            forms: Mutex::default(),
+            log: Arc::new(log),
+            folder: Arc::new(folder),
+            busy: Busy::default(),
+            child,
             status: AtomicU8::new(Status::Loading as u8),
             stats: Stats::default(),
             info: Mutex::new(None),
@@ -480,11 +571,11 @@ impl Guest {
         let child = self.child();
         let mut wasi = WasiCtxBuilder::new();
         wasi.stdout(crate::logpipe::LogPipe::new(
-            Arc::clone(&self.child),
+            Arc::clone(&self.log),
             log_level::INFO,
         ))
         .stderr(crate::logpipe::LogPipe::new(
-            Arc::clone(&self.child),
+            Arc::clone(&self.log),
             log_level::WARN,
         ));
         if self
@@ -505,6 +596,8 @@ impl Guest {
             id: self.id.clone(),
             child,
             guest: Arc::downgrade(self),
+            log: Arc::clone(&self.log),
+            folder: Arc::clone(&self.folder),
             owner: key,
             wasi: wasi.build(),
             table,
@@ -542,7 +635,6 @@ impl Guest {
             store: Mutex::new(store),
             exports,
             life,
-            busy: Busy::default(),
         })
     }
 
@@ -556,6 +648,7 @@ impl Guest {
             rest: 0,
             soft: true,
             end,
+            ..Deadline::default()
         };
         store.set_epoch_deadline(hard);
     }
@@ -817,7 +910,13 @@ impl Guest {
         f: impl FnOnce(&mut Entry<'_>, u32, u64) -> Result<R, Fail>,
     ) -> Result<R, Fail> {
         if !matches!(self.status(), Status::Loading | Status::Enabled) {
-            return Err(Fail::new(status::DISABLED, "the plugin is disabled"));
+            // The server still calls a crashed guest whose events stay cancelled.
+            let code = if self.guards() {
+                status::OK
+            } else {
+                status::DISABLED
+            };
+            return Err(Fail::new(code, "the plugin is disabled"));
         }
         let layer = crate::layer().ok_or_else(|| Fail::new(status::DISABLED, "no layer"))?;
         let (held, hold) = enter_domains(layer, self, ctx);
@@ -835,12 +934,20 @@ impl Guest {
             ));
         }
         let slot = self.slot_for(key, ctx)?;
-        let Ok(mut store) = slot.store.try_lock() else {
-            self.stats.reentry.fetch_add(1, Ordering::Relaxed);
-            return Err(Fail::new(
-                status::OK,
-                "the plugin is running already on this thread",
-            ));
+        let mut store = match slot.store.try_lock() {
+            Ok(store) => store,
+            Err(TryLockError::WouldBlock) => {
+                self.stats.reentry.fetch_add(1, Ordering::Relaxed);
+                return Err(Fail::new(
+                    status::OK,
+                    "the plugin is running already on this thread",
+                ));
+            }
+            Err(TryLockError::Poisoned(_)) => {
+                let why = "the layer failed in one of its calls (see above)";
+                self.trap(why, self.status() == Status::Loading);
+                return Err(Fail::new(status::PANICKED, why));
+            }
         };
         let (index, user) = match cb.bound {
             Bound::Template(seq) if key != OwnerKey::Global => {
@@ -900,10 +1007,15 @@ impl Guest {
                 rest: hard.saturating_sub(soft).max(1),
                 soft: false,
                 end: now + phase.total() / crate::engine::EPOCH_MS,
+                ..Deadline::default()
             };
             s.host_calls
         };
         store.set_epoch_deadline(soft.max(1));
+        let together = phase.ticks() && self.per_owner();
+        if together {
+            self.busy.enter(now);
+        }
         // Clocks cost as much as a small call: every 16th call is timed and counts 16 times.
         let calls = self.stats.calls.fetch_add(1, Ordering::Relaxed);
         let started = calls.is_multiple_of(SAMPLE).then(Instant::now);
@@ -915,9 +1027,14 @@ impl Guest {
         let r = f(&mut entry);
         let mut trapped = entry.trapped.take();
         let ended = crate::engine::epoch();
-        if phase.ticks() && slot.busy.add(ended.saturating_sub(now), ended) {
-            trapped = trapped.or_else(|| Some(self.too_busy()));
-        }
+        let waited = if together {
+            self.busy.leave(ended)
+        } else if phase.ticks() {
+            ended.saturating_sub(now)
+        } else {
+            0
+        };
+        trapped = trapped.or(self.waited_for(waited, ended));
         let s = store.data_mut();
         if let Some(frame) = s.frames.pop() {
             s.outs.truncate(frame.outs);
@@ -950,41 +1067,80 @@ impl Guest {
         r
     }
 
-    fn too_busy(&self) -> String {
-        format!(
-            "{} kept the server's ticks waiting for more than {} of {} seconds",
-            self.id,
-            BUSY / 1000,
-            WINDOW / 1000
-        )
+    /// Counts `spent` epochs the server's ticks waited for it up to `now`; why it has to stop
+    /// when that was too much.
+    fn waited_for(&self, spent: u64, now: u64) -> Option<String> {
+        let load = self.limits.load;
+        match self.busy.add(spent, now, load) {
+            Verdict::Fine => None,
+            Verdict::Warn => {
+                crate::native::warn(&format!(
+                    "{id} keeps the server's ticks waiting for more than {load} % of the time and \
+                     is stopped if it goes on (`load` under [limits.{id}] in permissions.toml \
+                     allows more)",
+                    id = self.id
+                ));
+                None
+            }
+            Verdict::Stop => Some(format!(
+                "{id} kept the server's ticks waiting for more than {load} % of the time over \
+                 long (`load` under [limits.{id}] in permissions.toml allows more)",
+                id = self.id
+            )),
+        }
     }
 
     /// Counts `spent` epochs a tick waited for a callback of it on another thread.
     pub fn kept_waiting(&self, spent: u64, now: u64) {
-        let slot = self.slot(OwnerKey::Global);
-        if slot.is_some_and(|s| s.busy.add(spent, now)) {
-            self.trap(&self.too_busy(), false);
+        if let Some(why) = self.waited_for(spent, now) {
+            self.trap(&why, false);
         }
+    }
+
+    /// Whether the server goes on calling it after a crash, for the events that are cancelled
+    /// until it runs again.
+    pub fn guards(&self) -> bool {
+        !self.closed.is_empty() && self.status() == Status::Red
     }
 
     /// The guest crashed: it is disabled at once and removed in the next global phase.
     pub fn trap(&self, message: &str, starting: bool) {
+        let mut crash = self.crash.lock().unwrap_or_else(PoisonError::into_inner);
         if matches!(self.status(), Status::Red | Status::Removed) {
             return;
         }
         self.set_status(Status::Red);
-        *self.crash.lock().unwrap_or_else(PoisonError::into_inner) = Some(message.to_owned());
+        let message = crate::clean::text(message, MAX_CRASH);
+        *crash = Some(message.clone());
+        drop(crash);
         crate::native::error(&format!(
             "{} crashed and is disabled (`/wasm reload {}` starts it again): {message}",
             self.id, self.id
         ));
         if let Some(layer) = crate::layer() {
-            layer.child_state(self.child(), soulshale_abi::hosting::child_state::DISABLED);
+            if starting || !self.guards() {
+                layer.child_state(self.child(), soulshale_abi::hosting::child_state::DISABLED);
+            }
             if starting {
                 layer.crashed_at_start(&self.id);
             }
             layer.defer(crate::Action::Teardown(self.id.clone()));
         }
+    }
+
+    /// Notes a form it sent.
+    pub fn sent_form(&self, form: u32) {
+        let mut forms = self.forms.lock().unwrap_or_else(PoisonError::into_inner);
+        if forms.len() >= quota::MAX_FORMS {
+            forms.pop_front();
+        }
+        forms.push_back(form);
+    }
+
+    /// Whether it sent the form.
+    pub fn has_form(&self, form: u32) -> bool {
+        let forms = self.forms.lock().unwrap_or_else(PoisonError::into_inner);
+        forms.contains(&form)
     }
 
     /// Removes every instance: releases what the guest still holds (item stacks logged).
@@ -1032,15 +1188,14 @@ fn deadline_reached(
     mut store: wasmtime::StoreHookState<'_, State>,
 ) -> wasmtime::Result<UpdateDeadline> {
     let s = store.data_mut();
-    if s.deadline.soft {
-        return Err(past_deadline(&s.id));
-    }
     let now = crate::engine::epoch();
-    s.deadline.soft = true;
-    s.deadline.at = (now + s.deadline.rest).min(s.deadline.end);
-    Ok(UpdateDeadline::Continue(
-        s.deadline.at.saturating_sub(now).max(1),
-    ))
+    let next = if s.deadline.soft {
+        s.deadline.stalled(crate::engine::thread_time(), now)
+    } else {
+        Some(s.deadline.warned(crate::engine::thread_time(), now))
+    };
+    next.map(UpdateDeadline::Continue)
+        .ok_or_else(|| past_deadline(&s.id))
 }
 
 /// The domains of an entry, released on drop.
@@ -1111,14 +1266,36 @@ fn enter_domains(layer: &crate::Layer, guest: &Guest, ctx: Ctx) -> (Domains, Hol
 mod tests {
     use super::*;
 
+    /// The tick at which a guest that takes `ms` of every 50 ms is stopped, within an hour.
+    fn stopped(ms: u64, load: u64) -> Option<u64> {
+        let busy = Busy::default();
+        let mut warned = false;
+        (1..=72_000).find(|tick| {
+            let verdict = busy.add(ms, tick * 50, load);
+            assert!(verdict != Verdict::Warn || !std::mem::replace(&mut warned, true));
+            verdict == Verdict::Stop
+        })
+    }
+
     #[test]
-    fn many_short_entries_count_together() {
-        // 46 of every 50 ms, without end: too much before the first window is over.
+    fn a_guest_stays_within_its_share_over_long() {
+        // All of the time: after half a minute; a bit more than its share: later.
+        assert!(stopped(50, 50).is_some_and(|t| (580..=620).contains(&t)));
+        assert!(stopped(30, 50).is_some_and(|t| t > 1200));
+        // Its share, for any time.
+        assert_eq!(stopped(25, 50), None);
+        assert_eq!(stopped(50, 100), None);
+        assert_eq!(stopped(1, 1).map(|t| t > 1200), Some(true));
+    }
+
+    #[test]
+    fn worlds_that_tick_together_wait_together() {
         let busy = Busy::default();
-        let stopped = (1..=600).find(|tick| busy.add(46, tick * 50));
-        assert!(stopped.is_some_and(|t| t > 500), "{stopped:?}");
-        // 40 of every 50 ms is allowed, over any time.
-        let busy = Busy::default();
-        assert!((1..=6000).all(|tick| !busy.add(40, tick * 50)));
+        busy.enter(100);
+        busy.enter(110);
+        assert_eq!(busy.leave(130), 0);
+        assert_eq!(busy.leave(140), 40);
+        busy.enter(200);
+        assert_eq!(busy.leave(205), 5);
     }
 }

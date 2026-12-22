@@ -592,11 +592,12 @@ fn deliver<W: Convert>(
         unsafe { (*header).size = soulshale_abi::size_of::<W::Native>() };
         let before = n;
         // SAFETY: the plugin's handler with its own user data and a record of its kind.
-        check(unsafe { f(user as usize as *mut c_void, ctx(), header) })?;
+        let r = check(unsafe { f(user as usize as *mut c_void, ctx(), header) });
+        // What it changed counts also when it failed after that, as for a native plugin.
         if W::changed(&before, &n) {
             changed(&W::from_native(&n, cx)?);
         }
-        Ok(())
+        r
     });
     match r {
         Ok(()) => status::OK,

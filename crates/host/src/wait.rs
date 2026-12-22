@@ -4,7 +4,7 @@
 //! closed, the output goes to the log, and sockets reach no address.
 
 use std::future::Future;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use wasmtime::component::{HasData, Linker, Resource, ResourceTable};
 use wasmtime_wasi::p2::DynPollable;
@@ -18,6 +18,8 @@ use crate::state::State;
 pub struct Waits<'a> {
     table: &'a mut ResourceTable,
     left: Duration,
+    /// The milliseconds the guest waited in its entry.
+    slept: &'a mut u64,
     id: &'a str,
 }
 
@@ -35,6 +37,7 @@ pub fn link(linker: &mut Linker<State>) -> wasmtime::Result<()> {
         Waits {
             left: Duration::from_millis(left * crate::engine::EPOCH_MS),
             table: &mut s.table,
+            slept: &mut s.deadline.slept,
             id: &s.id,
         }
     });
@@ -45,17 +48,20 @@ pub fn link(linker: &mut Linker<State>) -> wasmtime::Result<()> {
 /// Waits for `f`, or traps at the deadline.
 fn bounded<R>(
     left: Duration,
+    slept: &mut u64,
     id: &str,
     f: impl Future<Output = wasmtime::Result<R>>,
 ) -> wasmtime::Result<R> {
-    in_tokio(async { tokio::time::timeout(left, f).await })
-        .unwrap_or_else(|_| Err(crate::guest::past_deadline(id)))
+    let start = Instant::now();
+    let r = in_tokio(async { tokio::time::timeout(left, f).await });
+    *slept += u64::try_from(start.elapsed().as_millis()).unwrap_or(u64::MAX / 2);
+    r.unwrap_or_else(|_| Err(crate::guest::past_deadline(id)))
 }
 
 impl poll::Host for Waits<'_> {
     fn poll(&mut self, pollables: Vec<Resource<DynPollable>>) -> wasmtime::Result<Vec<u32>> {
         let f = unbounded::Host::poll(self.table, pollables);
-        bounded(self.left, self.id, f)
+        bounded(self.left, self.slept, self.id, f)
     }
 }
 
@@ -66,7 +72,7 @@ impl poll::HostPollable for Waits<'_> {
 
     fn block(&mut self, pollable: Resource<DynPollable>) -> wasmtime::Result<()> {
         let f = unbounded::HostPollable::block(self.table, pollable);
-        bounded(self.left, self.id, f)
+        bounded(self.left, self.slept, self.id, f)
     }
 
     fn drop(&mut self, pollable: Resource<DynPollable>) -> wasmtime::Result<()> {

@@ -19,6 +19,25 @@ auto-grant = "safe"
 max-memory = 1024
 max-deadline = 1000
 
+# What a plugin gets of them when it asks for more than the defaults itself; beyond that, set
+# its limits below.
+auto-memory = 256
+auto-deadline = 100
+
+# The defaults of every plugin; each can be set per plugin below.
+load = 50           # % of the time the server's ticks may wait for it over long (100: any)
+storage = 1024      # MiB its folder may grow to
+files = 100000      # files and folders in its folder
+log-lines = 50      # lines a second it may log over long (1000 at once)
+restart = true      # start it again after a crash: after 10 s, 1 min and 5 min
+
+# The largest plugin file that is loaded (MiB).
+max-file = 128
+
+# "keep": a new version of a plugin (the same file name but for the version) keeps what was
+# granted. "ask": every changed file waits for `/wasm approve`.
+on-update = "keep"
+
 # Capabilities granted per plugin id, e.g.
 # my-plugin = ["commands.console", "network.packets"]
 [grants]
@@ -28,10 +47,22 @@ max-deadline = 1000
 # memory = 128        # MiB of linear memory (default: what the plugin asks for, else 64)
 # deadline = 50       # ms: the hard deadline of tick callbacks (the plugin crashes)
 # soft-deadline = 5   # ms: the soft deadline of tick callbacks (a warning, once)
+# load = 80           # and storage, files, log-lines, restart as above
 "#;
 
 /// Default memory of a guest in MiB.
 const MEMORY_MIB: u64 = 64;
+/// What a guest gets at most by asking for it itself: memory in MiB, the hard deadline in
+/// milliseconds.
+const AUTO_MEMORY_MIB: u64 = 256;
+const AUTO_DEADLINE: u64 = 100;
+/// Default share of the ticks' time in percent, folder in MiB and files, log lines a second.
+const LOAD: u64 = 50;
+const STORAGE_MIB: u64 = 1024;
+const FILES: u64 = 100_000;
+const LOG_LINES: u64 = 50;
+/// The largest plugin file in MiB.
+const MAX_FILE_MIB: u64 = 128;
 /// Default deadlines in milliseconds.
 const TICK: (u64, u64) = (5, 50);
 const GLOBAL: (u64, u64) = (1_000, 2_000);
@@ -166,35 +197,134 @@ impl Perms {
             .map_err(|e| format!("{}: {e}", self.path.display()))
     }
 
-    /// The limits of a guest: the operator's for its id, else what it asks for, else the
-    /// defaults, capped by `max-memory` and `max-deadline`.
-    pub fn limits(&self, manifest: &Manifest) -> Limits {
-        let own = self.doc.get("limits").and_then(|l| l.get(&manifest.id));
-        let max_memory = self
-            .number(Some(self.doc.as_item()), "max-memory")
-            .unwrap_or(1024);
-        let max_deadline = self
-            .number(Some(self.doc.as_item()), "max-deadline")
-            .unwrap_or(1000);
+    /// A number of the file itself.
+    fn global(&self, key: &str) -> Option<u64> {
+        self.number(Some(self.doc.as_item()), key)
+    }
+
+    /// The largest plugin file in bytes.
+    pub fn max_file(&self) -> u64 {
+        self.global("max-file").unwrap_or(MAX_FILE_MIB) << 20
+    }
+
+    /// Whether every changed plugin file waits for the operator.
+    pub fn ask_on_update(&self) -> bool {
+        self.doc.get("on-update").and_then(Item::as_str) == Some("ask")
+    }
+
+    /// The limits of a guest: the operator's for its id, else what it asks for (up to
+    /// `auto-memory` and `auto-deadline`), else the defaults, capped by `max-memory` and
+    /// `max-deadline`; and a line for each wish it did not get.
+    pub fn limits(&self, manifest: &Manifest) -> (Limits, Vec<String>) {
+        let id = &manifest.id;
+        let own = self.doc.get("limits").and_then(|l| l.get(id));
+        let max_memory = self.global("max-memory").unwrap_or(1024).max(1);
+        let max_deadline = self.global("max-deadline").unwrap_or(1000).max(1);
+        let auto_memory = self.global("auto-memory").unwrap_or(AUTO_MEMORY_MIB);
+        let auto_deadline = self.global("auto-deadline").unwrap_or(AUTO_DEADLINE);
+        let mut notes = Vec::new();
+        let mut asked = |key: &str, unit: &str, wish: Option<u32>, default: u64, auto: u64| {
+            let wish = wish.map(u64::from)?;
+            let auto = auto.max(default);
+            if wish > auto && self.number(own, key).is_none() {
+                notes.push(format!(
+                    "{id} asks for {key} = {wish} {unit} and gets {auto}; to give it more, add \
+                     `{key} = {wish}` under [limits.{id}] in {}",
+                    self.path.display()
+                ));
+            }
+            Some(wish.min(auto))
+        };
+        let wished_memory = asked(
+            "memory",
+            "MiB",
+            manifest.memory_mib,
+            MEMORY_MIB,
+            auto_memory,
+        );
+        let wished_hard = asked(
+            "deadline",
+            "ms",
+            manifest.deadline_ms,
+            TICK.1,
+            auto_deadline,
+        );
         let memory = self
             .number(own, "memory")
-            .or(manifest.memory_mib.map(u64::from))
+            .or(wished_memory)
             .unwrap_or(MEMORY_MIB)
-            .clamp(1, max_memory.max(1));
+            .clamp(1, max_memory);
         let hard = self
             .number(own, "deadline")
-            .or(manifest.deadline_ms.map(u64::from))
+            .or(wished_hard)
             .unwrap_or(TICK.1)
-            .clamp(1, max_deadline.max(1));
+            .clamp(1, max_deadline);
         let soft = self
             .number(own, "soft-deadline")
             .unwrap_or(TICK.0)
             .clamp(1, hard);
-        Limits {
+        let either = |key: &str, default: u64| {
+            let set = self.number(own, key).or_else(|| self.global(key));
+            set.unwrap_or(default)
+        };
+        let restart = own
+            .and_then(|t| t.get("restart"))
+            .or_else(|| self.doc.get("restart"))
+            .and_then(Item::as_bool);
+        let limits = Limits {
             memory: usize::try_from(memory << 20).unwrap_or(usize::MAX),
             tick: (soft, hard),
             lifecycle: LIFECYCLE,
             global: (GLOBAL.0, GLOBAL.1.max(hard)),
+            load: either("load", LOAD).clamp(1, 100),
+            storage: either("storage", STORAGE_MIB).saturating_mul(1 << 20),
+            files: either("files", FILES),
+            log_lines: u32::try_from(either("log-lines", LOG_LINES))
+                .unwrap_or(u32::MAX)
+                .max(1),
+            restart: restart.unwrap_or(true),
+        };
+        (limits, notes)
+    }
+}
+
+#[cfg(test)]
+#[allow(clippy::expect_used, reason = "a test: a failed step fails it")]
+mod tests {
+    use super::*;
+
+    fn perms(text: &str) -> Perms {
+        Perms {
+            path: PathBuf::from("permissions.toml"),
+            doc: text.parse().expect("valid TOML"),
         }
+    }
+
+    #[test]
+    fn a_plugin_raises_its_own_limits_only_so_far() {
+        let mut manifest = Manifest {
+            id: "greedy".to_owned(),
+            memory_mib: Some(200),
+            deadline_ms: Some(80),
+            ..Manifest::default()
+        };
+        let (limits, notes) = perms(DEFAULT).limits(&manifest);
+        assert_eq!((limits.memory, limits.tick.1), (200 << 20, 80));
+        assert!(notes.is_empty(), "{notes:?}");
+        manifest.memory_mib = Some(1024);
+        manifest.deadline_ms = Some(1000);
+        // Also with a file from before these settings.
+        for text in ["", DEFAULT] {
+            let (limits, notes) = perms(text).limits(&manifest);
+            assert_eq!((limits.memory, limits.tick.1), (256 << 20, 100));
+            assert_eq!(notes.len(), 2, "{notes:?}");
+            assert_eq!((limits.load, limits.files), (LOAD, FILES));
+            assert!(limits.restart);
+        }
+        let own = "[limits.greedy]\nmemory = 512\ndeadline = 5000\nload = 90\nrestart = false";
+        let (limits, notes) = perms(own).limits(&manifest);
+        assert_eq!((limits.memory, limits.tick.1), (512 << 20, 1000));
+        assert_eq!((limits.load, limits.restart), (90, false));
+        assert!(notes.is_empty(), "{notes:?}");
     }
 }

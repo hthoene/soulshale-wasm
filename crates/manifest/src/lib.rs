@@ -65,6 +65,9 @@ pub struct Manifest {
     pub deadline_ms: Option<u32>,
     /// How its instances are kept.
     pub threading: Threading,
+    /// The events (by name, `BLOCK_BREAK`) that are cancelled while it is crashed: what a
+    /// plugin that protects something wants until it runs again.
+    pub cancel_on_crash: Vec<String>,
 }
 
 fn string(table: &toml::Table, key: &str) -> String {
@@ -180,6 +183,7 @@ impl Manifest {
             memory_mib: number(&table, "memory")?,
             deadline_ms: number(&table, "deadline")?,
             threading,
+            cancel_on_crash: strings(&table, "cancel-on-crash"),
         })
     }
 
@@ -208,6 +212,9 @@ impl Manifest {
         }
         if self.threading == Threading::PerOwner {
             let _ = writeln!(out, "threading = \"per-owner\"");
+        }
+        if !self.cancel_on_crash.is_empty() {
+            let _ = writeln!(out, "cancel-on-crash = {}", list(&self.cancel_on_crash));
         }
         let _ = writeln!(out, "\n[api]");
         for (name, minor) in &self.api {

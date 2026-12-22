@@ -15,22 +15,27 @@
 )]
 
 use std::collections::BTreeMap;
+use std::io::Read as _;
 use std::panic::AssertUnwindSafe;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, OnceLock, PoisonError, RwLock};
+use std::sync::{Arc, Mutex, OnceLock, PoisonError, RwLock, Weak};
+use std::time::{Duration, Instant};
 
 use soulshale_abi::hosting::{ChildPlugin, Hosting, child_state};
-use soulshale_abi::scheduler::{Scheduler, TaskSpec};
+use soulshale_abi::scheduler::{Scheduler, TaskFn, TaskSpec};
 use soulshale_abi::{
-    ABI_MAJOR, ABI_MINOR, Bytes, Ctx, HostRoot, Owner, PluginId, PluginInfo, Status, Str, owner,
-    panic_strategy, plugin_flag, status,
+    ABI_MAJOR, ABI_MINOR, Bytes, Ctx, DropFn, HostRoot, Owner, PluginId, PluginInfo, Status, Str,
+    owner, panic_strategy, plugin_flag, status,
 };
 use wasmtime::component::Linker;
 
+mod clean;
 mod command;
 mod domain;
 mod engine;
+mod files;
+mod folder;
 mod guard;
 mod guest;
 mod handles;
@@ -76,7 +81,17 @@ pub enum Action {
     /// Loads a guest again from its file (or for the first time); `None`: every guest and
     /// every new file.
     Reload(Option<String>, command::Reply),
+    /// Loads a file.
+    Load(PathBuf, command::Reply),
+    /// Starts a crashed guest again.
+    Restart(Weak<Guest>),
 }
+
+/// How long after its first, second and third crash a guest starts again, in seconds; after
+/// the next one it stays off.
+const RESTARTS: [u64; 3] = [10, 60, 300];
+/// How long a guest runs until its crashes are forgotten.
+const FORGIVEN: Duration = Duration::from_secs(1800);
 
 /// The layer.
 pub struct Layer {
@@ -96,6 +111,10 @@ pub struct Layer {
     pub guests: RwLock<Vec<Arc<Guest>>>,
     /// The operator's grants and limits.
     pub perms: Mutex<perms::Perms>,
+    /// The files of the plugin ids.
+    pub files: Mutex<files::Files>,
+    /// How often guests started again after a crash, and when they crashed last.
+    restarts: Mutex<BTreeMap<String, (usize, Instant)>>,
     actions: Mutex<Vec<Action>>,
     queued: AtomicBool,
     enabled: AtomicBool,
@@ -195,6 +214,20 @@ impl Layer {
         if self.queued.swap(true, Ordering::AcqRel) {
             return;
         }
+        if !self.schedule(0, run_actions, core::ptr::null_mut(), None) {
+            self.queued.store(false, Ordering::Release);
+            native::error("could not schedule the layer's work; it runs with the next command");
+        }
+    }
+
+    /// Runs `run` in a global phase after `delay_ticks`; false when the server refused.
+    fn schedule(
+        &self,
+        delay_ticks: u64,
+        run: TaskFn,
+        user: *mut core::ffi::c_void,
+        drop: Option<DropFn>,
+    ) -> bool {
         let spec = TaskSpec {
             size: soulshale_abi::size_of::<TaskSpec>(),
             owner: Owner {
@@ -203,21 +236,18 @@ impl Layer {
                 pos: soulshale_abi::BlockPos { x: 0, y: 0, z: 0 },
                 entity: soulshale_abi::Uuid::from_u128(0),
             },
-            delay_ticks: 0,
+            delay_ticks,
             period_ticks: 0,
-            run: run_actions,
-            drop: None,
-            user: core::ptr::null_mut(),
+            run,
+            drop,
+            user,
             retired: None,
             flags: 0,
         };
         let mut id = 0u64;
         // SAFETY: the host's table; the record lives during the call.
-        if unsafe { (self.scheduler.schedule)(self.id, &raw const spec, &raw mut id) } != status::OK
-        {
-            self.queued.store(false, Ordering::Release);
-            native::error("could not schedule the layer's work; it runs with the next command");
-        }
+        let s = unsafe { (self.scheduler.schedule)(self.id, &raw const spec, &raw mut id) };
+        s == status::OK
     }
 
     /// A guest by id.
@@ -231,7 +261,7 @@ impl Layer {
     }
 
     /// The guest files of the folder, by the id they will load as (their file name).
-    pub fn files(&self) -> BTreeMap<String, PathBuf> {
+    pub fn present(&self) -> BTreeMap<String, PathBuf> {
         let mut out = BTreeMap::new();
         let Ok(dir) = std::fs::read_dir(&self.dir) else {
             return out;
@@ -247,6 +277,57 @@ impl Layer {
         out
     }
 
+    /// The content of a guest file, unless it is too large.
+    pub(crate) fn read_file(&self, path: &Path) -> Result<Vec<u8>, String> {
+        let max = {
+            let perms = self.perms.lock().unwrap_or_else(PoisonError::into_inner);
+            perms.max_file()
+        };
+        let mut file = std::fs::File::open(path).map_err(|e| format!("{e}"))?;
+        let mut bytes = Vec::new();
+        std::io::Read::take(&mut file, max.saturating_add(1))
+            .read_to_end(&mut bytes)
+            .map_err(|e| format!("{e}"))?;
+        if bytes.len() as u64 > max {
+            return Err(format!(
+                "it is larger than {} MiB (`max-file` in permissions.toml allows more)",
+                max >> 20
+            ));
+        }
+        Ok(bytes)
+    }
+
+    /// Checks that a file may use its id, with what the id has already.
+    fn claim(&self, id: &str, path: &Path, sha256: &str, ask: bool) -> Result<(), String> {
+        let listed = {
+            let perms = self.perms.lock().unwrap_or_else(PoisonError::into_inner);
+            perms.listed(id)
+        };
+        let folder = self.dir.join(id);
+        let filled = std::fs::read_dir(&folder).is_ok_and(|mut d| d.next().is_some());
+        let mut others: Vec<String> = self.present().into_keys().collect();
+        let stem = files::stem(path);
+        others.retain(|o| *o != stem);
+        let mut files = self.files.lock().unwrap_or_else(PoisonError::into_inner);
+        files
+            .claim(&files::Claim {
+                id,
+                path,
+                sha256,
+                owns: filled || !listed.is_empty(),
+                others: &others,
+                ask,
+            })
+            .map_err(|why| {
+                let mut gets = match listed.as_slice() {
+                    [] => String::new(),
+                    list => format!("the capabilities {} and ", list.join(", ")),
+                };
+                gets.push_str(&format!("the folder {}", folder.display()));
+                format!("{why} {gets}. If that is right, run `/wasm approve {stem}`")
+            })
+    }
+
     /// Loads a guest file: checks its manifest and grants, compiles it, makes its child and
     /// instance, and runs its `load` (and `enable` once the layer runs).
     fn load_file(
@@ -255,11 +336,11 @@ impl Layer {
         state: Option<Vec<u8>>,
         ctx: Ctx,
     ) -> Result<Arc<Guest>, String> {
-        let bytes = std::fs::read(path).map_err(|e| format!("{e}"))?;
+        let bytes = self.read_file(path)?;
         let component = soulshale_wasm_manifest::read(&bytes)?;
         let imported = soulshale_wasm_manifest::api(&component.imports);
         let manifest = match component.manifest {
-            Some(m) => m.map_err(|e| format!("its manifest: {e}"))?,
+            Some(m) => tidy(m.map_err(|e| format!("its manifest: {e}"))?),
             None => {
                 let stem = path
                     .file_stem()
@@ -293,18 +374,29 @@ impl Layer {
         if self.guest(&manifest.id).is_some() {
             return Err(format!("the id `{}` is loaded already", manifest.id));
         }
+        let closed = guard::closed_kinds(&manifest.cancel_on_crash)?;
+        let sha256 = sha256_hex(&bytes);
+        let ask = {
+            let perms = self.perms.lock().unwrap_or_else(PoisonError::into_inner);
+            perms.ask_on_update()
+        };
+        self.claim(&manifest.id, path, &sha256, ask)?;
         if crashes::skip(&self.dir, &manifest.id) {
             return Err("it crashed while starting at the last two starts; skipped once (it loads again at the next start or `/wasm reload`)".to_owned());
         }
-        let (granted, limits) = {
+        let (granted, (limits, notes)) = {
             let perms = self.perms.lock().unwrap_or_else(PoisonError::into_inner);
             (perms.decide(&manifest)?, perms.limits(&manifest))
         };
+        for note in notes {
+            native::warn(&note);
+        }
         let compiled = engine::compile(&bytes, &self.dir.join(".cache"))?;
         let engine = engine::engine()?;
         let mut linker = Linker::new(engine);
         wasmtime_wasi::p2::add_to_linker_sync(&mut linker).map_err(|e| format!("{e:#}"))?;
         wait::link(&mut linker).map_err(|e| format!("{e:#}"))?;
+        folder::link(&mut linker).map_err(|e| format!("{e:#}"))?;
         let allow = |i: &str, f: &str| {
             soulshale_wasm_manifest::capability(i, f)
                 .is_some_and(|c| granted.iter().any(|g| g == c))
@@ -313,17 +405,20 @@ impl Layer {
         let pre = linker
             .instantiate_pre(&compiled)
             .map_err(|e| format!("{e:#}"))?;
-        let sha256 = sha256_hex(&bytes);
+        engine::guest_added()?;
         let guest = Arc::new(Guest::new(
             manifest,
             path.to_owned(),
             sha256,
-            granted,
             component.lang,
-            limits,
+            guest::Access {
+                granted,
+                limits,
+                closed,
+            },
+            &self.dir,
             pre,
         ));
-        engine::guest_added();
         let r = self.start(&guest, state, ctx);
         if let Err(e) = r {
             guest.mark_stopped();
@@ -456,32 +551,51 @@ impl Layer {
         state
     }
 
+    /// Compiles the files that need it on another thread and does `action` again after that;
+    /// false when nothing needs it: compiling takes seconds, which no tick should wait for.
+    fn compile_first(&self, paths: impl Iterator<Item = PathBuf>, action: Action) -> bool {
+        let cache = self.dir.join(".cache");
+        let new: Vec<Vec<u8>> = paths
+            .filter_map(|p| self.read_file(&p).ok())
+            .filter(|b| engine::needs_compiling(b, &cache))
+            .collect();
+        !new.is_empty()
+            && engine::prepare(new, cache, move || {
+                if let Some(layer) = layer() {
+                    layer.defer(action);
+                }
+            })
+    }
+
     /// Reloads `id` (or every guest and file): stops the loaded build and loads the file.
-    fn reload(&self, id: Option<&str>, ctx: Ctx, reply: &command::Reply) {
+    fn reload(&self, id: Option<&str>, ctx: Ctx, reply: command::Reply) {
         if let Ok(p) = perms::Perms::load(&self.dir) {
             *self.perms.lock().unwrap_or_else(PoisonError::into_inner) = p;
         }
-        let files = self.files();
+        let files = self.present();
         let ids: Vec<String> = match id {
             Some(id) => vec![id.to_owned()],
             None => {
-                let mut ids: Vec<String> = self
-                    .guests
-                    .read()
-                    .unwrap_or_else(PoisonError::into_inner)
+                let guests = self.guests.read().unwrap_or_else(PoisonError::into_inner);
+                let mut ids: Vec<String> = guests.iter().map(|g| g.id.clone()).collect();
+                let new = files
                     .iter()
-                    .map(|g| g.id.clone())
-                    .collect();
-                ids.extend(files.keys().filter(|f| self.guest(f).is_none()).cloned());
+                    .filter(|(_, path)| !guests.iter().any(|g| g.file == **path));
+                ids.extend(new.map(|(stem, _)| stem.clone()));
                 ids
             }
         };
+        let path_of = |id: &str| {
+            let loaded = self.guest(id).map(|g| g.file.clone());
+            loaded.or_else(|| files.get(id).cloned())
+        };
+        let again = Action::Reload(id.map(str::to_owned), reply);
+        if self.compile_first(ids.iter().filter_map(|id| path_of(id)), again) {
+            return;
+        }
         for id in ids {
             let old = self.guest(&id);
-            let path = old
-                .as_ref()
-                .map(|g| g.file.clone())
-                .or_else(|| files.get(&id).cloned());
+            let path = path_of(&id);
             let state = old.as_ref().and_then(|g| {
                 let state = self.stop(g, ctx, true);
                 self.guests
@@ -495,28 +609,125 @@ impl Layer {
                 continue;
             };
             crashes::clear(&self.dir, &id);
-            match self.load_file(&path, state, ctx) {
-                Ok(g) => reply.send(&command::text::started(&g)),
-                Err(e) => {
-                    native::error(&format!("{}: not loaded: {e}", path.display()));
-                    reply.send(&command::text::failed(&id, &e));
-                }
+            self.load_reply(&path, &id, state, ctx, reply);
+        }
+        engine::forget_prepared();
+    }
+
+    /// Loads a file and answers how that went.
+    fn load_reply(
+        &self,
+        path: &Path,
+        name: &str,
+        state: Option<Vec<u8>>,
+        ctx: Ctx,
+        reply: command::Reply,
+    ) {
+        match self.load_file(path, state, ctx) {
+            Ok(g) => reply.send(&command::text::started(&g)),
+            Err(e) => {
+                native::error(&format!("{}: not loaded: {e}", path.display()));
+                reply.send(&command::text::failed(name, &e));
             }
+        }
+    }
+
+    /// Removes a crashed guest and lets it start again later. One whose events stay cancelled
+    /// keeps its handlers until then.
+    fn teardown(&self, id: &str, ctx: Ctx) {
+        let Some(g) = self.guest(id).filter(|g| g.status() == GuestStatus::Red) else {
+            return;
+        };
+        if g.guards() {
+            g.drop_instances();
+            native::warn(&format!(
+                "{id} is crashed: {} stay cancelled until it runs again",
+                g.manifest.cancel_on_crash.join(", ")
+            ));
+        } else {
+            self.stop(&g, ctx, false);
+        }
+        if !g.limits.restart || !self.enabled.load(Ordering::Acquire) {
+            return;
+        }
+        let now = Instant::now();
+        let count = {
+            let mut restarts = self.restarts.lock().unwrap_or_else(PoisonError::into_inner);
+            let entry = restarts.entry(id.to_owned()).or_insert((0, now));
+            if now.duration_since(entry.1) > FORGIVEN {
+                entry.0 = 0;
+            }
+            *entry = (entry.0 + 1, now);
+            entry.0
+        };
+        let Some(seconds) = RESTARTS.get(count - 1) else {
+            native::error(&format!(
+                "{id} crashed {count} times and stays off until `/wasm reload {id}`"
+            ));
+            return;
+        };
+        native::warn(&format!("{id} starts again in {seconds} seconds"));
+        let user = Box::into_raw(Box::new(Arc::downgrade(&g))).cast();
+        if !self.schedule(seconds * 20, restart, user, Some(drop_restart)) {
+            // SAFETY: made above; the server refused the task and did not take it.
+            unsafe { drop_restart(user) };
         }
     }
 
     fn run_action(&self, action: Action, ctx: Ctx) {
         match action {
-            Action::Teardown(id) => {
-                if let Some(g) = self.guest(&id)
-                    && g.status() == GuestStatus::Red
-                {
-                    self.stop(&g, ctx, false);
+            Action::Teardown(id) => self.teardown(&id, ctx),
+            Action::Reload(id, reply) => {
+                let mut restarts = self.restarts.lock().unwrap_or_else(PoisonError::into_inner);
+                restarts.retain(|r, _| id.as_ref().is_some_and(|id| id != r));
+                drop(restarts);
+                self.reload(id.as_deref(), ctx, reply);
+            }
+            Action::Load(path, reply) => {
+                let again = Action::Load(path.clone(), reply);
+                if !self.compile_first(std::iter::once(path.clone()), again) {
+                    self.load_reply(&path, &files::stem(&path), None, ctx, reply);
+                    engine::forget_prepared();
                 }
             }
-            Action::Reload(id, reply) => self.reload(id.as_deref(), ctx, &reply),
+            Action::Restart(guest) => {
+                let Some(g) = guest.upgrade() else { return };
+                let same = self.guest(&g.id).is_some_and(|x| Arc::ptr_eq(&x, &g));
+                if same && g.status() == GuestStatus::Red {
+                    self.reload(Some(&g.id), ctx, command::Reply::Console);
+                }
+            }
         }
     }
+}
+
+unsafe extern "C" fn restart(user: *mut core::ffi::c_void, _ctx: Ctx) -> Status {
+    // SAFETY: the guest of `teardown`, alive until `drop_restart`.
+    if let (Some(guest), Some(layer)) = (unsafe { user.cast::<Weak<Guest>>().as_ref() }, layer()) {
+        layer.defer(Action::Restart(guest.clone()));
+    }
+    status::OK
+}
+
+unsafe extern "C" fn drop_restart(user: *mut core::ffi::c_void) {
+    // SAFETY: made by `teardown`; dropped once.
+    drop(unsafe { Box::from_raw(user.cast::<Weak<Guest>>()) });
+}
+
+/// A manifest whose texts are plain lines: they show up in the console and in `/plugins`.
+fn tidy(mut m: soulshale_wasm_manifest::Manifest) -> soulshale_wasm_manifest::Manifest {
+    for text in [
+        &mut m.name,
+        &mut m.version,
+        &mut m.description,
+        &mut m.website,
+    ] {
+        *text = clean::line(clean::cut(text, 1024));
+    }
+    for author in &mut m.authors {
+        *author = clean::line(clean::cut(author, 256));
+    }
+    m
 }
 
 /// The SHA-256 of bytes as lowercase hex.
@@ -638,11 +849,14 @@ unsafe extern "C" fn plugin_load(root: *const HostRoot, plugin: PluginId) -> Sta
         match init(root, plugin) {
             Ok(layer) => {
                 command::register(layer);
-                for (id, path) in layer.files() {
+                for (id, path) in layer.present() {
                     if let Err(e) = layer.load_file(&path, None, core::ptr::null_mut()) {
                         native::error(&format!("{id}: not loaded: {e}"));
                     }
                 }
+                let mut files = layer.files.lock().unwrap_or_else(PoisonError::into_inner);
+                files.started();
+                drop(files);
                 status::OK
             }
             Err(e) => {
@@ -672,6 +886,7 @@ fn init(root: &'static HostRoot, plugin: PluginId) -> Result<&'static Layer, Str
     let dir = PathBuf::from(dir);
     let _ = std::fs::create_dir_all(dir.join(".cache"));
     let perms = perms::Perms::load(&dir)?;
+    let files = files::Files::load(&dir);
     let new = Layer {
         root,
         id: plugin,
@@ -682,6 +897,8 @@ fn init(root: &'static HostRoot, plugin: PluginId) -> Result<&'static Layer, Str
         domains: Domains::default(),
         guests: RwLock::new(Vec::new()),
         perms: Mutex::new(perms),
+        files: Mutex::new(files),
+        restarts: Mutex::default(),
         actions: Mutex::new(Vec::new()),
         queued: AtomicBool::new(false),
         enabled: AtomicBool::new(false),

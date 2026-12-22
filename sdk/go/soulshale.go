@@ -240,16 +240,15 @@ func packed[T any](unpack func(*reader) T, changed func(a, b *T) bool, publish f
 			cb.Failed = "a packed event record shorter than its fields"
 			return StatusInvalidArgument
 		}
-		if err := h(&e); err != nil {
-			return status(err)
-		}
-		// The block is unchanged: unpacking it again gives the record as it came.
+		s := status(h(&e))
+		// The block is unchanged: unpacking it again gives the record as it came. What h
+		// changed counts also when it failed after that.
 		r = reader{b: block}
 		before := unpack(&r)
 		if changed(&before, &e) {
 			publish(e)
 		}
-		return StatusOk
+		return s
 	}
 }
 
@@ -257,13 +256,11 @@ func packed[T any](unpack func(*reader) T, changed func(a, b *T) bool, publish f
 func plain[T any](changed func(a, b *T) bool, publish func(T), h func(*T) error) func(T) int32 {
 	return func(e T) int32 {
 		before := e
-		if err := h(&e); err != nil {
-			return status(err)
-		}
+		s := status(h(&e))
 		if changed(&before, &e) {
 			publish(e)
 		}
-		return StatusOk
+		return s
 	}
 }
 

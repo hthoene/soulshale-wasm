@@ -836,10 +836,7 @@ pub fn link_host(inst: &mut LinkerInstance<'_, State>) -> wasmtime::Result<()> {
     inst.func_wrap(
         "log",
         |store: StoreContextMut<'_, State>, (level, message): (u32, String)| {
-            if let Some(l) = crate::layer() {
-                let level = level.clamp(1, 5);
-                crate::native::log(l.root, store.data().child, level, &message);
-            }
+            store.data().log.write(level.clamp(1, 5), &message);
             Ok(())
         },
     )?;
@@ -967,16 +964,15 @@ pub unsafe fn bytes(b: Bytes) -> Vec<u8> {
     unsafe { slice(b.ptr, b.len) }.to_vec()
 }
 
-/// The most elements of a list a guest may ask the host to fill.
-const MAX_FILL: u32 = 1 << 24;
-
-/// A zeroed buffer for a list the host fills.
-pub fn zeroed_vec<T: Copy>(len: u32) -> Result<Vec<T>, Fail> {
-    if len > MAX_FILL {
-        return Err(Fail::new(
-            status::LIMIT,
-            "a list longer than 16777216 elements",
-        ));
+/// A zeroed buffer for a list the host fills: no larger than what the guest itself could take.
+pub fn zeroed_vec<T: Copy>(cx: &Cx<'_>, len: u32) -> Result<Vec<T>, Fail> {
+    let max = cx.state.limits.max_memory;
+    if (len as usize).saturating_mul(size_of::<T>()) > max {
+        return Err(quota::limit(format!(
+            "a list of {len} elements is larger than the memory of this plugin ({} MiB); ask for \
+             fewer at once",
+            max >> 20
+        )));
     }
     // SAFETY: only types for which all zero bits are a value are filled (checked by the
     // generator: `Ty::zero_valid`).
