@@ -1316,6 +1316,8 @@ public final class Abi {
         public static final int PLAYER_UNTRACK_ENTITY = 324;
         /** {@code event::BLOCK_COMMAND} */
         public static final int BLOCK_COMMAND = 325;
+        /** {@code event::PLAYER_RESPAWN_LOCATION} */
+        public static final int PLAYER_RESPAWN_LOCATION = 326;
         /** {@code event::PLAYER_FOOD_LEVEL_CHANGE} */
         public static final int PLAYER_FOOD_LEVEL_CHANGE = 291;
         /** {@code event::PLAYER_BUCKET} */
@@ -3802,6 +3804,19 @@ public final class Abi {
         public static final int FAILED_RELOAD = 6;
         /** {@code resource_pack_status::DISCARDED} */
         public static final int DISCARDED = 7;
+    }
+
+    /** The constants {@code respawn_reason::…}. */
+    public static final class RespawnReason {
+        private RespawnReason() {
+        }
+
+        /** {@code respawn_reason::DEATH} */
+        public static final int DEATH = 0;
+        /** {@code respawn_reason::END_PORTAL} */
+        public static final int END_PORTAL = 1;
+        /** {@code respawn_reason::PLUGIN} */
+        public static final int PLUGIN = 2;
     }
 
     /** The constants {@code rotation::…}. */

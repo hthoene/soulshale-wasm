@@ -14,7 +14,7 @@
 //     soulshale:commands@2.8.0
 //     soulshale:data@2.8.0
 //     soulshale:entities@2.24.0
-//     soulshale:events@2.44.0
+//     soulshale:events@2.45.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:network@2.6.0
 //     soulshale:services@2.1.0
@@ -1316,6 +1316,15 @@ func wasm_export_soulshale_guest_callbacks_on_player_death_event(arg0 int32, arg
 func wasm_export_soulshale_guest_callbacks_on_player_world_event(arg0 int32, arg1 int64, arg2 int32, arg3 int32, arg4 int64, arg5 int64, arg6 int32, arg7 int32, arg8 int32, arg9 int32, arg10 float64, arg11 float64, arg12 float64, arg13 float32, arg14 float32) int32 {
 
 	result := export_soulshale_guest_callbacks.OnPlayerWorldEvent(uint32(arg0), uint64(arg1), soulshale_events_api.PlayerWorldEvent{Header: soulshale_core_types.EventHeader{Kind: uint32(arg2), Cancelled: uint32(arg3)}, Player: soulshale_core_types.Uuid{Hi: uint64(arg4), Lo: uint64(arg5)}, From: soulshale_core_types.WorldHandle{Index: uint32(arg6), Generation: uint32(arg7)}, To: soulshale_core_types.LocationRecord{World: soulshale_core_types.WorldHandle{Index: uint32(arg8), Generation: uint32(arg9)}, Pos: soulshale_core_types.Vec3{X: arg10, Y: arg11, Z: arg12}, Yaw: arg13, Pitch: arg14}})
+	return result
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#on-respawn-location-event
+func wasm_export_soulshale_guest_callbacks_on_respawn_location_event(arg0 uintptr) int32 {
+
+	witRuntime.Unpin()
+	result := export_soulshale_guest_callbacks.OnRespawnLocationEvent(uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 0))), uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), 8))), soulshale_events_api.RespawnLocationEvent{Header: soulshale_core_types.EventHeader{Kind: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 16))), Cancelled: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 20)))}, Player: soulshale_core_types.Uuid{Hi: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), 24))), Lo: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), 32)))}, Reason: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 40))), Bed: (uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(arg0), 44))) != 0), Anchor: (uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(arg0), 45))) != 0), Missing: (uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(arg0), 46))) != 0), Location: soulshale_core_types.LocationRecord{World: soulshale_core_types.WorldHandle{Index: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 48))), Generation: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 52)))}, Pos: soulshale_core_types.Vec3{X: *(*float64)(unsafe.Add(unsafe.Pointer(arg0), 56)), Y: *(*float64)(unsafe.Add(unsafe.Pointer(arg0), 64)), Z: *(*float64)(unsafe.Add(unsafe.Pointer(arg0), 72))}, Yaw: *(*float32)(unsafe.Add(unsafe.Pointer(arg0), 80)), Pitch: *(*float32)(unsafe.Add(unsafe.Pointer(arg0), 84))}})
 	return result
 
 }

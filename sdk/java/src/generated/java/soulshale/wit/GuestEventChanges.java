@@ -608,6 +608,21 @@ public final class GuestEventChanges {
         }
     }
 
+    @org.teavm.interop.Import(module = "soulshale:guest/event-changes", name = "changed-respawn-location-event")
+    private static native void changedRespawnLocationEvent$(int p0, int p1, long p2, long p3, int p4, int p5, int p6, int p7, int p8, int p9, double p10, double p11, double p12, float p13, float p14);
+
+    /**
+     * The changed `respawn-location-event` of the running event.
+     */
+    public static void changedRespawnLocationEvent(soulshale.wit.EventsApi.RespawnLocationEvent event) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            changedRespawnLocationEvent$(event.header.kind, event.header.cancelled, event.player.hi, event.player.lo, event.reason, (event.bed ? 1 : 0), (event.anchor ? 1 : 0), (event.missing ? 1 : 0), event.location.world.index, event.location.world.generation, event.location.pos.x, event.location.pos.y, event.location.pos.z, event.location.yaw, event.location.pitch);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
     @org.teavm.interop.Import(module = "soulshale:guest/event-changes", name = "changed-game-mode-event")
     private static native void changedGameModeEvent$(int p0, int p1, long p2, long p3, int p4, int p5);
 

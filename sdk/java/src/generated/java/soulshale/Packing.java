@@ -2839,6 +2839,27 @@ final class Packing {
             || a.status != b.status;
     }
 
+    static soulshale.wit.EventsApi.RespawnLocationEvent unpackRespawnLocationEvent(Reader r) {
+        soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
+        soulshale.wit.CoreTypes.Uuid f1 = unpackUuid(r);
+        int f2 = r.s32();
+        boolean f3 = r.bool();
+        boolean f4 = r.bool();
+        boolean f5 = r.bool();
+        soulshale.wit.CoreTypes.LocationRecord f6 = unpackLocationRecord(r);
+        return new soulshale.wit.EventsApi.RespawnLocationEvent(f0, f1, f2, f3, f4, f5, f6);
+    }
+
+    static boolean changedRespawnLocationEvent(soulshale.wit.EventsApi.RespawnLocationEvent a, soulshale.wit.EventsApi.RespawnLocationEvent b) {
+        return changedEventHeader(a.header, b.header)
+            || changedUuid(a.player, b.player)
+            || a.reason != b.reason
+            || a.bed != b.bed
+            || a.anchor != b.anchor
+            || a.missing != b.missing
+            || changedLocationRecord(a.location, b.location);
+    }
+
     static soulshale.wit.EventsApi.RestartEvent unpackRestartEvent(Reader r) {
         soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
         int f1 = r.s32();

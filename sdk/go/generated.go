@@ -167,6 +167,7 @@ const EventPlayerAdvancementRevoke uint32 = 322
 const EventPlayerTrackEntity uint32 = 323
 const EventPlayerUntrackEntity uint32 = 324
 const EventBlockCommand uint32 = 325
+const EventPlayerRespawnLocation uint32 = 326
 const EventPlayerFoodLevelChange uint32 = 291
 const EventPlayerBucket uint32 = 292
 const EventPlayerLocaleChange uint32 = 293
@@ -424,6 +425,9 @@ const TeleportCauseEndGateway uint32 = 6
 const TeleportCauseDismount uint32 = 7
 const TeleportCauseNetherPortal uint32 = 8
 const TeleportCauseEndPortal uint32 = 9
+const RespawnReasonDeath uint32 = 0
+const RespawnReasonEndPortal uint32 = 1
+const RespawnReasonPlugin uint32 = 2
 const ResourcePackStatusSuccessfullyLoaded uint32 = 0
 const ResourcePackStatusDeclined uint32 = 1
 const ResourcePackStatusFailedDownload uint32 = 2
@@ -1718,6 +1722,11 @@ func OnPlayerRespawn(h func(e *soulshale_events_api.PlayerWorldEvent) error, opt
 // OnPlayerChangeWorld subscribes h to the events of `event::PLAYER_CHANGE_WORLD`.
 func OnPlayerChangeWorld(h func(e *soulshale_events_api.PlayerWorldEvent) error, opts ...SubscribeOption) (uint64, error) {
 	return subscribe(EventPlayerChangeWorld, plain(changedPlayerWorldEvent, soulshale_guest_event_changes.ChangedPlayerWorldEvent, h), opts)
+}
+
+// OnPlayerRespawnLocation subscribes h to the events of `event::PLAYER_RESPAWN_LOCATION`.
+func OnPlayerRespawnLocation(h func(e *soulshale_events_api.RespawnLocationEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventPlayerRespawnLocation, plain(changedRespawnLocationEvent, soulshale_guest_event_changes.ChangedRespawnLocationEvent, h), opts)
 }
 
 // OnPlayerGameModeChange subscribes h to the events of `event::PLAYER_GAME_MODE_CHANGE`.
@@ -5681,6 +5690,27 @@ func changedResourcePackEvent(a, b *soulshale_events_api.ResourcePackEvent) bool
 		changedUuid(&a.Player, &b.Player) ||
 		changedUuid(&a.Pack, &b.Pack) ||
 		a.Status != b.Status
+}
+
+func unpackRespawnLocationEvent(r *reader) (v soulshale_events_api.RespawnLocationEvent) {
+	v.Header = unpackEventHeader(r)
+	v.Player = unpackUuid(r)
+	v.Reason = r.u32()
+	v.Bed = r.boolean()
+	v.Anchor = r.boolean()
+	v.Missing = r.boolean()
+	v.Location = unpackLocationRecord(r)
+	return
+}
+
+func changedRespawnLocationEvent(a, b *soulshale_events_api.RespawnLocationEvent) bool {
+	return changedEventHeader(&a.Header, &b.Header) ||
+		changedUuid(&a.Player, &b.Player) ||
+		a.Reason != b.Reason ||
+		a.Bed != b.Bed ||
+		a.Anchor != b.Anchor ||
+		a.Missing != b.Missing ||
+		changedLocationRecord(&a.Location, &b.Location)
 }
 
 func unpackRestartEvent(r *reader) (v soulshale_events_api.RestartEvent) {

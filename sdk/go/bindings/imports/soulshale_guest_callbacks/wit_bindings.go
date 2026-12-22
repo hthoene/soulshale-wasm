@@ -14,7 +14,7 @@
 //     soulshale:commands@2.8.0
 //     soulshale:data@2.8.0
 //     soulshale:entities@2.24.0
-//     soulshale:events@2.44.0
+//     soulshale:events@2.45.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:network@2.6.0
 //     soulshale:services@2.1.0
@@ -204,6 +204,7 @@ type RedstoneEvent = soulshale_events_api.RedstoneEvent
 type RegainHealthEvent = soulshale_events_api.RegainHealthEvent
 type ReloadEvent = soulshale_events_api.ReloadEvent
 type ResourcePackEvent = soulshale_events_api.ResourcePackEvent
+type RespawnLocationEvent = soulshale_events_api.RespawnLocationEvent
 type RestartEvent = soulshale_events_api.RestartEvent
 type ResultPrepareEvent = soulshale_events_api.ResultPrepareEvent
 type SculkBloomEvent = soulshale_events_api.SculkBloomEvent

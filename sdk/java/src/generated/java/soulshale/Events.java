@@ -309,6 +309,16 @@ public final class Events {
         return EventSupport.subscribe(Abi.Event.PLAYER_CHANGE_WORLD, EventSupport.plain(Packing::changedPlayerWorldEvent, soulshale.wit.GuestEventChanges::changedPlayerWorldEvent, handler), priority, flags);
     }
 
+    /** Subscribes {@code handler} to {@code event::PLAYER_RESPAWN_LOCATION} at the normal priority. */
+    public static long onPlayerRespawnLocation(Handler<soulshale.wit.EventsApi.RespawnLocationEvent> handler) {
+        return onPlayerRespawnLocation(handler, Abi.Priority.NORMAL, 0);
+    }
+
+    /** Subscribes {@code handler} to {@code event::PLAYER_RESPAWN_LOCATION} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
+    public static long onPlayerRespawnLocation(Handler<soulshale.wit.EventsApi.RespawnLocationEvent> handler, int priority, int flags) {
+        return EventSupport.subscribe(Abi.Event.PLAYER_RESPAWN_LOCATION, EventSupport.plain(Packing::changedRespawnLocationEvent, soulshale.wit.GuestEventChanges::changedRespawnLocationEvent, handler), priority, flags);
+    }
+
     /** Subscribes {@code handler} to {@code event::PLAYER_GAME_MODE_CHANGE} at the normal priority. */
     public static long onPlayerGameModeChange(Handler<soulshale.wit.EventsApi.GameModeEvent> handler) {
         return onPlayerGameModeChange(handler, Abi.Priority.NORMAL, 0);

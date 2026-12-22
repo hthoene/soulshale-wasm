@@ -13,11 +13,11 @@ repository = "https://github.com/hthoene/soulshale-wasm"
 
 [workspace.dependencies]
 # Pinned by commit; a newer ABI: set rev to that commit of dev and run the generator.
-soulshale-abi = { git = "https://github.com/hthoene/soulshale", rev = "4f958648aa0fdd70ec077ab97e9ab17712337aa2" }
-soulshale-plugin = { git = "https://github.com/hthoene/soulshale", rev = "4f958648aa0fdd70ec077ab97e9ab17712337aa2" }
-soulshale-conformance = { git = "https://github.com/hthoene/soulshale", rev = "4f958648aa0fdd70ec077ab97e9ab17712337aa2" }
-soulshale-plugin-host = { git = "https://github.com/hthoene/soulshale", rev = "4f958648aa0fdd70ec077ab97e9ab17712337aa2" }
-soulshale-nbt = { git = "https://github.com/hthoene/soulshale", rev = "4f958648aa0fdd70ec077ab97e9ab17712337aa2" }
+soulshale-abi = { git = "https://github.com/hthoene/soulshale", rev = "282e37086833300d3f947c4486ceb6ddd718111e" }
+soulshale-plugin = { git = "https://github.com/hthoene/soulshale", rev = "282e37086833300d3f947c4486ceb6ddd718111e" }
+soulshale-conformance = { git = "https://github.com/hthoene/soulshale", rev = "282e37086833300d3f947c4486ceb6ddd718111e" }
+soulshale-plugin-host = { git = "https://github.com/hthoene/soulshale", rev = "282e37086833300d3f947c4486ceb6ddd718111e" }
+soulshale-nbt = { git = "https://github.com/hthoene/soulshale", rev = "282e37086833300d3f947c4486ceb6ddd718111e" }
 soulshale-wasm-guest = { path = "crates/guest" }
 soulshale-wasm-manifest = { path = "crates/manifest" }
 soulshale-wasm-gen = { path = "crates/gen" }

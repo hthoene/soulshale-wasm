@@ -46,6 +46,7 @@ package soulshale.wit;
  * - `event::PLAYER_TRACK_ENTITY = 323`
  * - `event::PLAYER_UNTRACK_ENTITY = 324`
  * - `event::BLOCK_COMMAND = 325`
+ * - `event::PLAYER_RESPAWN_LOCATION = 326`
  * - `event::PLAYER_FOOD_LEVEL_CHANGE = 291`
  * - `event::PLAYER_BUCKET = 292`
  * - `event::PLAYER_LOCALE_CHANGE = 293`
@@ -303,6 +304,9 @@ package soulshale.wit;
  * - `teleport_cause::DISMOUNT = 7`
  * - `teleport_cause::NETHER_PORTAL = 8`
  * - `teleport_cause::END_PORTAL = 9`
+ * - `respawn_reason::DEATH = 0`
+ * - `respawn_reason::END_PORTAL = 1`
+ * - `respawn_reason::PLUGIN = 2`
  * - `resource_pack_status::SUCCESSFULLY_LOADED = 0`
  * - `resource_pack_status::DECLINED = 1`
  * - `resource_pack_status::FAILED_DOWNLOAD = 2`
@@ -7137,6 +7141,62 @@ public final class EventsApi {
     }
 
     /**
+     * `PLAYER_RESPAWN_LOCATION`. Since 1.45. The handlers run with the world the player is
+     * still in; items they give the player stay with it, the rest of what a respawn resets
+     * (health, food, effects, experience) does not.
+     */
+    public static final class RespawnLocationEvent {
+        /**
+         * Header (not cancellable).
+         */
+        public soulshale.wit.CoreTypes.EventHeader header;
+        /**
+         * The player.
+         */
+        public soulshale.wit.CoreTypes.Uuid player;
+        /**
+         * One of `respawn_reason`.
+         */
+        public int reason;
+        /**
+         * Whether its bed gives the place.
+         */
+        public boolean bed;
+        /**
+         * Whether its respawn anchor gives the place. The anchor loses a charge after a
+         * death unless a handler changes `location`.
+         */
+        public boolean anchor;
+        /**
+         * Whether its bed or anchor is gone or blocked: the world spawn stands in, the
+         * player is told and loses its respawn point, also when a handler changes
+         * `location`.
+         */
+        public boolean missing;
+        /**
+         * Where the player respawns; changeable, also to another world. A place that is not
+         * finite, outside the world's limits or in a world that is not loaded is ignored:
+         * the player respawns where it would have without the change.
+         */
+        public soulshale.wit.CoreTypes.LocationRecord location;
+
+        /** A record of zero values. */
+        public RespawnLocationEvent() {
+        }
+
+        /** A record of these values. */
+        public RespawnLocationEvent(soulshale.wit.CoreTypes.EventHeader header, soulshale.wit.CoreTypes.Uuid player, int reason, boolean bed, boolean anchor, boolean missing, soulshale.wit.CoreTypes.LocationRecord location) {
+            this.header = header;
+            this.player = player;
+            this.reason = reason;
+            this.bed = bed;
+            this.anchor = anchor;
+            this.missing = missing;
+            this.location = location;
+        }
+    }
+
+    /**
      * Since 1.9. `SERVER_RESTART_SCHEDULE` and `SERVER_RESTART_CANCEL`.
      */
     public static final class RestartEvent {
@@ -8849,7 +8909,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.44.0", name = "subscribe")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.45.0", name = "subscribe")
     private static native void subscribe$(int p0, int p1, int p2, int p3, int p4, long p5, int p6);
 
     /**
@@ -8880,7 +8940,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.44.0", name = "unsubscribe")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.45.0", name = "unsubscribe")
     private static native void unsubscribe$(long p0, int p1);
 
     /**
@@ -8905,7 +8965,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.44.0", name = "kind-of")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.45.0", name = "kind-of")
     private static native void kindOf$(int p0, int p1, int p2);
 
     /**
@@ -8935,7 +8995,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.44.0", name = "fire")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.45.0", name = "fire")
     private static native void fire$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -8969,7 +9029,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.44.0", name = "fired-kinds")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.45.0", name = "fired-kinds")
     private static native void firedKinds$(int p0);
 
     /**
@@ -9004,7 +9064,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.44.0", name = "take-stages")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.45.0", name = "take-stages")
     private static native void takeStages$(int p0, int p1);
 
     /**
@@ -9038,7 +9098,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.44.0", name = "fire-voice")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.45.0", name = "fire-voice")
     private static native void fireVoice$(int p0, long p1, long p2, int p3, int p4);
 
     /**
@@ -9070,7 +9130,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.44.0", name = "set-armed")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.45.0", name = "set-armed")
     private static native void setArmed$(long p0, int p1, int p2);
 
     /**

@@ -367,6 +367,11 @@ func OnPlayerWorldEvent(callback uint32, _ uint64, p0 soulshale_events_api.Playe
 	return get(callback).(func(soulshale_events_api.PlayerWorldEvent) int32)(p0)
 }
 
+// OnRespawnLocationEvent is `on-respawn-location-event`.
+func OnRespawnLocationEvent(callback uint32, _ uint64, p0 soulshale_events_api.RespawnLocationEvent) int32 {
+	return get(callback).(func(soulshale_events_api.RespawnLocationEvent) int32)(p0)
+}
+
 // OnGameModeEvent is `on-game-mode-event`.
 func OnGameModeEvent(callback uint32, _ uint64, p0 soulshale_events_api.GameModeEvent) int32 {
 	return get(callback).(func(soulshale_events_api.GameModeEvent) int32)(p0)

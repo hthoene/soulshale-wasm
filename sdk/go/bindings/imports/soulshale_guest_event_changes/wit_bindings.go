@@ -14,7 +14,7 @@
 //     soulshale:commands@2.8.0
 //     soulshale:data@2.8.0
 //     soulshale:entities@2.24.0
-//     soulshale:events@2.44.0
+//     soulshale:events@2.45.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:network@2.6.0
 //     soulshale:services@2.1.0
@@ -207,6 +207,7 @@ type RedstoneEvent = soulshale_events_api.RedstoneEvent
 type RegainHealthEvent = soulshale_events_api.RegainHealthEvent
 type ReloadEvent = soulshale_events_api.ReloadEvent
 type ResourcePackEvent = soulshale_events_api.ResourcePackEvent
+type RespawnLocationEvent = soulshale_events_api.RespawnLocationEvent
 type RestartEvent = soulshale_events_api.RestartEvent
 type ResultPrepareEvent = soulshale_events_api.ResultPrepareEvent
 type SculkBloomEvent = soulshale_events_api.SculkBloomEvent
@@ -649,6 +650,33 @@ func wasm_import_changed_player_world_event(arg0 int32, arg1 int32, arg2 int64, 
 func ChangedPlayerWorldEvent(event soulshale_events_api.PlayerWorldEvent) {
 
 	wasm_import_changed_player_world_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int64(((event).Player).Hi), int64(((event).Player).Lo), int32(((event).From).Index), int32(((event).From).Generation), int32((((event).To).World).Index), int32((((event).To).World).Generation), (((event).To).Pos).X, (((event).To).Pos).Y, (((event).To).Pos).Z, ((event).To).Yaw, ((event).To).Pitch)
+
+}
+
+//go:wasmimport soulshale:guest/event-changes changed-respawn-location-event
+func wasm_import_changed_respawn_location_event(arg0 int32, arg1 int32, arg2 int64, arg3 int64, arg4 int32, arg5 int32, arg6 int32, arg7 int32, arg8 int32, arg9 int32, arg10 float64, arg11 float64, arg12 float64, arg13 float32, arg14 float32)
+
+func ChangedRespawnLocationEvent(event soulshale_events_api.RespawnLocationEvent) {
+
+	var result int32
+	if (event).Bed {
+		result = 1
+	} else {
+		result = 0
+	}
+	var result0 int32
+	if (event).Anchor {
+		result0 = 1
+	} else {
+		result0 = 0
+	}
+	var result1 int32
+	if (event).Missing {
+		result1 = 1
+	} else {
+		result1 = 0
+	}
+	wasm_import_changed_respawn_location_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int64(((event).Player).Hi), int64(((event).Player).Lo), int32((event).Reason), result, result0, result1, int32((((event).Location).World).Index), int32((((event).Location).World).Generation), (((event).Location).Pos).X, (((event).Location).Pos).Y, (((event).Location).Pos).Z, ((event).Location).Yaw, ((event).Location).Pitch)
 
 }
 
