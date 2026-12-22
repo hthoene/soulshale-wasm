@@ -52,9 +52,6 @@ pub fn read_string(mut call: impl FnMut(*mut StrBuf) -> Status) -> Result<String
         };
         let code = call(&raw mut out);
         if code == status::BUFFER_TOO_SMALL || (code == status::OK && out.len > buf.len()) {
-            if out.len > soulshale_abi::limits::MAX_SNBT as usize * 8 {
-                return Err(status::LIMIT);
-            }
             buf.resize(out.len.max(buf.len() * 2), 0);
             continue;
         }
