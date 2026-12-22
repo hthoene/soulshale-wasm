@@ -8,6 +8,66 @@ public final class Fns {
     private Fns() {
     }
 
+    /** {@code audio-category-fn} */
+    @FunctionalInterface
+    public interface AudioCategoryFn {
+        void run(soulshale.wit.AudioApi.AudioCategorySpec spec) throws Exception;
+    }
+
+    /** {@code audio-category-remove-fn} */
+    @FunctionalInterface
+    public interface AudioCategoryRemoveFn {
+        void run(String id) throws Exception;
+    }
+
+    /** {@code audio-close-fn} */
+    @FunctionalInterface
+    public interface AudioCloseFn {
+        void run(long handle) throws Exception;
+    }
+
+    /** {@code audio-codec-fn} */
+    @FunctionalInterface
+    public interface AudioCodecFn {
+        void run(long codec, byte[] data, int out) throws Exception;
+    }
+
+    /** {@code audio-codec-open-fn} */
+    @FunctionalInterface
+    public interface AudioCodecOpenFn {
+        long run(int kind, int mode, long out) throws Exception;
+    }
+
+    /** {@code audio-frame-fn} */
+    @FunctionalInterface
+    public interface AudioFrameFn {
+        void run(long channel, int format, byte[] data, int flags) throws Exception;
+    }
+
+    /** {@code audio-open-fn} */
+    @FunctionalInterface
+    public interface AudioOpenFn {
+        long run(soulshale.wit.AudioApi.AudioChannelSpec spec, long out) throws Exception;
+    }
+
+    /** {@code audio-state-fn} */
+    @FunctionalInterface
+    public interface AudioStateFn {
+        soulshale.wit.AudioApi.AudioVoiceState run(soulshale.wit.CoreTypes.Uuid player, soulshale.wit.AudioApi.AudioVoiceState out) throws Exception;
+    }
+
+    /** {@code audio-target-fn} */
+    @FunctionalInterface
+    public interface AudioTargetFn {
+        void run(long channel, soulshale.wit.CoreTypes.Uuid player, boolean add) throws Exception;
+    }
+
+    /** {@code audio-update-fn} */
+    @FunctionalInterface
+    public interface AudioUpdateFn {
+        void run(long channel, soulshale.wit.AudioApi.AudioChannelSpec spec) throws Exception;
+    }
+
     /** {@code chat-render-fn} */
     @FunctionalInterface
     public interface ChatRenderFn {

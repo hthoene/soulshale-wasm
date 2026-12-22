@@ -78,7 +78,7 @@ public final class MenuTargetsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:menu-targets/api@2.1.0", name = "identity")
+    @org.teavm.interop.Import(module = "soulshale:menu-targets/api@2.2.0", name = "identity")
     private static native void identity$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -105,7 +105,7 @@ public final class MenuTargetsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:menu-targets/api@2.1.0", name = "open-target")
+    @org.teavm.interop.Import(module = "soulshale:menu-targets/api@2.2.0", name = "open-target")
     private static native void openTarget$(int p0, int p1);
 
     /**
@@ -184,7 +184,7 @@ public final class MenuTargetsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:menu-targets/api@2.1.0", name = "close-target")
+    @org.teavm.interop.Import(module = "soulshale:menu-targets/api@2.2.0", name = "close-target")
     private static native void closeTarget$(long p0, long p1, long p2, int p3);
 
     /**
@@ -211,7 +211,7 @@ public final class MenuTargetsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:menu-targets/api@2.1.0", name = "open-remote")
+    @org.teavm.interop.Import(module = "soulshale:menu-targets/api@2.2.0", name = "open-remote")
     private static native void openRemote$(int p0, int p1);
 
     /**
@@ -290,7 +290,7 @@ public final class MenuTargetsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:menu-targets/api@2.1.0", name = "close-remote")
+    @org.teavm.interop.Import(module = "soulshale:menu-targets/api@2.2.0", name = "close-remote")
     private static native void closeRemote$(long p0, long p1, long p2, int p3);
 
     /**
@@ -301,6 +301,110 @@ public final class MenuTargetsApi {
         try {
             int t1 = soulshale.internal.Canon.alloc(16, 4);
             closeRemote$(player.hi, player.lo, session, t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return (org.teavm.interop.Address.fromInt(t8).getByte() != 0);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:menu-targets/api@2.2.0", name = "prepare-target")
+    private static native void prepareTarget$(int p0, int p1);
+
+    /**
+     * Since 1.2. What a block's menu does before a player sees it, ahead of
+     * `MenuTargets::open_target` with the same target and session, which then does
+     * not do it again: asks the block's lock (`MENU_LOCK`) and prepares a crafter's
+     * result (`CRAFT_PREPARE`). The menu open now stays open. `false` when the block
+     * stays locked; the player was told.
+     */
+    public static boolean prepareTarget(soulshale.wit.CoreTypes.Uuid player, soulshale.wit.MenuTargetsApi.MenuTarget target, String name) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(104, 8);
+            int t2 = t1 + 0;
+            int t3 = t2 + 0;
+            org.teavm.interop.Address.fromInt(t3).putLong(player.hi);
+            int t4 = t2 + 8;
+            org.teavm.interop.Address.fromInt(t4).putLong(player.lo);
+            int t5 = t1 + 16;
+            int t6 = t5 + 0;
+            org.teavm.interop.Address.fromInt(t6).putInt(target.kind);
+            int t7 = t5 + 4;
+            int t8 = t7 + 0;
+            org.teavm.interop.Address.fromInt(t8).putInt(target.world.index);
+            int t9 = t7 + 4;
+            org.teavm.interop.Address.fromInt(t9).putInt(target.world.generation);
+            int t10 = t5 + 16;
+            int t11 = t10 + 0;
+            org.teavm.interop.Address.fromInt(t11).putLong(target.entity.hi);
+            int t12 = t10 + 8;
+            org.teavm.interop.Address.fromInt(t12).putLong(target.entity.lo);
+            int t13 = t5 + 32;
+            int t14 = t13 + 0;
+            org.teavm.interop.Address.fromInt(t14).putInt(target.pos.x);
+            int t15 = t13 + 4;
+            org.teavm.interop.Address.fromInt(t15).putInt(target.pos.y);
+            int t16 = t13 + 8;
+            org.teavm.interop.Address.fromInt(t16).putInt(target.pos.z);
+            int t17 = t5 + 44;
+            int t18 = t17 + 0;
+            org.teavm.interop.Address.fromInt(t18).putInt(target.other.x);
+            int t19 = t17 + 4;
+            org.teavm.interop.Address.fromInt(t19).putInt(target.other.y);
+            int t20 = t17 + 8;
+            org.teavm.interop.Address.fromInt(t20).putInt(target.other.z);
+            int t21 = t5 + 56;
+            org.teavm.interop.Address.fromInt(t21).putInt(target.first);
+            int t22 = t5 + 60;
+            org.teavm.interop.Address.fromInt(t22).putInt(target.second);
+            int t23 = t5 + 64;
+            org.teavm.interop.Address.fromInt(t23).putByte((byte) (target.reachable ? 1 : 0));
+            int t24 = t5 + 72;
+            org.teavm.interop.Address.fromInt(t24).putLong(target.session);
+            int t25 = t1 + 96;
+            int t26 = soulshale.internal.Canon.string(name);
+            org.teavm.interop.Address.fromInt(t25).putInt(t26);
+            org.teavm.interop.Address.fromInt(t25 + 4).putInt(soulshale.internal.Canon.length);
+            int t27 = soulshale.internal.Canon.alloc(16, 4);
+            prepareTarget$(t1, t27);
+            if (org.teavm.interop.Address.fromInt(t27).getByte() != 0) {
+                int t28 = t27 + 4;
+                int t29 = t28 + 0;
+                int t30 = org.teavm.interop.Address.fromInt(t29).getInt();
+                int t31 = t28 + 4;
+                String t32 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t31).getInt(), org.teavm.interop.Address.fromInt(t31 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t33 = new soulshale.wit.CoreTypes.Error(t30, t32);
+                throw new soulshale.SoulshaleException(t33.code, t33.message);
+            }
+            int t34 = t27 + 4;
+            return (org.teavm.interop.Address.fromInt(t34).getByte() != 0);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:menu-targets/api@2.2.0", name = "unlocks")
+    private static native void unlocks$(int p0, int p1, int p2, int p3, int p4, long p5, int p6);
+
+    /**
+     * Since 1.2. Whether `item` unlocks the block at `pos`; also `true` for a block
+     * without a lock.
+     */
+    public static boolean unlocks(soulshale.wit.CoreTypes.WorldHandle world, soulshale.wit.CoreTypes.BlockPos pos, long item) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            unlocks$(world.index, world.generation, pos.x, pos.y, pos.z, item, t1);
             if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
                 int t2 = t1 + 4;
                 int t3 = t2 + 0;

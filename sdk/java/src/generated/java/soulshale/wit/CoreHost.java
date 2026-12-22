@@ -214,6 +214,37 @@ public final class CoreHost {
         }
     }
 
+    @org.teavm.interop.Import(module = "soulshale:core/host@2.3.0", name = "resource-packs-out-add")
+    private static native void resourcePacksOutAdd$(int p0, long p1, long p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11);
+
+    /**
+     * `ResourcePacksOut.add` of the out slot `slot`.
+     */
+    public static void resourcePacksOutAdd(int slot, soulshale.wit.CoreTypes.Uuid id, String url, String hash, soulshale.wit.CoreTypes.Text prompt, boolean required) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.string(url);
+            int t2 = soulshale.internal.Canon.length;
+            int t3 = soulshale.internal.Canon.string(hash);
+            int t4 = soulshale.internal.Canon.length;
+            int t5 = soulshale.internal.Canon.string(prompt.text);
+            int t6 = soulshale.internal.Canon.length;
+            int t7 = soulshale.internal.Canon.alloc(16, 4);
+            resourcePacksOutAdd$(slot, id.hi, id.lo, t1, t2, t3, t4, t5, t6, prompt.format, (required ? 1 : 0), t7);
+            if (org.teavm.interop.Address.fromInt(t7).getByte() != 0) {
+                int t8 = t7 + 4;
+                int t9 = t8 + 0;
+                int t10 = org.teavm.interop.Address.fromInt(t9).getInt();
+                int t11 = t8 + 4;
+                String t12 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t11).getInt(), org.teavm.interop.Address.fromInt(t11 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t13 = new soulshale.wit.CoreTypes.Error(t10, t12);
+                throw new soulshale.SoulshaleException(t13.code, t13.message);
+            }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
     @org.teavm.interop.Import(module = "soulshale:core/host@2.3.0", name = "text-out-set")
     private static native void textOutSet$(int p0, int p1, int p2, int p3, int p4);
 

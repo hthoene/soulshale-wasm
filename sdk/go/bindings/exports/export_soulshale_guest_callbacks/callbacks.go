@@ -6,6 +6,7 @@ package export_soulshale_guest_callbacks
 
 import (
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_ai_api"
+	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_audio_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_commands_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_core_types"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_events_api"
@@ -39,6 +40,56 @@ func LastError() string {
 	s := Failed
 	Failed = ""
 	return s
+}
+
+// AudioCategoryFn is `audio-category-fn`.
+func AudioCategoryFn(callback uint32, _ uint64, p0 soulshale_audio_api.AudioCategorySpec) witTypes.Result[witTypes.Unit, int32] {
+	return get(callback).(func(soulshale_audio_api.AudioCategorySpec) witTypes.Result[witTypes.Unit, int32])(p0)
+}
+
+// AudioCategoryRemoveFn is `audio-category-remove-fn`.
+func AudioCategoryRemoveFn(callback uint32, _ uint64, p0 string) witTypes.Result[witTypes.Unit, int32] {
+	return get(callback).(func(string) witTypes.Result[witTypes.Unit, int32])(p0)
+}
+
+// AudioCloseFn is `audio-close-fn`.
+func AudioCloseFn(callback uint32, _ uint64, p0 uint64) {
+	get(callback).(func(uint64))(p0)
+}
+
+// AudioCodecFn is `audio-codec-fn`.
+func AudioCodecFn(callback uint32, _ uint64, p0 uint64, p1 []uint8, p2 uint32) witTypes.Result[witTypes.Unit, int32] {
+	return get(callback).(func(uint64, []uint8, uint32) witTypes.Result[witTypes.Unit, int32])(p0, p1, p2)
+}
+
+// AudioCodecOpenFn is `audio-codec-open-fn`.
+func AudioCodecOpenFn(callback uint32, _ uint64, p0 uint32, p1 uint32, p2 uint64) witTypes.Result[uint64, int32] {
+	return get(callback).(func(uint32, uint32, uint64) witTypes.Result[uint64, int32])(p0, p1, p2)
+}
+
+// AudioFrameFn is `audio-frame-fn`.
+func AudioFrameFn(callback uint32, _ uint64, p0 uint64, p1 uint32, p2 []uint8, p3 uint32) witTypes.Result[witTypes.Unit, int32] {
+	return get(callback).(func(uint64, uint32, []uint8, uint32) witTypes.Result[witTypes.Unit, int32])(p0, p1, p2, p3)
+}
+
+// AudioOpenFn is `audio-open-fn`.
+func AudioOpenFn(callback uint32, _ uint64, p0 soulshale_audio_api.AudioChannelSpec, p1 uint64) witTypes.Result[uint64, int32] {
+	return get(callback).(func(soulshale_audio_api.AudioChannelSpec, uint64) witTypes.Result[uint64, int32])(p0, p1)
+}
+
+// AudioStateFn is `audio-state-fn`.
+func AudioStateFn(callback uint32, _ uint64, p0 soulshale_core_types.Uuid, p1 soulshale_audio_api.AudioVoiceState) witTypes.Result[soulshale_audio_api.AudioVoiceState, int32] {
+	return get(callback).(func(soulshale_core_types.Uuid, soulshale_audio_api.AudioVoiceState) witTypes.Result[soulshale_audio_api.AudioVoiceState, int32])(p0, p1)
+}
+
+// AudioTargetFn is `audio-target-fn`.
+func AudioTargetFn(callback uint32, _ uint64, p0 uint64, p1 soulshale_core_types.Uuid, p2 bool) witTypes.Result[witTypes.Unit, int32] {
+	return get(callback).(func(uint64, soulshale_core_types.Uuid, bool) witTypes.Result[witTypes.Unit, int32])(p0, p1, p2)
+}
+
+// AudioUpdateFn is `audio-update-fn`.
+func AudioUpdateFn(callback uint32, _ uint64, p0 uint64, p1 soulshale_audio_api.AudioChannelSpec) witTypes.Result[witTypes.Unit, int32] {
+	return get(callback).(func(uint64, soulshale_audio_api.AudioChannelSpec) witTypes.Result[witTypes.Unit, int32])(p0, p1)
 }
 
 // ChatRenderFn is `chat-render-fn`.
@@ -423,6 +474,11 @@ func OnBlockCommandEvent(callback uint32, _ uint64, p0 []uint8) int32 {
 
 // OnUnknownCommandEvent is `on-unknown-command-event`.
 func OnUnknownCommandEvent(callback uint32, _ uint64, p0 []uint8) int32 {
+	return get(callback).(func([]uint8) int32)(p0)
+}
+
+// OnPlayerConfigureEvent is `on-player-configure-event`.
+func OnPlayerConfigureEvent(callback uint32, _ uint64, p0 []uint8) int32 {
 	return get(callback).(func([]uint8) int32)(p0)
 }
 
@@ -854,6 +910,11 @@ func OnBrewEvent(callback uint32, _ uint64, p0 []uint8) int32 {
 // OnResultPrepareEvent is `on-result-prepare-event`.
 func OnResultPrepareEvent(callback uint32, _ uint64, p0 []uint8) int32 {
 	return get(callback).(func([]uint8) int32)(p0)
+}
+
+// OnMenuLockEvent is `on-menu-lock-event`.
+func OnMenuLockEvent(callback uint32, _ uint64, p0 soulshale_events_api.MenuLockEvent) int32 {
+	return get(callback).(func(soulshale_events_api.MenuLockEvent) int32)(p0)
 }
 
 // OnEnchantPrepareEvent is `on-enchant-prepare-event`.

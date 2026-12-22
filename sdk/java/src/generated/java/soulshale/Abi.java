@@ -189,6 +189,87 @@ public final class Abi {
         public static final int ADD_MULTIPLIED_TOTAL = 2;
     }
 
+    /** The constants {@code audio_channel::…}. */
+    public static final class AudioChannel {
+        private AudioChannel() {
+        }
+
+        /** {@code audio_channel::LOCATIONAL} */
+        public static final int LOCATIONAL = 1;
+        /** {@code audio_channel::ENTITY} */
+        public static final int ENTITY = 2;
+        /** {@code audio_channel::STATIC} */
+        public static final int STATIC = 3;
+    }
+
+    /** The constants {@code audio_channel_flag::…}. */
+    public static final class AudioChannelFlag {
+        private AudioChannelFlag() {
+        }
+
+        /** {@code audio_channel_flag::WHISPER} */
+        public static final int WHISPER = 1;
+    }
+
+    /** The constants {@code audio_codec::…}. */
+    public static final class AudioCodec {
+        private AudioCodec() {
+        }
+
+        /** {@code audio_codec::ENCODER} */
+        public static final int ENCODER = 1;
+        /** {@code audio_codec::DECODER} */
+        public static final int DECODER = 2;
+    }
+
+    /** The constants {@code audio_format::…}. */
+    public static final class AudioFormat {
+        private AudioFormat() {
+        }
+
+        /** {@code audio_format::OPUS} */
+        public static final int OPUS = 1;
+        /** {@code audio_format::PCM16} */
+        public static final int PCM16 = 2;
+    }
+
+    /** The constants {@code audio_frame_flag::…}. */
+    public static final class AudioFrameFlag {
+        private AudioFrameFlag() {
+        }
+
+        /** {@code audio_frame_flag::QUEUE} */
+        public static final int QUEUE = 1;
+    }
+
+    /** The constants {@code audio_mode::…}. */
+    public static final class AudioMode {
+        private AudioMode() {
+        }
+
+        /** {@code audio_mode::VOIP} */
+        public static final int VOIP = 0;
+        /** {@code audio_mode::AUDIO} */
+        public static final int AUDIO = 1;
+        /** {@code audio_mode::RESTRICTED_LOWDELAY} */
+        public static final int RESTRICTED_LOWDELAY = 2;
+    }
+
+    /** The constants {@code audio_state::…}. */
+    public static final class AudioState {
+        private AudioState() {
+        }
+
+        /** {@code audio_state::HAS_MOD} */
+        public static final int HAS_MOD = 1;
+        /** {@code audio_state::CONNECTED} */
+        public static final int CONNECTED = 2;
+        /** {@code audio_state::DISABLED} */
+        public static final int DISABLED = 4;
+        /** {@code audio_state::PLASMO} */
+        public static final int PLASMO = 8;
+    }
+
     /** The constants {@code bar_flag::…}. */
     public static final class BarFlag {
         private BarFlag() {
@@ -637,6 +718,19 @@ public final class Abi {
         public static final int GROUPS = 3;
         /** {@code contract::PROTECTION} */
         public static final int PROTECTION = 4;
+        /** {@code contract::AUDIO} */
+        public static final int AUDIO = 5;
+    }
+
+    /** The constants {@code craft_prepare::…}. */
+    public static final class CraftPrepare {
+        private CraftPrepare() {
+        }
+
+        /** {@code craft_prepare::CRAFTER} */
+        public static final int CRAFTER = 1;
+        /** {@code craft_prepare::OPENING} */
+        public static final int OPENING = 2;
     }
 
     /** The constants {@code data_limits::…}. */
@@ -1210,6 +1304,8 @@ public final class Abi {
         public static final int PLAYER_PLUGIN_MESSAGE = 289;
         /** {@code event::PLAYER_CUSTOM_CLICK} */
         public static final int PLAYER_CUSTOM_CLICK = 290;
+        /** {@code event::PLAYER_CONFIGURE} */
+        public static final int PLAYER_CONFIGURE = 320;
         /** {@code event::PLAYER_ADVANCEMENT_CRITERION_REVOKE} */
         public static final int PLAYER_ADVANCEMENT_CRITERION_REVOKE = 321;
         /** {@code event::PLAYER_ADVANCEMENT_REVOKE} */
@@ -1560,6 +1656,8 @@ public final class Abi {
         public static final int LECTERN_PAGE = 1575;
         /** {@code event::TRADE_RESULT_UPDATE} */
         public static final int TRADE_RESULT_UPDATE = 1576;
+        /** {@code event::MENU_LOCK} */
+        public static final int MENU_LOCK = 1577;
         /** {@code event::CHUNK_LOAD} */
         public static final int CHUNK_LOAD = 1793;
         /** {@code event::CHUNK_UNLOAD} */
@@ -4139,6 +4237,29 @@ public final class Abi {
         public static final int NETHER_PORTAL = 8;
         /** {@code teleport_cause::END_PORTAL} */
         public static final int END_PORTAL = 9;
+    }
+
+    /** The constants {@code teleport_flag::…}. */
+    public static final class TeleportFlag {
+        private TeleportFlag() {
+        }
+
+        /** {@code teleport_flag::POSITION_X} */
+        public static final int POSITION_X = 1;
+        /** {@code teleport_flag::POSITION_Y} */
+        public static final int POSITION_Y = 2;
+        /** {@code teleport_flag::POSITION_Z} */
+        public static final int POSITION_Z = 4;
+        /** {@code teleport_flag::VELOCITY_X} */
+        public static final int VELOCITY_X = 32;
+        /** {@code teleport_flag::VELOCITY_Y} */
+        public static final int VELOCITY_Y = 64;
+        /** {@code teleport_flag::VELOCITY_Z} */
+        public static final int VELOCITY_Z = 128;
+        /** {@code teleport_flag::VELOCITY_ROTATION} */
+        public static final int VELOCITY_ROTATION = 256;
+        /** {@code teleport_flag::VEHICLE} */
+        public static final int VEHICLE = 512;
     }
 
     /** The constants {@code text_format::…}. */
