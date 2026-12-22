@@ -101,6 +101,8 @@ pub struct State {
     pub handles: Handles,
     /// The chunks it keeps loaded.
     pub chunks: HashSet<Hold>,
+    /// The host's templates it placed that hold no command.
+    pub plain_templates: HashSet<u64>,
     /// Byte sinks a guest passed in records, by slot (boxed: the sinks point to them while the
     /// map grows).
     #[allow(

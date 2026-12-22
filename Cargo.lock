@@ -1570,6 +1570,9 @@ source = "git+https://github.com/hthoene/soulshale?rev=a609e2e48f6e94fc8b5ad57a5
 name = "soulshale-nbt"
 version = "0.1.0-beta.36"
 source = "git+https://github.com/hthoene/soulshale?rev=a609e2e48f6e94fc8b5ad57a520ee400d2973df6#a609e2e48f6e94fc8b5ad57a520ee400d2973df6"
+dependencies = [
+ "serde_json",
+]
 
 [[package]]
 name = "soulshale-platform"
@@ -1623,6 +1626,9 @@ version = "0.1.1"
 dependencies = [
  "async-trait",
  "bytes",
+ "flate2",
+ "memchr",
+ "serde_json",
  "sha2 0.10.9",
  "soulshale-abi",
  "soulshale-nbt",

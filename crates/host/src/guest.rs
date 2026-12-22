@@ -182,6 +182,11 @@ impl Entry<'_> {
         Cx::new(self.store.data_mut(), false)
     }
 
+    /// The instance's state.
+    pub fn state(&self) -> &State {
+        self.store.data()
+    }
+
     /// The guest's callback exports.
     pub fn exports(&self) -> &Exports {
         self.exports
@@ -511,6 +516,7 @@ impl Guest {
             outs: Vec::new(),
             handles: crate::handles::Handles::default(),
             chunks: std::collections::HashSet::new(),
+            plain_templates: std::collections::HashSet::new(),
             buffers: std::collections::HashMap::new(),
             pack: Vec::new(),
             seq: 0,

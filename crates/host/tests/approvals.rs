@@ -1,6 +1,7 @@
 //! What a guest may do without the owner's approval and what it may not: running commands as
 //! another sender, permission nodes that are not its own, letting refused players in, messages
-//! to a proxy. An older guest whose manifest does not know a capability still loads; the
+//! to a proxy, commands in the data of blocks, entities and items, and the command lines of
+//! others. An older guest whose manifest does not know a capability still loads; the
 //! console names what it lacks once, and `/wasm grant` gives it. A guest never gets a folder
 //! the layer's package uses.
 
@@ -13,13 +14,15 @@
 mod common;
 
 use common::{
-    child, global, host, install, logged, login, player_command, results, run_tasks, server_command,
+    child, global, host, install, logged, login, player_command, results, run_tasks,
+    server_command, sign_change,
 };
 use soulshale_abi::events::event::{PLAYER_LOGIN, PLAYER_PRE_LOGIN};
 use soulshale_abi::{hosting::child_state, status};
 
 const ID: &str = "guest-powers";
-const APPROVALS: [&str; 8] = [
+const APPROVALS: [&str; 9] = [
+    "commands.watch",
     "commands.run",
     "commands.permissions",
     "network.login",
@@ -67,14 +70,36 @@ fn a_guest_needs_approval_for_what_an_operator_does() {
         format!("message BungeeCord {denied}"),
         format!("message powers:sync {}", status::NOT_FOUND),
         format!("run {denied}"),
-        format!("cookies {denied}"),
         format!("storage {denied}"),
         format!("max-players {denied}"),
     ] {
         assert!(r.contains(&line), "{line}: {r:?}");
     }
-    assert_eq!(player_command("help"), None);
-    assert!(!server_command("wasm disable guest-powers"));
+    for (what, command) in [
+        ("command", true),
+        ("spawner", true),
+        ("sign", true),
+        ("function", true),
+        ("chest", false),
+        ("plain-sign", false),
+        ("custom", false),
+        ("plain", false),
+    ] {
+        let mut lines = r
+            .iter()
+            .filter(|l| l.contains(&format!(" {what} ")))
+            .peekable();
+        assert!(lines.peek().is_some(), "{what}: {r:?}");
+        for line in lines {
+            assert_eq!(line.ends_with(&format!(" {denied}")), command, "{line}");
+        }
+    }
+    let plain = Some("[\"plain\",\"\",\"\",\"\"]".to_owned());
+    assert_eq!(sign_change(), plain);
+    assert_eq!(player_command("login secret"), None);
+    assert!(!server_command("help"));
+    let typed = |r: Vec<String>| r.into_iter().filter(|l| l.starts_with("typed ")).count();
+    assert_eq!(typed(results(&dir, ID)), 0);
     let later = Some("later".to_owned());
     assert_eq!(login(PLAYER_LOGIN, true), (true, None, None));
     assert!(results(&dir, ID).contains(&"address ".to_owned()));
@@ -104,6 +129,16 @@ fn a_guest_needs_approval_for_what_an_operator_does() {
     assert!(r.contains(&format!("run {}", status::NOT_FOUND)), "{r:?}");
     assert_eq!(player_command("help").as_deref(), Some("op Alex"));
     assert!(server_command("help"));
+    assert_ne!(sign_change(), plain);
+    // The owner's command stays the owner's.
+    for line in [
+        "wasm disable guest-powers",
+        "execute as @a run wasm:wasm list",
+    ] {
+        assert_eq!(player_command(line), None);
+        assert!(!server_command(line));
+    }
+    assert_eq!(typed(results(&dir, ID)), 1);
     assert_eq!(login(PLAYER_LOGIN, true), (false, None, None));
     assert!(results(&dir, ID).contains(&"address 127.0.0.1".to_owned()));
     let profile = Some("{\"name\":\"Admin\"}".to_owned());

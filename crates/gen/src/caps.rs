@@ -1,7 +1,7 @@
 //! Capabilities: what an operator grants a guest. Each function belongs to one, derived from
 //! its interface and owner (`<area>` for `[global]` and `[host]`, `<area>.read`, `<area>.write`),
 //! except the dangerous ones of [`DANGEROUS`], which have their own, and the calls [`GUARDED`],
-//! [`GUARDED_OUTS`] and [`GUARDED_CANCELS`] describe, which need one more. Dangerous is every
+//! [`GUARDED_EVENTS`], [`GUARDED_OUTS`] and [`GUARDED_CANCELS`] describe, which need one more. Dangerous is every
 //! function that `safe.txt` does not name, and somebody decides for every new function and
 //! every new out field of an event: [`check`] (each build runs it) fails until it is in one of
 //! these lists or in `safe.txt`.
@@ -90,21 +90,48 @@ pub const DANGEROUS: &[(&str, &str, &str)] = &[
 ];
 
 const COMMANDS_RUN: &str = "commands.run";
+const COMMANDS_WATCH: &str = "commands.watch";
+const BLOCKS: &str = "soulshale.blocks";
+const CHUNKS: &str = "soulshale.chunks";
+const ENTITIES: &str = "soulshale.entities";
+const ITEMS: &str = "soulshale.items";
+const STRUCTURES: &str = "soulshale.structures";
 const PROVIDE: &str = "services.provide";
 const COOKIES: &str = "players.cookies";
 
 /// A function that needs one more capability for some arguments.
+#[derive(Clone, Copy)]
 pub struct Guarded {
     /// Its interface.
     pub interface: &'static str,
     /// Its name.
     pub function: &'static str,
-    /// The parameter that decides.
-    pub param: &'static str,
+    /// The parameters that decide, or their fields.
+    pub params: &'static [&'static str],
     /// The function of the layer's `guard` module that says whether the value needs it.
     pub guard: &'static str,
+    /// What such a value is, for the message.
+    pub what: &'static str,
     /// The capability.
     pub capability: &'static str,
+}
+
+/// A function that writes data of blocks, entities or items: a command in it that the server
+/// would run later needs the capability to run commands.
+const fn data(
+    interface: &'static str,
+    function: &'static str,
+    params: &'static [&'static str],
+    guard: &'static str,
+) -> Guarded {
+    Guarded {
+        interface,
+        function,
+        params,
+        guard,
+        what: "a command",
+        capability: COMMANDS_RUN,
+    }
 }
 
 /// Functions that need a dangerous capability for some arguments, checked at each call.
@@ -112,31 +139,88 @@ pub const GUARDED: &[Guarded] = &[
     Guarded {
         interface: "soulshale.commands",
         function: "register_permission",
-        param: "node",
+        params: &["node"],
         guard: "foreign_node",
+        what: "a node that is not the plugin's own",
         capability: "commands.permissions",
     },
     Guarded {
         interface: "soulshale.commands",
         function: "grant",
-        param: "node",
+        params: &["node"],
         guard: "foreign_node",
+        what: "a node that is not the plugin's own",
         capability: "commands.permissions",
     },
     Guarded {
         interface: "soulshale.network",
         function: "send_plugin_message",
-        param: "channel",
+        params: &["channel"],
         guard: "proxy_channel",
+        what: "a channel of the proxy",
         capability: "network.proxy",
     },
-    Guarded {
-        interface: "soulshale.events",
-        function: "subscribe",
-        param: "spec",
-        guard: "cookie_event",
-        capability: COOKIES,
-    },
+    data(BLOCKS, "merge_entity_nbt", &["snbt"], "snbt_command"),
+    data(BLOCKS, "merge_entity_nbt_bytes", &["nbt"], "nbt_command"),
+    data(BLOCKS, "update_state", &["spec.nbt"], "nbt_command"),
+    data(BLOCKS, "act", &["spec.data"], "snbt_command"),
+    data(CHUNKS, "write", &["data.block_entities_in"], "nbt_command"),
+    data(
+        CHUNKS,
+        "write_queued",
+        &["data.block_entities_in"],
+        "nbt_command",
+    ),
+    data(ENTITIES, "merge_nbt", &["snbt"], "snbt_command"),
+    data(ENTITIES, "merge_nbt_bytes", &["nbt"], "nbt_command"),
+    data(ENTITIES, "spawn", &["spec.nbt"], "snbt_command"),
+    data(ENTITIES, "spawn_prepared", &["spec.nbt"], "snbt_command"),
+    data(ENTITIES, "drop_slot", &["spec.nbt"], "snbt_command"),
+    data(ENTITIES, "act", &["spec.data"], "snbt_command"),
+    data(ENTITIES, "act_text", &["spec.data"], "snbt_command"),
+    data(ITEMS, "from_snbt", &["snbt"], "snbt_command"),
+    data(ITEMS, "from_nbt", &["nbt"], "nbt_command"),
+    data(ITEMS, "from_wire", &["wire"], "wire_command"),
+    data(
+        ITEMS,
+        "set_component",
+        &["name", "snbt"],
+        "component_command",
+    ),
+    data(ITEMS, "set_components", &["nbt"], "nbt_command"),
+    data(
+        "soulshale.inventories",
+        "open_menu",
+        &["spec.offers"],
+        "snbt_command",
+    ),
+    data(STRUCTURES, "place", &["template"], "template_command"),
+    data(STRUCTURES, "store", &["template"], "template_command"),
+    data(
+        "soulshale.advancements",
+        "load",
+        &["json"],
+        "reward_function",
+    ),
+];
+
+/// Events a plugin gets only with a dangerous capability: `(kind, capability)`. Without it the
+/// plugin may add handlers, which are not called.
+pub const GUARDED_EVENTS: &[(&str, &str)] = &[
+    ("PLAYER_COMMAND", COMMANDS_WATCH),
+    ("SERVER_COMMAND", COMMANDS_WATCH),
+    ("BLOCK_COMMAND", COMMANDS_WATCH),
+    ("UNKNOWN_COMMAND", COMMANDS_WATCH),
+    ("TAB_COMPLETE", COMMANDS_WATCH),
+    ("COOKIE_RESPONSE", COOKIES),
+];
+
+/// The events with a command line, and its field: no plugin gets those of the layer's own
+/// command, so none can refuse or change them.
+pub const COMMAND_LINES: &[(&str, &str)] = &[
+    ("PLAYER_COMMAND", "text"),
+    ("SERVER_COMMAND", "command"),
+    ("BLOCK_COMMAND", "command"),
 ];
 
 /// Events whose cancellation needs a dangerous capability: `(kind, only taking it back,
@@ -144,7 +228,6 @@ pub const GUARDED: &[Guarded] = &[
 pub const GUARDED_CANCELS: &[(&str, bool, &str)] = &[
     ("PLAYER_PRE_LOGIN", true, "network.login"),
     ("PLAYER_LOGIN", true, "network.login"),
-    ("SERVER_COMMAND", false, COMMANDS_RUN),
     ("SERVER_RESTART_SCHEDULE", false, "server.restart"),
     ("SERVER_BACKUP_START", false, "server.jobs"),
     ("WORLD_PREGEN_START", false, "server.jobs"),
@@ -169,32 +252,60 @@ pub fn is_address(record: &str, field: &str) -> bool {
     field == "address" && WITH_ADDRESS.contains(&record)
 }
 
+/// An entry of [`GUARDED_OUTS`].
+pub type GuardedOut = (
+    &'static str,
+    &'static str,
+    &'static [&'static str],
+    Option<&'static str>,
+    &'static str,
+);
+
 /// Out fields of event records that need a dangerous capability in some event kinds:
-/// `(record, field, kinds, capability)`.
-pub const GUARDED_OUTS: &[(&str, &str, &[&str], &str)] = &[
+/// `(record, field, kinds, the function of the layer's guard module that says whether the text
+/// needs it (always without one), capability)`.
+pub const GUARDED_OUTS: &[GuardedOut] = &[
     (
         "PlayerTextEvent",
         "text_out",
         &["PLAYER_COMMAND"],
+        None,
         COMMANDS_RUN,
     ),
     (
         "ServerCommandEvent",
         "command_out",
         &["SERVER_COMMAND"],
+        None,
         COMMANDS_RUN,
     ),
     (
         "BlockCommandEvent",
         "command_out",
         &["BLOCK_COMMAND"],
+        None,
         COMMANDS_RUN,
     ),
     (
         "LoginEvent",
         "profile_out",
         &["PLAYER_PRE_LOGIN", "PLAYER_LOGIN"],
+        None,
         "network.login",
+    ),
+    (
+        "SignChangeEvent",
+        "lines_out",
+        &["SIGN_CHANGE"],
+        Some("sign_command"),
+        COMMANDS_RUN,
+    ),
+    (
+        "TradeEvent",
+        "trade_out",
+        &["VILLAGER_ACQUIRE_TRADE", "VILLAGER_REPLENISH_TRADE"],
+        Some("trade_command"),
+        COMMANDS_RUN,
     ),
 ];
 
@@ -272,7 +383,7 @@ pub fn check(model: &Model) -> Result<(), String> {
         .chain(
             GUARDED_OUTS
                 .iter()
-                .map(|(r, f, _, _)| format!("events: {r}.{f}")),
+                .map(|(r, f, ..)| format!("events: {r}.{f}")),
         )
         .collect();
     if let Some(twice) = safe.intersection(&decided).next() {
@@ -352,13 +463,19 @@ pub fn table(model: &Model) -> String {
             g.interface, g.function, g.capability
         );
     }
-    for (_, _, kinds, capability) in GUARDED_OUTS {
+    for (_, _, kinds, _, capability) in GUARDED_OUTS {
         for kind in *kinds {
             let _ = writeln!(
                 out,
                 "    (\"soulshale.events\", \"change {kind}\", \"{capability}\", true),"
             );
         }
+    }
+    for (kind, capability) in GUARDED_EVENTS {
+        let _ = writeln!(
+            out,
+            "    (\"soulshale.events\", \"getting {kind}\", \"{capability}\", true),"
+        );
     }
     for (kind, _, capability) in GUARDED_CANCELS {
         let _ = writeln!(
