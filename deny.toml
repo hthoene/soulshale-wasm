@@ -1,0 +1,8 @@
+# cargo-deny: the advisories workflow runs `cargo deny check advisories`.
+
+[graph]
+all-features = true
+
+[advisories]
+version = 2
+yanked = "deny"
