@@ -823,39 +823,49 @@ final class Exports {
             t21.add(soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t23).getInt(), org.teavm.interop.Address.fromInt(t23 + 4).getInt()));
         }
         java.util.List<String> t24 = t21;
-        soulshale.wit.SlotsApi.GenWorld t25 = new soulshale.wit.SlotsApi.GenWorld(t7, t9, t11, t13, t15, t17, t24);
-        int t26 = p0 + 64;
-        int t27 = t26 + 0;
-        long t28 = org.teavm.interop.Address.fromInt(t27).getLong();
-        int t29 = t26 + 8;
-        float t30 = org.teavm.interop.Address.fromInt(t29).getFloat();
-        int t31 = t26 + 12;
-        float t32 = org.teavm.interop.Address.fromInt(t31).getFloat();
-        int t33 = t26 + 16;
-        int t34 = org.teavm.interop.Address.fromInt(t33).getInt();
-        int t35 = t26 + 20;
-        int t36 = org.teavm.interop.Address.fromInt(t35).getInt();
-        soulshale.wit.SlotsApi.DensityInstance t37 = new soulshale.wit.SlotsApi.DensityInstance(t28, t30, t32, t34, t36);
-        int t38 = soulshale.internal.Canon.alloc(32, 8);
+        int t25 = t5 + 48;
+        int t26 = t25 + 0;
+        long t27 = org.teavm.interop.Address.fromInt(t26).getLong();
+        int t28 = t25 + 8;
+        long t29 = org.teavm.interop.Address.fromInt(t28).getLong();
+        soulshale.wit.CoreTypes.Uuid t30 = new soulshale.wit.CoreTypes.Uuid(t27, t29);
+        soulshale.wit.SlotsApi.GenWorld t31 = new soulshale.wit.SlotsApi.GenWorld(t7, t9, t11, t13, t15, t17, t24, t30);
+        int t32 = p0 + 80;
+        int t33 = t32 + 0;
+        long t34 = org.teavm.interop.Address.fromInt(t33).getLong();
+        int t35 = t32 + 8;
+        float t36 = org.teavm.interop.Address.fromInt(t35).getFloat();
+        int t37 = t32 + 12;
+        float t38 = org.teavm.interop.Address.fromInt(t37).getFloat();
+        int t39 = t32 + 16;
+        int t40 = org.teavm.interop.Address.fromInt(t39).getInt();
+        int t41 = t32 + 20;
+        int t42 = org.teavm.interop.Address.fromInt(t41).getInt();
+        int t43 = t32 + 24;
+        long t44 = org.teavm.interop.Address.fromInt(t43).getLong();
+        soulshale.wit.SlotsApi.DensityInstance t45 = new soulshale.wit.SlotsApi.DensityInstance(t34, t36, t38, t40, t42, t44);
+        int t46 = soulshale.internal.Canon.alloc(40, 8);
         try {
-            soulshale.wit.SlotsApi.DensityInstance t39 = ((soulshale.Fns.DensityCreateFn) soulshale.Callbacks.get(t2)).run(t25, t37);
-            org.teavm.interop.Address.fromInt(t38).putByte((byte) 0);
-            int t40 = t38 + 8;
-            int t41 = t40 + 0;
-            org.teavm.interop.Address.fromInt(t41).putLong(t39.instance);
-            int t42 = t40 + 8;
-            org.teavm.interop.Address.fromInt(t42).putFloat(t39.min);
-            int t43 = t40 + 12;
-            org.teavm.interop.Address.fromInt(t43).putFloat(t39.max);
-            int t44 = t40 + 16;
-            org.teavm.interop.Address.fromInt(t44).putInt(t39.axes);
-            int t45 = t40 + 20;
-            org.teavm.interop.Address.fromInt(t45).putInt(t39.flags);
+            soulshale.wit.SlotsApi.DensityInstance t47 = ((soulshale.Fns.DensityCreateFn) soulshale.Callbacks.get(t2)).run(t31, t45);
+            org.teavm.interop.Address.fromInt(t46).putByte((byte) 0);
+            int t48 = t46 + 8;
+            int t49 = t48 + 0;
+            org.teavm.interop.Address.fromInt(t49).putLong(t47.instance);
+            int t50 = t48 + 8;
+            org.teavm.interop.Address.fromInt(t50).putFloat(t47.min);
+            int t51 = t48 + 12;
+            org.teavm.interop.Address.fromInt(t51).putFloat(t47.max);
+            int t52 = t48 + 16;
+            org.teavm.interop.Address.fromInt(t52).putInt(t47.axes);
+            int t53 = t48 + 20;
+            org.teavm.interop.Address.fromInt(t53).putInt(t47.flags);
+            int t54 = t48 + 24;
+            org.teavm.interop.Address.fromInt(t54).putLong(t47.key);
         } catch (Throwable e) {
-            org.teavm.interop.Address.fromInt(t38).putByte((byte) 1);
-            org.teavm.interop.Address.fromInt(t38 + 8).putInt(soulshale.Callbacks.fail(e));
+            org.teavm.interop.Address.fromInt(t46).putByte((byte) 1);
+            org.teavm.interop.Address.fromInt(t46 + 8).putInt(soulshale.Callbacks.fail(e));
         }
-        return t38;
+        return t46;
     }
 
     @org.teavm.interop.Export(name = "cabi_post_soulshale:guest/callbacks#density-create-fn")

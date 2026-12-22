@@ -618,6 +618,10 @@ const UnleashReasonPlayerUnleash uint32 = 1
 const UnleashReasonDistance uint32 = 2
 const UnleashReasonLeashedGone uint32 = 3
 const UnleashReasonUnknown uint32 = 4
+const FailMoveFlagAllowed uint32 = 1
+const FailMoveFlagWarn uint32 = 2
+const FailMoveFlagClipped uint32 = 4
+const FailMoveFlagUnloadedChunk uint32 = 8
 const KnockbackCauseDamage uint32 = 0
 const KnockbackCauseEntityAttack uint32 = 1
 const KnockbackCauseExplosion uint32 = 2
@@ -1265,6 +1269,7 @@ const WorldCreateFlagAmplifiedBase uint32 = 32
 const WorldCreateFlagLargeBiomesBase uint32 = 64
 const WorldFlagLoaded uint32 = 1
 const WorldFlagExtra uint32 = 2
+const WorldFlagFlat uint32 = 4
 const ExplodeFlagBreakBlocks uint32 = 1
 const ExplodeFlagFire uint32 = 2
 const RaytraceFlagBlocks uint32 = 1
@@ -4764,6 +4769,7 @@ func unpackLoginEvent(r *reader) (v soulshale_events_api.LoginEvent) {
 	v.Hostname = r.str()
 	v.Properties = r.str()
 	v.ProfileOut = r.u32()
+	v.HandshakeHost = r.str()
 	return
 }
 
@@ -5786,6 +5792,7 @@ func unpackServerListPingEvent(r *reader) (v soulshale_events_api.ServerListPing
 	v.Version = r.str()
 	v.VersionOut = r.u32()
 	v.Protocol = r.i32()
+	v.HandshakeHost = r.str()
 	return
 }
 
