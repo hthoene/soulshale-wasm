@@ -805,8 +805,6 @@ type CraftPrepareEvent struct {
 	// The result; changeable (write another stack, which the host copies, or change
 	// this one).
 	Result uint64
-	// Since 1.43. Bits of `craft_prepare`.
-	Flags uint32
 }
 
 // Since 1.5. `CRAFTER_CRAFT`.
@@ -1674,10 +1672,6 @@ type LoginEvent struct {
 	// `id` or `name` keeps the player's; a profile with an invalid name or more than
 	// the protocol allows is ignored.
 	ProfileOut uint32
-	// Since 1.46. `hostname` with the host exactly as the client sent it, up to a NUL:
-	// clients since 26.4 append what the player typed when it leads elsewhere
-	// (`mc.example.org.?_o=example.org%3A25565:25565`, Paper's `getHostname`).
-	HandshakeHost string
 }
 
 // `BLOCK_DISPENSE_LOOT` and `LOOT_GENERATE`.
@@ -2574,9 +2568,6 @@ type ServerListPingEvent struct {
 	VersionOut uint32
 	// The protocol version the client compares with its own; changeable.
 	Protocol int32
-	// Since 1.46. `hostname` with the host exactly as the client sent it, up to a NUL
-	// (`LoginEvent::handshake_host`).
-	HandshakeHost string
 }
 
 // `PLAYER_SHEAR_BLOCK`.

@@ -123,11 +123,6 @@ interface api {
         /// (`host:port`, e.g. `mc.example.org:25565`; the target of an `SRV` record), empty
         /// when unknown; present when `size` covers it.
         virtual-host: string,
-        /// Since 1.23. `virtual_host` with the host exactly as the client sent it, up to a
-        /// NUL: clients since 26.4 append what the player typed when it leads elsewhere
-        /// (`mc.example.org.?_o=example.org%3A25565:25565`, Paper's `getVirtualHost`);
-        /// present when `size` covers it.
-        handshake-host: string,
     }
 
     /// Since 1.4. An equipment slot as one player sees it (`send_equipment`).

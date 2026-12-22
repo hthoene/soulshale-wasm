@@ -242,9 +242,6 @@ namespace PluginWorld.wit.Exports.soulshale.guest
     /// <summary><c>on-player-world-event</c></summary>
     public static int OnPlayerWorldEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_47_0.IApiImports.PlayerWorldEvent p0) =>
         ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_47_0.IApiImports.PlayerWorldEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
-    /// <summary><c>on-respawn-location-event</c></summary>
-    public static int OnRespawnLocationEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_47_0.IApiImports.RespawnLocationEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_47_0.IApiImports.RespawnLocationEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-game-mode-event</c></summary>
     public static int OnGameModeEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_47_0.IApiImports.GameModeEvent p0) =>
         ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_47_0.IApiImports.GameModeEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
@@ -310,9 +307,6 @@ namespace PluginWorld.wit.Exports.soulshale.guest
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-unknown-command-event</c></summary>
     public static int OnUnknownCommandEvent(uint callback, ulong user, byte[] p0) =>
-        ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
-    /// <summary><c>on-player-configure-event</c></summary>
-    public static int OnPlayerConfigureEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-voice-event</c></summary>
     public static int OnVoiceEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_47_0.IApiImports.VoiceEvent p0) =>
@@ -572,9 +566,6 @@ namespace PluginWorld.wit.Exports.soulshale.guest
     /// <summary><c>on-result-prepare-event</c></summary>
     public static int OnResultPrepareEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
-    /// <summary><c>on-menu-lock-event</c></summary>
-    public static int OnMenuLockEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_47_0.IApiImports.MenuLockEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_47_0.IApiImports.MenuLockEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-enchant-prepare-event</c></summary>
     public static int OnEnchantPrepareEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
@@ -734,6 +725,15 @@ namespace PluginWorld.wit.Exports.soulshale.guest
     /// <summary><c>on-custom-event</c></summary>
     public static int OnCustomEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    /// <summary><c>on-respawn-location-event</c></summary>
+    public static int OnRespawnLocationEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_47_0.IApiImports.RespawnLocationEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_47_0.IApiImports.RespawnLocationEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    /// <summary><c>on-player-configure-event</c></summary>
+    public static int OnPlayerConfigureEvent(uint callback, ulong user, byte[] p0) =>
+        ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    /// <summary><c>on-menu-lock-event</c></summary>
+    public static int OnMenuLockEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_47_0.IApiImports.MenuLockEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_47_0.IApiImports.MenuLockEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     }
 }
 
@@ -6856,15 +6856,13 @@ namespace Soulshale
         var f1 = UnpackUuid(r);
         var f2 = r.Str();
         var f3 = r.Ulong();
-        var f4 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_47_0.IApiImports.CraftPrepareEvent(f0, f1, f2, f3, f4);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_47_0.IApiImports.CraftPrepareEvent(f0, f1, f2, f3);
     }
 
     internal static bool ChangedCraftPrepareEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_47_0.IApiImports.CraftPrepareEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_47_0.IApiImports.CraftPrepareEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
-        a.result != b.result ||
-        a.flags != b.flags;
+        a.result != b.result;
 
     internal static global::PluginWorld.wit.Imports.soulshale.events.v2_47_0.IApiImports.CrafterCraftEvent UnpackCrafterCraftEvent(Reader r)
     {
@@ -7871,8 +7869,7 @@ namespace Soulshale
         var f7 = r.Str();
         var f8 = r.Str();
         var f9 = r.Uint();
-        var f10 = r.Str();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_47_0.IApiImports.LoginEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8, f9, f10);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_47_0.IApiImports.LoginEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8, f9);
     }
 
     internal static bool ChangedLoginEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_47_0.IApiImports.LoginEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_47_0.IApiImports.LoginEvent b) =>
@@ -8879,8 +8876,7 @@ namespace Soulshale
         var f13 = r.Str();
         var f14 = r.Uint();
         var f15 = r.Int();
-        var f16 = r.Str();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_47_0.IApiImports.ServerListPingEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12, f13, f14, f15, f16);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_47_0.IApiImports.ServerListPingEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12, f13, f14, f15);
     }
 
     internal static bool ChangedServerListPingEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_47_0.IApiImports.ServerListPingEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_47_0.IApiImports.ServerListPingEvent b) =>

@@ -280,7 +280,7 @@ func ChangedLoginEvent(event soulshale_events_api.LoginEvent) {
 	pinner := &runtime.Pinner{}
 	defer pinner.Unpin()
 
-	returnArea := uintptr(witRuntime.Allocate(pinner, (32 + 14*4), 8))
+	returnArea := uintptr(witRuntime.Allocate(pinner, (32 + 12*4), 8))
 	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 0)) = int32(((event).Header).Kind)
 	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)) = int32(((event).Header).Cancelled)
 	*(*int64)(unsafe.Add(unsafe.Pointer(returnArea), 8)) = int64(((event).Player).Hi)
@@ -308,10 +308,6 @@ func ChangedLoginEvent(event soulshale_events_api.LoginEvent) {
 	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (24 + 11*4))) = uint32(uint32(len((event).Properties)))
 	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (24 + 10*4))) = uint32(uintptr(uintptr(utf83)))
 	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), (24 + 12*4))) = int32((event).ProfileOut)
-	utf84 := unsafe.Pointer(unsafe.StringData((event).HandshakeHost))
-	pinner.Pin(utf84)
-	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (24 + 14*4))) = uint32(uint32(len((event).HandshakeHost)))
-	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (24 + 13*4))) = uint32(uintptr(uintptr(utf84)))
 	wasm_import_changed_login_event(returnArea)
 
 }
@@ -657,33 +653,6 @@ func ChangedPlayerWorldEvent(event soulshale_events_api.PlayerWorldEvent) {
 
 }
 
-//go:wasmimport soulshale:guest/event-changes changed-respawn-location-event
-func wasm_import_changed_respawn_location_event(arg0 int32, arg1 int32, arg2 int64, arg3 int64, arg4 int32, arg5 int32, arg6 int32, arg7 int32, arg8 int32, arg9 int32, arg10 float64, arg11 float64, arg12 float64, arg13 float32, arg14 float32)
-
-func ChangedRespawnLocationEvent(event soulshale_events_api.RespawnLocationEvent) {
-
-	var result int32
-	if (event).Bed {
-		result = 1
-	} else {
-		result = 0
-	}
-	var result0 int32
-	if (event).Anchor {
-		result0 = 1
-	} else {
-		result0 = 0
-	}
-	var result1 int32
-	if (event).Missing {
-		result1 = 1
-	} else {
-		result1 = 0
-	}
-	wasm_import_changed_respawn_location_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int64(((event).Player).Hi), int64(((event).Player).Lo), int32((event).Reason), result, result0, result1, int32((((event).Location).World).Index), int32((((event).Location).World).Generation), (((event).Location).Pos).X, (((event).Location).Pos).Y, (((event).Location).Pos).Z, ((event).Location).Yaw, ((event).Location).Pitch)
-
-}
-
 //go:wasmimport soulshale:guest/event-changes changed-game-mode-event
 func wasm_import_changed_game_mode_event(arg0 int32, arg1 int32, arg2 int64, arg3 int64, arg4 int32, arg5 int32)
 
@@ -1021,25 +990,6 @@ func ChangedUnknownCommandEvent(event soulshale_events_api.UnknownCommandEvent) 
 	utf80 := unsafe.Pointer(unsafe.StringData((event).Message))
 	pinner.Pin(utf80)
 	wasm_import_changed_unknown_command_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int64(((event).Player).Hi), int64(((event).Player).Lo), uintptr(utf8), uint32(len((event).Command)), uintptr(utf80), uint32(len((event).Message)), int32((event).MessageOut))
-
-}
-
-//go:wasmimport soulshale:guest/event-changes changed-player-configure-event
-func wasm_import_changed_player_configure_event(arg0 int32, arg1 int32, arg2 int64, arg3 int64, arg4 uintptr, arg5 uint32, arg6 uintptr, arg7 uint32, arg8 uintptr, arg9 uint32, arg10 uintptr, arg11 uint32, arg12 int32, arg13 int64, arg14 int32)
-
-func ChangedPlayerConfigureEvent(event soulshale_events_api.PlayerConfigureEvent) {
-	pinner := &runtime.Pinner{}
-	defer pinner.Unpin()
-
-	utf8 := unsafe.Pointer(unsafe.StringData((event).Name))
-	pinner.Pin(utf8)
-	utf80 := unsafe.Pointer(unsafe.StringData((event).Address))
-	pinner.Pin(utf80)
-	utf81 := unsafe.Pointer(unsafe.StringData((event).Hostname))
-	pinner.Pin(utf81)
-	utf82 := unsafe.Pointer(unsafe.StringData((event).Locale))
-	pinner.Pin(utf82)
-	wasm_import_changed_player_configure_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int64(((event).Player).Hi), int64(((event).Player).Lo), uintptr(utf8), uint32(len((event).Name)), uintptr(utf80), uint32(len((event).Address)), uintptr(utf81), uint32(len((event).Hostname)), uintptr(utf82), uint32(len((event).Locale)), (event).Protocol, int64((event).Connection), int32((event).PacksOut))
 
 }
 
@@ -2191,7 +2141,7 @@ func ChangedDragEvent(event soulshale_events_api.DragEvent) {
 }
 
 //go:wasmimport soulshale:guest/event-changes changed-craft-prepare-event
-func wasm_import_changed_craft_prepare_event(arg0 int32, arg1 int32, arg2 int64, arg3 int64, arg4 uintptr, arg5 uint32, arg6 int64, arg7 int32)
+func wasm_import_changed_craft_prepare_event(arg0 int32, arg1 int32, arg2 int64, arg3 int64, arg4 uintptr, arg5 uint32, arg6 int64)
 
 func ChangedCraftPrepareEvent(event soulshale_events_api.CraftPrepareEvent) {
 	pinner := &runtime.Pinner{}
@@ -2199,7 +2149,7 @@ func ChangedCraftPrepareEvent(event soulshale_events_api.CraftPrepareEvent) {
 
 	utf8 := unsafe.Pointer(unsafe.StringData((event).Recipe))
 	pinner.Pin(utf8)
-	wasm_import_changed_craft_prepare_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int64(((event).Player).Hi), int64(((event).Player).Lo), uintptr(utf8), uint32(len((event).Recipe)), int64((event).Result), int32((event).Flags))
+	wasm_import_changed_craft_prepare_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int64(((event).Player).Hi), int64(((event).Player).Lo), uintptr(utf8), uint32(len((event).Recipe)), int64((event).Result))
 
 }
 
@@ -2301,27 +2251,6 @@ func ChangedResultPrepareEvent(event soulshale_events_api.ResultPrepareEvent) {
 	utf8 := unsafe.Pointer(unsafe.StringData((event).MenuType))
 	pinner.Pin(utf8)
 	wasm_import_changed_result_prepare_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int64(((event).Player).Hi), int64(((event).Player).Lo), uintptr(utf8), uint32(len((event).MenuType)), int64((event).Result))
-
-}
-
-//go:wasmimport soulshale:guest/event-changes changed-menu-lock-event
-func wasm_import_changed_menu_lock_event(arg0 int32, arg1 int32, arg2 int64, arg3 int64, arg4 int32, arg5 int32, arg6 int32, arg7 int32, arg8 int32, arg9 int32, arg10 int32)
-
-func ChangedMenuLockEvent(event soulshale_events_api.MenuLockEvent) {
-
-	var result int32
-	if (event).Allowed {
-		result = 1
-	} else {
-		result = 0
-	}
-	var result0 int32
-	if (event).Notify {
-		result0 = 1
-	} else {
-		result0 = 0
-	}
-	wasm_import_changed_menu_lock_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int64(((event).Player).Hi), int64(((event).Player).Lo), int32(((event).World).Index), int32(((event).World).Generation), ((event).Pos).X, ((event).Pos).Y, ((event).Pos).Z, result, result0)
 
 }
 
@@ -3071,7 +3000,7 @@ func ChangedServerListPingEvent(event soulshale_events_api.ServerListPingEvent) 
 	pinner := &runtime.Pinner{}
 	defer pinner.Unpin()
 
-	returnArea := uintptr(witRuntime.Allocate(pinner, (32 + 17*4), 4))
+	returnArea := uintptr(witRuntime.Allocate(pinner, (32 + 15*4), 4))
 	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 0)) = int32(((event).Header).Kind)
 	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)) = int32(((event).Header).Cancelled)
 	utf8 := unsafe.Pointer(unsafe.StringData((event).Address))
@@ -3113,10 +3042,6 @@ func ChangedServerListPingEvent(event soulshale_events_api.ServerListPingEvent) 
 	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (24 + 13*4))) = uint32(uintptr(uintptr(utf84)))
 	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), (24 + 15*4))) = int32((event).VersionOut)
 	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), (28 + 15*4))) = (event).Protocol
-	utf85 := unsafe.Pointer(unsafe.StringData((event).HandshakeHost))
-	pinner.Pin(utf85)
-	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (32 + 16*4))) = uint32(uint32(len((event).HandshakeHost)))
-	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (32 + 15*4))) = uint32(uintptr(uintptr(utf85)))
 	wasm_import_changed_server_list_ping_event(returnArea)
 
 }
@@ -3168,5 +3093,72 @@ func ChangedCustomEvent(event soulshale_events_api.CustomEvent) {
 	data := unsafe.Pointer(unsafe.SliceData((event).Data))
 	pinner.Pin(data)
 	wasm_import_changed_custom_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), uintptr(utf8), uint32(len((event).Name)), uintptr(utf80), uint32(len((event).Source)), uintptr(data), uint32(len((event).Data)))
+
+}
+
+//go:wasmimport soulshale:guest/event-changes changed-respawn-location-event
+func wasm_import_changed_respawn_location_event(arg0 int32, arg1 int32, arg2 int64, arg3 int64, arg4 int32, arg5 int32, arg6 int32, arg7 int32, arg8 int32, arg9 int32, arg10 float64, arg11 float64, arg12 float64, arg13 float32, arg14 float32)
+
+func ChangedRespawnLocationEvent(event soulshale_events_api.RespawnLocationEvent) {
+
+	var result int32
+	if (event).Bed {
+		result = 1
+	} else {
+		result = 0
+	}
+	var result0 int32
+	if (event).Anchor {
+		result0 = 1
+	} else {
+		result0 = 0
+	}
+	var result1 int32
+	if (event).Missing {
+		result1 = 1
+	} else {
+		result1 = 0
+	}
+	wasm_import_changed_respawn_location_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int64(((event).Player).Hi), int64(((event).Player).Lo), int32((event).Reason), result, result0, result1, int32((((event).Location).World).Index), int32((((event).Location).World).Generation), (((event).Location).Pos).X, (((event).Location).Pos).Y, (((event).Location).Pos).Z, ((event).Location).Yaw, ((event).Location).Pitch)
+
+}
+
+//go:wasmimport soulshale:guest/event-changes changed-player-configure-event
+func wasm_import_changed_player_configure_event(arg0 int32, arg1 int32, arg2 int64, arg3 int64, arg4 uintptr, arg5 uint32, arg6 uintptr, arg7 uint32, arg8 uintptr, arg9 uint32, arg10 uintptr, arg11 uint32, arg12 int32, arg13 int64, arg14 int32)
+
+func ChangedPlayerConfigureEvent(event soulshale_events_api.PlayerConfigureEvent) {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	utf8 := unsafe.Pointer(unsafe.StringData((event).Name))
+	pinner.Pin(utf8)
+	utf80 := unsafe.Pointer(unsafe.StringData((event).Address))
+	pinner.Pin(utf80)
+	utf81 := unsafe.Pointer(unsafe.StringData((event).Hostname))
+	pinner.Pin(utf81)
+	utf82 := unsafe.Pointer(unsafe.StringData((event).Locale))
+	pinner.Pin(utf82)
+	wasm_import_changed_player_configure_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int64(((event).Player).Hi), int64(((event).Player).Lo), uintptr(utf8), uint32(len((event).Name)), uintptr(utf80), uint32(len((event).Address)), uintptr(utf81), uint32(len((event).Hostname)), uintptr(utf82), uint32(len((event).Locale)), (event).Protocol, int64((event).Connection), int32((event).PacksOut))
+
+}
+
+//go:wasmimport soulshale:guest/event-changes changed-menu-lock-event
+func wasm_import_changed_menu_lock_event(arg0 int32, arg1 int32, arg2 int64, arg3 int64, arg4 int32, arg5 int32, arg6 int32, arg7 int32, arg8 int32, arg9 int32, arg10 int32)
+
+func ChangedMenuLockEvent(event soulshale_events_api.MenuLockEvent) {
+
+	var result int32
+	if (event).Allowed {
+		result = 1
+	} else {
+		result = 0
+	}
+	var result0 int32
+	if (event).Notify {
+		result0 = 1
+	} else {
+		result0 = 0
+	}
+	wasm_import_changed_menu_lock_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int64(((event).Player).Hi), int64(((event).Player).Lo), int32(((event).World).Index), int32(((event).World).Generation), ((event).Pos).X, ((event).Pos).Y, ((event).Pos).Z, result, result0)
 
 }

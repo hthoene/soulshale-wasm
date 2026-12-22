@@ -777,19 +777,13 @@ public final class WorldsApi {
          * was first loaded.
          */
         public String dimensionDir;
-        /**
-         * Since 1.20, present when `size` covers it. The UUID plugins know the world by
-         * (Bukkit's `World.getUID`): the one Paper keeps in its folder. It stays the same
-         * over restarts. Nil before the world was first loaded.
-         */
-        public soulshale.wit.CoreTypes.Uuid uid;
 
         /** A record of zero values. */
         public WorldInfo() {
         }
 
         /** A record of these values. */
-        public WorldInfo(soulshale.wit.CoreTypes.WorldHandle world, int environment, int flags, long seed, String dimension, String folder, int minY, int height, String dimensionType, String dimensionDir, soulshale.wit.CoreTypes.Uuid uid) {
+        public WorldInfo(soulshale.wit.CoreTypes.WorldHandle world, int environment, int flags, long seed, String dimension, String folder, int minY, int height, String dimensionType, String dimensionDir) {
             this.world = world;
             this.environment = environment;
             this.flags = flags;
@@ -800,7 +794,6 @@ public final class WorldsApi {
             this.height = height;
             this.dimensionType = dimensionType;
             this.dimensionDir = dimensionDir;
-            this.uid = uid;
         }
     }
 
@@ -867,7 +860,7 @@ public final class WorldsApi {
             int t10 = soulshale.internal.Canon.count(org.teavm.interop.Address.fromInt(t8 + 4).getInt());
             java.util.ArrayList<soulshale.wit.WorldsApi.WorldInfo> t11 = new java.util.ArrayList<>(t10);
             for (int t12 = 0; t12 < t10; t12++) {
-                int t13 = t9 + t12 * 80;
+                int t13 = t9 + t12 * 64;
                 int t14 = t13 + 0;
                 int t15 = t14 + 0;
                 int t16 = org.teavm.interop.Address.fromInt(t15).getInt();
@@ -892,13 +885,7 @@ public final class WorldsApi {
                 String t35 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t34).getInt(), org.teavm.interop.Address.fromInt(t34 + 4).getInt());
                 int t36 = t13 + 56;
                 String t37 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t36).getInt(), org.teavm.interop.Address.fromInt(t36 + 4).getInt());
-                int t38 = t13 + 64;
-                int t39 = t38 + 0;
-                long t40 = org.teavm.interop.Address.fromInt(t39).getLong();
-                int t41 = t38 + 8;
-                long t42 = org.teavm.interop.Address.fromInt(t41).getLong();
-                soulshale.wit.CoreTypes.Uuid t43 = new soulshale.wit.CoreTypes.Uuid(t40, t42);
-                t11.add(new soulshale.wit.WorldsApi.WorldInfo(t19, t21, t23, t25, t27, t29, t31, t33, t35, t37, t43));
+                t11.add(new soulshale.wit.WorldsApi.WorldInfo(t19, t21, t23, t25, t27, t29, t31, t33, t35, t37));
             }
             return t11;
         } finally {

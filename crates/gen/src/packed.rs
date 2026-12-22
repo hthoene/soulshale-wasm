@@ -164,6 +164,7 @@ pub fn guest(g: &Gen<'_>, out: &mut String) {
             };
             let _ = writeln!(out, "            {}: {value},", raw_ident(&f.name));
         }
+        g.late_fields(out, r);
         let _ = writeln!(out, "        }})\n    }}\n}}\n");
     }
 }

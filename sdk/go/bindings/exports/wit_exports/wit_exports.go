@@ -450,7 +450,7 @@ func wasm_export_soulshale_guest_callbacks_density_create_fn(arg0 uintptr) uintp
 	}
 
 	witRuntime.Unpin()
-	result3 := export_soulshale_guest_callbacks.DensityCreateFn(uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 0))), uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), 8))), soulshale_slots_api.GenWorld{Dimension: value, MinY: *(*int32)(unsafe.Add(unsafe.Pointer(arg0), (16 + 2*4))), Height: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), (20 + 2*4)))), Seed: *(*int64)(unsafe.Add(unsafe.Pointer(arg0), (24 + 2*4))), Name: value0, GeneratorId: value1, Biomes: result, Uid: soulshale_core_types.Uuid{Hi: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), (32 + 8*4)))), Lo: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), (40 + 8*4))))}}, soulshale_slots_api.DensityInstance{Instance: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), (48 + 8*4)))), Min: *(*float32)(unsafe.Add(unsafe.Pointer(arg0), (56 + 8*4))), Max: *(*float32)(unsafe.Add(unsafe.Pointer(arg0), (60 + 8*4))), Axes: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), (64 + 8*4)))), Flags: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), (68 + 8*4)))), Key: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), (72 + 8*4))))})
+	result3 := export_soulshale_guest_callbacks.DensityCreateFn(uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 0))), uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), 8))), soulshale_slots_api.GenWorld{Dimension: value, MinY: *(*int32)(unsafe.Add(unsafe.Pointer(arg0), (16 + 2*4))), Height: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), (20 + 2*4)))), Seed: *(*int64)(unsafe.Add(unsafe.Pointer(arg0), (24 + 2*4))), Name: value0, GeneratorId: value1, Biomes: result}, soulshale_slots_api.DensityInstance{Instance: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), (32 + 8*4)))), Min: *(*float32)(unsafe.Add(unsafe.Pointer(arg0), (40 + 8*4))), Max: *(*float32)(unsafe.Add(unsafe.Pointer(arg0), (44 + 8*4))), Axes: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), (48 + 8*4)))), Flags: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), (52 + 8*4))))})
 
 	switch result3.Tag() {
 	case witTypes.ResultOk:
@@ -461,7 +461,6 @@ func wasm_export_soulshale_guest_callbacks_density_create_fn(arg0 uintptr) uintp
 		*(*float32)(unsafe.Add(unsafe.Pointer(exportReturnArea), 20)) = (payload).Max
 		*(*int32)(unsafe.Add(unsafe.Pointer(exportReturnArea), 24)) = int32((payload).Axes)
 		*(*int32)(unsafe.Add(unsafe.Pointer(exportReturnArea), 28)) = int32((payload).Flags)
-		*(*int64)(unsafe.Add(unsafe.Pointer(exportReturnArea), 32)) = int64((payload).Key)
 
 	case witTypes.ResultErr:
 		payload := result3.Err()
@@ -1321,15 +1320,6 @@ func wasm_export_soulshale_guest_callbacks_on_player_world_event(arg0 int32, arg
 
 }
 
-//go:wasmexport soulshale:guest/callbacks#on-respawn-location-event
-func wasm_export_soulshale_guest_callbacks_on_respawn_location_event(arg0 uintptr) int32 {
-
-	witRuntime.Unpin()
-	result := export_soulshale_guest_callbacks.OnRespawnLocationEvent(uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 0))), uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), 8))), soulshale_events_api.RespawnLocationEvent{Header: soulshale_core_types.EventHeader{Kind: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 16))), Cancelled: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 20)))}, Player: soulshale_core_types.Uuid{Hi: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), 24))), Lo: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), 32)))}, Reason: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 40))), Bed: (uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(arg0), 44))) != 0), Anchor: (uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(arg0), 45))) != 0), Missing: (uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(arg0), 46))) != 0), Location: soulshale_core_types.LocationRecord{World: soulshale_core_types.WorldHandle{Index: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 48))), Generation: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 52)))}, Pos: soulshale_core_types.Vec3{X: *(*float64)(unsafe.Add(unsafe.Pointer(arg0), 56)), Y: *(*float64)(unsafe.Add(unsafe.Pointer(arg0), 64)), Z: *(*float64)(unsafe.Add(unsafe.Pointer(arg0), 72))}, Yaw: *(*float32)(unsafe.Add(unsafe.Pointer(arg0), 80)), Pitch: *(*float32)(unsafe.Add(unsafe.Pointer(arg0), 84))}})
-	return result
-
-}
-
 //go:wasmexport soulshale:guest/callbacks#on-game-mode-event
 func wasm_export_soulshale_guest_callbacks_on_game_mode_event(arg0 int32, arg1 int64, arg2 int32, arg3 int32, arg4 int64, arg5 int64, arg6 int32, arg7 int32) int32 {
 
@@ -1527,16 +1517,6 @@ func wasm_export_soulshale_guest_callbacks_on_unknown_command_event(arg0 int32, 
 	value := unsafe.Slice((*uint8)(unsafe.Pointer(arg2)), arg3)
 	witRuntime.Unpin()
 	result := export_soulshale_guest_callbacks.OnUnknownCommandEvent(uint32(arg0), uint64(arg1), value)
-	return result
-
-}
-
-//go:wasmexport soulshale:guest/callbacks#on-player-configure-event
-func wasm_export_soulshale_guest_callbacks_on_player_configure_event(arg0 int32, arg1 int64, arg2 uintptr, arg3 uint32) int32 {
-
-	value := unsafe.Slice((*uint8)(unsafe.Pointer(arg2)), arg3)
-	witRuntime.Unpin()
-	result := export_soulshale_guest_callbacks.OnPlayerConfigureEvent(uint32(arg0), uint64(arg1), value)
 	return result
 
 }
@@ -2288,14 +2268,6 @@ func wasm_export_soulshale_guest_callbacks_on_result_prepare_event(arg0 int32, a
 
 }
 
-//go:wasmexport soulshale:guest/callbacks#on-menu-lock-event
-func wasm_export_soulshale_guest_callbacks_on_menu_lock_event(arg0 int32, arg1 int64, arg2 int32, arg3 int32, arg4 int64, arg5 int64, arg6 int32, arg7 int32, arg8 int32, arg9 int32, arg10 int32, arg11 int32, arg12 int32) int32 {
-
-	result := export_soulshale_guest_callbacks.OnMenuLockEvent(uint32(arg0), uint64(arg1), soulshale_events_api.MenuLockEvent{Header: soulshale_core_types.EventHeader{Kind: uint32(arg2), Cancelled: uint32(arg3)}, Player: soulshale_core_types.Uuid{Hi: uint64(arg4), Lo: uint64(arg5)}, World: soulshale_core_types.WorldHandle{Index: uint32(arg6), Generation: uint32(arg7)}, Pos: soulshale_core_types.BlockPos{X: arg8, Y: arg9, Z: arg10}, Allowed: (arg11 != 0), Notify: (arg12 != 0)})
-	return result
-
-}
-
 //go:wasmexport soulshale:guest/callbacks#on-enchant-prepare-event
 func wasm_export_soulshale_guest_callbacks_on_enchant_prepare_event(arg0 int32, arg1 int64, arg2 uintptr, arg3 uint32) int32 {
 
@@ -2771,6 +2743,33 @@ func wasm_export_soulshale_guest_callbacks_on_custom_event(arg0 int32, arg1 int6
 	value := unsafe.Slice((*uint8)(unsafe.Pointer(arg2)), arg3)
 	witRuntime.Unpin()
 	result := export_soulshale_guest_callbacks.OnCustomEvent(uint32(arg0), uint64(arg1), value)
+	return result
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#on-respawn-location-event
+func wasm_export_soulshale_guest_callbacks_on_respawn_location_event(arg0 uintptr) int32 {
+
+	witRuntime.Unpin()
+	result := export_soulshale_guest_callbacks.OnRespawnLocationEvent(uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 0))), uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), 8))), soulshale_events_api.RespawnLocationEvent{Header: soulshale_core_types.EventHeader{Kind: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 16))), Cancelled: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 20)))}, Player: soulshale_core_types.Uuid{Hi: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), 24))), Lo: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), 32)))}, Reason: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 40))), Bed: (uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(arg0), 44))) != 0), Anchor: (uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(arg0), 45))) != 0), Missing: (uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(arg0), 46))) != 0), Location: soulshale_core_types.LocationRecord{World: soulshale_core_types.WorldHandle{Index: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 48))), Generation: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 52)))}, Pos: soulshale_core_types.Vec3{X: *(*float64)(unsafe.Add(unsafe.Pointer(arg0), 56)), Y: *(*float64)(unsafe.Add(unsafe.Pointer(arg0), 64)), Z: *(*float64)(unsafe.Add(unsafe.Pointer(arg0), 72))}, Yaw: *(*float32)(unsafe.Add(unsafe.Pointer(arg0), 80)), Pitch: *(*float32)(unsafe.Add(unsafe.Pointer(arg0), 84))}})
+	return result
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#on-player-configure-event
+func wasm_export_soulshale_guest_callbacks_on_player_configure_event(arg0 int32, arg1 int64, arg2 uintptr, arg3 uint32) int32 {
+
+	value := unsafe.Slice((*uint8)(unsafe.Pointer(arg2)), arg3)
+	witRuntime.Unpin()
+	result := export_soulshale_guest_callbacks.OnPlayerConfigureEvent(uint32(arg0), uint64(arg1), value)
+	return result
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#on-menu-lock-event
+func wasm_export_soulshale_guest_callbacks_on_menu_lock_event(arg0 int32, arg1 int64, arg2 int32, arg3 int32, arg4 int64, arg5 int64, arg6 int32, arg7 int32, arg8 int32, arg9 int32, arg10 int32, arg11 int32, arg12 int32) int32 {
+
+	result := export_soulshale_guest_callbacks.OnMenuLockEvent(uint32(arg0), uint64(arg1), soulshale_events_api.MenuLockEvent{Header: soulshale_core_types.EventHeader{Kind: uint32(arg2), Cancelled: uint32(arg3)}, Player: soulshale_core_types.Uuid{Hi: uint64(arg4), Lo: uint64(arg5)}, World: soulshale_core_types.WorldHandle{Index: uint32(arg6), Generation: uint32(arg7)}, Pos: soulshale_core_types.BlockPos{X: arg8, Y: arg9, Z: arg10}, Allowed: (arg11 != 0), Notify: (arg12 != 0)})
 	return result
 
 }

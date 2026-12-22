@@ -337,10 +337,6 @@ interface api {
         /// default world's overworld (Paper's `World.getWorldPath`). Empty before the world
         /// was first loaded.
         dimension-dir: string,
-        /// Since 1.20, present when `size` covers it. The UUID plugins know the world by
-        /// (Bukkit's `World.getUID`): the one Paper keeps in its folder. It stays the same
-        /// over restarts. Nil before the world was first loaded.
-        uid: uuid,
     }
 
     /// The worlds, loaded or not, in index order.

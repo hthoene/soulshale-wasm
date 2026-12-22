@@ -212,20 +212,13 @@ public final class PlayersApi {
          * when unknown; present when `size` covers it.
          */
         public String virtualHost;
-        /**
-         * Since 1.23. `virtual_host` with the host exactly as the client sent it, up to a
-         * NUL: clients since 26.4 append what the player typed when it leads elsewhere
-         * (`mc.example.org.?_o=example.org%3A25565:25565`, Paper's `getVirtualHost`);
-         * present when `size` covers it.
-         */
-        public String handshakeHost;
 
         /** A record of zero values. */
         public ClientInfo() {
         }
 
         /** A record of these values. */
-        public ClientInfo(int edition, int protocol, int flags, int inputMode, int deviceOs, String version, String brand, String address, String virtualHost, String handshakeHost) {
+        public ClientInfo(int edition, int protocol, int flags, int inputMode, int deviceOs, String version, String brand, String address, String virtualHost) {
             this.edition = edition;
             this.protocol = protocol;
             this.flags = flags;
@@ -235,7 +228,6 @@ public final class PlayersApi {
             this.brand = brand;
             this.address = address;
             this.virtualHost = virtualHost;
-            this.handshakeHost = handshakeHost;
         }
     }
 
@@ -874,7 +866,7 @@ public final class PlayersApi {
             int t10 = soulshale.internal.Canon.count(org.teavm.interop.Address.fromInt(t8 + 4).getInt());
             java.util.ArrayList<soulshale.wit.PlayersApi.ClientInfo> t11 = new java.util.ArrayList<>(t10);
             for (int t12 = 0; t12 < t10; t12++) {
-                int t13 = t9 + t12 * 60;
+                int t13 = t9 + t12 * 52;
                 int t14 = t13 + 0;
                 int t15 = org.teavm.interop.Address.fromInt(t14).getInt();
                 int t16 = t13 + 4;
@@ -893,9 +885,7 @@ public final class PlayersApi {
                 String t29 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t28).getInt(), org.teavm.interop.Address.fromInt(t28 + 4).getInt());
                 int t30 = t13 + 44;
                 String t31 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t30).getInt(), org.teavm.interop.Address.fromInt(t30 + 4).getInt());
-                int t32 = t13 + 52;
-                String t33 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t32).getInt(), org.teavm.interop.Address.fromInt(t32 + 4).getInt());
-                t11.add(new soulshale.wit.PlayersApi.ClientInfo(t15, t17, t19, t21, t23, t25, t27, t29, t31, t33));
+                t11.add(new soulshale.wit.PlayersApi.ClientInfo(t15, t17, t19, t21, t23, t25, t27, t29, t31));
             }
             return t11;
         } finally {

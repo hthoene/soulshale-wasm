@@ -367,11 +367,6 @@ func OnPlayerWorldEvent(callback uint32, _ uint64, p0 soulshale_events_api.Playe
 	return get(callback).(func(soulshale_events_api.PlayerWorldEvent) int32)(p0)
 }
 
-// OnRespawnLocationEvent is `on-respawn-location-event`.
-func OnRespawnLocationEvent(callback uint32, _ uint64, p0 soulshale_events_api.RespawnLocationEvent) int32 {
-	return get(callback).(func(soulshale_events_api.RespawnLocationEvent) int32)(p0)
-}
-
 // OnGameModeEvent is `on-game-mode-event`.
 func OnGameModeEvent(callback uint32, _ uint64, p0 soulshale_events_api.GameModeEvent) int32 {
 	return get(callback).(func(soulshale_events_api.GameModeEvent) int32)(p0)
@@ -479,11 +474,6 @@ func OnBlockCommandEvent(callback uint32, _ uint64, p0 []uint8) int32 {
 
 // OnUnknownCommandEvent is `on-unknown-command-event`.
 func OnUnknownCommandEvent(callback uint32, _ uint64, p0 []uint8) int32 {
-	return get(callback).(func([]uint8) int32)(p0)
-}
-
-// OnPlayerConfigureEvent is `on-player-configure-event`.
-func OnPlayerConfigureEvent(callback uint32, _ uint64, p0 []uint8) int32 {
 	return get(callback).(func([]uint8) int32)(p0)
 }
 
@@ -917,11 +907,6 @@ func OnResultPrepareEvent(callback uint32, _ uint64, p0 []uint8) int32 {
 	return get(callback).(func([]uint8) int32)(p0)
 }
 
-// OnMenuLockEvent is `on-menu-lock-event`.
-func OnMenuLockEvent(callback uint32, _ uint64, p0 soulshale_events_api.MenuLockEvent) int32 {
-	return get(callback).(func(soulshale_events_api.MenuLockEvent) int32)(p0)
-}
-
 // OnEnchantPrepareEvent is `on-enchant-prepare-event`.
 func OnEnchantPrepareEvent(callback uint32, _ uint64, p0 []uint8) int32 {
 	return get(callback).(func([]uint8) int32)(p0)
@@ -1185,4 +1170,19 @@ func OnReloadEvent(callback uint32, _ uint64, p0 soulshale_events_api.ReloadEven
 // OnCustomEvent is `on-custom-event`.
 func OnCustomEvent(callback uint32, _ uint64, p0 []uint8) int32 {
 	return get(callback).(func([]uint8) int32)(p0)
+}
+
+// OnRespawnLocationEvent is `on-respawn-location-event`.
+func OnRespawnLocationEvent(callback uint32, _ uint64, p0 soulshale_events_api.RespawnLocationEvent) int32 {
+	return get(callback).(func(soulshale_events_api.RespawnLocationEvent) int32)(p0)
+}
+
+// OnPlayerConfigureEvent is `on-player-configure-event`.
+func OnPlayerConfigureEvent(callback uint32, _ uint64, p0 []uint8) int32 {
+	return get(callback).(func([]uint8) int32)(p0)
+}
+
+// OnMenuLockEvent is `on-menu-lock-event`.
+func OnMenuLockEvent(callback uint32, _ uint64, p0 soulshale_events_api.MenuLockEvent) int32 {
+	return get(callback).(func(soulshale_events_api.MenuLockEvent) int32)(p0)
 }

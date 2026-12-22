@@ -2634,22 +2634,17 @@ public final class EventsApi {
          * this one).
          */
         public long result;
-        /**
-         * Since 1.43. Bits of `craft_prepare`.
-         */
-        public int flags;
 
         /** A record of zero values. */
         public CraftPrepareEvent() {
         }
 
         /** A record of these values. */
-        public CraftPrepareEvent(soulshale.wit.CoreTypes.EventHeader header, soulshale.wit.CoreTypes.Uuid player, String recipe, long result, int flags) {
+        public CraftPrepareEvent(soulshale.wit.CoreTypes.EventHeader header, soulshale.wit.CoreTypes.Uuid player, String recipe, long result) {
             this.header = header;
             this.player = player;
             this.recipe = recipe;
             this.result = result;
-            this.flags = flags;
         }
     }
 
@@ -5006,19 +5001,13 @@ public final class EventsApi {
          * the protocol allows is ignored.
          */
         public int profileOut;
-        /**
-         * Since 1.46. `hostname` with the host exactly as the client sent it, up to a NUL:
-         * clients since 26.4 append what the player typed when it leads elsewhere
-         * (`mc.example.org.?_o=example.org%3A25565:25565`, Paper's `getHostname`).
-         */
-        public String handshakeHost;
 
         /** A record of zero values. */
         public LoginEvent() {
         }
 
         /** A record of these values. */
-        public LoginEvent(soulshale.wit.CoreTypes.EventHeader header, soulshale.wit.CoreTypes.Uuid player, String name, String address, int reason, String message, int messageOut, String hostname, String properties, int profileOut, String handshakeHost) {
+        public LoginEvent(soulshale.wit.CoreTypes.EventHeader header, soulshale.wit.CoreTypes.Uuid player, String name, String address, int reason, String message, int messageOut, String hostname, String properties, int profileOut) {
             this.header = header;
             this.player = player;
             this.name = name;
@@ -5029,7 +5018,6 @@ public final class EventsApi {
             this.hostname = hostname;
             this.properties = properties;
             this.profileOut = profileOut;
-            this.handshakeHost = handshakeHost;
         }
     }
 
@@ -7413,18 +7401,13 @@ public final class EventsApi {
          * The protocol version the client compares with its own; changeable.
          */
         public int protocol;
-        /**
-         * Since 1.46. `hostname` with the host exactly as the client sent it, up to a NUL
-         * (`LoginEvent::handshake_host`).
-         */
-        public String handshakeHost;
 
         /** A record of zero values. */
         public ServerListPingEvent() {
         }
 
         /** A record of these values. */
-        public ServerListPingEvent(soulshale.wit.CoreTypes.EventHeader header, String address, String hostname, int clientProtocol, String motd, int motdOut, int online, int max, boolean hidePlayers, String sample, int sampleOut, String favicon, int faviconOut, String version, int versionOut, int protocol, String handshakeHost) {
+        public ServerListPingEvent(soulshale.wit.CoreTypes.EventHeader header, String address, String hostname, int clientProtocol, String motd, int motdOut, int online, int max, boolean hidePlayers, String sample, int sampleOut, String favicon, int faviconOut, String version, int versionOut, int protocol) {
             this.header = header;
             this.address = address;
             this.hostname = hostname;
@@ -7441,7 +7424,6 @@ public final class EventsApi {
             this.version = version;
             this.versionOut = versionOut;
             this.protocol = protocol;
-            this.handshakeHost = handshakeHost;
         }
     }
 

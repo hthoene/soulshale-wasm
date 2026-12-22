@@ -26,3 +26,6 @@ into the plugin's repository. For WebAssembly in particular:
 Everything generated (WIT, host glue, guest adapter, capabilities, SDK bindings) comes from the
 plugin ABI's definition in `soulshale-abi`: change the generator (`crates/gen`), not its output,
 and run `cargo run -p soulshale-wasm-gen -- wit`.
+
+Released shapes never change: `crates/gen/src/released.txt` lists them, the generator only adds to
+it. New data for guests goes into a new function or a new record.

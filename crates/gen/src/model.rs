@@ -276,6 +276,9 @@ pub struct Record {
     pub docs: &'static [&'static str],
     /// Its fields.
     pub fields: Vec<Field>,
+    /// Fields the ABI added after guests were built against the record: only in the native type
+    /// ([`crate::released`]).
+    pub late: Vec<Field>,
     /// Whether it opens with its size.
     pub sized: bool,
 }
@@ -843,6 +846,7 @@ impl Builder {
                     unit,
                     docs: s.docs,
                     fields,
+                    late: Vec::new(),
                 },
             );
         }
@@ -1106,8 +1110,47 @@ impl Model {
         };
         let mut model = model;
         model.renamed = model.collisions();
+        model.keep_released()?;
         model.check()?;
         Ok(model)
+    }
+
+    /// Keeps the released shapes: fields the ABI added to a listed record leave it, and the
+    /// listed event records keep their numbers.
+    fn keep_released(&mut self) -> Result<(), String> {
+        let released = crate::released::records();
+        let names: Vec<String> = self.records.keys().cloned().collect();
+        for name in names {
+            let wit = self.wit_record(&name);
+            let Some(record) = self.records.get_mut(&name) else {
+                continue;
+            };
+            let unit = crate::names::kebab(&record.unit);
+            let Some(fields) = released.get(format!("soulshale:{unit}/{wit}").as_str()) else {
+                continue;
+            };
+            let all = std::mem::take(&mut record.fields);
+            (record.fields, record.late) = all.into_iter().partition(|f| {
+                f.is_size() || fields.contains(&crate::names::kebab(&f.name).as_str())
+            });
+        }
+        // They are left zeroed.
+        for record in self.records.values() {
+            if let Some(f) = record.late.iter().find(|f| !f.ty.zero_valid(self)) {
+                return Err(format!("{}.{} has no empty value", record.name, f.name));
+            }
+        }
+        let numbers = crate::released::events();
+        let mut events = std::mem::take(&mut self.event_records);
+        events.sort_by_key(|e| {
+            let wit = self.wit_record(e);
+            numbers
+                .iter()
+                .position(|n| *n == wit)
+                .unwrap_or(numbers.len())
+        });
+        self.event_records = events;
+        Ok(())
     }
 
     /// Checks what WIT needs: unique names, no cycle between packages.
