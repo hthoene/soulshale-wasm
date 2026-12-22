@@ -4,12 +4,14 @@
 
 use core::ffi::c_void;
 
+use soulshale_abi::events::FormResponseEvent;
+use soulshale_abi::events::event::BEDROCK_FORM_RESPONSE;
 use soulshale_abi::{EventHeader, Str, status};
 
 use crate::glue::{
-    COMMAND_LINES, CommandSpec, Error, GUARDED_CANCELS, GUARDED_EVENTS, GUARDED_OUTS,
+    COMMAND_LINES, CommandSpec, EVENT_NAMES, Error, GUARDED_CANCELS, GUARDED_EVENTS, GUARDED_OUTS,
 };
-use crate::rt::{Cx, Fail};
+use crate::rt::{Callback, Cx, Fail};
 use crate::scan;
 use crate::state::State;
 
@@ -171,15 +173,84 @@ fn gets(state: &State, kind: u32) -> bool {
         .all(|(_, capability, what)| require(state, capability, what).is_ok())
 }
 
-/// Whether a handler of the guest is called with an event: one it may get, and no line of the
-/// layer's own command, so that no guest can refuse or change what the owner says about it.
-pub fn delivered(state: &State, kind: u32, event: *const EventHeader) -> bool {
-    let own = COMMAND_LINES.iter().any(|(k, line)| {
+/// Whether an event is a line of the layer's own command: no guest can refuse or change what
+/// the owner says about it.
+fn own_line(kind: u32, event: *const EventHeader) -> bool {
+    COMMAND_LINES.iter().any(|(k, line)| {
         // SAFETY: the record of the running event, of the kind its header names; the line is
         // the host's string, valid for the callback.
         *k == kind && own_command(&String::from_utf8_lossy(unsafe { line(event).as_bytes() }))
-    });
-    !own && gets(state, kind)
+    })
+}
+
+/// Whether a handler of the guest is called with an event: one it may get, no line of the
+/// layer's own command, and of the answers to forms only those to its own.
+pub fn delivered(state: &State, kind: u32, event: *const EventHeader) -> bool {
+    if own_line(kind, event) || !gets(state, kind) {
+        return false;
+    }
+    if kind != BEDROCK_FORM_RESPONSE {
+        return true;
+    }
+    // SAFETY: the record of the running event; its kind has this record.
+    let answer = unsafe { event.cast::<FormResponseEvent>().as_ref() };
+    let guest = state.guest.upgrade();
+    answer.is_some_and(|a| guest.is_some_and(|g| g.has_form(a.form)))
+}
+
+/// Notes a form the guest sent.
+pub fn sent_form(state: &State, form: u32) {
+    if let Some(guest) = state.guest.upgrade() {
+        guest.sent_form(form);
+    }
+}
+
+/// The kinds of events a manifest wants cancelled while the plugin is crashed.
+pub fn closed_kinds(names: &[String]) -> Result<Vec<u32>, String> {
+    let kind = |name: &String| {
+        let found = EVENT_NAMES.iter().find(|(n, _)| n == name);
+        found.map(|(_, k)| *k).ok_or_else(|| {
+            format!(
+                "its `cancel-on-crash` names the unknown event {name} (built for a newer layer?)"
+            )
+        })
+    };
+    names.iter().map(kind).collect()
+}
+
+/// The result of a handler of an event: the event of a guest that crashed (now or before) is
+/// cancelled when its manifest wants that, as far as the guest could cancel it itself.
+pub fn handled(
+    user: *mut c_void,
+    event: *mut EventHeader,
+    r: Result<(), Fail>,
+) -> Result<(), Fail> {
+    if r.is_ok() {
+        return r;
+    }
+    // SAFETY: the host passes back the user data of the registration, and the record of the
+    // running event, exclusive to its handler.
+    let (Some(cb), Some(header)) = (unsafe { user.cast::<Callback>().as_ref() }, unsafe {
+        event.as_mut()
+    }) else {
+        return r;
+    };
+    let guest = &cb.guest;
+    let kind = header.kind;
+    if !guest.guards() {
+        return r;
+    }
+    let has = |capability: &str| guest.granted.iter().any(|c| c == capability);
+    let may = GUARDED_CANCELS
+        .iter()
+        .all(|(k, back, capability, _)| *k != kind || *back || has(capability))
+        && GUARDED_EVENTS
+            .iter()
+            .all(|(k, capability, _)| *k != kind || has(capability));
+    if guest.closed.contains(&kind) && may && !own_line(kind, event) {
+        header.cancelled = 1;
+    }
+    Ok(())
 }
 
 /// Whether a command's name is the layer's, with or without a namespace.

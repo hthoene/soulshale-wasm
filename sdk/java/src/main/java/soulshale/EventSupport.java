@@ -42,32 +42,34 @@ final class EventSupport {
                 Callbacks.failed = "a packed event record shorter than its fields";
                 return Abi.Status.INVALID_ARGUMENT;
             }
-            try {
-                handler.handle(event);
-                // The block is unchanged: unpacking it again gives the record as it came.
-                if (changed.changed(unpack.unpack(new Reader(block)), event)) {
-                    publish.publish(event);
-                }
-            } catch (Throwable e) {
-                return Callbacks.fail(e);
+            int status = run(handler, event);
+            // The block is unchanged: unpacking it again gives the record as it came. What the
+            // handler changed counts also when it failed after that.
+            if (changed.changed(unpack.unpack(new Reader(block)), event)) {
+                publish.publish(event);
             }
-            return Abi.Status.OK;
+            return status;
         };
     }
 
     @SuppressWarnings("unchecked")
     static <T> PlainRun plain(Changed<T> changed, Publish<T> publish, Handler<T> handler) {
         return (event, before) -> {
-            try {
-                handler.handle((T) event);
-                if (changed.changed((T) before, (T) event)) {
-                    publish.publish((T) event);
-                }
-            } catch (Throwable e) {
-                return Callbacks.fail(e);
+            int status = run(handler, (T) event);
+            if (changed.changed((T) before, (T) event)) {
+                publish.publish((T) event);
             }
-            return Abi.Status.OK;
+            return status;
         };
+    }
+
+    private static <T> int run(Handler<T> handler, T event) {
+        try {
+            handler.handle(event);
+        } catch (Throwable e) {
+            return Callbacks.fail(e);
+        }
+        return Abi.Status.OK;
     }
 
     static int runPacked(int callback, byte[] block) {

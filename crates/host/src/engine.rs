@@ -29,6 +29,18 @@ pub fn epoch() -> u64 {
     EPOCH.load(Ordering::Relaxed)
 }
 
+/// The CPU time this thread used; none where the system does not tell.
+pub fn thread_time() -> Option<Duration> {
+    #[cfg(unix)]
+    {
+        let t = rustix::time::clock_gettime(rustix::time::ClockId::ThreadCPUTime);
+        let nanos = u32::try_from(t.tv_nsec).ok()?;
+        Some(Duration::new(u64::try_from(t.tv_sec).ok()?, nanos))
+    }
+    #[cfg(not(unix))]
+    None
+}
+
 /// The engine.
 ///
 /// # Errors
@@ -51,16 +63,17 @@ pub fn engine() -> Result<&'static Engine, String> {
         .map_err(Clone::clone)
 }
 
-/// A guest was loaded: runs the ticker while any are.
-pub fn guest_added() {
+/// A guest is loaded: runs the ticker while any are.
+///
+/// # Errors
+/// The ticker did not start: without it nothing would stop the guest, so it may not run.
+pub fn guest_added() -> Result<(), String> {
+    let engine = engine()?;
     GUESTS.fetch_add(1, Ordering::AcqRel);
     let mut running = TICKER.lock().unwrap_or_else(PoisonError::into_inner);
     if *running {
-        return;
+        return Ok(());
     }
-    let Ok(engine) = engine() else {
-        return;
-    };
     *running = true;
     let spawned = std::thread::Builder::new()
         .name("wasm-epoch".to_owned())
@@ -78,9 +91,14 @@ pub fn guest_added() {
                 engine.increment_epoch();
             }
         });
-    if spawned.is_err() {
+    if let Err(e) = spawned {
         *running = false;
+        GUESTS.fetch_sub(1, Ordering::AcqRel);
+        return Err(format!(
+            "the thread that watches its deadlines did not start: {e}"
+        ));
     }
+    Ok(())
 }
 
 /// A guest was removed.
@@ -88,51 +106,186 @@ pub fn guest_removed() {
     GUESTS.fetch_sub(1, Ordering::AcqRel);
 }
 
+fn hex(digest: impl AsRef<[u8]>) -> String {
+    let digest = digest.as_ref().iter();
+    digest.map(|b| format!("{b:02x}")).collect()
+}
+
 /// The key of a component's compiled code: its SHA-256, this wasmtime and the CPU features.
 fn cache_key(engine: &Engine, bytes: &[u8]) -> String {
     let mut hasher = std::collections::hash_map::DefaultHasher::new();
     engine.precompile_compatibility_hash().hash(&mut hasher);
-    let digest = Sha256::digest(bytes);
-    let hex: String = digest.iter().map(|b| format!("{b:02x}")).collect();
-    format!("{hex}-{:016x}", hasher.finish())
+    format!("{}-{:016x}", hex(Sha256::digest(bytes)), hasher.finish())
 }
 
-/// Compiles a component, or loads its compiled code from the cache in `cache` (written only by
-/// the layer and checked by hash before it is loaded).
+/// The folder of the compiled code. That code runs as part of the server, so the folder and
+/// its files are used only when nobody but the server's user can write them.
+mod cache {
+    use std::fs::{File, Metadata, OpenOptions};
+    use std::io::{self, Read as _, Write as _};
+    use std::path::Path;
+    use std::sync::atomic::{AtomicBool, Ordering};
+
+    #[cfg(unix)]
+    fn private(meta: &Metadata) -> bool {
+        use std::os::unix::fs::MetadataExt as _;
+        let ours = [0, rustix::process::geteuid().as_raw()].contains(&meta.uid());
+        ours && meta.mode() & 0o022 == 0
+    }
+
+    #[cfg(not(unix))]
+    fn private(_: &Metadata) -> bool {
+        true
+    }
+
+    /// Whether the folder may be used; makes it, and closes it for others where it can.
+    pub fn usable(dir: &Path) -> bool {
+        let _ = std::fs::create_dir_all(dir);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt as _;
+            let _ = std::fs::set_permissions(dir, std::fs::Permissions::from_mode(0o700));
+        }
+        let usable = std::fs::metadata(dir).is_ok_and(|m| private(&m));
+        static SAID: AtomicBool = AtomicBool::new(false);
+        if !usable && !SAID.swap(true, Ordering::Relaxed) {
+            crate::native::warn(&format!(
+                "other users can write {}, so compiled code is not kept there and every start \
+                 compiles the plugins again; make it writable only for the server's user",
+                dir.display()
+            ));
+        }
+        usable
+    }
+
+    /// The content of a file nobody else could have written.
+    pub fn read(path: &Path) -> Option<Vec<u8>> {
+        let mut file = File::open(path).ok()?;
+        if !private(&file.metadata().ok()?) {
+            return None;
+        }
+        let mut out = Vec::new();
+        file.read_to_end(&mut out).ok()?;
+        Some(out)
+    }
+
+    /// Writes a file whole, for the server's user only.
+    pub fn write(path: &Path, data: &[u8]) -> io::Result<()> {
+        let mut tmp = path.as_os_str().to_owned();
+        tmp.push(format!(".{}.tmp", std::process::id()));
+        let tmp = std::path::PathBuf::from(tmp);
+        let _ = std::fs::remove_file(&tmp);
+        let mut options = OpenOptions::new();
+        options.write(true).create_new(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt as _;
+            options.mode(0o600);
+        }
+        let written = options.open(&tmp).and_then(|mut f| f.write_all(data));
+        let done = written.and_then(|()| std::fs::rename(&tmp, path));
+        if done.is_err() {
+            let _ = std::fs::remove_file(&tmp);
+        }
+        done
+    }
+}
+
+/// Components compiled ahead ([`prepare`]), by key, until their load takes them.
+static READY: Mutex<Vec<(String, Result<Component, String>)>> = Mutex::new(Vec::new());
+
+/// The compiled code of the cache for `key`.
+fn cached(engine: &Engine, key: &str, cache: &Path) -> Option<Component> {
+    if !cache::usable(cache) {
+        return None;
+    }
+    let code = cache::read(&cache.join(format!("{key}.cwasm")))?;
+    let expected = cache::read(&cache.join(format!("{key}.sha256")))?;
+    if hex(Sha256::digest(&code)).as_bytes() != expected.trim_ascii() {
+        return None;
+    }
+    // SAFETY: the layer wrote this file with `serialize` for this engine (the key holds its
+    // compatibility hash), only the server's user can write it, and its content is the one
+    // whose hash the layer wrote.
+    unsafe { Component::deserialize(engine, &code) }.ok()
+}
+
+/// Compiles a component and keeps its code in the cache.
+fn build(engine: &Engine, key: &str, bytes: &[u8], cache: &Path) -> Result<Component, String> {
+    let component = Component::new(engine, bytes).map_err(|e| format!("{e:#}"))?;
+    if cache::usable(cache)
+        && let Ok(code) = component.serialize()
+        && cache::write(&cache.join(format!("{key}.cwasm")), &code).is_ok()
+    {
+        let sum = hex(Sha256::digest(&code));
+        let _ = cache::write(&cache.join(format!("{key}.sha256")), sum.as_bytes());
+    }
+    Ok(component)
+}
+
+/// Compiles a component, or takes it from [`prepare`] or from the cache in `cache`.
 ///
 /// # Errors
 /// Not a valid component.
 pub fn compile(bytes: &[u8], cache: &Path) -> Result<Component, String> {
     let engine = engine()?;
     let key = cache_key(engine, bytes);
-    let file: PathBuf = cache.join(format!("{key}.cwasm"));
-    let sum = cache.join(format!("{key}.sha256"));
-    if let (Ok(code), Ok(expected)) = (std::fs::read(&file), std::fs::read_to_string(&sum)) {
-        let actual: String = Sha256::digest(&code)
-            .iter()
-            .map(|b| format!("{b:02x}"))
-            .collect();
-        if actual == expected.trim() {
-            // SAFETY: the layer wrote this file with `serialize` for this engine (the key holds
-            // its compatibility hash), and its content is the one whose hash it wrote.
-            if let Ok(c) = unsafe { Component::deserialize(engine, &code) } {
-                return Ok(c);
+    let mut ready = READY.lock().unwrap_or_else(PoisonError::into_inner);
+    if let Some(i) = ready.iter().position(|(k, _)| *k == key) {
+        return ready.swap_remove(i).1;
+    }
+    drop(ready);
+    match cached(engine, &key, cache) {
+        Some(c) => Ok(c),
+        None => build(engine, &key, bytes, cache),
+    }
+}
+
+/// Whether [`compile`] would have to compile the component.
+pub fn needs_compiling(bytes: &[u8], cache: &Path) -> bool {
+    let Ok(engine) = engine() else {
+        return false;
+    };
+    let key = cache_key(engine, bytes);
+    let mut ready = READY.lock().unwrap_or_else(PoisonError::into_inner);
+    if ready.iter().any(|(k, _)| *k == key) {
+        return false;
+    }
+    if let Some(component) = cached(engine, &key, cache) {
+        ready.push((key, Ok(component)));
+        return false;
+    }
+    true
+}
+
+/// Drops what was prepared and not loaded (a plugin that was refused).
+pub fn forget_prepared() {
+    READY.lock().unwrap_or_else(PoisonError::into_inner).clear();
+}
+
+/// Compiles components on a thread of its own while the server ticks, on a few cores, and
+/// calls `then`: their [`compile`] is quick after that. False when the thread did not start.
+pub fn prepare(files: Vec<Vec<u8>>, cache: PathBuf, then: impl FnOnce() + Send + 'static) -> bool {
+    let work = move || {
+        let compile = || {
+            for bytes in files {
+                let Ok(engine) = engine() else { return };
+                let key = cache_key(engine, &bytes);
+                let built = build(engine, &key, &bytes, &cache);
+                let mut ready = READY.lock().unwrap_or_else(PoisonError::into_inner);
+                ready.push((key, built));
             }
+        };
+        let cores = std::thread::available_parallelism().map_or(1, usize::from);
+        let pool = rayon::ThreadPoolBuilder::new().num_threads((cores / 4).clamp(1, 4));
+        match pool.build() {
+            Ok(pool) => pool.install(compile),
+            Err(_) => compile(),
         }
-    }
-    let component = Component::new(engine, bytes).map_err(|e| format!("{e:#}"))?;
-    if let Ok(code) = component.serialize() {
-        let _ = std::fs::create_dir_all(cache);
-        let hash: String = Sha256::digest(&code)
-            .iter()
-            .map(|b| format!("{b:02x}"))
-            .collect();
-        let tmp = cache.join(format!("{key}.tmp"));
-        if std::fs::write(&tmp, &code).is_ok() && std::fs::rename(&tmp, &file).is_ok() {
-            let _ = std::fs::write(&sum, hash);
-        }
-    }
-    Ok(component)
+        then();
+    };
+    let thread = std::thread::Builder::new().name("wasm-compile".to_owned());
+    thread.spawn(work).is_ok()
 }
 
 #[cfg(test)]
@@ -305,6 +458,32 @@ mod tests {
             .section(&exports)
             .section(&code);
         module.finish()
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn code_others_could_have_written_is_not_used() {
+        use std::os::unix::fs::PermissionsExt as _;
+        let dir = std::env::temp_dir().join(format!("wasm-cache-{}", std::process::id()));
+        let mode = |path: &Path, mode| {
+            std::fs::set_permissions(path, std::fs::Permissions::from_mode(mode)).expect("chmod");
+        };
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("a folder");
+        mode(&dir, 0o777);
+        assert!(cache::usable(&dir), "the folder is closed for others");
+        let folder = std::fs::metadata(&dir).expect("it is there");
+        assert_eq!(folder.permissions().mode() & 0o777, 0o700);
+
+        let engine = engine().expect("the engine");
+        let bytes = wasm_encoder::Component::new().finish();
+        let key = cache_key(engine, &bytes);
+        build(engine, &key, &bytes, &dir).expect("an empty component");
+        assert!(cached(engine, &key, &dir).is_some());
+        let code = dir.join(format!("{key}.cwasm"));
+        mode(&code, 0o666);
+        assert!(cached(engine, &key, &dir).is_none());
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

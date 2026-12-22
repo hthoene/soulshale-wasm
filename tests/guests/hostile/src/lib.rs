@@ -204,6 +204,28 @@ fn hoard(ctx: &Ctx<'_>) {
     report(&format!("tasks {}", tasks.is_some_and(|t| t > 9000)));
 }
 
+/// Fills its folder with bytes, makes room again, and fills it with files.
+fn disk() {
+    use std::fs::{OpenOptions, remove_file, write};
+    let chunk = vec![7u8; 64 << 10];
+    let append = |i: usize| {
+        let mut options = OpenOptions::new();
+        let file = options.create(true).append(true);
+        let mut file = file.open(format!("/data/big{}", i % 4))?;
+        file.write_all(&chunk)
+    };
+    let written = (0..64).take_while(|i| append(*i).is_ok()).count();
+    report(&format!("chunks {written}"));
+    report(&format!("reads {}", std::fs::read("/data/big0").is_ok()));
+    for i in 0..4 {
+        remove_file(format!("/data/big{i}")).unwrap();
+    }
+    std::thread::sleep(std::time::Duration::from_millis(1200));
+    report(&format!("again {}", append(0).is_ok()));
+    let made = (0..100).take_while(|i| write(format!("/data/small{i}"), "x").is_ok());
+    report(&format!("files {}", made.count()));
+}
+
 struct Hostile {
     mode: String,
 }
@@ -246,6 +268,15 @@ impl Plugin for Hostile {
                 report(&format!("through {}", std::fs::read("/data/out").is_ok()));
             }
             "powers" => powers(load)?,
+            "disk" => disk(),
+            "forms" => {
+                let sent = raw::bedrock::send_form(Uuid::from_u128(7), "{}");
+                report(&format!("sent {}", sent.unwrap_or_default()));
+                load.on::<event::BedrockFormResponse>().handle(|_, _, e| {
+                    report(&format!("answer {}", e.raw().form));
+                    Ok(())
+                })?;
+            }
             "panic-load" => panic!("a panic in load"),
             _ => {}
         }
@@ -271,6 +302,12 @@ impl Plugin for Hostile {
                 }
                 e.cancel();
                 Ok(())
+            })?;
+        }
+        if mode == "fail" {
+            load.on::<event::PlayerChat>().handle(|_, _, e| {
+                e.cancel();
+                Err(Error::new(soulshale_plugin::ErrorCode::Other, "it fails"))
             })?;
         }
         if mode == "event" || mode == "event-trap" {
@@ -318,6 +355,13 @@ impl Plugin for Hostile {
                     report(&format!("deep {}", deep(0, [0; 64])));
                     Ok(())
                 })?;
+            }
+            "flood" => {
+                println!("\u{1b}[31mred\u{1b}[0m\u{7}");
+                for i in 0..2000 {
+                    println!("flood {i}");
+                    soulshale_plugin::info!("flood {i}\nflood second line");
+                }
             }
             "tasks" => {
                 scheduler::run_on(Owner::Global, 1000, |_| {

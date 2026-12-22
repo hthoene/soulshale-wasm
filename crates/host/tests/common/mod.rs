@@ -20,8 +20,8 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use soulshale_abi::commands::{CommandArg, CommandInvocation, CommandSpec, Sender};
 use soulshale_abi::events::{
-    LoginEvent, PlayerConfigureEvent, PlayerJoinEvent, PlayerTextEvent, ResourcePacksOut,
-    ServerCommandEvent, SubscribeSpec, event,
+    FormResponseEvent, LoginEvent, PlayerConfigureEvent, PlayerJoinEvent, PlayerTextEvent,
+    ResourcePacksOut, ServerCommandEvent, SubscribeSpec, event,
 };
 use soulshale_abi::hosting::{ChildPlugin, Hosting};
 use soulshale_abi::lifecycle::Lifecycle;
@@ -214,6 +214,10 @@ unsafe extern "C" fn root_interface(
         "soulshale.structures" => (
             core::ptr::from_ref(&STRUCTURES).cast(),
             fake::f_structures::TABLE.minor,
+        ),
+        "soulshale.bedrock" => (
+            core::ptr::from_ref(&BEDROCK).cast(),
+            fake::f_bedrock::TABLE.minor,
         ),
         other => match fake::table(other) {
             Some(t) => t,
@@ -461,6 +465,28 @@ pub fn run_tasks(ctx: Ctx) -> usize {
         }
     }
     due.len()
+}
+
+/// Runs the global tasks until `done`, also those that come from another thread.
+pub fn run_until(done: impl Fn() -> bool) {
+    let start = std::time::Instant::now();
+    while !done() {
+        assert!(start.elapsed().as_secs() < 120, "it takes too long");
+        run_tasks(global());
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+}
+
+/// Lets the time of the layer's delayed tasks come; their delays in ticks.
+pub fn skip_delays() -> Vec<u64> {
+    let mut h = host();
+    let delayed = h
+        .tasks
+        .iter_mut()
+        .filter(|t| t.plugin == LAYER && t.spec.delay_ticks > 0);
+    delayed
+        .map(|t| std::mem::take(&mut t.spec.delay_ticks))
+        .collect()
 }
 
 // ---- events ----
@@ -829,6 +855,35 @@ static STRUCTURES: soulshale_abi::structures::Structures = soulshale_abi::struct
     save: save_template,
     ..fake::f_structures::TABLE
 };
+
+unsafe extern "C" fn send_form(_: PluginId, _: Uuid, _: Str, out: *mut u32) -> Status {
+    let mut h = host();
+    h.next += 1;
+    // SAFETY: the caller's place.
+    unsafe { *out = u32::try_from(h.next).unwrap() };
+    status::OK
+}
+
+static BEDROCK: soulshale_abi::bedrock::Bedrock = soulshale_abi::bedrock::Bedrock {
+    send_form,
+    ..fake::f_bedrock::TABLE
+};
+
+/// The player Alex answers the form `form`.
+pub fn answer_form(form: u32) {
+    let mut e = FormResponseEvent {
+        header: EventHeader {
+            size: soulshale_abi::size_of::<FormResponseEvent>(),
+            kind: event::BEDROCK_FORM_RESPONSE,
+            cancelled: 0,
+        },
+        player: Uuid::from_u128(7),
+        form,
+        closed: 0,
+        data: Str::new("[1]"),
+    };
+    fire(&raw mut e.header);
+}
 
 /// Runs `/wasm <args>` as a player (its replies land in `messages`) and answers its result.
 pub fn wasm_command(command: u32, args: &[(&str, &str)]) -> i32 {

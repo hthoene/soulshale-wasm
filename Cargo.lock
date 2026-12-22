@@ -1628,6 +1628,8 @@ dependencies = [
  "bytes",
  "flate2",
  "memchr",
+ "rayon",
+ "rustix",
  "serde_json",
  "sha2 0.10.9",
  "soulshale-abi",

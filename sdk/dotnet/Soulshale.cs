@@ -195,26 +195,30 @@ namespace Soulshale
                 Callbacks.Failed = "a packed event record shorter than its fields";
                 return Abi.Status.InvalidArgument;
             }
-            try
-            {
-                handler(ref e);
-            }
-            catch (Exception x)
-            {
-                return Callbacks.Fail(x);
-            }
-            // The block is unchanged: unpacking it again gives the record as it came.
+            var status = Run(handler, ref e);
+            // The block is unchanged: unpacking it again gives the record as it came. What the
+            // handler changed counts also when it failed after that.
             if (changed(unpack(new Packing.Reader(block)), e))
             {
                 publish(e);
             }
-            return Abi.Status.Ok;
+            return status;
         };
 
         /// <summary>The callback of an event whose record is plain data.</summary>
         internal static Func<T, int> Plain<T>(Func<T, T, bool> changed, Action<T> publish, Handler<T> handler) => e =>
         {
             var before = e;
+            var status = Run(handler, ref e);
+            if (changed(before, e))
+            {
+                publish(e);
+            }
+            return status;
+        };
+
+        private static int Run<T>(Handler<T> handler, ref T e)
+        {
             try
             {
                 handler(ref e);
@@ -223,12 +227,8 @@ namespace Soulshale
             {
                 return Callbacks.Fail(x);
             }
-            if (changed(before, e))
-            {
-                publish(e);
-            }
             return Abi.Status.Ok;
-        };
+        }
     }
 
     internal static partial class Packing

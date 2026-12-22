@@ -1,5 +1,5 @@
-//! A guest's standard output and error: lines go to the server log under the guest's name,
-//! at most [`LINES_PER_SECOND`] a second.
+//! What a guest writes to the server log, through the host's log and its standard output and
+//! error: lines under the guest's name, cleaned, and only so many over time.
 
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
@@ -9,85 +9,138 @@ use bytes::Bytes;
 use wasmtime_wasi::cli::{IsTerminal, StdoutStream};
 use wasmtime_wasi::p2::{OutputStream, Pollable, StreamError};
 
-/// The most lines a guest logs per second through standard output and error.
-const LINES_PER_SECOND: u32 = 50;
+/// The most lines at once, and the bytes that go with each line a second.
+const BURST_LINES: f64 = 1000.0;
+const BYTES_PER_LINE: f64 = 1024.0;
 /// The longest line kept.
 const MAX_LINE: usize = 4096;
 
+/// How much a guest may log now: a second gives back `rate` lines and their bytes.
 #[derive(Debug)]
-struct Inner {
-    line: Vec<u8>,
-    second: Option<Instant>,
-    lines: u32,
-    dropped: u32,
+struct Budget {
+    rate: f64,
+    lines: f64,
+    bytes: f64,
+    last: Option<Instant>,
+    dropped: u64,
 }
 
-/// Lines to the log at one level.
-#[derive(Clone, Debug)]
-pub struct LogPipe {
+impl Budget {
+    /// Whether a line of `bytes` goes out at `now`; with the lines dropped before it.
+    fn take(&mut self, bytes: usize, now: Instant) -> Option<u64> {
+        let burst = BURST_LINES.max(self.rate);
+        let passed = self
+            .last
+            .map_or(f64::MAX, |l| now.duration_since(l).as_secs_f64());
+        self.last = Some(now);
+        self.lines = (self.lines + passed * self.rate).min(burst);
+        self.bytes = (self.bytes + passed * self.rate * BYTES_PER_LINE).min(burst * BYTES_PER_LINE);
+        // Once it logged too much it is quiet until a second's worth is there again.
+        let needed = if self.dropped > 0 { self.rate } else { 1.0 };
+        #[allow(clippy::cast_precision_loss, reason = "at most MAX_LINE")]
+        let bytes = bytes as f64;
+        if self.lines < needed || self.bytes < bytes.max(needed) {
+            self.dropped += 1;
+            return None;
+        }
+        self.lines -= 1.0;
+        self.bytes -= bytes;
+        Some(std::mem::take(&mut self.dropped))
+    }
+}
+
+/// The way of a guest into the server log.
+#[derive(Debug)]
+pub struct GuestLog {
+    id: String,
     /// The guest's child id (set once it has one).
     plugin: Arc<AtomicU32>,
+    budget: Mutex<Budget>,
+}
+
+impl GuestLog {
+    /// The log of the guest `id` with the child id in `plugin`: `rate` lines a second.
+    pub fn new(id: &str, plugin: Arc<AtomicU32>, rate: u32) -> GuestLog {
+        GuestLog {
+            id: id.to_owned(),
+            plugin,
+            budget: Mutex::new(Budget {
+                rate: f64::from(rate),
+                lines: 0.0,
+                bytes: 0.0,
+                last: None,
+                dropped: 0,
+            }),
+        }
+    }
+
+    /// Logs a message, line by line.
+    pub fn write(&self, level: u32, message: &str) {
+        if message.is_empty() {
+            self.line(level, message);
+        }
+        for line in message.lines() {
+            self.line(level, line);
+        }
+    }
+
+    fn line(&self, level: u32, line: &str) {
+        let line = crate::clean::cut(line, MAX_LINE);
+        let now = Instant::now();
+        let mut budget = self.budget.lock().unwrap_or_else(PoisonError::into_inner);
+        let Some(dropped) = budget.take(line.len(), now) else {
+            if budget.dropped == 1 {
+                crate::native::warn(&format!(
+                    "{} logs more than {} lines a second; the next lines are dropped \
+                     (`log-lines` in permissions.toml allows more)",
+                    self.id, budget.rate
+                ));
+            }
+            return;
+        };
+        drop(budget);
+        if dropped > 0 {
+            self.log(level, &format!("({dropped} lines of output dropped)"));
+        }
+        self.log(level, &crate::clean::line(line));
+    }
+
+    fn log(&self, level: u32, line: &str) {
+        if let Some(l) = crate::layer() {
+            let plugin = self.plugin.load(Ordering::Acquire);
+            let plugin = if plugin == 0 { l.id } else { plugin };
+            crate::native::log(l.root, plugin, level, line);
+        }
+    }
+}
+
+/// Standard output or error: lines to the log at one level.
+#[derive(Clone, Debug)]
+pub struct LogPipe {
+    log: Arc<GuestLog>,
     level: u32,
-    inner: Arc<Mutex<Inner>>,
+    line: Arc<Mutex<Vec<u8>>>,
 }
 
 impl LogPipe {
-    /// A pipe logging under the child id in `plugin` at `level`.
-    pub fn new(plugin: Arc<AtomicU32>, level: u32) -> LogPipe {
+    /// A pipe into `log` at `level`.
+    pub fn new(log: Arc<GuestLog>, level: u32) -> LogPipe {
         LogPipe {
-            plugin,
+            log,
             level,
-            inner: Arc::new(Mutex::new(Inner {
-                line: Vec::new(),
-                second: None,
-                lines: 0,
-                dropped: 0,
-            })),
-        }
-    }
-
-    fn emit(&self, inner: &mut Inner) {
-        let line = String::from_utf8_lossy(&inner.line).into_owned();
-        inner.line.clear();
-        let now = Instant::now();
-        if inner
-            .second
-            .is_none_or(|s| now.duration_since(s).as_secs() >= 1)
-        {
-            if inner.dropped > 0 {
-                self.log(&format!("({} lines of output dropped)", inner.dropped));
-            }
-            inner.second = Some(now);
-            inner.lines = 0;
-            inner.dropped = 0;
-        }
-        if inner.lines >= LINES_PER_SECOND {
-            inner.dropped += 1;
-            return;
-        }
-        inner.lines += 1;
-        self.log(&line);
-    }
-
-    fn log(&self, line: &str) {
-        if let Some(l) = crate::layer() {
-            let plugin = self.plugin.load(Ordering::Acquire);
-            crate::native::log(
-                l.root,
-                if plugin == 0 { l.id } else { plugin },
-                self.level,
-                line,
-            );
+            line: Arc::default(),
         }
     }
 
     fn write_bytes(&self, data: &[u8]) {
-        let mut inner = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
-        for &b in data {
-            if b == b'\n' {
-                self.emit(&mut inner);
-            } else if inner.line.len() < MAX_LINE {
-                inner.line.push(b);
+        let mut line = self.line.lock().unwrap_or_else(PoisonError::into_inner);
+        for part in data.split_inclusive(|b| *b == b'\n') {
+            let text = part.strip_suffix(b"\n").unwrap_or(part);
+            let room = MAX_LINE.saturating_sub(line.len()).min(text.len());
+            line.extend_from_slice(&text[..room]);
+            if text.len() < part.len() {
+                self.log.line(self.level, &String::from_utf8_lossy(&line));
+                line.clear();
             }
         }
     }
@@ -127,4 +180,33 @@ impl OutputStream for LogPipe {
 #[async_trait::async_trait]
 impl Pollable for LogPipe {
     async fn ready(&mut self) {}
+}
+
+#[cfg(test)]
+mod tests {
+    use std::time::Duration;
+
+    use super::*;
+
+    #[test]
+    fn a_burst_goes_out_and_a_flood_does_not() {
+        let mut budget = Budget {
+            rate: 50.0,
+            lines: 0.0,
+            bytes: 0.0,
+            last: None,
+            dropped: 0,
+        };
+        let start = Instant::now();
+        let out = (0..5000).filter(|_| budget.take(100, start).is_some());
+        assert_eq!(out.count(), 1000);
+        // Quiet until a second's worth is back, then with the number of dropped lines.
+        assert_eq!(budget.take(100, start + Duration::from_millis(900)), None);
+        let later = start + Duration::from_millis(1100);
+        assert_eq!(budget.take(100, later), Some(4001));
+        // Large lines count by their bytes.
+        let later = start + Duration::from_secs(3600);
+        let out = (0..1000).filter(|_| budget.take(MAX_LINE, later).is_some());
+        assert_eq!(out.count(), 250);
+    }
 }
