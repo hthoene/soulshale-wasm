@@ -161,11 +161,13 @@ const EventPlayerGameModeChange uint32 = 287
 const EventPlayerAdvancementDone uint32 = 288
 const EventPlayerPluginMessage uint32 = 289
 const EventPlayerCustomClick uint32 = 290
+const EventPlayerConfigure uint32 = 320
 const EventPlayerAdvancementCriterionRevoke uint32 = 321
 const EventPlayerAdvancementRevoke uint32 = 322
 const EventPlayerTrackEntity uint32 = 323
 const EventPlayerUntrackEntity uint32 = 324
 const EventBlockCommand uint32 = 325
+const EventPlayerRespawnLocation uint32 = 326
 const EventPlayerFoodLevelChange uint32 = 291
 const EventPlayerBucket uint32 = 292
 const EventPlayerLocaleChange uint32 = 293
@@ -336,6 +338,7 @@ const EventLecternTake uint32 = 1573
 const EventLecternInsert uint32 = 1574
 const EventLecternPage uint32 = 1575
 const EventTradeResultUpdate uint32 = 1576
+const EventMenuLock uint32 = 1577
 const EventChunkLoad uint32 = 1793
 const EventChunkUnload uint32 = 1794
 const EventWorldSave uint32 = 1795
@@ -422,6 +425,9 @@ const TeleportCauseEndGateway uint32 = 6
 const TeleportCauseDismount uint32 = 7
 const TeleportCauseNetherPortal uint32 = 8
 const TeleportCauseEndPortal uint32 = 9
+const RespawnReasonDeath uint32 = 0
+const RespawnReasonEndPortal uint32 = 1
+const RespawnReasonPlugin uint32 = 2
 const ResourcePackStatusSuccessfullyLoaded uint32 = 0
 const ResourcePackStatusDeclined uint32 = 1
 const ResourcePackStatusFailedDownload uint32 = 2
@@ -680,6 +686,8 @@ const RecipeBookCrafting uint32 = 0
 const RecipeBookFurnace uint32 = 1
 const RecipeBookBlastFurnace uint32 = 2
 const RecipeBookSmoker uint32 = 3
+const CraftPrepareCrafter uint32 = 1
+const CraftPrepareOpening uint32 = 2
 const HopperSearchDestination uint32 = 1
 const HopperSearchFound uint32 = 2
 const SlotOutside int32 = -999
@@ -1184,6 +1192,14 @@ const EffectFlagHideIcon uint32 = 4
 const AttributeOpAddValue uint32 = 0
 const AttributeOpAddMultipliedBase uint32 = 1
 const AttributeOpAddMultipliedTotal uint32 = 2
+const TeleportFlagPositionX uint32 = 1
+const TeleportFlagPositionY uint32 = 2
+const TeleportFlagPositionZ uint32 = 4
+const TeleportFlagVelocityX uint32 = 32
+const TeleportFlagVelocityY uint32 = 64
+const TeleportFlagVelocityZ uint32 = 128
+const TeleportFlagVelocityRotation uint32 = 256
+const TeleportFlagVehicle uint32 = 512
 const EntityLimitsMaxBoxSide uint32 = 2048
 const GoalFlagMove uint32 = 1
 const GoalFlagLook uint32 = 2
@@ -1511,6 +1527,7 @@ const ContractPlaceholders uint32 = 1
 const ContractEconomy uint32 = 2
 const ContractGroups uint32 = 3
 const ContractProtection uint32 = 4
+const ContractAudio uint32 = 5
 const PlaceholderFlagBrackets uint32 = 1
 const EconomyChangeDeposit uint32 = 1
 const EconomyChangeWithdraw uint32 = 2
@@ -1537,6 +1554,22 @@ const ProtectionActionEnter uint32 = 5
 const ProtectionAnswerAbstain uint32 = 0
 const ProtectionAnswerAllow uint32 = 1
 const ProtectionAnswerDeny uint32 = 2
+const AudioChannelLocational uint32 = 1
+const AudioChannelEntity uint32 = 2
+const AudioChannelStatic uint32 = 3
+const AudioChannelFlagWhisper uint32 = 1
+const AudioFormatOpus uint32 = 1
+const AudioFormatPcm16 uint32 = 2
+const AudioFrameFlagQueue uint32 = 1
+const AudioCodecEncoder uint32 = 1
+const AudioCodecDecoder uint32 = 2
+const AudioModeVoip uint32 = 0
+const AudioModeAudio uint32 = 1
+const AudioModeRestrictedLowdelay uint32 = 2
+const AudioStateHasMod uint32 = 1
+const AudioStateConnected uint32 = 2
+const AudioStateDisabled uint32 = 4
+const AudioStatePlasmo uint32 = 8
 const FakePlayerLimitsKeptPackets uint32 = 64
 const TranslationLimitsMaxJson uint32 = 4194304
 const TranslationLimitsMaxKeys uint32 = 65536
@@ -1691,6 +1724,11 @@ func OnPlayerChangeWorld(h func(e *soulshale_events_api.PlayerWorldEvent) error,
 	return subscribe(EventPlayerChangeWorld, plain(changedPlayerWorldEvent, soulshale_guest_event_changes.ChangedPlayerWorldEvent, h), opts)
 }
 
+// OnPlayerRespawnLocation subscribes h to the events of `event::PLAYER_RESPAWN_LOCATION`.
+func OnPlayerRespawnLocation(h func(e *soulshale_events_api.RespawnLocationEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventPlayerRespawnLocation, plain(changedRespawnLocationEvent, soulshale_guest_event_changes.ChangedRespawnLocationEvent, h), opts)
+}
+
 // OnPlayerGameModeChange subscribes h to the events of `event::PLAYER_GAME_MODE_CHANGE`.
 func OnPlayerGameModeChange(h func(e *soulshale_events_api.GameModeEvent) error, opts ...SubscribeOption) (uint64, error) {
 	return subscribe(EventPlayerGameModeChange, plain(changedGameModeEvent, soulshale_guest_event_changes.ChangedGameModeEvent, h), opts)
@@ -1814,6 +1852,11 @@ func OnUnknownCommand(h func(e *soulshale_events_api.UnknownCommandEvent) error,
 // OnPlayerPreLogin subscribes h to the events of `event::PLAYER_PRE_LOGIN`.
 func OnPlayerPreLogin(h func(e *soulshale_events_api.LoginEvent) error, opts ...SubscribeOption) (uint64, error) {
 	return subscribe(EventPlayerPreLogin, packed(unpackLoginEvent, changedLoginEvent, soulshale_guest_event_changes.ChangedLoginEvent, h), opts)
+}
+
+// OnPlayerConfigure subscribes h to the events of `event::PLAYER_CONFIGURE`.
+func OnPlayerConfigure(h func(e *soulshale_events_api.PlayerConfigureEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventPlayerConfigure, packed(unpackPlayerConfigureEvent, changedPlayerConfigureEvent, soulshale_guest_event_changes.ChangedPlayerConfigureEvent, h), opts)
 }
 
 // OnVoiceConnected subscribes h to the events of `event::VOICE_CONNECTED`.
@@ -2454,6 +2497,11 @@ func OnPrepareResult(h func(e *soulshale_events_api.ResultPrepareEvent) error, o
 // OnTradeResultUpdate subscribes h to the events of `event::TRADE_RESULT_UPDATE`.
 func OnTradeResultUpdate(h func(e *soulshale_events_api.ResultPrepareEvent) error, opts ...SubscribeOption) (uint64, error) {
 	return subscribe(EventTradeResultUpdate, packed(unpackResultPrepareEvent, changedResultPrepareEvent, soulshale_guest_event_changes.ChangedResultPrepareEvent, h), opts)
+}
+
+// OnMenuLock subscribes h to the events of `event::MENU_LOCK`.
+func OnMenuLock(h func(e *soulshale_events_api.MenuLockEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventMenuLock, plain(changedMenuLockEvent, soulshale_guest_event_changes.ChangedMenuLockEvent, h), opts)
 }
 
 // OnEnchantPrepare subscribes h to the events of `event::ENCHANT_PREPARE`.
@@ -3690,13 +3738,15 @@ func unpackCraftPrepareEvent(r *reader) (v soulshale_events_api.CraftPrepareEven
 	v.Player = unpackUuid(r)
 	v.Recipe = r.str()
 	v.Result = r.u64()
+	v.Flags = r.u32()
 	return
 }
 
 func changedCraftPrepareEvent(a, b *soulshale_events_api.CraftPrepareEvent) bool {
 	return changedEventHeader(&a.Header, &b.Header) ||
 		changedUuid(&a.Player, &b.Player) ||
-		a.Result != b.Result
+		a.Result != b.Result ||
+		a.Flags != b.Flags
 }
 
 func unpackCrafterCraftEvent(r *reader) (v soulshale_events_api.CrafterCraftEvent) {
@@ -4783,6 +4833,25 @@ func changedMenuEvent(a, b *soulshale_events_api.MenuEvent) bool {
 		a.Flags != b.Flags
 }
 
+func unpackMenuLockEvent(r *reader) (v soulshale_events_api.MenuLockEvent) {
+	v.Header = unpackEventHeader(r)
+	v.Player = unpackUuid(r)
+	v.World = unpackWorldHandle(r)
+	v.Pos = unpackBlockPos(r)
+	v.Allowed = r.boolean()
+	v.Notify = r.boolean()
+	return
+}
+
+func changedMenuLockEvent(a, b *soulshale_events_api.MenuLockEvent) bool {
+	return changedEventHeader(&a.Header, &b.Header) ||
+		changedUuid(&a.Player, &b.Player) ||
+		changedWorldHandle(&a.World, &b.World) ||
+		changedBlockPos(&a.Pos, &b.Pos) ||
+		a.Allowed != b.Allowed ||
+		a.Notify != b.Notify
+}
+
 func unpackMenuSelectEvent(r *reader) (v soulshale_events_api.MenuSelectEvent) {
 	v.Header = unpackEventHeader(r)
 	v.Player = unpackUuid(r)
@@ -5047,6 +5116,27 @@ func changedPlayerBlockEvent(a, b *soulshale_events_api.PlayerBlockEvent) bool {
 		a.Item != b.Item ||
 		a.Experience != b.Experience ||
 		a.DropItems != b.DropItems
+}
+
+func unpackPlayerConfigureEvent(r *reader) (v soulshale_events_api.PlayerConfigureEvent) {
+	v.Header = unpackEventHeader(r)
+	v.Player = unpackUuid(r)
+	v.Name = r.str()
+	v.Address = r.str()
+	v.Hostname = r.str()
+	v.Locale = r.str()
+	v.Protocol = r.i32()
+	v.Connection = r.u64()
+	v.PacksOut = r.u32()
+	return
+}
+
+func changedPlayerConfigureEvent(a, b *soulshale_events_api.PlayerConfigureEvent) bool {
+	return changedEventHeader(&a.Header, &b.Header) ||
+		changedUuid(&a.Player, &b.Player) ||
+		a.Protocol != b.Protocol ||
+		a.Connection != b.Connection ||
+		a.PacksOut != b.PacksOut
 }
 
 func unpackPlayerDeathEvent(r *reader) (v soulshale_events_api.PlayerDeathEvent) {
@@ -5600,6 +5690,27 @@ func changedResourcePackEvent(a, b *soulshale_events_api.ResourcePackEvent) bool
 		changedUuid(&a.Player, &b.Player) ||
 		changedUuid(&a.Pack, &b.Pack) ||
 		a.Status != b.Status
+}
+
+func unpackRespawnLocationEvent(r *reader) (v soulshale_events_api.RespawnLocationEvent) {
+	v.Header = unpackEventHeader(r)
+	v.Player = unpackUuid(r)
+	v.Reason = r.u32()
+	v.Bed = r.boolean()
+	v.Anchor = r.boolean()
+	v.Missing = r.boolean()
+	v.Location = unpackLocationRecord(r)
+	return
+}
+
+func changedRespawnLocationEvent(a, b *soulshale_events_api.RespawnLocationEvent) bool {
+	return changedEventHeader(&a.Header, &b.Header) ||
+		changedUuid(&a.Player, &b.Player) ||
+		a.Reason != b.Reason ||
+		a.Bed != b.Bed ||
+		a.Anchor != b.Anchor ||
+		a.Missing != b.Missing ||
+		changedLocationRecord(&a.Location, &b.Location)
 }
 
 func unpackRestartEvent(r *reader) (v soulshale_events_api.RestartEvent) {

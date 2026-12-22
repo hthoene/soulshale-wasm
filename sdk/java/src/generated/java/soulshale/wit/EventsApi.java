@@ -40,11 +40,13 @@ package soulshale.wit;
  * - `event::PLAYER_ADVANCEMENT_DONE = 288`
  * - `event::PLAYER_PLUGIN_MESSAGE = 289`
  * - `event::PLAYER_CUSTOM_CLICK = 290`
+ * - `event::PLAYER_CONFIGURE = 320`
  * - `event::PLAYER_ADVANCEMENT_CRITERION_REVOKE = 321`
  * - `event::PLAYER_ADVANCEMENT_REVOKE = 322`
  * - `event::PLAYER_TRACK_ENTITY = 323`
  * - `event::PLAYER_UNTRACK_ENTITY = 324`
  * - `event::BLOCK_COMMAND = 325`
+ * - `event::PLAYER_RESPAWN_LOCATION = 326`
  * - `event::PLAYER_FOOD_LEVEL_CHANGE = 291`
  * - `event::PLAYER_BUCKET = 292`
  * - `event::PLAYER_LOCALE_CHANGE = 293`
@@ -215,6 +217,7 @@ package soulshale.wit;
  * - `event::LECTERN_INSERT = 1574`
  * - `event::LECTERN_PAGE = 1575`
  * - `event::TRADE_RESULT_UPDATE = 1576`
+ * - `event::MENU_LOCK = 1577`
  * - `event::CHUNK_LOAD = 1793`
  * - `event::CHUNK_UNLOAD = 1794`
  * - `event::WORLD_SAVE = 1795`
@@ -301,6 +304,9 @@ package soulshale.wit;
  * - `teleport_cause::DISMOUNT = 7`
  * - `teleport_cause::NETHER_PORTAL = 8`
  * - `teleport_cause::END_PORTAL = 9`
+ * - `respawn_reason::DEATH = 0`
+ * - `respawn_reason::END_PORTAL = 1`
+ * - `respawn_reason::PLUGIN = 2`
  * - `resource_pack_status::SUCCESSFULLY_LOADED = 0`
  * - `resource_pack_status::DECLINED = 1`
  * - `resource_pack_status::FAILED_DOWNLOAD = 2`
@@ -559,6 +565,8 @@ package soulshale.wit;
  * - `recipe_book::FURNACE = 1`
  * - `recipe_book::BLAST_FURNACE = 2`
  * - `recipe_book::SMOKER = 3`
+ * - `craft_prepare::CRAFTER = 1`
+ * - `craft_prepare::OPENING = 2`
  * - `hopper_search::DESTINATION = 1`
  * - `hopper_search::FOUND = 2`
  * - `slot::OUTSIDE = -999`
@@ -2622,17 +2630,22 @@ public final class EventsApi {
          * this one).
          */
         public long result;
+        /**
+         * Since 1.43. Bits of `craft_prepare`.
+         */
+        public int flags;
 
         /** A record of zero values. */
         public CraftPrepareEvent() {
         }
 
         /** A record of these values. */
-        public CraftPrepareEvent(soulshale.wit.CoreTypes.EventHeader header, soulshale.wit.CoreTypes.Uuid player, String recipe, long result) {
+        public CraftPrepareEvent(soulshale.wit.CoreTypes.EventHeader header, soulshale.wit.CoreTypes.Uuid player, String recipe, long result, int flags) {
             this.header = header;
             this.player = player;
             this.recipe = recipe;
             this.result = result;
+            this.flags = flags;
         }
     }
 
@@ -5147,6 +5160,52 @@ public final class EventsApi {
     }
 
     /**
+     * Since 1.43. `MENU_LOCK`.
+     */
+    public static final class MenuLockEvent {
+        /**
+         * Header (not cancellable).
+         */
+        public soulshale.wit.CoreTypes.EventHeader header;
+        /**
+         * The player.
+         */
+        public soulshale.wit.CoreTypes.Uuid player;
+        /**
+         * The world.
+         */
+        public soulshale.wit.CoreTypes.WorldHandle world;
+        /**
+         * The block.
+         */
+        public soulshale.wit.CoreTypes.BlockPos pos;
+        /**
+         * Whether the menu opens: the block has no lock, the main-hand item unlocks it or
+         * the player is a spectator; changeable.
+         */
+        public boolean allowed;
+        /**
+         * Whether a menu that stays shut sends the player the locked message and sound;
+         * changeable, for handlers that tell the player themselves.
+         */
+        public boolean notify;
+
+        /** A record of zero values. */
+        public MenuLockEvent() {
+        }
+
+        /** A record of these values. */
+        public MenuLockEvent(soulshale.wit.CoreTypes.EventHeader header, soulshale.wit.CoreTypes.Uuid player, soulshale.wit.CoreTypes.WorldHandle world, soulshale.wit.CoreTypes.BlockPos pos, boolean allowed, boolean notify) {
+            this.header = header;
+            this.player = player;
+            this.world = world;
+            this.pos = pos;
+            this.allowed = allowed;
+            this.notify = notify;
+        }
+    }
+
+    /**
      * Since 1.5. `MENU_SELECT`.
      */
     public static final class MenuSelectEvent {
@@ -5754,6 +5813,67 @@ public final class EventsApi {
             this.item = item;
             this.experience = experience;
             this.dropItems = dropItems;
+        }
+    }
+
+    /**
+     * Since 1.44. `PLAYER_CONFIGURE`.
+     */
+    public static final class PlayerConfigureEvent {
+        /**
+         * Header (not cancellable).
+         */
+        public soulshale.wit.CoreTypes.EventHeader header;
+        /**
+         * The player who joins.
+         */
+        public soulshale.wit.CoreTypes.Uuid player;
+        /**
+         * Its name.
+         */
+        public String name;
+        /**
+         * Its IP address.
+         */
+        public String address;
+        /**
+         * The address and port the client connected to, from its handshake
+         * (e.g. `mc.example.org:25565`); empty when unknown.
+         */
+        public String hostname;
+        /**
+         * The client's language as it sent it (e.g. `en_us`); empty when it has not yet.
+         */
+        public String locale;
+        /**
+         * The client's protocol version (its own for an older client, also behind a
+         * Soulshale proxy; other proxies show theirs).
+         */
+        public int protocol;
+        /**
+         * The number of its connection (`soulshale.network`).
+         */
+        public long connection;
+        /**
+         * Offers the player resource packs.
+         */
+        public int packsOut;
+
+        /** A record of zero values. */
+        public PlayerConfigureEvent() {
+        }
+
+        /** A record of these values. */
+        public PlayerConfigureEvent(soulshale.wit.CoreTypes.EventHeader header, soulshale.wit.CoreTypes.Uuid player, String name, String address, String hostname, String locale, int protocol, long connection, int packsOut) {
+            this.header = header;
+            this.player = player;
+            this.name = name;
+            this.address = address;
+            this.hostname = hostname;
+            this.locale = locale;
+            this.protocol = protocol;
+            this.connection = connection;
+            this.packsOut = packsOut;
         }
     }
 
@@ -7017,6 +7137,62 @@ public final class EventsApi {
             this.player = player;
             this.pack = pack;
             this.status = status;
+        }
+    }
+
+    /**
+     * `PLAYER_RESPAWN_LOCATION`. Since 1.45. The handlers run with the world the player is
+     * still in; items they give the player stay with it, the rest of what a respawn resets
+     * (health, food, effects, experience) does not.
+     */
+    public static final class RespawnLocationEvent {
+        /**
+         * Header (not cancellable).
+         */
+        public soulshale.wit.CoreTypes.EventHeader header;
+        /**
+         * The player.
+         */
+        public soulshale.wit.CoreTypes.Uuid player;
+        /**
+         * One of `respawn_reason`.
+         */
+        public int reason;
+        /**
+         * Whether its bed gives the place.
+         */
+        public boolean bed;
+        /**
+         * Whether its respawn anchor gives the place. The anchor loses a charge after a
+         * death unless a handler changes `location`.
+         */
+        public boolean anchor;
+        /**
+         * Whether its bed or anchor is gone or blocked: the world spawn stands in, the
+         * player is told and loses its respawn point, also when a handler changes
+         * `location`.
+         */
+        public boolean missing;
+        /**
+         * Where the player respawns; changeable, also to another world. A place that is not
+         * finite, outside the world's limits or in a world that is not loaded is ignored:
+         * the player respawns where it would have without the change.
+         */
+        public soulshale.wit.CoreTypes.LocationRecord location;
+
+        /** A record of zero values. */
+        public RespawnLocationEvent() {
+        }
+
+        /** A record of these values. */
+        public RespawnLocationEvent(soulshale.wit.CoreTypes.EventHeader header, soulshale.wit.CoreTypes.Uuid player, int reason, boolean bed, boolean anchor, boolean missing, soulshale.wit.CoreTypes.LocationRecord location) {
+            this.header = header;
+            this.player = player;
+            this.reason = reason;
+            this.bed = bed;
+            this.anchor = anchor;
+            this.missing = missing;
+            this.location = location;
         }
     }
 
@@ -8733,7 +8909,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.42.0", name = "subscribe")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.45.0", name = "subscribe")
     private static native void subscribe$(int p0, int p1, int p2, int p3, int p4, long p5, int p6);
 
     /**
@@ -8764,7 +8940,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.42.0", name = "unsubscribe")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.45.0", name = "unsubscribe")
     private static native void unsubscribe$(long p0, int p1);
 
     /**
@@ -8789,7 +8965,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.42.0", name = "kind-of")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.45.0", name = "kind-of")
     private static native void kindOf$(int p0, int p1, int p2);
 
     /**
@@ -8819,7 +8995,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.42.0", name = "fire")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.45.0", name = "fire")
     private static native void fire$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -8853,7 +9029,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.42.0", name = "fired-kinds")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.45.0", name = "fired-kinds")
     private static native void firedKinds$(int p0);
 
     /**
@@ -8888,7 +9064,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.42.0", name = "take-stages")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.45.0", name = "take-stages")
     private static native void takeStages$(int p0, int p1);
 
     /**
@@ -8922,7 +9098,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.42.0", name = "fire-voice")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.45.0", name = "fire-voice")
     private static native void fireVoice$(int p0, long p1, long p2, int p3, int p4);
 
     /**
@@ -8954,7 +9130,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.42.0", name = "set-armed")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.45.0", name = "set-armed")
     private static native void setArmed$(long p0, int p1, int p2);
 
     /**

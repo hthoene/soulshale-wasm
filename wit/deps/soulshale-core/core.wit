@@ -219,7 +219,7 @@ interface types {
 /// What the layer itself offers: the log, and the out slots handlers write results
 /// through (valid during the callback that passed the slot).
 interface host {
-    use types.{error};
+    use types.{text, uuid, error};
 
     /// Logs a message under the plugin's name (`level` from `log-level`).
     log: func(level: u32, message: string);
@@ -245,6 +245,9 @@ interface host {
 
     /// `PacketOut.transaction` of the out slot `slot`.
     packet-out-transaction: func(slot: u32, place: u32, id: s32) -> result<s32, error>;
+
+    /// `ResourcePacksOut.add` of the out slot `slot`.
+    resource-packs-out-add: func(slot: u32, id: uuid, url: string, hash: string, prompt: text, required: bool) -> result<_, error>;
 
     /// `TextOut.set` of the out slot `slot`.
     text-out-set: func(slot: u32, text: string, format: u32) -> result<_, error>;

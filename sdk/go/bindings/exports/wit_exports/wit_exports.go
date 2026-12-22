@@ -4,19 +4,20 @@
 //     soulshale:core@2.3.0
 //     soulshale:advancements@2.2.0
 //     soulshale:ai@2.1.0
+//     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:blocks@2.13.0
+//     soulshale:blocks@2.14.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.4.0
 //     soulshale:players@2.22.0
 //     soulshale:client@2.2.0
 //     soulshale:commands@2.8.0
 //     soulshale:data@2.8.0
-//     soulshale:entities@2.22.0
-//     soulshale:events@2.42.0
+//     soulshale:entities@2.24.0
+//     soulshale:events@2.45.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:network@2.6.0
-//     soulshale:services@2.0.0
+//     soulshale:services@2.1.0
 //     soulshale:slots@2.13.0
 //     soulshale:lifecycle@2.1.0
 //     soulshale:scoreboard@2.1.0
@@ -24,7 +25,7 @@
 //     soulshale:worlds@2.19.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.8.0
-//     soulshale:menu-targets@2.1.0
+//     soulshale:menu-targets@2.2.0
 //     soulshale:menu-storage@2.1.0
 //     soulshale:recipes@2.4.0
 //     soulshale:scheduler@2.2.0
@@ -42,6 +43,7 @@ import (
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/exports/export_soulshale_guest_callbacks"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/exports/export_soulshale_guest_lifecycle"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_ai_api"
+	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_audio_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_commands_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_core_types"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_events_api"
@@ -74,6 +76,231 @@ func wasm_export_soulshale_guest_callbacks_last_error() uintptr {
 //go:wasmexport cabi_post_soulshale:guest/callbacks#last-error
 func wasm_export_post_return_soulshale_guest_callbacks_last_error(result uintptr) {
 	syncExportPinner.Unpin()
+}
+
+//go:wasmexport soulshale:guest/callbacks#audio-category-fn
+func wasm_export_soulshale_guest_callbacks_audio_category_fn(arg0 int32, arg1 int64, arg2 uintptr, arg3 uint32, arg4 uintptr, arg5 uint32, arg6 uintptr, arg7 uint32, arg8 uintptr, arg9 uint32) uintptr {
+
+	value := unsafe.String((*uint8)(unsafe.Pointer(arg2)), arg3)
+	value0 := unsafe.String((*uint8)(unsafe.Pointer(arg4)), arg5)
+	value1 := unsafe.String((*uint8)(unsafe.Pointer(arg6)), arg7)
+	value2 := unsafe.Slice((*uint8)(unsafe.Pointer(arg8)), arg9)
+	witRuntime.Unpin()
+	result := export_soulshale_guest_callbacks.AudioCategoryFn(uint32(arg0), uint64(arg1), soulshale_audio_api.AudioCategorySpec{Id: value, Name: value0, Description: value1, Icon: value2})
+
+	switch result.Tag() {
+	case witTypes.ResultOk:
+
+		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 0)) = int8(int32(0))
+
+	case witTypes.ResultErr:
+		payload := result.Err()
+		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 0)) = int8(int32(1))
+		*(*int32)(unsafe.Add(unsafe.Pointer(exportReturnArea), 4)) = payload
+
+	default:
+		panic("unreachable")
+	}
+	return exportReturnArea
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#audio-category-remove-fn
+func wasm_export_soulshale_guest_callbacks_audio_category_remove_fn(arg0 int32, arg1 int64, arg2 uintptr, arg3 uint32) uintptr {
+
+	value := unsafe.String((*uint8)(unsafe.Pointer(arg2)), arg3)
+	witRuntime.Unpin()
+	result := export_soulshale_guest_callbacks.AudioCategoryRemoveFn(uint32(arg0), uint64(arg1), value)
+
+	switch result.Tag() {
+	case witTypes.ResultOk:
+
+		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 0)) = int8(int32(0))
+
+	case witTypes.ResultErr:
+		payload := result.Err()
+		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 0)) = int8(int32(1))
+		*(*int32)(unsafe.Add(unsafe.Pointer(exportReturnArea), 4)) = payload
+
+	default:
+		panic("unreachable")
+	}
+	return exportReturnArea
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#audio-close-fn
+func wasm_export_soulshale_guest_callbacks_audio_close_fn(arg0 int32, arg1 int64, arg2 int64) {
+
+	export_soulshale_guest_callbacks.AudioCloseFn(uint32(arg0), uint64(arg1), uint64(arg2))
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#audio-codec-fn
+func wasm_export_soulshale_guest_callbacks_audio_codec_fn(arg0 int32, arg1 int64, arg2 int64, arg3 uintptr, arg4 uint32, arg5 int32) uintptr {
+
+	value := unsafe.Slice((*uint8)(unsafe.Pointer(arg3)), arg4)
+	witRuntime.Unpin()
+	result := export_soulshale_guest_callbacks.AudioCodecFn(uint32(arg0), uint64(arg1), uint64(arg2), value, uint32(arg5))
+
+	switch result.Tag() {
+	case witTypes.ResultOk:
+
+		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 0)) = int8(int32(0))
+
+	case witTypes.ResultErr:
+		payload := result.Err()
+		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 0)) = int8(int32(1))
+		*(*int32)(unsafe.Add(unsafe.Pointer(exportReturnArea), 4)) = payload
+
+	default:
+		panic("unreachable")
+	}
+	return exportReturnArea
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#audio-codec-open-fn
+func wasm_export_soulshale_guest_callbacks_audio_codec_open_fn(arg0 int32, arg1 int64, arg2 int32, arg3 int32, arg4 int64) uintptr {
+
+	result := export_soulshale_guest_callbacks.AudioCodecOpenFn(uint32(arg0), uint64(arg1), uint32(arg2), uint32(arg3), uint64(arg4))
+
+	switch result.Tag() {
+	case witTypes.ResultOk:
+		payload := result.Ok()
+		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 0)) = int8(int32(0))
+		*(*int64)(unsafe.Add(unsafe.Pointer(exportReturnArea), 8)) = int64(payload)
+
+	case witTypes.ResultErr:
+		payload := result.Err()
+		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 0)) = int8(int32(1))
+		*(*int32)(unsafe.Add(unsafe.Pointer(exportReturnArea), 8)) = payload
+
+	default:
+		panic("unreachable")
+	}
+	return exportReturnArea
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#audio-frame-fn
+func wasm_export_soulshale_guest_callbacks_audio_frame_fn(arg0 int32, arg1 int64, arg2 int64, arg3 int32, arg4 uintptr, arg5 uint32, arg6 int32) uintptr {
+
+	value := unsafe.Slice((*uint8)(unsafe.Pointer(arg4)), arg5)
+	witRuntime.Unpin()
+	result := export_soulshale_guest_callbacks.AudioFrameFn(uint32(arg0), uint64(arg1), uint64(arg2), uint32(arg3), value, uint32(arg6))
+
+	switch result.Tag() {
+	case witTypes.ResultOk:
+
+		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 0)) = int8(int32(0))
+
+	case witTypes.ResultErr:
+		payload := result.Err()
+		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 0)) = int8(int32(1))
+		*(*int32)(unsafe.Add(unsafe.Pointer(exportReturnArea), 4)) = payload
+
+	default:
+		panic("unreachable")
+	}
+	return exportReturnArea
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#audio-open-fn
+func wasm_export_soulshale_guest_callbacks_audio_open_fn(arg0 uintptr) uintptr {
+
+	value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(arg0), 96))))), *(*uint32)(unsafe.Add(unsafe.Pointer(arg0), (96 + 1*4))))
+	witRuntime.Unpin()
+	result := export_soulshale_guest_callbacks.AudioOpenFn(uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 0))), uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), 8))), soulshale_audio_api.AudioChannelSpec{Kind: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 16))), Id: soulshale_core_types.Uuid{Hi: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), 24))), Lo: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), 32)))}, World: soulshale_core_types.WorldHandle{Index: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 40))), Generation: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 44)))}, Pos: soulshale_core_types.Vec3{X: *(*float64)(unsafe.Add(unsafe.Pointer(arg0), 48)), Y: *(*float64)(unsafe.Add(unsafe.Pointer(arg0), 56)), Z: *(*float64)(unsafe.Add(unsafe.Pointer(arg0), 64))}, Entity: soulshale_core_types.Uuid{Hi: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), 72))), Lo: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), 80)))}, Distance: *(*float32)(unsafe.Add(unsafe.Pointer(arg0), 88)), Flags: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 92))), Category: value}, uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), (96 + 2*4)))))
+
+	switch result.Tag() {
+	case witTypes.ResultOk:
+		payload := result.Ok()
+		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 0)) = int8(int32(0))
+		*(*int64)(unsafe.Add(unsafe.Pointer(exportReturnArea), 8)) = int64(payload)
+
+	case witTypes.ResultErr:
+		payload := result.Err()
+		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 0)) = int8(int32(1))
+		*(*int32)(unsafe.Add(unsafe.Pointer(exportReturnArea), 8)) = payload
+
+	default:
+		panic("unreachable")
+	}
+	return exportReturnArea
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#audio-state-fn
+func wasm_export_soulshale_guest_callbacks_audio_state_fn(arg0 int32, arg1 int64, arg2 int64, arg3 int64, arg4 int32, arg5 int64, arg6 int64) uintptr {
+
+	result := export_soulshale_guest_callbacks.AudioStateFn(uint32(arg0), uint64(arg1), soulshale_core_types.Uuid{Hi: uint64(arg2), Lo: uint64(arg3)}, soulshale_audio_api.AudioVoiceState{Flags: uint32(arg4), Group: soulshale_core_types.Uuid{Hi: uint64(arg5), Lo: uint64(arg6)}})
+
+	switch result.Tag() {
+	case witTypes.ResultOk:
+		payload := result.Ok()
+		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 0)) = int8(int32(0))
+		*(*int32)(unsafe.Add(unsafe.Pointer(exportReturnArea), 8)) = int32((payload).Flags)
+		*(*int64)(unsafe.Add(unsafe.Pointer(exportReturnArea), 16)) = int64(((payload).Group).Hi)
+		*(*int64)(unsafe.Add(unsafe.Pointer(exportReturnArea), 24)) = int64(((payload).Group).Lo)
+
+	case witTypes.ResultErr:
+		payload := result.Err()
+		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 0)) = int8(int32(1))
+		*(*int32)(unsafe.Add(unsafe.Pointer(exportReturnArea), 8)) = payload
+
+	default:
+		panic("unreachable")
+	}
+	return exportReturnArea
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#audio-target-fn
+func wasm_export_soulshale_guest_callbacks_audio_target_fn(arg0 int32, arg1 int64, arg2 int64, arg3 int64, arg4 int64, arg5 int32) uintptr {
+
+	result := export_soulshale_guest_callbacks.AudioTargetFn(uint32(arg0), uint64(arg1), uint64(arg2), soulshale_core_types.Uuid{Hi: uint64(arg3), Lo: uint64(arg4)}, (arg5 != 0))
+
+	switch result.Tag() {
+	case witTypes.ResultOk:
+
+		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 0)) = int8(int32(0))
+
+	case witTypes.ResultErr:
+		payload := result.Err()
+		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 0)) = int8(int32(1))
+		*(*int32)(unsafe.Add(unsafe.Pointer(exportReturnArea), 4)) = payload
+
+	default:
+		panic("unreachable")
+	}
+	return exportReturnArea
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#audio-update-fn
+func wasm_export_soulshale_guest_callbacks_audio_update_fn(arg0 uintptr) uintptr {
+
+	value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(arg0), 104))))), *(*uint32)(unsafe.Add(unsafe.Pointer(arg0), (104 + 1*4))))
+	witRuntime.Unpin()
+	result := export_soulshale_guest_callbacks.AudioUpdateFn(uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 0))), uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), 8))), uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), 16))), soulshale_audio_api.AudioChannelSpec{Kind: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 24))), Id: soulshale_core_types.Uuid{Hi: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), 32))), Lo: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), 40)))}, World: soulshale_core_types.WorldHandle{Index: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 48))), Generation: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 52)))}, Pos: soulshale_core_types.Vec3{X: *(*float64)(unsafe.Add(unsafe.Pointer(arg0), 56)), Y: *(*float64)(unsafe.Add(unsafe.Pointer(arg0), 64)), Z: *(*float64)(unsafe.Add(unsafe.Pointer(arg0), 72))}, Entity: soulshale_core_types.Uuid{Hi: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), 80))), Lo: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), 88)))}, Distance: *(*float32)(unsafe.Add(unsafe.Pointer(arg0), 96)), Flags: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 100))), Category: value})
+
+	switch result.Tag() {
+	case witTypes.ResultOk:
+
+		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 0)) = int8(int32(0))
+
+	case witTypes.ResultErr:
+		payload := result.Err()
+		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 0)) = int8(int32(1))
+		*(*int32)(unsafe.Add(unsafe.Pointer(exportReturnArea), 4)) = payload
+
+	default:
+		panic("unreachable")
+	}
+	return exportReturnArea
+
 }
 
 //go:wasmexport soulshale:guest/callbacks#chat-render-fn
@@ -1093,6 +1320,15 @@ func wasm_export_soulshale_guest_callbacks_on_player_world_event(arg0 int32, arg
 
 }
 
+//go:wasmexport soulshale:guest/callbacks#on-respawn-location-event
+func wasm_export_soulshale_guest_callbacks_on_respawn_location_event(arg0 uintptr) int32 {
+
+	witRuntime.Unpin()
+	result := export_soulshale_guest_callbacks.OnRespawnLocationEvent(uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 0))), uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), 8))), soulshale_events_api.RespawnLocationEvent{Header: soulshale_core_types.EventHeader{Kind: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 16))), Cancelled: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 20)))}, Player: soulshale_core_types.Uuid{Hi: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), 24))), Lo: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), 32)))}, Reason: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 40))), Bed: (uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(arg0), 44))) != 0), Anchor: (uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(arg0), 45))) != 0), Missing: (uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(arg0), 46))) != 0), Location: soulshale_core_types.LocationRecord{World: soulshale_core_types.WorldHandle{Index: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 48))), Generation: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 52)))}, Pos: soulshale_core_types.Vec3{X: *(*float64)(unsafe.Add(unsafe.Pointer(arg0), 56)), Y: *(*float64)(unsafe.Add(unsafe.Pointer(arg0), 64)), Z: *(*float64)(unsafe.Add(unsafe.Pointer(arg0), 72))}, Yaw: *(*float32)(unsafe.Add(unsafe.Pointer(arg0), 80)), Pitch: *(*float32)(unsafe.Add(unsafe.Pointer(arg0), 84))}})
+	return result
+
+}
+
 //go:wasmexport soulshale:guest/callbacks#on-game-mode-event
 func wasm_export_soulshale_guest_callbacks_on_game_mode_event(arg0 int32, arg1 int64, arg2 int32, arg3 int32, arg4 int64, arg5 int64, arg6 int32, arg7 int32) int32 {
 
@@ -1290,6 +1526,16 @@ func wasm_export_soulshale_guest_callbacks_on_unknown_command_event(arg0 int32, 
 	value := unsafe.Slice((*uint8)(unsafe.Pointer(arg2)), arg3)
 	witRuntime.Unpin()
 	result := export_soulshale_guest_callbacks.OnUnknownCommandEvent(uint32(arg0), uint64(arg1), value)
+	return result
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#on-player-configure-event
+func wasm_export_soulshale_guest_callbacks_on_player_configure_event(arg0 int32, arg1 int64, arg2 uintptr, arg3 uint32) int32 {
+
+	value := unsafe.Slice((*uint8)(unsafe.Pointer(arg2)), arg3)
+	witRuntime.Unpin()
+	result := export_soulshale_guest_callbacks.OnPlayerConfigureEvent(uint32(arg0), uint64(arg1), value)
 	return result
 
 }
@@ -2037,6 +2283,14 @@ func wasm_export_soulshale_guest_callbacks_on_result_prepare_event(arg0 int32, a
 	value := unsafe.Slice((*uint8)(unsafe.Pointer(arg2)), arg3)
 	witRuntime.Unpin()
 	result := export_soulshale_guest_callbacks.OnResultPrepareEvent(uint32(arg0), uint64(arg1), value)
+	return result
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#on-menu-lock-event
+func wasm_export_soulshale_guest_callbacks_on_menu_lock_event(arg0 int32, arg1 int64, arg2 int32, arg3 int32, arg4 int64, arg5 int64, arg6 int32, arg7 int32, arg8 int32, arg9 int32, arg10 int32, arg11 int32, arg12 int32) int32 {
+
+	result := export_soulshale_guest_callbacks.OnMenuLockEvent(uint32(arg0), uint64(arg1), soulshale_events_api.MenuLockEvent{Header: soulshale_core_types.EventHeader{Kind: uint32(arg2), Cancelled: uint32(arg3)}, Player: soulshale_core_types.Uuid{Hi: uint64(arg4), Lo: uint64(arg5)}, World: soulshale_core_types.WorldHandle{Index: uint32(arg6), Generation: uint32(arg7)}, Pos: soulshale_core_types.BlockPos{X: arg8, Y: arg9, Z: arg10}, Allowed: (arg11 != 0), Notify: (arg12 != 0)})
 	return result
 
 }

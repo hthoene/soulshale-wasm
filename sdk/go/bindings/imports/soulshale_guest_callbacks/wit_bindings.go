@@ -4,19 +4,20 @@
 //     soulshale:core@2.3.0
 //     soulshale:advancements@2.2.0
 //     soulshale:ai@2.1.0
+//     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:blocks@2.13.0
+//     soulshale:blocks@2.14.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.4.0
 //     soulshale:players@2.22.0
 //     soulshale:client@2.2.0
 //     soulshale:commands@2.8.0
 //     soulshale:data@2.8.0
-//     soulshale:entities@2.22.0
-//     soulshale:events@2.42.0
+//     soulshale:entities@2.24.0
+//     soulshale:events@2.45.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:network@2.6.0
-//     soulshale:services@2.0.0
+//     soulshale:services@2.1.0
 //     soulshale:slots@2.13.0
 //     soulshale:lifecycle@2.1.0
 //     soulshale:scoreboard@2.1.0
@@ -24,7 +25,7 @@
 //     soulshale:worlds@2.19.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.8.0
-//     soulshale:menu-targets@2.1.0
+//     soulshale:menu-targets@2.2.0
 //     soulshale:menu-storage@2.1.0
 //     soulshale:recipes@2.4.0
 //     soulshale:scheduler@2.2.0
@@ -40,6 +41,7 @@ package soulshale_guest_callbacks
 
 import (
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_ai_api"
+	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_audio_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_commands_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_core_types"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_events_api"
@@ -50,6 +52,9 @@ import (
 
 type GoalAction = soulshale_ai_api.GoalAction
 type GoalMob = soulshale_ai_api.GoalMob
+type AudioCategorySpec = soulshale_audio_api.AudioCategorySpec
+type AudioChannelSpec = soulshale_audio_api.AudioChannelSpec
+type AudioVoiceState = soulshale_audio_api.AudioVoiceState
 type CommandInvocation = soulshale_commands_api.CommandInvocation
 type SuggestRequest = soulshale_commands_api.SuggestRequest
 type EventHeader = soulshale_core_types.EventHeader
@@ -155,6 +160,7 @@ type LoginEvent = soulshale_events_api.LoginEvent
 type LootEvent = soulshale_events_api.LootEvent
 type MaintenanceEvent = soulshale_events_api.MaintenanceEvent
 type MenuEvent = soulshale_events_api.MenuEvent
+type MenuLockEvent = soulshale_events_api.MenuLockEvent
 type MenuSelectEvent = soulshale_events_api.MenuSelectEvent
 type MergeEvent = soulshale_events_api.MergeEvent
 type NotePlayEvent = soulshale_events_api.NotePlayEvent
@@ -168,6 +174,7 @@ type PickupEvent = soulshale_events_api.PickupEvent
 type PistonEvent = soulshale_events_api.PistonEvent
 type PlayerBlockChangeEvent = soulshale_events_api.PlayerBlockChangeEvent
 type PlayerBlockEvent = soulshale_events_api.PlayerBlockEvent
+type PlayerConfigureEvent = soulshale_events_api.PlayerConfigureEvent
 type PlayerDeathEvent = soulshale_events_api.PlayerDeathEvent
 type PlayerItemEvent = soulshale_events_api.PlayerItemEvent
 type PlayerJoinEvent = soulshale_events_api.PlayerJoinEvent
@@ -197,6 +204,7 @@ type RedstoneEvent = soulshale_events_api.RedstoneEvent
 type RegainHealthEvent = soulshale_events_api.RegainHealthEvent
 type ReloadEvent = soulshale_events_api.ReloadEvent
 type ResourcePackEvent = soulshale_events_api.ResourcePackEvent
+type RespawnLocationEvent = soulshale_events_api.RespawnLocationEvent
 type RestartEvent = soulshale_events_api.RestartEvent
 type ResultPrepareEvent = soulshale_events_api.ResultPrepareEvent
 type SculkBloomEvent = soulshale_events_api.SculkBloomEvent

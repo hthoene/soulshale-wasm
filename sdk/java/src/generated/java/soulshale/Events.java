@@ -309,6 +309,16 @@ public final class Events {
         return EventSupport.subscribe(Abi.Event.PLAYER_CHANGE_WORLD, EventSupport.plain(Packing::changedPlayerWorldEvent, soulshale.wit.GuestEventChanges::changedPlayerWorldEvent, handler), priority, flags);
     }
 
+    /** Subscribes {@code handler} to {@code event::PLAYER_RESPAWN_LOCATION} at the normal priority. */
+    public static long onPlayerRespawnLocation(Handler<soulshale.wit.EventsApi.RespawnLocationEvent> handler) {
+        return onPlayerRespawnLocation(handler, Abi.Priority.NORMAL, 0);
+    }
+
+    /** Subscribes {@code handler} to {@code event::PLAYER_RESPAWN_LOCATION} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
+    public static long onPlayerRespawnLocation(Handler<soulshale.wit.EventsApi.RespawnLocationEvent> handler, int priority, int flags) {
+        return EventSupport.subscribe(Abi.Event.PLAYER_RESPAWN_LOCATION, EventSupport.plain(Packing::changedRespawnLocationEvent, soulshale.wit.GuestEventChanges::changedRespawnLocationEvent, handler), priority, flags);
+    }
+
     /** Subscribes {@code handler} to {@code event::PLAYER_GAME_MODE_CHANGE} at the normal priority. */
     public static long onPlayerGameModeChange(Handler<soulshale.wit.EventsApi.GameModeEvent> handler) {
         return onPlayerGameModeChange(handler, Abi.Priority.NORMAL, 0);
@@ -557,6 +567,16 @@ public final class Events {
     /** Subscribes {@code handler} to {@code event::PLAYER_PRE_LOGIN} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
     public static long onPlayerPreLogin(Handler<soulshale.wit.EventsApi.LoginEvent> handler, int priority, int flags) {
         return EventSupport.subscribe(Abi.Event.PLAYER_PRE_LOGIN, EventSupport.packed(Packing::unpackLoginEvent, Packing::changedLoginEvent, soulshale.wit.GuestEventChanges::changedLoginEvent, handler), priority, flags);
+    }
+
+    /** Subscribes {@code handler} to {@code event::PLAYER_CONFIGURE} at the normal priority. */
+    public static long onPlayerConfigure(Handler<soulshale.wit.EventsApi.PlayerConfigureEvent> handler) {
+        return onPlayerConfigure(handler, Abi.Priority.NORMAL, 0);
+    }
+
+    /** Subscribes {@code handler} to {@code event::PLAYER_CONFIGURE} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
+    public static long onPlayerConfigure(Handler<soulshale.wit.EventsApi.PlayerConfigureEvent> handler, int priority, int flags) {
+        return EventSupport.subscribe(Abi.Event.PLAYER_CONFIGURE, EventSupport.packed(Packing::unpackPlayerConfigureEvent, Packing::changedPlayerConfigureEvent, soulshale.wit.GuestEventChanges::changedPlayerConfigureEvent, handler), priority, flags);
     }
 
     /** Subscribes {@code handler} to {@code event::VOICE_CONNECTED} at the normal priority. */
@@ -1837,6 +1857,16 @@ public final class Events {
     /** Subscribes {@code handler} to {@code event::TRADE_RESULT_UPDATE} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
     public static long onTradeResultUpdate(Handler<soulshale.wit.EventsApi.ResultPrepareEvent> handler, int priority, int flags) {
         return EventSupport.subscribe(Abi.Event.TRADE_RESULT_UPDATE, EventSupport.packed(Packing::unpackResultPrepareEvent, Packing::changedResultPrepareEvent, soulshale.wit.GuestEventChanges::changedResultPrepareEvent, handler), priority, flags);
+    }
+
+    /** Subscribes {@code handler} to {@code event::MENU_LOCK} at the normal priority. */
+    public static long onMenuLock(Handler<soulshale.wit.EventsApi.MenuLockEvent> handler) {
+        return onMenuLock(handler, Abi.Priority.NORMAL, 0);
+    }
+
+    /** Subscribes {@code handler} to {@code event::MENU_LOCK} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
+    public static long onMenuLock(Handler<soulshale.wit.EventsApi.MenuLockEvent> handler, int priority, int flags) {
+        return EventSupport.subscribe(Abi.Event.MENU_LOCK, EventSupport.plain(Packing::changedMenuLockEvent, soulshale.wit.GuestEventChanges::changedMenuLockEvent, handler), priority, flags);
     }
 
     /** Subscribes {@code handler} to {@code event::ENCHANT_PREPARE} at the normal priority. */

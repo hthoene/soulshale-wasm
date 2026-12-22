@@ -4,19 +4,20 @@
 //     soulshale:core@2.3.0
 //     soulshale:advancements@2.2.0
 //     soulshale:ai@2.1.0
+//     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:blocks@2.13.0
+//     soulshale:blocks@2.14.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.4.0
 //     soulshale:players@2.22.0
 //     soulshale:client@2.2.0
 //     soulshale:commands@2.8.0
 //     soulshale:data@2.8.0
-//     soulshale:entities@2.22.0
-//     soulshale:events@2.42.0
+//     soulshale:entities@2.24.0
+//     soulshale:events@2.45.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:network@2.6.0
-//     soulshale:services@2.0.0
+//     soulshale:services@2.1.0
 //     soulshale:slots@2.13.0
 //     soulshale:lifecycle@2.1.0
 //     soulshale:scoreboard@2.1.0
@@ -24,7 +25,7 @@
 //     soulshale:worlds@2.19.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.8.0
-//     soulshale:menu-targets@2.1.0
+//     soulshale:menu-targets@2.2.0
 //     soulshale:menu-storage@2.1.0
 //     soulshale:recipes@2.4.0
 //     soulshale:scheduler@2.2.0
@@ -40,6 +41,7 @@ package soulshale_guest_event_changes
 
 import (
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_ai_api"
+	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_audio_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_commands_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_core_types"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_events_api"
@@ -53,6 +55,9 @@ import (
 
 type GoalAction = soulshale_ai_api.GoalAction
 type GoalMob = soulshale_ai_api.GoalMob
+type AudioCategorySpec = soulshale_audio_api.AudioCategorySpec
+type AudioChannelSpec = soulshale_audio_api.AudioChannelSpec
+type AudioVoiceState = soulshale_audio_api.AudioVoiceState
 type CommandInvocation = soulshale_commands_api.CommandInvocation
 type SuggestRequest = soulshale_commands_api.SuggestRequest
 type EventHeader = soulshale_core_types.EventHeader
@@ -158,6 +163,7 @@ type LoginEvent = soulshale_events_api.LoginEvent
 type LootEvent = soulshale_events_api.LootEvent
 type MaintenanceEvent = soulshale_events_api.MaintenanceEvent
 type MenuEvent = soulshale_events_api.MenuEvent
+type MenuLockEvent = soulshale_events_api.MenuLockEvent
 type MenuSelectEvent = soulshale_events_api.MenuSelectEvent
 type MergeEvent = soulshale_events_api.MergeEvent
 type NotePlayEvent = soulshale_events_api.NotePlayEvent
@@ -171,6 +177,7 @@ type PickupEvent = soulshale_events_api.PickupEvent
 type PistonEvent = soulshale_events_api.PistonEvent
 type PlayerBlockChangeEvent = soulshale_events_api.PlayerBlockChangeEvent
 type PlayerBlockEvent = soulshale_events_api.PlayerBlockEvent
+type PlayerConfigureEvent = soulshale_events_api.PlayerConfigureEvent
 type PlayerDeathEvent = soulshale_events_api.PlayerDeathEvent
 type PlayerItemEvent = soulshale_events_api.PlayerItemEvent
 type PlayerJoinEvent = soulshale_events_api.PlayerJoinEvent
@@ -200,6 +207,7 @@ type RedstoneEvent = soulshale_events_api.RedstoneEvent
 type RegainHealthEvent = soulshale_events_api.RegainHealthEvent
 type ReloadEvent = soulshale_events_api.ReloadEvent
 type ResourcePackEvent = soulshale_events_api.ResourcePackEvent
+type RespawnLocationEvent = soulshale_events_api.RespawnLocationEvent
 type RestartEvent = soulshale_events_api.RestartEvent
 type ResultPrepareEvent = soulshale_events_api.ResultPrepareEvent
 type SculkBloomEvent = soulshale_events_api.SculkBloomEvent
@@ -645,6 +653,33 @@ func ChangedPlayerWorldEvent(event soulshale_events_api.PlayerWorldEvent) {
 
 }
 
+//go:wasmimport soulshale:guest/event-changes changed-respawn-location-event
+func wasm_import_changed_respawn_location_event(arg0 int32, arg1 int32, arg2 int64, arg3 int64, arg4 int32, arg5 int32, arg6 int32, arg7 int32, arg8 int32, arg9 int32, arg10 float64, arg11 float64, arg12 float64, arg13 float32, arg14 float32)
+
+func ChangedRespawnLocationEvent(event soulshale_events_api.RespawnLocationEvent) {
+
+	var result int32
+	if (event).Bed {
+		result = 1
+	} else {
+		result = 0
+	}
+	var result0 int32
+	if (event).Anchor {
+		result0 = 1
+	} else {
+		result0 = 0
+	}
+	var result1 int32
+	if (event).Missing {
+		result1 = 1
+	} else {
+		result1 = 0
+	}
+	wasm_import_changed_respawn_location_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int64(((event).Player).Hi), int64(((event).Player).Lo), int32((event).Reason), result, result0, result1, int32((((event).Location).World).Index), int32((((event).Location).World).Generation), (((event).Location).Pos).X, (((event).Location).Pos).Y, (((event).Location).Pos).Z, ((event).Location).Yaw, ((event).Location).Pitch)
+
+}
+
 //go:wasmimport soulshale:guest/event-changes changed-game-mode-event
 func wasm_import_changed_game_mode_event(arg0 int32, arg1 int32, arg2 int64, arg3 int64, arg4 int32, arg5 int32)
 
@@ -982,6 +1017,25 @@ func ChangedUnknownCommandEvent(event soulshale_events_api.UnknownCommandEvent) 
 	utf80 := unsafe.Pointer(unsafe.StringData((event).Message))
 	pinner.Pin(utf80)
 	wasm_import_changed_unknown_command_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int64(((event).Player).Hi), int64(((event).Player).Lo), uintptr(utf8), uint32(len((event).Command)), uintptr(utf80), uint32(len((event).Message)), int32((event).MessageOut))
+
+}
+
+//go:wasmimport soulshale:guest/event-changes changed-player-configure-event
+func wasm_import_changed_player_configure_event(arg0 int32, arg1 int32, arg2 int64, arg3 int64, arg4 uintptr, arg5 uint32, arg6 uintptr, arg7 uint32, arg8 uintptr, arg9 uint32, arg10 uintptr, arg11 uint32, arg12 int32, arg13 int64, arg14 int32)
+
+func ChangedPlayerConfigureEvent(event soulshale_events_api.PlayerConfigureEvent) {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	utf8 := unsafe.Pointer(unsafe.StringData((event).Name))
+	pinner.Pin(utf8)
+	utf80 := unsafe.Pointer(unsafe.StringData((event).Address))
+	pinner.Pin(utf80)
+	utf81 := unsafe.Pointer(unsafe.StringData((event).Hostname))
+	pinner.Pin(utf81)
+	utf82 := unsafe.Pointer(unsafe.StringData((event).Locale))
+	pinner.Pin(utf82)
+	wasm_import_changed_player_configure_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int64(((event).Player).Hi), int64(((event).Player).Lo), uintptr(utf8), uint32(len((event).Name)), uintptr(utf80), uint32(len((event).Address)), uintptr(utf81), uint32(len((event).Hostname)), uintptr(utf82), uint32(len((event).Locale)), (event).Protocol, int64((event).Connection), int32((event).PacksOut))
 
 }
 
@@ -2133,7 +2187,7 @@ func ChangedDragEvent(event soulshale_events_api.DragEvent) {
 }
 
 //go:wasmimport soulshale:guest/event-changes changed-craft-prepare-event
-func wasm_import_changed_craft_prepare_event(arg0 int32, arg1 int32, arg2 int64, arg3 int64, arg4 uintptr, arg5 uint32, arg6 int64)
+func wasm_import_changed_craft_prepare_event(arg0 int32, arg1 int32, arg2 int64, arg3 int64, arg4 uintptr, arg5 uint32, arg6 int64, arg7 int32)
 
 func ChangedCraftPrepareEvent(event soulshale_events_api.CraftPrepareEvent) {
 	pinner := &runtime.Pinner{}
@@ -2141,7 +2195,7 @@ func ChangedCraftPrepareEvent(event soulshale_events_api.CraftPrepareEvent) {
 
 	utf8 := unsafe.Pointer(unsafe.StringData((event).Recipe))
 	pinner.Pin(utf8)
-	wasm_import_changed_craft_prepare_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int64(((event).Player).Hi), int64(((event).Player).Lo), uintptr(utf8), uint32(len((event).Recipe)), int64((event).Result))
+	wasm_import_changed_craft_prepare_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int64(((event).Player).Hi), int64(((event).Player).Lo), uintptr(utf8), uint32(len((event).Recipe)), int64((event).Result), int32((event).Flags))
 
 }
 
@@ -2243,6 +2297,27 @@ func ChangedResultPrepareEvent(event soulshale_events_api.ResultPrepareEvent) {
 	utf8 := unsafe.Pointer(unsafe.StringData((event).MenuType))
 	pinner.Pin(utf8)
 	wasm_import_changed_result_prepare_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int64(((event).Player).Hi), int64(((event).Player).Lo), uintptr(utf8), uint32(len((event).MenuType)), int64((event).Result))
+
+}
+
+//go:wasmimport soulshale:guest/event-changes changed-menu-lock-event
+func wasm_import_changed_menu_lock_event(arg0 int32, arg1 int32, arg2 int64, arg3 int64, arg4 int32, arg5 int32, arg6 int32, arg7 int32, arg8 int32, arg9 int32, arg10 int32)
+
+func ChangedMenuLockEvent(event soulshale_events_api.MenuLockEvent) {
+
+	var result int32
+	if (event).Allowed {
+		result = 1
+	} else {
+		result = 0
+	}
+	var result0 int32
+	if (event).Notify {
+		result0 = 1
+	} else {
+		result0 = 0
+	}
+	wasm_import_changed_menu_lock_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int64(((event).Player).Hi), int64(((event).Player).Lo), int32(((event).World).Index), int32(((event).World).Generation), ((event).Pos).X, ((event).Pos).Y, ((event).Pos).Z, result, result0)
 
 }
 

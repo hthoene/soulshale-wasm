@@ -66,6 +66,333 @@ final class Exports {
         }
     }
 
+    @org.teavm.interop.Export(name = "soulshale:guest/callbacks#audio-category-fn")
+    public static int callbacks$audioCategoryFn(int p0, long p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9) {
+        soulshale.internal.Canon.enter();
+        int t1 = p0;
+        long t2 = p1;
+        String t3 = soulshale.internal.Canon.liftString(p2, p3);
+        String t4 = soulshale.internal.Canon.liftString(p4, p5);
+        String t5 = soulshale.internal.Canon.liftString(p6, p7);
+        byte[] t6 = soulshale.internal.Canon.liftBytes(p8, p9);
+        soulshale.wit.AudioApi.AudioCategorySpec t7 = new soulshale.wit.AudioApi.AudioCategorySpec(t3, t4, t5, t6);
+        int t8 = soulshale.internal.Canon.alloc(8, 4);
+        try {
+            ((soulshale.Fns.AudioCategoryFn) soulshale.Callbacks.get(t1)).run(t7);
+            org.teavm.interop.Address.fromInt(t8).putByte((byte) 0);
+        } catch (Throwable e) {
+            org.teavm.interop.Address.fromInt(t8).putByte((byte) 1);
+            org.teavm.interop.Address.fromInt(t8 + 4).putInt(soulshale.Callbacks.fail(e));
+        }
+        return t8;
+    }
+
+    @org.teavm.interop.Export(name = "cabi_post_soulshale:guest/callbacks#audio-category-fn")
+    public static void post$callbacks$audioCategoryFn(int area) {
+        soulshale.internal.Canon.exit();
+    }
+
+    @org.teavm.interop.Export(name = "soulshale:guest/callbacks#audio-category-remove-fn")
+    public static int callbacks$audioCategoryRemoveFn(int p0, long p1, int p2, int p3) {
+        soulshale.internal.Canon.enter();
+        int t1 = p0;
+        long t2 = p1;
+        String t3 = soulshale.internal.Canon.liftString(p2, p3);
+        int t4 = soulshale.internal.Canon.alloc(8, 4);
+        try {
+            ((soulshale.Fns.AudioCategoryRemoveFn) soulshale.Callbacks.get(t1)).run(t3);
+            org.teavm.interop.Address.fromInt(t4).putByte((byte) 0);
+        } catch (Throwable e) {
+            org.teavm.interop.Address.fromInt(t4).putByte((byte) 1);
+            org.teavm.interop.Address.fromInt(t4 + 4).putInt(soulshale.Callbacks.fail(e));
+        }
+        return t4;
+    }
+
+    @org.teavm.interop.Export(name = "cabi_post_soulshale:guest/callbacks#audio-category-remove-fn")
+    public static void post$callbacks$audioCategoryRemoveFn(int area) {
+        soulshale.internal.Canon.exit();
+    }
+
+    @org.teavm.interop.Export(name = "soulshale:guest/callbacks#audio-close-fn")
+    public static void callbacks$audioCloseFn(int p0, long p1, long p2) {
+        soulshale.internal.Canon.enter();
+        try {
+            int t1 = p0;
+            long t2 = p1;
+            long t3 = p2;
+            try {
+                ((soulshale.Fns.AudioCloseFn) soulshale.Callbacks.get(t1)).run(t3);
+            } catch (Throwable e) {
+                soulshale.Callbacks.fail(e);
+            }
+        } finally {
+            soulshale.internal.Canon.exit();
+        }
+    }
+
+    @org.teavm.interop.Export(name = "soulshale:guest/callbacks#audio-codec-fn")
+    public static int callbacks$audioCodecFn(int p0, long p1, long p2, int p3, int p4, int p5) {
+        soulshale.internal.Canon.enter();
+        int t1 = p0;
+        long t2 = p1;
+        long t3 = p2;
+        byte[] t4 = soulshale.internal.Canon.liftBytes(p3, p4);
+        int t5 = p5;
+        int t6 = soulshale.internal.Canon.alloc(8, 4);
+        try {
+            ((soulshale.Fns.AudioCodecFn) soulshale.Callbacks.get(t1)).run(t3, t4, t5);
+            org.teavm.interop.Address.fromInt(t6).putByte((byte) 0);
+        } catch (Throwable e) {
+            org.teavm.interop.Address.fromInt(t6).putByte((byte) 1);
+            org.teavm.interop.Address.fromInt(t6 + 4).putInt(soulshale.Callbacks.fail(e));
+        }
+        return t6;
+    }
+
+    @org.teavm.interop.Export(name = "cabi_post_soulshale:guest/callbacks#audio-codec-fn")
+    public static void post$callbacks$audioCodecFn(int area) {
+        soulshale.internal.Canon.exit();
+    }
+
+    @org.teavm.interop.Export(name = "soulshale:guest/callbacks#audio-codec-open-fn")
+    public static int callbacks$audioCodecOpenFn(int p0, long p1, int p2, int p3, long p4) {
+        soulshale.internal.Canon.enter();
+        int t1 = p0;
+        long t2 = p1;
+        int t3 = p2;
+        int t4 = p3;
+        long t5 = p4;
+        int t6 = soulshale.internal.Canon.alloc(16, 8);
+        try {
+            long t7 = ((soulshale.Fns.AudioCodecOpenFn) soulshale.Callbacks.get(t1)).run(t3, t4, t5);
+            org.teavm.interop.Address.fromInt(t6).putByte((byte) 0);
+            int t8 = t6 + 8;
+            org.teavm.interop.Address.fromInt(t8).putLong(t7);
+        } catch (Throwable e) {
+            org.teavm.interop.Address.fromInt(t6).putByte((byte) 1);
+            org.teavm.interop.Address.fromInt(t6 + 8).putInt(soulshale.Callbacks.fail(e));
+        }
+        return t6;
+    }
+
+    @org.teavm.interop.Export(name = "cabi_post_soulshale:guest/callbacks#audio-codec-open-fn")
+    public static void post$callbacks$audioCodecOpenFn(int area) {
+        soulshale.internal.Canon.exit();
+    }
+
+    @org.teavm.interop.Export(name = "soulshale:guest/callbacks#audio-frame-fn")
+    public static int callbacks$audioFrameFn(int p0, long p1, long p2, int p3, int p4, int p5, int p6) {
+        soulshale.internal.Canon.enter();
+        int t1 = p0;
+        long t2 = p1;
+        long t3 = p2;
+        int t4 = p3;
+        byte[] t5 = soulshale.internal.Canon.liftBytes(p4, p5);
+        int t6 = p6;
+        int t7 = soulshale.internal.Canon.alloc(8, 4);
+        try {
+            ((soulshale.Fns.AudioFrameFn) soulshale.Callbacks.get(t1)).run(t3, t4, t5, t6);
+            org.teavm.interop.Address.fromInt(t7).putByte((byte) 0);
+        } catch (Throwable e) {
+            org.teavm.interop.Address.fromInt(t7).putByte((byte) 1);
+            org.teavm.interop.Address.fromInt(t7 + 4).putInt(soulshale.Callbacks.fail(e));
+        }
+        return t7;
+    }
+
+    @org.teavm.interop.Export(name = "cabi_post_soulshale:guest/callbacks#audio-frame-fn")
+    public static void post$callbacks$audioFrameFn(int area) {
+        soulshale.internal.Canon.exit();
+    }
+
+    @org.teavm.interop.Export(name = "soulshale:guest/callbacks#audio-open-fn")
+    public static int callbacks$audioOpenFn(int p0) {
+        soulshale.internal.Canon.enter();
+        int t1 = p0 + 0;
+        int t2 = org.teavm.interop.Address.fromInt(t1).getInt();
+        int t3 = p0 + 8;
+        long t4 = org.teavm.interop.Address.fromInt(t3).getLong();
+        int t5 = p0 + 16;
+        int t6 = t5 + 0;
+        int t7 = org.teavm.interop.Address.fromInt(t6).getInt();
+        int t8 = t5 + 8;
+        int t9 = t8 + 0;
+        long t10 = org.teavm.interop.Address.fromInt(t9).getLong();
+        int t11 = t8 + 8;
+        long t12 = org.teavm.interop.Address.fromInt(t11).getLong();
+        soulshale.wit.CoreTypes.Uuid t13 = new soulshale.wit.CoreTypes.Uuid(t10, t12);
+        int t14 = t5 + 24;
+        int t15 = t14 + 0;
+        int t16 = org.teavm.interop.Address.fromInt(t15).getInt();
+        int t17 = t14 + 4;
+        int t18 = org.teavm.interop.Address.fromInt(t17).getInt();
+        soulshale.wit.CoreTypes.WorldHandle t19 = new soulshale.wit.CoreTypes.WorldHandle(t16, t18);
+        int t20 = t5 + 32;
+        int t21 = t20 + 0;
+        double t22 = org.teavm.interop.Address.fromInt(t21).getDouble();
+        int t23 = t20 + 8;
+        double t24 = org.teavm.interop.Address.fromInt(t23).getDouble();
+        int t25 = t20 + 16;
+        double t26 = org.teavm.interop.Address.fromInt(t25).getDouble();
+        soulshale.wit.CoreTypes.Vec3 t27 = new soulshale.wit.CoreTypes.Vec3(t22, t24, t26);
+        int t28 = t5 + 56;
+        int t29 = t28 + 0;
+        long t30 = org.teavm.interop.Address.fromInt(t29).getLong();
+        int t31 = t28 + 8;
+        long t32 = org.teavm.interop.Address.fromInt(t31).getLong();
+        soulshale.wit.CoreTypes.Uuid t33 = new soulshale.wit.CoreTypes.Uuid(t30, t32);
+        int t34 = t5 + 72;
+        float t35 = org.teavm.interop.Address.fromInt(t34).getFloat();
+        int t36 = t5 + 76;
+        int t37 = org.teavm.interop.Address.fromInt(t36).getInt();
+        int t38 = t5 + 80;
+        String t39 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t38).getInt(), org.teavm.interop.Address.fromInt(t38 + 4).getInt());
+        soulshale.wit.AudioApi.AudioChannelSpec t40 = new soulshale.wit.AudioApi.AudioChannelSpec(t7, t13, t19, t27, t33, t35, t37, t39);
+        int t41 = p0 + 104;
+        long t42 = org.teavm.interop.Address.fromInt(t41).getLong();
+        int t43 = soulshale.internal.Canon.alloc(16, 8);
+        try {
+            long t44 = ((soulshale.Fns.AudioOpenFn) soulshale.Callbacks.get(t2)).run(t40, t42);
+            org.teavm.interop.Address.fromInt(t43).putByte((byte) 0);
+            int t45 = t43 + 8;
+            org.teavm.interop.Address.fromInt(t45).putLong(t44);
+        } catch (Throwable e) {
+            org.teavm.interop.Address.fromInt(t43).putByte((byte) 1);
+            org.teavm.interop.Address.fromInt(t43 + 8).putInt(soulshale.Callbacks.fail(e));
+        }
+        return t43;
+    }
+
+    @org.teavm.interop.Export(name = "cabi_post_soulshale:guest/callbacks#audio-open-fn")
+    public static void post$callbacks$audioOpenFn(int area) {
+        soulshale.internal.Canon.exit();
+    }
+
+    @org.teavm.interop.Export(name = "soulshale:guest/callbacks#audio-state-fn")
+    public static int callbacks$audioStateFn(int p0, long p1, long p2, long p3, int p4, long p5, long p6) {
+        soulshale.internal.Canon.enter();
+        int t1 = p0;
+        long t2 = p1;
+        long t3 = p2;
+        long t4 = p3;
+        soulshale.wit.CoreTypes.Uuid t5 = new soulshale.wit.CoreTypes.Uuid(t3, t4);
+        int t6 = p4;
+        long t7 = p5;
+        long t8 = p6;
+        soulshale.wit.CoreTypes.Uuid t9 = new soulshale.wit.CoreTypes.Uuid(t7, t8);
+        soulshale.wit.AudioApi.AudioVoiceState t10 = new soulshale.wit.AudioApi.AudioVoiceState(t6, t9);
+        int t11 = soulshale.internal.Canon.alloc(32, 8);
+        try {
+            soulshale.wit.AudioApi.AudioVoiceState t12 = ((soulshale.Fns.AudioStateFn) soulshale.Callbacks.get(t1)).run(t5, t10);
+            org.teavm.interop.Address.fromInt(t11).putByte((byte) 0);
+            int t13 = t11 + 8;
+            int t14 = t13 + 0;
+            org.teavm.interop.Address.fromInt(t14).putInt(t12.flags);
+            int t15 = t13 + 8;
+            int t16 = t15 + 0;
+            org.teavm.interop.Address.fromInt(t16).putLong(t12.group.hi);
+            int t17 = t15 + 8;
+            org.teavm.interop.Address.fromInt(t17).putLong(t12.group.lo);
+        } catch (Throwable e) {
+            org.teavm.interop.Address.fromInt(t11).putByte((byte) 1);
+            org.teavm.interop.Address.fromInt(t11 + 8).putInt(soulshale.Callbacks.fail(e));
+        }
+        return t11;
+    }
+
+    @org.teavm.interop.Export(name = "cabi_post_soulshale:guest/callbacks#audio-state-fn")
+    public static void post$callbacks$audioStateFn(int area) {
+        soulshale.internal.Canon.exit();
+    }
+
+    @org.teavm.interop.Export(name = "soulshale:guest/callbacks#audio-target-fn")
+    public static int callbacks$audioTargetFn(int p0, long p1, long p2, long p3, long p4, int p5) {
+        soulshale.internal.Canon.enter();
+        int t1 = p0;
+        long t2 = p1;
+        long t3 = p2;
+        long t4 = p3;
+        long t5 = p4;
+        soulshale.wit.CoreTypes.Uuid t6 = new soulshale.wit.CoreTypes.Uuid(t4, t5);
+        boolean t7 = (p5 != 0);
+        int t8 = soulshale.internal.Canon.alloc(8, 4);
+        try {
+            ((soulshale.Fns.AudioTargetFn) soulshale.Callbacks.get(t1)).run(t3, t6, t7);
+            org.teavm.interop.Address.fromInt(t8).putByte((byte) 0);
+        } catch (Throwable e) {
+            org.teavm.interop.Address.fromInt(t8).putByte((byte) 1);
+            org.teavm.interop.Address.fromInt(t8 + 4).putInt(soulshale.Callbacks.fail(e));
+        }
+        return t8;
+    }
+
+    @org.teavm.interop.Export(name = "cabi_post_soulshale:guest/callbacks#audio-target-fn")
+    public static void post$callbacks$audioTargetFn(int area) {
+        soulshale.internal.Canon.exit();
+    }
+
+    @org.teavm.interop.Export(name = "soulshale:guest/callbacks#audio-update-fn")
+    public static int callbacks$audioUpdateFn(int p0) {
+        soulshale.internal.Canon.enter();
+        int t1 = p0 + 0;
+        int t2 = org.teavm.interop.Address.fromInt(t1).getInt();
+        int t3 = p0 + 8;
+        long t4 = org.teavm.interop.Address.fromInt(t3).getLong();
+        int t5 = p0 + 16;
+        long t6 = org.teavm.interop.Address.fromInt(t5).getLong();
+        int t7 = p0 + 24;
+        int t8 = t7 + 0;
+        int t9 = org.teavm.interop.Address.fromInt(t8).getInt();
+        int t10 = t7 + 8;
+        int t11 = t10 + 0;
+        long t12 = org.teavm.interop.Address.fromInt(t11).getLong();
+        int t13 = t10 + 8;
+        long t14 = org.teavm.interop.Address.fromInt(t13).getLong();
+        soulshale.wit.CoreTypes.Uuid t15 = new soulshale.wit.CoreTypes.Uuid(t12, t14);
+        int t16 = t7 + 24;
+        int t17 = t16 + 0;
+        int t18 = org.teavm.interop.Address.fromInt(t17).getInt();
+        int t19 = t16 + 4;
+        int t20 = org.teavm.interop.Address.fromInt(t19).getInt();
+        soulshale.wit.CoreTypes.WorldHandle t21 = new soulshale.wit.CoreTypes.WorldHandle(t18, t20);
+        int t22 = t7 + 32;
+        int t23 = t22 + 0;
+        double t24 = org.teavm.interop.Address.fromInt(t23).getDouble();
+        int t25 = t22 + 8;
+        double t26 = org.teavm.interop.Address.fromInt(t25).getDouble();
+        int t27 = t22 + 16;
+        double t28 = org.teavm.interop.Address.fromInt(t27).getDouble();
+        soulshale.wit.CoreTypes.Vec3 t29 = new soulshale.wit.CoreTypes.Vec3(t24, t26, t28);
+        int t30 = t7 + 56;
+        int t31 = t30 + 0;
+        long t32 = org.teavm.interop.Address.fromInt(t31).getLong();
+        int t33 = t30 + 8;
+        long t34 = org.teavm.interop.Address.fromInt(t33).getLong();
+        soulshale.wit.CoreTypes.Uuid t35 = new soulshale.wit.CoreTypes.Uuid(t32, t34);
+        int t36 = t7 + 72;
+        float t37 = org.teavm.interop.Address.fromInt(t36).getFloat();
+        int t38 = t7 + 76;
+        int t39 = org.teavm.interop.Address.fromInt(t38).getInt();
+        int t40 = t7 + 80;
+        String t41 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t40).getInt(), org.teavm.interop.Address.fromInt(t40 + 4).getInt());
+        soulshale.wit.AudioApi.AudioChannelSpec t42 = new soulshale.wit.AudioApi.AudioChannelSpec(t9, t15, t21, t29, t35, t37, t39, t41);
+        int t43 = soulshale.internal.Canon.alloc(8, 4);
+        try {
+            ((soulshale.Fns.AudioUpdateFn) soulshale.Callbacks.get(t2)).run(t6, t42);
+            org.teavm.interop.Address.fromInt(t43).putByte((byte) 0);
+        } catch (Throwable e) {
+            org.teavm.interop.Address.fromInt(t43).putByte((byte) 1);
+            org.teavm.interop.Address.fromInt(t43 + 4).putInt(soulshale.Callbacks.fail(e));
+        }
+        return t43;
+    }
+
+    @org.teavm.interop.Export(name = "cabi_post_soulshale:guest/callbacks#audio-update-fn")
+    public static void post$callbacks$audioUpdateFn(int area) {
+        soulshale.internal.Canon.exit();
+    }
+
     @org.teavm.interop.Export(name = "soulshale:guest/callbacks#chat-render-fn")
     public static int callbacks$chatRenderFn(int p0, long p1, long p2, long p3, long p4, long p5, int p6, int p7, int p8, int p9, int p10, int p11, int p12) {
         soulshale.internal.Canon.enter();
@@ -2542,6 +2869,106 @@ final class Exports {
         }
     }
 
+    @org.teavm.interop.Export(name = "soulshale:guest/callbacks#on-respawn-location-event")
+    public static int callbacks$onRespawnLocationEvent(int p0) {
+        soulshale.internal.Canon.enter();
+        try {
+            int t1 = p0 + 0;
+            int t2 = org.teavm.interop.Address.fromInt(t1).getInt();
+            int t3 = p0 + 8;
+            long t4 = org.teavm.interop.Address.fromInt(t3).getLong();
+            int t5 = p0 + 16;
+            int t6 = t5 + 0;
+            int t7 = t6 + 0;
+            int t8 = org.teavm.interop.Address.fromInt(t7).getInt();
+            int t9 = t6 + 4;
+            int t10 = org.teavm.interop.Address.fromInt(t9).getInt();
+            soulshale.wit.CoreTypes.EventHeader t11 = new soulshale.wit.CoreTypes.EventHeader(t8, t10);
+            int t12 = t5 + 8;
+            int t13 = t12 + 0;
+            long t14 = org.teavm.interop.Address.fromInt(t13).getLong();
+            int t15 = t12 + 8;
+            long t16 = org.teavm.interop.Address.fromInt(t15).getLong();
+            soulshale.wit.CoreTypes.Uuid t17 = new soulshale.wit.CoreTypes.Uuid(t14, t16);
+            int t18 = t5 + 24;
+            int t19 = org.teavm.interop.Address.fromInt(t18).getInt();
+            int t20 = t5 + 28;
+            boolean t21 = (org.teavm.interop.Address.fromInt(t20).getByte() != 0);
+            int t22 = t5 + 29;
+            boolean t23 = (org.teavm.interop.Address.fromInt(t22).getByte() != 0);
+            int t24 = t5 + 30;
+            boolean t25 = (org.teavm.interop.Address.fromInt(t24).getByte() != 0);
+            int t26 = t5 + 32;
+            int t27 = t26 + 0;
+            int t28 = t27 + 0;
+            int t29 = org.teavm.interop.Address.fromInt(t28).getInt();
+            int t30 = t27 + 4;
+            int t31 = org.teavm.interop.Address.fromInt(t30).getInt();
+            soulshale.wit.CoreTypes.WorldHandle t32 = new soulshale.wit.CoreTypes.WorldHandle(t29, t31);
+            int t33 = t26 + 8;
+            int t34 = t33 + 0;
+            double t35 = org.teavm.interop.Address.fromInt(t34).getDouble();
+            int t36 = t33 + 8;
+            double t37 = org.teavm.interop.Address.fromInt(t36).getDouble();
+            int t38 = t33 + 16;
+            double t39 = org.teavm.interop.Address.fromInt(t38).getDouble();
+            soulshale.wit.CoreTypes.Vec3 t40 = new soulshale.wit.CoreTypes.Vec3(t35, t37, t39);
+            int t41 = t26 + 32;
+            float t42 = org.teavm.interop.Address.fromInt(t41).getFloat();
+            int t43 = t26 + 36;
+            float t44 = org.teavm.interop.Address.fromInt(t43).getFloat();
+            soulshale.wit.CoreTypes.LocationRecord t45 = new soulshale.wit.CoreTypes.LocationRecord(t32, t40, t42, t44);
+            soulshale.wit.EventsApi.RespawnLocationEvent t46 = new soulshale.wit.EventsApi.RespawnLocationEvent(t11, t17, t19, t21, t23, t25, t45);
+            int t47 = p0 + 16;
+            int t48 = t47 + 0;
+            int t49 = t48 + 0;
+            int t50 = org.teavm.interop.Address.fromInt(t49).getInt();
+            int t51 = t48 + 4;
+            int t52 = org.teavm.interop.Address.fromInt(t51).getInt();
+            soulshale.wit.CoreTypes.EventHeader t53 = new soulshale.wit.CoreTypes.EventHeader(t50, t52);
+            int t54 = t47 + 8;
+            int t55 = t54 + 0;
+            long t56 = org.teavm.interop.Address.fromInt(t55).getLong();
+            int t57 = t54 + 8;
+            long t58 = org.teavm.interop.Address.fromInt(t57).getLong();
+            soulshale.wit.CoreTypes.Uuid t59 = new soulshale.wit.CoreTypes.Uuid(t56, t58);
+            int t60 = t47 + 24;
+            int t61 = org.teavm.interop.Address.fromInt(t60).getInt();
+            int t62 = t47 + 28;
+            boolean t63 = (org.teavm.interop.Address.fromInt(t62).getByte() != 0);
+            int t64 = t47 + 29;
+            boolean t65 = (org.teavm.interop.Address.fromInt(t64).getByte() != 0);
+            int t66 = t47 + 30;
+            boolean t67 = (org.teavm.interop.Address.fromInt(t66).getByte() != 0);
+            int t68 = t47 + 32;
+            int t69 = t68 + 0;
+            int t70 = t69 + 0;
+            int t71 = org.teavm.interop.Address.fromInt(t70).getInt();
+            int t72 = t69 + 4;
+            int t73 = org.teavm.interop.Address.fromInt(t72).getInt();
+            soulshale.wit.CoreTypes.WorldHandle t74 = new soulshale.wit.CoreTypes.WorldHandle(t71, t73);
+            int t75 = t68 + 8;
+            int t76 = t75 + 0;
+            double t77 = org.teavm.interop.Address.fromInt(t76).getDouble();
+            int t78 = t75 + 8;
+            double t79 = org.teavm.interop.Address.fromInt(t78).getDouble();
+            int t80 = t75 + 16;
+            double t81 = org.teavm.interop.Address.fromInt(t80).getDouble();
+            soulshale.wit.CoreTypes.Vec3 t82 = new soulshale.wit.CoreTypes.Vec3(t77, t79, t81);
+            int t83 = t68 + 32;
+            float t84 = org.teavm.interop.Address.fromInt(t83).getFloat();
+            int t85 = t68 + 36;
+            float t86 = org.teavm.interop.Address.fromInt(t85).getFloat();
+            soulshale.wit.CoreTypes.LocationRecord t87 = new soulshale.wit.CoreTypes.LocationRecord(t74, t82, t84, t86);
+            soulshale.wit.EventsApi.RespawnLocationEvent t88 = new soulshale.wit.EventsApi.RespawnLocationEvent(t53, t59, t61, t63, t65, t67, t87);
+            int t90;
+            t90 = soulshale.EventSupport.runPlain(t2, t46, t88);
+            return t90;
+        } finally {
+            soulshale.internal.Canon.exit();
+        }
+    }
+
     @org.teavm.interop.Export(name = "soulshale:guest/callbacks#on-game-mode-event")
     public static int callbacks$onGameModeEvent(int p0, long p1, int p2, int p3, long p4, long p5, int p6, int p7) {
         soulshale.internal.Canon.enter();
@@ -3135,6 +3562,21 @@ final class Exports {
 
     @org.teavm.interop.Export(name = "soulshale:guest/callbacks#on-unknown-command-event")
     public static int callbacks$onUnknownCommandEvent(int p0, long p1, int p2, int p3) {
+        soulshale.internal.Canon.enter();
+        try {
+            int t1 = p0;
+            long t2 = p1;
+            byte[] t3 = soulshale.internal.Canon.liftBytes(p2, p3);
+            int t5;
+            t5 = soulshale.EventSupport.runPacked(t1, t3);
+            return t5;
+        } finally {
+            soulshale.internal.Canon.exit();
+        }
+    }
+
+    @org.teavm.interop.Export(name = "soulshale:guest/callbacks#on-player-configure-event")
+    public static int callbacks$onPlayerConfigureEvent(int p0, long p1, int p2, int p3) {
         soulshale.internal.Canon.enter();
         try {
             int t1 = p0;
@@ -6637,6 +7079,52 @@ final class Exports {
             int t5;
             t5 = soulshale.EventSupport.runPacked(t1, t3);
             return t5;
+        } finally {
+            soulshale.internal.Canon.exit();
+        }
+    }
+
+    @org.teavm.interop.Export(name = "soulshale:guest/callbacks#on-menu-lock-event")
+    public static int callbacks$onMenuLockEvent(int p0, long p1, int p2, int p3, long p4, long p5, int p6, int p7, int p8, int p9, int p10, int p11, int p12) {
+        soulshale.internal.Canon.enter();
+        try {
+            int t1 = p0;
+            long t2 = p1;
+            int t3 = p2;
+            int t4 = p3;
+            soulshale.wit.CoreTypes.EventHeader t5 = new soulshale.wit.CoreTypes.EventHeader(t3, t4);
+            long t6 = p4;
+            long t7 = p5;
+            soulshale.wit.CoreTypes.Uuid t8 = new soulshale.wit.CoreTypes.Uuid(t6, t7);
+            int t9 = p6;
+            int t10 = p7;
+            soulshale.wit.CoreTypes.WorldHandle t11 = new soulshale.wit.CoreTypes.WorldHandle(t9, t10);
+            int t12 = p8;
+            int t13 = p9;
+            int t14 = p10;
+            soulshale.wit.CoreTypes.BlockPos t15 = new soulshale.wit.CoreTypes.BlockPos(t12, t13, t14);
+            boolean t16 = (p11 != 0);
+            boolean t17 = (p12 != 0);
+            soulshale.wit.EventsApi.MenuLockEvent t18 = new soulshale.wit.EventsApi.MenuLockEvent(t5, t8, t11, t15, t16, t17);
+            int t19 = p2;
+            int t20 = p3;
+            soulshale.wit.CoreTypes.EventHeader t21 = new soulshale.wit.CoreTypes.EventHeader(t19, t20);
+            long t22 = p4;
+            long t23 = p5;
+            soulshale.wit.CoreTypes.Uuid t24 = new soulshale.wit.CoreTypes.Uuid(t22, t23);
+            int t25 = p6;
+            int t26 = p7;
+            soulshale.wit.CoreTypes.WorldHandle t27 = new soulshale.wit.CoreTypes.WorldHandle(t25, t26);
+            int t28 = p8;
+            int t29 = p9;
+            int t30 = p10;
+            soulshale.wit.CoreTypes.BlockPos t31 = new soulshale.wit.CoreTypes.BlockPos(t28, t29, t30);
+            boolean t32 = (p11 != 0);
+            boolean t33 = (p12 != 0);
+            soulshale.wit.EventsApi.MenuLockEvent t34 = new soulshale.wit.EventsApi.MenuLockEvent(t21, t24, t27, t31, t32, t33);
+            int t36;
+            t36 = soulshale.EventSupport.runPlain(t1, t18, t34);
+            return t36;
         } finally {
             soulshale.internal.Canon.exit();
         }

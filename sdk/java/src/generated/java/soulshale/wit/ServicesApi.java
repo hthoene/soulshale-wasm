@@ -15,6 +15,7 @@ package soulshale.wit;
  * - `contract::ECONOMY = 2`
  * - `contract::GROUPS = 3`
  * - `contract::PROTECTION = 4`
+ * - `contract::AUDIO = 5`
  * - `placeholder_flag::BRACKETS = 1`
  * - `economy_change::DEPOSIT = 1`
  * - `economy_change::WITHDRAW = 2`
@@ -396,7 +397,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.0.0", name = "placeholder-register")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.1.0", name = "placeholder-register")
     private static native void placeholderRegister$(int p0, int p1, int p2, long p3, int p4, int p5, int p6);
 
     /**
@@ -423,7 +424,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.0.0", name = "placeholder-unregister")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.1.0", name = "placeholder-unregister")
     private static native void placeholderUnregister$(int p0, int p1, int p2);
 
     /**
@@ -450,7 +451,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.0.0", name = "placeholder-resolve")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.1.0", name = "placeholder-resolve")
     private static native void placeholderResolve$(int p0, long p1, long p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -488,7 +489,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.0.0", name = "placeholder-value")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.1.0", name = "placeholder-value")
     private static native void placeholderValue$(int p0, int p1, int p2, int p3, int p4, long p5, long p6, int p7);
 
     /**
@@ -526,7 +527,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.0.0", name = "economy-register")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.1.0", name = "economy-register")
     private static native void economyRegister$(int p0, int p1, long p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9);
 
     /**
@@ -551,7 +552,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.0.0", name = "economy-unregister")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.1.0", name = "economy-unregister")
     private static native void economyUnregister$(int p0);
 
     /**
@@ -576,7 +577,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.0.0", name = "economy-has-account")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.1.0", name = "economy-has-account")
     private static native void economyHasAccount$(long p0, long p1, int p2);
 
     /**
@@ -604,7 +605,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.0.0", name = "economy-create-account")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.1.0", name = "economy-create-account")
     private static native void economyCreateAccount$(long p0, long p1, int p2);
 
     /**
@@ -629,7 +630,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.0.0", name = "economy-balance")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.1.0", name = "economy-balance")
     private static native void economyBalance$(long p0, long p1, int p2, int p3, int p4);
 
     /**
@@ -658,7 +659,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.0.0", name = "economy-change")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.1.0", name = "economy-change")
     private static native void economyChange$(int p0, long p1, long p2, long p3, long p4, int p5, int p6, double p7, int p8);
 
     /**
@@ -694,7 +695,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.0.0", name = "economy-text")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.1.0", name = "economy-text")
     private static native void economyText$(int p0, int p1, int p2, double p3, int p4);
 
     /**
@@ -723,7 +724,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.0.0", name = "economy-digits")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.1.0", name = "economy-digits")
     private static native void economyDigits$(int p0);
 
     /**
@@ -750,7 +751,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.0.0", name = "groups-register")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.1.0", name = "groups-register")
     private static native void groupsRegister$(int p0, long p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -775,7 +776,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.0.0", name = "groups-unregister")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.1.0", name = "groups-unregister")
     private static native void groupsUnregister$(int p0);
 
     /**
@@ -800,7 +801,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.0.0", name = "groups-list")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.1.0", name = "groups-list")
     private static native void groupsList$(int p0, long p1, long p2, int p3, int p4, int p5);
 
     /**
@@ -844,7 +845,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.0.0", name = "groups-value")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.1.0", name = "groups-value")
     private static native void groupsValue$(int p0, long p1, long p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10);
 
     /**
@@ -884,7 +885,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.0.0", name = "groups-listen")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.1.0", name = "groups-listen")
     private static native void groupsListen$(long p0, int p1, int p2, int p3);
 
     /**
@@ -909,7 +910,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.0.0", name = "groups-changed")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.1.0", name = "groups-changed")
     private static native void groupsChanged$(int p0, long p1, long p2, int p3, int p4, int p5);
 
     /**
@@ -945,7 +946,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.0.0", name = "protection-register")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.1.0", name = "protection-register")
     private static native void protectionRegister$(int p0, long p1, int p2, int p3, int p4);
 
     /**
@@ -970,7 +971,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.0.0", name = "protection-unregister")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.1.0", name = "protection-unregister")
     private static native void protectionUnregister$(int p0);
 
     /**
@@ -995,7 +996,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.0.0", name = "may")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.1.0", name = "may")
     private static native void may$(int p0, long p1, long p2, int p3, int p4, int p5, int p6, int p7, long p8, long p9, int p10);
 
     /**
@@ -1024,7 +1025,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.0.0", name = "providers")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.1.0", name = "providers")
     private static native void providers$(int p0, int p1);
 
     /**

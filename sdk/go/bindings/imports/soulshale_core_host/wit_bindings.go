@@ -4,19 +4,20 @@
 //     soulshale:core@2.3.0
 //     soulshale:advancements@2.2.0
 //     soulshale:ai@2.1.0
+//     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:blocks@2.13.0
+//     soulshale:blocks@2.14.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.4.0
 //     soulshale:players@2.22.0
 //     soulshale:client@2.2.0
 //     soulshale:commands@2.8.0
 //     soulshale:data@2.8.0
-//     soulshale:entities@2.22.0
-//     soulshale:events@2.42.0
+//     soulshale:entities@2.24.0
+//     soulshale:events@2.45.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:network@2.6.0
-//     soulshale:services@2.0.0
+//     soulshale:services@2.1.0
 //     soulshale:slots@2.13.0
 //     soulshale:lifecycle@2.1.0
 //     soulshale:scoreboard@2.1.0
@@ -24,7 +25,7 @@
 //     soulshale:worlds@2.19.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.8.0
-//     soulshale:menu-targets@2.1.0
+//     soulshale:menu-targets@2.2.0
 //     soulshale:menu-storage@2.1.0
 //     soulshale:recipes@2.4.0
 //     soulshale:scheduler@2.2.0
@@ -46,6 +47,8 @@ import (
 	"unsafe"
 )
 
+type Text = soulshale_core_types.Text
+type Uuid = soulshale_core_types.Uuid
 type Error = soulshale_core_types.Error
 
 //go:wasmimport soulshale:core/host@2.3.0 log
@@ -237,6 +240,44 @@ func PacketOutTransaction(slot uint32, place uint32, id int32) witTypes.Result[i
 	}
 	result0 := result
 	return result0
+
+}
+
+//go:wasmimport soulshale:core/host@2.3.0 resource-packs-out-add
+func wasm_import_resource_packs_out_add(arg0 int32, arg1 int64, arg2 int64, arg3 uintptr, arg4 uint32, arg5 uintptr, arg6 uint32, arg7 uintptr, arg8 uint32, arg9 int32, arg10 int32, arg11 uintptr)
+
+func ResourcePacksOutAdd(slot uint32, id soulshale_core_types.Uuid, url string, hash string, prompt soulshale_core_types.Text, required bool) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	utf8 := unsafe.Pointer(unsafe.StringData(url))
+	pinner.Pin(utf8)
+	utf80 := unsafe.Pointer(unsafe.StringData(hash))
+	pinner.Pin(utf80)
+	utf81 := unsafe.Pointer(unsafe.StringData((prompt).Text))
+	pinner.Pin(utf81)
+	var result int32
+	if required {
+		result = 1
+	} else {
+		result = 0
+	}
+	wasm_import_resource_packs_out_add(int32(slot), int64((id).Hi), int64((id).Lo), uintptr(utf8), uint32(len(url)), uintptr(utf80), uint32(len(hash)), uintptr(utf81), uint32(len((prompt).Text)), int32((prompt).Format), result, returnArea)
+	var result2 witTypes.Result[witTypes.Unit, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+
+		result2 = witTypes.Ok[witTypes.Unit, soulshale_core_types.Error](witTypes.Unit{})
+	case 1:
+		value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result2 = witTypes.Err[witTypes.Unit, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value})
+	default:
+		panic("unreachable")
+	}
+	result3 := result2
+	return result3
 
 }
 

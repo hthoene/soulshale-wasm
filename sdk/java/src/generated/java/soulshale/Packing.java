@@ -874,13 +874,15 @@ final class Packing {
         soulshale.wit.CoreTypes.Uuid f1 = unpackUuid(r);
         String f2 = r.str();
         long f3 = r.u64();
-        return new soulshale.wit.EventsApi.CraftPrepareEvent(f0, f1, f2, f3);
+        int f4 = r.s32();
+        return new soulshale.wit.EventsApi.CraftPrepareEvent(f0, f1, f2, f3, f4);
     }
 
     static boolean changedCraftPrepareEvent(soulshale.wit.EventsApi.CraftPrepareEvent a, soulshale.wit.EventsApi.CraftPrepareEvent b) {
         return changedEventHeader(a.header, b.header)
             || changedUuid(a.player, b.player)
-            || a.result != b.result;
+            || a.result != b.result
+            || a.flags != b.flags;
     }
 
     static soulshale.wit.EventsApi.CrafterCraftEvent unpackCrafterCraftEvent(Reader r) {
@@ -1970,6 +1972,25 @@ final class Packing {
             || a.flags != b.flags;
     }
 
+    static soulshale.wit.EventsApi.MenuLockEvent unpackMenuLockEvent(Reader r) {
+        soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
+        soulshale.wit.CoreTypes.Uuid f1 = unpackUuid(r);
+        soulshale.wit.CoreTypes.WorldHandle f2 = unpackWorldHandle(r);
+        soulshale.wit.CoreTypes.BlockPos f3 = unpackBlockPos(r);
+        boolean f4 = r.bool();
+        boolean f5 = r.bool();
+        return new soulshale.wit.EventsApi.MenuLockEvent(f0, f1, f2, f3, f4, f5);
+    }
+
+    static boolean changedMenuLockEvent(soulshale.wit.EventsApi.MenuLockEvent a, soulshale.wit.EventsApi.MenuLockEvent b) {
+        return changedEventHeader(a.header, b.header)
+            || changedUuid(a.player, b.player)
+            || changedWorldHandle(a.world, b.world)
+            || changedBlockPos(a.pos, b.pos)
+            || a.allowed != b.allowed
+            || a.notify != b.notify;
+    }
+
     static soulshale.wit.EventsApi.MenuSelectEvent unpackMenuSelectEvent(Reader r) {
         soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
         soulshale.wit.CoreTypes.Uuid f1 = unpackUuid(r);
@@ -2237,6 +2258,27 @@ final class Packing {
             || a.item != b.item
             || a.experience != b.experience
             || a.dropItems != b.dropItems;
+    }
+
+    static soulshale.wit.EventsApi.PlayerConfigureEvent unpackPlayerConfigureEvent(Reader r) {
+        soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
+        soulshale.wit.CoreTypes.Uuid f1 = unpackUuid(r);
+        String f2 = r.str();
+        String f3 = r.str();
+        String f4 = r.str();
+        String f5 = r.str();
+        int f6 = r.s32();
+        long f7 = r.u64();
+        int f8 = r.s32();
+        return new soulshale.wit.EventsApi.PlayerConfigureEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8);
+    }
+
+    static boolean changedPlayerConfigureEvent(soulshale.wit.EventsApi.PlayerConfigureEvent a, soulshale.wit.EventsApi.PlayerConfigureEvent b) {
+        return changedEventHeader(a.header, b.header)
+            || changedUuid(a.player, b.player)
+            || a.protocol != b.protocol
+            || a.connection != b.connection
+            || a.packsOut != b.packsOut;
     }
 
     static soulshale.wit.EventsApi.PlayerDeathEvent unpackPlayerDeathEvent(Reader r) {
@@ -2795,6 +2837,27 @@ final class Packing {
             || changedUuid(a.player, b.player)
             || changedUuid(a.pack, b.pack)
             || a.status != b.status;
+    }
+
+    static soulshale.wit.EventsApi.RespawnLocationEvent unpackRespawnLocationEvent(Reader r) {
+        soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
+        soulshale.wit.CoreTypes.Uuid f1 = unpackUuid(r);
+        int f2 = r.s32();
+        boolean f3 = r.bool();
+        boolean f4 = r.bool();
+        boolean f5 = r.bool();
+        soulshale.wit.CoreTypes.LocationRecord f6 = unpackLocationRecord(r);
+        return new soulshale.wit.EventsApi.RespawnLocationEvent(f0, f1, f2, f3, f4, f5, f6);
+    }
+
+    static boolean changedRespawnLocationEvent(soulshale.wit.EventsApi.RespawnLocationEvent a, soulshale.wit.EventsApi.RespawnLocationEvent b) {
+        return changedEventHeader(a.header, b.header)
+            || changedUuid(a.player, b.player)
+            || a.reason != b.reason
+            || a.bed != b.bed
+            || a.anchor != b.anchor
+            || a.missing != b.missing
+            || changedLocationRecord(a.location, b.location);
     }
 
     static soulshale.wit.EventsApi.RestartEvent unpackRestartEvent(Reader r) {
