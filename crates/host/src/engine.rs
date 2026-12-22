@@ -140,8 +140,8 @@ pub fn compile(bytes: &[u8], cache: &Path) -> Result<Component, String> {
 mod tests {
     use wasm_encoder::{
         BlockType, CodeSection, ConstExpr, ExportKind, ExportSection, Function, FunctionSection,
-        GlobalSection, GlobalType, HeapType, Instruction, Module, RefType, StorageType,
-        TypeSection, ValType,
+        GlobalSection, GlobalType, HeapType, Instruction, MemorySection, MemoryType, Module,
+        RefType, StorageType, TableSection, TableType, TypeSection, ValType,
     };
     use wasmtime::{Instance, Store, Trap};
 
@@ -249,6 +249,96 @@ mod tests {
         store.set_epoch_deadline(u64::MAX / 2);
         let instance = Instance::new(&mut store, &module, &[]).expect("it instantiates");
         (store, instance)
+    }
+
+    /// A module with eight tables of `min` elements and a memory of none: `grow` lets every table
+    /// grow by a million elements and returns how many of them grew.
+    fn table_guest(min: u64) -> Vec<u8> {
+        const TABLES: u32 = 8;
+        let mut types = TypeSection::new();
+        types.ty().function([], [ValType::I32]);
+        let mut functions = FunctionSection::new();
+        functions.function(0);
+        let mut tables = TableSection::new();
+        for _ in 0..TABLES {
+            tables.table(TableType {
+                element_type: RefType::FUNCREF,
+                table64: false,
+                minimum: min,
+                maximum: None,
+                shared: false,
+            });
+        }
+        let mut memories = MemorySection::new();
+        memories.memory(MemoryType {
+            minimum: 0,
+            maximum: None,
+            memory64: false,
+            shared: false,
+            page_size_log2: None,
+        });
+        let mut exports = ExportSection::new();
+        exports.export("grow", ExportKind::Func, 0);
+        let mut grow = Function::new([]);
+        grow.instruction(&Instruction::I32Const(0));
+        for table in 0..TABLES {
+            for i in [
+                Instruction::RefNull(HeapType::FUNC),
+                Instruction::I32Const(1_000_000),
+                Instruction::TableGrow(table),
+                Instruction::I32Const(-1),
+                Instruction::I32Ne,
+                Instruction::I32Add,
+            ] {
+                grow.instruction(&i);
+            }
+        }
+        grow.instruction(&Instruction::End);
+        let mut code = CodeSection::new();
+        code.function(&grow);
+        let mut module = Module::new();
+        module
+            .section(&types)
+            .section(&functions)
+            .section(&tables)
+            .section(&memories)
+            .section(&exports)
+            .section(&code);
+        module.finish()
+    }
+
+    #[test]
+    fn tables_and_instances_count_to_the_limits() {
+        let engine = engine().expect("the engine");
+        let store = || {
+            let mut store = Store::new(
+                engine,
+                Limiter {
+                    max_memory: 16 << 20,
+                    memory: 0,
+                },
+            );
+            store.limiter(|l| l);
+            store.set_epoch_deadline(u64::MAX / 2);
+            store
+        };
+        // Tables that grow, and tables that start large: 8 MB each, in a limit of 16 MiB.
+        let module = wasmtime::Module::new(engine, table_guest(0)).expect("a valid module");
+        let mut small = store();
+        let instance = Instance::new(&mut small, &module, &[]).expect("it instantiates");
+        let grow = instance
+            .get_typed_func::<(), i32>(&mut small, "grow")
+            .expect("grow");
+        assert_eq!(grow.call(&mut small, ()).expect("it runs"), 2);
+        let large = wasmtime::Module::new(engine, table_guest(1_000_000)).expect("a valid module");
+        assert!(Instance::new(&mut store(), &large, &[]).is_err());
+
+        // Instances, each with a memory and tables of no size.
+        let mut many = store();
+        let made = (0..1000)
+            .take_while(|_| Instance::new(&mut many, &module, &[]).is_ok())
+            .count();
+        assert!((1..=100).contains(&made), "{made} instances");
     }
 
     #[test]

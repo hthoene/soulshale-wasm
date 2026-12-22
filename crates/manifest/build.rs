@@ -5,7 +5,9 @@ use std::path::PathBuf;
 fn main() {
     println!("cargo::rerun-if-changed=build.rs");
     let out = PathBuf::from(std::env::var_os("OUT_DIR").unwrap_or_default()).join("caps.rs");
-    match soulshale_wasm_gen::model::Model::build() {
+    let model = soulshale_wasm_gen::model::Model::build()
+        .and_then(|m| soulshale_wasm_gen::caps::check(&m).map(|()| m));
+    match model {
         Ok(model) => {
             if let Err(e) = std::fs::write(&out, soulshale_wasm_gen::caps::table(&model)) {
                 println!("cargo::error={}: {e}", out.display());

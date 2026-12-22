@@ -1,0 +1,141 @@
+//! What the server keeps for a guest: its item stacks, containers, templates and chunks, its
+//! callbacks. The guest's own memory limit does not see them, so the layer counts them: the
+//! bytes up to a second limit of the same size, the rest by number.
+
+use core::ffi::c_void;
+
+use soulshale_abi::structures::TemplateInfo;
+use soulshale_abi::{ByteSink, Bytes, status};
+
+use crate::rt::{Cx, Fail};
+
+/// The most handles an instance holds at once.
+const MAX_HANDLES: usize = 16_384;
+/// The most chunks an instance keeps loaded.
+const MAX_CHUNKS: usize = 4096;
+/// The most callbacks a guest has registered at once (handlers, tasks, commands ...).
+pub const MAX_CALLBACKS: usize = 10_000;
+/// The most callbacks the server keeps until the guest stops (chat renderers).
+pub const MAX_KEPT: usize = 1024;
+
+/// The kinds of handles, as `HANDLE_KINDS` lists them.
+const STACK: usize = 0;
+const CONTAINER: usize = 1;
+const CAPTURE: usize = 2;
+
+/// A chunk a guest keeps loaded: the world's index and the chunk's place.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Hold {
+    /// By `set-force-loaded`.
+    Forced(u32, i32, i32),
+    /// By `set-ticket`.
+    Ticket(u32, i32, i32),
+}
+
+/// `LIMIT` with the reason.
+pub fn limit(why: String) -> Fail {
+    Fail::new(status::LIMIT, why)
+}
+
+unsafe extern "C" fn count(state: *mut c_void, data: Bytes) {
+    // SAFETY: `state` is the counter of `stack_bytes`, alive during the call.
+    if let Some(n) = unsafe { state.cast::<usize>().as_mut() } {
+        *n = n.saturating_add(data.len);
+    }
+}
+
+impl Cx<'_> {
+    /// Checks that the server may keep more for the guest.
+    pub fn room(&self) -> Result<(), Fail> {
+        let max = self.state.limits.max_memory;
+        if self.state.handles.bytes() >= max {
+            return Err(limit(format!(
+                "the server keeps {} MiB of item stacks, containers, templates and chunk \
+                 captures for this plugin, its limit; release what it no longer needs",
+                max >> 20
+            )));
+        }
+        if self.state.handles.len() >= MAX_HANDLES {
+            return Err(limit(format!(
+                "this plugin holds {MAX_HANDLES} handles, its limit; release what it no longer \
+                 needs"
+            )));
+        }
+        Ok(())
+    }
+
+    /// The bytes the server keeps for a handle, estimated.
+    pub(crate) fn host_bytes(&self, kind: usize, host: u64) -> usize {
+        match kind {
+            STACK => 128 + self.stack_bytes(host),
+            CONTAINER => 4 << 10,
+            CAPTURE => 64 << 10,
+            _ => self.template_bytes(host),
+        }
+    }
+
+    /// The bytes of a stack's components.
+    fn stack_bytes(&self, host: u64) -> usize {
+        let mut bytes = 0usize;
+        let sink = ByteSink {
+            size: soulshale_abi::size_of::<ByteSink>(),
+            state: (&raw mut bytes).cast(),
+            write: count,
+        };
+        if let Some(items) = crate::layer().and_then(|l| l.tables.items) {
+            // SAFETY: the host's table; the sink and its counter live during the call.
+            let _ = unsafe { (items.components)(self.plugin(), host, &raw const sink) };
+        }
+        bytes
+    }
+
+    fn template_bytes(&self, host: u64) -> usize {
+        let mut info = core::mem::MaybeUninit::<TemplateInfo>::zeroed();
+        let read = crate::layer()
+            .and_then(|l| l.tables.structures)
+            // SAFETY: the host's table; it writes the record on OK.
+            .map(|t| unsafe { (t.info)(self.plugin(), host, info.as_mut_ptr()) });
+        if read != Some(status::OK) {
+            return 0;
+        }
+        // SAFETY: written by the host.
+        let info = unsafe { info.assume_init() };
+        let blocks = (info.blocks as usize).saturating_mul(info.palettes.max(1) as usize);
+        blocks
+            .saturating_mul(16)
+            .saturating_add((info.entities as usize).saturating_mul(1 << 10))
+    }
+
+    /// Counts a stack again after a change.
+    pub fn weigh(&mut self, id: u64) {
+        if let Some(host) = self.state.handles.owned(STACK, id) {
+            let bytes = self.host_bytes(STACK, host);
+            self.state.handles.weigh(id, bytes);
+        }
+    }
+
+    /// Counts the stack put into a slot of a container of the guest.
+    pub fn weigh_slot(&mut self, container: u64, slot: u32, stack: u64) {
+        let bytes = self
+            .state
+            .handles
+            .get(STACK, stack)
+            .map_or(0, |host| self.stack_bytes(host));
+        self.state.handles.weigh_slot(container, slot, bytes);
+    }
+
+    /// Notes a chunk the guest keeps loaded, or no longer.
+    pub fn hold_chunk(&mut self, hold: Hold, held: bool) -> Result<(), Fail> {
+        let chunks = &mut self.state.chunks;
+        if !held {
+            chunks.remove(&hold);
+        } else if chunks.len() < MAX_CHUNKS || chunks.contains(&hold) {
+            chunks.insert(hold);
+        } else {
+            return Err(limit(format!(
+                "this plugin keeps {MAX_CHUNKS} chunks loaded, its limit"
+            )));
+        }
+        Ok(())
+    }
+}

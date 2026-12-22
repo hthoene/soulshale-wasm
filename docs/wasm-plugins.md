@@ -57,31 +57,65 @@ plugin:
 
 - **Safe** capabilities (reading and changing the game, events, commands, tasks, its own
   folder) are granted by default (`auto-grant = "safe"`).
-- **Dangerous** ones are never granted on their own: running console commands
-  (`commands.console`), raw packets (`network.packets`), the login (`network.login`),
-  restarting the server (`server.restart`), the whitelist and bans (`server.access`),
-  registries (`data.registries`), kicking (`players.kick`), transfers (`players.transfer`),
-  player profiles (`players.profile`), loading worlds (`worlds.manage`), answering HTTP requests
-  on the game port (`network.http`) and placing players without a client (`players.fake`).
+- **Dangerous** ones need your approval:
+
+| Capability | What it allows |
+|---|---|
+| `commands.console` | Running console commands |
+| `commands.run` | Running commands as the console, a player, an entity or a command block, changing a command somebody else runs and refusing one of the console |
+| `commands.storage` | Writing the command storage (`/data ... storage`), which all data packs and plugins share |
+| `commands.permissions` | Giving players, or everyone, permission nodes that are not the plugin's own |
+| `network.packets` | Raw packets |
+| `network.login` | The login: holding it, changing the player's profile, letting in players the server refused |
+| `network.http` | Answering HTTP requests on the game port |
+| `network.proxy` | Messages to a BungeeCord or Velocity proxy |
+| `server.restart` | Restarting the server and refusing a planned restart |
+| `server.access` | Changing the whitelist, bans and operators |
+| `server.lists` | Reading the ban lists, the operators and the whitelist |
+| `server.settings` | The player limit, the maintenance mode and the spawn protection |
+| `server.jobs` | Starting or refusing backups and chunk pregeneration |
+| `services.provide` | Answering as the economy, the groups or the protection other plugins ask |
+| `worlds.manage` | Creating, loading and unloading worlds |
+| `trim.manage` | Removing chunks from a world and putting them back |
+| `data.registries` | Changing registries |
+| `players.kick`, `players.transfer` | Kicking players, sending them to another server |
+| `players.profile` | Changing a player's profile |
+| `players.addresses` | Reading players' IP addresses; without it they are empty |
+| `players.cookies` | Reading and writing the cookies players' clients keep |
+| `players.offline` | Reading and changing the saved data of players who are offline |
+| `players.storage` | Storing the player data in place of the server |
+| `players.fake` | Placing players without a client |
+
+Every other function is safe: somebody looked at each one before it got there, and a function
+that is new counts as dangerous until somebody has.
+
+Without approval a plugin may still set defaults and grants for its own permission nodes, those
+that start with its id: `my-plugin.use` or `myplugin.use` for the id `my-plugin`. Nodes of the
+server (`minecraft.…`, `bukkit.…`, `soulshale.…`) and of other installed plugins stay closed to
+it, even with `commands.permissions`.
 
 When a plugin asks for a dangerous capability you have not granted, it does not load. The
-console shows the exact line to add:
+console shows the exact command, `/wasm grant my-plugin commands.console` (the plugin reloads),
+and the line for `permissions.toml`:
 
 ```toml
 [grants]
 my-plugin = ["commands.console"]
 ```
 
-or grant it in game with `/wasm grant my-plugin commands.console` (the plugin reloads).
 Set `auto-grant = "none"` to grant nothing that `[grants]` does not list.
 
-A plugin cannot call a function its capabilities do not cover: the call answers `DENIED`.
+A plugin cannot call a function its capabilities do not cover: the call answers `DENIED`, and
+the console says once which capability is missing and how to grant it. A plugin that was packed
+before a capability existed does not ask for it when it loads; you see that line when it first
+needs it. Grant the capability only if you trust the plugin with it.
 
 ### Limits
 
-Each plugin gets 64 MiB of memory unless it asks for more. A callback on a world thread
-warns once after 5 ms and stops the plugin after 50 ms; `load`, `enable` and global tasks get
-1 s and 10 s. Change them per plugin in `permissions.toml`:
+Each plugin gets 64 MiB of memory unless it asks for more; its tables count too. A callback on a
+world thread warns once after 5 ms and stops the plugin after 50 ms, also while it sleeps or
+waits. Global tasks and commands get 1 s and 2 s; `load`, `enable` and tasks on other threads 1 s
+and 10 s. Change memory and the world deadline per plugin in `permissions.toml`:
 
 ```toml
 max-memory = 1024        # MiB, the most any plugin gets
@@ -92,6 +126,22 @@ memory = 128             # MiB
 deadline = 100           # ms: stops the plugin
 soft-deadline = 10       # ms: a warning, once
 ```
+
+Time the server spends on a plugin's calls does not count towards these deadlines, but it has
+limits of its own: one callback on a tick ends after 10 s in all, and a plugin that keeps ticks
+waiting for 27 of 30 seconds is stopped.
+
+What the server keeps for a plugin has a limit too, so that one plugin cannot fill the server's
+memory. A call that goes over it answers `LIMIT`; nothing is lost:
+
+| What | Limit |
+|---|---|
+| Item stacks, containers, structure templates and chunk captures it holds | As many bytes as its memory limit, and 16,384 at once |
+| Handlers, tasks and other callbacks | 10,000 at once |
+| Chunks it keeps loaded | 4,096 |
+| Permission nodes with a default, permission grants | 4,096 each |
+| Commands it adds until it is loaded again | 1,024 |
+| Open files | 1,024 |
 
 A garbage collection in a plugin that uses the WebAssembly GC heap (Java) cannot be stopped
 halfway: it copies up to half the heap before the deadline is checked again. With the default
@@ -316,10 +366,11 @@ TeaVM compiles a subset of the JDK, so not every Java program runs:
 
 `soulshale-wasm pack` writes the manifest into the component and prints the capabilities it
 requests. Without a `permissions` list it requests every safe capability of the interfaces
-the plugin uses, and its folder.
+the plugin uses, and its folder. List a dangerous capability yourself when the plugin needs it,
+so that the owner is asked before the plugin runs.
 
 ```toml
-id = "my-plugin"          # a-z, 0-9, _ and -
+id = "my-plugin"          # a-z, 0-9, _ and - (not native, lang, data, assets, wasm)
 name = "My Plugin"
 version = "1.0.0"
 authors = ["You"]

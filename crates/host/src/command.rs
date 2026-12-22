@@ -564,6 +564,11 @@ pub mod text {
     }
 
     fn caps(mut msg: Msg, layer: &Layer, id: &str, requested: &[String], g: Option<&Guest>) -> Msg {
+        // What the operator grants besides is not in the manifest.
+        let mut requested = requested.to_vec();
+        requested.extend(g.into_iter().flat_map(|g| g.granted.clone()));
+        requested.sort();
+        requested.dedup();
         msg = msg.t("\n  Capabilities: ", "gray");
         let perms = layer.perms.lock().unwrap_or_else(PoisonError::into_inner);
         for (i, cap) in requested.iter().enumerate() {
