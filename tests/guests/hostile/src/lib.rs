@@ -291,6 +291,14 @@ impl Plugin for Hostile {
                     Ok(())
                 })?;
             }
+            "slow" => {
+                load.command(Command::literal("slow").executes(|_, _, _| {
+                    report("slow starts");
+                    std::thread::sleep(std::time::Duration::from_millis(300));
+                    Ok(1)
+                }))?;
+                load.command(late_command("late"))?;
+            }
             "panic-load" => panic!("a panic in load"),
             _ => {}
         }
@@ -324,7 +332,7 @@ impl Plugin for Hostile {
                 Err(Error::new(soulshale_plugin::ErrorCode::Other, "it fails"))
             })?;
         }
-        if mode == "event" || mode == "event-trap" {
+        if mode == "event" || mode == "event-trap" || mode == "slow" {
             load.on::<event::PlayerChat>().handle(|this, _ctx, e| {
                 if this.mode == "event" {
                     report(&format!("chat {} {}", e.name(), e.text().len()));
@@ -377,7 +385,7 @@ impl Plugin for Hostile {
                     soulshale_plugin::info!("flood {i}\nflood second line");
                 }
             }
-            "tasks" => {
+            "tasks" | "slow" => {
                 scheduler::run_on(Owner::Global, 1000, |_| {
                     report("a queued task ran");
                     Ok(())

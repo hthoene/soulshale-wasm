@@ -48,6 +48,7 @@ mod quota;
 mod rt;
 mod scan;
 mod server_wait;
+mod shared;
 mod state;
 mod switch;
 mod wait;
@@ -135,6 +136,8 @@ pub struct Layer {
     pub domains: Domains,
     /// The guests, in load order.
     pub guests: RwLock<Vec<Arc<Guest>>>,
+    /// The guests' commands and chat renderers.
+    pub(crate) callbacks: shared::Registry,
     /// The operator's grants and limits.
     pub perms: Mutex<perms::Perms>,
     /// The files of the plugin ids.
@@ -551,6 +554,7 @@ impl Layer {
                 // SAFETY: the host's table.
                 let _ = unsafe { (self.hosting.remove_child)(self.id, guest.child()) };
             }
+            guest.end_shared();
             engine::guest_removed();
             return Err(e);
         }
@@ -675,7 +679,7 @@ impl Layer {
             // SAFETY: the host's table.
             let _ = unsafe { (self.hosting.remove_child)(self.id, guest.child()) };
         }
-        guest.free_kept();
+        guest.end_shared();
         engine::guest_removed();
         state
     }
@@ -1057,6 +1061,7 @@ fn init(root: &'static HostRoot, plugin: PluginId) -> Result<&'static Layer, Str
         files: Mutex::new(files),
         ids: Mutex::default(),
         restarts: Mutex::default(),
+        callbacks: shared::Registry::default(),
         switches: switch::Switches::default(),
         actions: Mutex::new(Vec::new()),
         queued: AtomicBool::new(false),
