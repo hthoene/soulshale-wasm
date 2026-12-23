@@ -30,4 +30,5 @@ plugin ABI's definition in `soulshale-abi`: change the generator (`crates/gen`),
 and run `cargo run -p soulshale-wasm-gen -- wit`.
 
 Released shapes never change: `crates/gen/src/released.txt` lists them, the generator only adds to
-it. New data for guests goes into a new function or a new record.
+it. A field the ABI adds to a released record gets functions of its own (`crates/gen/src/later.rs`);
+other new data for guests goes into a new function or a new record.

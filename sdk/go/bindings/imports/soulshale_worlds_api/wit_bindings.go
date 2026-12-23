@@ -317,6 +317,16 @@ type WorldInfo struct {
 	DimensionDir string
 }
 
+// `world-info` with fields the server added after its release.
+type WorldInfoWithUid struct {
+	// The record as released.
+	WorldInfo WorldInfo
+	// Since 1.20, present when `size` covers it. The UUID plugins know the world by
+	// (Bukkit's `World.getUID`): the one Paper keeps in its folder. It stays the same
+	// over restarts. Nil before the world was first loaded.
+	Uid soulshale_core_types.Uuid
+}
+
 //go:wasmimport soulshale:worlds/api@2.21.0 list
 func wasm_import_list(arg0 uintptr)
 
@@ -1902,5 +1912,41 @@ func UnloadNow(world soulshale_core_types.WorldHandle, save bool) witTypes.Resul
 	}
 	result1 := result0
 	return result1
+
+}
+
+//go:wasmimport soulshale:worlds/api@2.21.0 info-with-uid
+func wasm_import_info_with_uid(arg0 int32, arg1 int32, arg2 uintptr)
+
+func InfoWithUid(world soulshale_core_types.WorldHandle) witTypes.Result[[]WorldInfoWithUid, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	wasm_import_info_with_uid(int32((world).Index), int32((world).Generation), returnArea)
+	var result4 witTypes.Result[[]WorldInfoWithUid, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+		result := make([]WorldInfoWithUid, 0, *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4))))
+		for index := 0; index < int(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))); index++ {
+			base := unsafe.Add(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 4)))), index*(48+8*4))
+			value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), 24))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (24 + 1*4))))
+			value0 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (24 + 2*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (24 + 3*4))))
+			value1 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (32 + 4*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (32 + 5*4))))
+			value2 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (32 + 6*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (32 + 7*4))))
+
+			result = append(result, WorldInfoWithUid{WorldInfo: WorldInfo{World: soulshale_core_types.WorldHandle{Index: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), 0))), Generation: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), 4)))}, Environment: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), 8))), Flags: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), 12))), Seed: *(*int64)(unsafe.Add(unsafe.Pointer(base), 16)), Dimension: value, Folder: value0, MinY: *(*int32)(unsafe.Add(unsafe.Pointer(base), (24 + 4*4))), Height: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), (28 + 4*4)))), DimensionType: value1, DimensionDir: value2}, Uid: soulshale_core_types.Uuid{Hi: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(base), (32 + 8*4)))), Lo: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(base), (40 + 8*4))))}})
+		}
+
+		result4 = witTypes.Ok[[]WorldInfoWithUid, soulshale_core_types.Error](result)
+	case 1:
+		value3 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result4 = witTypes.Err[[]WorldInfoWithUid, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value3})
+	default:
+		panic("unreachable")
+	}
+	result5 := result4
+	return result5
 
 }

@@ -1,10 +1,9 @@
 //! The shapes guests are built against. A component links only when every record, callback and
 //! function it uses has the exact shape it was built with, and packed events come by the number
 //! of their record, so what is in `released.txt` never changes. The plugin ABI does grow its
-//! records: a field it adds to a record listed there stays out of the WIT (guests see it empty,
-//! zero or nil), and new event records get the numbers after the listed ones. Data guests need
-//! goes into a new function or a new record. `soulshale-wasm-gen` adds the lines of what is new
-//! and fails when a listed shape changed.
+//! records: a field it adds to a record listed there gets functions of its own ([`crate::later`]),
+//! and new event records get the numbers after the listed ones. `soulshale-wasm-gen` adds the
+//! lines of what is new and fails when a listed shape changed.
 
 use std::collections::{BTreeMap, BTreeSet};
 

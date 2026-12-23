@@ -2,7 +2,8 @@
 //! they write the WIT packages guests build against ([`wit`]), the host glue the layer links
 //! guests with ([`host`]) and the guest adapter that emulates the native C tables inside a
 //! guest ([`guest`]), and the fake host of the layer's tests ([`fake`]); event records with strings, bytes or lists
-//! travel packed ([`packed`]). All of them come from one [`model::Model`], so they cannot disagree.
+//! travel packed ([`packed`]), and fields the ABI adds to a released record have functions of
+//! their own ([`later`]). All of them come from one [`model::Model`], so they cannot disagree.
 //! The SDKs of other languages get what their binding generators cannot know ([`sdk`], [`go`],
 //! [`csharp`], [`java`]).
 
@@ -14,6 +15,7 @@ pub mod guest;
 pub mod host;
 pub mod java;
 pub mod java_abi;
+pub mod later;
 pub mod model;
 pub mod names;
 pub mod packed;

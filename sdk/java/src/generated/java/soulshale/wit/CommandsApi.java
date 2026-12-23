@@ -485,6 +485,32 @@ public final class CommandsApi {
         }
     }
 
+    /**
+     * `server-command` with fields the server added after its release.
+     */
+    public static final class ServerCommandWithOwner {
+        /**
+         * The record as released.
+         */
+        public soulshale.wit.CommandsApi.ServerCommand serverCommand;
+        /**
+         * Since 1.11 (a smaller record ends before it). The id of the plugin that added
+         * it; empty for the server's own commands. The commands of Java plugins belong to
+         * the Open Bukkit Layer (`openbukkit`), which adds them.
+         */
+        public String owner;
+
+        /** A record of zero values. */
+        public ServerCommandWithOwner() {
+        }
+
+        /** A record of these values. */
+        public ServerCommandWithOwner(soulshale.wit.CommandsApi.ServerCommand serverCommand, String owner) {
+            this.serverCommand = serverCommand;
+            this.owner = owner;
+        }
+    }
+
     @org.teavm.interop.Import(module = "soulshale:commands/api@2.11.0", name = "add")
     private static native void add$(int p0, int p1, int p2, int p3, long p4, int p5, int p6, int p7, int p8);
 
@@ -1034,6 +1060,52 @@ public final class CommandsApi {
                 int t18 = t13 + 16;
                 String t19 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t18).getInt(), org.teavm.interop.Address.fromInt(t18 + 4).getInt());
                 t11.add(new soulshale.wit.CommandsApi.TakenCommand(t15, t17, t19));
+            }
+            return t11;
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.11.0", name = "server-commands-with-owner")
+    private static native void serverCommandsWithOwner$(int p0);
+
+    /**
+     * `server-commands` with fields the server added to its records later.
+     */
+    public static java.util.List<soulshale.wit.CommandsApi.ServerCommandWithOwner> serverCommandsWithOwner() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            serverCommandsWithOwner$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            int t9 = org.teavm.interop.Address.fromInt(t8).getInt();
+            int t10 = soulshale.internal.Canon.count(org.teavm.interop.Address.fromInt(t8 + 4).getInt());
+            java.util.ArrayList<soulshale.wit.CommandsApi.ServerCommandWithOwner> t11 = new java.util.ArrayList<>(t10);
+            for (int t12 = 0; t12 < t10; t12++) {
+                int t13 = t9 + t12 * 32;
+                int t14 = t13 + 0;
+                int t15 = t14 + 0;
+                String t16 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t15).getInt(), org.teavm.interop.Address.fromInt(t15 + 4).getInt());
+                int t17 = t14 + 8;
+                String t18 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t17).getInt(), org.teavm.interop.Address.fromInt(t17 + 4).getInt());
+                int t19 = t14 + 16;
+                int t20 = org.teavm.interop.Address.fromInt(t19).getInt();
+                int t21 = t14 + 20;
+                boolean t22 = (org.teavm.interop.Address.fromInt(t21).getByte() != 0);
+                soulshale.wit.CommandsApi.ServerCommand t23 = new soulshale.wit.CommandsApi.ServerCommand(t16, t18, t20, t22);
+                int t24 = t13 + 24;
+                String t25 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t24).getInt(), org.teavm.interop.Address.fromInt(t24 + 4).getInt());
+                t11.add(new soulshale.wit.CommandsApi.ServerCommandWithOwner(t23, t25));
             }
             return t11;
         } finally {

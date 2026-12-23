@@ -3,7 +3,7 @@
 //! except the dangerous ones of [`DANGEROUS`], which have their own, and the calls [`GUARDED`],
 //! [`GUARDED_EVENTS`], [`GUARDED_OUTS`] and [`GUARDED_CANCELS`] describe, which need one more. Dangerous is every
 //! function that `safe.txt` does not name, and somebody decides for every new function and
-//! every new out field of an event: [`check`] (each build runs it) fails until it is in one of
+//! every new out field of an event, and for every field added to a released record: [`check`] (each build runs it) fails until it is in one of
 //! these lists or in `safe.txt`.
 //!
 //! Dangerous is what gives a plugin more than the game world: acting as the server's operator
@@ -338,14 +338,15 @@ pub fn capability(i: &Interface, f: &Function) -> String {
     }
 }
 
-/// The lines of `safe.txt` as `interface.function` and `events: Record.field`.
+/// The lines of `safe.txt` as `interface.function`, `events: Record.field` and
+/// `later: Record.field`.
 fn safe() -> BTreeSet<String> {
     SAFE.lines()
         .filter(|l| !l.starts_with('#'))
         .filter_map(|l| l.split_once(':'))
         .flat_map(|(group, names)| {
             names.split_whitespace().map(move |name| match group {
-                "events" => format!("events: {name}"),
+                "events" | "later" => format!("{group}: {name}"),
                 _ => format!("{group}.{name}"),
             })
         })
@@ -358,7 +359,8 @@ fn outs(model: &Model) -> BTreeSet<String> {
     records
         .filter_map(|r| model.records.get(r))
         .flat_map(|r| {
-            let outs = r.fields.iter().filter(|f| matches!(f.ty, Ty::Out(_)));
+            let outs = r.fields.iter().chain(r.later());
+            let outs = outs.filter(|f| matches!(f.ty, Ty::Out(_)));
             outs.map(|f| format!("events: {}.{}", r.name, f.name))
         })
         .collect()
@@ -371,6 +373,12 @@ fn outs(model: &Model) -> BTreeSet<String> {
 /// What is not classified, classified twice, or not there.
 pub fn check(model: &Model) -> Result<(), String> {
     let mut all = outs(model);
+    let later = crate::later::names(model).into_iter();
+    all.extend(
+        later
+            .filter(|(_, out)| !out)
+            .map(|(f, _)| format!("later: {f}")),
+    );
     for i in &model.interfaces {
         let functions = i.functions.iter().filter(|f| f.excluded.is_none());
         all.extend(functions.map(|f| format!("{}.{}", i.name, f.name)));
@@ -409,6 +417,7 @@ pub fn check(model: &Model) -> Result<(), String> {
     let undecided = model.records.values().find(|r| {
         r.fields
             .iter()
+            .chain(&r.late)
             .any(|f| f.name == "address" && f.ty == Ty::Str)
             && !WITH_ADDRESS.contains(&r.name.as_str())
             && !OPEN_ADDRESS.contains(&r.name.as_str())

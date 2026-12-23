@@ -296,6 +296,17 @@ interface api {
         fade-out-ticks: s32,
     }
 
+    /// `client-info` with fields the server added after its release.
+    record client-info-with-handshake-host {
+        /// The record as released.
+        client-info: client-info,
+        /// Since 1.23. `virtual_host` with the host exactly as the client sent it, up to a
+        /// NUL: clients since 26.4 append what the player typed when it leads elsewhere
+        /// (`mc.example.org.?_o=example.org%3A25565:25565`, Paper's `getVirtualHost`);
+        /// present when `size` covers it.
+        handshake-host: string,
+    }
+
     /// The online players.
     online: func() -> result<list<uuid>, error>;
 
@@ -643,5 +654,8 @@ interface api {
     /// only hidden by default are not among them. `status::NOT_FOUND` when the viewer is
     /// not online.
     hidden-from: func(viewer: uuid) -> result<list<uuid>, error>;
+
+    /// `client` with fields the server added to its records later.
+    client-with-handshake-host: func(player: uuid) -> result<list<client-info-with-handshake-host>, error>;
 
 }

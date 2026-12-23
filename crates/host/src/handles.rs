@@ -53,6 +53,16 @@ impl Handles {
         id
     }
 
+    /// The number the running callback borrowed a host handle under.
+    pub fn borrowed(&self, kind: usize, host: u64) -> Option<u64> {
+        let ids = self.frames.last()?;
+        let same = |id: &&u64| {
+            let handle = self.map.get(id);
+            handle.is_some_and(|h| h.kind == kind && h.host == host)
+        };
+        ids.iter().find(same).copied()
+    }
+
     /// Forgets a number (its handle was released).
     pub fn remove(&mut self, kind: usize, id: u64) {
         if self.map.get(&id).is_some_and(|h| h.kind == kind) {

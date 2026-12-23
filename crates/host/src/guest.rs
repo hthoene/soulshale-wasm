@@ -257,6 +257,13 @@ impl Entry<'_> {
         }
     }
 
+    /// The records of the running callback that got fields after their release.
+    pub fn set_params(&mut self, params: [(Raw, u32); 2]) {
+        if let Some(frame) = self.store.data_mut().frames.last_mut() {
+            frame.params = params;
+        }
+    }
+
     /// The failure of a callback that answered `code`, with the reason the guest gives.
     pub fn failed(&mut self, code: i32) -> Fail {
         let message = match self.exports.last_error {
@@ -979,7 +986,8 @@ impl Guest {
             s.frames.push(Frame {
                 ctx: Raw(ctx.cast_const().cast()),
                 outs: s.outs.len(),
-                event: (Raw(core::ptr::null()), u32::MAX),
+                event: crate::rt::NO_RECORD,
+                params: [crate::rt::NO_RECORD; 2],
             });
             s.handles.push_frame();
             s.deadline = Deadline {
