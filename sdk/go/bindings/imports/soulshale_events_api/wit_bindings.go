@@ -24,7 +24,7 @@
 //     soulshale:server@2.12.0
 //     soulshale:worlds@2.21.0
 //     soulshale:items@2.3.0
-//     soulshale:inventories@2.10.0
+//     soulshale:inventories@2.11.0
 //     soulshale:menu-targets@2.2.0
 //     soulshale:menu-storage@2.1.0
 //     soulshale:recipes@2.4.0
@@ -220,7 +220,7 @@ type BeaconEffectEvent struct {
 	Header soulshale_core_types.EventHeader
 	// The player.
 	Player soulshale_core_types.Uuid
-	// The beacon.
+	// The beacon; in a menu a plugin opened without one, the player's block.
 	Pos soulshale_core_types.BlockPos
 	// The primary effect (`key::NONE` for none); changeable.
 	Primary uint32
@@ -998,7 +998,7 @@ type EnchantEvent struct {
 	Header soulshale_core_types.EventHeader
 	// The player.
 	Player soulshale_core_types.Uuid
-	// The enchanting table.
+	// The enchanting table; in a menu a plugin opened without one, the player's block.
 	Pos soulshale_core_types.BlockPos
 	// The item. Since 1.53 changeable (write another stack, which the host copies, or
 	// change this one); a changed item is put into its slot even when the event is
@@ -1027,7 +1027,7 @@ type EnchantPrepareEvent struct {
 	Header soulshale_core_types.EventHeader
 	// The player.
 	Player soulshale_core_types.Uuid
-	// The enchanting table.
+	// The enchanting table; in a menu a plugin opened without one, the player's block.
 	Pos soulshale_core_types.BlockPos
 	// The item.
 	Item uint64
@@ -2250,14 +2250,15 @@ type PlayerTradeEvent struct {
 	Header soulshale_core_types.EventHeader
 	// The player.
 	Player soulshale_core_types.Uuid
-	// The merchant.
+	// The merchant (`Uuid::NIL` for a plugin's merchant).
 	Merchant soulshale_core_types.Uuid
 	// The trade's index.
 	Index int32
 	// The trade as Vanilla's offer SNBT (`buy`, `buyB`, `sell`, `uses`, `maxUses`,
 	// `rewardExp`, `xp`, `priceMultiplier`, `specialPrice`, `demand`).
 	Trade string
-	// Whether the trade gives experience; changeable.
+	// Whether the trade gives experience (at first not with a plugin's merchant);
+	// changeable.
 	RewardExp bool
 	// Whether the trade counts as a use; changeable.
 	IncreaseUses bool

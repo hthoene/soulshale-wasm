@@ -51,7 +51,7 @@ soulshale.inventories: anvil anvil_text broadcast_changes close_menu container_s
 soulshale.inventories: container_version create_container give holder_max_stack holder_size
 soulshale.inventories: menu_cursor menu_data menu_offers menu_recipe menu_slot merchant move_slot
 soulshale.inventories: offers player_stamps release_container roll_loot rolled_slot_contents set_anvil set_container_slot
-soulshale.inventories: set_holder_max_stack set_menu_cursor set_menu_data set_menu_slot
+soulshale.inventories: set_container_max_stack set_holder_max_stack set_menu_cursor set_menu_data set_menu_slot
 soulshale.inventories: set_menu_title set_offers set_slot set_slot_contents set_slots slot
 soulshale.inventories: slot_contents slots swap_slots take_into
 soulshale.items: component components copy count create damage_item data data_keys
