@@ -189,7 +189,7 @@ fn run(layer: &Layer, command: u32, id: &str, capability: &str, reply: Reply) ->
             layer.defer(Action::Reload(None, reply));
         }
         cmd::RELOAD => {
-            if layer.guest(id).is_none() && !layer.present().contains_key(id) {
+            if layer.guest(id).is_none() && layer.find(id).is_none() {
                 reply.send(&text::unknown(id));
                 return false;
             }
@@ -198,6 +198,8 @@ fn run(layer: &Layer, command: u32, id: &str, capability: &str, reply: Reply) ->
         }
         cmd::ENABLE | cmd::DISABLE => return switch(layer, id, command == cmd::ENABLE, reply),
         cmd::GRANT => {
+            let found = layer.find(id);
+            let id = found.as_ref().map_or(id, |(id, _)| id.as_str());
             let granted = layer
                 .perms
                 .lock()
@@ -302,7 +304,8 @@ unsafe extern "C" fn suggest(
     let names: Vec<String> = match req.provider {
         sug::LOADED => loaded(layer).iter().map(|g| g.id.clone()).collect(),
         sug::FILES => {
-            let mut ids: Vec<String> = layer.present().into_keys().collect();
+            let files = layer.not_loaded().into_iter();
+            let mut ids: Vec<String> = files.map(|(name, _)| name).collect();
             ids.extend(loaded(layer).iter().map(|g| g.id.clone()));
             ids.sort();
             ids.dedup();
@@ -314,7 +317,8 @@ unsafe extern "C" fn suggest(
             waiting.map(|w| crate::files::stem(&w.path)).collect()
         }
         sug::CAPABILITIES => {
-            let id = arg_text(req.args, "plugin");
+            let name = arg_text(req.args, "plugin");
+            let id = layer.find(&name).map_or(name, |(id, _)| id);
             let perms = layer.perms.lock().unwrap_or_else(PoisonError::into_inner);
             let mut caps: Vec<String> = soulshale_wasm_manifest::CAPABILITIES
                 .iter()
@@ -470,7 +474,6 @@ pub mod text {
     /// `/wasm list`.
     pub fn list(layer: &Layer) -> Msg {
         let guests = loaded(layer);
-        let files = layer.present();
         let mut msg = Msg::new().t(&format!("WebAssembly plugins ({}): ", guests.len()), "gold");
         let mut first = true;
         for g in &guests {
@@ -489,15 +492,17 @@ pub mod text {
                 ))
                 .run(&format!("/wasm info {}", g.id));
         }
-        let loaded = |path| guests.iter().any(|g| &g.file == path);
-        for (id, _) in files.iter().filter(|(_, path)| !loaded(*path)) {
+        for (id, path) in layer.not_loaded() {
             if !first {
                 msg = msg.t(", ", "gray");
             }
             first = false;
             msg = msg
-                .t(id, "dark_red")
-                .hover("Not loaded (the log says why)\nClick to load it")
+                .t(&id, "dark_red")
+                .hover(&format!(
+                    "{}\nNot loaded (the log says why)\nClick to load it",
+                    path.file_name().unwrap_or_default().display()
+                ))
                 .run(&format!("/wasm reload {id}"));
         }
         if first {
@@ -652,22 +657,22 @@ pub mod text {
     }
 
     /// `/wasm info` of a file that is not loaded.
-    fn file_info(layer: &Layer, id: &str) -> Msg {
-        let Some(path) = layer.present().remove(id) else {
-            return unknown(id);
+    fn file_info(layer: &Layer, name: &str) -> Msg {
+        let Some((id, path)) = layer.find(name) else {
+            return unknown(name);
         };
-        let manifest = std::fs::read(&path)
-            .map_err(|e| e.to_string())
+        let manifest = layer
+            .read_file(&path)
             .and_then(|b| soulshale_wasm_manifest::read(&b))
             .and_then(|c| c.manifest.unwrap_or_else(|| Err("not packed".to_owned())));
         let mut msg = Msg::new()
-            .t(id, "gold")
+            .t(&id, "gold")
             .t(" is not loaded", "red")
             .t(" [load]", "aqua")
-            .run(&format!("/wasm reload {id}"));
+            .run(&format!("/wasm reload {name}"));
         msg = row(msg, "File", &path.display().to_string(), "white");
         match manifest {
-            Ok(m) => caps(msg, layer, id, &m.permissions, None),
+            Ok(m) => caps(msg, layer, &id, &m.permissions, None),
             Err(e) => row(msg, "Manifest", &e, "red"),
         }
     }

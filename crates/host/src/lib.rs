@@ -30,6 +30,7 @@ use soulshale_abi::{
 };
 use wasmtime::component::Linker;
 
+mod cache;
 mod clean;
 mod command;
 mod domain;
@@ -87,6 +88,9 @@ pub enum Action {
     Restart(Weak<Guest>),
 }
 
+/// When a file changed last, and its size.
+type Stamp = (Option<std::time::SystemTime>, u64);
+
 /// How long after its first, second and third crash a guest starts again, in seconds; after
 /// the next one it stays off.
 const RESTARTS: [u64; 3] = [10, 60, 300];
@@ -113,6 +117,8 @@ pub struct Layer {
     pub perms: Mutex<perms::Perms>,
     /// The files of the plugin ids.
     pub files: Mutex<files::Files>,
+    /// The ids of the plugin files, by path, while the file stays the same.
+    ids: Mutex<BTreeMap<PathBuf, (Stamp, String)>>,
     /// How often guests started again after a crash, and when they crashed last.
     restarts: Mutex<BTreeMap<String, (usize, Instant)>>,
     actions: Mutex<Vec<Action>>,
@@ -265,7 +271,7 @@ impl Layer {
             .cloned()
     }
 
-    /// The guest files of the folder, by the id they will load as (their file name).
+    /// The guest files of the folder, by their name without the extension.
     pub fn present(&self) -> BTreeMap<String, PathBuf> {
         let mut out = BTreeMap::new();
         let Ok(dir) = std::fs::read_dir(&self.dir) else {
@@ -280,6 +286,74 @@ impl Layer {
             }
         }
         out
+    }
+
+    /// The guest files of the folder with the id each loads as: the one of its manifest, else
+    /// its name.
+    fn files(&self) -> Vec<(String, PathBuf)> {
+        let present = self.present();
+        let mut ids = self.ids.lock().unwrap_or_else(PoisonError::into_inner);
+        ids.retain(|path, _| present.values().any(|p| p == path));
+        let with_id = present.into_iter().map(|(stem, path)| {
+            let meta = std::fs::metadata(&path).ok();
+            let stamp = meta.map_or((None, 0), |m| (m.modified().ok(), m.len()));
+            if let Some((_, id)) = ids.get(&path).filter(|(at, _)| *at == stamp) {
+                return (id.clone(), path);
+            }
+            let bytes = self.read_file(&path);
+            let component = bytes.and_then(|b| soulshale_wasm_manifest::read(&b));
+            let manifest = component.ok().and_then(|c| c.manifest?.ok());
+            let id = manifest.map_or(stem, |m| m.id);
+            ids.insert(path.clone(), (stamp, id.clone()));
+            (id, path)
+        });
+        with_id.collect()
+    }
+
+    /// The file of an id among `files`: the one its plugin runs from, else the one the id
+    /// belongs to, else the first with it.
+    fn file_of<'a>(&self, id: &str, files: &'a [(String, PathBuf)]) -> Option<&'a PathBuf> {
+        let running = self.guest(id).map(|g| g.file.clone());
+        let paths = || files.iter().map(|(_, path)| path);
+        if let Some(path) = paths().find(|p| running.as_ref() == Some(*p)) {
+            return Some(path);
+        }
+        let known = self.files.lock().unwrap_or_else(PoisonError::into_inner);
+        let owner = known.file_of(id);
+        drop(known);
+        let same = || files.iter().filter(|f| f.0 == id).map(|(_, path)| path);
+        let owns = |path: &&PathBuf| Some(files::stem(path)) == owner;
+        same().find(owns).or_else(|| same().next())
+    }
+
+    /// The id and file of the plugin an operator means with `name`: its id, or else the name of
+    /// its file.
+    pub fn find(&self, name: &str) -> Option<(String, PathBuf)> {
+        let files = self.files();
+        if let Some(path) = self.file_of(name, &files) {
+            return Some((name.to_owned(), path.clone()));
+        }
+        // The file of this plugin is gone.
+        if self.guest(name).is_some() {
+            return None;
+        }
+        files.into_iter().find(|f| files::stem(&f.1) == name)
+    }
+
+    /// The files no guest runs from, each with the name [`Self::find`] finds it by.
+    pub fn not_loaded(&self) -> Vec<(String, PathBuf)> {
+        let files = self.files();
+        let running: Vec<PathBuf> = {
+            let guests = self.guests.read().unwrap_or_else(PoisonError::into_inner);
+            guests.iter().map(|g| g.file.clone()).collect()
+        };
+        let others = files.iter().filter(|(_, path)| !running.contains(path));
+        let named = others.map(|(id, path)| {
+            let first = self.file_of(id, &files) == Some(path);
+            let name = if first { id.clone() } else { files::stem(path) };
+            (name, path.clone())
+        });
+        named.collect()
     }
 
     /// The content of a guest file, unless it is too large.
@@ -576,31 +650,43 @@ impl Layer {
     fn reload(&self, id: Option<&str>, ctx: Ctx, reply: command::Reply) {
         if let Ok(p) = perms::Perms::load(&self.dir) {
             *self.perms.lock().unwrap_or_else(PoisonError::into_inner) = p;
+            // `max-file` may have changed.
+            let mut ids = self.ids.lock().unwrap_or_else(PoisonError::into_inner);
+            ids.clear();
         }
-        let files = self.present();
-        let ids: Vec<String> = match id {
-            Some(id) => vec![id.to_owned()],
+        let targets: Vec<(String, Option<PathBuf>)> = match id {
+            Some(name) => match self.find(name) {
+                Some((id, path)) => vec![(id, Some(path))],
+                None => vec![(name.to_owned(), None)],
+            },
             None => {
+                let files = self.files();
                 let guests = self.guests.read().unwrap_or_else(PoisonError::into_inner);
-                let mut ids: Vec<String> = guests.iter().map(|g| g.id.clone()).collect();
-                let new = files
-                    .iter()
-                    .filter(|(_, path)| !guests.iter().any(|g| g.file == **path));
-                ids.extend(new.map(|(stem, _)| stem.clone()));
-                ids
+                let ids: Vec<String> = guests.iter().map(|g| g.id.clone()).collect();
+                drop(guests);
+                let loaded = ids.into_iter().map(|id| {
+                    let path = self.file_of(&id, &files).cloned();
+                    (id, path)
+                });
+                let mut targets: Vec<_> = loaded.collect();
+                for (id, path) in files {
+                    if !targets.iter().any(|(_, p)| p.as_ref() == Some(&path)) {
+                        targets.push((id, Some(path)));
+                    }
+                }
+                targets
             }
         };
-        let path_of = |id: &str| {
-            let loaded = self.guest(id).map(|g| g.file.clone());
-            loaded.or_else(|| files.get(id).cloned())
-        };
         let again = Action::Reload(id.map(str::to_owned), reply);
-        if self.compile_first(ids.iter().filter_map(|id| path_of(id)), again) {
+        if self.compile_first(targets.iter().filter_map(|(_, path)| path.clone()), again) {
             return;
         }
-        for id in ids {
-            let old = self.guest(&id);
-            let path = path_of(&id);
+        for (id, path) in targets {
+            // Another file with the id of a running guest does not stop it: its load is refused.
+            let old = self.guest(&id).filter(|g| {
+                let other = path.as_ref().is_some_and(|p| *p != g.file);
+                !(other && g.file.exists())
+            });
             let state = old.as_ref().and_then(|g| {
                 let state = self.stop(g, ctx, true);
                 self.guests
@@ -609,7 +695,7 @@ impl Layer {
                     .retain(|x| !Arc::ptr_eq(x, g));
                 state
             });
-            let Some(path) = path.filter(|p| p.exists()) else {
+            let Some(path) = path else {
                 reply.send(&command::text::removed(&id, old.is_some()));
                 continue;
             };
@@ -683,6 +769,7 @@ impl Layer {
         match action {
             Action::Teardown(id) => self.teardown(&id, ctx),
             Action::Reload(id, reply) => {
+                let id = id.map(|name| self.find(&name).map_or(name, |(id, _)| id));
                 let mut restarts = self.restarts.lock().unwrap_or_else(PoisonError::into_inner);
                 restarts.retain(|r, _| id.as_ref().is_some_and(|id| id != r));
                 drop(restarts);
@@ -903,6 +990,7 @@ fn init(root: &'static HostRoot, plugin: PluginId) -> Result<&'static Layer, Str
         guests: RwLock::new(Vec::new()),
         perms: Mutex::new(perms),
         files: Mutex::new(files),
+        ids: Mutex::default(),
         restarts: Mutex::default(),
         actions: Mutex::new(Vec::new()),
         queued: AtomicBool::new(false),

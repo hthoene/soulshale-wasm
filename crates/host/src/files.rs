@@ -105,6 +105,11 @@ impl Files {
         Some((text("file")?, text("sha256")?))
     }
 
+    /// The name of the file that has `id`, without its extension.
+    pub fn file_of(&self, id: &str) -> Option<String> {
+        self.owner(id).map(|(file, _)| file)
+    }
+
     /// Whether the file may run under the id, which is its own from then on; else why not and
     /// what the operator can do.
     pub fn claim(&mut self, c: &Claim<'_>) -> Result<(), String> {
