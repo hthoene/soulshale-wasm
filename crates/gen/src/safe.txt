@@ -3,8 +3,9 @@
 # act as an operator, run commands, decide who may join or what players may do, answer for the
 # server to other plugins, tell who a player is outside the game, or reach files outside the
 # plugin's folder. A function that is not here is dangerous, or needs approval for some arguments
-# (GUARDED in caps.rs). `interface: functions`, and `events: Record.field` for the out fields of
-# events. A line may repeat its group.
+# (GUARDED in caps.rs). `interface: functions`, `events: Record.field` for the out fields of
+# events, and `later: Record.field` for the other fields added to a released record. A line may
+# repeat its group.
 soulshale.advancements: info list progress remove toast
 soulshale.ai: add_context_goal add_goal attack clear_goals find_path goals look_at move_to
 soulshale.ai: nav_flags navigate path remove_goal remove_vanilla_goals set_nav_flags
@@ -120,3 +121,16 @@ events: ServerListPingEvent.favicon_out ServerListPingEvent.motd_out
 events: ServerListPingEvent.sample_out ServerListPingEvent.version_out ShearBlockEvent.drops_out
 events: StructuresLocateEvent.structures_out
 events: TabCompleteEvent.suggestions_out UnknownCommandEvent.message_out
+events: EnchantEvent.enchantments_out PlayerDeathEvent.drops_out PlayerDeathEvent.screen_message_out
+later: BlockChangeEvent.source BlockDropEvent.add BlockDropEvent.entities ClickEvent.action ClientInfo.handshake_host
+later: CompostEvent.levels CraftEvent.action CraftPrepareEvent.flags DensityInstance.key
+later: DragEvent.rest DragEvent.results EnchantEvent.button EntityDamageEvent.last_hurt GenWorld.uid
+later: LoginEvent.handshake_host PhysicsBatchEvent.changed PhysicsBatchEvent.fired
+later: PickupEvent.animation PlayerDeathEvent.drops PlayerDeathEvent.experience
+later: PlayerDeathEvent.full_message PlayerDeathEvent.level_fate PlayerDeathEvent.new_experience
+later: PlayerDeathEvent.new_level PlayerDeathEvent.new_total_experience PlayerDeathEvent.play_sound
+later: PlayerDeathEvent.revive_health PlayerDeathEvent.sound PlayerDeathEvent.sound_pitch
+later: PlayerDeathEvent.sound_source PlayerDeathEvent.sound_volume PotionSplashEvent.face
+later: PotionSplashEvent.hit PotionSplashEvent.pos PotionSplashEvent.state PotionSplashEvent.water
+later: ServerCommand.owner ServerListPingEvent.handshake_host SmeltEvent.recipe
+later: VehicleDamageEvent.direct WorldInfo.uid

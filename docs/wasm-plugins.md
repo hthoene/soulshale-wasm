@@ -571,10 +571,13 @@ gives the pattern for them. The `hello` example answers `/hello` this way.
   contracts of `soulshale.services` work), world generation providers, the permission
   provider, structure transformers, plugin hosting and the functions plugins offer each other
   (`soulshale.interop`). They answer `UNSUPPORTED`.
-- **Fields a later server added to a record** are empty, zero or nil: records keep the shape
-  they were released with, so plugins keep loading without a rebuild. Today these are
-  `handshake_host` (login, server list ping, client info), `uid` of a world and `flags` of
-  `CraftPrepareEvent`.
+- **Fields a later server added to a record** are not in the records of the Go, C# and Java
+  SDKs: a record keeps the shape it was released with, so plugins keep loading without a
+  rebuild. Functions of their own give these fields
+  ([Fields added later](#fields-added-later)). In Rust and C they are in the record as in a
+  native plugin. These are missing everywhere, since they serve only functions a WebAssembly
+  plugin does not have: `answer` of a command's sender, `ServerCommandEvent` and
+  `UnknownCommandEvent`; and in Rust and C `changed` of `PhysicsBatchEvent` is null.
 - **Re-entry:** while the plugin runs on a thread, a callback of it on the same thread (an
   event it causes itself) is skipped.
 - **Events the plugin cannot decide:** in rare cases a handler waits for something that itself
@@ -589,15 +592,57 @@ gives the pattern for them. The `hello` example answers `/hello` this way.
   `ctx.command` adds later belongs to the instance that added it and does nothing in the other
   worlds.
 
+### Fields added later
+
+Some records got new fields after plugins were built with them, for example `handshake_host` of a
+login: the host name exactly as the client sent it.
+
+In Rust and C, read them like every other field:
+
+```rust
+load.on::<event::PlayerLogin>().handle(|_, _, e| {
+    if e.handshake_host().split(':').next() != Some("vip.example.org") {
+        e.cancel();
+    }
+    Ok(())
+})?;
+```
+
+In the other SDKs, a function answers the field while the handler runs:
+
+| SDK | The host name of the login being handled |
+| --- | --- |
+| Go | `host, err := soulshale.Check(soulshale_guest_later_fields.LoginEventHandshakeHost())` |
+| C# | `var host = GuestLaterFields.LoginEventHandshakeHost();` |
+| Java | `String host = GuestLaterFields.loginEventHandshakeHost();` |
+
+- The function's name is the record and the field. A field a handler may change also has a
+  function that starts with `set`, such as `SetPlayerDeathEventNewLevel` in Go and C#.
+- The functions work only in a handler of that event. Anywhere else they fail with
+  `WRONG_PHASE`; they never answer the field of another event.
+- Functions that list records have a variant with the new fields: `info-with-uid` of
+  `soulshale:worlds` lists the same worlds as `info`, each with its `uid`; there are also
+  `client-with-handshake-host` of `soulshale:players` and `server-commands-with-owner` of
+  `soulshale:commands`.
+- They need no approval beyond what the event or the list needs already.
+- The client chooses the host name it sends. Compare it, but do not take it as proof of who the
+  player is.
+
+A plugin that uses such a field needs a layer that has it. An older layer refuses to load the
+plugin and its log names what is missing.
+
 ### Writing an SDK for another language
 
-Guests build against the WIT in `wit/`; the Go, C# and Java SDKs show how. Three things are not plain
+Guests build against the WIT in `wit/`; the Go, C# and Java SDKs show how. Four things are not plain
 WIT:
 
 - A callback answers a status code (`s32`, 0 for OK); on a failure the layer calls
   `last-error` for the reason.
 - A handler that changed its event record passes the record to its `changed-…` function of
   `event-changes` before it returns.
+- Records never grow. A field the server adds later gets functions in `later-fields` (`x-y` and,
+  where a handler may change it, `set-x-y`), and a function that lists the record gets a variant
+  `…-with-<field>`.
 - Event records with strings, bytes or lists arrive **packed**, as one `list<u8>`: the fields
   in order, little-endian; numbers as their WIT type, `bool` as one byte, handles as `u64`,
   out slots as `u32`; strings and bytes as a `u32` length and the bytes; lists as a `u32`

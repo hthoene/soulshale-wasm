@@ -33,7 +33,7 @@ pub fn ty(model: &Model, t: &Ty) -> String {
 }
 
 /// Documentation as WIT comments: links of the ABI's documentation become code.
-fn docs(out: &mut String, indent: &str, lines: &[&str]) {
+pub(crate) fn docs(out: &mut String, indent: &str, lines: &[&str]) {
     for line in lines {
         let mut text = String::new();
         let mut rest = line.strip_prefix(' ').unwrap_or(line);
@@ -88,7 +88,7 @@ fn defining_interface(model: &Model, unit: &str) -> String {
 }
 
 /// `use` lines for the records `types` name, except those of `unit`.
-fn uses(out: &mut String, model: &Model, unit: &str, types: &BTreeSet<String>) {
+pub(crate) fn uses(out: &mut String, model: &Model, unit: &str, types: &BTreeSet<String>) {
     let mut by_unit: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     for t in types {
         let (owner, name) = if let Some(r) = model.records.get(t) {
@@ -112,7 +112,7 @@ fn uses(out: &mut String, model: &Model, unit: &str, types: &BTreeSet<String>) {
 }
 
 /// The names a type needs: records by their ABI name, core aliases by their WIT name.
-fn needs(t: &Ty, out: &mut BTreeSet<String>) {
+pub(crate) fn needs(t: &Ty, out: &mut BTreeSet<String>) {
     match t {
         Ty::Record(r) | Ty::Ptr(r) => {
             out.insert(r.clone());
@@ -179,7 +179,7 @@ fn result_with(model: &Model, types: &[Ty], err: &str) -> String {
 }
 
 /// A parameter of a function in WIT.
-fn param(model: &Model, p: &crate::model::Param) -> String {
+pub(crate) fn param(model: &Model, p: &crate::model::Param) -> String {
     let t = match p.kind {
         ParamKind::Value | ParamKind::InOut => ty(model, &p.ty),
         ParamKind::Opt => format!("option<{}>", ty(model, &p.ty)),
@@ -259,13 +259,24 @@ pub fn interface(model: &Model, i: &Interface) -> String {
             needs(r, &mut used);
         }
     }
+    let later = crate::later::results(model, i);
+    for f in later.iter().flat_map(|l| &l.fields) {
+        needs(&f.ty, &mut used);
+    }
     uses(&mut out, model, i.area, &used);
     out.push('\n');
     for r in own {
         record(&mut out, model, r);
     }
+    let mut seen = BTreeSet::new();
+    for l in later.iter().filter(|l| seen.insert(l.wit_record(model))) {
+        crate::later::list_record(&mut out, model, l);
+    }
     for f in i.functions.iter().filter(|f| f.excluded.is_none()) {
         function(&mut out, model, f);
+    }
+    for l in &later {
+        crate::later::list_function(&mut out, model, l);
     }
     let _ = writeln!(out, "}}");
     out
@@ -502,6 +513,7 @@ pub fn guest_with(model: &Model, inline: bool) -> String {
         );
     }
     let _ = writeln!(out, "}}\n");
+    let _ = writeln!(out, "{}", crate::later::interface(model));
     let _ = writeln!(
         out,
         "{}",
@@ -562,7 +574,7 @@ interface lifecycle {
     }
     let _ = writeln!(
         out,
-        "    import event-changes;\n    export callbacks;\n    export lifecycle;\n}}"
+        "    import event-changes;\n    import later-fields;\n    export callbacks;\n    export lifecycle;\n}}"
     );
     out
 }

@@ -1642,3 +1642,79 @@ func soulshale:commands/api/taken-commands func() -> result<list<taken-command>,
 func soulshale:players/api/can-see func(viewer: uuid, entity: uuid) -> result<bool, error>
 func soulshale:players/api/hidden-from func(viewer: uuid) -> result<list<uuid>, error>
 func soulshale:inventories/api/set-container-max-stack func(container: u64, max: u32) -> result<_, error>
+func soulshale:guest/later-fields/login-event-handshake-host func() -> result<string, error>
+func soulshale:guest/later-fields/player-death-event-level-fate func() -> result<u32, error>
+func soulshale:guest/later-fields/set-player-death-event-level-fate func(value: u32) -> result<_, error>
+func soulshale:guest/later-fields/player-death-event-drops func() -> result<list<u64>, error>
+func soulshale:guest/later-fields/player-death-event-drops-out func() -> result<u32, error>
+func soulshale:guest/later-fields/player-death-event-experience func() -> result<s32, error>
+func soulshale:guest/later-fields/set-player-death-event-experience func(value: s32) -> result<_, error>
+func soulshale:guest/later-fields/player-death-event-new-level func() -> result<s32, error>
+func soulshale:guest/later-fields/set-player-death-event-new-level func(value: s32) -> result<_, error>
+func soulshale:guest/later-fields/player-death-event-new-total-experience func() -> result<s32, error>
+func soulshale:guest/later-fields/set-player-death-event-new-total-experience func(value: s32) -> result<_, error>
+func soulshale:guest/later-fields/player-death-event-new-experience func() -> result<s32, error>
+func soulshale:guest/later-fields/set-player-death-event-new-experience func(value: s32) -> result<_, error>
+func soulshale:guest/later-fields/player-death-event-sound func() -> result<u32, error>
+func soulshale:guest/later-fields/set-player-death-event-sound func(value: u32) -> result<_, error>
+func soulshale:guest/later-fields/player-death-event-sound-source func() -> result<u32, error>
+func soulshale:guest/later-fields/set-player-death-event-sound-source func(value: u32) -> result<_, error>
+func soulshale:guest/later-fields/player-death-event-sound-volume func() -> result<f32, error>
+func soulshale:guest/later-fields/set-player-death-event-sound-volume func(value: f32) -> result<_, error>
+func soulshale:guest/later-fields/player-death-event-sound-pitch func() -> result<f32, error>
+func soulshale:guest/later-fields/set-player-death-event-sound-pitch func(value: f32) -> result<_, error>
+func soulshale:guest/later-fields/player-death-event-play-sound func() -> result<bool, error>
+func soulshale:guest/later-fields/set-player-death-event-play-sound func(value: bool) -> result<_, error>
+func soulshale:guest/later-fields/player-death-event-revive-health func() -> result<f64, error>
+func soulshale:guest/later-fields/set-player-death-event-revive-health func(value: f64) -> result<_, error>
+func soulshale:guest/later-fields/player-death-event-full-message func() -> result<string, error>
+func soulshale:guest/later-fields/player-death-event-screen-message-out func() -> result<u32, error>
+func soulshale:guest/later-fields/entity-damage-event-last-hurt func() -> result<f32, error>
+func soulshale:guest/later-fields/set-entity-damage-event-last-hurt func(value: f32) -> result<_, error>
+func soulshale:guest/later-fields/pickup-event-animation func() -> result<u32, error>
+func soulshale:guest/later-fields/set-pickup-event-animation func(value: u32) -> result<_, error>
+func soulshale:guest/later-fields/potion-splash-event-hit func() -> result<uuid, error>
+func soulshale:guest/later-fields/set-potion-splash-event-hit func(value: uuid) -> result<_, error>
+func soulshale:guest/later-fields/potion-splash-event-pos func() -> result<block-pos, error>
+func soulshale:guest/later-fields/set-potion-splash-event-pos func(value: block-pos) -> result<_, error>
+func soulshale:guest/later-fields/potion-splash-event-state func() -> result<u32, error>
+func soulshale:guest/later-fields/set-potion-splash-event-state func(value: u32) -> result<_, error>
+func soulshale:guest/later-fields/potion-splash-event-face func() -> result<u32, error>
+func soulshale:guest/later-fields/set-potion-splash-event-face func(value: u32) -> result<_, error>
+func soulshale:guest/later-fields/potion-splash-event-water func() -> result<list<u32>, error>
+func soulshale:guest/later-fields/set-potion-splash-event-water func(value: list<u32>) -> result<_, error>
+func soulshale:guest/later-fields/vehicle-damage-event-direct func() -> result<uuid, error>
+func soulshale:guest/later-fields/set-vehicle-damage-event-direct func(value: uuid) -> result<_, error>
+func soulshale:guest/later-fields/block-drop-event-entities func() -> result<list<uuid>, error>
+func soulshale:guest/later-fields/block-drop-event-add func() -> result<list<u8>, error>
+func soulshale:guest/later-fields/set-block-drop-event-add func(value: list<u8>) -> result<_, error>
+func soulshale:guest/later-fields/block-change-event-source func() -> result<block-pos, error>
+func soulshale:guest/later-fields/set-block-change-event-source func(value: block-pos) -> result<_, error>
+func soulshale:guest/later-fields/compost-event-levels func() -> result<s32, error>
+func soulshale:guest/later-fields/set-compost-event-levels func(value: s32) -> result<_, error>
+func soulshale:guest/later-fields/physics-batch-event-changed func() -> result<u32, error>
+func soulshale:guest/later-fields/physics-batch-event-fired func() -> result<u32, error>
+func soulshale:guest/later-fields/set-physics-batch-event-fired func(value: u32) -> result<_, error>
+func soulshale:guest/later-fields/click-event-action func() -> result<u32, error>
+func soulshale:guest/later-fields/set-click-event-action func(value: u32) -> result<_, error>
+func soulshale:guest/later-fields/drag-event-results func() -> result<list<u64>, error>
+func soulshale:guest/later-fields/drag-event-rest func() -> result<u64, error>
+func soulshale:guest/later-fields/set-drag-event-rest func(value: u64) -> result<_, error>
+func soulshale:guest/later-fields/craft-prepare-event-flags func() -> result<u32, error>
+func soulshale:guest/later-fields/set-craft-prepare-event-flags func(value: u32) -> result<_, error>
+func soulshale:guest/later-fields/craft-event-action func() -> result<u32, error>
+func soulshale:guest/later-fields/set-craft-event-action func(value: u32) -> result<_, error>
+func soulshale:guest/later-fields/smelt-event-recipe func() -> result<string, error>
+func soulshale:guest/later-fields/enchant-event-button func() -> result<s32, error>
+func soulshale:guest/later-fields/set-enchant-event-button func(value: s32) -> result<_, error>
+func soulshale:guest/later-fields/enchant-event-enchantments-out func() -> result<u32, error>
+func soulshale:guest/later-fields/server-list-ping-event-handshake-host func() -> result<string, error>
+func soulshale:guest/later-fields/density-create-fn-world-uid func() -> result<uuid, error>
+func soulshale:guest/later-fields/density-create-fn-out-key func() -> result<u64, error>
+func soulshale:guest/later-fields/set-density-create-fn-out-key func(value: u64) -> result<_, error>
+record soulshale:commands/server-command-with-owner server-command: server-command, owner: string
+func soulshale:commands/api/server-commands-with-owner func() -> result<list<server-command-with-owner>, error>
+record soulshale:players/client-info-with-handshake-host client-info: client-info, handshake-host: string
+func soulshale:players/api/client-with-handshake-host func(player: uuid) -> result<list<client-info-with-handshake-host>, error>
+record soulshale:worlds/world-info-with-uid world-info: world-info, uid: uuid
+func soulshale:worlds/api/info-with-uid func(world: world-handle) -> result<list<world-info-with-uid>, error>

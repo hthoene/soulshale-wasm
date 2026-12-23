@@ -550,9 +550,22 @@ unsafe extern "C" fn collect_push<N, W, F: FnMut(&N, &mut Cx<'_>) -> Result<W, F
     }
 }
 
+/// The fields the server added to an event record after its release (the layer's generator,
+/// `later`): each comes from an import of its own, in a handler of that record.
+pub trait Later: Convert {
+    /// Fills them into the native record.
+    fn fill(_n: &mut Self::Native, _cx: &mut Cx<'_>) -> Result<(), Fail> {
+        Ok(())
+    }
+    /// Passes on what the handler changed in them.
+    fn give(_before: &Self::Native, _n: &Self::Native, _cx: &mut Cx<'_>) -> Result<(), Fail> {
+        Ok(())
+    }
+}
+
 /// Calls the plugin's handler of an event record and answers its status; a changed record
 /// goes to the layer through `changed` first.
-pub fn event<W: Convert>(
+pub fn event<W: Later>(
     callback_index: u32,
     user: u64,
     event: W,
@@ -563,7 +576,7 @@ pub fn event<W: Convert>(
 
 /// [`event`] for a record of the packed path: the native record is unpacked from the block,
 /// its strings and bytes point into it.
-pub fn event_packed<W: Packed>(
+pub fn event_packed<W: Packed + Later>(
     callback_index: u32,
     user: u64,
     block: &[u8],
@@ -577,7 +590,7 @@ pub fn event_packed<W: Packed>(
     )
 }
 
-fn deliver<W: Convert>(
+fn deliver<W: Later>(
     callback_index: u32,
     user: u64,
     native: impl FnOnce(&mut Cx<'_>) -> Result<W::Native, Fail>,
@@ -590,6 +603,7 @@ fn deliver<W: Convert>(
         let header = core::ptr::from_mut(&mut n).cast::<EventHeader>();
         // SAFETY: every event record opens with its header.
         unsafe { (*header).size = soulshale_abi::size_of::<W::Native>() };
+        W::fill(&mut n, cx)?;
         let before = n;
         // SAFETY: the plugin's handler with its own user data and a record of its kind.
         let r = check(unsafe { f(user as usize as *mut c_void, ctx(), header) });
@@ -597,6 +611,7 @@ fn deliver<W: Convert>(
         if W::changed(&before, &n) {
             changed(&W::from_native(&n, cx)?);
         }
+        W::give(&before, &n, cx)?;
         r
     });
     match r {

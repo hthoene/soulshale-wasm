@@ -228,6 +228,9 @@ pub struct Cx<'a> {
     pub(crate) state: &'a mut State,
     keep: Vec<Box<dyn Any>>,
     owned: bool,
+    /// Whether it asks for a part of the running callback's record: what it gets again keeps
+    /// its number, so that asking again and again takes no room.
+    again: bool,
     pending: Vec<usize>,
 }
 
@@ -238,6 +241,7 @@ impl<'a> Cx<'a> {
             state,
             keep: Vec::new(),
             owned,
+            again: false,
             pending: Vec::new(),
         }
     }
@@ -260,6 +264,11 @@ impl<'a> Cx<'a> {
     pub fn handle_from_native(&mut self, kind: usize, host: u64) -> u64 {
         if HANDLE_NONE.get(kind).copied().flatten() == Some(host) {
             return host;
+        }
+        if self.again
+            && let Some(id) = self.state.handles.borrowed(kind, host)
+        {
+            return id;
         }
         let bytes = if self.owned {
             self.host_bytes(kind, host)
@@ -322,6 +331,10 @@ impl<'a> Cx<'a> {
             return 0;
         };
         let start = frame.outs;
+        let slots = self.state.outs.get(start..).unwrap_or_default();
+        if let Some(i) = slots.iter().position(|(k, p)| *k == kind && p.0 == ptr) {
+            return u32::try_from(i + 1).unwrap_or(0);
+        }
         self.state.outs.push((kind, crate::state::Raw(ptr)));
         u32::try_from(self.state.outs.len().saturating_sub(start)).unwrap_or(0)
     }
@@ -571,11 +584,29 @@ pub fn host_call<T>(
     store: &mut StoreContextMut<'_, State>,
     f: impl FnOnce(&mut Cx<'_>) -> Result<T, Fail>,
 ) -> Result<T, Error> {
+    call_in(store, true, f)
+}
+
+/// [`host_call`] for a part of the running callback's record: its handles are borrowed for the
+/// callback, like the others of the record.
+pub fn later_call<T>(
+    store: &mut StoreContextMut<'_, State>,
+    f: impl FnOnce(&mut Cx<'_>) -> Result<T, Fail>,
+) -> Result<T, Error> {
+    call_in(store, false, f)
+}
+
+fn call_in<T>(
+    store: &mut StoreContextMut<'_, State>,
+    owned: bool,
+    f: impl FnOnce(&mut Cx<'_>) -> Result<T, Fail>,
+) -> Result<T, Error> {
     let start = crate::engine::epoch();
     let r = {
         let state = store.data_mut();
         state.host_calls += 1;
-        let mut cx = Cx::new(state, true);
+        let mut cx = Cx::new(state, owned);
+        cx.again = !owned;
         let r = std::panic::catch_unwind(AssertUnwindSafe(|| f(&mut cx))).unwrap_or_else(|_| {
             Err(Fail::new(
                 status::PANICKED,
@@ -689,22 +720,52 @@ where
     }
 }
 
+/// No record in a frame.
+pub const NO_RECORD: (Raw, u32) = (Raw(core::ptr::null()), u32::MAX);
+
+/// The record of the running event, valid until its callback ends, when it is the event record
+/// `record` (whose native type `N` is).
+pub fn event_record<N>(cx: &Cx<'_>, record: u32) -> Result<*mut N, Fail> {
+    match cx.state.frames.last() {
+        Some(f) if f.event.1 == record && !f.event.0.0.is_null() => {
+            Ok(f.event.0.0.cast_mut().cast())
+        }
+        _ => Err(Fail::new(
+            status::WRONG_PHASE,
+            "a field or a change of an event record outside the handler of that record",
+        )),
+    }
+}
+
+/// The record the running callback got as the parameter `param` of the generated
+/// `later-fields` (whose native type `N` is), valid until the callback ends.
+pub fn param_record<N>(cx: &Cx<'_>, param: u32) -> Result<*mut N, Fail> {
+    let params = cx.state.frames.last().map(|f| f.params);
+    let found = params
+        .iter()
+        .flatten()
+        .find(|(p, n)| *n == param && !p.0.is_null());
+    let Some((record, _)) = found else {
+        return Err(Fail::new(
+            status::WRONG_PHASE,
+            "a field of a callback's record outside that callback",
+        ));
+    };
+    // SAFETY: the host's record, valid for the callback; one that grows opens with its size.
+    if unsafe { *record.0.cast::<u32>() } < soulshale_abi::size_of::<N>() {
+        return Err(Fail::unsupported("a field this server does not have"));
+    }
+    Ok(record.0.cast_mut().cast())
+}
+
 /// Writes back a record a handler changed (`event-changes`): only into the running event,
 /// and only a record of its type.
 pub fn changed<W: Convert>(cx: &mut Cx<'_>, record: u32, w: &W) -> Result<(), Fail> {
-    let event = match cx.state.frames.last() {
-        Some(f) if f.event.1 == record && !f.event.0.0.is_null() => f.event.0.0,
-        _ => {
-            return Err(Fail::new(
-                status::WRONG_PHASE,
-                "a changed event record outside the handler of that record",
-            ));
-        }
-    };
+    let event = event_record::<W::Native>(cx, record)?;
     // SAFETY: the record of the running event, checked by `event` to be at least as large as
     // `W::Native`; the host keeps it valid and exclusive for the callback.
-    let n = unsafe { deref_mut(event.cast_mut().cast::<W::Native>()) }?;
-    let header = event.cast_mut().cast::<EventHeader>();
+    let n = unsafe { deref_mut(event) }?;
+    let header = event.cast::<EventHeader>();
     // SAFETY: every record starts with its header.
     let before = unsafe { *header };
     let written = w.write_back(n, cx);

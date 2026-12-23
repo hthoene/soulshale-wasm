@@ -703,6 +703,33 @@ public final class PlayersApi {
         }
     }
 
+    /**
+     * `client-info` with fields the server added after its release.
+     */
+    public static final class ClientInfoWithHandshakeHost {
+        /**
+         * The record as released.
+         */
+        public soulshale.wit.PlayersApi.ClientInfo clientInfo;
+        /**
+         * Since 1.23. `virtual_host` with the host exactly as the client sent it, up to a
+         * NUL: clients since 26.4 append what the player typed when it leads elsewhere
+         * (`mc.example.org.?_o=example.org%3A25565:25565`, Paper's `getVirtualHost`);
+         * present when `size` covers it.
+         */
+        public String handshakeHost;
+
+        /** A record of zero values. */
+        public ClientInfoWithHandshakeHost() {
+        }
+
+        /** A record of these values. */
+        public ClientInfoWithHandshakeHost(soulshale.wit.PlayersApi.ClientInfo clientInfo, String handshakeHost) {
+            this.clientInfo = clientInfo;
+            this.handshakeHost = handshakeHost;
+        }
+    }
+
     @org.teavm.interop.Import(module = "soulshale:players/api@2.27.0", name = "online")
     private static native void online$(int p0);
 
@@ -2915,6 +2942,62 @@ public final class PlayersApi {
                 int t16 = t13 + 8;
                 long t17 = org.teavm.interop.Address.fromInt(t16).getLong();
                 t11.add(new soulshale.wit.CoreTypes.Uuid(t15, t17));
+            }
+            return t11;
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.27.0", name = "client-with-handshake-host")
+    private static native void clientWithHandshakeHost$(long p0, long p1, int p2);
+
+    /**
+     * `client` with fields the server added to its records later.
+     */
+    public static java.util.List<soulshale.wit.PlayersApi.ClientInfoWithHandshakeHost> clientWithHandshakeHost(soulshale.wit.CoreTypes.Uuid player) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            clientWithHandshakeHost$(player.hi, player.lo, t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            int t9 = org.teavm.interop.Address.fromInt(t8).getInt();
+            int t10 = soulshale.internal.Canon.count(org.teavm.interop.Address.fromInt(t8 + 4).getInt());
+            java.util.ArrayList<soulshale.wit.PlayersApi.ClientInfoWithHandshakeHost> t11 = new java.util.ArrayList<>(t10);
+            for (int t12 = 0; t12 < t10; t12++) {
+                int t13 = t9 + t12 * 60;
+                int t14 = t13 + 0;
+                int t15 = t14 + 0;
+                int t16 = org.teavm.interop.Address.fromInt(t15).getInt();
+                int t17 = t14 + 4;
+                int t18 = org.teavm.interop.Address.fromInt(t17).getInt();
+                int t19 = t14 + 8;
+                int t20 = org.teavm.interop.Address.fromInt(t19).getInt();
+                int t21 = t14 + 12;
+                int t22 = org.teavm.interop.Address.fromInt(t21).getInt();
+                int t23 = t14 + 16;
+                int t24 = org.teavm.interop.Address.fromInt(t23).getInt();
+                int t25 = t14 + 20;
+                String t26 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t25).getInt(), org.teavm.interop.Address.fromInt(t25 + 4).getInt());
+                int t27 = t14 + 28;
+                String t28 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t27).getInt(), org.teavm.interop.Address.fromInt(t27 + 4).getInt());
+                int t29 = t14 + 36;
+                String t30 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t29).getInt(), org.teavm.interop.Address.fromInt(t29 + 4).getInt());
+                int t31 = t14 + 44;
+                String t32 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t31).getInt(), org.teavm.interop.Address.fromInt(t31 + 4).getInt());
+                soulshale.wit.PlayersApi.ClientInfo t33 = new soulshale.wit.PlayersApi.ClientInfo(t16, t18, t20, t22, t24, t26, t28, t30, t32);
+                int t34 = t13 + 52;
+                String t35 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t34).getInt(), org.teavm.interop.Address.fromInt(t34 + 4).getInt());
+                t11.add(new soulshale.wit.PlayersApi.ClientInfoWithHandshakeHost(t33, t35));
             }
             return t11;
         } finally {

@@ -92,6 +92,27 @@ pub const EXCLUDED_EVENTS: &[(u32, &str)] = &[(
     "runs on world generation threads, which a guest's lock must not wait on",
 )];
 
+/// Fields the ABI added to a released record that guests get no other way either, with the
+/// reason. Every other one is reachable ([`crate::later`]), or [`Model::build`] fails.
+pub const EXCLUDED_FIELDS: &[(&str, &str, &str)] = &[
+    ("PhysicsBatchEvent", "reserved", "it holds nothing"),
+    (
+        "Sender",
+        "answer",
+        "guests do not get the functions that answer a remote console",
+    ),
+    (
+        "ServerCommandEvent",
+        "answer",
+        "guests do not get the functions that answer a remote console",
+    ),
+    (
+        "UnknownCommandEvent",
+        "answer",
+        "guests do not get the functions that answer a remote console",
+    ),
+];
+
 /// A primitive type.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Prim {
@@ -255,7 +276,7 @@ impl Ty {
     }
 
     /// The records this type names, directly or as list elements.
-    fn records(&self, out: &mut Vec<String>) {
+    pub(crate) fn records(&self, out: &mut Vec<String>) {
         match self {
             Ty::Record(r) | Ty::Ptr(r) => out.push(r.clone()),
             Ty::List(t) | Ty::ListMut(t) => t.records(out),
@@ -297,7 +318,7 @@ pub struct Record {
     /// Its fields.
     pub fields: Vec<Field>,
     /// Fields the ABI added after guests were built against the record: only in the native type
-    /// ([`crate::released`]).
+    /// ([`crate::released`]); guests read them with the functions of [`crate::later`].
     pub late: Vec<Field>,
     /// Whether it opens with its size.
     pub sized: bool,
@@ -309,6 +330,15 @@ impl Record {
         self.fields
             .iter()
             .any(|f| matches!(f.ty, Ty::Callback { .. }))
+    }
+
+    /// The fields the ABI added after the record was released, without [`EXCLUDED_FIELDS`].
+    pub fn later(&self) -> impl Iterator<Item = &Field> {
+        self.late.iter().filter(|f| {
+            !EXCLUDED_FIELDS
+                .iter()
+                .any(|(r, name, _)| *r == self.name && *name == f.name)
+        })
     }
 }
 
@@ -1132,6 +1162,7 @@ impl Model {
         let mut model = model;
         model.renamed = model.collisions();
         model.keep_released()?;
+        crate::later::check(&model)?;
         model.check()?;
         Ok(model)
     }
@@ -1220,6 +1251,11 @@ impl Model {
                     add(&mut deps, i.area, Some(&p.ty));
                 }
                 add(&mut deps, i.area, f.result.as_ref());
+            }
+            for f in crate::later::results(self, i) {
+                for field in f.fields {
+                    add(&mut deps, i.area, Some(&field.ty));
+                }
             }
         }
         deps

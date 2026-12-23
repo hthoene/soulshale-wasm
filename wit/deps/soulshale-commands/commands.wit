@@ -223,6 +223,16 @@ interface api {
         given: string,
     }
 
+    /// `server-command` with fields the server added after its release.
+    record server-command-with-owner {
+        /// The record as released.
+        server-command: server-command,
+        /// Since 1.11 (a smaller record ends before it). The id of the plugin that added
+        /// it; empty for the server's own commands. The commands of Java plugins belong to
+        /// the Open Bukkit Layer (`openbukkit`), which adds them.
+        owner: string,
+    }
+
     /// Adds a command tree, also after `load`: the server adds the trees registered during
     /// a tick at its next tick and sends every player its command tree again. A top-level
     /// name of a server command replaces it (the server's stays as `minecraft:<name>`)
@@ -318,5 +328,8 @@ interface api {
     /// again in `enable`. A command added a moment ago counts already. A name that becomes
     /// free goes to the first plugin that waits for it.
     taken-commands: func() -> result<list<taken-command>, error>;
+
+    /// `server-commands` with fields the server added to its records later.
+    server-commands-with-owner: func() -> result<list<server-command-with-owner>, error>;
 
 }

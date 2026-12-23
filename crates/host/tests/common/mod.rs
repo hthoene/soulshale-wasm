@@ -20,15 +20,18 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use soulshale_abi::commands::{CommandArg, CommandInvocation, CommandNode, CommandSpec, Sender};
 use soulshale_abi::events::{
-    FormResponseEvent, LoginEvent, PlayerConfigureEvent, PlayerJoinEvent, PlayerTextEvent,
-    ResourcePacksOut, ServerCommandEvent, SubscribeSpec, event,
+    BlockDropEvent, FormResponseEvent, LoginEvent, PlayerConfigureEvent, PlayerDeathEvent,
+    PlayerJoinEvent, PlayerTextEvent, ResourcePacksOut, ServerCommandEvent, SubscribeSpec, event,
 };
 use soulshale_abi::hosting::{ChildPlugin, Hosting};
 use soulshale_abi::lifecycle::Lifecycle;
+use soulshale_abi::players::ClientInfo;
 use soulshale_abi::scheduler::{Scheduler, TaskSpec};
+use soulshale_abi::slots::{DensityCreateFn, DensityFunctionSpec, DensityInstance, GenWorld};
+use soulshale_abi::worlds::WorldInfo;
 use soulshale_abi::{
-    ABI_MAJOR, ABI_MINOR, BlockPos, Ctx, EventHeader, HostRoot, Items, Owner, PluginId, Status,
-    Str, StrBuf, Text, TextOut, Uuid, Vec3, WorldHandle, owner, status,
+    ABI_MAJOR, ABI_MINOR, BlockPos, Ctx, EventHeader, HostRoot, Items, ListSink, Owner, PluginId,
+    Status, Str, StrBuf, Text, TextOut, Uuid, Vec3, WorldHandle, owner, status,
 };
 
 /// The generated stub tables.
@@ -124,6 +127,8 @@ pub struct Host {
     pub services: Vec<(String, usize)>,
     /// The console commands plugins ran.
     pub console: Vec<String>,
+    /// The density functions plugins registered: how to create one, with its user data.
+    pub densities: Vec<(DensityCreateFn, usize)>,
     /// An interface the host lacks, and the newest minor it has of it.
     pub lack: Option<(&'static str, u16)>,
 }
@@ -216,6 +221,14 @@ unsafe extern "C" fn root_interface(
         "soulshale.players" => (
             core::ptr::from_ref(&PLAYERS).cast(),
             fake::f_players::TABLE.minor,
+        ),
+        "soulshale.worlds" => (
+            core::ptr::from_ref(&WORLDS).cast(),
+            fake::f_worlds::TABLE.minor,
+        ),
+        "soulshale.slots" => (
+            core::ptr::from_ref(&SLOTS).cast(),
+            fake::f_slots::TABLE.minor,
         ),
         "soulshale.items" => (
             core::ptr::from_ref(&ITEMS).cast(),
@@ -723,7 +736,7 @@ pub fn login(kind: u32, refused: bool) -> Login {
         hostname: Str::new("localhost:25565"),
         properties: Str::EMPTY,
         profile_out: &raw const profile_out,
-        handshake_host: Str::new("localhost:25565"),
+        handshake_host: Str::new("sent.example.org:25565"),
     };
     fire(&raw mut e.header);
     let refused = e.header.cancelled != 0;
@@ -868,10 +881,117 @@ unsafe extern "C" fn send_message(_plugin: PluginId, _player: Uuid, message: Tex
     status::OK
 }
 
+/// The client of the player Alex; no other player is online.
+unsafe extern "C" fn client(
+    _plugin: PluginId,
+    player: Uuid,
+    out: *const ListSink<ClientInfo>,
+) -> Status {
+    if player.to_u128() != 7 {
+        return status::NOT_FOUND;
+    }
+    // SAFETY: plain data, for which zero is valid.
+    let mut info: ClientInfo = unsafe { core::mem::zeroed() };
+    info.size = soulshale_abi::size_of::<ClientInfo>();
+    info.protocol = 770;
+    info.handshake_host = Str::new("sent.example.org");
+    // SAFETY: the caller's sink, valid for the call.
+    unsafe { ((*out).push)((*out).state, &raw const info) };
+    status::OK
+}
+
 static PLAYERS: soulshale_abi::players::Players = soulshale_abi::players::Players {
     send_message,
+    client,
     ..fake::f_players::TABLE
 };
+
+unsafe extern "C" fn world_info(
+    _plugin: PluginId,
+    world: WorldHandle,
+    out: *const ListSink<WorldInfo>,
+) -> Status {
+    // SAFETY: plain data, for which zero is valid.
+    let mut info: WorldInfo = unsafe { core::mem::zeroed() };
+    info.size = soulshale_abi::size_of::<WorldInfo>();
+    info.world = world;
+    info.seed = 42;
+    info.uid = Uuid::from_u128(9);
+    // SAFETY: the caller's sink, valid for the call.
+    unsafe { ((*out).push)((*out).state, &raw const info) };
+    status::OK
+}
+
+static WORLDS: soulshale_abi::worlds::Worlds = soulshale_abi::worlds::Worlds {
+    info: world_info,
+    ..fake::f_worlds::TABLE
+};
+
+unsafe extern "C" fn density_function(
+    _plugin: PluginId,
+    spec: *const DensityFunctionSpec,
+) -> Status {
+    // SAFETY: the caller's record.
+    let spec = unsafe { *spec };
+    host().densities.push((spec.create, spec.user as usize));
+    status::OK
+}
+
+static SLOTS: soulshale_abi::slots::Slots = soulshale_abi::slots::Slots {
+    density_function,
+    ..fake::f_slots::TABLE
+};
+
+/// Creates an instance of the first density function for a world with the id 9; the key it
+/// tells.
+pub fn density_key() -> u64 {
+    let (create, user) = host().densities[0];
+    // SAFETY: plain data, for which zero is valid.
+    let (mut world, mut out): (GenWorld, DensityInstance) = unsafe { core::mem::zeroed() };
+    world.size = soulshale_abi::size_of::<GenWorld>();
+    world.uid = Uuid::from_u128(9);
+    out.size = soulshale_abi::size_of::<DensityInstance>();
+    // SAFETY: the layer's callback and data; the records live for the call.
+    let s = unsafe { create(user as *mut c_void, &raw const world, &raw mut out) };
+    assert_eq!(s, status::OK, "the density function is created");
+    out.key
+}
+
+/// The player Alex dies with two stacks to drop, level 3 after the respawn and the sound pitch
+/// 1: the level, the pitch and the text of the death screen the handlers left.
+pub fn player_death() -> (i32, f32, Option<String>) {
+    let mut screen = None;
+    let screen_message_out = text_out(&mut screen);
+    let drops = [31, 32];
+    // SAFETY: plain data and pointers, for which zero is valid.
+    let mut e: PlayerDeathEvent = unsafe { core::mem::zeroed() };
+    e.header.size = soulshale_abi::size_of::<PlayerDeathEvent>();
+    e.header.kind = event::PLAYER_DEATH;
+    e.player = Uuid::from_u128(7);
+    e.drops = Items::new(&drops);
+    e.new_level = 3;
+    e.sound_pitch = 1.0;
+    e.screen_message_out = &raw const screen_message_out;
+    fire(&raw mut e.header);
+    (e.new_level, e.sound_pitch, screen)
+}
+
+/// A block drops two items: which of them the handlers left.
+pub fn block_drop() -> [u8; 2] {
+    let mut add = [1, 1];
+    let entities = [Uuid::from_u128(1), Uuid::from_u128(2)];
+    // SAFETY: plain data and pointers, for which zero is valid.
+    let mut e: BlockDropEvent = unsafe { core::mem::zeroed() };
+    e.header.size = soulshale_abi::size_of::<BlockDropEvent>();
+    e.header.kind = event::BLOCK_DROP;
+    e.entities = Items::new(&entities);
+    e.add = soulshale_abi::ItemsMut {
+        ptr: add.as_mut_ptr(),
+        len: add.len(),
+    };
+    fire(&raw mut e.header);
+    add
+}
 
 unsafe extern "C" fn to_snbt(_plugin: PluginId, stack: u64, out: *mut StrBuf) -> Status {
     write_str(out, &format!("{{id:\"minecraft:stone\",count:{stack}}}"))

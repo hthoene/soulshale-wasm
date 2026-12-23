@@ -36,6 +36,7 @@ pub fn generate(model: &Model) -> Result<String, String> {
         interface(&g, &mut out, i)?;
     }
     crate::packed::guest(&g, &mut out);
+    crate::later::guest(&g, &mut out);
     lookup(model, &mut out);
     exports(&g, &mut out);
     Ok(out)
@@ -143,11 +144,17 @@ fn function(g: &Gen<'_>, out: &mut String, i: &Interface, f: &Function) -> Resul
         1 => names[0].clone(),
         _ => format!("({})", names.join(", ")),
     };
+    // The list with every field the server added to its records since.
+    let mut lists = crate::later::of_result(g.model, f);
+    let later = lists.pop();
+    let import = later
+        .as_ref()
+        .map_or_else(|| kebab(&f.name), |l| l.name.clone());
     let _ = writeln!(
         out,
         "            let {bind} = {}::{}({}).map_err(Fail::from)?;",
         module(i.area),
-        rust_snake(&kebab(&f.name)),
+        rust_snake(&import),
         args.join(", ")
     );
     let mut next = names.iter();
@@ -184,7 +191,10 @@ fn function(g: &Gen<'_>, out: &mut String, i: &Interface, f: &Function) -> Resul
             Ty::Bytes => format!("unsafe {{ rt::write_bytes(out, &{r}) }}?;"),
             Ty::List(inner) => format!(
                 "unsafe {{ rt::push_each(out, &{r}, |v, cx: &mut Cx<'_>| Ok({}), cx) }}?;",
-                g.to_native(inner, "v")
+                later.map_or_else(
+                    || g.to_native(inner, "v"),
+                    |l| crate::later::guest_element(g, &l)
+                )
             ),
             t => format!(
                 "*unsafe {{ rt::deref_mut(out) }}? = {};",
@@ -530,6 +540,7 @@ fn callback(g: &Gen<'_>, out: &mut String, c: &Callback) {
     let mut args = vec!["user as usize as *mut core::ffi::c_void".to_owned()];
     for p in &c.params {
         let n = format!("p_{}", p.name);
+        let later = crate::later::of_param(g.model, &c.name, &p.name);
         match p.kind {
             CbKind::Ctx => args.push("rt::ctx()".to_owned()),
             CbKind::Value => {
@@ -544,10 +555,11 @@ fn callback(g: &Gen<'_>, out: &mut String, c: &Callback) {
             CbKind::In => {
                 let _ = writeln!(
                     out,
-                    "            let a_{} = {};",
+                    "            let mut a_{} = {};",
                     p.name,
                     g.to_native(&p.ty, &format!("&{n}"))
                 );
+                crate::later::guest_fill(g, out, &later, &format!("a_{}", p.name));
                 args.push(format!("&a_{}", p.name));
             }
             CbKind::InOut => {
@@ -557,6 +569,10 @@ fn callback(g: &Gen<'_>, out: &mut String, c: &Callback) {
                     p.name,
                     g.to_native(&p.ty, &format!("&{n}"))
                 );
+                if !later.is_empty() {
+                    crate::later::guest_fill(g, out, &later, &format!("a_{}", p.name));
+                    let _ = writeln!(out, "            let b_{0} = a_{0};", p.name);
+                }
                 args.push(format!("&mut a_{}", p.name));
             }
             CbKind::Out => {
@@ -598,6 +614,11 @@ fn callback(g: &Gen<'_>, out: &mut String, c: &Callback) {
     }
     let mut values = Vec::new();
     for p in &c.params {
+        let later = crate::later::of_param(g.model, &c.name, &p.name);
+        if p.kind == CbKind::InOut && !later.is_empty() {
+            let (n, before) = (format!("a_{}", p.name), format!("b_{}", p.name));
+            crate::later::guest_give(g, out, &later, &n, &before);
+        }
         match p.kind {
             CbKind::Sink => values.push(format!("a_{}.finish()?", p.name)),
             CbKind::InOut => values.push(g.from_native(&p.ty, &format!("&a_{}", p.name))),
