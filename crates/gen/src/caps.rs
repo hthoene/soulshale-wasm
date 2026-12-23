@@ -212,6 +212,7 @@ pub const GUARDED_EVENTS: &[(&str, &str)] = &[
     ("SERVER_COMMAND", COMMANDS_WATCH),
     ("BLOCK_COMMAND", COMMANDS_WATCH),
     ("UNKNOWN_COMMAND", COMMANDS_WATCH),
+    // Also private messages (`/msg`).
     ("COMMAND_MESSAGE", COMMANDS_WATCH),
     ("TAB_COMPLETE", COMMANDS_WATCH),
     ("COOKIE_RESPONSE", COOKIES),

@@ -339,7 +339,9 @@ impl<'a> Cx<'a> {
             })
     }
 
-    /// The native user data of a registration record's callbacks.
+    /// The native user data of a registration record's callbacks. The host never says when it
+    /// is done with one that has no `drop` (a command): such a callback stays, and the same
+    /// one is used again, so adding and removing a command does not grow.
     pub fn callback(
         &mut self,
         fns: &[u32],
@@ -362,6 +364,9 @@ impl<'a> Cx<'a> {
         } else {
             Bound::Instance(self.state.owner)
         };
+        if drop.is_none() {
+            return guest.lasting_callback(fns, user, bound);
+        }
         let callback = Callback::new(guest, fns, user, drop, bound)?;
         let b = Box::into_raw(Box::new(callback)) as usize;
         PENDING.with_borrow_mut(|p| p.push(b));

@@ -113,6 +113,20 @@ fn powers(load: &mut Load<Hostile>) -> Result<()> {
     Ok(())
 }
 
+/// A command added while the plugin runs, whose suggestions replace the last word.
+fn late_command(name: &str) -> Command<Hostile> {
+    Command::literal(name).executes(|_, _, _| Ok(1)).then(
+        Command::argument("line", ArgType::GreedyString).suggests_async(|_, request| {
+            let typed = request.remaining();
+            request.set_start(typed.rfind(' ').map_or(0, |at| at + 1))?;
+            if typed.starts_with('é') {
+                report(&format!("inside {}", request.set_start(1).is_err()));
+            }
+            Ok(vec!["two".to_owned()])
+        }),
+    )
+}
+
 const COMMAND_BLOCK: &str = "{Command:\"op Alex\",auto:1b}";
 const SPAWNER: &str = "{SpawnData:{entity:{id:\"command_block_minecart\",Command:\"op Alex\"}}}";
 const SIGN: &str = "{front_text:{messages:[{text:\"x\",click_event:{action:\"run_command\",command:\"op Alex\"}},\"\",\"\",\"\"]}}";
@@ -399,6 +413,16 @@ impl Plugin for Hostile {
                 scheduler::run_on(Owner::Global, 0, |ctx| {
                     hoard(ctx);
                     Ok(())
+                })?;
+            }
+            "commands" => {
+                scheduler::run_on(Owner::Global, 0, |ctx| {
+                    for _ in 0..11_000 {
+                        ctx.command(late_command("often"))?;
+                        ctx.remove_command("often")?;
+                    }
+                    report("toggled 11000");
+                    ctx.command(late_command("late"))
                 })?;
             }
             "count" => {

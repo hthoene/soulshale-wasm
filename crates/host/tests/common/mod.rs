@@ -18,7 +18,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use soulshale_abi::commands::{CommandArg, CommandInvocation, CommandSpec, Sender};
+use soulshale_abi::commands::{CommandArg, CommandInvocation, CommandNode, CommandSpec, Sender};
 use soulshale_abi::events::{
     FormResponseEvent, LoginEvent, PlayerConfigureEvent, PlayerJoinEvent, PlayerTextEvent,
     ResourcePacksOut, ServerCommandEvent, SubscribeSpec, event,
@@ -93,9 +93,13 @@ pub struct Sub {
 unsafe impl Send for Sub {}
 
 /// A command tree.
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 pub struct Cmd {
     pub plugin: PluginId,
+    /// Its top-level name.
+    pub name: String,
+    /// Its first command and suggestion provider; 0 for none.
+    pub numbers: (u32, u32),
     pub spec: CommandSpec,
 }
 
@@ -822,7 +826,28 @@ pub fn join(ctx: Ctx) {
 unsafe extern "C" fn add_command(plugin: PluginId, spec: *const CommandSpec) -> Status {
     // SAFETY: the caller's record.
     let spec = unsafe { *spec };
-    host().commands.push(Cmd { plugin, spec });
+    // SAFETY: the caller's nodes, valid for the call.
+    let nodes = unsafe { spec.nodes.as_slice() };
+    let first = |number: fn(&CommandNode) -> u32| nodes.iter().map(number).find(|n| *n != 0);
+    host().commands.push(Cmd {
+        plugin,
+        name: nodes.first().map(|n| text(n.name)).unwrap_or_default(),
+        numbers: (
+            first(|n| n.executes).unwrap_or(0),
+            first(|n| n.suggests).unwrap_or(0),
+        ),
+        spec,
+    });
+    status::OK
+}
+
+unsafe extern "C" fn remove_command(plugin: PluginId, name: Str, out: *mut u32) -> Status {
+    let name = text(name);
+    let commands = &mut host().commands;
+    let before = commands.len();
+    commands.retain(|c| c.plugin != plugin || c.name != name);
+    // SAFETY: the caller's place.
+    unsafe { *out = u32::from(commands.len() < before) };
     status::OK
 }
 
@@ -833,6 +858,7 @@ unsafe extern "C" fn run_console(_plugin: PluginId, line: Str) -> Status {
 
 static COMMANDS: soulshale_abi::commands::Commands = soulshale_abi::commands::Commands {
     add: add_command,
+    remove: remove_command,
     run_console,
     ..fake::f_commands::TABLE
 };
@@ -932,7 +958,7 @@ pub fn run_command(plugin: PluginId, command: u32, line: &str, args: &[(&str, &s
         .commands
         .iter()
         .find(|c| c.plugin == plugin)
-        .copied()
+        .cloned()
         .expect("the plugin added a command");
     let args: Vec<CommandArg> = args
         .iter()
@@ -978,6 +1004,61 @@ pub fn run_command(plugin: PluginId, command: u32, line: &str, args: &[(&str, &s
     // SAFETY: the layer's command; the records live for the call.
     let _ = unsafe { (cmd.spec.execute)(cmd.spec.user, global(), &raw const inv, &raw mut result) };
     result
+}
+
+unsafe extern "C" fn push_text(state: *mut c_void, item: *const Str) {
+    // SAFETY: `state` is the list of `suggest`, `item` valid for the call.
+    unsafe { (*state.cast::<Vec<String>>()).push(text(*item)) };
+}
+
+/// Asks suggestion provider `provider` of a command for `typed` in no world:
+/// where the suggestions begin, and the suggestions.
+pub fn suggest(cmd: &Cmd, provider: u32, typed: &str) -> (u32, Vec<String>) {
+    let sender = Sender {
+        size: soulshale_abi::size_of::<Sender>(),
+        kind: soulshale_abi::commands::sender::PLAYER,
+        entity: Uuid::from_u128(7),
+        world: WorldHandle {
+            index: 0,
+            generation: 1,
+        },
+        pos: Vec3 {
+            x: 0.0,
+            y: 0.0,
+            z: 0.0,
+        },
+        answer: 0,
+    };
+    let mut start = 0u32;
+    let request = soulshale_abi::commands::SuggestRequest {
+        size: soulshale_abi::size_of::<soulshale_abi::commands::SuggestRequest>(),
+        provider,
+        sender: &raw const sender,
+        remaining: Str::new(typed),
+        args: Items::new(&[]),
+        has_rotation: 0,
+        yaw: 0.0,
+        pitch: 0.0,
+        start: &raw mut start,
+    };
+    let mut list: Vec<String> = Vec::new();
+    let sink = soulshale_abi::ListSink::<Str> {
+        size: soulshale_abi::size_of::<soulshale_abi::ListSink<Str>>(),
+        state: core::ptr::from_mut(&mut list).cast(),
+        push: push_text,
+    };
+    let run = cmd.spec.suggest.expect("the command has providers");
+    // SAFETY: the layer's function and data; the records live for the call.
+    let s = unsafe {
+        run(
+            cmd.spec.user,
+            core::ptr::null_mut(),
+            &raw const request,
+            &raw const sink,
+        )
+    };
+    assert_eq!(s, status::OK);
+    (start, list)
 }
 
 // ---- the layer and the guests ----
