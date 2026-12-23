@@ -351,44 +351,6 @@ public final class GuestEventChanges {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:guest/event-changes", name = "interact-event-refused")
-    private static native long interactEventRefused$();
-
-    /**
-     * `refused` of the running `interact-event`, which the released record lacks:
-     * Since 1.67. `USE_ON_BLOCK`, `LEFT_CLICK_BLOCK`: what of the click is refused, a
-     * set of `click_part`; changeable. Later handlers see what earlier ones refused.
-     * The client is corrected for what is refused. A cancelled event refuses all of
-     * it, whatever is set here. `ITEM` is set before the first handler while the item
-     * is on cooldown, `BLOCK` when a spectator clicks a block without a menu: taking
-     * these back changes nothing. 64 bits wide, so that a server without it is known by
-     * the record's size.
-     */
-    public static long interactEventRefused() {
-        long m = soulshale.internal.Canon.mark();
-        try {
-            long t1 = interactEventRefused$();
-            return t1;
-        } finally {
-            soulshale.internal.Canon.release(m);
-        }
-    }
-
-    @org.teavm.interop.Import(module = "soulshale:guest/event-changes", name = "changed-interact-event-refused")
-    private static native void changedInteractEventRefused$(long p0);
-
-    /**
-     * The changed `refused` of the running `interact-event`.
-     */
-    public static void changedInteractEventRefused(long value) {
-        long m = soulshale.internal.Canon.mark();
-        try {
-            changedInteractEventRefused$(value);
-        } finally {
-            soulshale.internal.Canon.release(m);
-        }
-    }
-
     @org.teavm.interop.Import(module = "soulshale:guest/event-changes", name = "changed-interact-entity-event")
     private static native void changedInteractEntityEvent$(int p0, int p1, long p2, long p3, long p4, long p5, int p6, long p7, double p8, double p9, double p10);
 

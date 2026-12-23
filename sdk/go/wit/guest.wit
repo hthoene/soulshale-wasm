@@ -998,19 +998,6 @@ interface event-changes {
     /// The changed `interact-event` of the running event.
     changed-interact-event: func(event: interact-event);
 
-    /// `refused` of the running `interact-event`, which the released record lacks:
-    /// Since 1.67. `USE_ON_BLOCK`, `LEFT_CLICK_BLOCK`: what of the click is refused, a
-    /// set of `click_part`; changeable. Later handlers see what earlier ones refused.
-    /// The client is corrected for what is refused. A cancelled event refuses all of
-    /// it, whatever is set here. `ITEM` is set before the first handler while the item
-    /// is on cooldown, `BLOCK` when a spectator clicks a block without a menu: taking
-    /// these back changes nothing. 64 bits wide, so that a server without it is known by
-    /// the record's size.
-    interact-event-refused: func() -> u64;
-
-    /// The changed `refused` of the running `interact-event`.
-    changed-interact-event-refused: func(value: u64);
-
     /// The changed `interact-entity-event` of the running event.
     changed-interact-entity-event: func(event: interact-entity-event);
 
@@ -1568,6 +1555,311 @@ interface event-changes {
 
 }
 
+/// The fields the server added to a record after its release, of the record the running
+/// callback got: records keep their shape, so that plugins keep loading without a rebuild.
+/// Outside a callback with that record they answer `WRONG_PHASE`.
+interface later-fields {
+    use soulshale:core/types@2.3.0.{block-pos, error, uuid};
+
+    /// `handshake_host` of the running event, a `login-event`.
+    /// Since 1.46. `hostname` with the host exactly as the client sent it, up to a NUL:
+    /// clients since 26.4 append what the player typed when it leads elsewhere
+    /// (`mc.example.org.?_o=example.org%3A25565:25565`, Paper's `getHostname`).
+    login-event-handshake-host: func() -> result<string, error>;
+
+    /// `refused` of the running event, a `interact-event`.
+    /// Since 1.67. `USE_ON_BLOCK`, `LEFT_CLICK_BLOCK`: what of the click is refused, a
+    /// set of `click_part`; changeable. Later handlers see what earlier ones refused.
+    /// The client is corrected for what is refused. A cancelled event refuses all of
+    /// it, whatever is set here. `ITEM` is set before the first handler while the item
+    /// is on cooldown, `BLOCK` when a spectator clicks a block without a menu: taking
+    /// these back changes nothing. 64 bits wide, so that a server without it is known by
+    /// the record's size.
+    interact-event-refused: func() -> result<u64, error>;
+
+    /// Changes `refused` of the running event, where its description says that a handler may.
+    set-interact-event-refused: func(value: u64) -> result<_, error>;
+
+    /// `level_fate` of the running event, a `player-death-event`.
+    /// Since 1.50. One of `level_fate`; changeable.
+    player-death-event-level-fate: func() -> result<u32, error>;
+
+    /// Changes `level_fate` of the running event, where its description says that a handler may.
+    set-player-death-event-level-fate: func(value: u32) -> result<_, error>;
+
+    /// `drops` of the running event, a `player-death-event`.
+    /// Since 1.50. The stacks that drop: the inventory without what vanishes, none when
+    /// the player keeps it.
+    player-death-event-drops: func() -> result<list<u64>, error>;
+
+    /// `drops_out` of the running event, a `player-death-event`.
+    /// Since 1.50. Replaces the drops (none for no drops), also of a player that keeps its
+    /// inventory.
+    player-death-event-drops-out: func() -> result<u32, error>;
+
+    /// `experience` of the running event, a `player-death-event`.
+    /// Since 1.50. The experience it drops; changeable.
+    player-death-event-experience: func() -> result<s32, error>;
+
+    /// Changes `experience` of the running event, where its description says that a handler may.
+    set-player-death-event-experience: func(value: s32) -> result<_, error>;
+
+    /// `new_level` of the running event, a `player-death-event`.
+    /// Since 1.50. The level after the respawn (`level_fate::RESET`); changeable.
+    player-death-event-new-level: func() -> result<s32, error>;
+
+    /// Changes `new_level` of the running event, where its description says that a handler may.
+    set-player-death-event-new-level: func(value: s32) -> result<_, error>;
+
+    /// `new_total_experience` of the running event, a `player-death-event`.
+    /// Since 1.50. The total experience after the respawn; changeable.
+    player-death-event-new-total-experience: func() -> result<s32, error>;
+
+    /// Changes `new_total_experience` of the running event, where its description says that a handler may.
+    set-player-death-event-new-total-experience: func(value: s32) -> result<_, error>;
+
+    /// `new_experience` of the running event, a `player-death-event`.
+    /// Since 1.50. Experience points given at the respawn, on top of both; changeable.
+    player-death-event-new-experience: func() -> result<s32, error>;
+
+    /// Changes `new_experience` of the running event, where its description says that a handler may.
+    set-player-death-event-new-experience: func(value: s32) -> result<_, error>;
+
+    /// `sound` of the running event, a `player-death-event`.
+    /// Since 1.50. The sound of the death; changeable, `key::NONE`
+    /// for none.
+    player-death-event-sound: func() -> result<u32, error>;
+
+    /// Changes `sound` of the running event, where its description says that a handler may.
+    set-player-death-event-sound: func(value: u32) -> result<_, error>;
+
+    /// `sound_source` of the running event, a `player-death-event`.
+    /// Since 1.50. Its category, one of
+    /// `sound_source`; changeable.
+    player-death-event-sound-source: func() -> result<u32, error>;
+
+    /// Changes `sound_source` of the running event, where its description says that a handler may.
+    set-player-death-event-sound-source: func(value: u32) -> result<_, error>;
+
+    /// `sound_volume` of the running event, a `player-death-event`.
+    /// Since 1.50. Its volume; changeable.
+    player-death-event-sound-volume: func() -> result<f32, error>;
+
+    /// Changes `sound_volume` of the running event, where its description says that a handler may.
+    set-player-death-event-sound-volume: func(value: f32) -> result<_, error>;
+
+    /// `sound_pitch` of the running event, a `player-death-event`.
+    /// Since 1.50. Its pitch; changeable.
+    player-death-event-sound-pitch: func() -> result<f32, error>;
+
+    /// Changes `sound_pitch` of the running event, where its description says that a handler may.
+    set-player-death-event-sound-pitch: func(value: f32) -> result<_, error>;
+
+    /// `play_sound` of the running event, a `player-death-event`.
+    /// Since 1.50. Whether it plays; changeable.
+    player-death-event-play-sound: func() -> result<bool, error>;
+
+    /// Changes `play_sound` of the running event, where its description says that a handler may.
+    set-player-death-event-play-sound: func(value: bool) -> result<_, error>;
+
+    /// `revive_health` of the running event, a `player-death-event`.
+    /// Since 1.50. The health the player lives on with when a handler cancels the event
+    /// (its maximum health); changeable.
+    player-death-event-revive-health: func() -> result<f64, error>;
+
+    /// Changes `revive_health` of the running event, where its description says that a handler may.
+    set-player-death-event-revive-health: func(value: f64) -> result<_, error>;
+
+    /// `full_message` of the running event, a `player-death-event`.
+    /// Since 1.50. The death message as a JSON text component, also when none is shown.
+    player-death-event-full-message: func() -> result<string, error>;
+
+    /// `screen_message_out` of the running event, a `player-death-event`.
+    /// Since 1.50. Replaces the text of the death screen, which is the death message
+    /// otherwise.
+    player-death-event-screen-message-out: func() -> result<u32, error>;
+
+    /// `last_hurt` of the running event, a `entity-damage-event`.
+    /// Since 1.57. The damage of the last hit while its cool-down keeps this one from
+    /// dealing it again (`invulnerableTime`; Bukkit's `INVULNERABILITY_REDUCTION`
+    /// modifier): only what is above it counts. 0 outside the cool-down and for
+    /// damage that bypasses it.
+    entity-damage-event-last-hurt: func() -> result<f32, error>;
+
+    /// Changes `last_hurt` of the running event, where its description says that a handler may.
+    set-entity-damage-event-last-hurt: func(value: f32) -> result<_, error>;
+
+    /// `animation` of the running event, a `pickup-event`.
+    /// Since 1.61. One of `pickup_animation`; changeable, read for a player only.
+    pickup-event-animation: func() -> result<u32, error>;
+
+    /// Changes `animation` of the running event, where its description says that a handler may.
+    set-pickup-event-animation: func(value: u32) -> result<_, error>;
+
+    /// `hit` of the running event, a `potion-splash-event`.
+    /// Since 1.59. The entity the potion hit (`Uuid::NIL` for a block or none).
+    potion-splash-event-hit: func() -> result<uuid, error>;
+
+    /// Changes `hit` of the running event, where its description says that a handler may.
+    set-potion-splash-event-hit: func(value: uuid) -> result<_, error>;
+
+    /// `pos` of the running event, a `potion-splash-event`.
+    /// Since 1.59. The block the potion hit.
+    potion-splash-event-pos: func() -> result<block-pos, error>;
+
+    /// Changes `pos` of the running event, where its description says that a handler may.
+    set-potion-splash-event-pos: func(value: block-pos) -> result<_, error>;
+
+    /// `state` of the running event, a `potion-splash-event`.
+    /// Since 1.59. Its state (`block_state::NONE` when the potion hit no block).
+    potion-splash-event-state: func() -> result<u32, error>;
+
+    /// Changes `state` of the running event, where its description says that a handler may.
+    set-potion-splash-event-state: func(value: u32) -> result<_, error>;
+
+    /// `face` of the running event, a `potion-splash-event`.
+    /// Since 1.59. The face hit, one of `face`.
+    potion-splash-event-face: func() -> result<u32, error>;
+
+    /// Changes `face` of the running event, where its description says that a handler may.
+    set-potion-splash-event-face: func(value: u32) -> result<_, error>;
+
+    /// `water` of the running event, a `potion-splash-event`.
+    /// Since 1.59. `POTION_WATER_SPLASH`: bits of `potion_water` in the order of
+    /// `entities`; changeable. Empty for the other kinds.
+    potion-splash-event-water: func() -> result<list<u32>, error>;
+
+    /// Changes `water` of the running event, where its description says that a handler may.
+    set-potion-splash-event-water: func(value: list<u32>) -> result<_, error>;
+
+    /// `direct` of the running event, a `vehicle-damage-event`.
+    /// Since 1.49. The entity that hit it: the arrow of a shot, the attacker itself of a
+    /// blow (`Uuid::NIL` for none).
+    vehicle-damage-event-direct: func() -> result<uuid, error>;
+
+    /// Changes `direct` of the running event, where its description says that a handler may.
+    set-vehicle-damage-event-direct: func(value: uuid) -> result<_, error>;
+
+    /// `entities` of the running event, a `block-drop-event`.
+    /// Since 1.48. The item entity of each entry of `drops`, made but not yet in the
+    /// world: a handler reads and changes them (their stacks too) with the entity
+    /// functions, and one it removes does not drop. Entity queries leave them out. What
+    /// is left joins the world after the event.
+    block-drop-event-entities: func() -> result<list<uuid>, error>;
+
+    /// `add` of the running event, a `block-drop-event`.
+    /// Since 1.48. One byte per entry of `entities`, 1 at the start: a handler sets an
+    /// entry to 0 so that item does not drop.
+    block-drop-event-add: func() -> result<list<u8>, error>;
+
+    /// Changes `add` of the running event, where its description says that a handler may.
+    set-block-drop-event-add: func(value: list<u8>) -> result<_, error>;
+
+    /// `source` of the running event, a `block-change-event`.
+    /// Since 1.66. `BLOCK_BURN`: the block of the fire that burns it; else `pos`.
+    block-change-event-source: func() -> result<block-pos, error>;
+
+    /// Changes `source` of the running event, where its description says that a handler may.
+    set-block-change-event-source: func(value: block-pos) -> result<_, error>;
+
+    /// `levels` of the running event, a `compost-event`.
+    /// Since 1.52. By how many levels it rises, 0 for none; changeable.
+    compost-event-levels: func() -> result<s32, error>;
+
+    /// Changes `levels` of the running event, where its description says that a handler may.
+    set-compost-event-levels: func(value: s32) -> result<_, error>;
+
+    /// `changed` of the running event, a `physics-batch-event`.
+    /// Since 1.60. Not 0 once a call of the handler changed the world; valid only
+    /// during the call.
+    physics-batch-event-changed: func() -> result<u32, error>;
+
+    /// `fired` of the running event, a `physics-batch-event`.
+    /// Since 1.60. Out: how many entries were delivered (from the first on), with
+    /// `subscribe_flag::BATCH_STOPS`; 0 for
+    /// all.
+    physics-batch-event-fired: func() -> result<u32, error>;
+
+    /// Changes `fired` of the running event, where its description says that a handler may.
+    set-physics-batch-event-fired: func(value: u32) -> result<_, error>;
+
+    /// `action` of the running event, a `click-event`.
+    /// Since 1.65. One of `click_action`: what the click does to the slot and the cursor
+    /// as they are before the handlers run; it stays when a handler changes them.
+    click-event-action: func() -> result<u32, error>;
+
+    /// Changes `action` of the running event, where its description says that a handler may.
+    set-click-event-action: func(value: u32) -> result<_, error>;
+
+    /// `results` of the running event, a `drag-event`.
+    /// Since 1.53. The stack of each of `slots` after the drag.
+    drag-event-results: func() -> result<list<u64>, error>;
+
+    /// `rest` of the running event, a `drag-event`.
+    /// Since 1.53. What is left on the cursor after the drag; changeable (write another
+    /// stack, which the host copies, or change this one).
+    drag-event-rest: func() -> result<u64, error>;
+
+    /// Changes `rest` of the running event, where its description says that a handler may.
+    set-drag-event-rest: func(value: u64) -> result<_, error>;
+
+    /// `flags` of the running event, a `craft-prepare-event`.
+    /// Since 1.43. Bits of `craft_prepare`.
+    craft-prepare-event-flags: func() -> result<u32, error>;
+
+    /// Changes `flags` of the running event, where its description says that a handler may.
+    set-craft-prepare-event-flags: func(value: u32) -> result<_, error>;
+
+    /// `action` of the running event, a `craft-event`.
+    /// Since 1.65. One of `click_action`, see `ClickEvent::action`.
+    craft-event-action: func() -> result<u32, error>;
+
+    /// Changes `action` of the running event, where its description says that a handler may.
+    set-craft-event-action: func(value: u32) -> result<_, error>;
+
+    /// `recipe` of the running event, a `smelt-event`.
+    /// Since 1.58. The recipe; empty for a campfire's item without one.
+    smelt-event-recipe: func() -> result<string, error>;
+
+    /// `button` of the running event, a `enchant-event`.
+    /// Since 1.53. The button (0 to 2).
+    enchant-event-button: func() -> result<s32, error>;
+
+    /// Changes `button` of the running event, where its description says that a handler may.
+    set-enchant-event-button: func(value: s32) -> result<_, error>;
+
+    /// `enchantments_out` of the running event, a `enchant-event`.
+    /// Since 1.53. Replaces the enchantments, as SNBT like `enchantments`; with none
+    /// nothing is enchanted. Since 1.53 the event also fires with no `enchantments`
+    /// (plugins changed the offers), so that handlers can add some.
+    enchant-event-enchantments-out: func() -> result<u32, error>;
+
+    /// `handshake_host` of the running event, a `server-list-ping-event`.
+    /// Since 1.46. `hostname` with the host exactly as the client sent it, up to a NUL
+    /// (`LoginEvent::handshake_host`).
+    server-list-ping-event-handshake-host: func() -> result<string, error>;
+
+    /// `uid` of `world` in the running `density-create-fn`.
+    /// Since 1.15, present when `size` covers it. The UUID of the world
+    /// (`WorldInfo::uid`); nil where `name` is empty.
+    density-create-fn-world-uid: func() -> result<uuid, error>;
+
+    /// `key` of `out` in the running `density-create-fn`.
+    /// Since 1.14. Identifies the settings its values depend on (0 set by the host: not
+    /// told). With a key on every density function of a world the host keeps what it
+    /// searches with them (the stronghold positions) for the next start, which otherwise
+    /// searches again. The key must change with everything besides the plugin's library
+    /// and version, the host's version, the density function type and the `GenWorld`
+    /// that changes a value: a hash of the configuration in effect, of other files read.
+    /// Any number but 0 when there is nothing of that kind. Records that end before this
+    /// field have none.
+    density-create-fn-out-key: func() -> result<u64, error>;
+
+    /// Changes `key` of `out` in the running `density-create-fn`, where its description says that a handler may.
+    set-density-create-fn-out-key: func(value: u64) -> result<_, error>;
+
+}
+
 /// The plugin's lifecycle, as the native `PluginInfo` has it.
 interface lifecycle {
     use soulshale:core/types@2.3.0.{error, owner};
@@ -1641,6 +1933,7 @@ world plugin {
     import soulshale:fakeplayers/api@2.1.0;
     import soulshale:translations/api@2.0.0;
     import event-changes;
+    import later-fields;
     export callbacks;
     export lifecycle;
 }

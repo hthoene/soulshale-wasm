@@ -38,6 +38,7 @@ global using AudioApi = global::PluginWorld.wit.Imports.soulshale.audio.v2_0_0.I
 global using FakeplayersApi = global::PluginWorld.wit.Imports.soulshale.fakeplayers.v2_1_0.IApiImports;
 global using TranslationsApi = global::PluginWorld.wit.Imports.soulshale.translations.v2_0_0.IApiImports;
 global using GuestEventChanges = global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports;
+global using GuestLaterFields = global::PluginWorld.wit.Imports.soulshale.guest.ILaterFieldsImports;
 
 #nullable enable
 

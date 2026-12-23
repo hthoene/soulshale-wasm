@@ -339,6 +339,16 @@ interface api {
         dimension-dir: string,
     }
 
+    /// `world-info` with fields the server added after its release.
+    record world-info-with-uid {
+        /// The record as released.
+        world-info: world-info,
+        /// Since 1.20, present when `size` covers it. The UUID plugins know the world by
+        /// (Bukkit's `World.getUID`): the one Paper keeps in its folder. It stays the same
+        /// over restarts. Nil before the world was first loaded.
+        uid: uuid,
+    }
+
     /// The worlds, loaded or not, in index order.
     %list: func() -> result<list<world-handle>, error>;
 
@@ -591,5 +601,8 @@ interface api {
     /// Since 1.19. Removes this extra world during an exclusive global callback.
     /// With save, all writes must succeed first. Failure leaves the world loaded.
     unload-now: func(%world: world-handle, save: bool) -> result<_, error>;
+
+    /// `info` with fields the server added to its records later.
+    info-with-uid: func(%world: world-handle) -> result<list<world-info-with-uid>, error>;
 
 }

@@ -484,25 +484,6 @@ func ChangedInteractEvent(event soulshale_events_api.InteractEvent) {
 
 }
 
-//go:wasmimport soulshale:guest/event-changes interact-event-refused
-func wasm_import_interact_event_refused() int64
-
-func InteractEventRefused() uint64 {
-
-	result := wasm_import_interact_event_refused()
-	return uint64(result)
-
-}
-
-//go:wasmimport soulshale:guest/event-changes changed-interact-event-refused
-func wasm_import_changed_interact_event_refused(arg0 int64)
-
-func ChangedInteractEventRefused(value uint64) {
-
-	wasm_import_changed_interact_event_refused(int64(value))
-
-}
-
 //go:wasmimport soulshale:guest/event-changes changed-interact-entity-event
 func wasm_import_changed_interact_entity_event(arg0 int32, arg1 int32, arg2 int64, arg3 int64, arg4 int64, arg5 int64, arg6 int32, arg7 int64, arg8 float64, arg9 float64, arg10 float64)
 

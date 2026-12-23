@@ -205,6 +205,16 @@ type TakenCommand struct {
 	Given string
 }
 
+// `server-command` with fields the server added after its release.
+type ServerCommandWithOwner struct {
+	// The record as released.
+	ServerCommand ServerCommand
+	// Since 1.11 (a smaller record ends before it). The id of the plugin that added
+	// it; empty for the server's own commands. The commands of Java plugins belong to
+	// the Open Bukkit Layer (`openbukkit`), which adds them.
+	Owner string
+}
+
 //go:wasmimport soulshale:commands/api@2.11.0 add
 func wasm_import_add(arg0 uintptr, arg1 uint32, arg2 int32, arg3 int32, arg4 int64, arg5 int32, arg6 uintptr, arg7 uint32, arg8 uintptr)
 
@@ -688,6 +698,41 @@ func TakenCommands() witTypes.Result[[]TakenCommand, soulshale_core_types.Error]
 		value2 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
 
 		result3 = witTypes.Err[[]TakenCommand, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value2})
+	default:
+		panic("unreachable")
+	}
+	result4 := result3
+	return result4
+
+}
+
+//go:wasmimport soulshale:commands/api@2.11.0 server-commands-with-owner
+func wasm_import_server_commands_with_owner(arg0 uintptr)
+
+func ServerCommandsWithOwner() witTypes.Result[[]ServerCommandWithOwner, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	wasm_import_server_commands_with_owner(returnArea)
+	var result3 witTypes.Result[[]ServerCommandWithOwner, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+		result := make([]ServerCommandWithOwner, 0, *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4))))
+		for index := 0; index < int(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))); index++ {
+			base := unsafe.Add(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 4)))), index*(8+6*4))
+			value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), 0))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), 4)))
+			value0 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (3 * 4))))
+			value1 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (8 + 4*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (8 + 5*4))))
+
+			result = append(result, ServerCommandWithOwner{ServerCommand: ServerCommand{Name: value, Permission: value0, Level: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), (4 * 4)))), Alias: (uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (4 + 4*4)))) != 0)}, Owner: value1})
+		}
+
+		result3 = witTypes.Ok[[]ServerCommandWithOwner, soulshale_core_types.Error](result)
+	case 1:
+		value2 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result3 = witTypes.Err[[]ServerCommandWithOwner, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value2})
 	default:
 		panic("unreachable")
 	}

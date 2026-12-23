@@ -292,6 +292,17 @@ type TitleSpec struct {
 	FadeOutTicks int32
 }
 
+// `client-info` with fields the server added after its release.
+type ClientInfoWithHandshakeHost struct {
+	// The record as released.
+	ClientInfo ClientInfo
+	// Since 1.23. `virtual_host` with the host exactly as the client sent it, up to a
+	// NUL: clients since 26.4 append what the player typed when it leads elsewhere
+	// (`mc.example.org.?_o=example.org%3A25565:25565`, Paper's `getVirtualHost`);
+	// present when `size` covers it.
+	HandshakeHost string
+}
+
 //go:wasmimport soulshale:players/api@2.27.0 online
 func wasm_import_online(arg0 uintptr)
 
@@ -2205,5 +2216,42 @@ func HiddenFrom(viewer soulshale_core_types.Uuid) witTypes.Result[[]soulshale_co
 	}
 	result1 := result0
 	return result1
+
+}
+
+//go:wasmimport soulshale:players/api@2.27.0 client-with-handshake-host
+func wasm_import_client_with_handshake_host(arg0 int64, arg1 int64, arg2 uintptr)
+
+func ClientWithHandshakeHost(player soulshale_core_types.Uuid) witTypes.Result[[]ClientInfoWithHandshakeHost, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	wasm_import_client_with_handshake_host(int64((player).Hi), int64((player).Lo), returnArea)
+	var result5 witTypes.Result[[]ClientInfoWithHandshakeHost, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+		result := make([]ClientInfoWithHandshakeHost, 0, *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4))))
+		for index := 0; index < int(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))); index++ {
+			base := unsafe.Add(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 4)))), index*(16+11*4))
+			value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (16 + 1*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (16 + 2*4))))
+			value0 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (16 + 3*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (16 + 4*4))))
+			value1 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (16 + 5*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (16 + 6*4))))
+			value2 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (16 + 7*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (16 + 8*4))))
+			value3 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (16 + 9*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (16 + 10*4))))
+
+			result = append(result, ClientInfoWithHandshakeHost{ClientInfo: ClientInfo{Edition: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), 0))), Protocol: *(*int32)(unsafe.Add(unsafe.Pointer(base), 4)), Flags: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), 8))), InputMode: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), 12))), DeviceOs: *(*int32)(unsafe.Add(unsafe.Pointer(base), 16)), Version: value, Brand: value0, Address: value1, VirtualHost: value2}, HandshakeHost: value3})
+		}
+
+		result5 = witTypes.Ok[[]ClientInfoWithHandshakeHost, soulshale_core_types.Error](result)
+	case 1:
+		value4 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result5 = witTypes.Err[[]ClientInfoWithHandshakeHost, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value4})
+	default:
+		panic("unreachable")
+	}
+	result6 := result5
+	return result6
 
 }

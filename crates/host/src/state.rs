@@ -30,6 +30,9 @@ pub struct Frame {
     /// The record of the event it delivers (null for other callbacks) and the record's
     /// number in the event records (what `event-changes` may write back).
     pub event: (Raw, u32),
+    /// The records it passes that got fields after their release, with their number in the
+    /// generated `later-fields` ([`crate::rt::NO_RECORD`] for none).
+    pub params: [(Raw, u32); 2],
 }
 
 /// The deadline of the running entry, in epochs.

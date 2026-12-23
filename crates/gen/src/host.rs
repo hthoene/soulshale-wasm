@@ -8,11 +8,12 @@
 use std::fmt::Write as _;
 
 use crate::caps::{COMMAND_LINES, GUARDED, GUARDED_CANCELS, GUARDED_EVENTS, GUARDED_OUTS};
+use crate::later::LaterList;
 use crate::model::{
     Callback, CbKind, CbParam, CbRet, Function, Interface, Model, OutFn, OutRecord, Param,
     ParamKind, Ty,
 };
-use crate::names::{kebab, raw_ident, rust_snake};
+use crate::names::{kebab, raw_ident, rust_camel, rust_snake};
 use crate::rust::{Gen, Side, field};
 use crate::wit;
 
@@ -96,6 +97,7 @@ pub fn generate(model: &Model) -> Result<String, String> {
     for r in model.records.values() {
         g.record_impl(&mut out, r);
     }
+    crate::later::host_types(&g, &mut out);
     crate::packed::host(&g, &mut out);
     tables(model, &mut out);
     exports(&g, &mut out);
@@ -116,9 +118,10 @@ pub fn generate(model: &Model) -> Result<String, String> {
     }
     let _ = writeln!(
         out,
-        "    link_event_changes(linker)?;\n    link_outs(linker)\n}}\n"
+        "    link_event_changes(linker)?;\n    link_later(linker)?;\n    link_outs(linker)\n}}\n"
     );
     event_changes(&g, &mut out);
+    crate::later::host(&g, &mut out);
     for i in model.interfaces.iter().filter(|i| !i.excluded()) {
         interface(&g, &mut out, i)?;
     }
@@ -375,9 +378,16 @@ fn callbacks(g: &Gen<'_>, out: &mut String) -> Result<(), String> {
         let export = rust_snake(&wit::callback_name(c));
         let _ = writeln!(
             out,
-            "        let f = e.exports().{export}.clone().ok_or_else(|| Fail::missing(\"{}\"))?;\n        let r = e.call(&f, args)?;",
+            "        let f = e.exports().{export}.clone().ok_or_else(|| Fail::missing(\"{}\"))?;",
             wit::callback_name(c)
         );
+        let _ = match crate::later::host_params(g.model, &c.name) {
+            Some(records) => writeln!(
+                out,
+                "        e.set_params({records});\n        let r = e.call(&f, args);\n        e.set_params([rt::NO_RECORD; 2]);\n        let r = r?;"
+            ),
+            None => writeln!(out, "        let r = e.call(&f, args)?;"),
+        };
         // The results in order: `InOut` values and sinks, the slots of read records.
         let results: Vec<(&CbParam, Option<&str>)> = c
             .params
@@ -581,14 +591,6 @@ fn event_changes(g: &Gen<'_>, out: &mut String) {
             wit::event_changed(r),
             g.record_path(r)
         );
-        for (f, p) in g.model.late_numbers(r) {
-            let (name, w, ty) = (wit::event_late(r, &f.name), g.record_path(r), p.rust());
-            let field = raw_ident(&f.name);
-            let _ = writeln!(
-                out,
-                "    inst.func_wrap(\"{name}\", |mut store: StoreContextMut<'_, State>, (): ()| -> wasmtime::Result<({ty},)> {{\n        rt::host_call(&mut store, |cx| rt::running::<{w}>(cx, {record}).map(|n| (n.{field},))).map_err(|e| wasmtime::Error::msg(e.message))\n    }})?;\n    inst.func_wrap(\"changed-{name}\", |mut store: StoreContextMut<'_, State>, (value,): ({ty},)| -> wasmtime::Result<()> {{\n        rt::host_call(&mut store, |cx| rt::running::<{w}>(cx, {record}).map(|n| n.{field} = value)).map_err(|e| wasmtime::Error::msg(e.message))\n    }})?;"
-            );
-        }
     }
     let _ = writeln!(out, "    Ok(())\n}}\n");
 }
@@ -664,7 +666,11 @@ fn param_ty(g: &Gen<'_>, p: &Param) -> String {
 }
 
 /// The Rust type of a function's result (`Result<…, Error>`).
-fn result_ty(g: &Gen<'_>, f: &Function) -> String {
+fn result_ty(g: &Gen<'_>, f: &Function, later: Option<&LaterList<'_>>) -> String {
+    if let Some(l) = later {
+        let record = rust_camel(&l.wit_record(g.model));
+        return format!("Result<Vec<{record}>, Error>");
+    }
     let types = wit::results(f);
     let value = match types.as_slice() {
         [] => "()".to_owned(),
@@ -690,13 +696,23 @@ fn interface(g: &Gen<'_>, out: &mut String, i: &Interface) -> Result<(), String>
         wit::version(i.minor)
     );
     for f in i.functions.iter().filter(|f| f.excluded.is_none()) {
-        function(g, out, i, f)?;
+        function(g, out, i, f, None)?;
+        for l in crate::later::of_result(g.model, f) {
+            function(g, out, i, f, Some(&l))?;
+        }
     }
     let _ = writeln!(out, "    Ok(())\n}}\n");
     Ok(())
 }
 
-fn function(g: &Gen<'_>, out: &mut String, i: &Interface, f: &Function) -> Result<(), String> {
+/// The linker function of `f`, or of the list `later` that has more of its records' fields.
+fn function(
+    g: &Gen<'_>,
+    out: &mut String,
+    i: &Interface,
+    f: &Function,
+    later: Option<&LaterList<'_>>,
+) -> Result<(), String> {
     let names: Vec<String> = f.params.iter().map(|p| format!("w_{}", p.name)).collect();
     let types: Vec<String> = f.params.iter().map(|p| param_ty(g, p)).collect();
     let pattern = format!(
@@ -709,8 +725,8 @@ fn function(g: &Gen<'_>, out: &mut String, i: &Interface, f: &Function) -> Resul
         types.join(", "),
         if types.len() == 1 { "," } else { "" }
     );
-    let result = result_ty(g, f);
-    let wit_name = kebab(&f.name);
+    let result = result_ty(g, f, later);
+    let wit_name = later.map_or_else(|| kebab(&f.name), |l| l.name.clone());
     let _ = writeln!(
         out,
         "    if allow(\"{}\", \"{}\") {{\n        inst.func_wrap(\"{wit_name}\", move |mut store: StoreContextMut<'_, State>, {pattern}: {tuple}| -> wasmtime::Result<({result},)> {{\n            Ok((rt::host_call(&mut store, |cx| {{",
@@ -738,7 +754,7 @@ fn function(g: &Gen<'_>, out: &mut String, i: &Interface, f: &Function) -> Resul
                 c.what
             );
         }
-        call(g, out, i, f)?;
+        call(g, out, i, f, later)?;
     }
     let _ = writeln!(
         out,
@@ -749,7 +765,13 @@ fn function(g: &Gen<'_>, out: &mut String, i: &Interface, f: &Function) -> Resul
 }
 
 /// The body of a linker function: convert, call, convert back.
-fn call(g: &Gen<'_>, out: &mut String, i: &Interface, f: &Function) -> Result<(), String> {
+fn call(
+    g: &Gen<'_>,
+    out: &mut String,
+    i: &Interface,
+    f: &Function,
+    later: Option<&LaterList<'_>>,
+) -> Result<(), String> {
     let counted = COUNTED
         .iter()
         .find(|(n, name, ..)| *n == i.name && *name == f.name);
@@ -855,7 +877,10 @@ fn call(g: &Gen<'_>, out: &mut String, i: &Interface, f: &Function) -> Result<()
                 out,
                 "                let r = cx.call_list(|o| unsafe {{ (t.{name})({args}, o) }}, |v: &{}, cx: &mut Cx<'_>| Ok({}))?;",
                 g.native_ty(inner),
-                g.from_native(inner, "v")
+                later.map_or_else(
+                    || g.from_native(inner, "v"),
+                    |l| crate::later::host_element(g, l)
+                )
             );
             Some("r".to_owned())
         }

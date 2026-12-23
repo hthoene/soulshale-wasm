@@ -244,41 +244,7 @@ impl Gen<'_> {
         self.from_native_fn(out, r);
         self.write_back_fn(out, r);
         self.changed_fn(out, r);
-        if self.side == Side::Guest && self.model.event_records.contains(&r.name) {
-            self.late_numbers_fns(out, r);
-        }
         let _ = writeln!(out, "}}\n");
-    }
-
-    /// The numbers of an event the WIT record lacks travel through functions of `event-changes`.
-    fn late_numbers_fns(&self, out: &mut String, r: &Record) {
-        let late = self.model.late_numbers(&r.name);
-        if late.is_empty() {
-            return;
-        }
-        let (mut reads, mut writes) = (String::new(), String::new());
-        for (f, p) in late {
-            let field = raw_ident(&f.name);
-            let function = rust_snake(&crate::wit::event_late(&r.name, &f.name));
-            let differ = if p.is_float() {
-                format!("a.{field}.to_bits() != b.{field}.to_bits()")
-            } else {
-                format!("a.{field} != b.{field}")
-            };
-            let _ = writeln!(
-                reads,
-                "        n.{field} = w::guest::event_changes::{function}();"
-            );
-            let _ = writeln!(
-                writes,
-                "        if {differ} {{ w::guest::event_changes::changed_{function}(b.{field}); }}"
-            );
-        }
-        let n = &r.native;
-        let _ = writeln!(
-            out,
-            "\n    fn read_late(n: &mut {n}) {{\n{reads}    }}\n\n    fn write_late(a: &{n}, b: &{n}) {{\n{writes}    }}"
-        );
     }
 
     fn to_native_fn(&self, out: &mut String, r: &Record) {

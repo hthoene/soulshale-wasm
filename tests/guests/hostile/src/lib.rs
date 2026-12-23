@@ -241,6 +241,83 @@ fn disk() {
     report(&format!("files {}", made.count()));
 }
 
+/// Uses fields the server added to its records after their release, as a native plugin does and
+/// through their own functions.
+fn later(load: &mut Load<Hostile>) -> Result<()> {
+    use soulshale_plugin::abi;
+    use soulshale_wasm_guest::bindings::soulshale::guest::later_fields;
+
+    unsafe extern "C" fn create(
+        _user: *mut core::ffi::c_void,
+        world: *const abi::slots::GenWorld,
+        out: *mut abi::slots::DensityInstance,
+    ) -> abi::Status {
+        // SAFETY: the records of the call.
+        let (world, out) = unsafe { (&*world, &mut *out) };
+        report(&format!("density {} {}", world.uid.to_u128(), out.key));
+        out.key = 5;
+        0
+    }
+    unsafe extern "C" fn destroy(_: *mut core::ffi::c_void) {}
+    unsafe extern "C" fn sample(
+        _: *mut core::ffi::c_void,
+        _: *const abi::slots::DensityGrid,
+        _: abi::ItemsMut<f32>,
+    ) -> abi::Status {
+        0
+    }
+
+    // The host of a login, wherever it is asked for: only the handler of a login gets it.
+    let host = || later_fields::login_event_handshake_host().map_err(|e| e.code);
+    report(&format!("load {:?}", host()));
+    load.on::<event::PlayerLogin>().handle(move |_, _, e| {
+        report(&format!("login {} {:?}", e.handshake_host(), host()));
+        Ok(())
+    })?;
+    load.on::<event::PlayerJoin>().handle(move |_, _, _| {
+        report(&format!("join {:?}", host()));
+        Ok(())
+    })?;
+    load.on::<event::PlayerDeath>().handle(|_, _, e| {
+        let drops: Vec<u64> = e.drops().iter().map(|d| d.handle()).collect();
+        let again = later_fields::player_death_event_drops().map_err(|e| e.code);
+        report(&format!("death {} {}", e.new_level(), again == Ok(drops)));
+        e.set_new_level(e.new_level() + 1);
+        e.set_sound_pitch(0.5);
+        e.set_screen_message(&Text::plain("gone"));
+        Ok(())
+    })?;
+    load.on::<event::BlockDrop>().handle(|_, _, e| {
+        report(&format!("drop {}", e.entities().len()));
+        if let Some(add) = e.add().last_mut() {
+            *add = 0;
+        }
+        Ok(())
+    })?;
+    let world = WorldHandle {
+        index: 0,
+        generation: 1,
+    };
+    raw::worlds::info(world, &mut |w| {
+        report(&format!("world {} {}", w.seed, w.uid.to_u128()));
+    })?;
+    Player::new(Uuid::from_u128(7)).client(|c| {
+        // SAFETY: a string of the record, valid during the call.
+        let host = unsafe { c.handshake_host.to_str() };
+        report(&format!("client {} {host:?}", c.protocol));
+    })?;
+    let spec = abi::slots::DensityFunctionSpec {
+        size: abi::size_of::<abi::slots::DensityFunctionSpec>(),
+        name: abi::Str::new("later"),
+        user: core::ptr::null_mut(),
+        create,
+        destroy,
+        sample,
+    };
+    // SAFETY: the callbacks are functions of this plugin and need no user data.
+    unsafe { raw::slots::density_function(&spec) }
+}
+
 struct Hostile {
     mode: String,
 }
@@ -283,6 +360,7 @@ impl Plugin for Hostile {
                 report(&format!("through {}", std::fs::read("/data/out").is_ok()));
             }
             "powers" => powers(load)?,
+            "later" => later(load)?,
             "disk" => disk(),
             "forms" => {
                 let sent = raw::bedrock::send_form(Uuid::from_u128(7), "{}");
