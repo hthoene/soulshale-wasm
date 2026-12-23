@@ -1622,7 +1622,7 @@ dependencies = [
 
 [[package]]
 name = "soulshale-wasm"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "async-trait",
  "bytes",
@@ -1644,7 +1644,7 @@ dependencies = [
 
 [[package]]
 name = "soulshale-wasm-conformance"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "soulshale-conformance",
  "soulshale-wasm-guest",
@@ -1652,7 +1652,7 @@ dependencies = [
 
 [[package]]
 name = "soulshale-wasm-example-hello"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "soulshale-plugin",
  "soulshale-wasm-guest",
@@ -1660,7 +1660,7 @@ dependencies = [
 
 [[package]]
 name = "soulshale-wasm-gen"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "soulshale-abi",
  "wit-parser 0.263.0",
@@ -1668,7 +1668,7 @@ dependencies = [
 
 [[package]]
 name = "soulshale-wasm-guest"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "soulshale-abi",
  "soulshale-wasm-gen",
@@ -1677,7 +1677,7 @@ dependencies = [
 
 [[package]]
 name = "soulshale-wasm-manifest"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "soulshale-wasm-gen",
  "toml",
@@ -1686,7 +1686,7 @@ dependencies = [
 
 [[package]]
 name = "soulshale-wasm-pack"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "soulshale-wasm-manifest",
  "wasm-encoder 0.263.0",
@@ -1697,7 +1697,7 @@ dependencies = [
 
 [[package]]
 name = "soulshale-wasm-test-hostile"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "soulshale-plugin",
  "soulshale-wasm-guest",
