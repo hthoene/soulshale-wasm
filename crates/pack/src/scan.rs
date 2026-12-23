@@ -52,6 +52,10 @@ const MISSING: &[Missing] = &[
         names: &["raw::hosting", "abi::hosting"],
     },
     Missing {
+        what: "functions plugins offer each other",
+        names: &["raw::interop", "abi::interop"],
+    },
+    Missing {
         what: "held command answers",
         names: &["commands::answer", "hold_answer", "release_answer"],
     },

@@ -8884,6 +8884,80 @@ final class Exports {
         }
     }
 
+    @org.teavm.interop.Export(name = "soulshale:guest/callbacks#on-block-exp-event")
+    public static int callbacks$onBlockExpEvent(int p0, long p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, long p9, long p10, int p11) {
+        soulshale.internal.Canon.enter();
+        try {
+            int t1 = p0;
+            long t2 = p1;
+            int t3 = p2;
+            int t4 = p3;
+            soulshale.wit.CoreTypes.EventHeader t5 = new soulshale.wit.CoreTypes.EventHeader(t3, t4);
+            int t6 = p4;
+            int t7 = p5;
+            soulshale.wit.CoreTypes.WorldHandle t8 = new soulshale.wit.CoreTypes.WorldHandle(t6, t7);
+            int t9 = p6;
+            int t10 = p7;
+            int t11 = p8;
+            soulshale.wit.CoreTypes.BlockPos t12 = new soulshale.wit.CoreTypes.BlockPos(t9, t10, t11);
+            long t13 = p9;
+            long t14 = p10;
+            soulshale.wit.CoreTypes.Uuid t15 = new soulshale.wit.CoreTypes.Uuid(t13, t14);
+            int t16 = p11;
+            soulshale.wit.EventsApi.BlockExpEvent t17 = new soulshale.wit.EventsApi.BlockExpEvent(t5, t8, t12, t15, t16);
+            int t18 = p2;
+            int t19 = p3;
+            soulshale.wit.CoreTypes.EventHeader t20 = new soulshale.wit.CoreTypes.EventHeader(t18, t19);
+            int t21 = p4;
+            int t22 = p5;
+            soulshale.wit.CoreTypes.WorldHandle t23 = new soulshale.wit.CoreTypes.WorldHandle(t21, t22);
+            int t24 = p6;
+            int t25 = p7;
+            int t26 = p8;
+            soulshale.wit.CoreTypes.BlockPos t27 = new soulshale.wit.CoreTypes.BlockPos(t24, t25, t26);
+            long t28 = p9;
+            long t29 = p10;
+            soulshale.wit.CoreTypes.Uuid t30 = new soulshale.wit.CoreTypes.Uuid(t28, t29);
+            int t31 = p11;
+            soulshale.wit.EventsApi.BlockExpEvent t32 = new soulshale.wit.EventsApi.BlockExpEvent(t20, t23, t27, t30, t31);
+            int t34;
+            t34 = soulshale.EventSupport.runPlain(t1, t17, t32);
+            return t34;
+        } finally {
+            soulshale.internal.Canon.exit();
+        }
+    }
+
+    @org.teavm.interop.Export(name = "soulshale:guest/callbacks#on-handlers-event")
+    public static int callbacks$onHandlersEvent(int p0, long p1, int p2, int p3) {
+        soulshale.internal.Canon.enter();
+        try {
+            int t1 = p0;
+            long t2 = p1;
+            byte[] t3 = soulshale.internal.Canon.liftBytes(p2, p3);
+            int t5;
+            t5 = soulshale.EventSupport.runPacked(t1, t3);
+            return t5;
+        } finally {
+            soulshale.internal.Canon.exit();
+        }
+    }
+
+    @org.teavm.interop.Export(name = "soulshale:guest/callbacks#on-plugin-api-event")
+    public static int callbacks$onPluginApiEvent(int p0, long p1, int p2, int p3) {
+        soulshale.internal.Canon.enter();
+        try {
+            int t1 = p0;
+            long t2 = p1;
+            byte[] t3 = soulshale.internal.Canon.liftBytes(p2, p3);
+            int t5;
+            t5 = soulshale.EventSupport.runPacked(t1, t3);
+            return t5;
+        } finally {
+            soulshale.internal.Canon.exit();
+        }
+    }
+
     @org.teavm.interop.Export(name = "soulshale:guest/lifecycle#info")
     public static int lifecycle$info() {
         soulshale.internal.Canon.enter();

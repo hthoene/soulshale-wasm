@@ -32,7 +32,7 @@ soulshale.client: map_update server_links set_border show_block_entity show_effe
 soulshale.client: show_experience show_health show_op_level show_screen tab_entry
 soulshale.client: tab_listed tab_remove
 soulshale.commands: add has_permission permission_state remove revoke server_commands storage
-soulshale.commands: storage_keys update
+soulshale.commands: storage_keys taken_commands update
 soulshale.data: attribute block_state_info block_type config_bool config_float config_int
 soulshale.data: config_load config_save config_set config_string config_toml data_pack_dir
 soulshale.data: data_packs entity_type game item_type key key_name registry_entries registry_entry
@@ -45,7 +45,8 @@ soulshale.entities: prepared_slot register_attribute remove remove_data remove_e
 soulshale.entities: remove_modifier set set_attribute_base set_data set_name set_prepared_base
 soulshale.entities: set_prepared_property set_prepared_slot set_velocity
 soulshale.entities: teleport teleport_with touch_attribute vehicle velocity viewers watch_removal
-soulshale.events: fire fire_voice fired_kinds kind_of set_armed subscribe take_stages unsubscribe
+soulshale.events: fire fire_voice fired_kinds has_handlers kind_of publish set_armed subscribe
+soulshale.events: take_stages unsubscribe
 soulshale.inventories: anvil anvil_text broadcast_changes close_menu container_slot
 soulshale.inventories: container_version create_container give holder_max_stack holder_size
 soulshale.inventories: menu_cursor menu_data menu_offers menu_recipe menu_slot merchant move_slot
@@ -65,12 +66,12 @@ soulshale.menu_targets: close_remote close_target identity open_remote open_targ
 soulshale.menu_targets: unlocks
 soulshale.network: decode encode http_close http_write packet_id packet_name protocol_version
 soulshale.network: register_channel unsubscribe unsubscribe_http unsubscribe_transactions
-soulshale.players: advancement_done chat clear_dialog click_callback client cooldown delete_chat
-soulshale.players: display_name find find_known hidden_by_default info item_use_hand known
-soulshale.players: list_name load_data lookup_profile move_now move_to name online open_book
-soulshale.players: open_merchant open_sign play_sound play_times pop_resource_pack position
-soulshale.players: positions profile_properties push_resource_pack records refresh request_respawn
-soulshale.players: resend_inventory save_live send_action_bar
+soulshale.players: advancement_done can_see chat clear_dialog click_callback client cooldown
+soulshale.players: delete_chat display_name find find_known hidden_by_default hidden_from info
+soulshale.players: item_use_hand known list_name load_data lookup_profile move_now move_to name
+soulshale.players: online open_book open_merchant open_sign play_sound play_times
+soulshale.players: pop_resource_pack position positions profile_properties push_resource_pack
+soulshale.players: records refresh request_respawn resend_inventory save_live send_action_bar
 soulshale.players: send_block_changes send_chat send_equipment send_message send_sign send_title
 soulshale.players: sent_chunks set_advancement set_cooldown set_display_name set_entity_hidden
 soulshale.players: set_list_name set_list_order set_statistic set_tab_list show_dialog

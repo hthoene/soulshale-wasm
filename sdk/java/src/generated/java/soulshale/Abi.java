@@ -619,6 +619,61 @@ public final class Abi {
         public static final int PICKUP_ALL = 6;
     }
 
+    /** The constants {@code click_action::…}. */
+    public static final class ClickAction {
+        private ClickAction() {
+        }
+
+        /** {@code click_action::UNKNOWN} */
+        public static final int UNKNOWN = 0;
+        /** {@code click_action::NOTHING} */
+        public static final int NOTHING = 1;
+        /** {@code click_action::PICKUP_ALL} */
+        public static final int PICKUP_ALL = 2;
+        /** {@code click_action::PICKUP_SOME} */
+        public static final int PICKUP_SOME = 3;
+        /** {@code click_action::PICKUP_HALF} */
+        public static final int PICKUP_HALF = 4;
+        /** {@code click_action::PICKUP_ONE} */
+        public static final int PICKUP_ONE = 5;
+        /** {@code click_action::PLACE_ALL} */
+        public static final int PLACE_ALL = 6;
+        /** {@code click_action::PLACE_SOME} */
+        public static final int PLACE_SOME = 7;
+        /** {@code click_action::PLACE_ONE} */
+        public static final int PLACE_ONE = 8;
+        /** {@code click_action::SWAP_WITH_CURSOR} */
+        public static final int SWAP_WITH_CURSOR = 9;
+        /** {@code click_action::DROP_ALL_CURSOR} */
+        public static final int DROP_ALL_CURSOR = 10;
+        /** {@code click_action::DROP_ONE_CURSOR} */
+        public static final int DROP_ONE_CURSOR = 11;
+        /** {@code click_action::DROP_ALL_SLOT} */
+        public static final int DROP_ALL_SLOT = 12;
+        /** {@code click_action::DROP_ONE_SLOT} */
+        public static final int DROP_ONE_SLOT = 13;
+        /** {@code click_action::MOVE_TO_OTHER_INVENTORY} */
+        public static final int MOVE_TO_OTHER_INVENTORY = 14;
+        /** {@code click_action::HOTBAR_SWAP} */
+        public static final int HOTBAR_SWAP = 15;
+        /** {@code click_action::CLONE_STACK} */
+        public static final int CLONE_STACK = 16;
+        /** {@code click_action::COLLECT_TO_CURSOR} */
+        public static final int COLLECT_TO_CURSOR = 17;
+        /** {@code click_action::PICKUP_FROM_BUNDLE} */
+        public static final int PICKUP_FROM_BUNDLE = 18;
+        /** {@code click_action::PICKUP_ALL_INTO_BUNDLE} */
+        public static final int PICKUP_ALL_INTO_BUNDLE = 19;
+        /** {@code click_action::PICKUP_SOME_INTO_BUNDLE} */
+        public static final int PICKUP_SOME_INTO_BUNDLE = 20;
+        /** {@code click_action::PLACE_FROM_BUNDLE} */
+        public static final int PLACE_FROM_BUNDLE = 21;
+        /** {@code click_action::PLACE_ALL_INTO_BUNDLE} */
+        public static final int PLACE_ALL_INTO_BUNDLE = 22;
+        /** {@code click_action::PLACE_SOME_INTO_BUNDLE} */
+        public static final int PLACE_SOME_INTO_BUNDLE = 23;
+    }
+
     /** The constants {@code client_edition::…}. */
     public static final class ClientEdition {
         private ClientEdition() {
@@ -1680,6 +1735,8 @@ public final class Abi {
         public static final int MENU_LOCK = 1577;
         /** {@code event::ITEM_CRAFTED} */
         public static final int ITEM_CRAFTED = 1578;
+        /** {@code event::BLOCK_EXP} */
+        public static final int BLOCK_EXP = 1579;
         /** {@code event::CHUNK_LOAD} */
         public static final int CHUNK_LOAD = 1793;
         /** {@code event::CHUNK_UNLOAD} */
@@ -1782,6 +1839,12 @@ public final class Abi {
         public static final int PLUGIN_DISABLE = 2570;
         /** {@code event::RESOURCES_RELOADED} */
         public static final int RESOURCES_RELOADED = 2571;
+        /** {@code event::PLUGIN_API_ADDED} */
+        public static final int PLUGIN_API_ADDED = 2572;
+        /** {@code event::PLUGIN_API_REMOVED} */
+        public static final int PLUGIN_API_REMOVED = 2573;
+        /** {@code event::HANDLERS_CHANGED} */
+        public static final int HANDLERS_CHANGED = 2574;
         /** {@code event::FIRST_CUSTOM} */
         public static final int FIRST_CUSTOM = 65536;
     }
@@ -4231,6 +4294,8 @@ public final class Abi {
         public static final int NOT_SOLE = 64;
         /** {@code subscribe_flag::BATCH_STOPS} */
         public static final int BATCH_STOPS = 128;
+        /** {@code subscribe_flag::GENUINE} */
+        public static final int GENUINE = 256;
     }
 
     /** The constants {@code support_type::…}. */

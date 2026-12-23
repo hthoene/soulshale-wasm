@@ -9,12 +9,12 @@
 //     soulshale:blocks@2.17.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.6.0
-//     soulshale:players@2.26.0
+//     soulshale:players@2.27.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.10.0
+//     soulshale:commands@2.11.0
 //     soulshale:data@2.8.0
 //     soulshale:entities@2.28.0
-//     soulshale:events@2.64.0
+//     soulshale:events@2.66.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:network@2.6.0
 //     soulshale:services@2.1.0
@@ -77,6 +77,7 @@ type BlockCommandEvent = soulshale_events_api.BlockCommandEvent
 type BlockDamageEvent = soulshale_events_api.BlockDamageEvent
 type BlockDestroyEvent = soulshale_events_api.BlockDestroyEvent
 type BlockDropEvent = soulshale_events_api.BlockDropEvent
+type BlockExpEvent = soulshale_events_api.BlockExpEvent
 type BlockGameEvent = soulshale_events_api.BlockGameEvent
 type BlockItemEvent = soulshale_events_api.BlockItemEvent
 type BorderEvent = soulshale_events_api.BorderEvent
@@ -141,6 +142,7 @@ type FurnaceExtractEvent = soulshale_events_api.FurnaceExtractEvent
 type GameModeEvent = soulshale_events_api.GameModeEvent
 type GameRuleEvent = soulshale_events_api.GameRuleEvent
 type GameSignalEvent = soulshale_events_api.GameSignalEvent
+type HandlersEvent = soulshale_events_api.HandlersEvent
 type HarvestBlockEvent = soulshale_events_api.HarvestBlockEvent
 type HopperSearchEvent = soulshale_events_api.HopperSearchEvent
 type IgniteEvent = soulshale_events_api.IgniteEvent
@@ -189,6 +191,7 @@ type PlayerToggleEvent = soulshale_events_api.PlayerToggleEvent
 type PlayerTradeEvent = soulshale_events_api.PlayerTradeEvent
 type PlayerWorldEvent = soulshale_events_api.PlayerWorldEvent
 type PlayersMovedEvent = soulshale_events_api.PlayersMovedEvent
+type PluginApiEvent = soulshale_events_api.PluginApiEvent
 type PluginMessageEvent = soulshale_events_api.PluginMessageEvent
 type PluginStateEvent = soulshale_events_api.PluginStateEvent
 type PortalCreateEvent = soulshale_events_api.PortalCreateEvent

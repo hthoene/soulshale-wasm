@@ -1206,3 +1206,18 @@ func OnLoadCrossbowEvent(callback uint32, _ uint64, p0 soulshale_events_api.Load
 func OnPickupAttemptEvent(callback uint32, _ uint64, p0 soulshale_events_api.PickupAttemptEvent) int32 {
 	return get(callback).(func(soulshale_events_api.PickupAttemptEvent) int32)(p0)
 }
+
+// OnBlockExpEvent is `on-block-exp-event`.
+func OnBlockExpEvent(callback uint32, _ uint64, p0 soulshale_events_api.BlockExpEvent) int32 {
+	return get(callback).(func(soulshale_events_api.BlockExpEvent) int32)(p0)
+}
+
+// OnHandlersEvent is `on-handlers-event`.
+func OnHandlersEvent(callback uint32, _ uint64, p0 []uint8) int32 {
+	return get(callback).(func([]uint8) int32)(p0)
+}
+
+// OnPluginApiEvent is `on-plugin-api-event`.
+func OnPluginApiEvent(callback uint32, _ uint64, p0 []uint8) int32 {
+	return get(callback).(func([]uint8) int32)(p0)
+}

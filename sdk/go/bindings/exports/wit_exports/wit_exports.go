@@ -9,12 +9,12 @@
 //     soulshale:blocks@2.17.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.6.0
-//     soulshale:players@2.26.0
+//     soulshale:players@2.27.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.10.0
+//     soulshale:commands@2.11.0
 //     soulshale:data@2.8.0
 //     soulshale:entities@2.28.0
-//     soulshale:events@2.64.0
+//     soulshale:events@2.66.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:network@2.6.0
 //     soulshale:services@2.1.0
@@ -2806,6 +2806,34 @@ func wasm_export_soulshale_guest_callbacks_on_load_crossbow_event(arg0 int32, ar
 func wasm_export_soulshale_guest_callbacks_on_pickup_attempt_event(arg0 int32, arg1 int64, arg2 int32, arg3 int32, arg4 int64, arg5 int64, arg6 int64, arg7 int64, arg8 int32, arg9 int32, arg10 int32) int32 {
 
 	result := export_soulshale_guest_callbacks.OnPickupAttemptEvent(uint32(arg0), uint64(arg1), soulshale_events_api.PickupAttemptEvent{Header: soulshale_core_types.EventHeader{Kind: uint32(arg2), Cancelled: uint32(arg3)}, Player: soulshale_core_types.Uuid{Hi: uint64(arg4), Lo: uint64(arg5)}, ItemEntity: soulshale_core_types.Uuid{Hi: uint64(arg6), Lo: uint64(arg7)}, Amount: uint32(arg8), Fits: uint32(arg9), Animation: uint32(arg10)})
+	return result
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#on-block-exp-event
+func wasm_export_soulshale_guest_callbacks_on_block_exp_event(arg0 int32, arg1 int64, arg2 int32, arg3 int32, arg4 int32, arg5 int32, arg6 int32, arg7 int32, arg8 int32, arg9 int64, arg10 int64, arg11 int32) int32 {
+
+	result := export_soulshale_guest_callbacks.OnBlockExpEvent(uint32(arg0), uint64(arg1), soulshale_events_api.BlockExpEvent{Header: soulshale_core_types.EventHeader{Kind: uint32(arg2), Cancelled: uint32(arg3)}, World: soulshale_core_types.WorldHandle{Index: uint32(arg4), Generation: uint32(arg5)}, Pos: soulshale_core_types.BlockPos{X: arg6, Y: arg7, Z: arg8}, Player: soulshale_core_types.Uuid{Hi: uint64(arg9), Lo: uint64(arg10)}, Experience: arg11})
+	return result
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#on-handlers-event
+func wasm_export_soulshale_guest_callbacks_on_handlers_event(arg0 int32, arg1 int64, arg2 uintptr, arg3 uint32) int32 {
+
+	value := unsafe.Slice((*uint8)(unsafe.Pointer(arg2)), arg3)
+	witRuntime.Unpin()
+	result := export_soulshale_guest_callbacks.OnHandlersEvent(uint32(arg0), uint64(arg1), value)
+	return result
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#on-plugin-api-event
+func wasm_export_soulshale_guest_callbacks_on_plugin_api_event(arg0 int32, arg1 int64, arg2 uintptr, arg3 uint32) int32 {
+
+	value := unsafe.Slice((*uint8)(unsafe.Pointer(arg2)), arg3)
+	witRuntime.Unpin()
+	result := export_soulshale_guest_callbacks.OnPluginApiEvent(uint32(arg0), uint64(arg1), value)
 	return result
 
 }

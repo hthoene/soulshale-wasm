@@ -569,7 +569,8 @@ gives the pattern for them. The `hello` example answers `/hello` this way.
   it did not get, or one it released, answers `NOT_FOUND`.
 - **Not available:** native service tables (`provide_service`, `find_service`; the standard
   contracts of `soulshale.services` work), world generation providers, the permission
-  provider, structure transformers and plugin hosting. They answer `UNSUPPORTED`.
+  provider, structure transformers, plugin hosting and the functions plugins offer each other
+  (`soulshale.interop`). They answer `UNSUPPORTED`.
 - **Fields a later server added to a record** are empty, zero or nil: records keep the shape
   they were released with, so plugins keep loading without a rebuild. Today these are
   `handshake_host` (login, server list ping, client info), `uid` of a world and `flags` of
