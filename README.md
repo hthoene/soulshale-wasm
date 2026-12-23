@@ -1,27 +1,61 @@
-# soulshale-wasm
+# WebAssembly plugins for Soulshale
 
-The WebAssembly plugin layer of Soulshale: a native plugin (`wasm`) that runs plugins built as
-WebAssembly components with [wasmtime](https://wasmtime.dev), each sandboxed, with the same
-plugin API as native plugins. See [docs/wasm-plugins.md](docs/wasm-plugins.md).
+The layer that lets a [Soulshale](https://github.com/hthoene/soulshale) server run WebAssembly plugins. Each plugin
+runs in its own sandbox. It can use only the functions you allow and only its own folder, and one `.wasm` file runs on
+every system.
 
-**Writing a plugin in Rust?** One project builds as a native plugin and as a WebAssembly plugin:
+## Use a WebAssembly plugin
+
+1. Put the `.wasm` file into `plugins/wasm/` of your server.
+2. Restart the server. It downloads the matching version of this layer by itself.
+
+**It works when** `/wasm` lists the plugin. If the plugin asks for more rights, `/wasm info <id>` shows them, and
+`/wasm grant <id> <capability>` allows one. The commands need permission level 3.
+
+Find plugins at [soulshale.org/plugins](https://soulshale.org/plugins). More:
+[permissions, limits and commands](docs/wasm-plugins.md#for-server-operators).
+
+## Write a plugin
+
+One Rust project builds both a native and a WebAssembly plugin. You need [Rust](https://rustup.rs) and git.
 
 ```sh
 cargo install --locked --git https://github.com/hthoene/soulshale-wasm soulshale-wasm-pack
 soulshale-wasm new my-plugin
 cd my-plugin
-soulshale-wasm build        # dist/my-plugin.soul and dist/my-plugin.wasm
+soulshale-wasm build
 ```
 
-Step by step, also for existing plugins:
-[docs/wasm-plugins.md](docs/wasm-plugins.md#rust).
+Copy `dist/my-plugin.wasm` into `plugins/wasm/` and restart the server. **It works when** the plugin greets you after
+you join, and `/hello` answers.
 
-**Building a plugin with an AI agent?** Start with
-[Building plugins with an AI agent](https://github.com/hthoene/soulshale/blob/dev/docs/plugins-agents.md):
-how plugins reach the game, where to look things up, rules with examples, recipes and an
-`AGENTS.md` template for plugin repositories.
+| Language | Example | Guide |
+|---|---|---|
+| Rust | [hello](examples/hello) | [Rust](docs/wasm-plugins.md#rust) |
+| C and C++ | [hello-c](examples/hello-c) | [C and C++](docs/wasm-plugins.md#c-and-c) |
+| Go | [hello-go](examples/hello-go) | [Go](docs/wasm-plugins.md#go) |
+| C# | [hello-dotnet](examples/hello-dotnet) | [C#](docs/wasm-plugins.md#c) |
+| Java | [hello-java](examples/hello-java) | [Java](docs/wasm-plugins.md#java) |
 
-## Layout
+**With an AI agent:** start with
+[Building plugins with an AI agent](https://github.com/hthoene/soulshale/blob/dev/docs/plugins-agents.md).
+
+## Good to know
+
+- WebAssembly plugins use the same API as native plugins. Native plugins are a little faster, because every call
+  between a WebAssembly plugin and the server costs some time. See
+  [Performance](docs/wasm-plugins.md#performance).
+- The `.wasm` file is the same for every system. The layer itself comes for Linux (x86_64, ARM64), Windows (x86_64)
+  and macOS (Apple silicon, Intel).
+- Questions: [Discord](https://discord.soulshale.org). Problems:
+  [issues](https://github.com/hthoene/soulshale-wasm/issues).
+
+## Work on the layer
+
+<details>
+<summary>Layout, building, releases and checks</summary>
+
+### Layout
 
 | Path | What it is |
 |---|---|
@@ -43,7 +77,7 @@ Everything generated comes from one model of the ABI, so the WIT, the glue, the 
 the SDKs' generated code cannot disagree. A new ABI minor: update the `soulshale-abi` pin, run
 `cargo run -p soulshale-wasm-gen -- wit` and `sdk/go/bindings.sh`, build.
 
-## Building
+### Building
 
 ```sh
 cargo build --release -p soulshale-wasm          # the layer: target/release/libsoulshale_wasm.so
@@ -51,7 +85,7 @@ scripts/package.sh                               # the layer package: build/dist
 cargo run -p soulshale-wasm-pack -- build examples/hello   # examples/hello/dist/
 ```
 
-## Releases
+### Releases
 
 Soulshale installs the layer by itself when `plugins/wasm/` holds WebAssembly plugins: it pins
 a release of this repository per Soulshale version. A tag `v<version>` (the version of
@@ -68,7 +102,7 @@ Actions > "release if changed" > Run workflow on main. The Soulshale release tra
 cuts a server release whose sources contain the layer's `soulshale-*` revision, and pins the
 result.
 
-## Checks
+### Checks
 
 ```sh
 scripts/quick-check.sh   # formatting, clippy (native and wasm32-wasip2)
@@ -83,6 +117,8 @@ componentize-go and Go, the .NET 10 SDK, or a JDK and Gradle are installed
 (`SOULSHALE_SDK_TESTS=require` fails without them). The benchmark of the crossing costs:
 `cargo test --release -p soulshale-wasm --test bench -- --ignored --nocapture`
 (`SOULSHALE_WASM_GUESTS=<folder>` runs it with prebuilt guests).
+
+</details>
 
 ## Licence
 
