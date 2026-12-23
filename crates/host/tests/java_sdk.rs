@@ -9,10 +9,5 @@ fn a_java_plugin_runs_as_a_component() {
     if !common::toolchain("gradle", "--version") || !common::toolchain("java", "-version") {
         return;
     }
-    common::run_example(
-        "sdk/java/build.sh",
-        "examples/hello-java",
-        "hello-java",
-        "Java",
-    );
+    common::run_example("sdk/java/build.sh", "hello-java", "", "Java");
 }

@@ -11,8 +11,8 @@ fn a_csharp_plugin_runs_as_a_component() {
     }
     common::run_example(
         "sdk/dotnet/build.sh",
-        "examples/hello-dotnet/HelloDotnet.csproj",
         "hello-dotnet",
+        "HelloDotnet.csproj",
         "C#",
     );
 }

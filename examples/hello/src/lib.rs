@@ -24,7 +24,7 @@ impl Plugin for Hello {
 
         load.command(
             Command::literal("hello")
-                .requires("hello.use")
+                .requires("hello-wasm.use")
                 .executes(|_, _ctx, inv| {
                     let name = inv.player()?.name()?;
                     let reply = Component::translatable("hello.reply").args([name]);
@@ -32,7 +32,8 @@ impl Plugin for Hello {
                     Ok(1)
                 }),
         )?;
-        load.permission("hello.use", PermissionDefault::True)?;
+        // A node of its own starts with the plugin's id; any other needs the owner's approval.
+        load.permission("hello-wasm.use", PermissionDefault::True)?;
 
         Ok(Hello { greeting })
     }
