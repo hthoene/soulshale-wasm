@@ -15,6 +15,21 @@ use soulshale_abi::{self as abi, meta};
 /// Functions guests do not get, with the reason (`*`: every function of the interface).
 pub const EXCLUDED: &[(&str, &str, &str)] = &[
     (
+        "soulshale.commands",
+        "answer",
+        "the sender a guest gets does not name the answer",
+    ),
+    (
+        "soulshale.commands",
+        "hold_answer",
+        "the sender a guest gets does not name the answer",
+    ),
+    (
+        "soulshale.commands",
+        "release_answer",
+        "the sender a guest gets does not name the answer",
+    ),
+    (
         "soulshale.lifecycle",
         "provide_service",
         "services pass native tables (Ptr), which mean nothing inside a sandbox",
@@ -1134,9 +1149,11 @@ impl Model {
                 f.is_size() || fields.contains(&crate::names::kebab(&f.name).as_str())
             });
         }
-        // They are left zeroed.
+        // They are left zeroed, lists empty and out records null (`Gen::late_fields`).
         for record in self.records.values() {
-            if let Some(f) = record.late.iter().find(|f| !f.ty.zero_valid(self)) {
+            if let Some(f) = record.late.iter().find(|f| {
+                !matches!(f.ty, Ty::List(_) | Ty::ListMut(_) | Ty::Out(_)) && !f.ty.zero_valid(self)
+            }) {
                 return Err(format!("{}.{} has no empty value", record.name, f.name));
             }
         }

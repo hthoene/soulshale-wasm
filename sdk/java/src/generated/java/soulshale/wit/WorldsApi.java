@@ -1087,8 +1087,8 @@ public final class WorldsApi {
     private static native void weather$(int p0, int p1, int p2);
 
     /**
-     * The weather. The weather is the server's (Vanilla keeps one for all dimensions), so
-     * every world reports the same.
+     * The weather: the world's own, or that of the main world while all worlds share it
+     * (`worlds.separate-values`).
      */
     public static soulshale.wit.WorldsApi.WeatherInfo weather(soulshale.wit.CoreTypes.WorldHandle world) {
         long m = soulshale.internal.Canon.mark();

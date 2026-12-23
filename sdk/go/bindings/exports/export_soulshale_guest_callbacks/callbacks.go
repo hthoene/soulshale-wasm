@@ -1186,3 +1186,8 @@ func OnPlayerConfigureEvent(callback uint32, _ uint64, p0 []uint8) int32 {
 func OnMenuLockEvent(callback uint32, _ uint64, p0 soulshale_events_api.MenuLockEvent) int32 {
 	return get(callback).(func(soulshale_events_api.MenuLockEvent) int32)(p0)
 }
+
+// OnEntityDyingEvent is `on-entity-dying-event`.
+func OnEntityDyingEvent(callback uint32, _ uint64, p0 []uint8) int32 {
+	return get(callback).(func([]uint8) int32)(p0)
+}

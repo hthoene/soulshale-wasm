@@ -6,22 +6,22 @@
 //     soulshale:ai@2.1.0
 //     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:blocks@2.14.0
+//     soulshale:blocks@2.15.0
 //     soulshale:bossbars@2.1.0
-//     soulshale:chunks@2.4.0
-//     soulshale:players@2.24.0
+//     soulshale:chunks@2.5.0
+//     soulshale:players@2.25.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.8.0
+//     soulshale:commands@2.9.0
 //     soulshale:data@2.8.0
-//     soulshale:entities@2.24.0
-//     soulshale:events@2.47.0
+//     soulshale:entities@2.25.0
+//     soulshale:events@2.51.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:network@2.6.0
 //     soulshale:services@2.1.0
 //     soulshale:slots@2.15.0
 //     soulshale:lifecycle@2.1.0
 //     soulshale:scoreboard@2.1.0
-//     soulshale:server@2.11.0
+//     soulshale:server@2.12.0
 //     soulshale:worlds@2.21.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.8.0
@@ -124,6 +124,7 @@ type EntityDamageEvent = soulshale_events_api.EntityDamageEvent
 type EntityDeathEvent = soulshale_events_api.EntityDeathEvent
 type EntityDropItemEvent = soulshale_events_api.EntityDropItemEvent
 type EntityDropsEvent = soulshale_events_api.EntityDropsEvent
+type EntityDyingEvent = soulshale_events_api.EntityDyingEvent
 type EntityEvent = soulshale_events_api.EntityEvent
 type EntityItemEvent = soulshale_events_api.EntityItemEvent
 type EntitySpawnEvent = soulshale_events_api.EntitySpawnEvent
@@ -3160,5 +3161,45 @@ func ChangedMenuLockEvent(event soulshale_events_api.MenuLockEvent) {
 		result0 = 0
 	}
 	wasm_import_changed_menu_lock_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int64(((event).Player).Hi), int64(((event).Player).Lo), int32(((event).World).Index), int32(((event).World).Generation), ((event).Pos).X, ((event).Pos).Y, ((event).Pos).Z, result, result0)
+
+}
+
+//go:wasmimport soulshale:guest/event-changes changed-entity-dying-event
+func wasm_import_changed_entity_dying_event(arg0 uintptr)
+
+func ChangedEntityDyingEvent(event soulshale_events_api.EntityDyingEvent) {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (88 + 4*4), 8))
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 0)) = int32(((event).Header).Kind)
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)) = int32(((event).Header).Cancelled)
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 8)) = int32(((event).World).Index)
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 12)) = int32(((event).World).Generation)
+	*(*int64)(unsafe.Add(unsafe.Pointer(returnArea), 16)) = int64(((event).Entity).Hi)
+	*(*int64)(unsafe.Add(unsafe.Pointer(returnArea), 24)) = int64(((event).Entity).Lo)
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 32)) = int32((event).Kind)
+	*(*int64)(unsafe.Add(unsafe.Pointer(returnArea), 40)) = int64(((event).Killer).Hi)
+	*(*int64)(unsafe.Add(unsafe.Pointer(returnArea), 48)) = int64(((event).Killer).Lo)
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 56)) = int32((event).DamageType)
+	data := unsafe.Pointer(unsafe.SliceData((event).Drops))
+	pinner.Pin(data)
+	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (56 + 2*4))) = uint32(uint32(len((event).Drops)))
+	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (56 + 1*4))) = uint32(uintptr(uintptr(data)))
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), (56 + 3*4))) = int32((event).DropsOut)
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), (60 + 3*4))) = (event).Experience
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), (64 + 3*4))) = int32((event).Sound)
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), (68 + 3*4))) = int32((event).SoundSource)
+	*(*float32)(unsafe.Add(unsafe.Pointer(returnArea), (72 + 3*4))) = (event).SoundVolume
+	*(*float32)(unsafe.Add(unsafe.Pointer(returnArea), (76 + 3*4))) = (event).SoundPitch
+	var result int32
+	if (event).PlaySound {
+		result = 1
+	} else {
+		result = 0
+	}
+	*(*int8)(unsafe.Add(unsafe.Pointer(returnArea), (80 + 3*4))) = int8(result)
+	*(*float64)(unsafe.Add(unsafe.Pointer(returnArea), (80 + 4*4))) = (event).ReviveHealth
+	wasm_import_changed_entity_dying_event(returnArea)
 
 }

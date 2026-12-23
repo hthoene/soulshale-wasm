@@ -236,6 +236,7 @@ const EventEndermanAttackPlayer uint32 = 552
 const EventEntityInsideBlock uint32 = 553
 const EventSlimePathfind uint32 = 554
 const EventPlayerNaturalSpawn uint32 = 555
+const EventEntityDying uint32 = 556
 const EventProjectileLaunch uint32 = 769
 const EventProjectileHit uint32 = 770
 const EventPotionSplash uint32 = 771
@@ -362,6 +363,7 @@ const EventWorldPregenFinish uint32 = 1812
 const EventChunksSaved uint32 = 1813
 const EventStructureGenerate uint32 = 1814
 const EventStructuresLocate uint32 = 1815
+const EventWorldInit uint32 = 1818
 const EventRaidTrigger uint32 = 2049
 const EventRaidSpawnWave uint32 = 2050
 const EventRaidFinish uint32 = 2051
@@ -442,6 +444,9 @@ const FishStateCaughtFish uint32 = 2
 const FishStateInGround uint32 = 3
 const FishStateReelIn uint32 = 4
 const ChatFormatChatLine uint32 = 2
+const LevelFateWithInventory uint32 = 0
+const LevelFateKeep uint32 = 1
+const LevelFateReset uint32 = 2
 const SpawnReasonDefault uint32 = 0
 const SpawnReasonNatural uint32 = 1
 const SpawnReasonChunkGeneration uint32 = 2
@@ -686,6 +691,10 @@ const DragTypeOneEach uint32 = 1
 const DragTypeClone uint32 = 2
 const MenuFlagPlugin uint32 = 1
 const MenuFlagClient uint32 = 2
+const MenuFlagReplaced uint32 = 4
+const MenuFlagWorldLeft uint32 = 8
+const MenuFlagPlayerLeft uint32 = 16
+const MenuFlagUnusable uint32 = 32
 const RecipeBookCrafting uint32 = 0
 const RecipeBookFurnace uint32 = 1
 const RecipeBookBlastFurnace uint32 = 2
@@ -1299,6 +1308,7 @@ const SetModeUpdate uint32 = 0
 const SetModeNoPhysics uint32 = 1
 const SetModeSkipBlockEntityDrops uint32 = 256
 const SetModeLoadEdgeChunks uint32 = 512
+const SetModeVanillaFlags uint32 = 1024
 const BlockLimitsMaxBoxVolume uint32 = 16777216
 const BlockPropTemperature uint32 = 1
 const BlockPropSignEditor uint32 = 2
@@ -1347,6 +1357,7 @@ const ChunkStateBlockTicking uint32 = 2
 const ChunkStateEntityTicking uint32 = 3
 const BatchFlagLoad uint32 = 1
 const BatchFlagUpdate uint32 = 2
+const BatchFlagReplaceBlockEntities uint32 = 4
 const ChunkLimitsMaxCaptureBatch uint32 = 4096
 const ChunkRequestFlagGenerate uint32 = 1
 const HolderEntity uint32 = 1
@@ -1887,6 +1898,11 @@ func OnEntityDamage(h func(e *soulshale_events_api.EntityDamageEvent) error, opt
 // OnEntityDeath subscribes h to the events of `event::ENTITY_DEATH`.
 func OnEntityDeath(h func(e *soulshale_events_api.EntityDeathEvent) error, opts ...SubscribeOption) (uint64, error) {
 	return subscribe(EventEntityDeath, plain(changedEntityDeathEvent, soulshale_guest_event_changes.ChangedEntityDeathEvent, h), opts)
+}
+
+// OnEntityDying subscribes h to the events of `event::ENTITY_DYING`.
+func OnEntityDying(h func(e *soulshale_events_api.EntityDyingEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventEntityDying, packed(unpackEntityDyingEvent, changedEntityDyingEvent, soulshale_guest_event_changes.ChangedEntityDyingEvent, h), opts)
 }
 
 // OnEntitySpawn subscribes h to the events of `event::ENTITY_SPAWN`.
@@ -2737,6 +2753,11 @@ func OnChunksSaved(h func(e *soulshale_events_api.ChunksSavedEvent) error, opts 
 // OnStructuresLocate subscribes h to the events of `event::STRUCTURES_LOCATE`.
 func OnStructuresLocate(h func(e *soulshale_events_api.StructuresLocateEvent) error, opts ...SubscribeOption) (uint64, error) {
 	return subscribe(EventStructuresLocate, packed(unpackStructuresLocateEvent, changedStructuresLocateEvent, soulshale_guest_event_changes.ChangedStructuresLocateEvent, h), opts)
+}
+
+// OnWorldInit subscribes h to the events of `event::WORLD_INIT`.
+func OnWorldInit(h func(e *soulshale_events_api.WorldLoadEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventWorldInit, packed(unpackWorldLoadEvent, changedWorldLoadEvent, soulshale_guest_event_changes.ChangedWorldLoadEvent, h), opts)
 }
 
 // OnRaidTrigger subscribes h to the events of `event::RAID_TRIGGER`.
@@ -4092,6 +4113,46 @@ func changedEntityDropsEvent(a, b *soulshale_events_api.EntityDropsEvent) bool {
 		changedList(len(a.Drops), len(b.Drops), func(i int) bool { return a.Drops[i] != b.Drops[i] }) ||
 		a.DropsOut != b.DropsOut ||
 		a.Experience != b.Experience
+}
+
+func unpackEntityDyingEvent(r *reader) (v soulshale_events_api.EntityDyingEvent) {
+	v.Header = unpackEventHeader(r)
+	v.World = unpackWorldHandle(r)
+	v.Entity = unpackUuid(r)
+	v.Kind = r.u32()
+	v.Killer = unpackUuid(r)
+	v.DamageType = r.u32()
+	v.Drops = make([]uint64, r.count())
+	for i1 := range v.Drops {
+		v.Drops[i1] = r.u64()
+	}
+	v.DropsOut = r.u32()
+	v.Experience = r.i32()
+	v.Sound = r.u32()
+	v.SoundSource = r.u32()
+	v.SoundVolume = r.f32()
+	v.SoundPitch = r.f32()
+	v.PlaySound = r.boolean()
+	v.ReviveHealth = r.f64()
+	return
+}
+
+func changedEntityDyingEvent(a, b *soulshale_events_api.EntityDyingEvent) bool {
+	return changedEventHeader(&a.Header, &b.Header) ||
+		changedWorldHandle(&a.World, &b.World) ||
+		changedUuid(&a.Entity, &b.Entity) ||
+		a.Kind != b.Kind ||
+		changedUuid(&a.Killer, &b.Killer) ||
+		a.DamageType != b.DamageType ||
+		changedList(len(a.Drops), len(b.Drops), func(i int) bool { return a.Drops[i] != b.Drops[i] }) ||
+		a.DropsOut != b.DropsOut ||
+		a.Experience != b.Experience ||
+		a.Sound != b.Sound ||
+		a.SoundSource != b.SoundSource ||
+		a.SoundVolume != b.SoundVolume ||
+		a.SoundPitch != b.SoundPitch ||
+		a.PlaySound != b.PlaySound ||
+		a.ReviveHealth != b.ReviveHealth
 }
 
 func unpackEntityEvent(r *reader) (v soulshale_events_api.EntityEvent) {

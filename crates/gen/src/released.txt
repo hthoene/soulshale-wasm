@@ -1594,3 +1594,10 @@ func soulshale:audio/api/codec func(codec: u64, data: list<u8>) -> result<list<u
 func soulshale:audio/api/category func(spec: audio-category-spec) -> result<_, error>
 func soulshale:audio/api/category-remove func(id: string) -> result<_, error>
 func soulshale:audio/api/voice-state func(player: uuid) -> result<audio-voice-state, error>
+event entity-dying-event
+func soulshale:guest/callbacks/on-entity-dying-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/event-changes/changed-entity-dying-event func(event: entity-dying-event)
+record soulshale:events/entity-dying-event header: event-header, world: world-handle, entity: uuid, kind: u32, killer: uuid, damage-type: u32, drops: list<u64>, drops-out: u32, experience: s32, sound: u32, sound-source: u32, sound-volume: f32, sound-pitch: f32, play-sound: bool, revive-health: f64
+record soulshale:server/server-resources memory-used: s64, memory-limit: s64, cpu-used: f64, cpu-cores: f64
+func soulshale:server/api/resources func() -> result<server-resources, error>
+func soulshale:entities/api/load-nbt-bytes func(entity: uuid, nbt: list<u8>) -> result<_, error>

@@ -292,6 +292,8 @@ public final class Abi {
         public static final int LOAD = 1;
         /** {@code batch_flag::UPDATE} */
         public static final int UPDATE = 2;
+        /** {@code batch_flag::REPLACE_BLOCK_ENTITIES} */
+        public static final int REPLACE_BLOCK_ENTITIES = 4;
     }
 
     /** The constants {@code block_action::…}. */
@@ -1454,6 +1456,8 @@ public final class Abi {
         public static final int SLIME_PATHFIND = 554;
         /** {@code event::PLAYER_NATURAL_SPAWN} */
         public static final int PLAYER_NATURAL_SPAWN = 555;
+        /** {@code event::ENTITY_DYING} */
+        public static final int ENTITY_DYING = 556;
         /** {@code event::PROJECTILE_LAUNCH} */
         public static final int PROJECTILE_LAUNCH = 769;
         /** {@code event::PROJECTILE_HIT} */
@@ -1706,6 +1710,8 @@ public final class Abi {
         public static final int STRUCTURE_GENERATE = 1814;
         /** {@code event::STRUCTURES_LOCATE} */
         public static final int STRUCTURES_LOCATE = 1815;
+        /** {@code event::WORLD_INIT} */
+        public static final int WORLD_INIT = 1818;
         /** {@code event::RAID_TRIGGER} */
         public static final int RAID_TRIGGER = 2049;
         /** {@code event::RAID_SPAWN_WAVE} */
@@ -2408,6 +2414,19 @@ public final class Abi {
         public static final int GLOBAL = 1;
     }
 
+    /** The constants {@code level_fate::…}. */
+    public static final class LevelFate {
+        private LevelFate() {
+        }
+
+        /** {@code level_fate::WITH_INVENTORY} */
+        public static final int WITH_INVENTORY = 0;
+        /** {@code level_fate::KEEP} */
+        public static final int KEEP = 1;
+        /** {@code level_fate::RESET} */
+        public static final int RESET = 2;
+    }
+
     /** The constants {@code lightning_cause::…}. */
     public static final class LightningCause {
         private LightningCause() {
@@ -2562,6 +2581,14 @@ public final class Abi {
         public static final int PLUGIN = 1;
         /** {@code menu_flag::CLIENT} */
         public static final int CLIENT = 2;
+        /** {@code menu_flag::REPLACED} */
+        public static final int REPLACED = 4;
+        /** {@code menu_flag::WORLD_LEFT} */
+        public static final int WORLD_LEFT = 8;
+        /** {@code menu_flag::PLAYER_LEFT} */
+        public static final int PLAYER_LEFT = 16;
+        /** {@code menu_flag::UNUSABLE} */
+        public static final int UNUSABLE = 32;
     }
 
     /** The constants {@code menu_owner::…}. */
@@ -3938,6 +3965,8 @@ public final class Abi {
         public static final int SKIP_BLOCK_ENTITY_DROPS = 256;
         /** {@code set_mode::LOAD_EDGE_CHUNKS} */
         public static final int LOAD_EDGE_CHUNKS = 512;
+        /** {@code set_mode::VANILLA_FLAGS} */
+        public static final int VANILLA_FLAGS = 1024;
     }
 
     /** The constants {@code sign_flag::…}. */
