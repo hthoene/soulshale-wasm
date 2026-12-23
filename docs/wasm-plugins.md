@@ -108,7 +108,7 @@ nothing is written.
 
 A plugin always gets the commands it adds itself. Without `commands.watch` it may add handlers
 for the command events (`PLAYER_COMMAND`, `SERVER_COMMAND`, `BLOCK_COMMAND`, `UNKNOWN_COMMAND`,
-`TAB_COMPLETE`), but they are not called; the same goes for `COOKIE_RESPONSE` without
+`COMMAND_MESSAGE`, `TAB_COMPLETE`), but they are not called; the same goes for `COOKIE_RESPONSE` without
 `players.cookies`. `/wasm` stays yours: no plugin sees, refuses or changes it, whatever its
 capabilities.
 

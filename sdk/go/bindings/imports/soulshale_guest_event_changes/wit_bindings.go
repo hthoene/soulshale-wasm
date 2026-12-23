@@ -6,15 +6,15 @@
 //     soulshale:ai@2.1.0
 //     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:blocks@2.15.0
+//     soulshale:blocks@2.17.0
 //     soulshale:bossbars@2.1.0
-//     soulshale:chunks@2.5.0
-//     soulshale:players@2.25.0
+//     soulshale:chunks@2.6.0
+//     soulshale:players@2.26.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.9.0
+//     soulshale:commands@2.10.0
 //     soulshale:data@2.8.0
-//     soulshale:entities@2.25.0
-//     soulshale:events@2.51.0
+//     soulshale:entities@2.28.0
+//     soulshale:events@2.64.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:network@2.6.0
 //     soulshale:services@2.1.0
@@ -24,7 +24,7 @@
 //     soulshale:server@2.12.0
 //     soulshale:worlds@2.21.0
 //     soulshale:items@2.3.0
-//     soulshale:inventories@2.8.0
+//     soulshale:inventories@2.10.0
 //     soulshale:menu-targets@2.2.0
 //     soulshale:menu-storage@2.1.0
 //     soulshale:recipes@2.4.0
@@ -100,6 +100,7 @@ type ClickEvent = soulshale_events_api.ClickEvent
 type ClientLoadedEvent = soulshale_events_api.ClientLoadedEvent
 type ClientOptionsEvent = soulshale_events_api.ClientOptionsEvent
 type CombustEvent = soulshale_events_api.CombustEvent
+type CommandMessageEvent = soulshale_events_api.CommandMessageEvent
 type CompostEvent = soulshale_events_api.CompostEvent
 type ConnectionCloseEvent = soulshale_events_api.ConnectionCloseEvent
 type ContainerPickupEvent = soulshale_events_api.ContainerPickupEvent
@@ -159,6 +160,7 @@ type LaunchProjectileEvent = soulshale_events_api.LaunchProjectileEvent
 type LecternEvent = soulshale_events_api.LecternEvent
 type LevelChangeEvent = soulshale_events_api.LevelChangeEvent
 type LightningEvent = soulshale_events_api.LightningEvent
+type LoadCrossbowEvent = soulshale_events_api.LoadCrossbowEvent
 type LocaleChangeEvent = soulshale_events_api.LocaleChangeEvent
 type LoginEvent = soulshale_events_api.LoginEvent
 type LootEvent = soulshale_events_api.LootEvent
@@ -174,6 +176,7 @@ type PhysicsBatchEvent = soulshale_events_api.PhysicsBatchEvent
 type PhysicsEvent = soulshale_events_api.PhysicsEvent
 type PickItemEvent = soulshale_events_api.PickItemEvent
 type PickupArrowEvent = soulshale_events_api.PickupArrowEvent
+type PickupAttemptEvent = soulshale_events_api.PickupAttemptEvent
 type PickupEvent = soulshale_events_api.PickupEvent
 type PistonEvent = soulshale_events_api.PistonEvent
 type PlayerBlockChangeEvent = soulshale_events_api.PlayerBlockChangeEvent
@@ -3201,5 +3204,42 @@ func ChangedEntityDyingEvent(event soulshale_events_api.EntityDyingEvent) {
 	*(*int8)(unsafe.Add(unsafe.Pointer(returnArea), (80 + 3*4))) = int8(result)
 	*(*float64)(unsafe.Add(unsafe.Pointer(returnArea), (80 + 4*4))) = (event).ReviveHealth
 	wasm_import_changed_entity_dying_event(returnArea)
+
+}
+
+//go:wasmimport soulshale:guest/event-changes changed-command-message-event
+func wasm_import_changed_command_message_event(arg0 int32, arg1 int32, arg2 int64, arg3 int64, arg4 uintptr, arg5 uint32, arg6 int32)
+
+func ChangedCommandMessageEvent(event soulshale_events_api.CommandMessageEvent) {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	utf8 := unsafe.Pointer(unsafe.StringData((event).Message))
+	pinner.Pin(utf8)
+	wasm_import_changed_command_message_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int64(((event).Player).Hi), int64(((event).Player).Lo), uintptr(utf8), uint32(len((event).Message)), int32((event).MessageOut))
+
+}
+
+//go:wasmimport soulshale:guest/event-changes changed-load-crossbow-event
+func wasm_import_changed_load_crossbow_event(arg0 int32, arg1 int32, arg2 int64, arg3 int64, arg4 int32, arg5 int64, arg6 int32, arg7 int32)
+
+func ChangedLoadCrossbowEvent(event soulshale_events_api.LoadCrossbowEvent) {
+
+	var result int32
+	if (event).Consume {
+		result = 1
+	} else {
+		result = 0
+	}
+	wasm_import_changed_load_crossbow_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int64(((event).Entity).Hi), int64(((event).Entity).Lo), int32((event).Kind), int64((event).Crossbow), int32((event).Hand), result)
+
+}
+
+//go:wasmimport soulshale:guest/event-changes changed-pickup-attempt-event
+func wasm_import_changed_pickup_attempt_event(arg0 int32, arg1 int32, arg2 int64, arg3 int64, arg4 int64, arg5 int64, arg6 int32, arg7 int32, arg8 int32)
+
+func ChangedPickupAttemptEvent(event soulshale_events_api.PickupAttemptEvent) {
+
+	wasm_import_changed_pickup_attempt_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int64(((event).Player).Hi), int64(((event).Player).Lo), int64(((event).ItemEntity).Hi), int64(((event).ItemEntity).Lo), int32((event).Amount), int32((event).Fits), int32((event).Animation))
 
 }

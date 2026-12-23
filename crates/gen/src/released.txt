@@ -1601,3 +1601,22 @@ record soulshale:events/entity-dying-event header: event-header, world: world-ha
 record soulshale:server/server-resources memory-used: s64, memory-limit: s64, cpu-used: f64, cpu-cores: f64
 func soulshale:server/api/resources func() -> result<server-resources, error>
 func soulshale:entities/api/load-nbt-bytes func(entity: uuid, nbt: list<u8>) -> result<_, error>
+event command-message-event
+event load-crossbow-event
+event pickup-attempt-event
+func soulshale:guest/callbacks/on-command-message-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-load-crossbow-event func(callback: u32, user: u64, event: load-crossbow-event) -> s32
+func soulshale:guest/callbacks/on-pickup-attempt-event func(callback: u32, user: u64, event: pickup-attempt-event) -> s32
+func soulshale:guest/event-changes/changed-command-message-event func(event: command-message-event)
+func soulshale:guest/event-changes/changed-load-crossbow-event func(event: load-crossbow-event)
+func soulshale:guest/event-changes/changed-pickup-attempt-event func(event: pickup-attempt-event)
+record soulshale:events/command-message-event header: event-header, player: uuid, message: string, message-out: u32
+record soulshale:events/load-crossbow-event header: event-header, entity: uuid, kind: u32, crossbow: u64, hand: u32, consume: bool
+record soulshale:events/pickup-attempt-event header: event-header, player: uuid, item-entity: uuid, amount: u32, fits: u32, animation: u32
+func soulshale:commands/api/permission-state func(player: uuid, node: string) -> result<u32, error>
+func soulshale:players/api/records func(player: uuid) -> result<string, error>
+func soulshale:blocks/api/transform-states func(states: list<u32>, rotation: u32, mirror: u32, out: u32) -> result<list<u32>, error>
+func soulshale:chunks/api/packet-data func(world: world-handle, x: s32, z: s32) -> result<list<u8>, error>
+func soulshale:inventories/api/player-stamps func(player: uuid, out: u32) -> result<list<u64>, error>
+func soulshale:inventories/api/rolled-slot-contents func(holder: holder, first: u32, out: u32) -> result<list<slot-content>, error>
+func soulshale:inventories/api/roll-loot func(holder: holder, first: u32, count: u32) -> result<bool, error>

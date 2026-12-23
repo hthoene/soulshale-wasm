@@ -8793,6 +8793,97 @@ final class Exports {
         }
     }
 
+    @org.teavm.interop.Export(name = "soulshale:guest/callbacks#on-command-message-event")
+    public static int callbacks$onCommandMessageEvent(int p0, long p1, int p2, int p3) {
+        soulshale.internal.Canon.enter();
+        try {
+            int t1 = p0;
+            long t2 = p1;
+            byte[] t3 = soulshale.internal.Canon.liftBytes(p2, p3);
+            int t5;
+            t5 = soulshale.EventSupport.runPacked(t1, t3);
+            return t5;
+        } finally {
+            soulshale.internal.Canon.exit();
+        }
+    }
+
+    @org.teavm.interop.Export(name = "soulshale:guest/callbacks#on-load-crossbow-event")
+    public static int callbacks$onLoadCrossbowEvent(int p0, long p1, int p2, int p3, long p4, long p5, int p6, long p7, int p8, int p9) {
+        soulshale.internal.Canon.enter();
+        try {
+            int t1 = p0;
+            long t2 = p1;
+            int t3 = p2;
+            int t4 = p3;
+            soulshale.wit.CoreTypes.EventHeader t5 = new soulshale.wit.CoreTypes.EventHeader(t3, t4);
+            long t6 = p4;
+            long t7 = p5;
+            soulshale.wit.CoreTypes.Uuid t8 = new soulshale.wit.CoreTypes.Uuid(t6, t7);
+            int t9 = p6;
+            long t10 = p7;
+            int t11 = p8;
+            boolean t12 = (p9 != 0);
+            soulshale.wit.EventsApi.LoadCrossbowEvent t13 = new soulshale.wit.EventsApi.LoadCrossbowEvent(t5, t8, t9, t10, t11, t12);
+            int t14 = p2;
+            int t15 = p3;
+            soulshale.wit.CoreTypes.EventHeader t16 = new soulshale.wit.CoreTypes.EventHeader(t14, t15);
+            long t17 = p4;
+            long t18 = p5;
+            soulshale.wit.CoreTypes.Uuid t19 = new soulshale.wit.CoreTypes.Uuid(t17, t18);
+            int t20 = p6;
+            long t21 = p7;
+            int t22 = p8;
+            boolean t23 = (p9 != 0);
+            soulshale.wit.EventsApi.LoadCrossbowEvent t24 = new soulshale.wit.EventsApi.LoadCrossbowEvent(t16, t19, t20, t21, t22, t23);
+            int t26;
+            t26 = soulshale.EventSupport.runPlain(t1, t13, t24);
+            return t26;
+        } finally {
+            soulshale.internal.Canon.exit();
+        }
+    }
+
+    @org.teavm.interop.Export(name = "soulshale:guest/callbacks#on-pickup-attempt-event")
+    public static int callbacks$onPickupAttemptEvent(int p0, long p1, int p2, int p3, long p4, long p5, long p6, long p7, int p8, int p9, int p10) {
+        soulshale.internal.Canon.enter();
+        try {
+            int t1 = p0;
+            long t2 = p1;
+            int t3 = p2;
+            int t4 = p3;
+            soulshale.wit.CoreTypes.EventHeader t5 = new soulshale.wit.CoreTypes.EventHeader(t3, t4);
+            long t6 = p4;
+            long t7 = p5;
+            soulshale.wit.CoreTypes.Uuid t8 = new soulshale.wit.CoreTypes.Uuid(t6, t7);
+            long t9 = p6;
+            long t10 = p7;
+            soulshale.wit.CoreTypes.Uuid t11 = new soulshale.wit.CoreTypes.Uuid(t9, t10);
+            int t12 = p8;
+            int t13 = p9;
+            int t14 = p10;
+            soulshale.wit.EventsApi.PickupAttemptEvent t15 = new soulshale.wit.EventsApi.PickupAttemptEvent(t5, t8, t11, t12, t13, t14);
+            int t16 = p2;
+            int t17 = p3;
+            soulshale.wit.CoreTypes.EventHeader t18 = new soulshale.wit.CoreTypes.EventHeader(t16, t17);
+            long t19 = p4;
+            long t20 = p5;
+            soulshale.wit.CoreTypes.Uuid t21 = new soulshale.wit.CoreTypes.Uuid(t19, t20);
+            long t22 = p6;
+            long t23 = p7;
+            soulshale.wit.CoreTypes.Uuid t24 = new soulshale.wit.CoreTypes.Uuid(t22, t23);
+            int t25 = p8;
+            int t26 = p9;
+            int t27 = p10;
+            soulshale.wit.EventsApi.PickupAttemptEvent t28 = new soulshale.wit.EventsApi.PickupAttemptEvent(t18, t21, t24, t25, t26, t27);
+            int t30;
+            t30 = soulshale.EventSupport.runPlain(t1, t15, t28);
+            return t30;
+        } finally {
+            soulshale.internal.Canon.exit();
+        }
+    }
+
     @org.teavm.interop.Export(name = "soulshale:guest/lifecycle#info")
     public static int lifecycle$info() {
         soulshale.internal.Canon.enter();

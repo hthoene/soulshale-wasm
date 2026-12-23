@@ -168,6 +168,7 @@ const EventPlayerTrackEntity uint32 = 323
 const EventPlayerUntrackEntity uint32 = 324
 const EventBlockCommand uint32 = 325
 const EventPlayerRespawnLocation uint32 = 326
+const EventCommandMessage uint32 = 327
 const EventPlayerFoodLevelChange uint32 = 291
 const EventPlayerBucket uint32 = 292
 const EventPlayerLocaleChange uint32 = 293
@@ -237,10 +238,12 @@ const EventEntityInsideBlock uint32 = 553
 const EventSlimePathfind uint32 = 554
 const EventPlayerNaturalSpawn uint32 = 555
 const EventEntityDying uint32 = 556
+const EventEntityLoadCrossbow uint32 = 557
 const EventProjectileLaunch uint32 = 769
 const EventProjectileHit uint32 = 770
 const EventPotionSplash uint32 = 771
 const EventAreaEffectCloudApply uint32 = 772
+const EventPotionWaterSplash uint32 = 773
 const EventVehicleEnter uint32 = 1025
 const EventVehicleExit uint32 = 1026
 const EventVehicleCreate uint32 = 1027
@@ -340,6 +343,7 @@ const EventLecternInsert uint32 = 1574
 const EventLecternPage uint32 = 1575
 const EventTradeResultUpdate uint32 = 1576
 const EventMenuLock uint32 = 1577
+const EventItemCrafted uint32 = 1578
 const EventChunkLoad uint32 = 1793
 const EventChunkUnload uint32 = 1794
 const EventWorldSave uint32 = 1795
@@ -382,6 +386,7 @@ const EventCookieResponse uint32 = 316
 const EventPermissionsChanged uint32 = 317
 const EventPlayerPickBlock uint32 = 318
 const EventPlayerPickEntity uint32 = 319
+const EventPlayerPickupAttempt uint32 = 328
 const EventEntitiesLoad uint32 = 1816
 const EventEntitiesUnload uint32 = 1817
 const EventServerListPing uint32 = 2566
@@ -398,6 +403,7 @@ const SubscribeFlagBatch uint32 = 8
 const SubscribeFlagBatchOnce uint32 = 16
 const SubscribeFlagSole uint32 = 32
 const SubscribeFlagNotSole uint32 = 64
+const SubscribeFlagBatchStops uint32 = 128
 const ItemFrameActionPlace uint32 = 0
 const ItemFrameActionRemove uint32 = 1
 const ItemFrameActionRotate uint32 = 2
@@ -447,6 +453,11 @@ const ChatFormatChatLine uint32 = 2
 const LevelFateWithInventory uint32 = 0
 const LevelFateKeep uint32 = 1
 const LevelFateReset uint32 = 2
+const PickupAnimationWithPickup uint32 = 0
+const PickupAnimationAlways uint32 = 1
+const PickupAnimationNever uint32 = 2
+const PotionWaterExtinguish uint32 = 1
+const PotionWaterRehydrate uint32 = 2
 const SpawnReasonDefault uint32 = 0
 const SpawnReasonNatural uint32 = 1
 const SpawnReasonChunkGeneration uint32 = 2
@@ -791,6 +802,8 @@ const SenderEntity uint32 = 3
 const PermissionDeny uint32 = 0
 const PermissionAllow uint32 = 1
 const PermissionUndefined uint32 = 2
+const PermissionAllowByDefault uint32 = 3
+const PermissionDenyByDefault uint32 = 4
 const CommandFlagAsyncSuggest uint32 = 1
 const PermissionDefaultFalse uint32 = 0
 const PermissionDefaultTrue uint32 = 1
@@ -1122,6 +1135,10 @@ const PropClearPotionColor uint32 = 286
 const PropClearBasePotion uint32 = 287
 const PropForgetMemory uint32 = 288
 const PropCreeperIgniter uint32 = 289
+const PropSitting uint32 = 290
+const PropLootSeed uint32 = 291
+const PropLootLastFilled uint32 = 292
+const PropLootNextRefill uint32 = 293
 const XpOrbReasonUnknown uint32 = 0
 const XpOrbReasonPlayerDeath uint32 = 1
 const XpOrbReasonEntityDeath uint32 = 2
@@ -1195,6 +1212,7 @@ const EntityActionProjectileHit uint32 = 94
 const EntityActionProjectileCanHit uint32 = 95
 const EntityActionHookReset uint32 = 96
 const EntityActionHookRetrieve uint32 = 97
+const EntityActionCommandBlockName uint32 = 98
 const EntityActionCombatEntries uint32 = 80
 const EntityActionCombatDeathMessage uint32 = 81
 const EntityActionCombatFallLocation uint32 = 82
@@ -1325,6 +1343,9 @@ const BlockPropClearProfile uint32 = 12
 const BlockPropClearNoteBlockSound uint32 = 13
 const BlockPropClearExitPortal uint32 = 14
 const BlockPropClearFlower uint32 = 15
+const BlockPropLootSeed uint32 = 16
+const BlockPropLootLastFilled uint32 = 17
+const BlockPropLootNextRefill uint32 = 18
 const BlockActionJukeboxStart uint32 = 1
 const BlockActionJukeboxEject uint32 = 2
 const BlockActionPotWobble uint32 = 3
@@ -1865,6 +1886,11 @@ func OnUnknownCommand(h func(e *soulshale_events_api.UnknownCommandEvent) error,
 	return subscribe(EventUnknownCommand, packed(unpackUnknownCommandEvent, changedUnknownCommandEvent, soulshale_guest_event_changes.ChangedUnknownCommandEvent, h), opts)
 }
 
+// OnCommandMessage subscribes h to the events of `event::COMMAND_MESSAGE`.
+func OnCommandMessage(h func(e *soulshale_events_api.CommandMessageEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventCommandMessage, packed(unpackCommandMessageEvent, changedCommandMessageEvent, soulshale_guest_event_changes.ChangedCommandMessageEvent, h), opts)
+}
+
 // OnPlayerPreLogin subscribes h to the events of `event::PLAYER_PRE_LOGIN`.
 func OnPlayerPreLogin(h func(e *soulshale_events_api.LoginEvent) error, opts ...SubscribeOption) (uint64, error) {
 	return subscribe(EventPlayerPreLogin, packed(unpackLoginEvent, changedLoginEvent, soulshale_guest_event_changes.ChangedLoginEvent, h), opts)
@@ -2003,6 +2029,11 @@ func OnEntityCombust(h func(e *soulshale_events_api.CombustEvent) error, opts ..
 // OnEntityShootBow subscribes h to the events of `event::ENTITY_SHOOT_BOW`.
 func OnEntityShootBow(h func(e *soulshale_events_api.ShootBowEvent) error, opts ...SubscribeOption) (uint64, error) {
 	return subscribe(EventEntityShootBow, plain(changedShootBowEvent, soulshale_guest_event_changes.ChangedShootBowEvent, h), opts)
+}
+
+// OnEntityLoadCrossbow subscribes h to the events of `event::ENTITY_LOAD_CROSSBOW`.
+func OnEntityLoadCrossbow(h func(e *soulshale_events_api.LoadCrossbowEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventEntityLoadCrossbow, plain(changedLoadCrossbowEvent, soulshale_guest_event_changes.ChangedLoadCrossbowEvent, h), opts)
 }
 
 // OnEntityChangeBlock subscribes h to the events of `event::ENTITY_CHANGE_BLOCK`.
@@ -2148,6 +2179,11 @@ func OnPotionSplash(h func(e *soulshale_events_api.PotionSplashEvent) error, opt
 // OnAreaEffectCloudApply subscribes h to the events of `event::AREA_EFFECT_CLOUD_APPLY`.
 func OnAreaEffectCloudApply(h func(e *soulshale_events_api.PotionSplashEvent) error, opts ...SubscribeOption) (uint64, error) {
 	return subscribe(EventAreaEffectCloudApply, packed(unpackPotionSplashEvent, changedPotionSplashEvent, soulshale_guest_event_changes.ChangedPotionSplashEvent, h), opts)
+}
+
+// OnPotionWaterSplash subscribes h to the events of `event::POTION_WATER_SPLASH`.
+func OnPotionWaterSplash(h func(e *soulshale_events_api.PotionSplashEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventPotionWaterSplash, packed(unpackPotionSplashEvent, changedPotionSplashEvent, soulshale_guest_event_changes.ChangedPotionSplashEvent, h), opts)
 }
 
 // OnVehicleEnter subscribes h to the events of `event::VEHICLE_ENTER`.
@@ -2525,6 +2561,11 @@ func OnMenuLock(h func(e *soulshale_events_api.MenuLockEvent) error, opts ...Sub
 	return subscribe(EventMenuLock, plain(changedMenuLockEvent, soulshale_guest_event_changes.ChangedMenuLockEvent, h), opts)
 }
 
+// OnItemCrafted subscribes h to the events of `event::ITEM_CRAFTED`.
+func OnItemCrafted(h func(e *soulshale_events_api.PlayerItemEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventItemCrafted, plain(changedPlayerItemEvent, soulshale_guest_event_changes.ChangedPlayerItemEvent, h), opts)
+}
+
 // OnEnchantPrepare subscribes h to the events of `event::ENCHANT_PREPARE`.
 func OnEnchantPrepare(h func(e *soulshale_events_api.EnchantPrepareEvent) error, opts ...SubscribeOption) (uint64, error) {
 	return subscribe(EventEnchantPrepare, packed(unpackEnchantPrepareEvent, changedEnchantPrepareEvent, soulshale_guest_event_changes.ChangedEnchantPrepareEvent, h), opts)
@@ -2848,6 +2889,11 @@ func OnPlayerPickBlock(h func(e *soulshale_events_api.PickItemEvent) error, opts
 // OnPlayerPickEntity subscribes h to the events of `event::PLAYER_PICK_ENTITY`.
 func OnPlayerPickEntity(h func(e *soulshale_events_api.PickItemEvent) error, opts ...SubscribeOption) (uint64, error) {
 	return subscribe(EventPlayerPickEntity, plain(changedPickItemEvent, soulshale_guest_event_changes.ChangedPickItemEvent, h), opts)
+}
+
+// OnPlayerPickupAttempt subscribes h to the events of `event::PLAYER_PICKUP_ATTEMPT`.
+func OnPlayerPickupAttempt(h func(e *soulshale_events_api.PickupAttemptEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventPlayerPickupAttempt, plain(changedPickupAttemptEvent, soulshale_guest_event_changes.ChangedPickupAttemptEvent, h), opts)
 }
 
 // OnPlayerTrackEntity subscribes h to the events of `event::PLAYER_TRACK_ENTITY`.
@@ -3652,6 +3698,20 @@ func changedCombustEvent(a, b *soulshale_events_api.CombustEvent) bool {
 		a.Cause != b.Cause ||
 		changedUuid(&a.Combuster, &b.Combuster) ||
 		changedBlockPos(&a.Pos, &b.Pos)
+}
+
+func unpackCommandMessageEvent(r *reader) (v soulshale_events_api.CommandMessageEvent) {
+	v.Header = unpackEventHeader(r)
+	v.Player = unpackUuid(r)
+	v.Message = r.str()
+	v.MessageOut = r.u32()
+	return
+}
+
+func changedCommandMessageEvent(a, b *soulshale_events_api.CommandMessageEvent) bool {
+	return changedEventHeader(&a.Header, &b.Header) ||
+		changedUuid(&a.Player, &b.Player) ||
+		a.MessageOut != b.MessageOut
 }
 
 func unpackCompostEvent(r *reader) (v soulshale_events_api.CompostEvent) {
@@ -4790,6 +4850,25 @@ func changedLightningEvent(a, b *soulshale_events_api.LightningEvent) bool {
 		a.Cause != b.Cause
 }
 
+func unpackLoadCrossbowEvent(r *reader) (v soulshale_events_api.LoadCrossbowEvent) {
+	v.Header = unpackEventHeader(r)
+	v.Entity = unpackUuid(r)
+	v.Kind = r.u32()
+	v.Crossbow = r.u64()
+	v.Hand = r.u32()
+	v.Consume = r.boolean()
+	return
+}
+
+func changedLoadCrossbowEvent(a, b *soulshale_events_api.LoadCrossbowEvent) bool {
+	return changedEventHeader(&a.Header, &b.Header) ||
+		changedUuid(&a.Entity, &b.Entity) ||
+		a.Kind != b.Kind ||
+		a.Crossbow != b.Crossbow ||
+		a.Hand != b.Hand ||
+		a.Consume != b.Consume
+}
+
 func unpackLocaleChangeEvent(r *reader) (v soulshale_events_api.LocaleChangeEvent) {
 	v.Header = unpackEventHeader(r)
 	v.Player = unpackUuid(r)
@@ -5088,6 +5167,25 @@ func changedPickupArrowEvent(a, b *soulshale_events_api.PickupArrowEvent) bool {
 		changedUuid(&a.Player, &b.Player) ||
 		changedUuid(&a.Arrow, &b.Arrow) ||
 		a.Item != b.Item
+}
+
+func unpackPickupAttemptEvent(r *reader) (v soulshale_events_api.PickupAttemptEvent) {
+	v.Header = unpackEventHeader(r)
+	v.Player = unpackUuid(r)
+	v.ItemEntity = unpackUuid(r)
+	v.Amount = r.u32()
+	v.Fits = r.u32()
+	v.Animation = r.u32()
+	return
+}
+
+func changedPickupAttemptEvent(a, b *soulshale_events_api.PickupAttemptEvent) bool {
+	return changedEventHeader(&a.Header, &b.Header) ||
+		changedUuid(&a.Player, &b.Player) ||
+		changedUuid(&a.ItemEntity, &b.ItemEntity) ||
+		a.Amount != b.Amount ||
+		a.Fits != b.Fits ||
+		a.Animation != b.Animation
 }
 
 func unpackPickupEvent(r *reader) (v soulshale_events_api.PickupEvent) {

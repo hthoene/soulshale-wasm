@@ -624,6 +624,19 @@ fn site(interface: &str, item: &str, name: &str) -> Option<&'static meta::Handle
         .find(|s| s.interface == interface && s.item == item && s.name == name)
 }
 
+/// Whether the ABI added `field` to `record` after the record's WIT shape was released.
+fn added_after_release(interface: &str, record: &str, field: &str) -> bool {
+    use crate::names::kebab;
+    let name = format!(
+        "{}/{}",
+        kebab(interface).replacen('.', ":", 1),
+        kebab(record)
+    );
+    crate::released::records()
+        .get(name.as_str())
+        .is_some_and(|fields| !fields.contains(&kebab(field).as_str()))
+}
+
 /// The builder's state.
 struct Builder {
     source: Source,
@@ -871,9 +884,18 @@ impl Builder {
     fn field(&mut self, interface: &str, record: &str, f: &FieldLayout) -> Result<Field, String> {
         let at = format!("{record}.{}", f.name);
         let handle = site(interface, record, f.name).map(|s| s.kind);
+        // A value the reader watches through a pointer: guests get no pointers, so only a
+        // released record may gain one, which stays out of the WIT (`Model::keep_released`).
+        let watched = normalize(f.ty)
+            .strip_prefix("*const")
+            .and_then(Prim::parse)
+            .filter(|_| added_after_release(interface, record, f.name));
         Ok(Field {
             name: f.name.to_owned(),
-            ty: self.ty(f.ty, handle, &at)?,
+            ty: match watched {
+                Some(p) => Ty::Slot(p),
+                None => self.ty(f.ty, handle, &at)?,
+            },
             docs: f.docs,
         })
     }
@@ -1149,10 +1171,13 @@ impl Model {
                 f.is_size() || fields.contains(&crate::names::kebab(&f.name).as_str())
             });
         }
-        // They are left zeroed, lists empty and out records null (`Gen::late_fields`).
+        // They are left zeroed, lists empty, out records and slots null (`Gen::late_fields`).
         for record in self.records.values() {
             if let Some(f) = record.late.iter().find(|f| {
-                !matches!(f.ty, Ty::List(_) | Ty::ListMut(_) | Ty::Out(_)) && !f.ty.zero_valid(self)
+                !matches!(
+                    f.ty,
+                    Ty::List(_) | Ty::ListMut(_) | Ty::Out(_) | Ty::Slot(_)
+                ) && !f.ty.zero_valid(self)
             }) {
                 return Err(format!("{}.{} has no empty value", record.name, f.name));
             }
