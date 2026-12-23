@@ -79,7 +79,7 @@ package soulshale:worlds@2.21.0;
     /// - `query_limits::MAX_POI_RADIUS = 256`
 interface api {
     use soulshale:core/types@2.3.0.{aabb, block-pos, error, location-record, uuid, value, vec3, world-handle};
-    use soulshale:players/api@2.24.0.{particle-spec, sound-spec};
+    use soulshale:players/api@2.25.0.{particle-spec, sound-spec};
 
     /// Since 1.6. A biome `locate_biome` found.
     record biome-hit {
@@ -369,8 +369,8 @@ interface api {
     /// Sets the time of day (`/time set`).
     set-time: func(%world: world-handle, time: s64) -> result<_, error>;
 
-    /// The weather. The weather is the server's (Vanilla keeps one for all dimensions), so
-    /// every world reports the same.
+    /// The weather: the world's own, or that of the main world while all worlds share it
+    /// (`worlds.separate-values`).
     weather: func(%world: world-handle) -> result<weather-info, error>;
 
     /// Sets the weather (`weather`) for a duration in ticks (-1: Vanilla's random

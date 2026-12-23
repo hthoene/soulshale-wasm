@@ -56,6 +56,55 @@ public final class ServerApi {
     }
 
     /**
+     * Since 1.12. What `resources` reports: the memory and CPU use of the server process.
+     * -1 in a field: not available (the platform does not tell, or no reading yet).
+     */
+    public static final class ServerResources {
+        /**
+         * Resident memory of the process in bytes (the working set on Windows), with the
+         * Java virtual machine of Java plugins; -1 when not available.
+         */
+        public long memoryUsed;
+        /**
+         * The memory limit of the container, service or job the process runs in, in bytes;
+         * -1 without one or when the platform does not tell.
+         */
+        public long memoryLimit;
+        /**
+         * CPU time over wall time, in cores (1.5: one and a half cores busy), on average
+         * over the last 5 seconds; -1 when not available.
+         */
+        public double cpuUsed;
+        /**
+         * The cores the process may use: its CPU quota (may be a fraction), else the CPUs
+         * it may run on; -1 when not available.
+         */
+        public double cpuCores;
+
+        /** A record of zero values. */
+        public ServerResources() {
+        }
+
+        /** A record of these values. */
+        public ServerResources(long memoryUsed, long memoryLimit, double cpuUsed, double cpuCores) {
+            this.memoryUsed = memoryUsed;
+            this.memoryLimit = memoryLimit;
+            this.cpuUsed = cpuUsed;
+            this.cpuCores = cpuCores;
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof ServerResources o && memoryUsed == o.memoryUsed && memoryLimit == o.memoryLimit && cpuUsed == o.cpuUsed && cpuCores == o.cpuCores;
+        }
+
+        @Override
+        public int hashCode() {
+            return java.util.Objects.hash(memoryUsed, memoryLimit, cpuUsed, cpuCores);
+        }
+    }
+
+    /**
      * What `stats` reports.
      */
     public static final class ServerStats {
@@ -209,7 +258,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.11.0", name = "stats")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.12.0", name = "stats")
     private static native void stats$(int p0);
 
     /**
@@ -248,7 +297,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.11.0", name = "set-motd")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.12.0", name = "set-motd")
     private static native void setMotd$(int p0, int p1, int p2, int p3);
 
     /**
@@ -275,7 +324,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.11.0", name = "broadcast")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.12.0", name = "broadcast")
     private static native void broadcast$(int p0, int p1, int p2, int p3);
 
     /**
@@ -302,7 +351,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.11.0", name = "access-set")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.12.0", name = "access-set")
     private static native void accessSet$(int p0, long p1, long p2, int p3, int p4, int p5, int p6, int p7, int p8);
 
     /**
@@ -331,7 +380,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.11.0", name = "access-get")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.12.0", name = "access-get")
     private static native void accessGet$(int p0, long p1, long p2, int p3, int p4, int p5);
 
     /**
@@ -360,7 +409,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.11.0", name = "access-list")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.12.0", name = "access-list")
     private static native void accessList$(int p0, int p1);
 
     /**
@@ -398,7 +447,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.11.0", name = "tick-state")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.12.0", name = "tick-state")
     private static native void tickState$(int p0);
 
     /**
@@ -425,7 +474,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.11.0", name = "set-pause-allowed")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.12.0", name = "set-pause-allowed")
     private static native void setPauseAllowed$(int p0, int p1);
 
     /**
@@ -452,7 +501,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.11.0", name = "save-players")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.12.0", name = "save-players")
     private static native void savePlayers$(int p0);
 
     /**
@@ -478,7 +527,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.11.0", name = "whitelist-enforced")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.12.0", name = "whitelist-enforced")
     private static native void whitelistEnforced$(int p0);
 
     /**
@@ -506,7 +555,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.11.0", name = "set-whitelist-enforced")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.12.0", name = "set-whitelist-enforced")
     private static native void setWhitelistEnforced$(int p0, int p1);
 
     /**
@@ -532,7 +581,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.11.0", name = "spawn-protection")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.12.0", name = "spawn-protection")
     private static native void spawnProtection$(int p0);
 
     /**
@@ -559,7 +608,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.11.0", name = "set-spawn-protection")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.12.0", name = "set-spawn-protection")
     private static native void setSpawnProtection$(int p0, int p1);
 
     /**
@@ -585,7 +634,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.11.0", name = "respawn-world")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.12.0", name = "respawn-world")
     private static native void respawnWorld$(int p0);
 
     /**
@@ -618,7 +667,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.11.0", name = "maintenance")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.12.0", name = "maintenance")
     private static native void maintenance$(int p0);
 
     /**
@@ -646,7 +695,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.11.0", name = "set-maintenance")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.12.0", name = "set-maintenance")
     private static native void setMaintenance$(int p0, int p1, int p2, int p3);
 
     /**
@@ -674,7 +723,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.11.0", name = "schedule-restart")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.12.0", name = "schedule-restart")
     private static native void scheduleRestart$(int p0, int p1, int p2, int p3);
 
     /**
@@ -703,7 +752,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.11.0", name = "cancel-restart")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.12.0", name = "cancel-restart")
     private static native void cancelRestart$(int p0);
 
     /**
@@ -730,7 +779,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.11.0", name = "start-backup")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.12.0", name = "start-backup")
     private static native void startBackup$(int p0);
 
     /**
@@ -756,7 +805,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.11.0", name = "start-pregen")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.12.0", name = "start-pregen")
     private static native void startPregen$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -784,7 +833,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.11.0", name = "cancel-pregen")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.12.0", name = "cancel-pregen")
     private static native void cancelPregen$(int p0, int p1, int p2);
 
     /**
@@ -811,7 +860,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.11.0", name = "tick-times")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.12.0", name = "tick-times")
     private static native void tickTimes$(int p0);
 
     /**
@@ -847,7 +896,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.11.0", name = "set-max-players")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.12.0", name = "set-max-players")
     private static native void setMaxPlayers$(int p0, int p1);
 
     /**
@@ -874,7 +923,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.11.0", name = "set-pause-when-empty")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.12.0", name = "set-pause-when-empty")
     private static native void setPauseWhenEmpty$(int p0, int p1);
 
     /**
@@ -900,7 +949,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.11.0", name = "set-respawn-world")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.12.0", name = "set-respawn-world")
     private static native void setRespawnWorld$(int p0, int p1, int p2);
 
     /**
@@ -926,7 +975,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.11.0", name = "update-resources")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.12.0", name = "update-resources")
     private static native void updateResources$(int p0);
 
     /**
@@ -952,7 +1001,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.11.0", name = "next-entity-id")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.12.0", name = "next-entity-id")
     private static native void nextEntityId$(int p0);
 
     /**
@@ -980,7 +1029,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.11.0", name = "frozen-ticks-to-run")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.12.0", name = "frozen-ticks-to-run")
     private static native void frozenTicksToRun$(int p0);
 
     /**
@@ -1008,7 +1057,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.11.0", name = "ban-entries")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.12.0", name = "ban-entries")
     private static native void banEntries$(int p0, int p1);
 
     /**
@@ -1042,7 +1091,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.11.0", name = "idle-timeout")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.12.0", name = "idle-timeout")
     private static native void idleTimeout$(int p0);
 
     /**
@@ -1069,7 +1118,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.11.0", name = "default-game-mode")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.12.0", name = "default-game-mode")
     private static native void defaultGameMode$(int p0);
 
     /**
@@ -1096,7 +1145,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.11.0", name = "request-sprint")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.12.0", name = "request-sprint")
     private static native void requestSprint$(int p0, int p1);
 
     /**
@@ -1123,7 +1172,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.11.0", name = "save-players-now")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.12.0", name = "save-players-now")
     private static native void savePlayersNow$(int p0);
 
     /**
@@ -1149,7 +1198,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.11.0", name = "tick-window")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.12.0", name = "tick-window")
     private static native void tickWindow$(int p0, double p1, int p2);
 
     /**
@@ -1194,7 +1243,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.11.0", name = "version")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.12.0", name = "version")
     private static native void version$(int p0);
 
     /**
@@ -1237,7 +1286,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.11.0", name = "motd")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.12.0", name = "motd")
     private static native void motd$(int p0);
 
     /**
@@ -1262,6 +1311,44 @@ public final class ServerApi {
             }
             int t8 = t1 + 4;
             return soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t8).getInt(), org.teavm.interop.Address.fromInt(t8 + 4).getInt());
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.12.0", name = "resources")
+    private static native void resources$(int p0);
+
+    /**
+     * Since 1.12. The latest reading of the server's memory and CPU use. Never waits: the
+     * first call of any plugin starts the readings, one per second for all plugins, also
+     * while the server is paused. The memory is there a moment after that call, `cpu_used`
+     * a second later; until then they are -1.
+     */
+    public static soulshale.wit.ServerApi.ServerResources resources() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(40, 8);
+            resources$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 8;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 8;
+            int t9 = t8 + 0;
+            long t10 = org.teavm.interop.Address.fromInt(t9).getLong();
+            int t11 = t8 + 8;
+            long t12 = org.teavm.interop.Address.fromInt(t11).getLong();
+            int t13 = t8 + 16;
+            double t14 = org.teavm.interop.Address.fromInt(t13).getDouble();
+            int t15 = t8 + 24;
+            double t16 = org.teavm.interop.Address.fromInt(t15).getDouble();
+            return new soulshale.wit.ServerApi.ServerResources(t10, t12, t14, t16);
         } finally {
             soulshale.internal.Canon.release(m);
         }

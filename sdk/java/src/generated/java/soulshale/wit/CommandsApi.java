@@ -452,7 +452,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.8.0", name = "add")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.9.0", name = "add")
     private static native void add$(int p0, int p1, int p2, int p3, long p4, int p5, int p6, int p7, int p8);
 
     /**
@@ -530,7 +530,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.8.0", name = "run-console")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.9.0", name = "run-console")
     private static native void runConsole$(int p0, int p1, int p2);
 
     /**
@@ -557,7 +557,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.8.0", name = "update")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.9.0", name = "update")
     private static native void update$(long p0, long p1, int p2);
 
     /**
@@ -583,7 +583,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.8.0", name = "register-permission")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.9.0", name = "register-permission")
     private static native void registerPermission$(int p0, int p1, int p2, int p3);
 
     /**
@@ -611,7 +611,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.8.0", name = "has-permission")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.9.0", name = "has-permission")
     private static native void hasPermission$(long p0, long p1, int p2, int p3, int p4);
 
     /**
@@ -641,7 +641,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.8.0", name = "run")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.9.0", name = "run")
     private static native void run$(int p0, int p1, int p2, long p3, long p4, int p5, int p6, double p7, double p8, double p9, int p10, int p11, int p12);
 
     /**
@@ -690,7 +690,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.8.0", name = "server-commands")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.9.0", name = "server-commands")
     private static native void serverCommands$(int p0);
 
     /**
@@ -734,7 +734,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.8.0", name = "grant")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.9.0", name = "grant")
     private static native void grant$(long p0, long p1, int p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -769,7 +769,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.8.0", name = "revoke")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.9.0", name = "revoke")
     private static native void revoke$(long p0, int p1);
 
     /**
@@ -795,7 +795,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.8.0", name = "remove")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.9.0", name = "remove")
     private static native void remove$(int p0, int p1, int p2);
 
     /**
@@ -826,7 +826,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.8.0", name = "storage")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.9.0", name = "storage")
     private static native void storage$(int p0, int p1, int p2);
 
     /**
@@ -857,7 +857,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.8.0", name = "set-storage")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.9.0", name = "set-storage")
     private static native void setStorage$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -889,7 +889,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.8.0", name = "storage-keys")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.9.0", name = "storage-keys")
     private static native void storageKeys$(int p0);
 
     /**

@@ -1226,6 +1226,46 @@ final class Packing {
             || a.experience != b.experience;
     }
 
+    static soulshale.wit.EventsApi.EntityDyingEvent unpackEntityDyingEvent(Reader r) {
+        soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
+        soulshale.wit.CoreTypes.WorldHandle f1 = unpackWorldHandle(r);
+        soulshale.wit.CoreTypes.Uuid f2 = unpackUuid(r);
+        int f3 = r.s32();
+        soulshale.wit.CoreTypes.Uuid f4 = unpackUuid(r);
+        int f5 = r.s32();
+        long[] f6 = new long[r.count()];
+        for (int i = 0; i < f6.length; i++) {
+            f6[i] = r.u64();
+        }
+        int f7 = r.s32();
+        int f8 = r.s32();
+        int f9 = r.s32();
+        int f10 = r.s32();
+        float f11 = r.f32();
+        float f12 = r.f32();
+        boolean f13 = r.bool();
+        double f14 = r.f64();
+        return new soulshale.wit.EventsApi.EntityDyingEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12, f13, f14);
+    }
+
+    static boolean changedEntityDyingEvent(soulshale.wit.EventsApi.EntityDyingEvent a, soulshale.wit.EventsApi.EntityDyingEvent b) {
+        return changedEventHeader(a.header, b.header)
+            || changedWorldHandle(a.world, b.world)
+            || changedUuid(a.entity, b.entity)
+            || a.kind != b.kind
+            || changedUuid(a.killer, b.killer)
+            || a.damageType != b.damageType
+            || !java.util.Arrays.equals(a.drops, b.drops)
+            || a.dropsOut != b.dropsOut
+            || a.experience != b.experience
+            || a.sound != b.sound
+            || a.soundSource != b.soundSource
+            || a.soundVolume != b.soundVolume
+            || a.soundPitch != b.soundPitch
+            || a.playSound != b.playSound
+            || a.reviveHealth != b.reviveHealth;
+    }
+
     static soulshale.wit.EventsApi.EntityEvent unpackEntityEvent(Reader r) {
         soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
         soulshale.wit.CoreTypes.Uuid f1 = unpackUuid(r);

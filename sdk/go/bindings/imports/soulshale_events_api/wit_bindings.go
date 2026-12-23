@@ -6,22 +6,22 @@
 //     soulshale:ai@2.1.0
 //     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:blocks@2.14.0
+//     soulshale:blocks@2.15.0
 //     soulshale:bossbars@2.1.0
-//     soulshale:chunks@2.4.0
-//     soulshale:players@2.24.0
+//     soulshale:chunks@2.5.0
+//     soulshale:players@2.25.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.8.0
+//     soulshale:commands@2.9.0
 //     soulshale:data@2.8.0
-//     soulshale:entities@2.24.0
-//     soulshale:events@2.47.0
+//     soulshale:entities@2.25.0
+//     soulshale:events@2.51.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:network@2.6.0
 //     soulshale:services@2.1.0
 //     soulshale:slots@2.15.0
 //     soulshale:lifecycle@2.1.0
 //     soulshale:scoreboard@2.1.0
-//     soulshale:server@2.11.0
+//     soulshale:server@2.12.0
 //     soulshale:worlds@2.21.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.8.0
@@ -1115,6 +1115,45 @@ type EntityDropsEvent struct {
 	Experience int32
 }
 
+// Since 1.50. `ENTITY_DYING`: before anything of the death happens. The handlers run with
+// the entity still in the world and what it carries still on it; it loses that after the
+// event, whatever they put there.
+type EntityDyingEvent struct {
+	// Header; cancellable: it lives on with `revive_health`.
+	Header soulshale_core_types.EventHeader
+	// The world.
+	World soulshale_core_types.WorldHandle
+	// The entity.
+	Entity soulshale_core_types.Uuid
+	// Its type.
+	Kind uint32
+	// The entity responsible (`Uuid::NIL` for none).
+	Killer soulshale_core_types.Uuid
+	// The damage type that kills it.
+	DamageType uint32
+	// What it drops.
+	Drops []uint64
+	// Replaces the drops (none for no drops).
+	DropsOut uint32
+	// The experience it drops; changeable.
+	Experience int32
+	// The sound of the death; changeable, `key::NONE`
+	// for none.
+	Sound uint32
+	// Its category, one of
+	// `sound_source`; changeable.
+	SoundSource uint32
+	// Its volume; changeable.
+	SoundVolume float32
+	// Its pitch; changeable.
+	SoundPitch float32
+	// Whether it plays; changeable.
+	PlaySound bool
+	// The health it lives on with when a handler cancels the event (its maximum health);
+	// changeable.
+	ReviveHealth float64
+}
+
 // `ENTITY_RESURRECT`.
 type EntityEvent struct {
 	// Header; cancellable where the kind says so.
@@ -1993,7 +2032,8 @@ type PlayerConfigureEvent struct {
 
 // `PLAYER_DEATH`.
 type PlayerDeathEvent struct {
-	// Header (not cancellable).
+	// Header; since 1.50 cancellable: the player lives on (with `revive_health` unless a
+	// handler healed it) and keeps everything.
 	Header soulshale_core_types.EventHeader
 	// The world.
 	World soulshale_core_types.WorldHandle
@@ -2606,7 +2646,8 @@ type SheepDyeEvent struct {
 
 // `ENTITY_SHOOT_BOW`. Since 1.3.
 type ShootBowEvent struct {
-	// Header; cancellable: no projectile, the ammunition stays.
+	// Header; cancellable: no projectile and no wear of the weapon, the ammunition is used
+	// up (a crossbow with all it had loaded). Before 1.49 it stayed.
 	Header soulshale_core_types.EventHeader
 	// The shooter.
 	Shooter soulshale_core_types.Uuid
@@ -2616,13 +2657,17 @@ type ShootBowEvent struct {
 	Bow uint64
 	// The ammunition shot.
 	Consumable uint64
-	// The projectile (not in the world yet).
+	// The projectile (not in the world yet). Since 1.49 handlers read and write it like
+	// any entity, and it is changeable: another entity's UUID (or `Uuid::NIL`) takes
+	// its place. It does not fly then, but the shot counts: the ammunition is used up
+	// and the weapon wears.
 	Projectile soulshale_core_types.Uuid
 	// Its type.
 	ProjectileKind uint32
 	// The hand holding the bow (`hand`).
 	Hand uint32
-	// The force: a bow's draw (0 to 1), a crossbow's projectile speed.
+	// The force: a bow's draw (0 to 1), a crossbow's projectile speed. Before 1.48 a
+	// bow's was the arrow's speed: three times the draw of a player, 1.6 of a mob.
 	Force float32
 }
 
@@ -3034,7 +3079,8 @@ type VehicleDamageEvent struct {
 	Attacker soulshale_core_types.Uuid
 	// The damage type, e.g. `minecraft:player_attack`.
 	DamageType uint32
-	// The damage; changeable for `VEHICLE_DAMAGE`.
+	// The damage; changeable for `VEHICLE_DAMAGE`. Before 1.48 always 0 for
+	// `VEHICLE_DESTROY`.
 	Damage float64
 }
 
@@ -3094,7 +3140,7 @@ type WorldEvent struct {
 	World soulshale_core_types.WorldHandle
 }
 
-// `WORLD_LOAD` and `WORLD_UNLOAD`.
+// `WORLD_INIT`, `WORLD_LOAD` and `WORLD_UNLOAD`.
 type WorldLoadEvent struct {
 	// Header; cancellable for unloading: it stays loaded.
 	Header soulshale_core_types.EventHeader
@@ -3108,7 +3154,7 @@ type WorldLoadEvent struct {
 	Save bool
 }
 
-//go:wasmimport soulshale:events/api@2.47.0 subscribe
+//go:wasmimport soulshale:events/api@2.51.0 subscribe
 func wasm_import_subscribe(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 int64, arg6 uintptr)
 
 func Subscribe(spec SubscribeSpec) witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -3134,7 +3180,7 @@ func Subscribe(spec SubscribeSpec) witTypes.Result[uint64, soulshale_core_types.
 
 }
 
-//go:wasmimport soulshale:events/api@2.47.0 unsubscribe
+//go:wasmimport soulshale:events/api@2.51.0 unsubscribe
 func wasm_import_unsubscribe(arg0 int64, arg1 uintptr)
 
 func Unsubscribe(handler uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -3160,7 +3206,7 @@ func Unsubscribe(handler uint64) witTypes.Result[witTypes.Unit, soulshale_core_t
 
 }
 
-//go:wasmimport soulshale:events/api@2.47.0 kind-of
+//go:wasmimport soulshale:events/api@2.51.0 kind-of
 func wasm_import_kind_of(arg0 uintptr, arg1 uint32, arg2 uintptr)
 
 func KindOf(name string) witTypes.Result[uint32, soulshale_core_types.Error] {
@@ -3188,7 +3234,7 @@ func KindOf(name string) witTypes.Result[uint32, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:events/api@2.47.0 fire
+//go:wasmimport soulshale:events/api@2.51.0 fire
 func wasm_import_fire(arg0 int32, arg1 int32, arg2 uintptr, arg3 uint32, arg4 uintptr)
 
 func Fire(ctx bool, kind uint32, data []uint8) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -3222,7 +3268,7 @@ func Fire(ctx bool, kind uint32, data []uint8) witTypes.Result[bool, soulshale_c
 
 }
 
-//go:wasmimport soulshale:events/api@2.47.0 fired-kinds
+//go:wasmimport soulshale:events/api@2.51.0 fired-kinds
 func wasm_import_fired_kinds(arg0 uintptr)
 
 func FiredKinds() witTypes.Result[[]uint32, soulshale_core_types.Error] {
@@ -3249,7 +3295,7 @@ func FiredKinds() witTypes.Result[[]uint32, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:events/api@2.47.0 take-stages
+//go:wasmimport soulshale:events/api@2.51.0 take-stages
 func wasm_import_take_stages(arg0 int32, arg1 uintptr)
 
 func TakeStages(ctx bool) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -3281,7 +3327,7 @@ func TakeStages(ctx bool) witTypes.Result[bool, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:events/api@2.47.0 fire-voice
+//go:wasmimport soulshale:events/api@2.51.0 fire-voice
 func wasm_import_fire_voice(arg0 int32, arg1 int64, arg2 int64, arg3 int32, arg4 uintptr)
 
 func FireVoice(kind uint32, player soulshale_core_types.Uuid, whispering bool) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -3313,7 +3359,7 @@ func FireVoice(kind uint32, player soulshale_core_types.Uuid, whispering bool) w
 
 }
 
-//go:wasmimport soulshale:events/api@2.47.0 set-armed
+//go:wasmimport soulshale:events/api@2.51.0 set-armed
 func wasm_import_set_armed(arg0 int64, arg1 int32, arg2 uintptr)
 
 func SetArmed(handler uint64, armed bool) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {

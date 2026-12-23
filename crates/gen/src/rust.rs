@@ -288,6 +288,11 @@ impl Gen<'_> {
             let value = match f.ty {
                 Ty::Str => "soulshale_abi::Str::EMPTY".to_owned(),
                 Ty::Bytes => "soulshale_abi::Bytes::EMPTY".to_owned(),
+                Ty::List(_) => "soulshale_abi::Items::EMPTY".to_owned(),
+                Ty::ListMut(_) => {
+                    "soulshale_abi::ItemsMut { ptr: core::ptr::NonNull::dangling().as_ptr(), len: 0 }"
+                        .to_owned()
+                }
                 // SAFETY of the emitted code: `Model::keep_released` checked `zero_valid`.
                 _ => "unsafe { core::mem::zeroed() }".to_owned(),
             };

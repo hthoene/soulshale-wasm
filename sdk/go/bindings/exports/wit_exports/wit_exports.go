@@ -6,22 +6,22 @@
 //     soulshale:ai@2.1.0
 //     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:blocks@2.14.0
+//     soulshale:blocks@2.15.0
 //     soulshale:bossbars@2.1.0
-//     soulshale:chunks@2.4.0
-//     soulshale:players@2.24.0
+//     soulshale:chunks@2.5.0
+//     soulshale:players@2.25.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.8.0
+//     soulshale:commands@2.9.0
 //     soulshale:data@2.8.0
-//     soulshale:entities@2.24.0
-//     soulshale:events@2.47.0
+//     soulshale:entities@2.25.0
+//     soulshale:events@2.51.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:network@2.6.0
 //     soulshale:services@2.1.0
 //     soulshale:slots@2.15.0
 //     soulshale:lifecycle@2.1.0
 //     soulshale:scoreboard@2.1.0
-//     soulshale:server@2.11.0
+//     soulshale:server@2.12.0
 //     soulshale:worlds@2.21.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.8.0
@@ -2770,6 +2770,16 @@ func wasm_export_soulshale_guest_callbacks_on_player_configure_event(arg0 int32,
 func wasm_export_soulshale_guest_callbacks_on_menu_lock_event(arg0 int32, arg1 int64, arg2 int32, arg3 int32, arg4 int64, arg5 int64, arg6 int32, arg7 int32, arg8 int32, arg9 int32, arg10 int32, arg11 int32, arg12 int32) int32 {
 
 	result := export_soulshale_guest_callbacks.OnMenuLockEvent(uint32(arg0), uint64(arg1), soulshale_events_api.MenuLockEvent{Header: soulshale_core_types.EventHeader{Kind: uint32(arg2), Cancelled: uint32(arg3)}, Player: soulshale_core_types.Uuid{Hi: uint64(arg4), Lo: uint64(arg5)}, World: soulshale_core_types.WorldHandle{Index: uint32(arg6), Generation: uint32(arg7)}, Pos: soulshale_core_types.BlockPos{X: arg8, Y: arg9, Z: arg10}, Allowed: (arg11 != 0), Notify: (arg12 != 0)})
+	return result
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#on-entity-dying-event
+func wasm_export_soulshale_guest_callbacks_on_entity_dying_event(arg0 int32, arg1 int64, arg2 uintptr, arg3 uint32) int32 {
+
+	value := unsafe.Slice((*uint8)(unsafe.Pointer(arg2)), arg3)
+	witRuntime.Unpin()
+	result := export_soulshale_guest_callbacks.OnEntityDyingEvent(uint32(arg0), uint64(arg1), value)
 	return result
 
 }

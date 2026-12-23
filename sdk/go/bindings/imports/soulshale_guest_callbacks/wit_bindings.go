@@ -6,22 +6,22 @@
 //     soulshale:ai@2.1.0
 //     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:blocks@2.14.0
+//     soulshale:blocks@2.15.0
 //     soulshale:bossbars@2.1.0
-//     soulshale:chunks@2.4.0
-//     soulshale:players@2.24.0
+//     soulshale:chunks@2.5.0
+//     soulshale:players@2.25.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.8.0
+//     soulshale:commands@2.9.0
 //     soulshale:data@2.8.0
-//     soulshale:entities@2.24.0
-//     soulshale:events@2.47.0
+//     soulshale:entities@2.25.0
+//     soulshale:events@2.51.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:network@2.6.0
 //     soulshale:services@2.1.0
 //     soulshale:slots@2.15.0
 //     soulshale:lifecycle@2.1.0
 //     soulshale:scoreboard@2.1.0
-//     soulshale:server@2.11.0
+//     soulshale:server@2.12.0
 //     soulshale:worlds@2.21.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.8.0
@@ -121,6 +121,7 @@ type EntityDamageEvent = soulshale_events_api.EntityDamageEvent
 type EntityDeathEvent = soulshale_events_api.EntityDeathEvent
 type EntityDropItemEvent = soulshale_events_api.EntityDropItemEvent
 type EntityDropsEvent = soulshale_events_api.EntityDropsEvent
+type EntityDyingEvent = soulshale_events_api.EntityDyingEvent
 type EntityEvent = soulshale_events_api.EntityEvent
 type EntityItemEvent = soulshale_events_api.EntityItemEvent
 type EntitySpawnEvent = soulshale_events_api.EntitySpawnEvent

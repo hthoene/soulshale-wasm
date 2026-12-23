@@ -56,7 +56,7 @@ package soulshale:client@2.2.0;
     /// - `client_limits::MAX_ENTITY_VIEWS = 1024`
 interface api {
     use soulshale:core/types@2.3.0.{block-pos, error, location-record, text, uuid, vec3, world-handle};
-    use soulshale:players/api@2.24.0.{equipment-item};
+    use soulshale:players/api@2.25.0.{equipment-item};
 
     /// An animation (`Client::animate`).
     record animation-spec {

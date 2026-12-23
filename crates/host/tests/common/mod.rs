@@ -641,6 +641,7 @@ pub fn server_command(line: &str) -> bool {
         command_out: &raw const out,
         sender: 0,
         address: Str::EMPTY,
+        answer: 0,
     };
     fire(&raw mut e.header);
     e.header.cancelled != 0
@@ -930,6 +931,7 @@ pub fn run_command(plugin: PluginId, command: u32, line: &str, args: &[(&str, &s
             y: 0.0,
             z: 0.0,
         },
+        answer: 0,
     };
     let inv = CommandInvocation {
         size: soulshale_abi::size_of::<CommandInvocation>(),

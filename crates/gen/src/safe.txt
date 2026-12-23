@@ -84,7 +84,7 @@ soulshale.scoreboard: score_set_display score_set_format score_set_locked scores
 soulshale.scoreboard: team_join team_leave team_of team_remove team_set teams
 soulshale.server: access_get broadcast default_game_mode
 soulshale.server: frozen_ticks_to_run idle_timeout maintenance motd next_entity_id request_sprint
-soulshale.server: respawn_world save_players save_players_now
+soulshale.server: resources respawn_world save_players save_players_now
 soulshale.server: set_motd set_pause_allowed set_pause_when_empty set_respawn_world
 soulshale.server: spawn_protection stats tick_state tick_times tick_window
 soulshale.server: update_resources version whitelist_enforced
@@ -110,7 +110,8 @@ soulshale.worlds: sky_darken spawn spawn_flags spawn_limit strike_lightning stru
 soulshale.worlds: ticks_per_spawn time view_distance weather
 events: AdvancementEvent.message_out BlockBreakBlockEvent.drops_out BlockDropEvent.drops_out
 events: BrewEvent.results_out DispenseEntityEvent.drops_out EditBookEvent.book_out
-events: EntityDropsEvent.drops_out GameRuleEvent.value_out HarvestBlockEvent.drops_out
+events: EntityDropsEvent.drops_out EntityDyingEvent.drops_out GameRuleEvent.value_out
+events: HarvestBlockEvent.drops_out
 events: ItemFrameChangeEvent.item_out KickEvent.reason_out LoginEvent.message_out
 events: LootEvent.drops_out MenuSelectEvent.key_out PlayerConfigureEvent.packs_out
 events: PlayerDeathEvent.message_out PlayerJoinEvent.message_out PlayerTextEvent.renderer_out

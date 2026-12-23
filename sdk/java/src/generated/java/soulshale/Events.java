@@ -629,6 +629,16 @@ public final class Events {
         return EventSupport.subscribe(Abi.Event.ENTITY_DEATH, EventSupport.plain(Packing::changedEntityDeathEvent, soulshale.wit.GuestEventChanges::changedEntityDeathEvent, handler), priority, flags);
     }
 
+    /** Subscribes {@code handler} to {@code event::ENTITY_DYING} at the normal priority. */
+    public static long onEntityDying(Handler<soulshale.wit.EventsApi.EntityDyingEvent> handler) {
+        return onEntityDying(handler, Abi.Priority.NORMAL, 0);
+    }
+
+    /** Subscribes {@code handler} to {@code event::ENTITY_DYING} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
+    public static long onEntityDying(Handler<soulshale.wit.EventsApi.EntityDyingEvent> handler, int priority, int flags) {
+        return EventSupport.subscribe(Abi.Event.ENTITY_DYING, EventSupport.packed(Packing::unpackEntityDyingEvent, Packing::changedEntityDyingEvent, soulshale.wit.GuestEventChanges::changedEntityDyingEvent, handler), priority, flags);
+    }
+
     /** Subscribes {@code handler} to {@code event::ENTITY_SPAWN} at the normal priority. */
     public static long onEntitySpawn(Handler<soulshale.wit.EventsApi.EntitySpawnEvent> handler) {
         return onEntitySpawn(handler, Abi.Priority.NORMAL, 0);
@@ -2327,6 +2337,16 @@ public final class Events {
     /** Subscribes {@code handler} to {@code event::STRUCTURES_LOCATE} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
     public static long onStructuresLocate(Handler<soulshale.wit.EventsApi.StructuresLocateEvent> handler, int priority, int flags) {
         return EventSupport.subscribe(Abi.Event.STRUCTURES_LOCATE, EventSupport.packed(Packing::unpackStructuresLocateEvent, Packing::changedStructuresLocateEvent, soulshale.wit.GuestEventChanges::changedStructuresLocateEvent, handler), priority, flags);
+    }
+
+    /** Subscribes {@code handler} to {@code event::WORLD_INIT} at the normal priority. */
+    public static long onWorldInit(Handler<soulshale.wit.EventsApi.WorldLoadEvent> handler) {
+        return onWorldInit(handler, Abi.Priority.NORMAL, 0);
+    }
+
+    /** Subscribes {@code handler} to {@code event::WORLD_INIT} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
+    public static long onWorldInit(Handler<soulshale.wit.EventsApi.WorldLoadEvent> handler, int priority, int flags) {
+        return EventSupport.subscribe(Abi.Event.WORLD_INIT, EventSupport.packed(Packing::unpackWorldLoadEvent, Packing::changedWorldLoadEvent, soulshale.wit.GuestEventChanges::changedWorldLoadEvent, handler), priority, flags);
     }
 
     /** Subscribes {@code handler} to {@code event::RAID_TRIGGER} at the normal priority. */

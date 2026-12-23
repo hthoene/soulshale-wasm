@@ -4033,4 +4033,73 @@ public final class GuestEventChanges {
             soulshale.internal.Canon.release(m);
         }
     }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/event-changes", name = "changed-entity-dying-event")
+    private static native void changedEntityDyingEvent$(int p0);
+
+    /**
+     * The changed `entity-dying-event` of the running event.
+     */
+    public static void changedEntityDyingEvent(soulshale.wit.EventsApi.EntityDyingEvent event) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(104, 8);
+            int t2 = t1 + 0;
+            int t3 = t2 + 0;
+            int t4 = t3 + 0;
+            org.teavm.interop.Address.fromInt(t4).putInt(event.header.kind);
+            int t5 = t3 + 4;
+            org.teavm.interop.Address.fromInt(t5).putInt(event.header.cancelled);
+            int t6 = t2 + 8;
+            int t7 = t6 + 0;
+            org.teavm.interop.Address.fromInt(t7).putInt(event.world.index);
+            int t8 = t6 + 4;
+            org.teavm.interop.Address.fromInt(t8).putInt(event.world.generation);
+            int t9 = t2 + 16;
+            int t10 = t9 + 0;
+            org.teavm.interop.Address.fromInt(t10).putLong(event.entity.hi);
+            int t11 = t9 + 8;
+            org.teavm.interop.Address.fromInt(t11).putLong(event.entity.lo);
+            int t12 = t2 + 32;
+            org.teavm.interop.Address.fromInt(t12).putInt(event.kind);
+            int t13 = t2 + 40;
+            int t14 = t13 + 0;
+            org.teavm.interop.Address.fromInt(t14).putLong(event.killer.hi);
+            int t15 = t13 + 8;
+            org.teavm.interop.Address.fromInt(t15).putLong(event.killer.lo);
+            int t16 = t2 + 56;
+            org.teavm.interop.Address.fromInt(t16).putInt(event.damageType);
+            int t17 = t2 + 60;
+            long[] t19 = event.drops;
+            int t20 = t19 == null ? 0 : t19.length;
+            int t18 = soulshale.internal.Canon.alloc(t20 * 8, 8);
+            for (int t21 = 0; t21 < t20; t21++) {
+                long t22 = t19[t21];
+                int t23 = t18 + t21 * 8;
+                org.teavm.interop.Address.fromInt(t23).putLong(t22);
+            }
+            soulshale.internal.Canon.length = t20;
+            org.teavm.interop.Address.fromInt(t17).putInt(t18);
+            org.teavm.interop.Address.fromInt(t17 + 4).putInt(soulshale.internal.Canon.length);
+            int t24 = t2 + 68;
+            org.teavm.interop.Address.fromInt(t24).putInt(event.dropsOut);
+            int t25 = t2 + 72;
+            org.teavm.interop.Address.fromInt(t25).putInt(event.experience);
+            int t26 = t2 + 76;
+            org.teavm.interop.Address.fromInt(t26).putInt(event.sound);
+            int t27 = t2 + 80;
+            org.teavm.interop.Address.fromInt(t27).putInt(event.soundSource);
+            int t28 = t2 + 84;
+            org.teavm.interop.Address.fromInt(t28).putFloat(event.soundVolume);
+            int t29 = t2 + 88;
+            org.teavm.interop.Address.fromInt(t29).putFloat(event.soundPitch);
+            int t30 = t2 + 92;
+            org.teavm.interop.Address.fromInt(t30).putByte((byte) (event.playSound ? 1 : 0));
+            int t31 = t2 + 96;
+            org.teavm.interop.Address.fromInt(t31).putDouble(event.reviveHealth);
+            changedEntityDyingEvent$(t1);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
 }

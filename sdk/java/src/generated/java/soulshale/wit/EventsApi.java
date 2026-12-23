@@ -115,6 +115,7 @@ package soulshale.wit;
  * - `event::ENTITY_INSIDE_BLOCK = 553`
  * - `event::SLIME_PATHFIND = 554`
  * - `event::PLAYER_NATURAL_SPAWN = 555`
+ * - `event::ENTITY_DYING = 556`
  * - `event::PROJECTILE_LAUNCH = 769`
  * - `event::PROJECTILE_HIT = 770`
  * - `event::POTION_SPLASH = 771`
@@ -241,6 +242,7 @@ package soulshale.wit;
  * - `event::CHUNKS_SAVED = 1813`
  * - `event::STRUCTURE_GENERATE = 1814`
  * - `event::STRUCTURES_LOCATE = 1815`
+ * - `event::WORLD_INIT = 1818`
  * - `event::RAID_TRIGGER = 2049`
  * - `event::RAID_SPAWN_WAVE = 2050`
  * - `event::RAID_FINISH = 2051`
@@ -321,6 +323,9 @@ package soulshale.wit;
  * - `fish_state::IN_GROUND = 3`
  * - `fish_state::REEL_IN = 4`
  * - `chat_format::CHAT_LINE = 2`
+ * - `level_fate::WITH_INVENTORY = 0`
+ * - `level_fate::KEEP = 1`
+ * - `level_fate::RESET = 2`
  * - `spawn_reason::DEFAULT = 0`
  * - `spawn_reason::NATURAL = 1`
  * - `spawn_reason::CHUNK_GENERATION = 2`
@@ -565,6 +570,10 @@ package soulshale.wit;
  * - `drag_type::CLONE = 2`
  * - `menu_flag::PLUGIN = 1`
  * - `menu_flag::CLIENT = 2`
+ * - `menu_flag::REPLACED = 4`
+ * - `menu_flag::WORLD_LEFT = 8`
+ * - `menu_flag::PLAYER_LEFT = 16`
+ * - `menu_flag::UNUSABLE = 32`
  * - `recipe_book::CRAFTING = 0`
  * - `recipe_book::FURNACE = 1`
  * - `recipe_book::BLAST_FURNACE = 2`
@@ -3483,6 +3492,100 @@ public final class EventsApi {
     }
 
     /**
+     * Since 1.50. `ENTITY_DYING`: before anything of the death happens. The handlers run with
+     * the entity still in the world and what it carries still on it; it loses that after the
+     * event, whatever they put there.
+     */
+    public static final class EntityDyingEvent {
+        /**
+         * Header; cancellable: it lives on with `revive_health`.
+         */
+        public soulshale.wit.CoreTypes.EventHeader header;
+        /**
+         * The world.
+         */
+        public soulshale.wit.CoreTypes.WorldHandle world;
+        /**
+         * The entity.
+         */
+        public soulshale.wit.CoreTypes.Uuid entity;
+        /**
+         * Its type.
+         */
+        public int kind;
+        /**
+         * The entity responsible (`Uuid::NIL` for none).
+         */
+        public soulshale.wit.CoreTypes.Uuid killer;
+        /**
+         * The damage type that kills it.
+         */
+        public int damageType;
+        /**
+         * What it drops.
+         */
+        public long[] drops;
+        /**
+         * Replaces the drops (none for no drops).
+         */
+        public int dropsOut;
+        /**
+         * The experience it drops; changeable.
+         */
+        public int experience;
+        /**
+         * The sound of the death; changeable, `key::NONE`
+         * for none.
+         */
+        public int sound;
+        /**
+         * Its category, one of
+         * `sound_source`; changeable.
+         */
+        public int soundSource;
+        /**
+         * Its volume; changeable.
+         */
+        public float soundVolume;
+        /**
+         * Its pitch; changeable.
+         */
+        public float soundPitch;
+        /**
+         * Whether it plays; changeable.
+         */
+        public boolean playSound;
+        /**
+         * The health it lives on with when a handler cancels the event (its maximum health);
+         * changeable.
+         */
+        public double reviveHealth;
+
+        /** A record of zero values. */
+        public EntityDyingEvent() {
+        }
+
+        /** A record of these values. */
+        public EntityDyingEvent(soulshale.wit.CoreTypes.EventHeader header, soulshale.wit.CoreTypes.WorldHandle world, soulshale.wit.CoreTypes.Uuid entity, int kind, soulshale.wit.CoreTypes.Uuid killer, int damageType, long[] drops, int dropsOut, int experience, int sound, int soundSource, float soundVolume, float soundPitch, boolean playSound, double reviveHealth) {
+            this.header = header;
+            this.world = world;
+            this.entity = entity;
+            this.kind = kind;
+            this.killer = killer;
+            this.damageType = damageType;
+            this.drops = drops;
+            this.dropsOut = dropsOut;
+            this.experience = experience;
+            this.sound = sound;
+            this.soundSource = soundSource;
+            this.soundVolume = soundVolume;
+            this.soundPitch = soundPitch;
+            this.playSound = playSound;
+            this.reviveHealth = reviveHealth;
+        }
+    }
+
+    /**
      * `ENTITY_RESURRECT`.
      */
     public static final class EntityEvent {
@@ -5881,7 +5984,8 @@ public final class EventsApi {
      */
     public static final class PlayerDeathEvent {
         /**
-         * Header (not cancellable).
+         * Header; since 1.50 cancellable: the player lives on (with `revive_health` unless a
+         * handler healed it) and keeps everything.
          */
         public soulshale.wit.CoreTypes.EventHeader header;
         /**
@@ -7525,7 +7629,8 @@ public final class EventsApi {
      */
     public static final class ShootBowEvent {
         /**
-         * Header; cancellable: no projectile, the ammunition stays.
+         * Header; cancellable: no projectile and no wear of the weapon, the ammunition is used
+         * up (a crossbow with all it had loaded). Before 1.49 it stayed.
          */
         public soulshale.wit.CoreTypes.EventHeader header;
         /**
@@ -7545,7 +7650,10 @@ public final class EventsApi {
          */
         public long consumable;
         /**
-         * The projectile (not in the world yet).
+         * The projectile (not in the world yet). Since 1.49 handlers read and write it like
+         * any entity, and it is changeable: another entity's UUID (or `Uuid::NIL`) takes
+         * its place. It does not fly then, but the shot counts: the ammunition is used up
+         * and the weapon wears.
          */
         public soulshale.wit.CoreTypes.Uuid projectile;
         /**
@@ -7557,7 +7665,8 @@ public final class EventsApi {
          */
         public int hand;
         /**
-         * The force: a bow's draw (0 to 1), a crossbow's projectile speed.
+         * The force: a bow's draw (0 to 1), a crossbow's projectile speed. Before 1.48 a
+         * bow's was the arrow's speed: three times the draw of a player, 1.6 of a mob.
          */
         public float force;
 
@@ -8691,7 +8800,8 @@ public final class EventsApi {
          */
         public int damageType;
         /**
-         * The damage; changeable for `VEHICLE_DAMAGE`.
+         * The damage; changeable for `VEHICLE_DAMAGE`. Before 1.48 always 0 for
+         * `VEHICLE_DESTROY`.
          */
         public double damage;
 
@@ -8870,7 +8980,7 @@ public final class EventsApi {
     }
 
     /**
-     * `WORLD_LOAD` and `WORLD_UNLOAD`.
+     * `WORLD_INIT`, `WORLD_LOAD` and `WORLD_UNLOAD`.
      */
     public static final class WorldLoadEvent {
         /**
@@ -8908,7 +9018,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.47.0", name = "subscribe")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.51.0", name = "subscribe")
     private static native void subscribe$(int p0, int p1, int p2, int p3, int p4, long p5, int p6);
 
     /**
@@ -8939,7 +9049,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.47.0", name = "unsubscribe")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.51.0", name = "unsubscribe")
     private static native void unsubscribe$(long p0, int p1);
 
     /**
@@ -8964,7 +9074,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.47.0", name = "kind-of")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.51.0", name = "kind-of")
     private static native void kindOf$(int p0, int p1, int p2);
 
     /**
@@ -8994,7 +9104,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.47.0", name = "fire")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.51.0", name = "fire")
     private static native void fire$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -9028,7 +9138,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.47.0", name = "fired-kinds")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.51.0", name = "fired-kinds")
     private static native void firedKinds$(int p0);
 
     /**
@@ -9063,7 +9173,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.47.0", name = "take-stages")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.51.0", name = "take-stages")
     private static native void takeStages$(int p0, int p1);
 
     /**
@@ -9097,7 +9207,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.47.0", name = "fire-voice")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.51.0", name = "fire-voice")
     private static native void fireVoice$(int p0, long p1, long p2, int p3, int p4);
 
     /**
@@ -9129,7 +9239,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.47.0", name = "set-armed")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.51.0", name = "set-armed")
     private static native void setArmed$(long p0, int p1, int p2);
 
     /**

@@ -173,6 +173,7 @@ pub const GUARDED: &[Guarded] = &[
     ),
     data(ENTITIES, "merge_nbt", &["snbt"], "snbt_command"),
     data(ENTITIES, "merge_nbt_bytes", &["nbt"], "nbt_command"),
+    data(ENTITIES, "load_nbt_bytes", &["nbt"], "nbt_command"),
     data(ENTITIES, "spawn", &["spec.nbt"], "snbt_command"),
     data(ENTITIES, "spawn_prepared", &["spec.nbt"], "snbt_command"),
     data(ENTITIES, "drop_slot", &["spec.nbt"], "snbt_command"),
