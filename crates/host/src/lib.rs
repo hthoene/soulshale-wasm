@@ -47,6 +47,7 @@ mod quota;
 mod rt;
 mod scan;
 mod state;
+mod switch;
 mod wait;
 
 /// The generated glue between the guests' imports and exports and the native tables.
@@ -86,6 +87,23 @@ pub enum Action {
     Load(PathBuf, command::Reply),
     /// Starts a crashed guest again.
     Restart(Weak<Guest>),
+    /// Stops a guest an operator turned off for good.
+    TurnOff(String, command::Reply),
+    /// Starts one that was off, paused or crashed.
+    TurnOn(String, command::Reply),
+}
+
+/// Why a file did not load.
+enum NotLoaded {
+    /// An operator turned the plugin off; the text says how to turn it on.
+    Off(String),
+    Failed(String),
+}
+
+impl From<String> for NotLoaded {
+    fn from(why: String) -> NotLoaded {
+        NotLoaded::Failed(why)
+    }
 }
 
 /// When a file changed last, and its size.
@@ -121,6 +139,8 @@ pub struct Layer {
     ids: Mutex<BTreeMap<PathBuf, (Stamp, String)>>,
     /// How often guests started again after a crash, and when they crashed last.
     restarts: Mutex<BTreeMap<String, (usize, Instant)>>,
+    /// The guests that are off for good.
+    pub(crate) switches: switch::Switches,
     actions: Mutex<Vec<Action>>,
     queued: AtomicBool,
     enabled: AtomicBool,
@@ -427,7 +447,7 @@ impl Layer {
         path: &Path,
         state: Option<Vec<u8>>,
         ctx: Ctx,
-    ) -> Result<Arc<Guest>, String> {
+    ) -> Result<Arc<Guest>, NotLoaded> {
         let bytes = self.read_file(path)?;
         let component = soulshale_wasm_manifest::read(&bytes)?;
         let imported = soulshale_wasm_manifest::api(&component.imports);
@@ -455,16 +475,18 @@ impl Layer {
         if let Some(i) = imported.keys().find(|i| !manifest.api.contains_key(*i)) {
             return Err(format!(
                 "it imports {i}, which its manifest does not declare (pack it again)"
-            ));
+            )
+            .into());
         }
         let lacking = self.tables.lacking();
         if let Some((i, minor)) = lacking.iter().find(|(i, _)| imported.contains_key(*i)) {
             return Err(format!(
                 "it needs {i} 2.{minor} or newer, which this server lacks (update the server)"
-            ));
+            )
+            .into());
         }
         if self.guest(&manifest.id).is_some() {
-            return Err(format!("the id `{}` is loaded already", manifest.id));
+            return Err(format!("the id `{}` is loaded already", manifest.id).into());
         }
         let closed = guard::closed_kinds(&manifest.cancel_on_crash)?;
         let sha256 = sha256_hex(&bytes);
@@ -474,7 +496,7 @@ impl Layer {
         };
         self.claim(&manifest.id, path, &sha256, ask)?;
         if crashes::skip(&self.dir, &manifest.id) {
-            return Err("it crashed while starting at the last two starts; skipped once (it loads again at the next start or `/wasm reload`)".to_owned());
+            return Err("it crashed while starting at the last two starts; skipped once (it loads again at the next start or `/wasm reload`)".to_owned().into());
         }
         let (granted, (limits, notes)) = {
             let perms = self.perms.lock().unwrap_or_else(PoisonError::into_inner);
@@ -530,7 +552,7 @@ impl Layer {
         Ok(guest)
     }
 
-    fn start(&self, guest: &Arc<Guest>, state: Option<Vec<u8>>, ctx: Ctx) -> Result<(), String> {
+    fn start(&self, guest: &Arc<Guest>, state: Option<Vec<u8>>, ctx: Ctx) -> Result<(), NotLoaded> {
         let info = guest.create().map_err(|f| f.message)?;
         let m = &guest.manifest;
         let authors = m.authors.join(", ");
@@ -549,8 +571,14 @@ impl Layer {
         let mut child: PluginId = 0;
         // SAFETY: the host's table; the record and its strings live during the call.
         let s = unsafe { (self.hosting.add_child)(self.id, &raw const spec, &raw mut child) };
+        self.switches.set_off(&guest.id, s == status::DENIED);
         if s != status::OK {
-            return Err(native::last_error(self.root).unwrap_or_else(|| format!("status {s}")));
+            let why = native::last_error(self.root).unwrap_or_else(|| format!("status {s}"));
+            return Err(if s == status::DENIED {
+                NotLoaded::Off(why)
+            } else {
+                NotLoaded::Failed(why)
+            });
         }
         guest.set_child(child);
         self.translations(guest);
@@ -643,6 +671,14 @@ impl Layer {
         state
     }
 
+    /// Takes a stopped guest off the list.
+    fn remove(&self, guest: &Arc<Guest>) {
+        self.guests
+            .write()
+            .unwrap_or_else(PoisonError::into_inner)
+            .retain(|g| !Arc::ptr_eq(g, guest));
+    }
+
     /// Compiles the files that need it on another thread and does `action` again after that;
     /// false when nothing needs it: compiling takes seconds, which no tick should wait for.
     fn compile_first(&self, paths: impl Iterator<Item = PathBuf>, action: Action) -> bool {
@@ -702,10 +738,7 @@ impl Layer {
             });
             let state = old.as_ref().and_then(|g| {
                 let state = self.stop(g, ctx, true);
-                self.guests
-                    .write()
-                    .unwrap_or_else(PoisonError::into_inner)
-                    .retain(|x| !Arc::ptr_eq(x, g));
+                self.remove(g);
                 state
             });
             let Some(path) = path else {
@@ -729,7 +762,8 @@ impl Layer {
     ) {
         match self.load_file(path, state, ctx) {
             Ok(g) => reply.send(&command::text::started(&g)),
-            Err(e) => {
+            Err(NotLoaded::Off(why)) => reply.send(&command::text::failed(name, &why)),
+            Err(NotLoaded::Failed(e)) => {
                 native::error(&format!("{}: not loaded: {e}", path.display()));
                 reply.send(&command::text::failed(name, &e));
             }
@@ -781,6 +815,8 @@ impl Layer {
     fn run_action(&self, action: Action, ctx: Ctx) {
         match action {
             Action::Teardown(id) => self.teardown(&id, ctx),
+            Action::TurnOff(id, reply) => self.turn_off(&id, ctx, reply),
+            Action::TurnOn(id, reply) => self.turn_on(id, ctx, reply),
             Action::Reload(id, reply) => {
                 let id = id.map(|name| self.find(&name).map_or(name, |(id, _)| id));
                 let mut restarts = self.restarts.lock().unwrap_or_else(PoisonError::into_inner);
@@ -954,8 +990,12 @@ unsafe extern "C" fn plugin_load(root: *const HostRoot, plugin: PluginId) -> Sta
         match init(root, plugin) {
             Ok(layer) => {
                 command::register(layer);
+                layer.offer_switches();
                 for (id, path) in layer.present() {
-                    if let Err(e) = layer.load_file(&path, None, core::ptr::null_mut()) {
+                    // The server names the ones that are off itself.
+                    if let Err(NotLoaded::Failed(e)) =
+                        layer.load_file(&path, None, core::ptr::null_mut())
+                    {
                         native::error(&format!("{id}: not loaded: {e}"));
                     }
                 }
@@ -1005,6 +1045,7 @@ fn init(root: &'static HostRoot, plugin: PluginId) -> Result<&'static Layer, Str
         files: Mutex::new(files),
         ids: Mutex::default(),
         restarts: Mutex::default(),
+        switches: switch::Switches::default(),
         actions: Mutex::new(Vec::new()),
         queued: AtomicBool::new(false),
         enabled: AtomicBool::new(false),
@@ -1030,11 +1071,7 @@ unsafe extern "C" fn plugin_enable(ctx: Ctx) -> Status {
             if let Err(e) = layer.enable_guest(g, ctx) {
                 native::error(&format!("{}: not started: {e}", g.id));
                 layer.stop(g, ctx, false);
-                layer
-                    .guests
-                    .write()
-                    .unwrap_or_else(PoisonError::into_inner)
-                    .retain(|x| !Arc::ptr_eq(x, g));
+                layer.remove(g);
             }
         }
         status::OK

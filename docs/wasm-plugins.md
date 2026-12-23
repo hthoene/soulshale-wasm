@@ -198,12 +198,17 @@ these restarts, only operators can join
 | `/wasm` or `/wasm list` | The plugins, coloured by state; click one for details |
 | `/wasm info <id>` | Its state, memory, deadlines, calls, time and capabilities |
 | `/wasm reload [<id>]` | Loads a plugin again from its file (keeping its state if it supports that); without an id: every plugin and every new file |
-| `/wasm disable <id>` | Pauses a plugin: its handlers, tasks and commands are skipped |
-| `/wasm enable <id>` | Resumes it |
+| `/wasm disable <id>` | Pauses a plugin until the next start: its handlers, tasks and commands are skipped |
+| `/wasm enable <id>` | Resumes it, also one that was turned off with `/soulshale plugins disable` |
 | `/wasm grant <id> <capability>` | Grants a capability and reloads the plugin; its commands work at once |
 | `/wasm approve <file>` | Gives a waiting file the id it asks for, with the grants and the folder of that id |
 
 The commands need permission level 3.
+
+To turn a plugin off **for good**, use `/soulshale plugins disable <id>` (level 4): it is stopped and
+stays off after a restart until `/soulshale plugins enable <id>` or `/wasm enable <id>`
+([Turning plugins off and on](https://github.com/hthoene/soulshale/blob/dev/docs/plugins.md#turning-plugins-off-and-on)).
+This needs a server newer than 0.1.0-beta.37.
 
 ## For plugin authors
 
