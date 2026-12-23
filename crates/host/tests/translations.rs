@@ -17,13 +17,14 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::{Arc, Mutex, PoisonError};
 
+use common::fresh;
 use soulshale_abi::events::event;
 use soulshale_abi::network as net;
 use soulshale_abi::status;
 use soulshale_nbt::{Budget, Compound, List, Tag};
 use soulshale_plugin_host::{
     Around, GameEvent, NoWorlds, PacketInterest, PacketProtocol, Peer, PluginHost, Protocol,
-    Settings, Verdict, loader,
+    Settings, Verdict,
 };
 
 /// What the server and its plugins log.
@@ -108,28 +109,6 @@ fn shown(tag: &Tag, out: &mut String) {
     }
 }
 
-/// Builds the layer's library (the native plugin) into a target folder of its own (the test
-/// itself runs from the workspace's), without debug information: the host loads libraries of
-/// at most 512 MiB.
-fn layer_library() -> PathBuf {
-    let target = std::env::var_os("CARGO_TARGET_DIR")
-        .map_or_else(|| common::repo().join("target"), PathBuf::from)
-        .join("layer-tests");
-    let cargo = std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
-    let built = Command::new(cargo)
-        .current_dir(common::repo())
-        .env("CARGO_PROFILE_DEV_DEBUG", "0")
-        .args(["build", "-q", "-p", "soulshale-wasm", "--target-dir"])
-        .arg(&target)
-        .status()
-        .expect("run cargo")
-        .success();
-    assert!(built, "building the layer failed");
-    target
-        .join("debug")
-        .join(loader::library_file("soulshale_wasm"))
-}
-
 /// Runs the tool `soulshale-wasm`; the plugins it builds go to the guests' target folder.
 fn tool(args: &[&str]) -> String {
     let target = std::env::var_os("CARGO_TARGET_DIR")
@@ -161,23 +140,9 @@ fn tool(args: &[&str]) -> String {
     text
 }
 
-/// A fresh folder of this process.
-fn fresh(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("soulshale-wasm-{name}-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
-    std::fs::create_dir_all(&dir).unwrap();
-    dir
-}
-
 /// Puts the layer into `plugins`, and the plugin `wasm` into the layer's folder.
 fn install_layer(plugins: &Path, wasm: &Path) {
-    let library = layer_library();
-    let package = plugins.join("wasm-layer");
-    std::fs::create_dir_all(&package).unwrap();
-    std::fs::create_dir_all(plugins.join("wasm")).unwrap();
-    let manifest = common::repo().join("package/plugin.toml");
-    std::fs::copy(manifest, package.join("plugin.toml")).unwrap();
-    std::fs::copy(&library, package.join(library.file_name().unwrap())).unwrap();
+    common::install_layer(plugins);
     std::fs::copy(wasm, plugins.join("wasm").join(wasm.file_name().unwrap())).unwrap();
 }
 

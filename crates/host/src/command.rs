@@ -598,8 +598,9 @@ pub mod text {
             msg,
             "Skipped",
             &format!(
-                "{} re-entries, {} of other owners, {} soft deadlines",
+                "{} re-entries, {} refused, {} of other owners, {} soft deadlines",
                 st.reentry.load(Ordering::Relaxed),
+                st.refused.load(Ordering::Relaxed),
                 st.other_owner.load(Ordering::Relaxed),
                 st.soft.load(Ordering::Relaxed)
             ),

@@ -194,6 +194,7 @@ interface api {
 
     /// The value of a `soulshale.toml` rule as TOML text (e.g.
     /// `chat.max-pending-messages`).
+    /// Also in `load`.
     server-rule: func(name: string) -> result<string, error>;
 
     /// The key of a name (`minecraft:stone`; without a namespace `minecraft`): the same key
@@ -244,21 +245,26 @@ interface api {
     data-packs: func() -> result<list<string>, error>;
 
     /// Static facts of a block type; `status::NOT_FOUND` for an unknown block.
+    /// Also in `load`.
     block-type: func(block: u32) -> result<block-type-info, error>;
 
     /// Static facts of an item type; `status::NOT_FOUND` for an unknown item.
+    /// Also in `load`.
     item-type: func(item: u32) -> result<item-type-info, error>;
 
     /// Since 1.1. Static facts of a block state (light, map colour, piston reaction,
     /// sounds, flags), as `BlockData` reports them.
+    /// Also in `load`.
     block-state-info: func(state: u32) -> result<block-state-info-record, error>;
 
     /// Since 1.3. Static facts of an entity type (`minecraft:entity_type`);
     /// `status::NOT_FOUND` for an unknown type.
+    /// Also in `load`.
     entity-type: func(kind: u32) -> result<entity-type-info, error>;
 
     /// Since 1.3. Static facts of an attribute (`minecraft:attribute`);
     /// `status::NOT_FOUND` for an unknown attribute.
+    /// Also in `load`.
     attribute: func(attribute: u32) -> result<attribute-info, error>;
 
     /// Since 1.7. Changes entries of a data-driven registry before it is frozen (Paper's

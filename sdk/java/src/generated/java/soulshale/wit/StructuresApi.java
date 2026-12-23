@@ -109,7 +109,7 @@ public final class StructuresApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:structures/api@2.0.0", name = "load")
+    @org.teavm.interop.Import(module = "soulshale:structures/api@2.1.0", name = "load")
     private static native void load$(int p0, int p1, int p2);
 
     /**
@@ -140,7 +140,7 @@ public final class StructuresApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:structures/api@2.0.0", name = "save")
+    @org.teavm.interop.Import(module = "soulshale:structures/api@2.1.0", name = "save")
     private static native void save$(long p0, int p1);
 
     /**
@@ -168,7 +168,7 @@ public final class StructuresApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:structures/api@2.0.0", name = "find")
+    @org.teavm.interop.Import(module = "soulshale:structures/api@2.1.0", name = "find")
     private static native void find$(int p0, int p1, int p2);
 
     /**
@@ -200,14 +200,15 @@ public final class StructuresApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:structures/api@2.0.0", name = "capture")
+    @org.teavm.interop.Import(module = "soulshale:structures/api@2.1.0", name = "capture")
     private static native void capture$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9);
 
     /**
      * A template of the blocks (with their block entities' data) of an area of a world,
      * structure voids left out, and with `capture_flag::ENTITIES` of the entities in it
      * (players excepted), as a structure block saves it; writes its handle. The world is
-     * not changed.
+     * not changed, but it waits for the whole call, roughly 0.2 µs per block of the area:
+     * `soulshale.chunks` reads large areas chunk by chunk.
      */
     public static long capture(soulshale.wit.CoreTypes.WorldHandle world, soulshale.wit.CoreTypes.BlockBox area, int flags) {
         long m = soulshale.internal.Canon.mark();
@@ -230,7 +231,7 @@ public final class StructuresApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:structures/api@2.0.0", name = "place")
+    @org.teavm.interop.Import(module = "soulshale:structures/api@2.1.0", name = "place")
     private static native void place$(int p0, int p1, long p2, int p3, int p4, int p5, int p6, int p7, float p8, long p9, int p10, int p11, int p12);
 
     /**
@@ -238,7 +239,9 @@ public final class StructuresApi {
      * entities' data (what a block there held before is cleared, not dropped), entities
      * with new UUIDs, neighbours updated. Only loaded chunks change. Writes whether
      * anything was placed. `status::INVALID` for an unknown rotation, mirror or
-     * palette, or an integrity outside 0 to 1.
+     * palette, or an integrity outside 0 to 1. The world waits for the whole call, roughly
+     * 0.3 to 0.6 µs per block: `Structures::place_begin` places a large template in
+     * parts.
      */
     public static boolean place(soulshale.wit.CoreTypes.WorldHandle world, long template, soulshale.wit.StructuresApi.PlaceSpec spec) {
         long m = soulshale.internal.Canon.mark();
@@ -261,7 +264,7 @@ public final class StructuresApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:structures/api@2.0.0", name = "info")
+    @org.teavm.interop.Import(module = "soulshale:structures/api@2.1.0", name = "info")
     private static native void info$(long p0, int p1);
 
     /**
@@ -302,7 +305,7 @@ public final class StructuresApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:structures/api@2.0.0", name = "release")
+    @org.teavm.interop.Import(module = "soulshale:structures/api@2.1.0", name = "release")
     private static native void release$(long p0, int p1);
 
     /**
@@ -327,7 +330,7 @@ public final class StructuresApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:structures/api@2.0.0", name = "store")
+    @org.teavm.interop.Import(module = "soulshale:structures/api@2.1.0", name = "store")
     private static native void store$(int p0, int p1, long p2, int p3, int p4);
 
     /**
@@ -357,7 +360,7 @@ public final class StructuresApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:structures/api@2.0.0", name = "forget")
+    @org.teavm.interop.Import(module = "soulshale:structures/api@2.1.0", name = "forget")
     private static native void forget$(int p0, int p1, int p2, int p3);
 
     /**
@@ -379,6 +382,99 @@ public final class StructuresApi {
                 String t8 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t7).getInt(), org.teavm.interop.Address.fromInt(t7 + 4).getInt());
                 soulshale.wit.CoreTypes.Error t9 = new soulshale.wit.CoreTypes.Error(t6, t8);
                 throw new soulshale.SoulshaleException(t9.code, t9.message);
+            }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:structures/api@2.1.0", name = "place-begin")
+    private static native void placeBegin$(int p0, int p1, long p2, int p3, int p4, int p5, int p6, int p7, float p8, long p9, int p10, int p11, int p12);
+
+    /**
+     * Since 1.1. Begins to place a template in parts, so that the world does not wait for
+     * all of it: copies the loaded chunks it goes to and plans the placement on a thread
+     * of the server; writes the placement's handle for `Structures::place_part`, to be freed with
+     * `Structures::place_release`. The
+     * world does not change yet. Fails as `Structures::place` does, and with
+     * `status::LIMIT` while too many placements are held.
+     */
+    public static long placeBegin(soulshale.wit.CoreTypes.WorldHandle world, long template, soulshale.wit.StructuresApi.PlaceSpec spec) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(24, 8);
+            placeBegin$(world.index, world.generation, template, spec.pos.x, spec.pos.y, spec.pos.z, spec.rotation, spec.mirror, spec.integrity, spec.seed, spec.flags, spec.palette, t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 8;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 8;
+            return org.teavm.interop.Address.fromInt(t8).getLong();
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:structures/api@2.1.0", name = "place-part")
+    private static native void placePart$(int p0, int p1, long p2, int p3, int p4);
+
+    /**
+     * Since 1.1. Places the next part of a placement in its world: about `max_blocks`
+     * blocks, or entities once the blocks are done. Writes whether the placement is
+     * complete; otherwise call it again, e.g. in the next tick. Changes nothing while the placement is still being planned. All parts together
+     * do what one `Structures::place` does, in the same order (full blocks from the
+     * bottom up, then the others, then fluids and connections, entities last), however
+     * they are cut. The world goes on between two parts: fluids and falling blocks move
+     * (`place_flag::STRICT` keeps them still), and a block changed meanwhile that the
+     * placement would only connect or fill with water is not put back.
+     * `status::INVALID` for no blocks or another world.
+     */
+    public static boolean placePart(soulshale.wit.CoreTypes.WorldHandle world, long placement, int maxBlocks) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            placePart$(world.index, world.generation, placement, maxBlocks, t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return (org.teavm.interop.Address.fromInt(t8).getByte() != 0);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:structures/api@2.1.0", name = "place-release")
+    private static native void placeRelease$(long p0, int p1);
+
+    /**
+     * Since 1.1. Frees a placement's handle, complete or not: what it placed stays, the
+     * rest is not placed.
+     */
+    public static void placeRelease(long placement) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            placeRelease$(placement, t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
             }
         } finally {
             soulshale.internal.Canon.release(m);

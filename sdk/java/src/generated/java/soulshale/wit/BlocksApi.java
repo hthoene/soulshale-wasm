@@ -264,6 +264,7 @@ public final class BlocksApi {
 
     /**
      * The state of a text (`minecraft:stone`, `minecraft:oak_log[axis=x]`).
+     * Also in `load`.
      */
     public static int parseState(String text) {
         long m = soulshale.internal.Canon.mark();
@@ -293,6 +294,7 @@ public final class BlocksApi {
 
     /**
      * The text of a state, e.g. `minecraft:oak_log[axis=y]`.
+     * Also in `load`.
      */
     public static String stateText(int state) {
         long m = soulshale.internal.Canon.mark();
@@ -320,6 +322,7 @@ public final class BlocksApi {
 
     /**
      * The block type of a state.
+     * Also in `load`.
      */
     public static int stateType(int state) {
         long m = soulshale.internal.Canon.mark();
@@ -932,6 +935,7 @@ public final class BlocksApi {
     /**
      * Since 1.4. Whether a face of a state gives a support (`isFaceSturdy` on an empty
      * level; `face` from `face`, `support` from `support_type`).
+     * Also in `load`.
      */
     public static boolean faceSturdy(int state, int face, int support) {
         long m = soulshale.internal.Canon.mark();
@@ -961,6 +965,7 @@ public final class BlocksApi {
      * Since 1.4. The collision boxes of a state at `pos` without an entity
      * (`getCollisionShape`), relative to the block's corner: the random offset of bamboo
      * and pointed dripstone at `pos` included.
+     * Also in `load`.
      */
     public static java.util.List<soulshale.wit.CoreTypes.Aabb> stateShape(int state, soulshale.wit.CoreTypes.BlockPos pos) {
         long m = soulshale.internal.Canon.mark();
@@ -1607,6 +1612,7 @@ public final class BlocksApi {
      * Since 1.14. The outline (selection) boxes of a state at `pos` without an entity
      * (`getShape`, Bukkit's `Block.getBoundingBox`), relative to the block's corner: the
      * random offset of flowers and other offset outlines at `pos` included.
+     * Also in `load`.
      */
     public static java.util.List<soulshale.wit.CoreTypes.Aabb> stateOutline(int state, soulshale.wit.CoreTypes.BlockPos pos) {
         long m = soulshale.internal.Canon.mark();

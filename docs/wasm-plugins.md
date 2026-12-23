@@ -576,6 +576,10 @@ gives the pattern for them. The `hello` example answers `/hello` this way.
   `CraftPrepareEvent`.
 - **Re-entry:** while the plugin runs on a thread, a callback of it on the same thread (an
   event it causes itself) is skipped.
+- **Events the plugin cannot decide:** in rare cases a handler waits for something that itself
+  waits for another event of the plugin (a third thread changes the world the handler lent while
+  it waits). That event is cancelled, as nobody could ask the plugin. The console says so once;
+  `/wasm info` counts them as "refused".
 - **Threads:** a plugin has no threads of its own. Its calls run one at a time, in every
   world. With `threading = "per-owner"`, it gets one instance per world (and one for the
   server), which run in parallel. Each instance runs `load` and `enable` once. Registrations

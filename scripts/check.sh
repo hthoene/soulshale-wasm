@@ -20,7 +20,8 @@ sdk_tests=_plugin_runs_as_a_component
 run_tests() {
     cargo test --locked --workspace --exclude soulshale-wasm-guest \
         --exclude soulshale-wasm-example-hello --exclude soulshale-wasm-conformance \
-        --exclude soulshale-wasm-test-hostile --no-fail-fast "$@"
+        --exclude soulshale-wasm-test-hostile --exclude soulshale-wasm-test-worlds \
+        --no-fail-fast "$@"
 }
 
 lint() {

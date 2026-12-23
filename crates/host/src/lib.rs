@@ -35,6 +35,7 @@ mod clean;
 mod command;
 mod domain;
 mod engine;
+mod enter;
 mod files;
 mod folder;
 mod guard;
@@ -46,6 +47,7 @@ mod perms;
 mod quota;
 mod rt;
 mod scan;
+mod server_wait;
 mod state;
 mod switch;
 mod wait;
@@ -124,6 +126,8 @@ pub struct Layer {
     /// The native tables of the interfaces guests reach.
     pub tables: glue::Tables,
     hosting: &'static Hosting,
+    /// `soulshale.hosting` with the waits for a held domain; none on a server before 1.4.
+    pub(crate) locks: Option<&'static Hosting>,
     scheduler: &'static Scheduler,
     /// `plugins/wasm/`.
     pub dir: PathBuf,
@@ -181,6 +185,11 @@ impl Layer {
             owner::EXCLUSIVE => Hold::Exclusive,
             _ => Hold::Owner(OwnerKey::Global),
         }
+    }
+
+    /// What an entry with `ctx` holds on this thread: inside a guest call, what that holds.
+    pub(crate) fn hold_now(&self, ctx: Ctx) -> Hold {
+        domain::current().unwrap_or_else(|| self.hold_of(ctx))
     }
 
     /// Counts the time a tick waited for the guest with a child id.
@@ -537,7 +546,7 @@ impl Layer {
         if let Err(e) = r {
             guest.mark_stopped();
             guest.set_status(GuestStatus::Removed);
-            guest.drop_instances();
+            guest.drop_instances(ctx);
             if guest.child() != 0 {
                 // SAFETY: the host's table.
                 let _ = unsafe { (self.hosting.remove_child)(self.id, guest.child()) };
@@ -661,7 +670,7 @@ impl Layer {
             guest.set_status(GuestStatus::Removed);
         }
         self.child_state(guest.child(), child_state::DISABLED);
-        guest.drop_instances();
+        guest.drop_instances(ctx);
         if guest.child() != 0 {
             // SAFETY: the host's table.
             let _ = unsafe { (self.hosting.remove_child)(self.id, guest.child()) };
@@ -777,7 +786,7 @@ impl Layer {
             return;
         };
         if g.guards() {
-            g.drop_instances();
+            g.drop_instances(ctx);
             native::warn(&format!(
                 "{id} is crashed: {} stay cancelled until it runs again",
                 g.manifest.cancel_on_crash.join(", ")
@@ -1017,6 +1026,8 @@ fn init(root: &'static HostRoot, plugin: PluginId) -> Result<&'static Layer, Str
     let hosting = unsafe { native::interface::<Hosting>(root, plugin, "soulshale.hosting", 1) }
         .ok_or("the server lacks soulshale.hosting 2.1 (update the server)")?;
     // SAFETY: as above.
+    let locks = unsafe { native::interface::<Hosting>(root, plugin, "soulshale.hosting", 4) };
+    // SAFETY: as above.
     let scheduler =
         unsafe { native::interface::<Scheduler>(root, plugin, "soulshale.scheduler", 0) }
             .ok_or("the server lacks soulshale.scheduler")?;
@@ -1037,6 +1048,7 @@ fn init(root: &'static HostRoot, plugin: PluginId) -> Result<&'static Layer, Str
         id: plugin,
         tables,
         hosting,
+        locks,
         scheduler,
         dir,
         domains: Domains::default(),

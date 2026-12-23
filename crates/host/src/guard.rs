@@ -219,15 +219,16 @@ pub fn closed_kinds(names: &[String]) -> Result<Vec<u32>, String> {
 }
 
 /// The result of a handler of an event: the event of a guest that crashed (now or before) is
-/// cancelled when its manifest wants that, as far as the guest could cancel it itself.
+/// cancelled when its manifest wants that, as far as the guest could cancel it itself. So is one
+/// the guest could not be asked about ([`Fail::refused`]), whatever its manifest says.
 pub fn handled(
     user: *mut c_void,
     event: *mut EventHeader,
     r: Result<(), Fail>,
 ) -> Result<(), Fail> {
-    if r.is_ok() {
+    let Err(fail) = &r else {
         return r;
-    }
+    };
     // SAFETY: the host passes back the user data of the registration, and the record of the
     // running event, exclusive to its handler.
     let (Some(cb), Some(header)) = (unsafe { user.cast::<Callback>().as_ref() }, unsafe {
@@ -237,7 +238,7 @@ pub fn handled(
     };
     let guest = &cb.guest;
     let kind = header.kind;
-    if !guest.guards() {
+    if !fail.refused && !guest.guards() {
         return r;
     }
     let has = |capability: &str| guest.granted.iter().any(|c| c == capability);
@@ -247,8 +248,12 @@ pub fn handled(
         && GUARDED_EVENTS
             .iter()
             .all(|(k, capability, _)| *k != kind || has(capability));
-    if guest.closed.contains(&kind) && may && !own_line(kind, event) {
+    let wanted = fail.refused || guest.closed.contains(&kind);
+    if wanted && may && !own_line(kind, event) {
         header.cancelled = 1;
+    }
+    if fail.refused {
+        guest.tell_refused(kind);
     }
     Ok(())
 }

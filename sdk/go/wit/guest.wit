@@ -1600,7 +1600,7 @@ world plugin {
     import soulshale:raids/api@2.0.0;
     import soulshale:maps/api@2.0.0;
     import soulshale:client/api@2.2.0;
-    import soulshale:structures/api@2.0.0;
+    import soulshale:structures/api@2.1.0;
     import soulshale:trim/api@2.0.0;
     import soulshale:services/api@2.1.0;
     import soulshale:audio/api@2.0.0;
