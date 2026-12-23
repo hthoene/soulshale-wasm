@@ -259,6 +259,10 @@ impl Entry<'_> {
             Some(f) => self.call(&f, ()).map_or_else(|f| f.message, |(m,)| m),
             None => format!("status {code}"),
         };
+        if !message.is_empty() {
+            let log = &self.state().log;
+            log.write(log_level::ERROR, &format!("a callback failed: {message}"));
+        }
         Fail::new(code, message)
     }
 }

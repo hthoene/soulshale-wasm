@@ -161,5 +161,11 @@ fn a_guest_needs_approval_for_what_an_operator_does() {
     assert_eq!(common::wasm_command(7, &grant), 1);
     run_tasks(global());
     assert_eq!(child("renamed").unwrap().state, child_state::ENABLED);
+    // Approved before its first load.
+    let packed = install(&dir, &wasm, "fresh", &["commands.console"], |_| {});
+    std::fs::rename(packed, dir.join("download-8.wasm")).unwrap();
+    let grant = [("plugin", "fresh"), ("capability", "commands.console")];
+    assert_eq!(common::wasm_command(7, &grant), 1);
+    run_until(|| child("fresh").is_some_and(|c| c.state == child_state::ENABLED));
     common::stop();
 }

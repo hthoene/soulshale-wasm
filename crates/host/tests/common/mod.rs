@@ -568,6 +568,11 @@ pub fn chat(ctx: Ctx, message: &str) -> Vec<(PluginId, bool)> {
     for s in subs {
         // SAFETY: the handler's own function and data; the record lives for the call.
         let _ = unsafe { (s.spec.run)(s.spec.user, ctx, &raw mut e.header) };
+        let size = soulshale_abi::size_of::<PlayerTextEvent>();
+        assert_eq!(
+            e.header.size, size,
+            "the next handler gets the whole record"
+        );
         after.push((s.plugin, e.header.cancelled != 0));
     }
     after
@@ -576,7 +581,7 @@ pub fn chat(ctx: Ctx, message: &str) -> Vec<(PluginId, bool)> {
 /// Calls every handler of the event's kind with it.
 fn fire(e: *mut EventHeader) {
     // SAFETY: the caller's record.
-    let kind = unsafe { (*e).kind };
+    let EventHeader { kind, size, .. } = unsafe { *e };
     let subs: Vec<Sub> = host()
         .subs
         .iter()
@@ -586,6 +591,9 @@ fn fire(e: *mut EventHeader) {
     for s in subs {
         // SAFETY: the handler's own function and data; the record lives for the call.
         let _ = unsafe { (s.spec.run)(s.spec.user, global(), e) };
+        // SAFETY: as above.
+        let after = unsafe { (*e).size };
+        assert_eq!(after, size, "the next handler gets the whole record");
     }
 }
 

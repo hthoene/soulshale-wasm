@@ -407,6 +407,19 @@ impl Layer {
             })
     }
 
+    /// Lets a file that never ran have its id before the id gets its first grant: after that
+    /// the id would count as another file's. A refusal comes when the file loads.
+    pub fn claim_new(&self, id: &str, path: &Path) {
+        if self.guest(id).is_none()
+            && let Ok(bytes) = self.read_file(path)
+        {
+            let perms = self.perms.lock().unwrap_or_else(PoisonError::into_inner);
+            let ask = perms.ask_on_update();
+            drop(perms);
+            let _ = self.claim(id, path, &sha256_hex(&bytes), ask);
+        }
+    }
+
     /// Loads a guest file: checks its manifest and grants, compiles it, makes its child and
     /// instance, and runs its `load` (and `enable` once the layer runs).
     fn load_file(

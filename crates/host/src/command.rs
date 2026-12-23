@@ -199,6 +199,9 @@ fn run(layer: &Layer, command: u32, id: &str, capability: &str, reply: Reply) ->
         cmd::ENABLE | cmd::DISABLE => return switch(layer, id, command == cmd::ENABLE, reply),
         cmd::GRANT => {
             let found = layer.find(id);
+            if let Some((id, path)) = &found {
+                layer.claim_new(id, path);
+            }
             let id = found.as_ref().map_or(id, |(id, _)| id.as_str());
             let granted = layer
                 .perms
