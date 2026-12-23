@@ -6,12 +6,12 @@
 //     soulshale:ai@2.1.0
 //     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:blocks@2.16.0
+//     soulshale:blocks@2.17.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.6.0
 //     soulshale:players@2.26.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.9.0
+//     soulshale:commands@2.10.0
 //     soulshale:data@2.8.0
 //     soulshale:entities@2.28.0
 //     soulshale:events@2.64.0
