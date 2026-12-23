@@ -820,7 +820,7 @@ interface api {
         header: event-header,
         /// The player.
         player: uuid,
-        /// The beacon.
+        /// The beacon; in a menu a plugin opened without one, the player's block.
         pos: block-pos,
         /// The primary effect (`key::NONE` for none); changeable.
         primary: u32,
@@ -1598,7 +1598,7 @@ interface api {
         header: event-header,
         /// The player.
         player: uuid,
-        /// The enchanting table.
+        /// The enchanting table; in a menu a plugin opened without one, the player's block.
         pos: block-pos,
         /// The item. Since 1.53 changeable (write another stack, which the host copies, or
         /// change this one); a changed item is put into its slot even when the event is
@@ -1627,7 +1627,7 @@ interface api {
         header: event-header,
         /// The player.
         player: uuid,
-        /// The enchanting table.
+        /// The enchanting table; in a menu a plugin opened without one, the player's block.
         pos: block-pos,
         /// The item.
         item: u64,
@@ -2850,14 +2850,15 @@ interface api {
         header: event-header,
         /// The player.
         player: uuid,
-        /// The merchant.
+        /// The merchant (`Uuid::NIL` for a plugin's merchant).
         merchant: uuid,
         /// The trade's index.
         index: s32,
         /// The trade as Vanilla's offer SNBT (`buy`, `buyB`, `sell`, `uses`, `maxUses`,
         /// `rewardExp`, `xp`, `priceMultiplier`, `specialPrice`, `demand`).
         trade: string,
-        /// Whether the trade gives experience; changeable.
+        /// Whether the trade gives experience (at first not with a plugin's merchant);
+        /// changeable.
         reward-exp: bool,
         /// Whether the trade counts as a use; changeable.
         increase-uses: bool,

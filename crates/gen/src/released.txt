@@ -1641,3 +1641,4 @@ record soulshale:commands/taken-command name: string, owner: string, given: stri
 func soulshale:commands/api/taken-commands func() -> result<list<taken-command>, error>
 func soulshale:players/api/can-see func(viewer: uuid, entity: uuid) -> result<bool, error>
 func soulshale:players/api/hidden-from func(viewer: uuid) -> result<list<uuid>, error>
+func soulshale:inventories/api/set-container-max-stack func(container: u64, max: u32) -> result<_, error>

@@ -1097,7 +1097,7 @@ public final class EventsApi {
          */
         public soulshale.wit.CoreTypes.Uuid player;
         /**
-         * The beacon.
+         * The beacon; in a menu a plugin opened without one, the player's block.
          */
         public soulshale.wit.CoreTypes.BlockPos pos;
         /**
@@ -3213,7 +3213,7 @@ public final class EventsApi {
          */
         public soulshale.wit.CoreTypes.Uuid player;
         /**
-         * The enchanting table.
+         * The enchanting table; in a menu a plugin opened without one, the player's block.
          */
         public soulshale.wit.CoreTypes.BlockPos pos;
         /**
@@ -3299,7 +3299,7 @@ public final class EventsApi {
          */
         public soulshale.wit.CoreTypes.Uuid player;
         /**
-         * The enchanting table.
+         * The enchanting table; in a menu a plugin opened without one, the player's block.
          */
         public soulshale.wit.CoreTypes.BlockPos pos;
         /**
@@ -6580,7 +6580,7 @@ public final class EventsApi {
          */
         public soulshale.wit.CoreTypes.Uuid player;
         /**
-         * The merchant.
+         * The merchant (`Uuid::NIL` for a plugin's merchant).
          */
         public soulshale.wit.CoreTypes.Uuid merchant;
         /**
@@ -6593,7 +6593,8 @@ public final class EventsApi {
          */
         public String trade;
         /**
-         * Whether the trade gives experience; changeable.
+         * Whether the trade gives experience (at first not with a plugin's merchant);
+         * changeable.
          */
         public boolean rewardExp;
         /**

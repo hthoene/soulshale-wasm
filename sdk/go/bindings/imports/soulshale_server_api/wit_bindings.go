@@ -24,7 +24,7 @@
 //     soulshale:server@2.12.0
 //     soulshale:worlds@2.21.0
 //     soulshale:items@2.3.0
-//     soulshale:inventories@2.10.0
+//     soulshale:inventories@2.11.0
 //     soulshale:menu-targets@2.2.0
 //     soulshale:menu-storage@2.1.0
 //     soulshale:recipes@2.4.0

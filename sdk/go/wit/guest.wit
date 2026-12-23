@@ -1608,7 +1608,7 @@ world plugin {
     import soulshale:blocks/api@2.17.0;
     import soulshale:chunks/api@2.6.0;
     import soulshale:items/api@2.3.0;
-    import soulshale:inventories/api@2.10.0;
+    import soulshale:inventories/api@2.11.0;
     import soulshale:menu-targets/api@2.2.0;
     import soulshale:menu-storage/api@2.1.0;
     import soulshale:recipes/api@2.4.0;
