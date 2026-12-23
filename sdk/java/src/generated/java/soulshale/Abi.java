@@ -363,6 +363,12 @@ public final class Abi {
         public static final int CLEAR_EXIT_PORTAL = 14;
         /** {@code block_prop::CLEAR_FLOWER} */
         public static final int CLEAR_FLOWER = 15;
+        /** {@code block_prop::LOOT_SEED} */
+        public static final int LOOT_SEED = 16;
+        /** {@code block_prop::LOOT_LAST_FILLED} */
+        public static final int LOOT_LAST_FILLED = 17;
+        /** {@code block_prop::LOOT_NEXT_REFILL} */
+        public static final int LOOT_NEXT_REFILL = 18;
     }
 
     /** The constants {@code block_state::…}. */
@@ -1144,6 +1150,8 @@ public final class Abi {
         public static final int HOOK_RESET = 96;
         /** {@code entity_action::HOOK_RETRIEVE} */
         public static final int HOOK_RETRIEVE = 97;
+        /** {@code entity_action::COMMAND_BLOCK_NAME} */
+        public static final int COMMAND_BLOCK_NAME = 98;
         /** {@code entity_action::COMBAT_ENTRIES} */
         public static final int COMBAT_ENTRIES = 80;
         /** {@code entity_action::COMBAT_DEATH_MESSAGE} */
@@ -1320,6 +1328,8 @@ public final class Abi {
         public static final int BLOCK_COMMAND = 325;
         /** {@code event::PLAYER_RESPAWN_LOCATION} */
         public static final int PLAYER_RESPAWN_LOCATION = 326;
+        /** {@code event::COMMAND_MESSAGE} */
+        public static final int COMMAND_MESSAGE = 327;
         /** {@code event::PLAYER_FOOD_LEVEL_CHANGE} */
         public static final int PLAYER_FOOD_LEVEL_CHANGE = 291;
         /** {@code event::PLAYER_BUCKET} */
@@ -1458,6 +1468,8 @@ public final class Abi {
         public static final int PLAYER_NATURAL_SPAWN = 555;
         /** {@code event::ENTITY_DYING} */
         public static final int ENTITY_DYING = 556;
+        /** {@code event::ENTITY_LOAD_CROSSBOW} */
+        public static final int ENTITY_LOAD_CROSSBOW = 557;
         /** {@code event::PROJECTILE_LAUNCH} */
         public static final int PROJECTILE_LAUNCH = 769;
         /** {@code event::PROJECTILE_HIT} */
@@ -1466,6 +1478,8 @@ public final class Abi {
         public static final int POTION_SPLASH = 771;
         /** {@code event::AREA_EFFECT_CLOUD_APPLY} */
         public static final int AREA_EFFECT_CLOUD_APPLY = 772;
+        /** {@code event::POTION_WATER_SPLASH} */
+        public static final int POTION_WATER_SPLASH = 773;
         /** {@code event::VEHICLE_ENTER} */
         public static final int VEHICLE_ENTER = 1025;
         /** {@code event::VEHICLE_EXIT} */
@@ -1664,6 +1678,8 @@ public final class Abi {
         public static final int TRADE_RESULT_UPDATE = 1576;
         /** {@code event::MENU_LOCK} */
         public static final int MENU_LOCK = 1577;
+        /** {@code event::ITEM_CRAFTED} */
+        public static final int ITEM_CRAFTED = 1578;
         /** {@code event::CHUNK_LOAD} */
         public static final int CHUNK_LOAD = 1793;
         /** {@code event::CHUNK_UNLOAD} */
@@ -1748,6 +1764,8 @@ public final class Abi {
         public static final int PLAYER_PICK_BLOCK = 318;
         /** {@code event::PLAYER_PICK_ENTITY} */
         public static final int PLAYER_PICK_ENTITY = 319;
+        /** {@code event::PLAYER_PICKUP_ATTEMPT} */
+        public static final int PLAYER_PICKUP_ATTEMPT = 328;
         /** {@code event::ENTITIES_LOAD} */
         public static final int ENTITIES_LOAD = 1816;
         /** {@code event::ENTITIES_UNLOAD} */
@@ -2924,6 +2942,19 @@ public final class Abi {
         public static final int NOT_OP = 3;
     }
 
+    /** The constants {@code pickup_animation::…}. */
+    public static final class PickupAnimation {
+        private PickupAnimation() {
+        }
+
+        /** {@code pickup_animation::WITH_PICKUP} */
+        public static final int WITH_PICKUP = 0;
+        /** {@code pickup_animation::ALWAYS} */
+        public static final int ALWAYS = 1;
+        /** {@code pickup_animation::NEVER} */
+        public static final int NEVER = 2;
+    }
+
     /** The constants {@code place_flag::…}. */
     public static final class PlaceFlag {
         private PlaceFlag() {
@@ -3034,6 +3065,17 @@ public final class Abi {
         public static final int ALIVE = 1;
         /** {@code position_flag::SPECTATOR} */
         public static final int SPECTATOR = 2;
+    }
+
+    /** The constants {@code potion_water::…}. */
+    public static final class PotionWater {
+        private PotionWater() {
+        }
+
+        /** {@code potion_water::EXTINGUISH} */
+        public static final int EXTINGUISH = 1;
+        /** {@code potion_water::REHYDRATE} */
+        public static final int REHYDRATE = 2;
     }
 
     /** The constants {@code power_cause::…}. */
@@ -3556,6 +3598,14 @@ public final class Abi {
         public static final int FORGET_MEMORY = 288;
         /** {@code prop::CREEPER_IGNITER} */
         public static final int CREEPER_IGNITER = 289;
+        /** {@code prop::SITTING} */
+        public static final int SITTING = 290;
+        /** {@code prop::LOOT_SEED} */
+        public static final int LOOT_SEED = 291;
+        /** {@code prop::LOOT_LAST_FILLED} */
+        public static final int LOOT_LAST_FILLED = 292;
+        /** {@code prop::LOOT_NEXT_REFILL} */
+        public static final int LOOT_NEXT_REFILL = 293;
     }
 
     /** The constants {@code protection_action::…}. */
@@ -4175,6 +4225,8 @@ public final class Abi {
         public static final int SOLE = 32;
         /** {@code subscribe_flag::NOT_SOLE} */
         public static final int NOT_SOLE = 64;
+        /** {@code subscribe_flag::BATCH_STOPS} */
+        public static final int BATCH_STOPS = 128;
     }
 
     /** The constants {@code support_type::…}. */

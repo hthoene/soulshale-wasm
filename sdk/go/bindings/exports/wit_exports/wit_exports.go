@@ -6,15 +6,15 @@
 //     soulshale:ai@2.1.0
 //     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:blocks@2.15.0
+//     soulshale:blocks@2.16.0
 //     soulshale:bossbars@2.1.0
-//     soulshale:chunks@2.5.0
-//     soulshale:players@2.25.0
+//     soulshale:chunks@2.6.0
+//     soulshale:players@2.26.0
 //     soulshale:client@2.2.0
 //     soulshale:commands@2.9.0
 //     soulshale:data@2.8.0
-//     soulshale:entities@2.25.0
-//     soulshale:events@2.51.0
+//     soulshale:entities@2.28.0
+//     soulshale:events@2.64.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:network@2.6.0
 //     soulshale:services@2.1.0
@@ -24,7 +24,7 @@
 //     soulshale:server@2.12.0
 //     soulshale:worlds@2.21.0
 //     soulshale:items@2.3.0
-//     soulshale:inventories@2.8.0
+//     soulshale:inventories@2.10.0
 //     soulshale:menu-targets@2.2.0
 //     soulshale:menu-storage@2.1.0
 //     soulshale:recipes@2.4.0
@@ -2780,6 +2780,32 @@ func wasm_export_soulshale_guest_callbacks_on_entity_dying_event(arg0 int32, arg
 	value := unsafe.Slice((*uint8)(unsafe.Pointer(arg2)), arg3)
 	witRuntime.Unpin()
 	result := export_soulshale_guest_callbacks.OnEntityDyingEvent(uint32(arg0), uint64(arg1), value)
+	return result
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#on-command-message-event
+func wasm_export_soulshale_guest_callbacks_on_command_message_event(arg0 int32, arg1 int64, arg2 uintptr, arg3 uint32) int32 {
+
+	value := unsafe.Slice((*uint8)(unsafe.Pointer(arg2)), arg3)
+	witRuntime.Unpin()
+	result := export_soulshale_guest_callbacks.OnCommandMessageEvent(uint32(arg0), uint64(arg1), value)
+	return result
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#on-load-crossbow-event
+func wasm_export_soulshale_guest_callbacks_on_load_crossbow_event(arg0 int32, arg1 int64, arg2 int32, arg3 int32, arg4 int64, arg5 int64, arg6 int32, arg7 int64, arg8 int32, arg9 int32) int32 {
+
+	result := export_soulshale_guest_callbacks.OnLoadCrossbowEvent(uint32(arg0), uint64(arg1), soulshale_events_api.LoadCrossbowEvent{Header: soulshale_core_types.EventHeader{Kind: uint32(arg2), Cancelled: uint32(arg3)}, Entity: soulshale_core_types.Uuid{Hi: uint64(arg4), Lo: uint64(arg5)}, Kind: uint32(arg6), Crossbow: uint64(arg7), Hand: uint32(arg8), Consume: (arg9 != 0)})
+	return result
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#on-pickup-attempt-event
+func wasm_export_soulshale_guest_callbacks_on_pickup_attempt_event(arg0 int32, arg1 int64, arg2 int32, arg3 int32, arg4 int64, arg5 int64, arg6 int64, arg7 int64, arg8 int32, arg9 int32, arg10 int32) int32 {
+
+	result := export_soulshale_guest_callbacks.OnPickupAttemptEvent(uint32(arg0), uint64(arg1), soulshale_events_api.PickupAttemptEvent{Header: soulshale_core_types.EventHeader{Kind: uint32(arg2), Cancelled: uint32(arg3)}, Player: soulshale_core_types.Uuid{Hi: uint64(arg4), Lo: uint64(arg5)}, ItemEntity: soulshale_core_types.Uuid{Hi: uint64(arg6), Lo: uint64(arg7)}, Amount: uint32(arg8), Fits: uint32(arg9), Animation: uint32(arg10)})
 	return result
 
 }

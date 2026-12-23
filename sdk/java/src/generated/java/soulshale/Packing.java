@@ -764,6 +764,20 @@ final class Packing {
             || changedBlockPos(a.pos, b.pos);
     }
 
+    static soulshale.wit.EventsApi.CommandMessageEvent unpackCommandMessageEvent(Reader r) {
+        soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
+        soulshale.wit.CoreTypes.Uuid f1 = unpackUuid(r);
+        String f2 = r.str();
+        int f3 = r.s32();
+        return new soulshale.wit.EventsApi.CommandMessageEvent(f0, f1, f2, f3);
+    }
+
+    static boolean changedCommandMessageEvent(soulshale.wit.EventsApi.CommandMessageEvent a, soulshale.wit.EventsApi.CommandMessageEvent b) {
+        return changedEventHeader(a.header, b.header)
+            || changedUuid(a.player, b.player)
+            || a.messageOut != b.messageOut;
+    }
+
     static soulshale.wit.EventsApi.CompostEvent unpackCompostEvent(Reader r) {
         soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
         soulshale.wit.CoreTypes.WorldHandle f1 = unpackWorldHandle(r);
@@ -1903,6 +1917,25 @@ final class Packing {
             || a.cause != b.cause;
     }
 
+    static soulshale.wit.EventsApi.LoadCrossbowEvent unpackLoadCrossbowEvent(Reader r) {
+        soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
+        soulshale.wit.CoreTypes.Uuid f1 = unpackUuid(r);
+        int f2 = r.s32();
+        long f3 = r.u64();
+        int f4 = r.s32();
+        boolean f5 = r.bool();
+        return new soulshale.wit.EventsApi.LoadCrossbowEvent(f0, f1, f2, f3, f4, f5);
+    }
+
+    static boolean changedLoadCrossbowEvent(soulshale.wit.EventsApi.LoadCrossbowEvent a, soulshale.wit.EventsApi.LoadCrossbowEvent b) {
+        return changedEventHeader(a.header, b.header)
+            || changedUuid(a.entity, b.entity)
+            || a.kind != b.kind
+            || a.crossbow != b.crossbow
+            || a.hand != b.hand
+            || a.consume != b.consume;
+    }
+
     static soulshale.wit.EventsApi.LocaleChangeEvent unpackLocaleChangeEvent(Reader r) {
         soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
         soulshale.wit.CoreTypes.Uuid f1 = unpackUuid(r);
@@ -2202,6 +2235,25 @@ final class Packing {
             || changedUuid(a.player, b.player)
             || changedUuid(a.arrow, b.arrow)
             || a.item != b.item;
+    }
+
+    static soulshale.wit.EventsApi.PickupAttemptEvent unpackPickupAttemptEvent(Reader r) {
+        soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
+        soulshale.wit.CoreTypes.Uuid f1 = unpackUuid(r);
+        soulshale.wit.CoreTypes.Uuid f2 = unpackUuid(r);
+        int f3 = r.s32();
+        int f4 = r.s32();
+        int f5 = r.s32();
+        return new soulshale.wit.EventsApi.PickupAttemptEvent(f0, f1, f2, f3, f4, f5);
+    }
+
+    static boolean changedPickupAttemptEvent(soulshale.wit.EventsApi.PickupAttemptEvent a, soulshale.wit.EventsApi.PickupAttemptEvent b) {
+        return changedEventHeader(a.header, b.header)
+            || changedUuid(a.player, b.player)
+            || changedUuid(a.itemEntity, b.itemEntity)
+            || a.amount != b.amount
+            || a.fits != b.fits
+            || a.animation != b.animation;
     }
 
     static soulshale.wit.EventsApi.PickupEvent unpackPickupEvent(Reader r) {

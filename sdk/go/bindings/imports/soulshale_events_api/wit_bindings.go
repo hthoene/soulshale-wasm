@@ -6,15 +6,15 @@
 //     soulshale:ai@2.1.0
 //     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:blocks@2.15.0
+//     soulshale:blocks@2.16.0
 //     soulshale:bossbars@2.1.0
-//     soulshale:chunks@2.5.0
-//     soulshale:players@2.25.0
+//     soulshale:chunks@2.6.0
+//     soulshale:players@2.26.0
 //     soulshale:client@2.2.0
 //     soulshale:commands@2.9.0
 //     soulshale:data@2.8.0
-//     soulshale:entities@2.25.0
-//     soulshale:events@2.51.0
+//     soulshale:entities@2.28.0
+//     soulshale:events@2.64.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:network@2.6.0
 //     soulshale:services@2.1.0
@@ -24,7 +24,7 @@
 //     soulshale:server@2.12.0
 //     soulshale:worlds@2.21.0
 //     soulshale:items@2.3.0
-//     soulshale:inventories@2.8.0
+//     soulshale:inventories@2.10.0
 //     soulshale:menu-targets@2.2.0
 //     soulshale:menu-storage@2.1.0
 //     soulshale:recipes@2.4.0
@@ -702,6 +702,18 @@ type CombustEvent struct {
 	Pos soulshale_core_types.BlockPos
 }
 
+// `COMMAND_MESSAGE`. Since 1.55.
+type CommandMessageEvent struct {
+	// Header (not cancellable).
+	Header soulshale_core_types.EventHeader
+	// The player the command runs as; nil for anything else.
+	Player soulshale_core_types.Uuid
+	// The message with its selectors resolved, as a JSON text component.
+	Message string
+	// Replaces the message.
+	MessageOut uint32
+}
+
 // `COMPOST_ITEM`.
 type CompostEvent struct {
 	// Header; cancellable.
@@ -710,11 +722,11 @@ type CompostEvent struct {
 	World soulshale_core_types.WorldHandle
 	// The composter.
 	Pos soulshale_core_types.BlockPos
-	// The villager (`Uuid::NIL` for a hopper).
+	// The villager or player (`Uuid::NIL` for a hopper).
 	Entity soulshale_core_types.Uuid
 	// The item.
 	Item uint64
-	// Whether the level rises; changeable.
+	// Whether the level rises; changeable. Before 1.52 it was set for every item.
 	Raise bool
 }
 
@@ -908,7 +920,8 @@ type DispenseEvent struct {
 	Item uint64
 }
 
-// `INVENTORY_DRAG`.
+// `INVENTORY_DRAG`: the end of a drag over two slots or more. Since 1.53 a drag over one
+// slot is the click it is run as (`INVENTORY_CLICK`).
 type DragEvent struct {
 	// Header; cancellable.
 	Header soulshale_core_types.EventHeader
@@ -916,11 +929,11 @@ type DragEvent struct {
 	Player soulshale_core_types.Uuid
 	// The menu type.
 	MenuType string
-	// The slots.
+	// The slots; since 1.53 only those that take some of the cursor's stack.
 	Slots []int32
 	// One of `drag_type`.
 	Drag uint32
-	// The cursor's stack.
+	// The cursor's stack before the drag.
 	Cursor uint64
 	// Bits of `menu_flag`.
 	Flags uint32
@@ -973,9 +986,12 @@ type EnchantEvent struct {
 	Player soulshale_core_types.Uuid
 	// The enchanting table.
 	Pos soulshale_core_types.BlockPos
-	// The item.
+	// The item. Since 1.53 changeable (write another stack, which the host copies, or
+	// change this one); a changed item is put into its slot even when the event is
+	// cancelled.
 	Item uint64
-	// The level cost.
+	// The level cost: the levels the player must have (the button takes 1 to 3 of them).
+	// Since 1.53 changeable; above the player's level nothing is enchanted.
 	Cost int32
 	// The enchantments as SNBT.
 	Enchantments string
@@ -1601,7 +1617,9 @@ type ItemMoveEvent struct {
 	To soulshale_core_types.Vec3
 	// The hopper minecart (`Uuid::NIL` for a hopper).
 	Minecart soulshale_core_types.Uuid
-	// The stack moved.
+	// The stack moved. Since 1.53 changeable: write another stack, which the host
+	// copies and puts into the target. A hopper gives one item for it; a dropper keeps
+	// its item then.
 	Item uint64
 }
 
@@ -1669,6 +1687,23 @@ type LightningEvent struct {
 	Visual bool
 	// One of `lightning_cause`.
 	Cause uint32
+}
+
+// `ENTITY_LOAD_CROSSBOW`. Since 1.52.
+type LoadCrossbowEvent struct {
+	// Header; cancellable: the crossbow stays empty and nothing is used up.
+	Header soulshale_core_types.EventHeader
+	// Who loads it.
+	Entity soulshale_core_types.Uuid
+	// Its type.
+	Kind uint32
+	// The crossbow, not loaded yet.
+	Crossbow uint64
+	// The hand holding it (`hand`).
+	Hand uint32
+	// Whether the load uses up the arrow or rocket; changeable. A projectile that cost
+	// nothing cannot be picked up, except in creative mode.
+	Consume bool
 }
 
 // `PLAYER_LOCALE_CHANGE`. Since 1.3.
@@ -1857,7 +1892,7 @@ type PhysicsEntry struct {
 	Pos soulshale_core_types.BlockPos
 	// Its state.
 	State uint32
-	// The block that changed next to it.
+	// The block that changed next to it; before 1.62 always `pos`.
 	Source soulshale_core_types.BlockPos
 	// Cancelled (in: 0; out: the handlers' decision): it keeps its state.
 	Cancelled uint32
@@ -1866,7 +1901,8 @@ type PhysicsEntry struct {
 // `BLOCK_PHYSICS_BATCH`. Since 1.29. The `BLOCK_PHYSICS` events of one block change's
 // neighbours, in the order the single events would fire, for a handler with
 // `subscribe_flag::BATCH`. Each entry is one
-// event; the world does not change between them.
+// event; the world does not change between them, unless the handler changes it
+// (`subscribe_flag::BATCH_STOPS`).
 type PhysicsBatchEvent struct {
 	// Header; `cancelled` is unused and stays 0: each entry has its own.
 	Header soulshale_core_types.EventHeader
@@ -1888,9 +1924,12 @@ type PhysicsEvent struct {
 	Pos soulshale_core_types.BlockPos
 	// Its state.
 	State uint32
-	// The block that changed next to it.
+	// The block that changed next to it; before 1.62 always `pos`. Since 1.62 it is `pos`
+	// for the update of a single block and for the event about the block itself: it
+	// changed (`source_state` is then `state`; cancelled, its neighbours keep their
+	// shapes) or it is a plant that cannot stay (cancelled, it stays).
 	Source soulshale_core_types.BlockPos
-	// That block's state.
+	// The default state of that block's type before the change.
 	SourceState uint32
 }
 
@@ -1929,6 +1968,24 @@ type PickupArrowEvent struct {
 	Arrow soulshale_core_types.Uuid
 	// The stack the player gets.
 	Item uint64
+}
+
+// `PLAYER_PICKUP_ATTEMPT`. Since 1.64.
+type PickupAttemptEvent struct {
+	// Header; cancellable.
+	Header soulshale_core_types.EventHeader
+	// The player.
+	Player soulshale_core_types.Uuid
+	// The item entity (its stack: `entities.item`).
+	ItemEntity soulshale_core_types.Uuid
+	// How many items the stack has.
+	Amount uint32
+	// How many of them fit into the inventory: 0, or more where the item belongs to
+	// somebody else.
+	Fits uint32
+	// One of `pickup_animation`; changeable: `ALWAYS` shows the item flying to the
+	// player when the event is cancelled.
+	Animation uint32
 }
 
 // `ENTITY_PICKUP_ITEM`.
@@ -2051,9 +2108,9 @@ type PlayerDeathEvent struct {
 	KeepInventory bool
 }
 
-// `PLAYER_DROP_ITEM` and `PLAYER_ITEM_CONSUME`.
+// `PLAYER_DROP_ITEM`, `PLAYER_ITEM_CONSUME` and `ITEM_CRAFTED`.
 type PlayerItemEvent struct {
-	// Header; cancellable.
+	// Header; cancellable (not for `ITEM_CRAFTED`).
 	Header soulshale_core_types.EventHeader
 	// The player.
 	Player soulshale_core_types.Uuid
@@ -3018,7 +3075,7 @@ type TransformEvent struct {
 type UnknownCommandEvent struct {
 	// Header (not cancellable).
 	Header soulshale_core_types.EventHeader
-	// The player who ran it; nil for the console.
+	// The player who ran it; nil for the console and RCON.
 	Player soulshale_core_types.Uuid
 	// The command line without `/`.
 	Command string
@@ -3154,7 +3211,7 @@ type WorldLoadEvent struct {
 	Save bool
 }
 
-//go:wasmimport soulshale:events/api@2.51.0 subscribe
+//go:wasmimport soulshale:events/api@2.64.0 subscribe
 func wasm_import_subscribe(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 int64, arg6 uintptr)
 
 func Subscribe(spec SubscribeSpec) witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -3180,7 +3237,7 @@ func Subscribe(spec SubscribeSpec) witTypes.Result[uint64, soulshale_core_types.
 
 }
 
-//go:wasmimport soulshale:events/api@2.51.0 unsubscribe
+//go:wasmimport soulshale:events/api@2.64.0 unsubscribe
 func wasm_import_unsubscribe(arg0 int64, arg1 uintptr)
 
 func Unsubscribe(handler uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -3206,7 +3263,7 @@ func Unsubscribe(handler uint64) witTypes.Result[witTypes.Unit, soulshale_core_t
 
 }
 
-//go:wasmimport soulshale:events/api@2.51.0 kind-of
+//go:wasmimport soulshale:events/api@2.64.0 kind-of
 func wasm_import_kind_of(arg0 uintptr, arg1 uint32, arg2 uintptr)
 
 func KindOf(name string) witTypes.Result[uint32, soulshale_core_types.Error] {
@@ -3234,7 +3291,7 @@ func KindOf(name string) witTypes.Result[uint32, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:events/api@2.51.0 fire
+//go:wasmimport soulshale:events/api@2.64.0 fire
 func wasm_import_fire(arg0 int32, arg1 int32, arg2 uintptr, arg3 uint32, arg4 uintptr)
 
 func Fire(ctx bool, kind uint32, data []uint8) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -3268,7 +3325,7 @@ func Fire(ctx bool, kind uint32, data []uint8) witTypes.Result[bool, soulshale_c
 
 }
 
-//go:wasmimport soulshale:events/api@2.51.0 fired-kinds
+//go:wasmimport soulshale:events/api@2.64.0 fired-kinds
 func wasm_import_fired_kinds(arg0 uintptr)
 
 func FiredKinds() witTypes.Result[[]uint32, soulshale_core_types.Error] {
@@ -3295,7 +3352,7 @@ func FiredKinds() witTypes.Result[[]uint32, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:events/api@2.51.0 take-stages
+//go:wasmimport soulshale:events/api@2.64.0 take-stages
 func wasm_import_take_stages(arg0 int32, arg1 uintptr)
 
 func TakeStages(ctx bool) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -3327,7 +3384,7 @@ func TakeStages(ctx bool) witTypes.Result[bool, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:events/api@2.51.0 fire-voice
+//go:wasmimport soulshale:events/api@2.64.0 fire-voice
 func wasm_import_fire_voice(arg0 int32, arg1 int64, arg2 int64, arg3 int32, arg4 uintptr)
 
 func FireVoice(kind uint32, player soulshale_core_types.Uuid, whispering bool) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -3359,7 +3416,7 @@ func FireVoice(kind uint32, player soulshale_core_types.Uuid, whispering bool) w
 
 }
 
-//go:wasmimport soulshale:events/api@2.51.0 set-armed
+//go:wasmimport soulshale:events/api@2.64.0 set-armed
 func wasm_import_set_armed(arg0 int64, arg1 int32, arg2 uintptr)
 
 func SetArmed(handler uint64, armed bool) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {

@@ -4102,4 +4102,51 @@ public final class GuestEventChanges {
             soulshale.internal.Canon.release(m);
         }
     }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/event-changes", name = "changed-command-message-event")
+    private static native void changedCommandMessageEvent$(int p0, int p1, long p2, long p3, int p4, int p5, int p6);
+
+    /**
+     * The changed `command-message-event` of the running event.
+     */
+    public static void changedCommandMessageEvent(soulshale.wit.EventsApi.CommandMessageEvent event) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.string(event.message);
+            int t2 = soulshale.internal.Canon.length;
+            changedCommandMessageEvent$(event.header.kind, event.header.cancelled, event.player.hi, event.player.lo, t1, t2, event.messageOut);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/event-changes", name = "changed-load-crossbow-event")
+    private static native void changedLoadCrossbowEvent$(int p0, int p1, long p2, long p3, int p4, long p5, int p6, int p7);
+
+    /**
+     * The changed `load-crossbow-event` of the running event.
+     */
+    public static void changedLoadCrossbowEvent(soulshale.wit.EventsApi.LoadCrossbowEvent event) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            changedLoadCrossbowEvent$(event.header.kind, event.header.cancelled, event.entity.hi, event.entity.lo, event.kind, event.crossbow, event.hand, (event.consume ? 1 : 0));
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/event-changes", name = "changed-pickup-attempt-event")
+    private static native void changedPickupAttemptEvent$(int p0, int p1, long p2, long p3, long p4, long p5, int p6, int p7, int p8);
+
+    /**
+     * The changed `pickup-attempt-event` of the running event.
+     */
+    public static void changedPickupAttemptEvent(soulshale.wit.EventsApi.PickupAttemptEvent event) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            changedPickupAttemptEvent$(event.header.kind, event.header.cancelled, event.player.hi, event.player.lo, event.itemEntity.hi, event.itemEntity.lo, event.amount, event.fits, event.animation);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
 }

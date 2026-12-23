@@ -108,8 +108,11 @@ nothing is written.
 
 A plugin always gets the commands it adds itself. Without `commands.watch` it may add handlers
 for the command events (`PLAYER_COMMAND`, `SERVER_COMMAND`, `BLOCK_COMMAND`, `UNKNOWN_COMMAND`,
-`TAB_COMPLETE`), but they are not called; the same goes for `COOKIE_RESPONSE` without
-`players.cookies`. `/wasm` stays yours: no plugin sees, refuses or changes it, whatever its
+`TAB_COMPLETE`, and `COMMAND_MESSAGE`, which also has private messages), but they are not called;
+the same goes for `COOKIE_RESPONSE` without `players.cookies`. A plugin needs no capability to
+complete its own commands: `Command::suggests` and
+[`SuggestRequest::set_start`](https://github.com/hthoene/soulshale/blob/dev/docs/plugins-commands.md#suggestions)
+do that, also for the last word of a line. `/wasm` stays yours: no plugin sees, refuses or changes it, whatever its
 capabilities.
 
 When a plugin asks for a dangerous capability you have not granted, it does not load. The
@@ -160,7 +163,7 @@ memory. A call that goes over it answers `LIMIT`; nothing is lost:
 | Handlers, tasks and other callbacks | 10,000 at once |
 | Chunks it keeps loaded | 4,096 |
 | Permission nodes with a default, permission grants | 4,096 each |
-| Commands it adds until it is loaded again | 1,024 |
+| Commands at once | 1,024 |
 | Open files | 1,024 |
 | Its folder | 1 GiB and 100,000 files (`storage`, `files`) |
 | Lines in the log | 50 a second (`log-lines`), more are dropped |
@@ -577,7 +580,9 @@ gives the pattern for them. The `hello` example answers `/hello` this way.
   world. With `threading = "per-owner"`, it gets one instance per world (and one for the
   server), which run in parallel. Each instance runs `load` and `enable` once. Registrations
   are made by the first; the others see the same results. Keep state that worlds share
-  outside the plugin (files, the server's data).
+  outside the plugin (files, the server's data). Register commands in `load`: one that
+  `ctx.command` adds later belongs to the instance that added it and does nothing in the other
+  worlds.
 
 ### Writing an SDK for another language
 

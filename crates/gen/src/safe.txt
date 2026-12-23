@@ -21,7 +21,7 @@ soulshale.blocks: stop_jukebox tick_block
 soulshale.bossbars: create entity_bar get info list remove set set_entity_bar set_entity_bar_name
 soulshale.bossbars: set_name show show_entity_bar
 soulshale.chunks: capture capture_nbt capture_queued force_loaded is_force_loaded light load
-soulshale.chunks: loaded read read_queued refresh release_capture request set_force_loaded
+soulshale.chunks: loaded packet_data read read_queued refresh release_capture request set_force_loaded
 soulshale.chunks: set_inhabited_time set_ticket state structures unload
 soulshale.client: animate bar_create bar_release bar_set bar_show block_damage board_create
 soulshale.client: board_display board_objective board_objective_remove board_release board_score
@@ -49,7 +49,7 @@ soulshale.events: fire fire_voice fired_kinds kind_of set_armed subscribe take_s
 soulshale.inventories: anvil anvil_text broadcast_changes close_menu container_slot
 soulshale.inventories: container_version create_container give holder_max_stack holder_size
 soulshale.inventories: menu_cursor menu_data menu_offers menu_recipe menu_slot merchant move_slot
-soulshale.inventories: offers release_container set_anvil set_container_slot
+soulshale.inventories: offers player_stamps release_container roll_loot rolled_slot_contents set_anvil set_container_slot
 soulshale.inventories: set_holder_max_stack set_menu_cursor set_menu_data set_menu_slot
 soulshale.inventories: set_menu_title set_offers set_slot set_slot_contents set_slots slot
 soulshale.inventories: slot_contents slots swap_slots take_into
@@ -69,7 +69,7 @@ soulshale.players: advancement_done chat clear_dialog click_callback client cool
 soulshale.players: display_name find find_known hidden_by_default info item_use_hand known
 soulshale.players: list_name load_data lookup_profile move_now move_to name online open_book
 soulshale.players: open_merchant open_sign play_sound play_times pop_resource_pack position
-soulshale.players: positions profile_properties push_resource_pack refresh request_respawn
+soulshale.players: positions profile_properties push_resource_pack records refresh request_respawn
 soulshale.players: resend_inventory save_live send_action_bar
 soulshale.players: send_block_changes send_chat send_equipment send_message send_sign send_title
 soulshale.players: sent_chunks set_advancement set_cooldown set_display_name set_entity_hidden
@@ -109,7 +109,7 @@ soulshale.worlds: set_ticks_per_spawn set_time set_view_distance set_weather sim
 soulshale.worlds: sky_darken spawn spawn_flags spawn_limit strike_lightning structure_at
 soulshale.worlds: ticks_per_spawn time view_distance weather
 events: AdvancementEvent.message_out BlockBreakBlockEvent.drops_out BlockDropEvent.drops_out
-events: BrewEvent.results_out DispenseEntityEvent.drops_out EditBookEvent.book_out
+events: BrewEvent.results_out CommandMessageEvent.message_out DispenseEntityEvent.drops_out EditBookEvent.book_out
 events: EntityDropsEvent.drops_out EntityDyingEvent.drops_out GameRuleEvent.value_out
 events: HarvestBlockEvent.drops_out
 events: ItemFrameChangeEvent.item_out KickEvent.reason_out LoginEvent.message_out

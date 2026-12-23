@@ -26,10 +26,10 @@ fn guests_stay_within_their_limits() {
     let dir = common::folder("limits");
     std::fs::write(
         dir.join("permissions.toml"),
-        "[grants]\nshop = [\"commands.console\"]\n[limits.disk]\nstorage = 1\nfiles = 20\n",
+        "[grants]\nshop = [\"commands.console\"]\n[limits.disk]\nstorage = 1\nfiles = 20\n[limits.commands]\ndeadline = 1000\n",
     )
     .unwrap();
-    for id in ["disk", "flood", "forms"] {
+    for id in ["disk", "flood", "forms", "commands"] {
         mode(&dir, id, id);
         install(&dir, &wasm, id, &[], |_| {});
     }
@@ -59,8 +59,39 @@ fn guests_stay_within_their_limits() {
     let answers: Vec<_> = r.iter().filter(|l| l.starts_with("answer ")).collect();
     assert_eq!(answers, [&format!("answer {form}")]);
 
+    commands_come_and_go(&dir);
     ids_belong_to_files(&dir, &wasm);
     common::stop();
+}
+
+/// Commands a guest adds and removes while it runs, and suggestions it finds off the tick for the
+/// last word, all without a capability.
+fn commands_come_and_go(dir: &Path) {
+    common::run_tasks(global());
+    let guest = child("commands").unwrap();
+    // More often than the callbacks a guest may have.
+    let r = results(dir, "commands");
+    assert!(r.iter().any(|l| l == "toggled 11000"), "{r:?}");
+    let own: Vec<_> = host()
+        .commands
+        .iter()
+        .filter(|c| c.plugin == guest.id)
+        .cloned()
+        .collect();
+    let [late] = own.as_slice() else {
+        panic!("one command is left, not {}", own.len());
+    };
+    assert_eq!(late.name, "late");
+    let waits = soulshale_abi::commands::command_flag::ASYNC_SUGGEST;
+    assert_eq!(late.spec.flags, waits);
+    let (first, _) = late.numbers;
+    assert_eq!(common::run_command(guest.id, first, "late", &[]), 1);
+    let (_, provider) = late.numbers;
+    let two = || vec!["two".to_owned()];
+    assert_eq!(common::suggest(late, provider, "one t"), (4, two()));
+    assert_eq!(common::suggest(late, provider, "é t"), (3, two()));
+    let r = results(dir, "commands");
+    assert!(r.iter().any(|l| l == "inside true"), "{r:?}");
 }
 
 fn folder_and_log(dir: &Path) {

@@ -6,15 +6,15 @@
 //     soulshale:ai@2.1.0
 //     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:blocks@2.15.0
+//     soulshale:blocks@2.16.0
 //     soulshale:bossbars@2.1.0
-//     soulshale:chunks@2.5.0
-//     soulshale:players@2.25.0
+//     soulshale:chunks@2.6.0
+//     soulshale:players@2.26.0
 //     soulshale:client@2.2.0
 //     soulshale:commands@2.9.0
 //     soulshale:data@2.8.0
-//     soulshale:entities@2.25.0
-//     soulshale:events@2.51.0
+//     soulshale:entities@2.28.0
+//     soulshale:events@2.64.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:network@2.6.0
 //     soulshale:services@2.1.0
@@ -24,7 +24,7 @@
 //     soulshale:server@2.12.0
 //     soulshale:worlds@2.21.0
 //     soulshale:items@2.3.0
-//     soulshale:inventories@2.8.0
+//     soulshale:inventories@2.10.0
 //     soulshale:menu-targets@2.2.0
 //     soulshale:menu-storage@2.1.0
 //     soulshale:recipes@2.4.0
@@ -97,6 +97,7 @@ type ClickEvent = soulshale_events_api.ClickEvent
 type ClientLoadedEvent = soulshale_events_api.ClientLoadedEvent
 type ClientOptionsEvent = soulshale_events_api.ClientOptionsEvent
 type CombustEvent = soulshale_events_api.CombustEvent
+type CommandMessageEvent = soulshale_events_api.CommandMessageEvent
 type CompostEvent = soulshale_events_api.CompostEvent
 type ConnectionCloseEvent = soulshale_events_api.ConnectionCloseEvent
 type ContainerPickupEvent = soulshale_events_api.ContainerPickupEvent
@@ -156,6 +157,7 @@ type LaunchProjectileEvent = soulshale_events_api.LaunchProjectileEvent
 type LecternEvent = soulshale_events_api.LecternEvent
 type LevelChangeEvent = soulshale_events_api.LevelChangeEvent
 type LightningEvent = soulshale_events_api.LightningEvent
+type LoadCrossbowEvent = soulshale_events_api.LoadCrossbowEvent
 type LocaleChangeEvent = soulshale_events_api.LocaleChangeEvent
 type LoginEvent = soulshale_events_api.LoginEvent
 type LootEvent = soulshale_events_api.LootEvent
@@ -171,6 +173,7 @@ type PhysicsBatchEvent = soulshale_events_api.PhysicsBatchEvent
 type PhysicsEvent = soulshale_events_api.PhysicsEvent
 type PickItemEvent = soulshale_events_api.PickItemEvent
 type PickupArrowEvent = soulshale_events_api.PickupArrowEvent
+type PickupAttemptEvent = soulshale_events_api.PickupAttemptEvent
 type PickupEvent = soulshale_events_api.PickupEvent
 type PistonEvent = soulshale_events_api.PistonEvent
 type PlayerBlockChangeEvent = soulshale_events_api.PlayerBlockChangeEvent
