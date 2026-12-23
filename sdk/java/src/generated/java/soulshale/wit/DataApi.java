@@ -659,6 +659,7 @@ public final class DataApi {
     /**
      * The value of a `soulshale.toml` rule as TOML text (e.g.
      * `chat.max-pending-messages`).
+     * Also in `load`.
      */
     public static String serverRule(String name) {
         long m = soulshale.internal.Canon.mark();
@@ -969,6 +970,7 @@ public final class DataApi {
 
     /**
      * Static facts of a block type; `status::NOT_FOUND` for an unknown block.
+     * Also in `load`.
      */
     public static soulshale.wit.DataApi.BlockTypeInfo blockType(int block) {
         long m = soulshale.internal.Canon.mark();
@@ -1014,6 +1016,7 @@ public final class DataApi {
 
     /**
      * Static facts of an item type; `status::NOT_FOUND` for an unknown item.
+     * Also in `load`.
      */
     public static soulshale.wit.DataApi.ItemTypeInfo itemType(int item) {
         long m = soulshale.internal.Canon.mark();
@@ -1054,6 +1057,7 @@ public final class DataApi {
     /**
      * Since 1.1. Static facts of a block state (light, map colour, piston reaction,
      * sounds, flags), as `BlockData` reports them.
+     * Also in `load`.
      */
     public static soulshale.wit.DataApi.BlockStateInfoRecord blockStateInfo(int state) {
         long m = soulshale.internal.Canon.mark();
@@ -1106,6 +1110,7 @@ public final class DataApi {
     /**
      * Since 1.3. Static facts of an entity type (`minecraft:entity_type`);
      * `status::NOT_FOUND` for an unknown type.
+     * Also in `load`.
      */
     public static soulshale.wit.DataApi.EntityTypeInfo entityType(int kind) {
         long m = soulshale.internal.Canon.mark();
@@ -1144,6 +1149,7 @@ public final class DataApi {
     /**
      * Since 1.3. Static facts of an attribute (`minecraft:attribute`);
      * `status::NOT_FOUND` for an unknown attribute.
+     * Also in `load`.
      */
     public static soulshale.wit.DataApi.AttributeInfo attribute(int attribute) {
         long m = soulshale.internal.Canon.mark();

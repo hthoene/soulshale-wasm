@@ -14,12 +14,14 @@ use wasmtime::component::{ComponentNamedList, ComponentType, InstancePre, Lift, 
 use wasmtime::{Store, UpdateDeadline};
 use wasmtime_wasi::{FsPerms, WasiCtxBuilder};
 
-use crate::domain::{Domain, Guard, Held, Hold, OwnerKey};
+use crate::domain::{Hold, OwnerKey};
+use crate::enter;
 use crate::folder::Folder;
 use crate::glue::{Error, Exports};
 use crate::logpipe::GuestLog;
 use crate::quota;
 use crate::rt::{Callback, Cx, Fail};
+use crate::server_wait::Wait;
 use crate::state::{Deadline, Frame, Limiter, Raw, Replay, State};
 
 /// Every how many calls a guest's callback time is measured.
@@ -93,6 +95,8 @@ pub struct Stats {
     pub host_calls: AtomicU64,
     /// Callbacks skipped because the guest was already running on the thread (re-entry).
     pub reentry: AtomicU64,
+    /// Calls given up because the plugin could not run while the server waited for them.
+    pub refused: AtomicU64,
     /// Callbacks skipped because they belong to another owner's instance.
     pub other_owner: AtomicU64,
     /// Soft deadlines reached.
@@ -297,6 +301,8 @@ pub struct Guest {
     records: Mutex<Records>,
     results: Mutex<Option<Arc<Records>>>,
     warned: AtomicBool,
+    /// [`Guest::tell_refused`] did.
+    told_refused: AtomicBool,
     stopped: AtomicBool,
     /// The capabilities the console already said it lacks.
     lacking: Mutex<Vec<&'static str>>,
@@ -349,7 +355,7 @@ impl Phase {
 /// ([`Limits::load`]): without a pause it reaches that after 30 seconds at a share of 50 %.
 const BURST: f64 = 15_000.0;
 /// How long a tick waits for a callback on another thread until that counts, in milliseconds.
-const LONG_WAIT: u64 = 250;
+pub const LONG_WAIT: u64 = 250;
 
 /// The time a guest kept the server's ticks waiting beyond its share.
 #[derive(Debug, Default)]
@@ -474,6 +480,7 @@ impl Guest {
             records: Mutex::new(Vec::new()),
             results: Mutex::new(None),
             warned: AtomicBool::new(false),
+            told_refused: AtomicBool::new(false),
             stopped: AtomicBool::new(false),
             lacking: Mutex::new(Vec::new()),
             kept: Mutex::new(Vec::new()),
@@ -866,7 +873,9 @@ impl Guest {
         let slot = self
             .slot(OwnerKey::Global)
             .ok_or_else(|| Fail::new(status::DISABLED, "the plugin has no instance"))?;
-        let _held = enter_domains(layer, self, ctx);
+        let hold = layer.hold_now(ctx);
+        let _held = enter::domains(layer, self, hold, &mut Wait::new(ctx))
+            .map_err(|_| enter::refused(self))?;
         let mut store = slot.store.lock().unwrap_or_else(PoisonError::into_inner);
         store.data_mut().template = template && self.per_owner();
         let r = self.run(&mut store, &slot, ctx, Phase::Lifecycle, |e| {
@@ -934,30 +943,31 @@ impl Guest {
         Ok(slot)
     }
 
-    /// Runs a callback of a registration: in the instance it belongs to, on the domains of
-    /// its owner, with its deadline.
-    pub fn enter<R>(
-        self: &Arc<Self>,
-        cb: &Callback,
-        field: usize,
-        ctx: Ctx,
-        f: impl FnOnce(&mut Entry<'_>, u32, u64) -> Result<R, Fail>,
-    ) -> Result<R, Fail> {
-        if !matches!(self.status(), Status::Loading | Status::Enabled) {
-            // The server still calls a crashed guest whose events stay cancelled.
-            let code = if self.guards() {
-                status::OK
-            } else {
-                status::DISABLED
-            };
-            return Err(Fail::new(code, "the plugin is disabled"));
-        }
-        let layer = crate::layer().ok_or_else(|| Fail::new(status::DISABLED, "no layer"))?;
-        let (held, hold) = enter_domains(layer, self, ctx);
-        let key = match hold {
+    /// The owner whose instance runs a call that holds `hold`.
+    pub fn key(&self, hold: Hold) -> OwnerKey {
+        match hold {
             Hold::Owner(k) if self.per_owner() => k,
             _ => OwnerKey::Global,
-        };
+        }
+    }
+
+    /// Whether the instance for `key` runs now.
+    pub fn is_running(&self, key: OwnerKey) -> bool {
+        self.slot(key)
+            .is_some_and(|s| matches!(s.store.try_lock(), Err(TryLockError::WouldBlock)))
+    }
+
+    /// Runs a callback of a registration in the instance it belongs to, with its deadline; the
+    /// thread holds its domains ([`enter::domains`]).
+    pub fn call<R>(
+        self: &Arc<Self>,
+        layer: &crate::Layer,
+        cb: &Callback,
+        field: usize,
+        (ctx, hold): (Ctx, Hold),
+        f: impl FnOnce(&mut Entry<'_>, u32, u64) -> Result<R, Fail>,
+    ) -> Result<R, Fail> {
+        let key = self.key(hold);
         if let Bound::Instance(k) = cb.bound
             && k != key
         {
@@ -1004,10 +1014,7 @@ impl Guest {
         } else {
             Phase::Background
         };
-        let r = self.run(&mut store, &slot, ctx, phase, |e| f(e, index, user));
-        drop(store);
-        drop(held);
-        r
+        self.run(&mut store, &slot, ctx, phase, |e| f(e, index, user))
     }
 
     /// Runs one entry in an instance: its frame, its deadline, its statistics, and the guest
@@ -1101,6 +1108,20 @@ impl Guest {
         r
     }
 
+    /// Says once that an event of `kind` was cancelled because the guest could not decide it.
+    pub fn tell_refused(&self, kind: u32) {
+        if self.told_refused.swap(true, Ordering::Relaxed) {
+            return;
+        }
+        let event = crate::glue::EVENT_NAMES.iter().find(|(_, k)| *k == kind);
+        crate::native::warn(&format!(
+            "{}: {} was cancelled: it was fired by what the plugin waits for in another event, so \
+             the plugin could not decide it (said once)",
+            self.id,
+            event.map_or("an event", |(name, _)| name)
+        ));
+    }
+
     /// Counts `spent` epochs the server's ticks waited for it up to `now`; why it has to stop
     /// when that was too much.
     fn waited_for(&self, spent: u64, now: u64) -> Option<String> {
@@ -1179,14 +1200,27 @@ impl Guest {
     }
 
     /// Removes every instance: releases what the guest still holds (item stacks logged).
-    /// Waits for calls that run.
-    pub fn drop_instances(&self) {
+    /// Waits for calls that run; `ctx` is the context of the removing callback.
+    pub fn drop_instances(&self, ctx: Ctx) {
         let slots =
             std::mem::take(&mut *self.slots.write().unwrap_or_else(PoisonError::into_inner));
         let Some(layer) = crate::layer() else {
             return;
         };
-        for (_, slot) in slots {
+        for (key, slot) in slots {
+            let domain = if self.per_owner() {
+                layer.domains.owner(key)
+            } else {
+                Arc::clone(&layer.domains.shared)
+            };
+            let Ok(_held) = domain.lock(&mut Wait::new(ctx)) else {
+                // Its call waits for this thread; the instance goes when the call ends.
+                crate::native::warn(&format!(
+                    "{}: it still runs while it is removed; what it holds is not released",
+                    self.id
+                ));
+                continue;
+            };
             let mut store = slot.store.lock().unwrap_or_else(PoisonError::into_inner);
             let owned = store.data_mut().handles.take_owned();
             store.data_mut().buffers.clear();
@@ -1231,70 +1265,6 @@ fn deadline_reached(
     };
     next.map(UpdateDeadline::Continue)
         .ok_or_else(|| past_deadline(&s.id))
-}
-
-/// The domains of an entry, released on drop.
-struct Domains {
-    _shared: Option<Shared>,
-    _owner: Option<Held>,
-}
-
-/// The shared domain, held by one guest.
-struct Shared {
-    domain: Arc<Domain>,
-    /// The guest that holds it around this one (its child id).
-    outer: u32,
-    _guard: Guard,
-}
-
-impl Drop for Shared {
-    fn drop(&mut self) {
-        self.domain.holder.store(self.outer, Ordering::Relaxed);
-    }
-}
-
-impl Shared {
-    /// Takes the shared domain for `guest`. The guest a tick (`ticks`) waits for longer than
-    /// [`LONG_WAIT`] has kept it waiting.
-    fn take(layer: &crate::Layer, guest: &Guest, ticks: bool) -> Shared {
-        let domain = Arc::clone(&layer.domains.shared);
-        let before = crate::engine::epoch();
-        let holder = domain.holder.load(Ordering::Relaxed);
-        let guard = domain.lock();
-        let now = crate::engine::epoch();
-        let waited = now.saturating_sub(before);
-        if ticks && waited * crate::engine::EPOCH_MS >= LONG_WAIT && holder != 0 {
-            layer.kept_waiting(holder, waited, now);
-        }
-        let outer = domain.holder.swap(guest.child(), Ordering::Relaxed);
-        Shared {
-            domain,
-            outer,
-            _guard: guard,
-        }
-    }
-}
-
-/// Takes the domains of an entry: the owner's on the outermost entry of the thread (from the
-/// context's owner), then the shared one for shared guests. Returns what it holds and the
-/// thread's hold.
-fn enter_domains(layer: &crate::Layer, guest: &Guest, ctx: Ctx) -> (Domains, Hold) {
-    let (owner, hold) = match crate::domain::current() {
-        Some(h) => (None, h),
-        None => {
-            let hold = layer.hold_of(ctx);
-            (Some(layer.domains.enter(hold)), hold)
-        }
-    };
-    let shared = (!guest.per_owner()).then(|| {
-        let ticks = matches!(hold, Hold::Owner(OwnerKey::World(_))) || layer.owns(ctx);
-        Shared::take(layer, guest, ticks)
-    });
-    let held = Domains {
-        _shared: shared,
-        _owner: owner,
-    };
-    (held, hold)
 }
 
 #[cfg(test)]

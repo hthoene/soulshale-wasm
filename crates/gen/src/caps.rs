@@ -196,6 +196,7 @@ pub const GUARDED: &[Guarded] = &[
         "snbt_command",
     ),
     data(STRUCTURES, "place", &["template"], "template_command"),
+    data(STRUCTURES, "place_begin", &["template"], "template_command"),
     data(STRUCTURES, "store", &["template"], "template_command"),
     data(
         "soulshale.advancements",

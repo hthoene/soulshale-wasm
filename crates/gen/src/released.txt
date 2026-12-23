@@ -1618,3 +1618,6 @@ func soulshale:chunks/api/packet-data func(world: world-handle, x: s32, z: s32) 
 func soulshale:inventories/api/player-stamps func(player: uuid, out: u32) -> result<list<u64>, error>
 func soulshale:inventories/api/rolled-slot-contents func(holder: holder, first: u32, out: u32) -> result<list<slot-content>, error>
 func soulshale:inventories/api/roll-loot func(holder: holder, first: u32, count: u32) -> result<bool, error>
+func soulshale:structures/api/place-begin func(world: world-handle, template: u64, spec: place-spec) -> result<u64, error>
+func soulshale:structures/api/place-part func(world: world-handle, placement: u64, max-blocks: u32) -> result<bool, error>
+func soulshale:structures/api/place-release func(placement: u64) -> result<_, error>

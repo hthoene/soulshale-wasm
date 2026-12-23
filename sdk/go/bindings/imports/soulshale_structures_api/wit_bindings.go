@@ -32,7 +32,7 @@
 //     soulshale:loot@2.0.0
 //     soulshale:raids@2.0.0
 //     soulshale:maps@2.0.0
-//     soulshale:structures@2.0.0
+//     soulshale:structures@2.1.0
 //     soulshale:trim@2.0.0
 //     soulshale:translations@2.0.0
 //     soulshale:guest
@@ -84,7 +84,7 @@ type TemplateInfo struct {
 	Entities uint32
 }
 
-//go:wasmimport soulshale:structures/api@2.0.0 load
+//go:wasmimport soulshale:structures/api@2.1.0 load
 func wasm_import_load(arg0 uintptr, arg1 uint32, arg2 uintptr)
 
 func Load(nbt []uint8) witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -112,7 +112,7 @@ func Load(nbt []uint8) witTypes.Result[uint64, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:structures/api@2.0.0 save
+//go:wasmimport soulshale:structures/api@2.1.0 save
 func wasm_import_save(arg0 int64, arg1 uintptr)
 
 func Save(template uint64) witTypes.Result[[]uint8, soulshale_core_types.Error] {
@@ -139,7 +139,7 @@ func Save(template uint64) witTypes.Result[[]uint8, soulshale_core_types.Error] 
 
 }
 
-//go:wasmimport soulshale:structures/api@2.0.0 find
+//go:wasmimport soulshale:structures/api@2.1.0 find
 func wasm_import_find(arg0 uintptr, arg1 uint32, arg2 uintptr)
 
 func Find(key string) witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -167,7 +167,7 @@ func Find(key string) witTypes.Result[uint64, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:structures/api@2.0.0 capture
+//go:wasmimport soulshale:structures/api@2.1.0 capture
 func wasm_import_capture(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 int32, arg6 int32, arg7 int32, arg8 int32, arg9 uintptr)
 
 func Capture(world soulshale_core_types.WorldHandle, area soulshale_core_types.BlockBox, flags uint32) witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -193,7 +193,7 @@ func Capture(world soulshale_core_types.WorldHandle, area soulshale_core_types.B
 
 }
 
-//go:wasmimport soulshale:structures/api@2.0.0 place
+//go:wasmimport soulshale:structures/api@2.1.0 place
 func wasm_import_place(arg0 int32, arg1 int32, arg2 int64, arg3 int32, arg4 int32, arg5 int32, arg6 int32, arg7 int32, arg8 float32, arg9 int64, arg10 int32, arg11 int32, arg12 uintptr)
 
 func Place(world soulshale_core_types.WorldHandle, template uint64, spec PlaceSpec) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -219,7 +219,7 @@ func Place(world soulshale_core_types.WorldHandle, template uint64, spec PlaceSp
 
 }
 
-//go:wasmimport soulshale:structures/api@2.0.0 info
+//go:wasmimport soulshale:structures/api@2.1.0 info
 func wasm_import_info(arg0 int64, arg1 uintptr)
 
 func Info(template uint64) witTypes.Result[TemplateInfo, soulshale_core_types.Error] {
@@ -245,7 +245,7 @@ func Info(template uint64) witTypes.Result[TemplateInfo, soulshale_core_types.Er
 
 }
 
-//go:wasmimport soulshale:structures/api@2.0.0 release
+//go:wasmimport soulshale:structures/api@2.1.0 release
 func wasm_import_release(arg0 int64, arg1 uintptr)
 
 func Release(template uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -271,7 +271,7 @@ func Release(template uint64) witTypes.Result[witTypes.Unit, soulshale_core_type
 
 }
 
-//go:wasmimport soulshale:structures/api@2.0.0 store
+//go:wasmimport soulshale:structures/api@2.1.0 store
 func wasm_import_store(arg0 uintptr, arg1 uint32, arg2 int64, arg3 int32, arg4 uintptr)
 
 func Store(key string, template uint64, flags uint32) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -299,7 +299,7 @@ func Store(key string, template uint64, flags uint32) witTypes.Result[witTypes.U
 
 }
 
-//go:wasmimport soulshale:structures/api@2.0.0 forget
+//go:wasmimport soulshale:structures/api@2.1.0 forget
 func wasm_import_forget(arg0 uintptr, arg1 uint32, arg2 int32, arg3 uintptr)
 
 func Forget(key string, flags uint32) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -310,6 +310,84 @@ func Forget(key string, flags uint32) witTypes.Result[witTypes.Unit, soulshale_c
 	utf8 := unsafe.Pointer(unsafe.StringData(key))
 	pinner.Pin(utf8)
 	wasm_import_forget(uintptr(utf8), uint32(len(key)), int32(flags), returnArea)
+	var result witTypes.Result[witTypes.Unit, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+
+		result = witTypes.Ok[witTypes.Unit, soulshale_core_types.Error](witTypes.Unit{})
+	case 1:
+		value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result = witTypes.Err[witTypes.Unit, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value})
+	default:
+		panic("unreachable")
+	}
+	result0 := result
+	return result0
+
+}
+
+//go:wasmimport soulshale:structures/api@2.1.0 place-begin
+func wasm_import_place_begin(arg0 int32, arg1 int32, arg2 int64, arg3 int32, arg4 int32, arg5 int32, arg6 int32, arg7 int32, arg8 float32, arg9 int64, arg10 int32, arg11 int32, arg12 uintptr)
+
+func PlaceBegin(world soulshale_core_types.WorldHandle, template uint64, spec PlaceSpec) witTypes.Result[uint64, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (16 + 2*4), 8))
+	wasm_import_place_begin(int32((world).Index), int32((world).Generation), int64(template), ((spec).Pos).X, ((spec).Pos).Y, ((spec).Pos).Z, int32((spec).Rotation), int32((spec).Mirror), (spec).Integrity, (spec).Seed, int32((spec).Flags), (spec).Palette, returnArea)
+	var result witTypes.Result[uint64, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+
+		result = witTypes.Ok[uint64, soulshale_core_types.Error](uint64(*(*int64)(unsafe.Add(unsafe.Pointer(returnArea), 8))))
+	case 1:
+		value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (8 + 1*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (8 + 2*4))))
+
+		result = witTypes.Err[uint64, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 8)), Message: value})
+	default:
+		panic("unreachable")
+	}
+	result0 := result
+	return result0
+
+}
+
+//go:wasmimport soulshale:structures/api@2.1.0 place-part
+func wasm_import_place_part(arg0 int32, arg1 int32, arg2 int64, arg3 int32, arg4 uintptr)
+
+func PlacePart(world soulshale_core_types.WorldHandle, placement uint64, maxBlocks uint32) witTypes.Result[bool, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	wasm_import_place_part(int32((world).Index), int32((world).Generation), int64(placement), int32(maxBlocks), returnArea)
+	var result witTypes.Result[bool, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+
+		result = witTypes.Ok[bool, soulshale_core_types.Error]((uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 4))) != 0))
+	case 1:
+		value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result = witTypes.Err[bool, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value})
+	default:
+		panic("unreachable")
+	}
+	result0 := result
+	return result0
+
+}
+
+//go:wasmimport soulshale:structures/api@2.1.0 place-release
+func wasm_import_place_release(arg0 int64, arg1 uintptr)
+
+func PlaceRelease(placement uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	wasm_import_place_release(int64(placement), returnArea)
 	var result witTypes.Result[witTypes.Unit, soulshale_core_types.Error]
 	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
 	case 0:

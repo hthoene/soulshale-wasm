@@ -228,7 +228,8 @@ interface api {
     tick-window: func(ticks: u32, percentile: f64) -> result<tick-window-stats, error>;
 
     /// Since 1.11. The Minecraft version and the software the server runs (one element);
-    /// constant while the server runs.
+    /// constant while the server runs. Also in `load` (servers up to 0.1.0-beta.38:
+    /// `status::WRONG_PHASE` there).
     version: func() -> result<list<server-version>, error>;
 
     /// Since 1.11. The server list's message of the day as it is now, as a JSON text
@@ -240,7 +241,8 @@ interface api {
     /// Since 1.12. The latest reading of the server's memory and CPU use. Never waits: the
     /// first call of any plugin starts the readings, one per second for all plugins, also
     /// while the server is paused. The memory is there a moment after that call, `cpu_used`
-    /// a second later; until then they are -1.
+    /// a second later; until then they are -1. Also in `load` (servers up to
+    /// 0.1.0-beta.38: `status::WRONG_PHASE` there).
     resources: func() -> result<server-resources, error>;
 
 }

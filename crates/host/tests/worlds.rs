@@ -1,0 +1,442 @@
+//! WebAssembly plugins that call into a world, or fire an event another plugin gets, while
+//! other threads wait for them: two worlds that tick at once, a serialized native plugin, a
+//! thread that borrowed the world. A real plugin host and the layer as the server loads it. Every
+//! test puts the threads into the order that leaves each waiting for the other: all calls are
+//! made, and no thread hangs.
+
+#![allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::missing_panics_doc,
+    reason = "a test: a failed step fails it"
+)]
+
+mod common;
+
+use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
+use std::sync::mpsc::channel;
+use std::sync::{Arc, Barrier, Mutex, PoisonError};
+use std::time::Duration;
+
+use soulshale_abi::events::event;
+use soulshale_abi::{BlockPos, BlockState, WorldHandle};
+use soulshale_handover::Slot;
+use soulshale_plugin_host::api::{self, Caller, Owned, Result, Subject, World};
+use soulshale_plugin_host::{
+    ChunkRequest, GameEvent, Handover, NoWorlds, PluginHost, ServerHost, Settings, WorldTask,
+};
+
+/// The worlds, each ticked by a thread of its own.
+const FIRST: u32 = 3;
+const SECOND: u32 = 4;
+
+/// The events: each plugin listens to one.
+const ONE: u32 = event::BLOCK_IGNITE;
+const TWO: u32 = event::BLOCK_BURN;
+const NATIVE: u32 = event::BLOCK_FERTILIZE;
+
+/// Longer than every wait that ends.
+const HANGS: Duration = Duration::from_secs(20);
+
+/// What the server and its plugins log.
+struct Log(Mutex<Vec<String>>);
+
+static LOG: Log = Log(Mutex::new(Vec::new()));
+
+impl log::Log for Log {
+    fn enabled(&self, _: &log::Metadata<'_>) -> bool {
+        true
+    }
+
+    fn log(&self, record: &log::Record<'_>) {
+        let line = record.args().to_string();
+        eprintln!("{line}");
+        self.0.lock().unwrap().push(line);
+    }
+
+    fn flush(&self) {}
+}
+
+/// Whether an event was cancelled because its plugin could not decide it.
+fn refused() -> bool {
+    let log = LOG.0.lock().unwrap();
+    log.iter().any(|l| l.contains("could not decide it"))
+}
+
+struct Views;
+
+impl soulshale_handover::Lend for Views {
+    type World<'a> = dyn World + 'a;
+}
+
+/// What a block write stands for, by its x.
+type Hook = Box<dyn Fn(&mut dyn World) + Send + Sync>;
+
+/// A server of two worlds.
+struct Server {
+    slots: [(u32, Slot<Views>); 2],
+    hooks: HashMap<i32, Hook>,
+    reads: AtomicU32,
+}
+
+/// A world in its step.
+struct Step<'a>(u32, &'a Server);
+
+fn handle(index: u32) -> WorldHandle {
+    WorldHandle {
+        index,
+        generation: 1,
+    }
+}
+
+impl Owned for Step<'_> {
+    fn handle(&self) -> WorldHandle {
+        handle(self.0)
+    }
+
+    fn owns(&self, subject: &Subject) -> bool {
+        matches!(*subject, Subject::World(w) | Subject::Block(w, _) if w.index == self.0)
+    }
+}
+
+impl api::BlocksRead for Step<'_> {
+    fn get(&self, _: WorldHandle, _: BlockPos) -> Result<BlockState> {
+        self.1.reads.fetch_add(1, Ordering::Relaxed);
+        Ok(1)
+    }
+}
+
+impl api::BlocksWrite for Step<'_> {
+    fn set(&mut self, _: WorldHandle, at: BlockPos, _: BlockState, _: u32) -> Result<bool> {
+        let server = self.1;
+        server.hooks[&at.x](self);
+        Ok(true)
+    }
+}
+
+macro_rules! nothing {
+    ($t:ty: $($name:ident)*) => { $(impl api::$name for $t {})* };
+}
+
+nothing!(Step<'_>: AdvancementsRead AiRead AiWrite BossBarsRead BossBarsWrite ChunksRead
+    ChunksWrite CommandsWrite EntitiesRead EntitiesWrite InventoriesRead InventoriesWrite
+    MenuTargetsRead MenuTargetsWrite MenuStorageWrite LootRead PlayersRead PlayersWrite RaidsRead
+    RaidsWrite FakePlayersWorld RecipesRead RecipesWrite StructuresRead StructuresWrite WorldsRead
+    WorldsWrite);
+nothing!(Server: AdvancementsGlobal BedrockGlobal BlocksGlobal BossBarsGlobal ChunksGlobal
+    ClientGlobal CommandsGlobal DataGlobal HostingGlobal InventoriesGlobal MenuStorageGlobal
+    ItemsGlobal MapsGlobal NetworkGlobal PlayersGlobal RecipesGlobal SchedulerGlobal
+    ScoreboardGlobal ServerGlobal EntitiesGlobal StructuresGlobal TrimGlobal);
+
+impl api::WorldsGlobal for Server {
+    fn list(&self, _: &Caller<'_>, out: &mut dyn FnMut(&WorldHandle)) -> Result<()> {
+        self.slots.iter().for_each(|(i, _)| out(&handle(*i)));
+        Ok(())
+    }
+}
+
+impl api::WorldHandles for Server {
+    fn current_handle(&self, index: u32) -> Option<WorldHandle> {
+        self.slots
+            .iter()
+            .any(|(i, _)| *i == index)
+            .then(|| handle(index))
+    }
+}
+
+impl Server {
+    fn slot(&self, index: u32) -> &Slot<Views> {
+        let found = self.slots.iter().find(|(i, _)| *i == index);
+        &found.expect("one of the two worlds").1
+    }
+}
+
+impl Handover for Server {
+    fn with_world(
+        &self,
+        index: u32,
+        whole: bool,
+        f: &mut dyn FnMut(&mut dyn World, bool),
+    ) -> std::result::Result<(), soulshale_handover::Refused> {
+        self.slot(index).call(whole, |world, lent| f(world, lent))
+    }
+
+    fn entity_world(&self, _: u128) -> Option<u32> {
+        None
+    }
+
+    fn worlds(&self, out: &mut dyn FnMut(u32)) {
+        self.slots.iter().for_each(|(i, _)| out(*i));
+    }
+
+    fn hold(&self, world: &mut dyn World, f: &mut dyn FnMut()) {
+        self.slot(world.handle().index).hold(world, false, f);
+    }
+}
+
+impl ServerHost for Server {
+    fn spawn_background(&self, _: Box<dyn FnOnce() + Send>) {}
+
+    fn shutdown(&self, _: &str) {}
+
+    fn run_on_world(&self, _: u32, _: WorldTask) -> bool {
+        false
+    }
+
+    fn plugin_disabled(&self, _: &str) {}
+
+    fn is_operator(&self, _: u128) -> bool {
+        false
+    }
+
+    fn player_world(&self, _: u128) -> Option<u32> {
+        None
+    }
+
+    fn handover(&self) -> Option<&dyn Handover> {
+        Some(self)
+    }
+
+    fn request_chunk(&self, _: ChunkRequest<'_>) -> std::result::Result<(), soulshale_abi::Status> {
+        Ok(())
+    }
+}
+
+/// Fires the event `kind` of the block `at` in `world`; whether it was cancelled.
+fn fire(host: &PluginHost, world: &mut dyn World, kind: u32, at: [i32; 3]) -> bool {
+    let mut event = GameEvent {
+        kind,
+        world: world.handle().index,
+        pos: at,
+        ..GameEvent::default()
+    };
+    assert!(host.game_event(Some(world), &mut event), "a plugin listens");
+    event.cancelled
+}
+
+/// The plugins `one` and `two` in the layer and a native, serialized one, on a server whose
+/// block writes do `hooks`.
+struct Running {
+    host: Arc<PluginHost>,
+    server: Arc<Server>,
+    /// How many of the `threads` are done.
+    done: Arc<AtomicUsize>,
+    threads: usize,
+}
+
+impl Clone for Running {
+    fn clone(&self) -> Running {
+        Running {
+            host: Arc::clone(&self.host),
+            server: Arc::clone(&self.server),
+            done: Arc::clone(&self.done),
+            threads: self.threads,
+        }
+    }
+}
+
+/// The tests run one after another: they share the log.
+static HOSTS: Mutex<()> = Mutex::new(());
+
+type Hooks = Box<dyn FnOnce(Arc<PluginHost>) -> HashMap<i32, Hook>>;
+
+fn start(name: &str, threads: usize, hooks: Hooks) -> Running {
+    if log::set_logger(&LOG).is_ok() {
+        log::set_max_level(log::LevelFilter::Info);
+    }
+    LOG.0.lock().unwrap().clear();
+    let plugins = common::fresh(name);
+    common::install_layer(&plugins);
+    let config = |dir: std::path::PathBuf, event: &str| {
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("config.toml"), format!("event = \"{event}\"\n")).unwrap();
+    };
+    let package = "soulshale-wasm-test-worlds";
+    let guest = &common::build_guests(&[package])[0];
+    let wasm = plugins.join("wasm");
+    for (id, event) in [("one", "ignite"), ("two", "burn")] {
+        common::install(&wasm, guest, id, &[], |_| {});
+        config(wasm.join(id), event);
+    }
+    let manifest = "id = \"native\"\nname = \"Native\"\nversion = \"1.0.0\"\napi = \"1.0\"\n\
+                    library = \"soulshale_wasm_test_worlds\"\nthreading = \"serialized\"\n";
+    common::install_native(&plugins.join("native-plugin"), manifest, package);
+    config(plugins.join("native"), "fertilize");
+    let host = Arc::new(PluginHost::load(
+        &plugins,
+        Settings {
+            enabled: true,
+            data_version: 1,
+            ..Settings::default()
+        },
+    ));
+    let server = Arc::new(Server {
+        slots: [FIRST, SECOND].map(|w| (w, Slot::new("world"))),
+        hooks: hooks(Arc::clone(&host)),
+        reads: AtomicU32::new(0),
+    });
+    host.set_server(Arc::clone(&server) as Arc<dyn ServerHost>);
+    host.enable_all(&mut NoWorlds);
+    let loaded = host.plugins();
+    for id in ["one", "two", "native"] {
+        assert!(loaded.iter().any(|p| p == id), "{id} runs: {loaded:?}");
+    }
+    Running {
+        host,
+        server,
+        done: Arc::default(),
+        threads,
+    }
+}
+
+impl Running {
+    /// The thread of a world: a step that does `f`, then steps that serve the other threads
+    /// until all are done.
+    fn tick(&self, index: u32, f: impl FnOnce(&PluginHost, &mut dyn World)) {
+        let slot = self.server.slot(index);
+        let _owned = slot.own();
+        let mut step = Step(index, &self.server);
+        f(&self.host, &mut step);
+        self.done.fetch_add(1, Ordering::SeqCst);
+        while self.done.load(Ordering::SeqCst) < self.threads {
+            slot.serve(&mut step, false);
+            std::thread::yield_now();
+        }
+    }
+
+    /// Runs `threads` and fails when one hangs; the hanging ones stay behind.
+    fn run(&self, threads: Vec<Box<dyn FnOnce(Running) + Send>>) {
+        assert_eq!(threads.len(), self.threads);
+        let (tell, told) = channel();
+        for f in threads {
+            let (me, tell) = (self.clone(), tell.clone());
+            std::thread::spawn(move || {
+                f(me);
+                let _ = tell.send(());
+            });
+        }
+        drop(tell);
+        for _ in 0..self.threads {
+            let ended = told.recv_timeout(HANGS);
+            assert!(ended.is_ok(), "the threads wait for each other: {ended:?}");
+        }
+        self.host.disable_all(&mut NoWorlds);
+    }
+}
+
+/// A plugin's handler in the first world reads the second one while that world's step fires an
+/// event another plugin of the layer (or the same) cancels.
+#[test]
+fn a_handler_reaches_a_world_whose_step_calls_a_plugin() {
+    let _one = HOSTS.lock().unwrap_or_else(PoisonError::into_inner);
+    for (name, plugin) in [("worlds-other", TWO), ("worlds-same", ONE)] {
+        let inside = Arc::new(Barrier::new(2));
+        let meet = Arc::clone(&inside);
+        let hooks: Hooks = Box::new(move |_| {
+            let meet: Hook = Box::new(move |_| {
+                meet.wait();
+            });
+            HashMap::from([(1, meet)])
+        });
+        let running = start(name, 2, hooks);
+        running.run(vec![
+            Box::new(|me| {
+                me.tick(FIRST, |host, world| {
+                    fire(host, world, ONE, [1, 0, SECOND.cast_signed()]);
+                });
+            }),
+            Box::new(move |me| {
+                me.tick(SECOND, |host, world| {
+                    inside.wait();
+                    assert!(fire(host, world, plugin, [0, 1, 0]), "its handler ran");
+                });
+            }),
+        ]);
+        assert_eq!(running.server.reads.load(Ordering::Relaxed), 1);
+        assert!(!refused(), "both handlers ran");
+    }
+}
+
+/// A native plugin's handler fires an event of a plugin of the layer while that one's handler
+/// in the other world fires an event of the native plugin.
+/// Neither can run nested in itself, so one of the events cannot be decided: it is cancelled.
+#[test]
+fn a_native_and_a_wasm_plugin_call_each_other_in_two_worlds() {
+    let _one = HOSTS.lock().unwrap_or_else(PoisonError::into_inner);
+    let cancelled = Arc::new(AtomicUsize::new(0));
+    let inside = Arc::new(Barrier::new(2));
+    let count = Arc::clone(&cancelled);
+    let hooks: Hooks = Box::new(move |host| {
+        let calls = [(2, ONE), (3, NATIVE)].map(|(x, plugin)| {
+            let host = Arc::downgrade(&host);
+            let (inside, count) = (Arc::clone(&inside), Arc::clone(&count));
+            let hook: Hook = Box::new(move |world| {
+                inside.wait();
+                let host = host.upgrade().unwrap();
+                if fire(&host, world, plugin, [0, 1, 0]) {
+                    count.fetch_add(1, Ordering::SeqCst);
+                }
+            });
+            (x, hook)
+        });
+        HashMap::from(calls)
+    });
+    let running = start("worlds-native", 2, hooks);
+    running.run(vec![
+        Box::new(|me| {
+            me.tick(FIRST, |host, world| {
+                fire(host, world, NATIVE, [2, 0, 0]);
+            });
+        }),
+        Box::new(|me| {
+            me.tick(SECOND, |host, world| {
+                fire(host, world, ONE, [3, 0, 0]);
+            });
+        }),
+    ]);
+    let cancelled = cancelled.load(Ordering::SeqCst);
+    assert_eq!(cancelled, 2, "an event was let through");
+}
+
+/// A thread borrows the first world while a plugin's handler there waits for the second one, and
+/// fires an event in it. Another plugin decides that event; the one whose handler waits cannot,
+/// so its event is cancelled, never let through.
+#[test]
+fn a_borrowed_world_calls_a_plugin_while_its_owner_is_in_one() {
+    let _one = HOSTS.lock().unwrap_or_else(PoisonError::into_inner);
+    for (name, plugin, decides) in [("borrow-other", TWO, true), ("borrow-same", ONE, false)] {
+        let running = start(name, 3, Box::new(|_| HashMap::new()));
+        let borrowed = Arc::new(Barrier::new(2));
+        let lent = Arc::clone(&borrowed);
+        let cancelled = Arc::new(AtomicBool::new(false));
+        let saw = Arc::clone(&cancelled);
+        running.run(vec![
+            Box::new(|me| {
+                me.tick(FIRST, |host, world| {
+                    fire(host, world, ONE, [0, 0, SECOND.cast_signed()]);
+                });
+            }),
+            // The second world serves the handler only when the first one is borrowed.
+            Box::new(move |me| {
+                me.tick(SECOND, |_, _| {
+                    borrowed.wait();
+                });
+            }),
+            Box::new(move |me| {
+                let mut fires = |world: &mut dyn World, _: bool| {
+                    lent.wait();
+                    saw.store(fire(&me.host, world, plugin, [0, 1, 0]), Ordering::SeqCst);
+                };
+                assert!(me.server.with_world(FIRST, false, &mut fires).is_ok());
+                me.done.fetch_add(1, Ordering::SeqCst);
+            }),
+        ]);
+        assert!(
+            cancelled.load(Ordering::SeqCst),
+            "the event was let through"
+        );
+        assert_eq!(running.server.reads.load(Ordering::Relaxed), 1);
+        assert_eq!(!refused(), decides, "{name}");
+    }
+}

@@ -1,0 +1,55 @@
+//! A plugin whose handlers do what the position of their event says: `x` writes a block with
+//! that x into the event's world (the test's world then does what it stands for), `z` reads a
+//! block of the world with that index, and `y` 1 cancels the event. `event` in its config is the
+//! event it listens to, so a test chooses the plugin by the event it fires.
+
+#![forbid(unsafe_code)]
+
+use soulshale_plugin::prelude::*;
+use soulshale_plugin::raw;
+// Only the WebAssembly plugin needs this: the plugin API inside the component.
+#[cfg(target_arch = "wasm32")]
+use soulshale_wasm_guest as _;
+
+struct Worlds;
+
+/// Does what `at` says; whether the event is cancelled.
+fn act(ctx: &Ctx<'_>, world: WorldHandle, at: BlockPos) -> bool {
+    let block = BlockPos { y: 0, z: 0, ..at };
+    if at.x != 0 {
+        let _ = raw::blocks::set(ctx, world, block, 1, 0);
+    }
+    if let Ok(index @ 1..) = u32::try_from(at.z) {
+        let other = WorldHandle {
+            index,
+            generation: 1,
+        };
+        let _ = raw::blocks::get(ctx, other, block);
+    }
+    at.y == 1
+}
+
+macro_rules! listen {
+    ($load:ident, $kind:ty) => {
+        $load.on::<$kind>().handle(|_, ctx, e| {
+            if act(ctx, e.world(), e.pos()) {
+                e.set_cancelled(true);
+            }
+            Ok(())
+        })?
+    };
+}
+
+impl Plugin for Worlds {
+    fn load(load: &mut Load<Self>) -> Result<Self> {
+        let config = load.config("event = \"ignite\"\n")?;
+        match config.string_or("event", "ignite").as_str() {
+            "burn" => listen!(load, event::BlockBurn),
+            "fertilize" => listen!(load, event::BlockFertilize),
+            _ => listen!(load, event::BlockIgnite),
+        };
+        Ok(Worlds)
+    }
+}
+
+soulshale_plugin::export_plugin!(Worlds);

@@ -113,6 +113,8 @@ pub struct Fail {
     pub code: Status,
     /// The reason.
     pub message: String,
+    /// The guest could not run, so it decided nothing ([`crate::enter::refused`]).
+    pub refused: bool,
 }
 
 impl Fail {
@@ -121,6 +123,7 @@ impl Fail {
         Fail {
             code,
             message: message.into(),
+            refused: false,
         }
     }
 

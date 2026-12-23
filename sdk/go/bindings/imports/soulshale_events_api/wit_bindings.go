@@ -32,7 +32,7 @@
 //     soulshale:loot@2.0.0
 //     soulshale:raids@2.0.0
 //     soulshale:maps@2.0.0
-//     soulshale:structures@2.0.0
+//     soulshale:structures@2.1.0
 //     soulshale:trim@2.0.0
 //     soulshale:translations@2.0.0
 //     soulshale:guest

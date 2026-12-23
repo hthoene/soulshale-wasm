@@ -1111,6 +1111,59 @@ pub fn build_guests(packages: &[&str]) -> Vec<PathBuf> {
         .collect()
 }
 
+/// The package of the layer.
+const LAYER_PACKAGE: &str = "soulshale-wasm";
+
+/// Builds a native library of this repository into a target folder of its own (the test itself
+/// runs from the workspace's), without debug information: the host loads libraries of at most
+/// 512 MiB. `SOULSHALE_WASM_LAYER` names a layer built before instead of this repository's.
+pub fn native_library(package: &str) -> PathBuf {
+    if let Some(layer) =
+        std::env::var_os("SOULSHALE_WASM_LAYER").filter(|_| package == LAYER_PACKAGE)
+    {
+        return PathBuf::from(layer);
+    }
+    let target = std::env::var_os("CARGO_TARGET_DIR")
+        .map_or_else(|| repo().join("target"), PathBuf::from)
+        .join("layer-tests");
+    let cargo = std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
+    let built = Command::new(cargo)
+        .current_dir(repo())
+        .env("CARGO_PROFILE_DEV_DEBUG", "0")
+        .args(["build", "-q", "-p", package, "--target-dir"])
+        .arg(&target)
+        .status()
+        .expect("run cargo")
+        .success();
+    assert!(built, "building {package} failed");
+    let library = soulshale_plugin_host::loader::library_file(&package.replace('-', "_"));
+    target.join("debug").join(library)
+}
+
+/// Puts the layer into `plugins`, a server's plugin folder.
+pub fn install_layer(plugins: &Path) {
+    let package = plugins.join("wasm-layer");
+    std::fs::create_dir_all(plugins.join("wasm")).unwrap();
+    let manifest = std::fs::read_to_string(repo().join("package/plugin.toml")).unwrap();
+    install_native(&package, &manifest, LAYER_PACKAGE);
+}
+
+/// Puts the native plugin `built` with its `plugin.toml` into the folder `package`.
+pub fn install_native(package: &Path, manifest: &str, built: &str) {
+    let library = native_library(built);
+    std::fs::create_dir_all(package).unwrap();
+    std::fs::write(package.join("plugin.toml"), manifest).unwrap();
+    std::fs::copy(&library, package.join(library.file_name().unwrap())).unwrap();
+}
+
+/// A fresh folder of this process.
+pub fn fresh(name: &str) -> PathBuf {
+    let dir = std::env::temp_dir().join(format!("soulshale-wasm-{name}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    dir
+}
+
 /// A fresh `plugins/wasm/` for this test process.
 pub fn folder(name: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("soulshale-wasm-{name}-{}", std::process::id()));

@@ -120,12 +120,15 @@ interface api {
     }
 
     /// The state of a text (`minecraft:stone`, `minecraft:oak_log[axis=x]`).
+    /// Also in `load`.
     parse-state: func(text: string) -> result<u32, error>;
 
     /// The text of a state, e.g. `minecraft:oak_log[axis=y]`.
+    /// Also in `load`.
     state-text: func(state: u32) -> result<string, error>;
 
     /// The block type of a state.
+    /// Also in `load`.
     state-type: func(state: u32) -> result<u32, error>;
 
     /// The state at a position; `status::NOT_LOADED` outside loaded chunks.
@@ -215,11 +218,13 @@ interface api {
 
     /// Since 1.4. Whether a face of a state gives a support (`isFaceSturdy` on an empty
     /// level; `face` from `face`, `support` from `support_type`).
+    /// Also in `load`.
     face-sturdy: func(state: u32, face: u32, support: u32) -> result<bool, error>;
 
     /// Since 1.4. The collision boxes of a state at `pos` without an entity
     /// (`getCollisionShape`), relative to the block's corner: the random offset of bamboo
     /// and pointed dripstone at `pos` included.
+    /// Also in `load`.
     state-shape: func(state: u32, pos: block-pos) -> result<list<aabb>, error>;
 
     /// Since 1.5. A dispenser or dropper dispenses once as on a redstone pulse
@@ -300,6 +305,7 @@ interface api {
     /// Since 1.14. The outline (selection) boxes of a state at `pos` without an entity
     /// (`getShape`, Bukkit's `Block.getBoundingBox`), relative to the block's corner: the
     /// random offset of flowers and other offset outlines at `pos` included.
+    /// Also in `load`.
     state-outline: func(state: u32, pos: block-pos) -> result<list<aabb>, error>;
 
 }
