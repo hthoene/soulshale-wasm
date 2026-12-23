@@ -9,8 +9,7 @@
 
 mod common;
 
-use common::{child, install, logged};
-use soulshale_abi::hosting::child_state;
+use common::logged;
 
 #[test]
 fn a_c_plugin_runs_as_a_component() {
@@ -27,13 +26,10 @@ fn a_c_plugin_runs_as_a_component() {
         .status()
         .unwrap();
     assert!(status.success(), "the C example builds");
-    install(&dir, &out, "hello-c", &[], |_| {});
+    let id = common::install_example(&dir, &out, "hello-c");
     std::fs::remove_file(&out).unwrap();
     common::start();
-    assert_eq!(
-        child("hello-c").expect("it loads").state,
-        child_state::ENABLED
-    );
+    common::example_runs("hello-c", &id);
     assert!(logged("hello from C"));
     common::stop();
 }

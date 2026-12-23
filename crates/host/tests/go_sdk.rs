@@ -9,5 +9,5 @@ fn a_go_plugin_runs_as_a_component() {
     if !common::toolchain("componentize-go", "--version") || !common::toolchain("go", "version") {
         return;
     }
-    common::run_example("sdk/go/build.sh", "examples/hello-go", "hello-go", "Go");
+    common::run_example("sdk/go/build.sh", "hello-go", "", "Go");
 }

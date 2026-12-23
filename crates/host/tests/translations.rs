@@ -1,6 +1,7 @@
 //! A WebAssembly plugin's language files through the layer in a real plugin host: the `hello`
 //! example, packed with its `lang/en_us.json` and `lang/ru_ru.json`, has its key rendered into
-//! the system messages of a player of each locale, like a native plugin's.
+//! the system messages of a player of each locale, like a native plugin's. The example loads
+//! with its own manifest and without a grant.
 
 #![allow(
     clippy::unwrap_used,
@@ -13,7 +14,7 @@ mod common;
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use soulshale_abi::events::event;
 use soulshale_abi::network as net;
@@ -23,6 +24,25 @@ use soulshale_plugin_host::{
     Around, GameEvent, NoWorlds, PacketInterest, PacketProtocol, Peer, PluginHost, Protocol,
     Settings, Verdict, loader,
 };
+
+/// What the server and its plugins log.
+struct Log(Mutex<Vec<String>>);
+
+static LOG: Log = Log(Mutex::new(Vec::new()));
+
+impl log::Log for Log {
+    fn enabled(&self, _: &log::Metadata<'_>) -> bool {
+        true
+    }
+
+    fn log(&self, record: &log::Record<'_>) {
+        let line = record.args().to_string();
+        eprintln!("{line}");
+        self.0.lock().unwrap().push(line);
+    }
+
+    fn flush(&self) {}
+}
 
 /// A protocol with one play packet, `system_chat`: an id byte, a network NBT text and an
 /// overlay byte.
@@ -125,7 +145,29 @@ fn lang(dir: &Path) -> Vec<(String, Vec<u8>)> {
 }
 
 #[test]
+fn every_example_is_loaded_by_a_test() {
+    let tests: String = std::fs::read_dir(common::repo().join("crates/host/tests"))
+        .unwrap()
+        .filter_map(|e| std::fs::read_to_string(e.unwrap().path()).ok())
+        .collect();
+    for example in std::fs::read_dir(common::repo().join("examples")).unwrap() {
+        let example = example.unwrap();
+        let name = example.file_name().into_string().unwrap();
+        // The conformance guest calls every function; its test packs it with every capability.
+        if name == "conformance" || !example.path().is_dir() {
+            continue;
+        }
+        assert!(
+            tests.contains(&format!("\"{name}\"")),
+            "no test loads examples/{name} (common::install_example, common::run_example)"
+        );
+    }
+}
+
+#[test]
 fn a_wasm_plugin_speaks_each_players_language() {
+    log::set_logger(&LOG).unwrap();
+    log::set_max_level(log::LevelFilter::Info);
     let guest = common::build_guests(&["soulshale-wasm-example-hello"]).remove(0);
     let library = layer_library();
     let dir = std::env::temp_dir().join(format!("soulshale-wasm-lang-{}", std::process::id()));
@@ -142,16 +184,7 @@ fn a_wasm_plugin_speaks_each_players_language() {
     std::fs::copy(&library, package.join(library.file_name().unwrap())).unwrap();
     std::fs::create_dir_all(plugins.join("wasm")).unwrap();
     let bytes = std::fs::read(&guest).unwrap();
-    let component = soulshale_wasm_manifest::read(&bytes).unwrap();
-    let api = soulshale_wasm_manifest::api(&component.imports);
-    let manifest = soulshale_wasm_manifest::Manifest {
-        id: "hello".to_owned(),
-        name: "hello".to_owned(),
-        version: "1.0.0".to_owned(),
-        permissions: soulshale_wasm_manifest::safe_capabilities(&api),
-        api,
-        ..Default::default()
-    };
+    let manifest = common::example_manifest("hello", &bytes);
     let files = lang(&common::repo().join("examples/hello/lang"));
     let packed = soulshale_wasm_manifest::write_with(&bytes, &manifest, Some(&files)).unwrap();
     assert_eq!(
@@ -172,8 +205,10 @@ fn a_wasm_plugin_speaks_each_players_language() {
         },
     );
     host.enable_all(&mut NoWorlds);
+    let log = LOG.0.lock().unwrap().clone();
+    common::no_grant_asked("hello", log.iter().map(String::as_str));
     assert!(
-        host.plugins().iter().any(|p| p == "hello"),
+        host.plugins().contains(&manifest.id),
         "the guest loads: {:?}",
         host.list()
     );

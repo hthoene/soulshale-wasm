@@ -1068,6 +1068,55 @@ pub fn install(
     file
 }
 
+/// The dangerous capabilities an example needs on purpose, by its folder in `examples/`. Every
+/// other example has to load and run without a grant.
+const EXAMPLE_GRANTS: &[(&str, &[&str])] = &[];
+
+/// The manifest `soulshale-wasm pack` writes into the component of `examples/<name>`.
+pub fn example_manifest(name: &str, component: &[u8]) -> soulshale_wasm_manifest::Manifest {
+    let file = repo().join("examples").join(name).join("wasm-plugin.toml");
+    let text = std::fs::read_to_string(file).unwrap();
+    let mut manifest = soulshale_wasm_manifest::Manifest::parse(&text).unwrap();
+    let read = soulshale_wasm_manifest::read(component).unwrap();
+    manifest.api = soulshale_wasm_manifest::api(&read.imports);
+    if manifest.permissions.is_empty() {
+        manifest.permissions = soulshale_wasm_manifest::safe_capabilities(&manifest.api);
+    }
+    manifest
+}
+
+/// Packs the component of `examples/<name>` into `dir` with the example's own manifest, writes
+/// the grants it needs on purpose and answers its id.
+pub fn install_example(dir: &Path, component: &Path, name: &str) -> String {
+    let bytes = std::fs::read(component).unwrap();
+    let manifest = example_manifest(name, &bytes);
+    let packed = soulshale_wasm_manifest::write(&bytes, &manifest).unwrap();
+    std::fs::write(dir.join(format!("{}.wasm", manifest.id)), packed).unwrap();
+    if let Some((_, grants)) = EXAMPLE_GRANTS.iter().find(|(n, _)| *n == name) {
+        let grants = format!("[grants]\n{} = {grants:?}\n", manifest.id);
+        std::fs::write(dir.join("permissions.toml"), grants).unwrap();
+    }
+    manifest.id
+}
+
+/// Fails when the layer asked the owner for a grant in one of the lines `log`.
+pub fn no_grant_asked<'a>(name: &str, log: impl IntoIterator<Item = &'a str>) {
+    let asked = log.into_iter().find(|l| l.contains("/wasm grant"));
+    assert!(
+        asked.is_none(),
+        "examples/{name} needs a grant it does not name in EXAMPLE_GRANTS: {asked:?}"
+    );
+}
+
+/// Checks that the example `name` with the id `id` is loaded and enabled without a grant.
+pub fn example_runs(name: &str, id: &str) -> Child {
+    let log = host().log.clone();
+    no_grant_asked(name, log.iter().map(|(_, _, m)| m.as_str()));
+    let plugin = child(id).unwrap_or_else(|| panic!("examples/{name} does not load: {log:?}"));
+    assert_eq!(plugin.state, soulshale_abi::hosting::child_state::ENABLED);
+    plugin
+}
+
 /// Loads the layer (its `load` loads the guests of the folder) and enables it.
 pub fn start() {
     // SAFETY: the layer's entry point.
@@ -1126,22 +1175,21 @@ pub fn toolchain(tool: &str, arg: &str) -> bool {
     found
 }
 
-/// Builds an example with its SDK's build script, installs and starts it, and checks what it
-/// does: its log line, its greeting when a player joins and its reply to `/hello`.
-pub fn run_example(script: &str, example: &str, id: &str, language: &str) {
-    let dir = folder(id);
-    let out = dir.join(format!("{id}.build.wasm"));
+/// Builds the example `examples/<name>` (`source` in it) with its SDK's build script, installs
+/// and starts it, and checks what it does without a grant: its log line, its greeting when a player joins and its reply to `/hello`.
+pub fn run_example(script: &str, name: &str, source: &str, language: &str) {
+    let dir = folder(name);
+    let out = dir.join(format!("{name}.build.wasm"));
     let status = std::process::Command::new(repo().join(script))
-        .arg(repo().join(example))
+        .arg(repo().join("examples").join(name).join(source))
         .arg(&out)
         .status()
         .unwrap();
     assert!(status.success(), "the {language} example builds");
-    install(&dir, &out, id, &[], |_| {});
+    let id = install_example(&dir, &out, name);
     std::fs::remove_file(&out).unwrap();
     start();
-    let plugin = child(id).expect("it loads");
-    assert_eq!(plugin.state, soulshale_abi::hosting::child_state::ENABLED);
+    let plugin = example_runs(name, &id);
     assert!(logged(&format!("hello from {language}")));
     join(global());
     assert!(
@@ -1159,5 +1207,6 @@ pub fn run_example(script: &str, example: &str, id: &str, language: &str) {
             .any(|m| m == &format!("Hello from {language}!")),
         "/hello replies"
     );
+    example_runs(name, &id);
     stop();
 }
