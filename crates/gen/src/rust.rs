@@ -412,6 +412,13 @@ impl Gen<'_> {
         !f.is_size() && !(r.name == "EventHeader" && f.name == "kind")
     }
 
+    /// Whether a type is a record that starts with its size.
+    fn has_size(&self, t: &Ty) -> bool {
+        let Ty::Record(r) = t else { return false };
+        let record = self.model.records.get(r);
+        record.is_some_and(|r| r.fields.iter().any(crate::model::Field::is_size))
+    }
+
     fn write_back_fn(&self, out: &mut String, r: &Record) {
         let n = &r.native;
         let _ = writeln!(
@@ -422,7 +429,8 @@ impl Gen<'_> {
             let name = raw_ident(&f.name);
             let w = format!("&self.{}", field(&f.name));
             match &f.ty {
-                t if t.is_plain(self.model) => {
+                // One with a size keeps it: the size tells the next reader what is there.
+                t if t.is_plain(self.model) && !self.has_size(t) => {
                     let _ = writeln!(out, "        n.{name} = {};", self.to_native(t, &w));
                 }
                 Ty::Record(_) => {
