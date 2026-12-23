@@ -220,22 +220,129 @@ into your plugin's repository.
 
 ### Rust
 
-Write the plugin as usual with `soulshale-plugin`, add the guest adapter and build for
-`wasm32-wasip2`:
+A Rust plugin is written once and built twice: as a native plugin and as a WebAssembly plugin.
+The tool `soulshale-wasm` creates such a project and builds it.
 
-```toml
-[lib]
-crate-type = ["cdylib"]
+#### A new plugin
 
-[dependencies]
-soulshale-plugin = "…"
-soulshale-wasm-guest = "…"
-```
+1. Install [Rust](https://rustup.rs), [git](https://git-scm.com) and the tool:
+
+   ```sh
+   cargo install --locked --git https://github.com/hthoene/soulshale-wasm soulshale-wasm-pack
+   ```
+
+2. Create the project. The folder's name becomes the plugin's id:
+
+   ```sh
+   soulshale-wasm new my-plugin
+   cd my-plugin
+   ```
+
+3. Build it:
+
+   ```sh
+   soulshale-wasm build
+   ```
+
+4. Copy **one** of the two files to your server and restart it. Do not install both: they are the
+   same plugin.
+
+   | File | Copy it into | Runs on |
+   |---|---|---|
+   | `dist/my-plugin.soul` (native) | `plugins/` | The system you built it on |
+   | `dist/my-plugin.wasm` (WebAssembly) | `plugins/wasm/` | Every system |
+
+5. Join the server: it greets you, and `/hello` answers. The code is in `src/lib.rs`, the
+   plugin's name, version and authors are in `plugin.toml`.
+
+`soulshale-wasm build --native` or `--wasm` builds only one of them.
+
+#### One `.soul` for every system
+
+A native library runs only on the system it was built for. A `.soul` file can hold the libraries
+of several systems; `build` says which ones are in it.
+
+- **On your computer** it holds the library of your system. That suits testing and your own
+  server, if it runs the same system.
+- **On GitHub** the project's workflow (`.github/workflows/build.yml`) builds the library on Linux
+  (x86_64, aarch64), Windows (x86_64) and macOS (aarch64, x86_64) and puts all five into one
+  `.soul` that runs everywhere, with the `.wasm` next to it. Push the project to GitHub, open the
+  run under **Actions** and download **plugin**. Share these files.
+
+A library built on Linux needs a system at least as new as yours. The workflow builds with an old
+glibc (2.28), so its `.soul` runs on older distributions too.
+
+#### Convert an existing native plugin
+
+1. Install the tool (step 1 above) and go to the plugin's folder, the one with `plugin.toml`.
+2. Run `soulshale-wasm versions`. It prints the SDK and the guest adapter that belong together.
+   Put its lines into `Cargo.toml`, in place of your `soulshale-plugin` line:
+
+   ```toml
+   [dependencies]
+   soulshale-plugin = { git = "https://github.com/hthoene/soulshale", rev = "…" }
+
+   [target.'cfg(target_arch = "wasm32")'.dependencies]
+   soulshale-wasm-guest = { git = "https://github.com/hthoene/soulshale-wasm", tag = "…" }
+   ```
+
+3. Add this to `src/lib.rs`. Only the WebAssembly build uses it; the native plugin stays as it is:
+
+   ```rust
+   #[cfg(target_arch = "wasm32")]
+   use soulshale_wasm_guest as _;
+   ```
+
+4. Install the WebAssembly target once: `rustup target add wasm32-wasip2`.
+5. Run `soulshale-wasm build`.
+
+`plugin.toml` describes both kinds; a `wasm-plugin.toml` is not needed. Permission nodes should
+start with the plugin's id (`my-plugin.use`), or the owner of the server has to approve them.
+
+To build both on GitHub too, create a new project in another folder and copy its
+`.github/workflows/build.yml` and `rust-toolchain.toml`.
+
+#### What `build` tells you
+
+WebAssembly plugins cannot do everything a native one can
+([What differs from a native plugin](#what-differs-from-a-native-plugin)). `build` still makes the
+`.soul`, and says what is in the way of the `.wasm`:
+
+- **The plugin uses something that is missing**, such as services between plugins, a world
+  generator, threads of its own or the network. The `.wasm` is built, and `build` lists the file
+  and the line of each use; that code fails when it runs.
+- **A crate does not build for WebAssembly.** There is no `.wasm`; `build` names the crate and what
+  needs it.
+- **The SDK and the guest adapter do not match.** There is no `.wasm`; `soulshale-wasm versions`
+  prints lines that do.
+
+`build` reads your own source for the usual names. It does not see what a dependency does, or a
+call behind another name: test the `.wasm` on a server too.
+
+Code only for the native plugin gets `#[cfg(not(target_arch = "wasm32"))]`, and a crate only for
+it goes into its own section of `Cargo.toml`:
 
 ```rust
-use soulshale_plugin::prelude::*;
-use soulshale_wasm_guest as _; // the plugin API inside the component
+#[cfg(not(target_arch = "wasm32"))]
+soulshale_plugin::provide_service("greeter", 1, &GREETER)?;
 ```
+
+```toml
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+some-crate = "1"
+```
+
+#### Versions
+
+A plugin runs on the Soulshale release it was built for and on newer ones, not on older ones.
+`new` and `versions` therefore take the newest release. For an older one name its tag:
+`soulshale-wasm new my-plugin --server <tag>`.
+
+The SDK line is a commit and not the release's tag on purpose: it is the SDK that release's
+WebAssembly layer was built with. The SDK of the tag itself can be newer than the layer, and the
+`.wasm` would not load.
+
+#### Without the tool
 
 ```sh
 rustup target add wasm32-wasip2
@@ -404,6 +511,11 @@ TeaVM compiles a subset of the JDK, so not every Java program runs:
 
 ### The manifest
 
+Rust plugins built with `soulshale-wasm build` need no `wasm-plugin.toml`: id, name, version,
+authors, description and website come from `plugin.toml`. Add the file only for what is special to
+the WebAssembly plugin (`permissions`, `memory`, `deadline`, `threading`, `cancel-on-crash`), with
+just those lines; what it sets wins over `plugin.toml`.
+
 `soulshale-wasm pack` writes the manifest into the component and prints the capabilities it
 requests. Without a `permissions` list it requests every safe capability of the interfaces
 the plugin uses, and its folder. List a dangerous capability yourself when the plugin needs it,
@@ -428,14 +540,14 @@ threading = "per-owner"   # optional, see below
 
 A plugin's own text keys are translated by the server for each player, as for a native plugin
 ([Plugin translations](https://github.com/hthoene/soulshale/blob/dev/docs/plugins.md#plugin-translations)).
-Put one file per locale into `lang/` beside `wasm-plugin.toml`, in the format of Minecraft's
+Put one file per locale into `lang/` beside `plugin.toml` or `wasm-plugin.toml`, in the format of Minecraft's
 language files (`lang/en_us.json`, `lang/ru_ru.json`, `lang/de.json`):
 
 ```json
 { "myplugin.greeting": "Hello, %s!" }
 ```
 
-`soulshale-wasm pack` puts them into the component (`--lang <folder>` names another folder;
+`soulshale-wasm build` and `pack` put them into the component (`pack --lang <folder>` names another folder;
 `inspect` lists them), and the layer registers them before the plugin's `load`. Send the key
 as a translatable text (`Component::translatable("myplugin.greeting").args([name])` in Rust)
 and each player sees the pattern of their language, else of its language alone, else of

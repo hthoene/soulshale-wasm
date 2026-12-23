@@ -1,0 +1,5 @@
+# rustup installs this with the first build: the newest stable Rust (an older one is updated) and
+# its target for WebAssembly plugins.
+[toolchain]
+channel = "stable"
+targets = ["wasm32-wasip2"]

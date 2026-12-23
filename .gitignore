@@ -3,5 +3,6 @@
 /examples/*/bin/
 /examples/*/obj/
 /examples/*/build/
+/examples/*/dist/
 /examples/*/.gradle/
 /build

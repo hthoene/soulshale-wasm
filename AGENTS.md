@@ -18,8 +18,10 @@ into the plugin's repository. For WebAssembly in particular:
 - A plugin has no threads, no network and only its own folder (`/data`); callbacks on a world
   thread warn after 5 ms and stop the plugin after 50 ms. Keep handlers short.
 - Use `threading = "per-owner"` for frequent events; each world then has its own instance.
-- Rust plugins take the `soulshale-plugin` revision this repository's `Cargo.toml` pins, so the
-  SDK and the guest adapter agree.
+- Rust plugins: `soulshale-wasm new` creates a project, `soulshale-wasm build` builds it as a
+  native and as a WebAssembly plugin and lists what WebAssembly plugins do not have.
+  `soulshale-wasm versions` prints the `soulshale-plugin` and `soulshale-wasm-guest` that belong
+  together; never change one alone.
 
 ## Changing this repository
 

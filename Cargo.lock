@@ -1692,11 +1692,16 @@ dependencies = [
 name = "soulshale-wasm-pack"
 version = "0.1.2"
 dependencies = [
+ "proc-macro2",
+ "serde_json",
+ "soulshale-wasm-gen",
  "soulshale-wasm-manifest",
+ "toml",
  "wasm-encoder 0.263.0",
  "wasmparser 0.263.0",
  "wit-component 0.263.0",
  "wit-parser 0.263.0",
+ "zip",
 ]
 
 [[package]]

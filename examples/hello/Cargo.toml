@@ -1,6 +1,6 @@
 [package]
 name = "soulshale-wasm-example-hello"
-description = "Example WebAssembly plugin: a join message and a /hello command, with the unchanged Rust SDK."
+description = "Example plugin built both ways, native and WebAssembly: a join message and a /hello command."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -13,6 +13,8 @@ crate-type = ["cdylib"]
 
 [dependencies]
 soulshale-plugin.workspace = true
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
 soulshale-wasm-guest.workspace = true
 
 [lints]
