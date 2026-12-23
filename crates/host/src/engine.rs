@@ -11,6 +11,8 @@ use sha2::{Digest, Sha256};
 use wasmtime::component::Component;
 use wasmtime::{Collector, Config, Engine};
 
+use crate::cache;
+
 /// The epochs since the engine started (one per millisecond while guests are loaded).
 static EPOCH: AtomicU64 = AtomicU64::new(0);
 /// The loaded guests (the ticker runs while there are any).
@@ -116,79 +118,6 @@ fn cache_key(engine: &Engine, bytes: &[u8]) -> String {
     let mut hasher = std::collections::hash_map::DefaultHasher::new();
     engine.precompile_compatibility_hash().hash(&mut hasher);
     format!("{}-{:016x}", hex(Sha256::digest(bytes)), hasher.finish())
-}
-
-/// The folder of the compiled code. That code runs as part of the server, so the folder and
-/// its files are used only when nobody but the server's user can write them.
-mod cache {
-    use std::fs::{File, Metadata, OpenOptions};
-    use std::io::{self, Read as _, Write as _};
-    use std::path::Path;
-    use std::sync::atomic::{AtomicBool, Ordering};
-
-    #[cfg(unix)]
-    fn private(meta: &Metadata) -> bool {
-        use std::os::unix::fs::MetadataExt as _;
-        let ours = [0, rustix::process::geteuid().as_raw()].contains(&meta.uid());
-        ours && meta.mode() & 0o022 == 0
-    }
-
-    #[cfg(not(unix))]
-    fn private(_: &Metadata) -> bool {
-        true
-    }
-
-    /// Whether the folder may be used; makes it, and closes it for others where it can.
-    pub fn usable(dir: &Path) -> bool {
-        let _ = std::fs::create_dir_all(dir);
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::PermissionsExt as _;
-            let _ = std::fs::set_permissions(dir, std::fs::Permissions::from_mode(0o700));
-        }
-        let usable = std::fs::metadata(dir).is_ok_and(|m| private(&m));
-        static SAID: AtomicBool = AtomicBool::new(false);
-        if !usable && !SAID.swap(true, Ordering::Relaxed) {
-            crate::native::warn(&format!(
-                "other users can write {}, so compiled code is not kept there and every start \
-                 compiles the plugins again; make it writable only for the server's user",
-                dir.display()
-            ));
-        }
-        usable
-    }
-
-    /// The content of a file nobody else could have written.
-    pub fn read(path: &Path) -> Option<Vec<u8>> {
-        let mut file = File::open(path).ok()?;
-        if !private(&file.metadata().ok()?) {
-            return None;
-        }
-        let mut out = Vec::new();
-        file.read_to_end(&mut out).ok()?;
-        Some(out)
-    }
-
-    /// Writes a file whole, for the server's user only.
-    pub fn write(path: &Path, data: &[u8]) -> io::Result<()> {
-        let mut tmp = path.as_os_str().to_owned();
-        tmp.push(format!(".{}.tmp", std::process::id()));
-        let tmp = std::path::PathBuf::from(tmp);
-        let _ = std::fs::remove_file(&tmp);
-        let mut options = OpenOptions::new();
-        options.write(true).create_new(true);
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::OpenOptionsExt as _;
-            options.mode(0o600);
-        }
-        let written = options.open(&tmp).and_then(|mut f| f.write_all(data));
-        let done = written.and_then(|()| std::fs::rename(&tmp, path));
-        if done.is_err() {
-            let _ = std::fs::remove_file(&tmp);
-        }
-        done
-    }
 }
 
 /// Components compiled ahead ([`prepare`]), by key, until their load takes them.
@@ -460,29 +389,44 @@ mod tests {
         module.finish()
     }
 
-    #[cfg(unix)]
+    /// Lets every user write a file, or a folder and what is made in it from then on.
+    fn open(path: &Path) {
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt as _;
+            let mode = std::fs::Permissions::from_mode(if path.is_dir() { 0o777 } else { 0o666 });
+            std::fs::set_permissions(path, mode).expect("chmod");
+        }
+        #[cfg(windows)]
+        assert!(cache::windows::set_list(path, "D:P(A;OICI;FA;;;WD)"));
+    }
+
     #[test]
     fn code_others_could_have_written_is_not_used() {
-        use std::os::unix::fs::PermissionsExt as _;
         let dir = std::env::temp_dir().join(format!("wasm-cache-{}", std::process::id()));
-        let mode = |path: &Path, mode| {
-            std::fs::set_permissions(path, std::fs::Permissions::from_mode(mode)).expect("chmod");
-        };
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("a folder");
-        mode(&dir, 0o777);
+        open(&dir);
+        assert!(!cache::private_folder(&dir));
         assert!(cache::usable(&dir), "the folder is closed for others");
-        let folder = std::fs::metadata(&dir).expect("it is there");
-        assert_eq!(folder.permissions().mode() & 0o777, 0o700);
+        assert!(cache::private_folder(&dir));
 
         let engine = engine().expect("the engine");
         let bytes = wasm_encoder::Component::new().finish();
         let key = cache_key(engine, &bytes);
-        build(engine, &key, &bytes, &dir).expect("an empty component");
-        assert!(cached(engine, &key, &dir).is_some());
-        let code = dir.join(format!("{key}.cwasm"));
-        mode(&code, 0o666);
-        assert!(cached(engine, &key, &dir).is_none());
+        let make = || drop(build(engine, &key, &bytes, &dir).expect("an empty component"));
+        let used = || cached(engine, &key, &dir).is_some();
+        make();
+        assert!(used());
+        open(&dir.join(format!("{key}.cwasm")));
+        assert!(!used(), "somebody else could have written the file");
+        make();
+        assert!(used(), "it is compiled again");
+        // On Windows whoever can write the folder can write the files in it.
+        open(&dir);
+        assert_eq!(used(), cfg!(unix));
+        make();
+        assert!(used());
         let _ = std::fs::remove_dir_all(&dir);
     }
 

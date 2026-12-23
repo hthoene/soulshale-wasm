@@ -48,7 +48,14 @@ plugins/wasm/
 ```
 
 The layer compiles each plugin once and keeps the result in `.cache/`, so later starts load
-them at once.
+them at once. Compiled code runs as part of the server, so only the account the server runs as may
+write that folder: the layer closes it for others (on Windows, administrators and the system keep
+access). Code that others could have written is compiled again, and the console says so.
+
+A plugin's id is in its manifest and can differ from the name of its file. `/wasm` takes the id, or
+the name of the file without `.wasm`. The layer notes in `files.toml` which file has which id:
+new versions of the file keep the id with its grants and its folder. Another file with that id does
+not load until you run `/wasm approve <file>`.
 
 ### Permissions
 
@@ -123,7 +130,9 @@ needs it. Grant the capability only if you trust the plugin with it.
 
 ### Limits
 
-Each plugin gets 64 MiB of memory unless it asks for more; its tables count too. A callback on a
+Each plugin gets 64 MiB of memory unless it asks for more; its tables count too. What it asks for
+itself it gets up to 256 MiB and a deadline of 100 ms (`auto-memory`, `auto-deadline`); the console
+shows the line for `permissions.toml` that gives it more. A callback on a
 world thread warns once after 5 ms and stops the plugin after 50 ms, also while it sleeps or
 waits. Global tasks and commands get 1 s and 2 s; `load`, `enable` and tasks on other threads 1 s
 and 10 s. Change memory and the world deadline per plugin in `permissions.toml`:
@@ -153,6 +162,11 @@ memory. A call that goes over it answers `LIMIT`; nothing is lost:
 | Permission nodes with a default, permission grants | 4,096 each |
 | Commands it adds until it is loaded again | 1,024 |
 | Open files | 1,024 |
+| Its folder | 1 GiB and 100,000 files (`storage`, `files`) |
+| Lines in the log | 50 a second (`log-lines`), more are dropped |
+| Its `.wasm` file | 128 MiB (`max-file`) |
+
+The names in brackets are the settings in `permissions.toml`.
 
 A garbage collection in a plugin that uses the WebAssembly GC heap (Java) cannot be stopped
 halfway: it copies up to half the heap before the deadline is checked again. With the default
@@ -186,7 +200,8 @@ these restarts, only operators can join
 | `/wasm reload [<id>]` | Loads a plugin again from its file (keeping its state if it supports that); without an id: every plugin and every new file |
 | `/wasm disable <id>` | Pauses a plugin: its handlers, tasks and commands are skipped |
 | `/wasm enable <id>` | Resumes it |
-| `/wasm grant <id> <capability>` | Grants a capability and reloads the plugin |
+| `/wasm grant <id> <capability>` | Grants a capability and reloads the plugin; its commands work at once |
+| `/wasm approve <file>` | Gives a waiting file the id it asks for, with the grants and the folder of that id |
 
 The commands need permission level 3.
 

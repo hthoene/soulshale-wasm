@@ -1642,6 +1642,7 @@ dependencies = [
  "wasm-encoder 0.263.0",
  "wasmtime",
  "wasmtime-wasi",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

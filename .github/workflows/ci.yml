@@ -77,3 +77,16 @@ jobs:
         with:
           gradle-version: "9.9.4"
       - run: WASI_SDK_PATH="$HOME/wasi-sdk" SOULSHALE_SDK_TESTS=require scripts/check.sh
+
+  # What differs on Windows: the access list of the compiled code's folder, and the folders and
+  # files of the plugins.
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - run: rustup show active-toolchain || rustup toolchain install
+        shell: bash
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          cache-directories: target/guest-tests
+      - run: cargo test --locked -p soulshale-wasm --lib --test approvals --test limits --test released --no-fail-fast

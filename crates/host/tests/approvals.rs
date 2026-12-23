@@ -14,7 +14,7 @@
 mod common;
 
 use common::{
-    child, global, host, install, logged, login, player_command, results, run_tasks,
+    child, global, host, install, logged, login, player_command, results, run_tasks, run_until,
     server_command, sign_change,
 };
 use soulshale_abi::events::event::{PLAYER_LOGIN, PLAYER_PRE_LOGIN};
@@ -41,14 +41,19 @@ fn a_guest_needs_approval_for_what_an_operator_does() {
     std::fs::write(dir.join(ID).join("mode"), "powers").unwrap();
     // As packed before `commands.run` had a capability of its own.
     install(&dir, &wasm, ID, &["commands.write"], |_| {});
+    // Windows itself makes no files with the names of its devices.
     let reserved = ["native", "lang", "data", "assets", "wasm", "nul", "lpt1"];
-    for id in reserved {
+    let reserved = &reserved[..if cfg!(windows) { 5 } else { 7 }];
+    for id in reserved.iter().copied() {
         // The manifest writer takes any id, as a hostile author would.
         install(&dir, &wasm, id, &[], |_| {});
     }
+    // A plugin whose file has another name than its id.
+    let packed = install(&dir, &wasm, "renamed", &["commands.console"], |_| {});
+    std::fs::rename(packed, dir.join("download-7.wasm")).unwrap();
     common::start();
 
-    for id in reserved {
+    for id in reserved.iter().copied() {
         assert!(child(id).is_none(), "{id} does not load");
         assert!(!dir.join(id).exists(), "{id} gets no folder");
         assert!(logged(&format!("\"{id}\" is reserved")), "{id}");
@@ -143,5 +148,24 @@ fn a_guest_needs_approval_for_what_an_operator_does() {
     assert!(results(&dir, ID).contains(&"address 127.0.0.1".to_owned()));
     let profile = Some("{\"name\":\"Admin\"}".to_owned());
     assert_eq!(login(PLAYER_PRE_LOGIN, false), (false, later, profile));
+
+    // One that is not loaded is found by its id and by the name of its file.
+    for name in ["renamed", "download-7"] {
+        host().messages.clear();
+        assert_eq!(common::wasm_command(4, &[("plugin", name)]), 1);
+        run_until(|| host().messages.iter().any(|m| m.contains("did not load")));
+        let said = host().messages.join("\n");
+        assert!(said.contains("renamed did not load"), "{name}: {said}");
+    }
+    let grant = [("plugin", "download-7"), ("capability", "commands.console")];
+    assert_eq!(common::wasm_command(7, &grant), 1);
+    run_tasks(global());
+    assert_eq!(child("renamed").unwrap().state, child_state::ENABLED);
+    // Approved before its first load.
+    let packed = install(&dir, &wasm, "fresh", &["commands.console"], |_| {});
+    std::fs::rename(packed, dir.join("download-8.wasm")).unwrap();
+    let grant = [("plugin", "fresh"), ("capability", "commands.console")];
+    assert_eq!(common::wasm_command(7, &grant), 1);
+    run_until(|| child("fresh").is_some_and(|c| c.state == child_state::ENABLED));
     common::stop();
 }
