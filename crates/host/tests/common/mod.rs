@@ -114,6 +114,12 @@ pub struct Host {
     pub commands: Vec<Cmd>,
     pub messages: Vec<String>,
     pub next: u64,
+    /// The plugins an operator turned off: they get no child.
+    pub off: Vec<String>,
+    /// The services the layer offers, with the address of their tables.
+    pub services: Vec<(String, usize)>,
+    /// The console commands plugins ran.
+    pub console: Vec<String>,
     /// An interface the host lacks, and the newest minor it has of it.
     pub lack: Option<(&'static str, u16)>,
 }
@@ -283,8 +289,19 @@ unsafe extern "C" fn data_dir(plugin: PluginId, out: *mut StrBuf) -> Status {
     write_str(out, &dir.display().to_string())
 }
 
+unsafe extern "C" fn provide_service(
+    _plugin: PluginId,
+    name: Str,
+    _version: u32,
+    table: soulshale_abi::Ptr,
+) -> Status {
+    host().services.push((text(name), table as usize));
+    status::OK
+}
+
 static LIFECYCLE: Lifecycle = Lifecycle {
     data_dir,
+    provide_service,
     ..fake::f_lifecycle::TABLE
 };
 
@@ -301,6 +318,9 @@ unsafe extern "C" fn add_child(
     let mut h = host();
     if h.children.iter().any(|c| c.name == name && !c.removed) {
         return fail(status::INVALID_ARGUMENT, "the plugin id is in use");
+    }
+    if h.off.contains(&name) {
+        return fail(status::DENIED, "it is turned off");
     }
     let id = 0x100 + u32::try_from(h.children.len()).unwrap();
     h.children.push(Child {
@@ -806,8 +826,14 @@ unsafe extern "C" fn add_command(plugin: PluginId, spec: *const CommandSpec) -> 
     status::OK
 }
 
+unsafe extern "C" fn run_console(_plugin: PluginId, line: Str) -> Status {
+    host().console.push(text(line));
+    status::OK
+}
+
 static COMMANDS: soulshale_abi::commands::Commands = soulshale_abi::commands::Commands {
     add: add_command,
+    run_console,
     ..fake::f_commands::TABLE
 };
 

@@ -5,9 +5,9 @@ use core::ffi::c_void;
 use std::sync::{Arc, PoisonError};
 
 use soulshale_abi::commands::{
-    CommandInvocation, CommandNode, CommandSpec, SuggestRequest, arg, node, node_index, sender,
+    CommandInvocation, CommandNode, CommandSpec, Sender, SuggestRequest, arg, node, node_index,
+    sender,
 };
-use soulshale_abi::hosting::child_state;
 use soulshale_abi::{Ctx, Items, ListSink, Status, Str, Text, Uuid, status};
 
 use crate::guest::{Guest, Status as GuestStatus};
@@ -23,6 +23,20 @@ pub enum Reply {
 }
 
 impl Reply {
+    /// The answers for a sender.
+    ///
+    /// # Safety
+    /// `sender` is null or valid during the call.
+    pub unsafe fn of(sender: *const Sender) -> Reply {
+        // SAFETY: the caller's promise.
+        match unsafe { sender.as_ref() } {
+            Some(s) if s.size as usize >= size_of::<Sender>() && s.kind == sender::PLAYER => {
+                Reply::Player(s.entity)
+            }
+            _ => Reply::Console,
+        }
+    }
+
     /// Sends a text.
     pub fn send(&self, msg: &text::Msg) {
         let Some(layer) = crate::layer() else {
@@ -55,10 +69,11 @@ mod cmd {
 
 /// The suggestion providers' numbers.
 mod sug {
-    pub const LOADED: u32 = 1;
+    pub const ENABLED: u32 = 1;
     pub const FILES: u32 = 2;
     pub const CAPABILITIES: u32 = 3;
     pub const WAITING: u32 = 4;
+    pub const DISABLED: u32 = 5;
 }
 
 fn literal(parent: u32, name: &'static str, executes: u32) -> CommandNode {
@@ -100,9 +115,9 @@ pub fn register(layer: &Layer) {
         literal(0, "reload", cmd::RELOAD_ALL),
         argument(4, "plugin", sug::FILES, cmd::RELOAD),
         literal(0, "enable", 0),
-        argument(6, "plugin", sug::LOADED, cmd::ENABLE),
+        argument(6, "plugin", sug::DISABLED, cmd::ENABLE),
         literal(0, "disable", 0),
-        argument(8, "plugin", sug::LOADED, cmd::DISABLE),
+        argument(8, "plugin", sug::ENABLED, cmd::DISABLE),
         literal(0, "grant", 0),
         argument(10, "plugin", sug::FILES, 0),
         argument(11, "capability", sug::CAPABILITIES, cmd::GRANT),
@@ -147,15 +162,7 @@ unsafe extern "C" fn execute(
         return status::INVALID_ARGUMENT;
     };
     // SAFETY: the host's sender, valid during the call.
-    let reply = match unsafe { inv.sender.as_ref() } {
-        Some(s)
-            if s.size as usize >= size_of::<soulshale_abi::commands::Sender>()
-                && s.kind == sender::PLAYER =>
-        {
-            Reply::Player(s.entity)
-        }
-        _ => Reply::Console,
-    };
+    let reply = unsafe { Reply::of(inv.sender) };
     let id = arg_text(inv.args, "plugin");
     let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         run(
@@ -196,7 +203,10 @@ fn run(layer: &Layer, command: u32, id: &str, capability: &str, reply: Reply) ->
             reply.send(&text::Msg::new().t(&format!("Reloading {id}…"), "gray"));
             layer.defer(Action::Reload(Some(id.to_owned()), reply));
         }
-        cmd::ENABLE | cmd::DISABLE => return switch(layer, id, command == cmd::ENABLE, reply),
+        cmd::ENABLE if layer.guest(id).is_none() && layer.switches.is_off(id) => {
+            return layer.ask_to_turn_on(id, reply);
+        }
+        cmd::ENABLE | cmd::DISABLE => return layer.pause(id, command == cmd::DISABLE, reply),
         cmd::GRANT => {
             let found = layer.find(id);
             if let Some((id, path)) = &found {
@@ -260,34 +270,6 @@ fn approve(layer: &Layer, name: &str, reply: Reply) -> Result<(), String> {
     Ok(())
 }
 
-/// Pauses or resumes a guest: the host skips its handlers, tasks and commands while it is
-/// disabled.
-fn switch(layer: &Layer, id: &str, on: bool, reply: Reply) -> bool {
-    let Some(g) = layer.guest(id) else {
-        reply.send(&text::unknown(id));
-        return false;
-    };
-    match (g.status(), on) {
-        (GuestStatus::Disabled, true) => {
-            g.set_status(GuestStatus::Enabled);
-            layer.child_state(g.child(), child_state::ENABLED);
-        }
-        (GuestStatus::Enabled, false) => {
-            g.set_status(GuestStatus::Disabled);
-            layer.child_state(g.child(), child_state::DISABLED);
-        }
-        (s, _) => {
-            reply.send(&text::Msg::new().t(&format!("{id} is {} already", s.name()), "yellow"));
-            return false;
-        }
-    }
-    reply.send(&text::Msg::new().t(
-        &format!("{id} is {}", if on { "enabled" } else { "disabled" }),
-        if on { "green" } else { "gray" },
-    ));
-    true
-}
-
 unsafe extern "C" fn suggest(
     _user: *mut c_void,
     _ctx: Ctx,
@@ -305,7 +287,12 @@ unsafe extern "C" fn suggest(
     // SAFETY: as above.
     let typed = unsafe { crate::rt::string(req.remaining) };
     let names: Vec<String> = match req.provider {
-        sug::LOADED => loaded(layer).iter().map(|g| g.id.clone()).collect(),
+        sug::ENABLED => with_status(layer, GuestStatus::Enabled),
+        sug::DISABLED => {
+            let mut ids = with_status(layer, GuestStatus::Disabled);
+            ids.extend(layer.switches.all_off());
+            ids
+        }
         sug::FILES => {
             let files = layer.not_loaded().into_iter();
             let mut ids: Vec<String> = files.map(|(name, _)| name).collect();
@@ -340,6 +327,12 @@ unsafe extern "C" fn suggest(
         unsafe { (sink.push)(sink.state, &raw const s) };
     }
     status::OK
+}
+
+fn with_status(layer: &Layer, status: GuestStatus) -> Vec<String> {
+    let guests = loaded(layer);
+    let with = guests.iter().filter(|g| g.status() == status);
+    with.map(|g| g.id.clone()).collect()
 }
 
 fn loaded(layer: &Layer) -> Vec<Arc<Guest>> {
@@ -500,6 +493,13 @@ pub mod text {
                 msg = msg.t(", ", "gray");
             }
             first = false;
+            if layer.switches.is_off(&id) {
+                msg = msg
+                    .t(&id, "dark_gray")
+                    .hover("Turned off\nClick to turn it on")
+                    .run(&format!("/wasm enable {id}"));
+                continue;
+            }
             msg = msg
                 .t(&id, "dark_red")
                 .hover(&format!(
@@ -668,11 +668,16 @@ pub mod text {
             .read_file(&path)
             .and_then(|b| soulshale_wasm_manifest::read(&b))
             .and_then(|c| c.manifest.unwrap_or_else(|| Err("not packed".to_owned())));
-        let mut msg = Msg::new()
-            .t(&id, "gold")
-            .t(" is not loaded", "red")
-            .t(" [load]", "aqua")
-            .run(&format!("/wasm reload {name}"));
+        let msg = Msg::new().t(&id, "gold");
+        let mut msg = if layer.switches.is_off(&id) {
+            msg.t(" is turned off", "gray")
+                .t(" [enable]", "aqua")
+                .run(&format!("/wasm enable {id}"))
+        } else {
+            msg.t(" is not loaded", "red")
+                .t(" [load]", "aqua")
+                .run(&format!("/wasm reload {name}"))
+        };
         msg = row(msg, "File", &path.display().to_string(), "white");
         match manifest {
             Ok(m) => caps(msg, layer, &id, &m.permissions, None),
@@ -698,6 +703,28 @@ pub mod text {
             .t(&format!("is {}", g.status().name()), "green")
             .t(" [info]", "aqua")
             .run(&format!("/wasm info {}", g.id))
+    }
+
+    /// A guest is off until the next start.
+    pub fn paused(id: &str) -> Msg {
+        Msg::new()
+            .t(&format!("{id} is disabled until the next start"), "gray")
+            .t(" [keep it off]", "aqua")
+            .hover("It stays off after a restart too")
+            .suggest(&format!("/soulshale plugins disable wasm:{id}"))
+    }
+
+    /// A guest is off until somebody turns it on.
+    pub fn turned_off(id: &str) -> Msg {
+        Msg::new()
+            .t(
+                &format!(
+                    "{id} is disabled. It stays off, also after a restart, until you enable it"
+                ),
+                "green",
+            )
+            .t(" [enable]", "aqua")
+            .suggest(&format!("/soulshale plugins enable wasm:{id}"))
     }
 
     /// A guest could not be loaded.
