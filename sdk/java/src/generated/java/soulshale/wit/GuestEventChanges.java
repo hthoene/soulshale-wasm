@@ -4149,4 +4149,55 @@ public final class GuestEventChanges {
             soulshale.internal.Canon.release(m);
         }
     }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/event-changes", name = "changed-block-exp-event")
+    private static native void changedBlockExpEvent$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, long p7, long p8, int p9);
+
+    /**
+     * The changed `block-exp-event` of the running event.
+     */
+    public static void changedBlockExpEvent(soulshale.wit.EventsApi.BlockExpEvent event) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            changedBlockExpEvent$(event.header.kind, event.header.cancelled, event.world.index, event.world.generation, event.pos.x, event.pos.y, event.pos.z, event.player.hi, event.player.lo, event.experience);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/event-changes", name = "changed-handlers-event")
+    private static native void changedHandlersEvent$(int p0, int p1, int p2, int p3, int p4, int p5);
+
+    /**
+     * The changed `handlers-event` of the running event.
+     */
+    public static void changedHandlersEvent(soulshale.wit.EventsApi.HandlersEvent event) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.string(event.name);
+            int t2 = soulshale.internal.Canon.length;
+            changedHandlersEvent$(event.header.kind, event.header.cancelled, event.kind, (event.handled ? 1 : 0), t1, t2);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/event-changes", name = "changed-plugin-api-event")
+    private static native void changedPluginApiEvent$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7);
+
+    /**
+     * The changed `plugin-api-event` of the running event.
+     */
+    public static void changedPluginApiEvent(soulshale.wit.EventsApi.PluginApiEvent event) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.string(event.name);
+            int t2 = soulshale.internal.Canon.length;
+            int t3 = soulshale.internal.Canon.string(event.plugin);
+            int t4 = soulshale.internal.Canon.length;
+            changedPluginApiEvent$(event.header.kind, event.header.cancelled, t1, t2, t3, t4, event.major, event.minor);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
 }

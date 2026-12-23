@@ -1623,3 +1623,21 @@ func soulshale:inventories/api/roll-loot func(holder: holder, first: u32, count:
 func soulshale:structures/api/place-begin func(world: world-handle, template: u64, spec: place-spec) -> result<u64, error>
 func soulshale:structures/api/place-part func(world: world-handle, placement: u64, max-blocks: u32) -> result<bool, error>
 func soulshale:structures/api/place-release func(placement: u64) -> result<_, error>
+event block-exp-event
+event handlers-event
+event plugin-api-event
+func soulshale:guest/callbacks/on-block-exp-event func(callback: u32, user: u64, event: block-exp-event) -> s32
+func soulshale:guest/callbacks/on-handlers-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-plugin-api-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/event-changes/changed-block-exp-event func(event: block-exp-event)
+func soulshale:guest/event-changes/changed-handlers-event func(event: handlers-event)
+func soulshale:guest/event-changes/changed-plugin-api-event func(event: plugin-api-event)
+record soulshale:events/block-exp-event header: event-header, world: world-handle, pos: block-pos, player: uuid, experience: s32
+record soulshale:events/handlers-event header: event-header, kind: u32, handled: bool, name: string
+record soulshale:events/plugin-api-event header: event-header, name: string, plugin: string, major: u32, minor: u32
+func soulshale:events/api/publish func(ctx: bool, identity: u32, kind: u32, data: list<u8>) -> result<bool, error>
+func soulshale:events/api/has-handlers func(kind: u32) -> result<bool, error>
+record soulshale:commands/taken-command name: string, owner: string, given: string
+func soulshale:commands/api/taken-commands func() -> result<list<taken-command>, error>
+func soulshale:players/api/can-see func(viewer: uuid, entity: uuid) -> result<bool, error>
+func soulshale:players/api/hidden-from func(viewer: uuid) -> result<list<uuid>, error>

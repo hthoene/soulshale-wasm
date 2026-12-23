@@ -79,6 +79,11 @@ pub const EXCLUDED: &[(&str, &str, &str)] = &[
         "*",
         "for plugins that host plugins: guests do not host plugins",
     ),
+    (
+        "soulshale.interop",
+        "*",
+        "its calls need code of the layer: a guest's functions and answers are not wired yet",
+    ),
 ];
 
 /// Event kinds guests cannot subscribe to, with the reason.

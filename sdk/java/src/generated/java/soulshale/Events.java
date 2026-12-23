@@ -1919,6 +1919,16 @@ public final class Events {
         return EventSupport.subscribe(Abi.Event.ITEM_CRAFTED, EventSupport.plain(Packing::changedPlayerItemEvent, soulshale.wit.GuestEventChanges::changedPlayerItemEvent, handler), priority, flags);
     }
 
+    /** Subscribes {@code handler} to {@code event::BLOCK_EXP} at the normal priority. */
+    public static long onBlockExp(Handler<soulshale.wit.EventsApi.BlockExpEvent> handler) {
+        return onBlockExp(handler, Abi.Priority.NORMAL, 0);
+    }
+
+    /** Subscribes {@code handler} to {@code event::BLOCK_EXP} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
+    public static long onBlockExp(Handler<soulshale.wit.EventsApi.BlockExpEvent> handler, int priority, int flags) {
+        return EventSupport.subscribe(Abi.Event.BLOCK_EXP, EventSupport.plain(Packing::changedBlockExpEvent, soulshale.wit.GuestEventChanges::changedBlockExpEvent, handler), priority, flags);
+    }
+
     /** Subscribes {@code handler} to {@code event::ENCHANT_PREPARE} at the normal priority. */
     public static long onEnchantPrepare(Handler<soulshale.wit.EventsApi.EnchantPrepareEvent> handler) {
         return onEnchantPrepare(handler, Abi.Priority.NORMAL, 0);
@@ -2669,6 +2679,16 @@ public final class Events {
         return EventSupport.subscribe(Abi.Event.PLUGIN_DISABLE, EventSupport.packed(Packing::unpackPluginStateEvent, Packing::changedPluginStateEvent, soulshale.wit.GuestEventChanges::changedPluginStateEvent, handler), priority, flags);
     }
 
+    /** Subscribes {@code handler} to {@code event::HANDLERS_CHANGED} at the normal priority. */
+    public static long onHandlersChanged(Handler<soulshale.wit.EventsApi.HandlersEvent> handler) {
+        return onHandlersChanged(handler, Abi.Priority.NORMAL, 0);
+    }
+
+    /** Subscribes {@code handler} to {@code event::HANDLERS_CHANGED} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
+    public static long onHandlersChanged(Handler<soulshale.wit.EventsApi.HandlersEvent> handler, int priority, int flags) {
+        return EventSupport.subscribe(Abi.Event.HANDLERS_CHANGED, EventSupport.packed(Packing::unpackHandlersEvent, Packing::changedHandlersEvent, soulshale.wit.GuestEventChanges::changedHandlersEvent, handler), priority, flags);
+    }
+
     /** Subscribes {@code handler} to {@code event::RESOURCES_RELOADED} at the normal priority. */
     public static long onResourcesReloaded(Handler<soulshale.wit.EventsApi.ReloadEvent> handler) {
         return onResourcesReloaded(handler, Abi.Priority.NORMAL, 0);
@@ -2677,5 +2697,25 @@ public final class Events {
     /** Subscribes {@code handler} to {@code event::RESOURCES_RELOADED} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
     public static long onResourcesReloaded(Handler<soulshale.wit.EventsApi.ReloadEvent> handler, int priority, int flags) {
         return EventSupport.subscribe(Abi.Event.RESOURCES_RELOADED, EventSupport.plain(Packing::changedReloadEvent, soulshale.wit.GuestEventChanges::changedReloadEvent, handler), priority, flags);
+    }
+
+    /** Subscribes {@code handler} to {@code event::PLUGIN_API_ADDED} at the normal priority. */
+    public static long onPluginApiAdded(Handler<soulshale.wit.EventsApi.PluginApiEvent> handler) {
+        return onPluginApiAdded(handler, Abi.Priority.NORMAL, 0);
+    }
+
+    /** Subscribes {@code handler} to {@code event::PLUGIN_API_ADDED} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
+    public static long onPluginApiAdded(Handler<soulshale.wit.EventsApi.PluginApiEvent> handler, int priority, int flags) {
+        return EventSupport.subscribe(Abi.Event.PLUGIN_API_ADDED, EventSupport.packed(Packing::unpackPluginApiEvent, Packing::changedPluginApiEvent, soulshale.wit.GuestEventChanges::changedPluginApiEvent, handler), priority, flags);
+    }
+
+    /** Subscribes {@code handler} to {@code event::PLUGIN_API_REMOVED} at the normal priority. */
+    public static long onPluginApiRemoved(Handler<soulshale.wit.EventsApi.PluginApiEvent> handler) {
+        return onPluginApiRemoved(handler, Abi.Priority.NORMAL, 0);
+    }
+
+    /** Subscribes {@code handler} to {@code event::PLUGIN_API_REMOVED} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
+    public static long onPluginApiRemoved(Handler<soulshale.wit.EventsApi.PluginApiEvent> handler, int priority, int flags) {
+        return EventSupport.subscribe(Abi.Event.PLUGIN_API_REMOVED, EventSupport.packed(Packing::unpackPluginApiEvent, Packing::changedPluginApiEvent, soulshale.wit.GuestEventChanges::changedPluginApiEvent, handler), priority, flags);
     }
 }

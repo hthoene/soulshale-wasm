@@ -454,15 +454,48 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.10.0", name = "add")
+    /**
+     * Since 1.11. A top-level command name a plugin asked for and does not have.
+     */
+    public static final class TakenCommand {
+        /**
+         * The name the plugin asked for.
+         */
+        public String name;
+        /**
+         * The id of the plugin that has it (`openbukkit` for a Java plugin's command);
+         * empty for the server.
+         */
+        public String owner;
+        /**
+         * The name the plugin's command has instead, `<plugin id>:<name>`; empty when it
+         * has none.
+         */
+        public String given;
+
+        /** A record of zero values. */
+        public TakenCommand() {
+        }
+
+        /** A record of these values. */
+        public TakenCommand(String name, String owner, String given) {
+            this.name = name;
+            this.owner = owner;
+            this.given = given;
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.11.0", name = "add")
     private static native void add$(int p0, int p1, int p2, int p3, long p4, int p5, int p6, int p7, int p8);
 
     /**
      * Adds a command tree, also after `load`: the server adds the trees registered during
      * a tick at its next tick and sends every player its command tree again. A top-level
-     * name of a server command replaces it (the server's stays as `minecraft:<name>`), one
-     * of an earlier plugin is skipped. `Commands::remove` removes a tree; adding one of
-     * the name again afterwards replaces it.
+     * name of a server command replaces it (the server's stays as `minecraft:<name>`)
+     * unless the server has `minecraft:<name>` as a name of its own; one of an earlier
+     * plugin stays with that plugin. Neither is an error: `Commands::taken_commands`
+     * lists the names the plugin did not get. `Commands::remove` removes a tree; adding
+     * one of the name again afterwards replaces it.
      */
     public static void add(soulshale.wit.CommandsApi.CommandSpec spec) {
         long m = soulshale.internal.Canon.mark();
@@ -532,7 +565,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.10.0", name = "run-console")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.11.0", name = "run-console")
     private static native void runConsole$(int p0, int p1, int p2);
 
     /**
@@ -559,7 +592,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.10.0", name = "update")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.11.0", name = "update")
     private static native void update$(long p0, long p1, int p2);
 
     /**
@@ -585,7 +618,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.10.0", name = "register-permission")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.11.0", name = "register-permission")
     private static native void registerPermission$(int p0, int p1, int p2, int p3);
 
     /**
@@ -613,7 +646,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.10.0", name = "has-permission")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.11.0", name = "has-permission")
     private static native void hasPermission$(long p0, long p1, int p2, int p3, int p4);
 
     /**
@@ -643,7 +676,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.10.0", name = "run")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.11.0", name = "run")
     private static native void run$(int p0, int p1, int p2, long p3, long p4, int p5, int p6, double p7, double p8, double p9, int p10, int p11, int p12);
 
     /**
@@ -692,7 +725,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.10.0", name = "server-commands")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.11.0", name = "server-commands")
     private static native void serverCommands$(int p0);
 
     /**
@@ -736,7 +769,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.10.0", name = "grant")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.11.0", name = "grant")
     private static native void grant$(long p0, long p1, int p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -771,7 +804,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.10.0", name = "revoke")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.11.0", name = "revoke")
     private static native void revoke$(long p0, int p1);
 
     /**
@@ -797,7 +830,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.10.0", name = "remove")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.11.0", name = "remove")
     private static native void remove$(int p0, int p1, int p2);
 
     /**
@@ -828,7 +861,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.10.0", name = "storage")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.11.0", name = "storage")
     private static native void storage$(int p0, int p1, int p2);
 
     /**
@@ -859,7 +892,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.10.0", name = "set-storage")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.11.0", name = "set-storage")
     private static native void setStorage$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -891,7 +924,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.10.0", name = "storage-keys")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.11.0", name = "storage-keys")
     private static native void storageKeys$(int p0);
 
     /**
@@ -926,7 +959,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.10.0", name = "permission-state")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.11.0", name = "permission-state")
     private static native void permissionState$(long p0, long p1, int p2, int p3, int p4);
 
     /**
@@ -959,6 +992,50 @@ public final class CommandsApi {
             }
             int t10 = t3 + 4;
             return org.teavm.interop.Address.fromInt(t10).getInt();
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.11.0", name = "taken-commands")
+    private static native void takenCommands$(int p0);
+
+    /**
+     * Since 1.11. The top-level names of the plugin's own commands that somebody else has,
+     * in the order they were added; none when it got them all. In `load` it knows the
+     * server's commands and those of the plugins loaded before, later every plugin's: ask
+     * again in `enable`. A command added a moment ago counts already. A name that becomes
+     * free goes to the first plugin that waits for it.
+     */
+    public static java.util.List<soulshale.wit.CommandsApi.TakenCommand> takenCommands() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            takenCommands$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            int t9 = org.teavm.interop.Address.fromInt(t8).getInt();
+            int t10 = soulshale.internal.Canon.count(org.teavm.interop.Address.fromInt(t8 + 4).getInt());
+            java.util.ArrayList<soulshale.wit.CommandsApi.TakenCommand> t11 = new java.util.ArrayList<>(t10);
+            for (int t12 = 0; t12 < t10; t12++) {
+                int t13 = t9 + t12 * 24;
+                int t14 = t13 + 0;
+                String t15 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t14).getInt(), org.teavm.interop.Address.fromInt(t14 + 4).getInt());
+                int t16 = t13 + 8;
+                String t17 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t16).getInt(), org.teavm.interop.Address.fromInt(t16 + 4).getInt());
+                int t18 = t13 + 16;
+                String t19 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t18).getInt(), org.teavm.interop.Address.fromInt(t18 + 4).getInt());
+                t11.add(new soulshale.wit.CommandsApi.TakenCommand(t15, t17, t19));
+            }
+            return t11;
         } finally {
             soulshale.internal.Canon.release(m);
         }

@@ -344,6 +344,7 @@ const EventLecternPage uint32 = 1575
 const EventTradeResultUpdate uint32 = 1576
 const EventMenuLock uint32 = 1577
 const EventItemCrafted uint32 = 1578
+const EventBlockExp uint32 = 1579
 const EventChunkLoad uint32 = 1793
 const EventChunkUnload uint32 = 1794
 const EventWorldSave uint32 = 1795
@@ -395,6 +396,9 @@ const EventTickEnd uint32 = 2568
 const EventPluginEnable uint32 = 2569
 const EventPluginDisable uint32 = 2570
 const EventResourcesReloaded uint32 = 2571
+const EventPluginApiAdded uint32 = 2572
+const EventPluginApiRemoved uint32 = 2573
+const EventHandlersChanged uint32 = 2574
 const EventFirstCustom uint32 = 65536
 const SubscribeFlagIgnoreCancelled uint32 = 1
 const SubscribeFlagNested uint32 = 2
@@ -404,6 +408,7 @@ const SubscribeFlagBatchOnce uint32 = 16
 const SubscribeFlagSole uint32 = 32
 const SubscribeFlagNotSole uint32 = 64
 const SubscribeFlagBatchStops uint32 = 128
+const SubscribeFlagGenuine uint32 = 256
 const ItemFrameActionPlace uint32 = 0
 const ItemFrameActionRemove uint32 = 1
 const ItemFrameActionRotate uint32 = 2
@@ -697,6 +702,30 @@ const ClickClone uint32 = 3
 const ClickThrow uint32 = 4
 const ClickQuickCraft uint32 = 5
 const ClickPickupAll uint32 = 6
+const ClickActionUnknown uint32 = 0
+const ClickActionNothing uint32 = 1
+const ClickActionPickupAll uint32 = 2
+const ClickActionPickupSome uint32 = 3
+const ClickActionPickupHalf uint32 = 4
+const ClickActionPickupOne uint32 = 5
+const ClickActionPlaceAll uint32 = 6
+const ClickActionPlaceSome uint32 = 7
+const ClickActionPlaceOne uint32 = 8
+const ClickActionSwapWithCursor uint32 = 9
+const ClickActionDropAllCursor uint32 = 10
+const ClickActionDropOneCursor uint32 = 11
+const ClickActionDropAllSlot uint32 = 12
+const ClickActionDropOneSlot uint32 = 13
+const ClickActionMoveToOtherInventory uint32 = 14
+const ClickActionHotbarSwap uint32 = 15
+const ClickActionCloneStack uint32 = 16
+const ClickActionCollectToCursor uint32 = 17
+const ClickActionPickupFromBundle uint32 = 18
+const ClickActionPickupAllIntoBundle uint32 = 19
+const ClickActionPickupSomeIntoBundle uint32 = 20
+const ClickActionPlaceFromBundle uint32 = 21
+const ClickActionPlaceAllIntoBundle uint32 = 22
+const ClickActionPlaceSomeIntoBundle uint32 = 23
 const DragTypeSplit uint32 = 0
 const DragTypeOneEach uint32 = 1
 const DragTypeClone uint32 = 2
@@ -2566,6 +2595,11 @@ func OnItemCrafted(h func(e *soulshale_events_api.PlayerItemEvent) error, opts .
 	return subscribe(EventItemCrafted, plain(changedPlayerItemEvent, soulshale_guest_event_changes.ChangedPlayerItemEvent, h), opts)
 }
 
+// OnBlockExp subscribes h to the events of `event::BLOCK_EXP`.
+func OnBlockExp(h func(e *soulshale_events_api.BlockExpEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventBlockExp, plain(changedBlockExpEvent, soulshale_guest_event_changes.ChangedBlockExpEvent, h), opts)
+}
+
 // OnEnchantPrepare subscribes h to the events of `event::ENCHANT_PREPARE`.
 func OnEnchantPrepare(h func(e *soulshale_events_api.EnchantPrepareEvent) error, opts ...SubscribeOption) (uint64, error) {
 	return subscribe(EventEnchantPrepare, packed(unpackEnchantPrepareEvent, changedEnchantPrepareEvent, soulshale_guest_event_changes.ChangedEnchantPrepareEvent, h), opts)
@@ -2941,9 +2975,24 @@ func OnPluginDisable(h func(e *soulshale_events_api.PluginStateEvent) error, opt
 	return subscribe(EventPluginDisable, packed(unpackPluginStateEvent, changedPluginStateEvent, soulshale_guest_event_changes.ChangedPluginStateEvent, h), opts)
 }
 
+// OnHandlersChanged subscribes h to the events of `event::HANDLERS_CHANGED`.
+func OnHandlersChanged(h func(e *soulshale_events_api.HandlersEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventHandlersChanged, packed(unpackHandlersEvent, changedHandlersEvent, soulshale_guest_event_changes.ChangedHandlersEvent, h), opts)
+}
+
 // OnResourcesReloaded subscribes h to the events of `event::RESOURCES_RELOADED`.
 func OnResourcesReloaded(h func(e *soulshale_events_api.ReloadEvent) error, opts ...SubscribeOption) (uint64, error) {
 	return subscribe(EventResourcesReloaded, plain(changedReloadEvent, soulshale_guest_event_changes.ChangedReloadEvent, h), opts)
+}
+
+// OnPluginApiAdded subscribes h to the events of `event::PLUGIN_API_ADDED`.
+func OnPluginApiAdded(h func(e *soulshale_events_api.PluginApiEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventPluginApiAdded, packed(unpackPluginApiEvent, changedPluginApiEvent, soulshale_guest_event_changes.ChangedPluginApiEvent, h), opts)
+}
+
+// OnPluginApiRemoved subscribes h to the events of `event::PLUGIN_API_REMOVED`.
+func OnPluginApiRemoved(h func(e *soulshale_events_api.PluginApiEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventPluginApiRemoved, packed(unpackPluginApiEvent, changedPluginApiEvent, soulshale_guest_event_changes.ChangedPluginApiEvent, h), opts)
 }
 
 func unpackActionEvent(r *reader) (v soulshale_events_api.ActionEvent) {
@@ -3304,6 +3353,23 @@ func changedBlockDropEvent(a, b *soulshale_events_api.BlockDropEvent) bool {
 		a.State != b.State ||
 		changedList(len(a.Drops), len(b.Drops), func(i int) bool { return a.Drops[i] != b.Drops[i] }) ||
 		a.DropsOut != b.DropsOut ||
+		a.Experience != b.Experience
+}
+
+func unpackBlockExpEvent(r *reader) (v soulshale_events_api.BlockExpEvent) {
+	v.Header = unpackEventHeader(r)
+	v.World = unpackWorldHandle(r)
+	v.Pos = unpackBlockPos(r)
+	v.Player = unpackUuid(r)
+	v.Experience = r.i32()
+	return
+}
+
+func changedBlockExpEvent(a, b *soulshale_events_api.BlockExpEvent) bool {
+	return changedEventHeader(&a.Header, &b.Header) ||
+		changedWorldHandle(&a.World, &b.World) ||
+		changedBlockPos(&a.Pos, &b.Pos) ||
+		changedUuid(&a.Player, &b.Player) ||
 		a.Experience != b.Experience
 }
 
@@ -4556,6 +4622,20 @@ func changedGameSignalEvent(a, b *soulshale_events_api.GameSignalEvent) bool {
 		a.Radius != b.Radius
 }
 
+func unpackHandlersEvent(r *reader) (v soulshale_events_api.HandlersEvent) {
+	v.Header = unpackEventHeader(r)
+	v.Kind = r.u32()
+	v.Handled = r.boolean()
+	v.Name = r.str()
+	return
+}
+
+func changedHandlersEvent(a, b *soulshale_events_api.HandlersEvent) bool {
+	return changedEventHeader(&a.Header, &b.Header) ||
+		a.Kind != b.Kind ||
+		a.Handled != b.Handled
+}
+
 func unpackHarvestBlockEvent(r *reader) (v soulshale_events_api.HarvestBlockEvent) {
 	v.Header = unpackEventHeader(r)
 	v.World = unpackWorldHandle(r)
@@ -5493,6 +5573,21 @@ func changedPlayersMovedEvent(a, b *soulshale_events_api.PlayersMovedEvent) bool
 	return changedEventHeader(&a.Header, &b.Header) ||
 		changedWorldHandle(&a.World, &b.World) ||
 		changedList(len(a.Moves), len(b.Moves), func(i int) bool { return changedPlayerMove(&a.Moves[i], &b.Moves[i]) })
+}
+
+func unpackPluginApiEvent(r *reader) (v soulshale_events_api.PluginApiEvent) {
+	v.Header = unpackEventHeader(r)
+	v.Name = r.str()
+	v.Plugin = r.str()
+	v.Major = r.u32()
+	v.Minor = r.u32()
+	return
+}
+
+func changedPluginApiEvent(a, b *soulshale_events_api.PluginApiEvent) bool {
+	return changedEventHeader(&a.Header, &b.Header) ||
+		a.Major != b.Major ||
+		a.Minor != b.Minor
 }
 
 func unpackPluginMessageEvent(r *reader) (v soulshale_events_api.PluginMessageEvent) {

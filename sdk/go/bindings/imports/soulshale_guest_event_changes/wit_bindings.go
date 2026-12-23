@@ -9,12 +9,12 @@
 //     soulshale:blocks@2.17.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.6.0
-//     soulshale:players@2.26.0
+//     soulshale:players@2.27.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.10.0
+//     soulshale:commands@2.11.0
 //     soulshale:data@2.8.0
 //     soulshale:entities@2.28.0
-//     soulshale:events@2.64.0
+//     soulshale:events@2.66.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:network@2.6.0
 //     soulshale:services@2.1.0
@@ -80,6 +80,7 @@ type BlockCommandEvent = soulshale_events_api.BlockCommandEvent
 type BlockDamageEvent = soulshale_events_api.BlockDamageEvent
 type BlockDestroyEvent = soulshale_events_api.BlockDestroyEvent
 type BlockDropEvent = soulshale_events_api.BlockDropEvent
+type BlockExpEvent = soulshale_events_api.BlockExpEvent
 type BlockGameEvent = soulshale_events_api.BlockGameEvent
 type BlockItemEvent = soulshale_events_api.BlockItemEvent
 type BorderEvent = soulshale_events_api.BorderEvent
@@ -144,6 +145,7 @@ type FurnaceExtractEvent = soulshale_events_api.FurnaceExtractEvent
 type GameModeEvent = soulshale_events_api.GameModeEvent
 type GameRuleEvent = soulshale_events_api.GameRuleEvent
 type GameSignalEvent = soulshale_events_api.GameSignalEvent
+type HandlersEvent = soulshale_events_api.HandlersEvent
 type HarvestBlockEvent = soulshale_events_api.HarvestBlockEvent
 type HopperSearchEvent = soulshale_events_api.HopperSearchEvent
 type IgniteEvent = soulshale_events_api.IgniteEvent
@@ -192,6 +194,7 @@ type PlayerToggleEvent = soulshale_events_api.PlayerToggleEvent
 type PlayerTradeEvent = soulshale_events_api.PlayerTradeEvent
 type PlayerWorldEvent = soulshale_events_api.PlayerWorldEvent
 type PlayersMovedEvent = soulshale_events_api.PlayersMovedEvent
+type PluginApiEvent = soulshale_events_api.PluginApiEvent
 type PluginMessageEvent = soulshale_events_api.PluginMessageEvent
 type PluginStateEvent = soulshale_events_api.PluginStateEvent
 type PortalCreateEvent = soulshale_events_api.PortalCreateEvent
@@ -3241,5 +3244,48 @@ func wasm_import_changed_pickup_attempt_event(arg0 int32, arg1 int32, arg2 int64
 func ChangedPickupAttemptEvent(event soulshale_events_api.PickupAttemptEvent) {
 
 	wasm_import_changed_pickup_attempt_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int64(((event).Player).Hi), int64(((event).Player).Lo), int64(((event).ItemEntity).Hi), int64(((event).ItemEntity).Lo), int32((event).Amount), int32((event).Fits), int32((event).Animation))
+
+}
+
+//go:wasmimport soulshale:guest/event-changes changed-block-exp-event
+func wasm_import_changed_block_exp_event(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 int32, arg6 int32, arg7 int64, arg8 int64, arg9 int32)
+
+func ChangedBlockExpEvent(event soulshale_events_api.BlockExpEvent) {
+
+	wasm_import_changed_block_exp_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int32(((event).World).Index), int32(((event).World).Generation), ((event).Pos).X, ((event).Pos).Y, ((event).Pos).Z, int64(((event).Player).Hi), int64(((event).Player).Lo), (event).Experience)
+
+}
+
+//go:wasmimport soulshale:guest/event-changes changed-handlers-event
+func wasm_import_changed_handlers_event(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 uintptr, arg5 uint32)
+
+func ChangedHandlersEvent(event soulshale_events_api.HandlersEvent) {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	var result int32
+	if (event).Handled {
+		result = 1
+	} else {
+		result = 0
+	}
+	utf8 := unsafe.Pointer(unsafe.StringData((event).Name))
+	pinner.Pin(utf8)
+	wasm_import_changed_handlers_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int32((event).Kind), result, uintptr(utf8), uint32(len((event).Name)))
+
+}
+
+//go:wasmimport soulshale:guest/event-changes changed-plugin-api-event
+func wasm_import_changed_plugin_api_event(arg0 int32, arg1 int32, arg2 uintptr, arg3 uint32, arg4 uintptr, arg5 uint32, arg6 int32, arg7 int32)
+
+func ChangedPluginApiEvent(event soulshale_events_api.PluginApiEvent) {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	utf8 := unsafe.Pointer(unsafe.StringData((event).Name))
+	pinner.Pin(utf8)
+	utf80 := unsafe.Pointer(unsafe.StringData((event).Plugin))
+	pinner.Pin(utf80)
+	wasm_import_changed_plugin_api_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), uintptr(utf8), uint32(len((event).Name)), uintptr(utf80), uint32(len((event).Plugin)), int32((event).Major), int32((event).Minor))
 
 }

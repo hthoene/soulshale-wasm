@@ -6,9 +6,9 @@ global using CoreTypes = global::PluginWorld.wit.Imports.soulshale.core.v2_3_0.I
 global using CoreHost = global::PluginWorld.wit.Imports.soulshale.core.v2_3_0.IHostImports;
 global using LifecycleApi = global::PluginWorld.wit.Imports.soulshale.lifecycle.v2_1_0.IApiImports;
 global using DataApi = global::PluginWorld.wit.Imports.soulshale.data.v2_8_0.IApiImports;
-global using EventsApi = global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports;
-global using CommandsApi = global::PluginWorld.wit.Imports.soulshale.commands.v2_10_0.IApiImports;
-global using PlayersApi = global::PluginWorld.wit.Imports.soulshale.players.v2_26_0.IApiImports;
+global using EventsApi = global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports;
+global using CommandsApi = global::PluginWorld.wit.Imports.soulshale.commands.v2_11_0.IApiImports;
+global using PlayersApi = global::PluginWorld.wit.Imports.soulshale.players.v2_27_0.IApiImports;
 global using ScoreboardApi = global::PluginWorld.wit.Imports.soulshale.scoreboard.v2_1_0.IApiImports;
 global using BossbarsApi = global::PluginWorld.wit.Imports.soulshale.bossbars.v2_1_0.IApiImports;
 global using ServerApi = global::PluginWorld.wit.Imports.soulshale.server.v2_12_0.IApiImports;
@@ -78,14 +78,14 @@ namespace PluginWorld.wit.Exports.soulshale.guest
     public static void AudioUpdateFn(uint callback, ulong user, ulong p0, global::PluginWorld.wit.Imports.soulshale.audio.v2_0_0.IApiImports.AudioChannelSpec p1) =>
         ((global::System.Action<ulong, global::PluginWorld.wit.Imports.soulshale.audio.v2_0_0.IApiImports.AudioChannelSpec>)global::Soulshale.Callbacks.Get(callback))(p0, p1);
     /// <summary><c>chat-render-fn</c></summary>
-    public static void ChatRenderFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ChatRenderRequest p0, uint p1) =>
-        ((global::System.Action<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ChatRenderRequest, uint>)global::Soulshale.Callbacks.Get(callback))(p0, p1);
+    public static void ChatRenderFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ChatRenderRequest p0, uint p1) =>
+        ((global::System.Action<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ChatRenderRequest, uint>)global::Soulshale.Callbacks.Get(callback))(p0, p1);
     /// <summary><c>click-callback-fn</c></summary>
     public static void ClickCallbackFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.core.v2_3_0.ITypesImports.Uuid p0, string p1) =>
         ((global::System.Action<global::PluginWorld.wit.Imports.soulshale.core.v2_3_0.ITypesImports.Uuid, string>)global::Soulshale.Callbacks.Get(callback))(p0, p1);
     /// <summary><c>command-fn</c></summary>
-    public static int CommandFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.commands.v2_10_0.IApiImports.CommandInvocation p0, int p1) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.commands.v2_10_0.IApiImports.CommandInvocation, int, int>)global::Soulshale.Callbacks.Get(callback))(p0, p1);
+    public static int CommandFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.commands.v2_11_0.IApiImports.CommandInvocation p0, int p1) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.commands.v2_11_0.IApiImports.CommandInvocation, int, int>)global::Soulshale.Callbacks.Get(callback))(p0, p1);
     /// <summary><c>context-goal-check-fn</c></summary>
     public static bool ContextGoalCheckFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.ai.v2_1_0.IApiImports.GoalMob p0) =>
         ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.ai.v2_1_0.IApiImports.GoalMob, bool>)global::Soulshale.Callbacks.Get(callback))(p0);
@@ -171,8 +171,8 @@ namespace PluginWorld.wit.Exports.soulshale.guest
     public static void RegistryEntryFn(uint callback, ulong user, string p0, string p1, string p2, uint p3) =>
         ((global::System.Action<string, string, string, uint>)global::Soulshale.Callbacks.Get(callback))(p0, p1, p2, p3);
     /// <summary><c>suggest-fn</c></summary>
-    public static (uint, global::System.Collections.Generic.List<string>) SuggestFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.commands.v2_10_0.IApiImports.SuggestRequest p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.commands.v2_10_0.IApiImports.SuggestRequest, (uint, global::System.Collections.Generic.List<string>)>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static (uint, global::System.Collections.Generic.List<string>) SuggestFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.commands.v2_11_0.IApiImports.SuggestRequest p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.commands.v2_11_0.IApiImports.SuggestRequest, (uint, global::System.Collections.Generic.List<string>)>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>task-fn</c></summary>
     public static void TaskFn(uint callback, ulong user) =>
         ((global::System.Action)global::Soulshale.Callbacks.Get(callback))();
@@ -192,26 +192,26 @@ namespace PluginWorld.wit.Exports.soulshale.guest
     public static int OnPlayersMovedEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-player-move-event</c></summary>
-    public static int OnPlayerMoveEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerMoveEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerMoveEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnPlayerMoveEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerMoveEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerMoveEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-player-teleport-event</c></summary>
-    public static int OnPlayerTeleportEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerTeleportEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerTeleportEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnPlayerTeleportEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerTeleportEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerTeleportEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-interact-event</c></summary>
-    public static int OnInteractEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.InteractEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.InteractEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnInteractEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.InteractEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.InteractEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-interact-entity-event</c></summary>
-    public static int OnInteractEntityEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.InteractEntityEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.InteractEntityEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnInteractEntityEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.InteractEntityEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.InteractEntityEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-player-item-event</c></summary>
-    public static int OnPlayerItemEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerItemEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerItemEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnPlayerItemEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerItemEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerItemEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-player-toggle-event</c></summary>
-    public static int OnPlayerToggleEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerToggleEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerToggleEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnPlayerToggleEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerToggleEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerToggleEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-item-held-event</c></summary>
-    public static int OnItemHeldEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ItemHeldEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ItemHeldEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnItemHeldEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ItemHeldEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ItemHeldEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-kick-event</c></summary>
     public static int OnKickEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
@@ -219,32 +219,32 @@ namespace PluginWorld.wit.Exports.soulshale.guest
     public static int OnStatisticEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-resource-pack-event</c></summary>
-    public static int OnResourcePackEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ResourcePackEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ResourcePackEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnResourcePackEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ResourcePackEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ResourcePackEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-swap-hands-event</c></summary>
-    public static int OnSwapHandsEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SwapHandsEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SwapHandsEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnSwapHandsEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SwapHandsEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SwapHandsEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-exp-change-event</c></summary>
-    public static int OnExpChangeEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ExpChangeEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ExpChangeEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnExpChangeEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ExpChangeEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ExpChangeEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-launch-projectile-event</c></summary>
-    public static int OnLaunchProjectileEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LaunchProjectileEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LaunchProjectileEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnLaunchProjectileEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LaunchProjectileEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LaunchProjectileEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-fish-event</c></summary>
-    public static int OnFishEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FishEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FishEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnFishEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FishEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FishEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-player-block-event</c></summary>
-    public static int OnPlayerBlockEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerBlockEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerBlockEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnPlayerBlockEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerBlockEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerBlockEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-player-death-event</c></summary>
     public static int OnPlayerDeathEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-player-world-event</c></summary>
-    public static int OnPlayerWorldEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerWorldEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerWorldEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnPlayerWorldEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerWorldEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerWorldEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-game-mode-event</c></summary>
-    public static int OnGameModeEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.GameModeEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.GameModeEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnGameModeEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.GameModeEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.GameModeEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-advancement-event</c></summary>
     public static int OnAdvancementEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
@@ -258,20 +258,20 @@ namespace PluginWorld.wit.Exports.soulshale.guest
     public static int OnAdvancementCriterionEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-food-level-event</c></summary>
-    public static int OnFoodLevelEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FoodLevelEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FoodLevelEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnFoodLevelEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FoodLevelEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FoodLevelEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-bucket-event</c></summary>
-    public static int OnBucketEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BucketEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BucketEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnBucketEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BucketEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BucketEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-locale-change-event</c></summary>
     public static int OnLocaleChangeEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-pickup-arrow-event</c></summary>
-    public static int OnPickupArrowEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PickupArrowEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PickupArrowEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnPickupArrowEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PickupArrowEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PickupArrowEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-egg-throw-event</c></summary>
-    public static int OnEggThrowEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EggThrowEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EggThrowEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnEggThrowEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EggThrowEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EggThrowEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-recipe-book-click-event</c></summary>
     public static int OnRecipeBookClickEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
@@ -279,20 +279,20 @@ namespace PluginWorld.wit.Exports.soulshale.guest
     public static int OnClientOptionsEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-client-loaded-event</c></summary>
-    public static int OnClientLoadedEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ClientLoadedEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ClientLoadedEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnClientLoadedEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ClientLoadedEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ClientLoadedEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-input-event</c></summary>
-    public static int OnInputEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.InputEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.InputEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnInputEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.InputEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.InputEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-arm-swing-event</c></summary>
-    public static int OnArmSwingEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ArmSwingEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ArmSwingEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnArmSwingEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ArmSwingEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ArmSwingEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-unknown-entity-event</c></summary>
-    public static int OnUnknownEntityEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.UnknownEntityEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.UnknownEntityEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnUnknownEntityEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.UnknownEntityEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.UnknownEntityEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-recipe-book-settings-event</c></summary>
-    public static int OnRecipeBookSettingsEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RecipeBookSettingsEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RecipeBookSettingsEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnRecipeBookSettingsEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RecipeBookSettingsEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RecipeBookSettingsEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-connection-close-event</c></summary>
     public static int OnConnectionCloseEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
@@ -309,50 +309,50 @@ namespace PluginWorld.wit.Exports.soulshale.guest
     public static int OnUnknownCommandEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-voice-event</c></summary>
-    public static int OnVoiceEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VoiceEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VoiceEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnVoiceEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VoiceEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VoiceEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-entity-damage-event</c></summary>
-    public static int OnEntityDamageEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityDamageEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityDamageEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnEntityDamageEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityDamageEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityDamageEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-entity-death-event</c></summary>
-    public static int OnEntityDeathEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityDeathEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityDeathEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnEntityDeathEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityDeathEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityDeathEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-entity-spawn-event</c></summary>
-    public static int OnEntitySpawnEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntitySpawnEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntitySpawnEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnEntitySpawnEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntitySpawnEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntitySpawnEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-entity-drops-event</c></summary>
     public static int OnEntityDropsEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-entity-target-event</c></summary>
-    public static int OnEntityTargetEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityTargetEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityTargetEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnEntityTargetEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityTargetEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityTargetEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-explode-event</c></summary>
     public static int OnExplodeEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-pickup-event</c></summary>
-    public static int OnPickupEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PickupEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PickupEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnPickupEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PickupEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PickupEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-tame-event</c></summary>
-    public static int OnTameEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TameEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TameEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnTameEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TameEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TameEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-breed-event</c></summary>
-    public static int OnBreedEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BreedEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BreedEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnBreedEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BreedEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BreedEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-portal-event</c></summary>
-    public static int OnPortalEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PortalEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PortalEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnPortalEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PortalEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PortalEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-transform-event</c></summary>
-    public static int OnTransformEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TransformEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TransformEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnTransformEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TransformEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TransformEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-entity-event</c></summary>
-    public static int OnEntityEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnEntityEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-sheep-dye-event</c></summary>
     public static int OnSheepDyeEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-entity-drop-item-event</c></summary>
-    public static int OnEntityDropItemEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityDropItemEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityDropItemEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnEntityDropItemEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityDropItemEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityDropItemEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-attribute-change-event</c></summary>
     public static int OnAttributeChangeEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
@@ -360,86 +360,86 @@ namespace PluginWorld.wit.Exports.soulshale.guest
     public static int OnEquipmentChangeEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-regain-health-event</c></summary>
-    public static int OnRegainHealthEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RegainHealthEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RegainHealthEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnRegainHealthEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RegainHealthEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RegainHealthEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-combust-event</c></summary>
-    public static int OnCombustEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CombustEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CombustEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnCombustEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CombustEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CombustEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-shoot-bow-event</c></summary>
-    public static int OnShootBowEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ShootBowEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ShootBowEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnShootBowEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ShootBowEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ShootBowEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-change-block-event</c></summary>
-    public static int OnChangeBlockEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ChangeBlockEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ChangeBlockEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnChangeBlockEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ChangeBlockEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ChangeBlockEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-exhaustion-event</c></summary>
-    public static int OnExhaustionEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ExhaustionEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ExhaustionEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnExhaustionEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ExhaustionEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ExhaustionEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-item-damage-event</c></summary>
-    public static int OnItemDamageEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ItemDamageEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ItemDamageEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnItemDamageEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ItemDamageEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ItemDamageEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-entity-item-event</c></summary>
-    public static int OnEntityItemEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityItemEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityItemEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnEntityItemEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityItemEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityItemEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-item-mend-event</c></summary>
-    public static int OnItemMendEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ItemMendEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ItemMendEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnItemMendEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ItemMendEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ItemMendEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-level-change-event</c></summary>
-    public static int OnLevelChangeEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LevelChangeEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LevelChangeEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnLevelChangeEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LevelChangeEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LevelChangeEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-entity-toggle-event</c></summary>
-    public static int OnEntityToggleEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityToggleEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityToggleEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnEntityToggleEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityToggleEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityToggleEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-merge-event</c></summary>
-    public static int OnMergeEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.MergeEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.MergeEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnMergeEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.MergeEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.MergeEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-pre-spawn-event</c></summary>
-    public static int OnPreSpawnEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PreSpawnEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PreSpawnEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnPreSpawnEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PreSpawnEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PreSpawnEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-potion-effect-event</c></summary>
-    public static int OnPotionEffectEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PotionEffectEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PotionEffectEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnPotionEffectEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PotionEffectEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PotionEffectEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-action-event</c></summary>
-    public static int OnActionEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ActionEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ActionEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnActionEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ActionEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ActionEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-projectile-launch-event</c></summary>
-    public static int OnProjectileLaunchEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ProjectileLaunchEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ProjectileLaunchEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnProjectileLaunchEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ProjectileLaunchEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ProjectileLaunchEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-projectile-hit-event</c></summary>
-    public static int OnProjectileHitEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ProjectileHitEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ProjectileHitEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnProjectileHitEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ProjectileHitEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ProjectileHitEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-potion-splash-event</c></summary>
     public static int OnPotionSplashEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-vehicle-event</c></summary>
-    public static int OnVehicleEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnVehicleEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-vehicle-damage-event</c></summary>
-    public static int OnVehicleDamageEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleDamageEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleDamageEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnVehicleDamageEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleDamageEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleDamageEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-vehicle-move-event</c></summary>
-    public static int OnVehicleMoveEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleMoveEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleMoveEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnVehicleMoveEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleMoveEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleMoveEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-vehicle-block-event</c></summary>
-    public static int OnVehicleBlockEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleBlockEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleBlockEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnVehicleBlockEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleBlockEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleBlockEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-vehicle-collision-event</c></summary>
-    public static int OnVehicleCollisionEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleCollisionEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleCollisionEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnVehicleCollisionEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleCollisionEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleCollisionEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-block-drop-event</c></summary>
     public static int OnBlockDropEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-block-change-event</c></summary>
-    public static int OnBlockChangeEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockChangeEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockChangeEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnBlockChangeEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockChangeEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockChangeEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-fluid-flow-event</c></summary>
-    public static int OnFluidFlowEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FluidFlowEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FluidFlowEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnFluidFlowEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FluidFlowEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FluidFlowEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-ignite-event</c></summary>
-    public static int OnIgniteEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.IgniteEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.IgniteEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnIgniteEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.IgniteEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.IgniteEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-structure-grow-event</c></summary>
-    public static int OnStructureGrowEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.StructureGrowEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.StructureGrowEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnStructureGrowEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.StructureGrowEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.StructureGrowEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-piston-event</c></summary>
     public static int OnPistonEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
@@ -447,38 +447,38 @@ namespace PluginWorld.wit.Exports.soulshale.guest
     public static int OnSignChangeEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-dispense-event</c></summary>
-    public static int OnDispenseEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.DispenseEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.DispenseEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnDispenseEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.DispenseEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.DispenseEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-block-game-event</c></summary>
-    public static int OnBlockGameEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockGameEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockGameEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnBlockGameEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockGameEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockGameEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-note-play-event</c></summary>
     public static int OnNotePlayEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-bell-ring-event</c></summary>
-    public static int OnBellRingEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BellRingEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BellRingEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnBellRingEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BellRingEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BellRingEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-bell-resonate-event</c></summary>
     public static int OnBellResonateEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-tnt-prime-event</c></summary>
-    public static int OnTntPrimeEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TntPrimeEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TntPrimeEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnTntPrimeEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TntPrimeEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TntPrimeEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-sponge-absorb-event</c></summary>
     public static int OnSpongeAbsorbEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-cauldron-event</c></summary>
-    public static int OnCauldronEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CauldronEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CauldronEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnCauldronEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CauldronEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CauldronEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-physics-event</c></summary>
-    public static int OnPhysicsEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PhysicsEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PhysicsEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnPhysicsEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PhysicsEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PhysicsEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-block-damage-event</c></summary>
-    public static int OnBlockDamageEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockDamageEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockDamageEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnBlockDamageEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockDamageEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockDamageEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-can-build-event</c></summary>
-    public static int OnCanBuildEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CanBuildEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CanBuildEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnCanBuildEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CanBuildEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CanBuildEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-dispense-entity-event</c></summary>
     public static int OnDispenseEntityEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
@@ -486,44 +486,44 @@ namespace PluginWorld.wit.Exports.soulshale.guest
     public static int OnLootEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-redstone-event</c></summary>
-    public static int OnRedstoneEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RedstoneEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RedstoneEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnRedstoneEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RedstoneEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RedstoneEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-entity-block-form-event</c></summary>
-    public static int OnEntityBlockFormEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityBlockFormEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityBlockFormEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnEntityBlockFormEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityBlockFormEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityBlockFormEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-sculk-bloom-event</c></summary>
-    public static int OnSculkBloomEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SculkBloomEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SculkBloomEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnSculkBloomEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SculkBloomEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SculkBloomEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-block-item-event</c></summary>
-    public static int OnBlockItemEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockItemEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockItemEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnBlockItemEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockItemEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockItemEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-player-block-change-event</c></summary>
-    public static int OnPlayerBlockChangeEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerBlockChangeEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerBlockChangeEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnPlayerBlockChangeEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerBlockChangeEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerBlockChangeEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-beacon-apply-event</c></summary>
-    public static int OnBeaconApplyEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BeaconApplyEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BeaconApplyEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnBeaconApplyEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BeaconApplyEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BeaconApplyEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-block-break-block-event</c></summary>
     public static int OnBlockBreakBlockEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-break-progress-event</c></summary>
-    public static int OnBreakProgressEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BreakProgressEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BreakProgressEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnBreakProgressEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BreakProgressEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BreakProgressEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-pre-dispense-event</c></summary>
-    public static int OnPreDispenseEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PreDispenseEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PreDispenseEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnPreDispenseEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PreDispenseEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PreDispenseEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-shear-block-event</c></summary>
     public static int OnShearBlockEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-target-hit-event</c></summary>
-    public static int OnTargetHitEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TargetHitEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TargetHitEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnTargetHitEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TargetHitEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TargetHitEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-block-destroy-event</c></summary>
-    public static int OnBlockDestroyEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockDestroyEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockDestroyEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnBlockDestroyEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockDestroyEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockDestroyEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-compost-event</c></summary>
-    public static int OnCompostEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CompostEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CompostEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnCompostEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CompostEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CompostEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-physics-batch-event</c></summary>
     public static int OnPhysicsBatchEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
@@ -546,17 +546,17 @@ namespace PluginWorld.wit.Exports.soulshale.guest
     public static int OnAnvilPrepareEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-smelt-event</c></summary>
-    public static int OnSmeltEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SmeltEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SmeltEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnSmeltEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SmeltEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SmeltEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-fuel-burn-event</c></summary>
-    public static int OnFuelBurnEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FuelBurnEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FuelBurnEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnFuelBurnEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FuelBurnEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FuelBurnEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-furnace-extract-event</c></summary>
-    public static int OnFurnaceExtractEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FurnaceExtractEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FurnaceExtractEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnFurnaceExtractEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FurnaceExtractEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FurnaceExtractEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-item-move-event</c></summary>
-    public static int OnItemMoveEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ItemMoveEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ItemMoveEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnItemMoveEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ItemMoveEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ItemMoveEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-enchant-event</c></summary>
     public static int OnEnchantEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
@@ -573,23 +573,23 @@ namespace PluginWorld.wit.Exports.soulshale.guest
     public static int OnCookStartEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-brew-fuel-event</c></summary>
-    public static int OnBrewFuelEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BrewFuelEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BrewFuelEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnBrewFuelEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BrewFuelEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BrewFuelEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-container-pickup-event</c></summary>
-    public static int OnContainerPickupEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ContainerPickupEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ContainerPickupEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnContainerPickupEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ContainerPickupEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ContainerPickupEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-hopper-search-event</c></summary>
-    public static int OnHopperSearchEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.HopperSearchEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.HopperSearchEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnHopperSearchEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.HopperSearchEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.HopperSearchEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-crafter-craft-event</c></summary>
     public static int OnCrafterCraftEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-creative-slot-event</c></summary>
-    public static int OnCreativeSlotEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CreativeSlotEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CreativeSlotEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnCreativeSlotEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CreativeSlotEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CreativeSlotEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-trade-select-event</c></summary>
-    public static int OnTradeSelectEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TradeSelectEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TradeSelectEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnTradeSelectEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TradeSelectEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TradeSelectEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-player-trade-event</c></summary>
     public static int OnPlayerTradeEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
@@ -597,8 +597,8 @@ namespace PluginWorld.wit.Exports.soulshale.guest
     public static int OnTradeEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-slot-change-event</c></summary>
-    public static int OnSlotChangeEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SlotChangeEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SlotChangeEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnSlotChangeEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SlotChangeEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SlotChangeEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-recipe-discover-event</c></summary>
     public static int OnRecipeDiscoverEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
@@ -606,29 +606,29 @@ namespace PluginWorld.wit.Exports.soulshale.guest
     public static int OnMenuSelectEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-beacon-effect-event</c></summary>
-    public static int OnBeaconEffectEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BeaconEffectEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BeaconEffectEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnBeaconEffectEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BeaconEffectEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BeaconEffectEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-bundle-select-event</c></summary>
-    public static int OnBundleSelectEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BundleSelectEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BundleSelectEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnBundleSelectEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BundleSelectEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BundleSelectEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-anvil-damage-event</c></summary>
-    public static int OnAnvilDamageEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.AnvilDamageEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.AnvilDamageEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnAnvilDamageEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.AnvilDamageEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.AnvilDamageEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-lectern-event</c></summary>
-    public static int OnLecternEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LecternEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LecternEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnLecternEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LecternEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LecternEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-chunk-event</c></summary>
-    public static int OnChunkEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ChunkEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ChunkEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnChunkEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ChunkEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ChunkEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-world-event</c></summary>
-    public static int OnWorldEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.WorldEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.WorldEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnWorldEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.WorldEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.WorldEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-weather-change-event</c></summary>
-    public static int OnWeatherChangeEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.WeatherChangeEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.WeatherChangeEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnWeatherChangeEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.WeatherChangeEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.WeatherChangeEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-time-skip-event</c></summary>
-    public static int OnTimeSkipEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TimeSkipEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TimeSkipEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnTimeSkipEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TimeSkipEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TimeSkipEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-portal-create-event</c></summary>
     public static int OnPortalCreateEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
@@ -639,32 +639,32 @@ namespace PluginWorld.wit.Exports.soulshale.guest
     public static int OnOverloadEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-game-signal-event</c></summary>
-    public static int OnGameSignalEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.GameSignalEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.GameSignalEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnGameSignalEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.GameSignalEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.GameSignalEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-spawn-change-event</c></summary>
-    public static int OnSpawnChangeEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SpawnChangeEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SpawnChangeEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnSpawnChangeEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SpawnChangeEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SpawnChangeEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-difficulty-event</c></summary>
-    public static int OnDifficultyEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.DifficultyEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.DifficultyEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnDifficultyEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.DifficultyEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.DifficultyEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-game-rule-event</c></summary>
     public static int OnGameRuleEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-border-event</c></summary>
-    public static int OnBorderEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BorderEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BorderEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnBorderEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BorderEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BorderEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-lightning-event</c></summary>
-    public static int OnLightningEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LightningEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LightningEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnLightningEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LightningEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LightningEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-pregen-event</c></summary>
-    public static int OnPregenEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PregenEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PregenEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnPregenEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PregenEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PregenEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-chunks-saved-event</c></summary>
     public static int OnChunksSavedEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-structure-generate-event</c></summary>
-    public static int OnStructureGenerateEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.StructureGenerateEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.StructureGenerateEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnStructureGenerateEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.StructureGenerateEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.StructureGenerateEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-structures-locate-event</c></summary>
     public static int OnStructuresLocateEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
@@ -687,14 +687,14 @@ namespace PluginWorld.wit.Exports.soulshale.guest
     public static int OnTabCompleteEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-edit-book-event</c></summary>
-    public static int OnEditBookEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EditBookEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EditBookEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnEditBookEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EditBookEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EditBookEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-harvest-block-event</c></summary>
     public static int OnHarvestBlockEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-item-frame-change-event</c></summary>
-    public static int OnItemFrameChangeEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ItemFrameChangeEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ItemFrameChangeEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnItemFrameChangeEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ItemFrameChangeEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ItemFrameChangeEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-cookie-event</c></summary>
     public static int OnCookieEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
@@ -702,11 +702,11 @@ namespace PluginWorld.wit.Exports.soulshale.guest
     public static int OnPermissionsEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-pick-item-event</c></summary>
-    public static int OnPickItemEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PickItemEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PickItemEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnPickItemEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PickItemEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PickItemEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-track-entity-event</c></summary>
-    public static int OnTrackEntityEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TrackEntityEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TrackEntityEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnTrackEntityEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TrackEntityEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TrackEntityEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-chunk-entities-event</c></summary>
     public static int OnChunkEntitiesEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
@@ -714,26 +714,26 @@ namespace PluginWorld.wit.Exports.soulshale.guest
     public static int OnServerListPingEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-tick-event</c></summary>
-    public static int OnTickEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TickEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TickEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnTickEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TickEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TickEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-plugin-state-event</c></summary>
     public static int OnPluginStateEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-reload-event</c></summary>
-    public static int OnReloadEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ReloadEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ReloadEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnReloadEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ReloadEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ReloadEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-custom-event</c></summary>
     public static int OnCustomEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-respawn-location-event</c></summary>
-    public static int OnRespawnLocationEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RespawnLocationEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RespawnLocationEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnRespawnLocationEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RespawnLocationEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RespawnLocationEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-player-configure-event</c></summary>
     public static int OnPlayerConfigureEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-menu-lock-event</c></summary>
-    public static int OnMenuLockEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.MenuLockEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.MenuLockEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnMenuLockEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.MenuLockEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.MenuLockEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-entity-dying-event</c></summary>
     public static int OnEntityDyingEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
@@ -741,11 +741,20 @@ namespace PluginWorld.wit.Exports.soulshale.guest
     public static int OnCommandMessageEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-load-crossbow-event</c></summary>
-    public static int OnLoadCrossbowEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LoadCrossbowEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LoadCrossbowEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnLoadCrossbowEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LoadCrossbowEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LoadCrossbowEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-pickup-attempt-event</c></summary>
-    public static int OnPickupAttemptEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PickupAttemptEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PickupAttemptEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static int OnPickupAttemptEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PickupAttemptEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PickupAttemptEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    /// <summary><c>on-block-exp-event</c></summary>
+    public static int OnBlockExpEvent(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockExpEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockExpEvent, int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    /// <summary><c>on-handlers-event</c></summary>
+    public static int OnHandlersEvent(uint callback, ulong user, byte[] p0) =>
+        ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
+    /// <summary><c>on-plugin-api-event</c></summary>
+    public static int OnPluginApiEvent(uint callback, ulong user, byte[] p0) =>
+        ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
     }
 }
 
@@ -1289,6 +1298,59 @@ namespace Soulshale.Abi
         public const uint QuickCraft = 5;
         /// <summary><c>click::PICKUP_ALL</c></summary>
         public const uint PickupAll = 6;
+    }
+
+    /// <summary>The constants <c>click_action::…</c> of the plugin ABI.</summary>
+    public static class ClickAction
+    {
+        /// <summary><c>click_action::UNKNOWN</c></summary>
+        public const uint Unknown = 0;
+        /// <summary><c>click_action::NOTHING</c></summary>
+        public const uint Nothing = 1;
+        /// <summary><c>click_action::PICKUP_ALL</c></summary>
+        public const uint PickupAll = 2;
+        /// <summary><c>click_action::PICKUP_SOME</c></summary>
+        public const uint PickupSome = 3;
+        /// <summary><c>click_action::PICKUP_HALF</c></summary>
+        public const uint PickupHalf = 4;
+        /// <summary><c>click_action::PICKUP_ONE</c></summary>
+        public const uint PickupOne = 5;
+        /// <summary><c>click_action::PLACE_ALL</c></summary>
+        public const uint PlaceAll = 6;
+        /// <summary><c>click_action::PLACE_SOME</c></summary>
+        public const uint PlaceSome = 7;
+        /// <summary><c>click_action::PLACE_ONE</c></summary>
+        public const uint PlaceOne = 8;
+        /// <summary><c>click_action::SWAP_WITH_CURSOR</c></summary>
+        public const uint SwapWithCursor = 9;
+        /// <summary><c>click_action::DROP_ALL_CURSOR</c></summary>
+        public const uint DropAllCursor = 10;
+        /// <summary><c>click_action::DROP_ONE_CURSOR</c></summary>
+        public const uint DropOneCursor = 11;
+        /// <summary><c>click_action::DROP_ALL_SLOT</c></summary>
+        public const uint DropAllSlot = 12;
+        /// <summary><c>click_action::DROP_ONE_SLOT</c></summary>
+        public const uint DropOneSlot = 13;
+        /// <summary><c>click_action::MOVE_TO_OTHER_INVENTORY</c></summary>
+        public const uint MoveToOtherInventory = 14;
+        /// <summary><c>click_action::HOTBAR_SWAP</c></summary>
+        public const uint HotbarSwap = 15;
+        /// <summary><c>click_action::CLONE_STACK</c></summary>
+        public const uint CloneStack = 16;
+        /// <summary><c>click_action::COLLECT_TO_CURSOR</c></summary>
+        public const uint CollectToCursor = 17;
+        /// <summary><c>click_action::PICKUP_FROM_BUNDLE</c></summary>
+        public const uint PickupFromBundle = 18;
+        /// <summary><c>click_action::PICKUP_ALL_INTO_BUNDLE</c></summary>
+        public const uint PickupAllIntoBundle = 19;
+        /// <summary><c>click_action::PICKUP_SOME_INTO_BUNDLE</c></summary>
+        public const uint PickupSomeIntoBundle = 20;
+        /// <summary><c>click_action::PLACE_FROM_BUNDLE</c></summary>
+        public const uint PlaceFromBundle = 21;
+        /// <summary><c>click_action::PLACE_ALL_INTO_BUNDLE</c></summary>
+        public const uint PlaceAllIntoBundle = 22;
+        /// <summary><c>click_action::PLACE_SOME_INTO_BUNDLE</c></summary>
+        public const uint PlaceSomeIntoBundle = 23;
     }
 
     /// <summary>The constants <c>client_edition::…</c> of the plugin ABI.</summary>
@@ -2286,6 +2348,8 @@ namespace Soulshale.Abi
         public const uint MenuLock = 1577;
         /// <summary><c>event::ITEM_CRAFTED</c></summary>
         public const uint ItemCrafted = 1578;
+        /// <summary><c>event::BLOCK_EXP</c></summary>
+        public const uint BlockExp = 1579;
         /// <summary><c>event::CHUNK_LOAD</c></summary>
         public const uint ChunkLoad = 1793;
         /// <summary><c>event::CHUNK_UNLOAD</c></summary>
@@ -2388,6 +2452,12 @@ namespace Soulshale.Abi
         public const uint PluginDisable = 2570;
         /// <summary><c>event::RESOURCES_RELOADED</c></summary>
         public const uint ResourcesReloaded = 2571;
+        /// <summary><c>event::PLUGIN_API_ADDED</c></summary>
+        public const uint PluginApiAdded = 2572;
+        /// <summary><c>event::PLUGIN_API_REMOVED</c></summary>
+        public const uint PluginApiRemoved = 2573;
+        /// <summary><c>event::HANDLERS_CHANGED</c></summary>
+        public const uint HandlersChanged = 2574;
         /// <summary><c>event::FIRST_CUSTOM</c></summary>
         public const uint FirstCustom = 65536;
     }
@@ -4595,6 +4665,8 @@ namespace Soulshale.Abi
         public const uint NotSole = 64;
         /// <summary><c>subscribe_flag::BATCH_STOPS</c></summary>
         public const uint BatchStops = 128;
+        /// <summary><c>subscribe_flag::GENUINE</c></summary>
+        public const uint Genuine = 256;
     }
 
     /// <summary>The constants <c>support_type::…</c> of the plugin ABI.</summary>
@@ -5050,1078 +5122,1094 @@ namespace Soulshale
     public static partial class Events
     {
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_JOIN</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerJoin(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerJoinEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerJoin, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerJoinEvent>(Packing.UnpackPlayerJoinEvent, Packing.ChangedPlayerJoinEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerJoinEvent, handler), priority, flags);
+        public static ulong OnPlayerJoin(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerJoinEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerJoin, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerJoinEvent>(Packing.UnpackPlayerJoinEvent, Packing.ChangedPlayerJoinEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerJoinEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_LEAVE</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerLeave(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerJoinEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerLeave, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerJoinEvent>(Packing.UnpackPlayerJoinEvent, Packing.ChangedPlayerJoinEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerJoinEvent, handler), priority, flags);
+        public static ulong OnPlayerLeave(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerJoinEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerLeave, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerJoinEvent>(Packing.UnpackPlayerJoinEvent, Packing.ChangedPlayerJoinEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerJoinEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_LOGIN</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerLogin(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LoginEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerLogin, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LoginEvent>(Packing.UnpackLoginEvent, Packing.ChangedLoginEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedLoginEvent, handler), priority, flags);
+        public static ulong OnPlayerLogin(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LoginEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerLogin, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LoginEvent>(Packing.UnpackLoginEvent, Packing.ChangedLoginEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedLoginEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_CHAT</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerChat(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerTextEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerChat, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerTextEvent>(Packing.UnpackPlayerTextEvent, Packing.ChangedPlayerTextEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerTextEvent, handler), priority, flags);
+        public static ulong OnPlayerChat(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerTextEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerChat, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerTextEvent>(Packing.UnpackPlayerTextEvent, Packing.ChangedPlayerTextEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerTextEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_COMMAND</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerCommand(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerTextEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerCommand, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerTextEvent>(Packing.UnpackPlayerTextEvent, Packing.ChangedPlayerTextEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerTextEvent, handler), priority, flags);
+        public static ulong OnPlayerCommand(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerTextEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerCommand, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerTextEvent>(Packing.UnpackPlayerTextEvent, Packing.ChangedPlayerTextEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerTextEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYERS_MOVED</c>; answers the handler's id.</summary>
-        public static ulong OnPlayersMoved(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayersMovedEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayersMoved, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayersMovedEvent>(Packing.UnpackPlayersMovedEvent, Packing.ChangedPlayersMovedEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayersMovedEvent, handler), priority, flags);
+        public static ulong OnPlayersMoved(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayersMovedEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayersMoved, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayersMovedEvent>(Packing.UnpackPlayersMovedEvent, Packing.ChangedPlayersMovedEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayersMovedEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_MOVE</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerMove(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerMoveEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerMove, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerMoveEvent>(Packing.ChangedPlayerMoveEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerMoveEvent, handler), priority, flags);
+        public static ulong OnPlayerMove(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerMoveEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerMove, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerMoveEvent>(Packing.ChangedPlayerMoveEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerMoveEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_TELEPORT</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerTeleport(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerTeleportEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerTeleport, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerTeleportEvent>(Packing.ChangedPlayerTeleportEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerTeleportEvent, handler), priority, flags);
+        public static ulong OnPlayerTeleport(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerTeleportEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerTeleport, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerTeleportEvent>(Packing.ChangedPlayerTeleportEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerTeleportEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_INTERACT</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerInteract(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.InteractEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerInteract, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.InteractEvent>(Packing.ChangedInteractEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedInteractEvent, handler), priority, flags);
+        public static ulong OnPlayerInteract(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.InteractEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerInteract, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.InteractEvent>(Packing.ChangedInteractEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedInteractEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_INTERACT_ENTITY</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerInteractEntity(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.InteractEntityEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerInteractEntity, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.InteractEntityEvent>(Packing.ChangedInteractEntityEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedInteractEntityEvent, handler), priority, flags);
+        public static ulong OnPlayerInteractEntity(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.InteractEntityEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerInteractEntity, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.InteractEntityEvent>(Packing.ChangedInteractEntityEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedInteractEntityEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_ATTACK_ENTITY</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerAttackEntity(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.InteractEntityEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerAttackEntity, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.InteractEntityEvent>(Packing.ChangedInteractEntityEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedInteractEntityEvent, handler), priority, flags);
+        public static ulong OnPlayerAttackEntity(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.InteractEntityEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerAttackEntity, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.InteractEntityEvent>(Packing.ChangedInteractEntityEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedInteractEntityEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_DROP_ITEM</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerDropItem(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerItemEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerDropItem, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerItemEvent>(Packing.ChangedPlayerItemEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerItemEvent, handler), priority, flags);
+        public static ulong OnPlayerDropItem(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerItemEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerDropItem, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerItemEvent>(Packing.ChangedPlayerItemEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerItemEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_TOGGLE_SNEAK</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerToggleSneak(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerToggleEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerToggleSneak, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerToggleEvent>(Packing.ChangedPlayerToggleEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerToggleEvent, handler), priority, flags);
+        public static ulong OnPlayerToggleSneak(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerToggleEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerToggleSneak, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerToggleEvent>(Packing.ChangedPlayerToggleEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerToggleEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_TOGGLE_SPRINT</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerToggleSprint(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerToggleEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerToggleSprint, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerToggleEvent>(Packing.ChangedPlayerToggleEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerToggleEvent, handler), priority, flags);
+        public static ulong OnPlayerToggleSprint(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerToggleEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerToggleSprint, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerToggleEvent>(Packing.ChangedPlayerToggleEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerToggleEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_TOGGLE_FLIGHT</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerToggleFlight(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerToggleEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerToggleFlight, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerToggleEvent>(Packing.ChangedPlayerToggleEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerToggleEvent, handler), priority, flags);
+        public static ulong OnPlayerToggleFlight(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerToggleEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerToggleFlight, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerToggleEvent>(Packing.ChangedPlayerToggleEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerToggleEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_ITEM_HELD</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerItemHeld(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ItemHeldEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerItemHeld, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ItemHeldEvent>(Packing.ChangedItemHeldEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedItemHeldEvent, handler), priority, flags);
+        public static ulong OnPlayerItemHeld(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ItemHeldEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerItemHeld, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ItemHeldEvent>(Packing.ChangedItemHeldEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedItemHeldEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_ITEM_CONSUME</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerItemConsume(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerItemEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerItemConsume, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerItemEvent>(Packing.ChangedPlayerItemEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerItemEvent, handler), priority, flags);
+        public static ulong OnPlayerItemConsume(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerItemEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerItemConsume, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerItemEvent>(Packing.ChangedPlayerItemEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerItemEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_KICK</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerKick(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.KickEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerKick, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.KickEvent>(Packing.UnpackKickEvent, Packing.ChangedKickEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedKickEvent, handler), priority, flags);
+        public static ulong OnPlayerKick(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.KickEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerKick, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.KickEvent>(Packing.UnpackKickEvent, Packing.ChangedKickEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedKickEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_STATISTIC</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerStatistic(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.StatisticEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerStatistic, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.StatisticEvent>(Packing.UnpackStatisticEvent, Packing.ChangedStatisticEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedStatisticEvent, handler), priority, flags);
+        public static ulong OnPlayerStatistic(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.StatisticEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerStatistic, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.StatisticEvent>(Packing.UnpackStatisticEvent, Packing.ChangedStatisticEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedStatisticEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_RESOURCE_PACK</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerResourcePack(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ResourcePackEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerResourcePack, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ResourcePackEvent>(Packing.ChangedResourcePackEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedResourcePackEvent, handler), priority, flags);
+        public static ulong OnPlayerResourcePack(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ResourcePackEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerResourcePack, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ResourcePackEvent>(Packing.ChangedResourcePackEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedResourcePackEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_SWAP_HANDS</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerSwapHands(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SwapHandsEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerSwapHands, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SwapHandsEvent>(Packing.ChangedSwapHandsEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedSwapHandsEvent, handler), priority, flags);
+        public static ulong OnPlayerSwapHands(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SwapHandsEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerSwapHands, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SwapHandsEvent>(Packing.ChangedSwapHandsEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedSwapHandsEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_EXP_CHANGE</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerExpChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ExpChangeEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerExpChange, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ExpChangeEvent>(Packing.ChangedExpChangeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedExpChangeEvent, handler), priority, flags);
+        public static ulong OnPlayerExpChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ExpChangeEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerExpChange, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ExpChangeEvent>(Packing.ChangedExpChangeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedExpChangeEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_LAUNCH_PROJECTILE</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerLaunchProjectile(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LaunchProjectileEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerLaunchProjectile, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LaunchProjectileEvent>(Packing.ChangedLaunchProjectileEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedLaunchProjectileEvent, handler), priority, flags);
+        public static ulong OnPlayerLaunchProjectile(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LaunchProjectileEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerLaunchProjectile, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LaunchProjectileEvent>(Packing.ChangedLaunchProjectileEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedLaunchProjectileEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_FISH</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerFish(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FishEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerFish, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FishEvent>(Packing.ChangedFishEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedFishEvent, handler), priority, flags);
+        public static ulong OnPlayerFish(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FishEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerFish, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FishEvent>(Packing.ChangedFishEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedFishEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_BED_ENTER</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerBedEnter(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerBlockEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerBedEnter, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerBlockEvent>(Packing.ChangedPlayerBlockEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerBlockEvent, handler), priority, flags);
+        public static ulong OnPlayerBedEnter(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerBlockEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerBedEnter, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerBlockEvent>(Packing.ChangedPlayerBlockEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerBlockEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_BED_LEAVE</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerBedLeave(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerBlockEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerBedLeave, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerBlockEvent>(Packing.ChangedPlayerBlockEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerBlockEvent, handler), priority, flags);
+        public static ulong OnPlayerBedLeave(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerBlockEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerBedLeave, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerBlockEvent>(Packing.ChangedPlayerBlockEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerBlockEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_SPAWN_CHANGE</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerSpawnChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerBlockEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerSpawnChange, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerBlockEvent>(Packing.ChangedPlayerBlockEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerBlockEvent, handler), priority, flags);
+        public static ulong OnPlayerSpawnChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerBlockEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerSpawnChange, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerBlockEvent>(Packing.ChangedPlayerBlockEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerBlockEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_DEATH</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerDeath(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerDeathEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerDeath, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerDeathEvent>(Packing.UnpackPlayerDeathEvent, Packing.ChangedPlayerDeathEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerDeathEvent, handler), priority, flags);
+        public static ulong OnPlayerDeath(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerDeathEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerDeath, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerDeathEvent>(Packing.UnpackPlayerDeathEvent, Packing.ChangedPlayerDeathEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerDeathEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_RESPAWN</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerRespawn(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerWorldEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerRespawn, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerWorldEvent>(Packing.ChangedPlayerWorldEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerWorldEvent, handler), priority, flags);
+        public static ulong OnPlayerRespawn(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerWorldEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerRespawn, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerWorldEvent>(Packing.ChangedPlayerWorldEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerWorldEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_CHANGE_WORLD</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerChangeWorld(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerWorldEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerChangeWorld, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerWorldEvent>(Packing.ChangedPlayerWorldEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerWorldEvent, handler), priority, flags);
+        public static ulong OnPlayerChangeWorld(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerWorldEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerChangeWorld, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerWorldEvent>(Packing.ChangedPlayerWorldEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerWorldEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_RESPAWN_LOCATION</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerRespawnLocation(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RespawnLocationEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerRespawnLocation, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RespawnLocationEvent>(Packing.ChangedRespawnLocationEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedRespawnLocationEvent, handler), priority, flags);
+        public static ulong OnPlayerRespawnLocation(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RespawnLocationEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerRespawnLocation, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RespawnLocationEvent>(Packing.ChangedRespawnLocationEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedRespawnLocationEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_GAME_MODE_CHANGE</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerGameModeChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.GameModeEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerGameModeChange, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.GameModeEvent>(Packing.ChangedGameModeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedGameModeEvent, handler), priority, flags);
+        public static ulong OnPlayerGameModeChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.GameModeEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerGameModeChange, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.GameModeEvent>(Packing.ChangedGameModeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedGameModeEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_ADVANCEMENT_DONE</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerAdvancementDone(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.AdvancementEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerAdvancementDone, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.AdvancementEvent>(Packing.UnpackAdvancementEvent, Packing.ChangedAdvancementEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedAdvancementEvent, handler), priority, flags);
+        public static ulong OnPlayerAdvancementDone(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.AdvancementEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerAdvancementDone, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.AdvancementEvent>(Packing.UnpackAdvancementEvent, Packing.ChangedAdvancementEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedAdvancementEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_PLUGIN_MESSAGE</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerPluginMessage(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PluginMessageEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerPluginMessage, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PluginMessageEvent>(Packing.UnpackPluginMessageEvent, Packing.ChangedPluginMessageEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPluginMessageEvent, handler), priority, flags);
+        public static ulong OnPlayerPluginMessage(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PluginMessageEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerPluginMessage, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PluginMessageEvent>(Packing.UnpackPluginMessageEvent, Packing.ChangedPluginMessageEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPluginMessageEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_CUSTOM_CLICK</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerCustomClick(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CustomClickEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerCustomClick, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CustomClickEvent>(Packing.UnpackCustomClickEvent, Packing.ChangedCustomClickEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedCustomClickEvent, handler), priority, flags);
+        public static ulong OnPlayerCustomClick(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CustomClickEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerCustomClick, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CustomClickEvent>(Packing.UnpackCustomClickEvent, Packing.ChangedCustomClickEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedCustomClickEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_ADVANCEMENT_CRITERION_REVOKE</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerAdvancementCriterionRevoke(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.AdvancementCriterionEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerAdvancementCriterionRevoke, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.AdvancementCriterionEvent>(Packing.UnpackAdvancementCriterionEvent, Packing.ChangedAdvancementCriterionEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedAdvancementCriterionEvent, handler), priority, flags);
+        public static ulong OnPlayerAdvancementCriterionRevoke(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.AdvancementCriterionEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerAdvancementCriterionRevoke, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.AdvancementCriterionEvent>(Packing.UnpackAdvancementCriterionEvent, Packing.ChangedAdvancementCriterionEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedAdvancementCriterionEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_ADVANCEMENT_REVOKE</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerAdvancementRevoke(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.AdvancementEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerAdvancementRevoke, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.AdvancementEvent>(Packing.UnpackAdvancementEvent, Packing.ChangedAdvancementEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedAdvancementEvent, handler), priority, flags);
+        public static ulong OnPlayerAdvancementRevoke(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.AdvancementEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerAdvancementRevoke, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.AdvancementEvent>(Packing.UnpackAdvancementEvent, Packing.ChangedAdvancementEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedAdvancementEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_FOOD_LEVEL_CHANGE</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerFoodLevelChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FoodLevelEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerFoodLevelChange, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FoodLevelEvent>(Packing.ChangedFoodLevelEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedFoodLevelEvent, handler), priority, flags);
+        public static ulong OnPlayerFoodLevelChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FoodLevelEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerFoodLevelChange, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FoodLevelEvent>(Packing.ChangedFoodLevelEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedFoodLevelEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_BUCKET</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerBucket(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BucketEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerBucket, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BucketEvent>(Packing.ChangedBucketEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBucketEvent, handler), priority, flags);
+        public static ulong OnPlayerBucket(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BucketEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerBucket, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BucketEvent>(Packing.ChangedBucketEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBucketEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_LOCALE_CHANGE</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerLocaleChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LocaleChangeEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerLocaleChange, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LocaleChangeEvent>(Packing.UnpackLocaleChangeEvent, Packing.ChangedLocaleChangeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedLocaleChangeEvent, handler), priority, flags);
+        public static ulong OnPlayerLocaleChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LocaleChangeEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerLocaleChange, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LocaleChangeEvent>(Packing.UnpackLocaleChangeEvent, Packing.ChangedLocaleChangeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedLocaleChangeEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_PICKUP_ARROW</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerPickupArrow(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PickupArrowEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerPickupArrow, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PickupArrowEvent>(Packing.ChangedPickupArrowEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPickupArrowEvent, handler), priority, flags);
+        public static ulong OnPlayerPickupArrow(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PickupArrowEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerPickupArrow, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PickupArrowEvent>(Packing.ChangedPickupArrowEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPickupArrowEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_EGG_THROW</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerEggThrow(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EggThrowEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerEggThrow, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EggThrowEvent>(Packing.ChangedEggThrowEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedEggThrowEvent, handler), priority, flags);
+        public static ulong OnPlayerEggThrow(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EggThrowEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerEggThrow, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EggThrowEvent>(Packing.ChangedEggThrowEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedEggThrowEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_RECIPE_BOOK_CLICK</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerRecipeBookClick(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RecipeBookClickEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerRecipeBookClick, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RecipeBookClickEvent>(Packing.UnpackRecipeBookClickEvent, Packing.ChangedRecipeBookClickEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedRecipeBookClickEvent, handler), priority, flags);
+        public static ulong OnPlayerRecipeBookClick(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RecipeBookClickEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerRecipeBookClick, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RecipeBookClickEvent>(Packing.UnpackRecipeBookClickEvent, Packing.ChangedRecipeBookClickEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedRecipeBookClickEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_ADVANCEMENT_CRITERION</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerAdvancementCriterion(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.AdvancementCriterionEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerAdvancementCriterion, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.AdvancementCriterionEvent>(Packing.UnpackAdvancementCriterionEvent, Packing.ChangedAdvancementCriterionEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedAdvancementCriterionEvent, handler), priority, flags);
+        public static ulong OnPlayerAdvancementCriterion(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.AdvancementCriterionEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerAdvancementCriterion, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.AdvancementCriterionEvent>(Packing.UnpackAdvancementCriterionEvent, Packing.ChangedAdvancementCriterionEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedAdvancementCriterionEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_CLIENT_OPTIONS</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerClientOptions(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ClientOptionsEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerClientOptions, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ClientOptionsEvent>(Packing.UnpackClientOptionsEvent, Packing.ChangedClientOptionsEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedClientOptionsEvent, handler), priority, flags);
+        public static ulong OnPlayerClientOptions(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ClientOptionsEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerClientOptions, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ClientOptionsEvent>(Packing.UnpackClientOptionsEvent, Packing.ChangedClientOptionsEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedClientOptionsEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_CLIENT_LOADED</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerClientLoaded(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ClientLoadedEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerClientLoaded, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ClientLoadedEvent>(Packing.ChangedClientLoadedEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedClientLoadedEvent, handler), priority, flags);
+        public static ulong OnPlayerClientLoaded(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ClientLoadedEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerClientLoaded, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ClientLoadedEvent>(Packing.ChangedClientLoadedEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedClientLoadedEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_INPUT</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerInput(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.InputEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerInput, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.InputEvent>(Packing.ChangedInputEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedInputEvent, handler), priority, flags);
+        public static ulong OnPlayerInput(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.InputEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerInput, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.InputEvent>(Packing.ChangedInputEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedInputEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_ARM_SWING</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerArmSwing(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ArmSwingEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerArmSwing, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ArmSwingEvent>(Packing.ChangedArmSwingEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedArmSwingEvent, handler), priority, flags);
+        public static ulong OnPlayerArmSwing(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ArmSwingEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerArmSwing, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ArmSwingEvent>(Packing.ChangedArmSwingEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedArmSwingEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_USE_UNKNOWN_ENTITY</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerUseUnknownEntity(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.UnknownEntityEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerUseUnknownEntity, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.UnknownEntityEvent>(Packing.ChangedUnknownEntityEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedUnknownEntityEvent, handler), priority, flags);
+        public static ulong OnPlayerUseUnknownEntity(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.UnknownEntityEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerUseUnknownEntity, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.UnknownEntityEvent>(Packing.ChangedUnknownEntityEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedUnknownEntityEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_RECIPE_BOOK_SETTINGS</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerRecipeBookSettings(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RecipeBookSettingsEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerRecipeBookSettings, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RecipeBookSettingsEvent>(Packing.ChangedRecipeBookSettingsEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedRecipeBookSettingsEvent, handler), priority, flags);
+        public static ulong OnPlayerRecipeBookSettings(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RecipeBookSettingsEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerRecipeBookSettings, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RecipeBookSettingsEvent>(Packing.ChangedRecipeBookSettingsEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedRecipeBookSettingsEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_CONNECTION_CLOSE</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerConnectionClose(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ConnectionCloseEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerConnectionClose, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ConnectionCloseEvent>(Packing.UnpackConnectionCloseEvent, Packing.ChangedConnectionCloseEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedConnectionCloseEvent, handler), priority, flags);
+        public static ulong OnPlayerConnectionClose(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ConnectionCloseEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerConnectionClose, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ConnectionCloseEvent>(Packing.UnpackConnectionCloseEvent, Packing.ChangedConnectionCloseEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedConnectionCloseEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_SPAWN_LOCATION</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerSpawnLocation(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SpawnLocationEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerSpawnLocation, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SpawnLocationEvent>(Packing.UnpackSpawnLocationEvent, Packing.ChangedSpawnLocationEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedSpawnLocationEvent, handler), priority, flags);
+        public static ulong OnPlayerSpawnLocation(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SpawnLocationEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerSpawnLocation, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SpawnLocationEvent>(Packing.UnpackSpawnLocationEvent, Packing.ChangedSpawnLocationEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedSpawnLocationEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::SERVER_COMMAND</c>; answers the handler's id.</summary>
-        public static ulong OnServerCommand(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ServerCommandEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.ServerCommand, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ServerCommandEvent>(Packing.UnpackServerCommandEvent, Packing.ChangedServerCommandEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedServerCommandEvent, handler), priority, flags);
+        public static ulong OnServerCommand(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ServerCommandEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.ServerCommand, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ServerCommandEvent>(Packing.UnpackServerCommandEvent, Packing.ChangedServerCommandEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedServerCommandEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BLOCK_COMMAND</c>; answers the handler's id.</summary>
-        public static ulong OnBlockCommand(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockCommandEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.BlockCommand, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockCommandEvent>(Packing.UnpackBlockCommandEvent, Packing.ChangedBlockCommandEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBlockCommandEvent, handler), priority, flags);
+        public static ulong OnBlockCommand(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockCommandEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BlockCommand, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockCommandEvent>(Packing.UnpackBlockCommandEvent, Packing.ChangedBlockCommandEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBlockCommandEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::UNKNOWN_COMMAND</c>; answers the handler's id.</summary>
-        public static ulong OnUnknownCommand(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.UnknownCommandEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.UnknownCommand, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.UnknownCommandEvent>(Packing.UnpackUnknownCommandEvent, Packing.ChangedUnknownCommandEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedUnknownCommandEvent, handler), priority, flags);
+        public static ulong OnUnknownCommand(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.UnknownCommandEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.UnknownCommand, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.UnknownCommandEvent>(Packing.UnpackUnknownCommandEvent, Packing.ChangedUnknownCommandEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedUnknownCommandEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::COMMAND_MESSAGE</c>; answers the handler's id.</summary>
-        public static ulong OnCommandMessage(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CommandMessageEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.CommandMessage, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CommandMessageEvent>(Packing.UnpackCommandMessageEvent, Packing.ChangedCommandMessageEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedCommandMessageEvent, handler), priority, flags);
+        public static ulong OnCommandMessage(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CommandMessageEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.CommandMessage, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CommandMessageEvent>(Packing.UnpackCommandMessageEvent, Packing.ChangedCommandMessageEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedCommandMessageEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_PRE_LOGIN</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerPreLogin(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LoginEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerPreLogin, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LoginEvent>(Packing.UnpackLoginEvent, Packing.ChangedLoginEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedLoginEvent, handler), priority, flags);
+        public static ulong OnPlayerPreLogin(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LoginEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerPreLogin, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LoginEvent>(Packing.UnpackLoginEvent, Packing.ChangedLoginEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedLoginEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_CONFIGURE</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerConfigure(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerConfigureEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerConfigure, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerConfigureEvent>(Packing.UnpackPlayerConfigureEvent, Packing.ChangedPlayerConfigureEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerConfigureEvent, handler), priority, flags);
+        public static ulong OnPlayerConfigure(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerConfigureEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerConfigure, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerConfigureEvent>(Packing.UnpackPlayerConfigureEvent, Packing.ChangedPlayerConfigureEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerConfigureEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::VOICE_CONNECTED</c>; answers the handler's id.</summary>
-        public static ulong OnVoiceConnected(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VoiceEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.VoiceConnected, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VoiceEvent>(Packing.ChangedVoiceEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedVoiceEvent, handler), priority, flags);
+        public static ulong OnVoiceConnected(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VoiceEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.VoiceConnected, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VoiceEvent>(Packing.ChangedVoiceEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedVoiceEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::VOICE_DISCONNECTED</c>; answers the handler's id.</summary>
-        public static ulong OnVoiceDisconnected(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VoiceEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.VoiceDisconnected, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VoiceEvent>(Packing.ChangedVoiceEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedVoiceEvent, handler), priority, flags);
+        public static ulong OnVoiceDisconnected(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VoiceEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.VoiceDisconnected, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VoiceEvent>(Packing.ChangedVoiceEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedVoiceEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::VOICE_SPEAK</c>; answers the handler's id.</summary>
-        public static ulong OnVoiceSpeak(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VoiceEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.VoiceSpeak, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VoiceEvent>(Packing.ChangedVoiceEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedVoiceEvent, handler), priority, flags);
+        public static ulong OnVoiceSpeak(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VoiceEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.VoiceSpeak, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VoiceEvent>(Packing.ChangedVoiceEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedVoiceEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ENTITY_DAMAGE</c>; answers the handler's id.</summary>
-        public static ulong OnEntityDamage(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityDamageEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.EntityDamage, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityDamageEvent>(Packing.ChangedEntityDamageEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedEntityDamageEvent, handler), priority, flags);
+        public static ulong OnEntityDamage(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityDamageEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.EntityDamage, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityDamageEvent>(Packing.ChangedEntityDamageEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedEntityDamageEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ENTITY_DEATH</c>; answers the handler's id.</summary>
-        public static ulong OnEntityDeath(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityDeathEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.EntityDeath, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityDeathEvent>(Packing.ChangedEntityDeathEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedEntityDeathEvent, handler), priority, flags);
+        public static ulong OnEntityDeath(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityDeathEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.EntityDeath, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityDeathEvent>(Packing.ChangedEntityDeathEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedEntityDeathEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ENTITY_DYING</c>; answers the handler's id.</summary>
-        public static ulong OnEntityDying(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityDyingEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.EntityDying, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityDyingEvent>(Packing.UnpackEntityDyingEvent, Packing.ChangedEntityDyingEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedEntityDyingEvent, handler), priority, flags);
+        public static ulong OnEntityDying(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityDyingEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.EntityDying, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityDyingEvent>(Packing.UnpackEntityDyingEvent, Packing.ChangedEntityDyingEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedEntityDyingEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ENTITY_SPAWN</c>; answers the handler's id.</summary>
-        public static ulong OnEntitySpawn(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntitySpawnEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.EntitySpawn, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntitySpawnEvent>(Packing.ChangedEntitySpawnEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedEntitySpawnEvent, handler), priority, flags);
+        public static ulong OnEntitySpawn(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntitySpawnEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.EntitySpawn, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntitySpawnEvent>(Packing.ChangedEntitySpawnEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedEntitySpawnEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ENTITY_DROPS</c>; answers the handler's id.</summary>
-        public static ulong OnEntityDrops(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityDropsEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.EntityDrops, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityDropsEvent>(Packing.UnpackEntityDropsEvent, Packing.ChangedEntityDropsEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedEntityDropsEvent, handler), priority, flags);
+        public static ulong OnEntityDrops(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityDropsEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.EntityDrops, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityDropsEvent>(Packing.UnpackEntityDropsEvent, Packing.ChangedEntityDropsEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedEntityDropsEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ENTITY_TARGET</c>; answers the handler's id.</summary>
-        public static ulong OnEntityTarget(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityTargetEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.EntityTarget, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityTargetEvent>(Packing.ChangedEntityTargetEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedEntityTargetEvent, handler), priority, flags);
+        public static ulong OnEntityTarget(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityTargetEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.EntityTarget, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityTargetEvent>(Packing.ChangedEntityTargetEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedEntityTargetEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ENTITY_EXPLODE</c>; answers the handler's id.</summary>
-        public static ulong OnEntityExplode(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ExplodeEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.EntityExplode, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ExplodeEvent>(Packing.UnpackExplodeEvent, Packing.ChangedExplodeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedExplodeEvent, handler), priority, flags);
+        public static ulong OnEntityExplode(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ExplodeEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.EntityExplode, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ExplodeEvent>(Packing.UnpackExplodeEvent, Packing.ChangedExplodeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedExplodeEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ENTITY_PICKUP_ITEM</c>; answers the handler's id.</summary>
-        public static ulong OnEntityPickupItem(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PickupEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.EntityPickupItem, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PickupEvent>(Packing.ChangedPickupEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPickupEvent, handler), priority, flags);
+        public static ulong OnEntityPickupItem(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PickupEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.EntityPickupItem, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PickupEvent>(Packing.ChangedPickupEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPickupEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ENTITY_TAME</c>; answers the handler's id.</summary>
-        public static ulong OnEntityTame(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TameEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.EntityTame, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TameEvent>(Packing.ChangedTameEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedTameEvent, handler), priority, flags);
+        public static ulong OnEntityTame(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TameEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.EntityTame, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TameEvent>(Packing.ChangedTameEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedTameEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ENTITY_BREED</c>; answers the handler's id.</summary>
-        public static ulong OnEntityBreed(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BreedEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.EntityBreed, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BreedEvent>(Packing.ChangedBreedEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBreedEvent, handler), priority, flags);
+        public static ulong OnEntityBreed(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BreedEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.EntityBreed, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BreedEvent>(Packing.ChangedBreedEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBreedEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ENTITY_PORTAL</c>; answers the handler's id.</summary>
-        public static ulong OnEntityPortal(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PortalEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.EntityPortal, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PortalEvent>(Packing.ChangedPortalEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPortalEvent, handler), priority, flags);
+        public static ulong OnEntityPortal(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PortalEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.EntityPortal, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PortalEvent>(Packing.ChangedPortalEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPortalEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ENTITY_TRANSFORM</c>; answers the handler's id.</summary>
-        public static ulong OnEntityTransform(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TransformEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.EntityTransform, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TransformEvent>(Packing.ChangedTransformEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedTransformEvent, handler), priority, flags);
+        public static ulong OnEntityTransform(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TransformEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.EntityTransform, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TransformEvent>(Packing.ChangedTransformEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedTransformEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ENTITY_RESURRECT</c>; answers the handler's id.</summary>
-        public static ulong OnEntityResurrect(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.EntityResurrect, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityEvent>(Packing.ChangedEntityEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedEntityEvent, handler), priority, flags);
+        public static ulong OnEntityResurrect(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.EntityResurrect, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityEvent>(Packing.ChangedEntityEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedEntityEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::SHEEP_DYE_WOOL</c>; answers the handler's id.</summary>
-        public static ulong OnSheepDyeWool(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SheepDyeEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.SheepDyeWool, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SheepDyeEvent>(Packing.UnpackSheepDyeEvent, Packing.ChangedSheepDyeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedSheepDyeEvent, handler), priority, flags);
+        public static ulong OnSheepDyeWool(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SheepDyeEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.SheepDyeWool, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SheepDyeEvent>(Packing.UnpackSheepDyeEvent, Packing.ChangedSheepDyeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedSheepDyeEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ENTITY_DROP_ITEM</c>; answers the handler's id.</summary>
-        public static ulong OnEntityDropItem(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityDropItemEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.EntityDropItem, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityDropItemEvent>(Packing.ChangedEntityDropItemEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedEntityDropItemEvent, handler), priority, flags);
+        public static ulong OnEntityDropItem(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityDropItemEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.EntityDropItem, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityDropItemEvent>(Packing.ChangedEntityDropItemEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedEntityDropItemEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ENTITY_ATTRIBUTE_CHANGE</c>; answers the handler's id.</summary>
-        public static ulong OnEntityAttributeChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.AttributeChangeEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.EntityAttributeChange, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.AttributeChangeEvent>(Packing.UnpackAttributeChangeEvent, Packing.ChangedAttributeChangeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedAttributeChangeEvent, handler), priority, flags);
+        public static ulong OnEntityAttributeChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.AttributeChangeEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.EntityAttributeChange, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.AttributeChangeEvent>(Packing.UnpackAttributeChangeEvent, Packing.ChangedAttributeChangeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedAttributeChangeEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ENTITY_PORTAL_ENTER</c>; answers the handler's id.</summary>
-        public static ulong OnEntityPortalEnter(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PortalEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.EntityPortalEnter, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PortalEvent>(Packing.ChangedPortalEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPortalEvent, handler), priority, flags);
+        public static ulong OnEntityPortalEnter(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PortalEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.EntityPortalEnter, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PortalEvent>(Packing.ChangedPortalEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPortalEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ENTITY_PORTAL_READY</c>; answers the handler's id.</summary>
-        public static ulong OnEntityPortalReady(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PortalEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.EntityPortalReady, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PortalEvent>(Packing.ChangedPortalEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPortalEvent, handler), priority, flags);
+        public static ulong OnEntityPortalReady(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PortalEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.EntityPortalReady, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PortalEvent>(Packing.ChangedPortalEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPortalEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ENTITY_PORTAL_EXIT</c>; answers the handler's id.</summary>
-        public static ulong OnEntityPortalExit(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PortalEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.EntityPortalExit, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PortalEvent>(Packing.ChangedPortalEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPortalEvent, handler), priority, flags);
+        public static ulong OnEntityPortalExit(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PortalEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.EntityPortalExit, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PortalEvent>(Packing.ChangedPortalEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPortalEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::EQUIPMENT_CHANGE</c>; answers the handler's id.</summary>
-        public static ulong OnEquipmentChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EquipmentChangeEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.EquipmentChange, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EquipmentChangeEvent>(Packing.UnpackEquipmentChangeEvent, Packing.ChangedEquipmentChangeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedEquipmentChangeEvent, handler), priority, flags);
+        public static ulong OnEquipmentChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EquipmentChangeEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.EquipmentChange, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EquipmentChangeEvent>(Packing.UnpackEquipmentChangeEvent, Packing.ChangedEquipmentChangeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedEquipmentChangeEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ENTITY_REGAIN_HEALTH</c>; answers the handler's id.</summary>
-        public static ulong OnEntityRegainHealth(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RegainHealthEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.EntityRegainHealth, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RegainHealthEvent>(Packing.ChangedRegainHealthEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedRegainHealthEvent, handler), priority, flags);
+        public static ulong OnEntityRegainHealth(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RegainHealthEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.EntityRegainHealth, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RegainHealthEvent>(Packing.ChangedRegainHealthEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedRegainHealthEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ENTITY_COMBUST</c>; answers the handler's id.</summary>
-        public static ulong OnEntityCombust(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CombustEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.EntityCombust, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CombustEvent>(Packing.ChangedCombustEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedCombustEvent, handler), priority, flags);
+        public static ulong OnEntityCombust(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CombustEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.EntityCombust, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CombustEvent>(Packing.ChangedCombustEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedCombustEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ENTITY_SHOOT_BOW</c>; answers the handler's id.</summary>
-        public static ulong OnEntityShootBow(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ShootBowEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.EntityShootBow, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ShootBowEvent>(Packing.ChangedShootBowEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedShootBowEvent, handler), priority, flags);
+        public static ulong OnEntityShootBow(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ShootBowEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.EntityShootBow, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ShootBowEvent>(Packing.ChangedShootBowEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedShootBowEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ENTITY_LOAD_CROSSBOW</c>; answers the handler's id.</summary>
-        public static ulong OnEntityLoadCrossbow(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LoadCrossbowEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.EntityLoadCrossbow, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LoadCrossbowEvent>(Packing.ChangedLoadCrossbowEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedLoadCrossbowEvent, handler), priority, flags);
+        public static ulong OnEntityLoadCrossbow(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LoadCrossbowEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.EntityLoadCrossbow, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LoadCrossbowEvent>(Packing.ChangedLoadCrossbowEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedLoadCrossbowEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ENTITY_CHANGE_BLOCK</c>; answers the handler's id.</summary>
-        public static ulong OnEntityChangeBlock(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ChangeBlockEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.EntityChangeBlock, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ChangeBlockEvent>(Packing.ChangedChangeBlockEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedChangeBlockEvent, handler), priority, flags);
+        public static ulong OnEntityChangeBlock(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ChangeBlockEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.EntityChangeBlock, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ChangeBlockEvent>(Packing.ChangedChangeBlockEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedChangeBlockEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ENTITY_EXHAUSTION</c>; answers the handler's id.</summary>
-        public static ulong OnEntityExhaustion(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ExhaustionEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.EntityExhaustion, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ExhaustionEvent>(Packing.ChangedExhaustionEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedExhaustionEvent, handler), priority, flags);
+        public static ulong OnEntityExhaustion(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ExhaustionEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.EntityExhaustion, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ExhaustionEvent>(Packing.ChangedExhaustionEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedExhaustionEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ITEM_DAMAGE</c>; answers the handler's id.</summary>
-        public static ulong OnItemDamage(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ItemDamageEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.ItemDamage, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ItemDamageEvent>(Packing.ChangedItemDamageEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedItemDamageEvent, handler), priority, flags);
+        public static ulong OnItemDamage(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ItemDamageEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.ItemDamage, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ItemDamageEvent>(Packing.ChangedItemDamageEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedItemDamageEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ITEM_BREAK</c>; answers the handler's id.</summary>
-        public static ulong OnItemBreak(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityItemEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.ItemBreak, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityItemEvent>(Packing.ChangedEntityItemEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedEntityItemEvent, handler), priority, flags);
+        public static ulong OnItemBreak(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityItemEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.ItemBreak, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityItemEvent>(Packing.ChangedEntityItemEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedEntityItemEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_ITEM_MEND</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerItemMend(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ItemMendEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerItemMend, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ItemMendEvent>(Packing.ChangedItemMendEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedItemMendEvent, handler), priority, flags);
+        public static ulong OnPlayerItemMend(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ItemMendEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerItemMend, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ItemMendEvent>(Packing.ChangedItemMendEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedItemMendEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_LEVEL_CHANGE</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerLevelChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LevelChangeEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerLevelChange, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LevelChangeEvent>(Packing.ChangedLevelChangeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedLevelChangeEvent, handler), priority, flags);
+        public static ulong OnPlayerLevelChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LevelChangeEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerLevelChange, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LevelChangeEvent>(Packing.ChangedLevelChangeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedLevelChangeEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ENTITY_TOGGLE</c>; answers the handler's id.</summary>
-        public static ulong OnEntityToggle(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityToggleEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.EntityToggle, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityToggleEvent>(Packing.ChangedEntityToggleEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedEntityToggleEvent, handler), priority, flags);
+        public static ulong OnEntityToggle(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityToggleEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.EntityToggle, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityToggleEvent>(Packing.ChangedEntityToggleEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedEntityToggleEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ITEM_DESPAWN</c>; answers the handler's id.</summary>
-        public static ulong OnItemDespawn(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.ItemDespawn, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityEvent>(Packing.ChangedEntityEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedEntityEvent, handler), priority, flags);
+        public static ulong OnItemDespawn(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.ItemDespawn, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityEvent>(Packing.ChangedEntityEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedEntityEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ENTITY_MERGE</c>; answers the handler's id.</summary>
-        public static ulong OnEntityMerge(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.MergeEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.EntityMerge, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.MergeEvent>(Packing.ChangedMergeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedMergeEvent, handler), priority, flags);
+        public static ulong OnEntityMerge(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.MergeEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.EntityMerge, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.MergeEvent>(Packing.ChangedMergeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedMergeEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PRE_CREATURE_SPAWN</c>; answers the handler's id.</summary>
-        public static ulong OnPreCreatureSpawn(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PreSpawnEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PreCreatureSpawn, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PreSpawnEvent>(Packing.ChangedPreSpawnEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPreSpawnEvent, handler), priority, flags);
+        public static ulong OnPreCreatureSpawn(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PreSpawnEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PreCreatureSpawn, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PreSpawnEvent>(Packing.ChangedPreSpawnEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPreSpawnEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ENTITY_POTION_EFFECT</c>; answers the handler's id.</summary>
-        public static ulong OnEntityPotionEffect(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PotionEffectEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.EntityPotionEffect, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PotionEffectEvent>(Packing.ChangedPotionEffectEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPotionEffectEvent, handler), priority, flags);
+        public static ulong OnEntityPotionEffect(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PotionEffectEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.EntityPotionEffect, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PotionEffectEvent>(Packing.ChangedPotionEffectEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPotionEffectEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::GAMEPLAY_ACTION</c>; answers the handler's id.</summary>
-        public static ulong OnGameplayAction(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ActionEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.GameplayAction, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ActionEvent>(Packing.ChangedActionEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedActionEvent, handler), priority, flags);
+        public static ulong OnGameplayAction(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ActionEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.GameplayAction, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ActionEvent>(Packing.ChangedActionEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedActionEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ENTITY_AIR_CHANGE</c>; answers the handler's id.</summary>
-        public static ulong OnEntityAirChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ActionEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.EntityAirChange, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ActionEvent>(Packing.ChangedActionEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedActionEvent, handler), priority, flags);
+        public static ulong OnEntityAirChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ActionEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.EntityAirChange, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ActionEvent>(Packing.ChangedActionEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedActionEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ENTITY_WORLD_CHANGE</c>; answers the handler's id.</summary>
-        public static ulong OnEntityWorldChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ActionEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.EntityWorldChange, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ActionEvent>(Packing.ChangedActionEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedActionEvent, handler), priority, flags);
+        public static ulong OnEntityWorldChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ActionEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.EntityWorldChange, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ActionEvent>(Packing.ChangedActionEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedActionEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::CLIENT_TICK_END</c>; answers the handler's id.</summary>
-        public static ulong OnClientTickEnd(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ActionEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.ClientTickEnd, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ActionEvent>(Packing.ChangedActionEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedActionEvent, handler), priority, flags);
+        public static ulong OnClientTickEnd(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ActionEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.ClientTickEnd, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ActionEvent>(Packing.ChangedActionEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedActionEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ENTITY_MOVE</c>; answers the handler's id.</summary>
-        public static ulong OnEntityMove(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ActionEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.EntityMove, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ActionEvent>(Packing.ChangedActionEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedActionEvent, handler), priority, flags);
+        public static ulong OnEntityMove(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ActionEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.EntityMove, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ActionEvent>(Packing.ChangedActionEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedActionEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_CHUNK_SEND</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerChunkSend(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ActionEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerChunkSend, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ActionEvent>(Packing.ChangedActionEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedActionEvent, handler), priority, flags);
+        public static ulong OnPlayerChunkSend(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ActionEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerChunkSend, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ActionEvent>(Packing.ChangedActionEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedActionEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ENTITY_COLLIDE</c>; answers the handler's id.</summary>
-        public static ulong OnEntityCollide(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ActionEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.EntityCollide, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ActionEvent>(Packing.ChangedActionEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedActionEvent, handler), priority, flags);
+        public static ulong OnEntityCollide(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ActionEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.EntityCollide, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ActionEvent>(Packing.ChangedActionEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedActionEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ENTITY_EFFECT_TICK</c>; answers the handler's id.</summary>
-        public static ulong OnEntityEffectTick(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ActionEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.EntityEffectTick, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ActionEvent>(Packing.ChangedActionEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedActionEvent, handler), priority, flags);
+        public static ulong OnEntityEffectTick(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ActionEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.EntityEffectTick, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ActionEvent>(Packing.ChangedActionEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedActionEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ENTITY_JUMP</c>; answers the handler's id.</summary>
-        public static ulong OnEntityJump(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ActionEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.EntityJump, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ActionEvent>(Packing.ChangedActionEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedActionEvent, handler), priority, flags);
+        public static ulong OnEntityJump(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ActionEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.EntityJump, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ActionEvent>(Packing.ChangedActionEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedActionEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ENTITY_PATHFIND</c>; answers the handler's id.</summary>
-        public static ulong OnEntityPathfind(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ActionEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.EntityPathfind, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ActionEvent>(Packing.ChangedActionEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedActionEvent, handler), priority, flags);
+        public static ulong OnEntityPathfind(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ActionEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.EntityPathfind, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ActionEvent>(Packing.ChangedActionEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedActionEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ENDERMAN_ATTACK_PLAYER</c>; answers the handler's id.</summary>
-        public static ulong OnEndermanAttackPlayer(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ActionEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.EndermanAttackPlayer, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ActionEvent>(Packing.ChangedActionEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedActionEvent, handler), priority, flags);
+        public static ulong OnEndermanAttackPlayer(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ActionEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.EndermanAttackPlayer, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ActionEvent>(Packing.ChangedActionEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedActionEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ENTITY_INSIDE_BLOCK</c>; answers the handler's id.</summary>
-        public static ulong OnEntityInsideBlock(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ActionEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.EntityInsideBlock, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ActionEvent>(Packing.ChangedActionEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedActionEvent, handler), priority, flags);
+        public static ulong OnEntityInsideBlock(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ActionEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.EntityInsideBlock, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ActionEvent>(Packing.ChangedActionEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedActionEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::SLIME_PATHFIND</c>; answers the handler's id.</summary>
-        public static ulong OnSlimePathfind(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ActionEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.SlimePathfind, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ActionEvent>(Packing.ChangedActionEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedActionEvent, handler), priority, flags);
+        public static ulong OnSlimePathfind(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ActionEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.SlimePathfind, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ActionEvent>(Packing.ChangedActionEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedActionEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_NATURAL_SPAWN</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerNaturalSpawn(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ActionEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerNaturalSpawn, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ActionEvent>(Packing.ChangedActionEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedActionEvent, handler), priority, flags);
+        public static ulong OnPlayerNaturalSpawn(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ActionEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerNaturalSpawn, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ActionEvent>(Packing.ChangedActionEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedActionEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PROJECTILE_LAUNCH</c>; answers the handler's id.</summary>
-        public static ulong OnProjectileLaunch(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ProjectileLaunchEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.ProjectileLaunch, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ProjectileLaunchEvent>(Packing.ChangedProjectileLaunchEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedProjectileLaunchEvent, handler), priority, flags);
+        public static ulong OnProjectileLaunch(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ProjectileLaunchEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.ProjectileLaunch, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ProjectileLaunchEvent>(Packing.ChangedProjectileLaunchEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedProjectileLaunchEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PROJECTILE_HIT</c>; answers the handler's id.</summary>
-        public static ulong OnProjectileHit(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ProjectileHitEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.ProjectileHit, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ProjectileHitEvent>(Packing.ChangedProjectileHitEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedProjectileHitEvent, handler), priority, flags);
+        public static ulong OnProjectileHit(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ProjectileHitEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.ProjectileHit, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ProjectileHitEvent>(Packing.ChangedProjectileHitEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedProjectileHitEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::POTION_SPLASH</c>; answers the handler's id.</summary>
-        public static ulong OnPotionSplash(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PotionSplashEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PotionSplash, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PotionSplashEvent>(Packing.UnpackPotionSplashEvent, Packing.ChangedPotionSplashEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPotionSplashEvent, handler), priority, flags);
+        public static ulong OnPotionSplash(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PotionSplashEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PotionSplash, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PotionSplashEvent>(Packing.UnpackPotionSplashEvent, Packing.ChangedPotionSplashEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPotionSplashEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::AREA_EFFECT_CLOUD_APPLY</c>; answers the handler's id.</summary>
-        public static ulong OnAreaEffectCloudApply(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PotionSplashEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.AreaEffectCloudApply, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PotionSplashEvent>(Packing.UnpackPotionSplashEvent, Packing.ChangedPotionSplashEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPotionSplashEvent, handler), priority, flags);
+        public static ulong OnAreaEffectCloudApply(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PotionSplashEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.AreaEffectCloudApply, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PotionSplashEvent>(Packing.UnpackPotionSplashEvent, Packing.ChangedPotionSplashEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPotionSplashEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::POTION_WATER_SPLASH</c>; answers the handler's id.</summary>
-        public static ulong OnPotionWaterSplash(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PotionSplashEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PotionWaterSplash, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PotionSplashEvent>(Packing.UnpackPotionSplashEvent, Packing.ChangedPotionSplashEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPotionSplashEvent, handler), priority, flags);
+        public static ulong OnPotionWaterSplash(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PotionSplashEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PotionWaterSplash, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PotionSplashEvent>(Packing.UnpackPotionSplashEvent, Packing.ChangedPotionSplashEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPotionSplashEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::VEHICLE_ENTER</c>; answers the handler's id.</summary>
-        public static ulong OnVehicleEnter(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.VehicleEnter, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleEvent>(Packing.ChangedVehicleEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedVehicleEvent, handler), priority, flags);
+        public static ulong OnVehicleEnter(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.VehicleEnter, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleEvent>(Packing.ChangedVehicleEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedVehicleEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::VEHICLE_EXIT</c>; answers the handler's id.</summary>
-        public static ulong OnVehicleExit(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.VehicleExit, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleEvent>(Packing.ChangedVehicleEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedVehicleEvent, handler), priority, flags);
+        public static ulong OnVehicleExit(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.VehicleExit, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleEvent>(Packing.ChangedVehicleEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedVehicleEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::VEHICLE_CREATE</c>; answers the handler's id.</summary>
-        public static ulong OnVehicleCreate(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.VehicleCreate, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleEvent>(Packing.ChangedVehicleEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedVehicleEvent, handler), priority, flags);
+        public static ulong OnVehicleCreate(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.VehicleCreate, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleEvent>(Packing.ChangedVehicleEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedVehicleEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::VEHICLE_DAMAGE</c>; answers the handler's id.</summary>
-        public static ulong OnVehicleDamage(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleDamageEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.VehicleDamage, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleDamageEvent>(Packing.ChangedVehicleDamageEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedVehicleDamageEvent, handler), priority, flags);
+        public static ulong OnVehicleDamage(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleDamageEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.VehicleDamage, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleDamageEvent>(Packing.ChangedVehicleDamageEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedVehicleDamageEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::VEHICLE_DESTROY</c>; answers the handler's id.</summary>
-        public static ulong OnVehicleDestroy(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleDamageEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.VehicleDestroy, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleDamageEvent>(Packing.ChangedVehicleDamageEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedVehicleDamageEvent, handler), priority, flags);
+        public static ulong OnVehicleDestroy(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleDamageEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.VehicleDestroy, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleDamageEvent>(Packing.ChangedVehicleDamageEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedVehicleDamageEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::VEHICLE_MOVE</c>; answers the handler's id.</summary>
-        public static ulong OnVehicleMove(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleMoveEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.VehicleMove, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleMoveEvent>(Packing.ChangedVehicleMoveEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedVehicleMoveEvent, handler), priority, flags);
+        public static ulong OnVehicleMove(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleMoveEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.VehicleMove, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleMoveEvent>(Packing.ChangedVehicleMoveEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedVehicleMoveEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::VEHICLE_UPDATE</c>; answers the handler's id.</summary>
-        public static ulong OnVehicleUpdate(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.VehicleUpdate, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleEvent>(Packing.ChangedVehicleEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedVehicleEvent, handler), priority, flags);
+        public static ulong OnVehicleUpdate(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.VehicleUpdate, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleEvent>(Packing.ChangedVehicleEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedVehicleEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::VEHICLE_BLOCK_COLLISION</c>; answers the handler's id.</summary>
-        public static ulong OnVehicleBlockCollision(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleBlockEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.VehicleBlockCollision, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleBlockEvent>(Packing.ChangedVehicleBlockEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedVehicleBlockEvent, handler), priority, flags);
+        public static ulong OnVehicleBlockCollision(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleBlockEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.VehicleBlockCollision, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleBlockEvent>(Packing.ChangedVehicleBlockEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedVehicleBlockEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::VEHICLE_ENTITY_COLLISION</c>; answers the handler's id.</summary>
-        public static ulong OnVehicleEntityCollision(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleCollisionEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.VehicleEntityCollision, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleCollisionEvent>(Packing.ChangedVehicleCollisionEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedVehicleCollisionEvent, handler), priority, flags);
+        public static ulong OnVehicleEntityCollision(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleCollisionEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.VehicleEntityCollision, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleCollisionEvent>(Packing.ChangedVehicleCollisionEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedVehicleCollisionEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BLOCK_BREAK</c>; answers the handler's id.</summary>
-        public static ulong OnBlockBreak(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerBlockEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.BlockBreak, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerBlockEvent>(Packing.ChangedPlayerBlockEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerBlockEvent, handler), priority, flags);
+        public static ulong OnBlockBreak(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerBlockEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BlockBreak, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerBlockEvent>(Packing.ChangedPlayerBlockEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerBlockEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BLOCK_PLACE</c>; answers the handler's id.</summary>
-        public static ulong OnBlockPlace(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerBlockEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.BlockPlace, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerBlockEvent>(Packing.ChangedPlayerBlockEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerBlockEvent, handler), priority, flags);
+        public static ulong OnBlockPlace(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerBlockEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BlockPlace, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerBlockEvent>(Packing.ChangedPlayerBlockEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerBlockEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BLOCK_DROP</c>; answers the handler's id.</summary>
-        public static ulong OnBlockDrop(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockDropEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.BlockDrop, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockDropEvent>(Packing.UnpackBlockDropEvent, Packing.ChangedBlockDropEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBlockDropEvent, handler), priority, flags);
+        public static ulong OnBlockDrop(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockDropEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BlockDrop, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockDropEvent>(Packing.UnpackBlockDropEvent, Packing.ChangedBlockDropEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBlockDropEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BLOCK_GROW</c>; answers the handler's id.</summary>
-        public static ulong OnBlockGrow(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockChangeEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.BlockGrow, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockChangeEvent>(Packing.ChangedBlockChangeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBlockChangeEvent, handler), priority, flags);
+        public static ulong OnBlockGrow(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockChangeEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BlockGrow, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockChangeEvent>(Packing.ChangedBlockChangeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBlockChangeEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BLOCK_FORM</c>; answers the handler's id.</summary>
-        public static ulong OnBlockForm(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockChangeEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.BlockForm, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockChangeEvent>(Packing.ChangedBlockChangeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBlockChangeEvent, handler), priority, flags);
+        public static ulong OnBlockForm(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockChangeEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BlockForm, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockChangeEvent>(Packing.ChangedBlockChangeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBlockChangeEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BLOCK_SPREAD</c>; answers the handler's id.</summary>
-        public static ulong OnBlockSpread(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockChangeEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.BlockSpread, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockChangeEvent>(Packing.ChangedBlockChangeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBlockChangeEvent, handler), priority, flags);
+        public static ulong OnBlockSpread(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockChangeEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BlockSpread, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockChangeEvent>(Packing.ChangedBlockChangeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBlockChangeEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BLOCK_FADE</c>; answers the handler's id.</summary>
-        public static ulong OnBlockFade(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockChangeEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.BlockFade, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockChangeEvent>(Packing.ChangedBlockChangeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBlockChangeEvent, handler), priority, flags);
+        public static ulong OnBlockFade(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockChangeEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BlockFade, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockChangeEvent>(Packing.ChangedBlockChangeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBlockChangeEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::LEAVES_DECAY</c>; answers the handler's id.</summary>
-        public static ulong OnLeavesDecay(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockChangeEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.LeavesDecay, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockChangeEvent>(Packing.ChangedBlockChangeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBlockChangeEvent, handler), priority, flags);
+        public static ulong OnLeavesDecay(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockChangeEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.LeavesDecay, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockChangeEvent>(Packing.ChangedBlockChangeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBlockChangeEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BLOCK_FLUID_FLOW</c>; answers the handler's id.</summary>
-        public static ulong OnBlockFluidFlow(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FluidFlowEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.BlockFluidFlow, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FluidFlowEvent>(Packing.ChangedFluidFlowEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedFluidFlowEvent, handler), priority, flags);
+        public static ulong OnBlockFluidFlow(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FluidFlowEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BlockFluidFlow, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FluidFlowEvent>(Packing.ChangedFluidFlowEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedFluidFlowEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BLOCK_BURN</c>; answers the handler's id.</summary>
-        public static ulong OnBlockBurn(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockChangeEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.BlockBurn, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockChangeEvent>(Packing.ChangedBlockChangeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBlockChangeEvent, handler), priority, flags);
+        public static ulong OnBlockBurn(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockChangeEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BlockBurn, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockChangeEvent>(Packing.ChangedBlockChangeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBlockChangeEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BLOCK_IGNITE</c>; answers the handler's id.</summary>
-        public static ulong OnBlockIgnite(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.IgniteEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.BlockIgnite, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.IgniteEvent>(Packing.ChangedIgniteEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedIgniteEvent, handler), priority, flags);
+        public static ulong OnBlockIgnite(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.IgniteEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BlockIgnite, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.IgniteEvent>(Packing.ChangedIgniteEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedIgniteEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BLOCK_FERTILIZE</c>; answers the handler's id.</summary>
-        public static ulong OnBlockFertilize(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerBlockEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.BlockFertilize, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerBlockEvent>(Packing.ChangedPlayerBlockEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerBlockEvent, handler), priority, flags);
+        public static ulong OnBlockFertilize(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerBlockEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BlockFertilize, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerBlockEvent>(Packing.ChangedPlayerBlockEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerBlockEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::STRUCTURE_GROW</c>; answers the handler's id.</summary>
-        public static ulong OnStructureGrow(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.StructureGrowEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.StructureGrow, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.StructureGrowEvent>(Packing.ChangedStructureGrowEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedStructureGrowEvent, handler), priority, flags);
+        public static ulong OnStructureGrow(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.StructureGrowEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.StructureGrow, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.StructureGrowEvent>(Packing.ChangedStructureGrowEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedStructureGrowEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BLOCK_PISTON</c>; answers the handler's id.</summary>
-        public static ulong OnBlockPiston(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PistonEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.BlockPiston, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PistonEvent>(Packing.UnpackPistonEvent, Packing.ChangedPistonEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPistonEvent, handler), priority, flags);
+        public static ulong OnBlockPiston(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PistonEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BlockPiston, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PistonEvent>(Packing.UnpackPistonEvent, Packing.ChangedPistonEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPistonEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::SIGN_CHANGE</c>; answers the handler's id.</summary>
-        public static ulong OnSignChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SignChangeEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.SignChange, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SignChangeEvent>(Packing.UnpackSignChangeEvent, Packing.ChangedSignChangeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedSignChangeEvent, handler), priority, flags);
+        public static ulong OnSignChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SignChangeEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.SignChange, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SignChangeEvent>(Packing.UnpackSignChangeEvent, Packing.ChangedSignChangeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedSignChangeEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BLOCK_DISPENSE</c>; answers the handler's id.</summary>
-        public static ulong OnBlockDispense(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.DispenseEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.BlockDispense, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.DispenseEvent>(Packing.ChangedDispenseEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedDispenseEvent, handler), priority, flags);
+        public static ulong OnBlockDispense(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.DispenseEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BlockDispense, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.DispenseEvent>(Packing.ChangedDispenseEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedDispenseEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BLOCK_RECEIVE_GAME_EVENT</c>; answers the handler's id.</summary>
-        public static ulong OnBlockReceiveGameEvent(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockGameEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.BlockReceiveGameEvent, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockGameEvent>(Packing.ChangedBlockGameEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBlockGameEvent, handler), priority, flags);
+        public static ulong OnBlockReceiveGameEvent(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockGameEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BlockReceiveGameEvent, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockGameEvent>(Packing.ChangedBlockGameEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBlockGameEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::NOTE_PLAY</c>; answers the handler's id.</summary>
-        public static ulong OnNotePlay(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.NotePlayEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.NotePlay, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.NotePlayEvent>(Packing.UnpackNotePlayEvent, Packing.ChangedNotePlayEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedNotePlayEvent, handler), priority, flags);
+        public static ulong OnNotePlay(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.NotePlayEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.NotePlay, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.NotePlayEvent>(Packing.UnpackNotePlayEvent, Packing.ChangedNotePlayEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedNotePlayEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BELL_RING</c>; answers the handler's id.</summary>
-        public static ulong OnBellRing(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BellRingEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.BellRing, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BellRingEvent>(Packing.ChangedBellRingEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBellRingEvent, handler), priority, flags);
+        public static ulong OnBellRing(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BellRingEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BellRing, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BellRingEvent>(Packing.ChangedBellRingEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBellRingEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BELL_RESONATE</c>; answers the handler's id.</summary>
-        public static ulong OnBellResonate(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BellResonateEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.BellResonate, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BellResonateEvent>(Packing.UnpackBellResonateEvent, Packing.ChangedBellResonateEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBellResonateEvent, handler), priority, flags);
+        public static ulong OnBellResonate(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BellResonateEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BellResonate, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BellResonateEvent>(Packing.UnpackBellResonateEvent, Packing.ChangedBellResonateEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBellResonateEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::TNT_PRIME</c>; answers the handler's id.</summary>
-        public static ulong OnTntPrime(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TntPrimeEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.TntPrime, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TntPrimeEvent>(Packing.ChangedTntPrimeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedTntPrimeEvent, handler), priority, flags);
+        public static ulong OnTntPrime(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TntPrimeEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.TntPrime, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TntPrimeEvent>(Packing.ChangedTntPrimeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedTntPrimeEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::SPONGE_ABSORB</c>; answers the handler's id.</summary>
-        public static ulong OnSpongeAbsorb(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SpongeAbsorbEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.SpongeAbsorb, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SpongeAbsorbEvent>(Packing.UnpackSpongeAbsorbEvent, Packing.ChangedSpongeAbsorbEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedSpongeAbsorbEvent, handler), priority, flags);
+        public static ulong OnSpongeAbsorb(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SpongeAbsorbEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.SpongeAbsorb, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SpongeAbsorbEvent>(Packing.UnpackSpongeAbsorbEvent, Packing.ChangedSpongeAbsorbEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedSpongeAbsorbEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::MOISTURE_CHANGE</c>; answers the handler's id.</summary>
-        public static ulong OnMoistureChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockChangeEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.MoistureChange, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockChangeEvent>(Packing.ChangedBlockChangeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBlockChangeEvent, handler), priority, flags);
+        public static ulong OnMoistureChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockChangeEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.MoistureChange, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockChangeEvent>(Packing.ChangedBlockChangeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBlockChangeEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::CAULDRON_LEVEL_CHANGE</c>; answers the handler's id.</summary>
-        public static ulong OnCauldronLevelChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CauldronEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.CauldronLevelChange, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CauldronEvent>(Packing.ChangedCauldronEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedCauldronEvent, handler), priority, flags);
+        public static ulong OnCauldronLevelChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CauldronEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.CauldronLevelChange, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CauldronEvent>(Packing.ChangedCauldronEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedCauldronEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::FLUID_LEVEL_CHANGE</c>; answers the handler's id.</summary>
-        public static ulong OnFluidLevelChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockChangeEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.FluidLevelChange, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockChangeEvent>(Packing.ChangedBlockChangeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBlockChangeEvent, handler), priority, flags);
+        public static ulong OnFluidLevelChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockChangeEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.FluidLevelChange, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockChangeEvent>(Packing.ChangedBlockChangeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBlockChangeEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BLOCK_PHYSICS</c>; answers the handler's id.</summary>
-        public static ulong OnBlockPhysics(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PhysicsEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.BlockPhysics, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PhysicsEvent>(Packing.ChangedPhysicsEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPhysicsEvent, handler), priority, flags);
+        public static ulong OnBlockPhysics(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PhysicsEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BlockPhysics, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PhysicsEvent>(Packing.ChangedPhysicsEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPhysicsEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BLOCK_DAMAGE</c>; answers the handler's id.</summary>
-        public static ulong OnBlockDamage(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockDamageEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.BlockDamage, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockDamageEvent>(Packing.ChangedBlockDamageEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBlockDamageEvent, handler), priority, flags);
+        public static ulong OnBlockDamage(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockDamageEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BlockDamage, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockDamageEvent>(Packing.ChangedBlockDamageEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBlockDamageEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BLOCK_DAMAGE_ABORT</c>; answers the handler's id.</summary>
-        public static ulong OnBlockDamageAbort(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockDamageEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.BlockDamageAbort, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockDamageEvent>(Packing.ChangedBlockDamageEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBlockDamageEvent, handler), priority, flags);
+        public static ulong OnBlockDamageAbort(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockDamageEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BlockDamageAbort, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockDamageEvent>(Packing.ChangedBlockDamageEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBlockDamageEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BLOCK_CAN_BUILD</c>; answers the handler's id.</summary>
-        public static ulong OnBlockCanBuild(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CanBuildEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.BlockCanBuild, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CanBuildEvent>(Packing.ChangedCanBuildEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedCanBuildEvent, handler), priority, flags);
+        public static ulong OnBlockCanBuild(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CanBuildEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BlockCanBuild, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CanBuildEvent>(Packing.ChangedCanBuildEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedCanBuildEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BLOCK_DISPENSE_ARMOR</c>; answers the handler's id.</summary>
-        public static ulong OnBlockDispenseArmor(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.DispenseEntityEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.BlockDispenseArmor, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.DispenseEntityEvent>(Packing.UnpackDispenseEntityEvent, Packing.ChangedDispenseEntityEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedDispenseEntityEvent, handler), priority, flags);
+        public static ulong OnBlockDispenseArmor(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.DispenseEntityEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BlockDispenseArmor, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.DispenseEntityEvent>(Packing.UnpackDispenseEntityEvent, Packing.ChangedDispenseEntityEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedDispenseEntityEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BLOCK_SHEAR_ENTITY</c>; answers the handler's id.</summary>
-        public static ulong OnBlockShearEntity(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.DispenseEntityEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.BlockShearEntity, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.DispenseEntityEvent>(Packing.UnpackDispenseEntityEvent, Packing.ChangedDispenseEntityEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedDispenseEntityEvent, handler), priority, flags);
+        public static ulong OnBlockShearEntity(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.DispenseEntityEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BlockShearEntity, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.DispenseEntityEvent>(Packing.UnpackDispenseEntityEvent, Packing.ChangedDispenseEntityEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedDispenseEntityEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BLOCK_DISPENSE_LOOT</c>; answers the handler's id.</summary>
-        public static ulong OnBlockDispenseLoot(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LootEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.BlockDispenseLoot, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LootEvent>(Packing.UnpackLootEvent, Packing.ChangedLootEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedLootEvent, handler), priority, flags);
+        public static ulong OnBlockDispenseLoot(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LootEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BlockDispenseLoot, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LootEvent>(Packing.UnpackLootEvent, Packing.ChangedLootEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedLootEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BLOCK_REDSTONE</c>; answers the handler's id.</summary>
-        public static ulong OnBlockRedstone(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RedstoneEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.BlockRedstone, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RedstoneEvent>(Packing.ChangedRedstoneEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedRedstoneEvent, handler), priority, flags);
+        public static ulong OnBlockRedstone(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RedstoneEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BlockRedstone, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RedstoneEvent>(Packing.ChangedRedstoneEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedRedstoneEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ENTITY_BLOCK_FORM</c>; answers the handler's id.</summary>
-        public static ulong OnEntityBlockForm(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityBlockFormEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.EntityBlockForm, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityBlockFormEvent>(Packing.ChangedEntityBlockFormEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedEntityBlockFormEvent, handler), priority, flags);
+        public static ulong OnEntityBlockForm(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityBlockFormEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.EntityBlockForm, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityBlockFormEvent>(Packing.ChangedEntityBlockFormEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedEntityBlockFormEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::SCULK_BLOOM</c>; answers the handler's id.</summary>
-        public static ulong OnSculkBloom(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SculkBloomEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.SculkBloom, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SculkBloomEvent>(Packing.ChangedSculkBloomEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedSculkBloomEvent, handler), priority, flags);
+        public static ulong OnSculkBloom(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SculkBloomEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.SculkBloom, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SculkBloomEvent>(Packing.ChangedSculkBloomEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedSculkBloomEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::VAULT_DISPLAY_ITEM</c>; answers the handler's id.</summary>
-        public static ulong OnVaultDisplayItem(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockItemEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.VaultDisplayItem, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockItemEvent>(Packing.ChangedBlockItemEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBlockItemEvent, handler), priority, flags);
+        public static ulong OnVaultDisplayItem(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockItemEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.VaultDisplayItem, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockItemEvent>(Packing.ChangedBlockItemEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBlockItemEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::VAULT_CHANGE_STATE</c>; answers the handler's id.</summary>
-        public static ulong OnVaultChangeState(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerBlockChangeEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.VaultChangeState, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerBlockChangeEvent>(Packing.ChangedPlayerBlockChangeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerBlockChangeEvent, handler), priority, flags);
+        public static ulong OnVaultChangeState(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerBlockChangeEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.VaultChangeState, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerBlockChangeEvent>(Packing.ChangedPlayerBlockChangeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerBlockChangeEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BEACON_ACTIVATE</c>; answers the handler's id.</summary>
-        public static ulong OnBeaconActivate(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerBlockEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.BeaconActivate, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerBlockEvent>(Packing.ChangedPlayerBlockEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerBlockEvent, handler), priority, flags);
+        public static ulong OnBeaconActivate(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerBlockEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BeaconActivate, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerBlockEvent>(Packing.ChangedPlayerBlockEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerBlockEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BEACON_DEACTIVATE</c>; answers the handler's id.</summary>
-        public static ulong OnBeaconDeactivate(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerBlockEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.BeaconDeactivate, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerBlockEvent>(Packing.ChangedPlayerBlockEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerBlockEvent, handler), priority, flags);
+        public static ulong OnBeaconDeactivate(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerBlockEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BeaconDeactivate, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerBlockEvent>(Packing.ChangedPlayerBlockEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerBlockEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BEACON_APPLY_EFFECT</c>; answers the handler's id.</summary>
-        public static ulong OnBeaconApplyEffect(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BeaconApplyEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.BeaconApplyEffect, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BeaconApplyEvent>(Packing.ChangedBeaconApplyEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBeaconApplyEvent, handler), priority, flags);
+        public static ulong OnBeaconApplyEffect(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BeaconApplyEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BeaconApplyEffect, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BeaconApplyEvent>(Packing.ChangedBeaconApplyEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBeaconApplyEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BLOCK_BREAK_BLOCK</c>; answers the handler's id.</summary>
-        public static ulong OnBlockBreakBlock(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockBreakBlockEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.BlockBreakBlock, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockBreakBlockEvent>(Packing.UnpackBlockBreakBlockEvent, Packing.ChangedBlockBreakBlockEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBlockBreakBlockEvent, handler), priority, flags);
+        public static ulong OnBlockBreakBlock(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockBreakBlockEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BlockBreakBlock, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockBreakBlockEvent>(Packing.UnpackBlockBreakBlockEvent, Packing.ChangedBlockBreakBlockEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBlockBreakBlockEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BLOCK_BREAK_PROGRESS</c>; answers the handler's id.</summary>
-        public static ulong OnBlockBreakProgress(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BreakProgressEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.BlockBreakProgress, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BreakProgressEvent>(Packing.ChangedBreakProgressEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBreakProgressEvent, handler), priority, flags);
+        public static ulong OnBlockBreakProgress(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BreakProgressEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BlockBreakProgress, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BreakProgressEvent>(Packing.ChangedBreakProgressEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBreakProgressEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BLOCK_FAILED_DISPENSE</c>; answers the handler's id.</summary>
-        public static ulong OnBlockFailedDispense(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerBlockEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.BlockFailedDispense, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerBlockEvent>(Packing.ChangedPlayerBlockEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerBlockEvent, handler), priority, flags);
+        public static ulong OnBlockFailedDispense(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerBlockEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BlockFailedDispense, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerBlockEvent>(Packing.ChangedPlayerBlockEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerBlockEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BLOCK_PRE_DISPENSE</c>; answers the handler's id.</summary>
-        public static ulong OnBlockPreDispense(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PreDispenseEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.BlockPreDispense, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PreDispenseEvent>(Packing.ChangedPreDispenseEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPreDispenseEvent, handler), priority, flags);
+        public static ulong OnBlockPreDispense(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PreDispenseEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BlockPreDispense, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PreDispenseEvent>(Packing.ChangedPreDispenseEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPreDispenseEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::DRAGON_EGG_FORM</c>; answers the handler's id.</summary>
-        public static ulong OnDragonEggForm(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockChangeEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.DragonEggForm, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockChangeEvent>(Packing.ChangedBlockChangeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBlockChangeEvent, handler), priority, flags);
+        public static ulong OnDragonEggForm(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockChangeEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.DragonEggForm, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockChangeEvent>(Packing.ChangedBlockChangeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBlockChangeEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_SHEAR_BLOCK</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerShearBlock(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ShearBlockEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerShearBlock, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ShearBlockEvent>(Packing.UnpackShearBlockEvent, Packing.ChangedShearBlockEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedShearBlockEvent, handler), priority, flags);
+        public static ulong OnPlayerShearBlock(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ShearBlockEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerShearBlock, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ShearBlockEvent>(Packing.UnpackShearBlockEvent, Packing.ChangedShearBlockEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedShearBlockEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::TARGET_HIT</c>; answers the handler's id.</summary>
-        public static ulong OnTargetHit(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TargetHitEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.TargetHit, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TargetHitEvent>(Packing.ChangedTargetHitEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedTargetHitEvent, handler), priority, flags);
+        public static ulong OnTargetHit(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TargetHitEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.TargetHit, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TargetHitEvent>(Packing.ChangedTargetHitEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedTargetHitEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BLOCK_DESTROY</c>; answers the handler's id.</summary>
-        public static ulong OnBlockDestroy(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockDestroyEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.BlockDestroy, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockDestroyEvent>(Packing.ChangedBlockDestroyEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBlockDestroyEvent, handler), priority, flags);
+        public static ulong OnBlockDestroy(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockDestroyEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BlockDestroy, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockDestroyEvent>(Packing.ChangedBlockDestroyEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBlockDestroyEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::COMPOST_ITEM</c>; answers the handler's id.</summary>
-        public static ulong OnCompostItem(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CompostEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.CompostItem, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CompostEvent>(Packing.ChangedCompostEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedCompostEvent, handler), priority, flags);
+        public static ulong OnCompostItem(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CompostEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.CompostItem, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CompostEvent>(Packing.ChangedCompostEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedCompostEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BLOCK_PHYSICS_BATCH</c>; answers the handler's id.</summary>
-        public static ulong OnBlockPhysicsBatch(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PhysicsBatchEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.BlockPhysicsBatch, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PhysicsBatchEvent>(Packing.UnpackPhysicsBatchEvent, Packing.ChangedPhysicsBatchEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPhysicsBatchEvent, handler), priority, flags);
+        public static ulong OnBlockPhysicsBatch(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PhysicsBatchEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BlockPhysicsBatch, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PhysicsBatchEvent>(Packing.UnpackPhysicsBatchEvent, Packing.ChangedPhysicsBatchEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPhysicsBatchEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::INVENTORY_OPEN</c>; answers the handler's id.</summary>
-        public static ulong OnInventoryOpen(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.MenuEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.InventoryOpen, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.MenuEvent>(Packing.UnpackMenuEvent, Packing.ChangedMenuEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedMenuEvent, handler), priority, flags);
+        public static ulong OnInventoryOpen(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.MenuEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.InventoryOpen, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.MenuEvent>(Packing.UnpackMenuEvent, Packing.ChangedMenuEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedMenuEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::INVENTORY_CLICK</c>; answers the handler's id.</summary>
-        public static ulong OnInventoryClick(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ClickEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.InventoryClick, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ClickEvent>(Packing.UnpackClickEvent, Packing.ChangedClickEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedClickEvent, handler), priority, flags);
+        public static ulong OnInventoryClick(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ClickEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.InventoryClick, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ClickEvent>(Packing.UnpackClickEvent, Packing.ChangedClickEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedClickEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::INVENTORY_DRAG</c>; answers the handler's id.</summary>
-        public static ulong OnInventoryDrag(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.DragEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.InventoryDrag, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.DragEvent>(Packing.UnpackDragEvent, Packing.ChangedDragEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedDragEvent, handler), priority, flags);
+        public static ulong OnInventoryDrag(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.DragEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.InventoryDrag, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.DragEvent>(Packing.UnpackDragEvent, Packing.ChangedDragEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedDragEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::INVENTORY_CLOSE</c>; answers the handler's id.</summary>
-        public static ulong OnInventoryClose(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.MenuEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.InventoryClose, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.MenuEvent>(Packing.UnpackMenuEvent, Packing.ChangedMenuEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedMenuEvent, handler), priority, flags);
+        public static ulong OnInventoryClose(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.MenuEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.InventoryClose, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.MenuEvent>(Packing.UnpackMenuEvent, Packing.ChangedMenuEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedMenuEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::CRAFT_PREPARE</c>; answers the handler's id.</summary>
-        public static ulong OnCraftPrepare(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CraftPrepareEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.CraftPrepare, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CraftPrepareEvent>(Packing.UnpackCraftPrepareEvent, Packing.ChangedCraftPrepareEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedCraftPrepareEvent, handler), priority, flags);
+        public static ulong OnCraftPrepare(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CraftPrepareEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.CraftPrepare, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CraftPrepareEvent>(Packing.UnpackCraftPrepareEvent, Packing.ChangedCraftPrepareEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedCraftPrepareEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::CRAFT_ITEM</c>; answers the handler's id.</summary>
-        public static ulong OnCraftItem(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CraftEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.CraftItem, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CraftEvent>(Packing.UnpackCraftEvent, Packing.ChangedCraftEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedCraftEvent, handler), priority, flags);
+        public static ulong OnCraftItem(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CraftEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.CraftItem, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CraftEvent>(Packing.UnpackCraftEvent, Packing.ChangedCraftEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedCraftEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ANVIL_PREPARE</c>; answers the handler's id.</summary>
-        public static ulong OnAnvilPrepare(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.AnvilPrepareEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.AnvilPrepare, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.AnvilPrepareEvent>(Packing.UnpackAnvilPrepareEvent, Packing.ChangedAnvilPrepareEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedAnvilPrepareEvent, handler), priority, flags);
+        public static ulong OnAnvilPrepare(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.AnvilPrepareEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.AnvilPrepare, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.AnvilPrepareEvent>(Packing.UnpackAnvilPrepareEvent, Packing.ChangedAnvilPrepareEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedAnvilPrepareEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::FURNACE_SMELT</c>; answers the handler's id.</summary>
-        public static ulong OnFurnaceSmelt(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SmeltEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.FurnaceSmelt, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SmeltEvent>(Packing.ChangedSmeltEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedSmeltEvent, handler), priority, flags);
+        public static ulong OnFurnaceSmelt(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SmeltEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.FurnaceSmelt, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SmeltEvent>(Packing.ChangedSmeltEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedSmeltEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::FURNACE_BURN</c>; answers the handler's id.</summary>
-        public static ulong OnFurnaceBurn(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FuelBurnEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.FurnaceBurn, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FuelBurnEvent>(Packing.ChangedFuelBurnEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedFuelBurnEvent, handler), priority, flags);
+        public static ulong OnFurnaceBurn(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FuelBurnEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.FurnaceBurn, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FuelBurnEvent>(Packing.ChangedFuelBurnEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedFuelBurnEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::FURNACE_EXTRACT</c>; answers the handler's id.</summary>
-        public static ulong OnFurnaceExtract(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FurnaceExtractEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.FurnaceExtract, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FurnaceExtractEvent>(Packing.ChangedFurnaceExtractEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedFurnaceExtractEvent, handler), priority, flags);
+        public static ulong OnFurnaceExtract(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FurnaceExtractEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.FurnaceExtract, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FurnaceExtractEvent>(Packing.ChangedFurnaceExtractEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedFurnaceExtractEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::INVENTORY_MOVE_ITEM</c>; answers the handler's id.</summary>
-        public static ulong OnInventoryMoveItem(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ItemMoveEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.InventoryMoveItem, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ItemMoveEvent>(Packing.ChangedItemMoveEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedItemMoveEvent, handler), priority, flags);
+        public static ulong OnInventoryMoveItem(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ItemMoveEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.InventoryMoveItem, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ItemMoveEvent>(Packing.ChangedItemMoveEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedItemMoveEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ENCHANT_ITEM</c>; answers the handler's id.</summary>
-        public static ulong OnEnchantItem(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EnchantEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.EnchantItem, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EnchantEvent>(Packing.UnpackEnchantEvent, Packing.ChangedEnchantEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedEnchantEvent, handler), priority, flags);
+        public static ulong OnEnchantItem(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EnchantEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.EnchantItem, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EnchantEvent>(Packing.UnpackEnchantEvent, Packing.ChangedEnchantEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedEnchantEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BREW</c>; answers the handler's id.</summary>
-        public static ulong OnBrew(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BrewEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.Brew, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BrewEvent>(Packing.UnpackBrewEvent, Packing.ChangedBrewEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBrewEvent, handler), priority, flags);
+        public static ulong OnBrew(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BrewEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.Brew, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BrewEvent>(Packing.UnpackBrewEvent, Packing.ChangedBrewEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBrewEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PREPARE_RESULT</c>; answers the handler's id.</summary>
-        public static ulong OnPrepareResult(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ResultPrepareEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PrepareResult, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ResultPrepareEvent>(Packing.UnpackResultPrepareEvent, Packing.ChangedResultPrepareEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedResultPrepareEvent, handler), priority, flags);
+        public static ulong OnPrepareResult(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ResultPrepareEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PrepareResult, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ResultPrepareEvent>(Packing.UnpackResultPrepareEvent, Packing.ChangedResultPrepareEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedResultPrepareEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::TRADE_RESULT_UPDATE</c>; answers the handler's id.</summary>
-        public static ulong OnTradeResultUpdate(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ResultPrepareEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.TradeResultUpdate, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ResultPrepareEvent>(Packing.UnpackResultPrepareEvent, Packing.ChangedResultPrepareEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedResultPrepareEvent, handler), priority, flags);
+        public static ulong OnTradeResultUpdate(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ResultPrepareEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.TradeResultUpdate, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ResultPrepareEvent>(Packing.UnpackResultPrepareEvent, Packing.ChangedResultPrepareEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedResultPrepareEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::MENU_LOCK</c>; answers the handler's id.</summary>
-        public static ulong OnMenuLock(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.MenuLockEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.MenuLock, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.MenuLockEvent>(Packing.ChangedMenuLockEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedMenuLockEvent, handler), priority, flags);
+        public static ulong OnMenuLock(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.MenuLockEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.MenuLock, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.MenuLockEvent>(Packing.ChangedMenuLockEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedMenuLockEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ITEM_CRAFTED</c>; answers the handler's id.</summary>
-        public static ulong OnItemCrafted(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerItemEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.ItemCrafted, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerItemEvent>(Packing.ChangedPlayerItemEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerItemEvent, handler), priority, flags);
+        public static ulong OnItemCrafted(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerItemEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.ItemCrafted, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerItemEvent>(Packing.ChangedPlayerItemEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerItemEvent, handler), priority, flags);
+
+        /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BLOCK_EXP</c>; answers the handler's id.</summary>
+        public static ulong OnBlockExp(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockExpEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BlockExp, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockExpEvent>(Packing.ChangedBlockExpEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBlockExpEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ENCHANT_PREPARE</c>; answers the handler's id.</summary>
-        public static ulong OnEnchantPrepare(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EnchantPrepareEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.EnchantPrepare, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EnchantPrepareEvent>(Packing.UnpackEnchantPrepareEvent, Packing.ChangedEnchantPrepareEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedEnchantPrepareEvent, handler), priority, flags);
+        public static ulong OnEnchantPrepare(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EnchantPrepareEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.EnchantPrepare, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EnchantPrepareEvent>(Packing.UnpackEnchantPrepareEvent, Packing.ChangedEnchantPrepareEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedEnchantPrepareEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::FURNACE_START_SMELT</c>; answers the handler's id.</summary>
-        public static ulong OnFurnaceStartSmelt(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CookStartEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.FurnaceStartSmelt, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CookStartEvent>(Packing.UnpackCookStartEvent, Packing.ChangedCookStartEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedCookStartEvent, handler), priority, flags);
+        public static ulong OnFurnaceStartSmelt(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CookStartEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.FurnaceStartSmelt, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CookStartEvent>(Packing.UnpackCookStartEvent, Packing.ChangedCookStartEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedCookStartEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::CAMPFIRE_START</c>; answers the handler's id.</summary>
-        public static ulong OnCampfireStart(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CookStartEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.CampfireStart, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CookStartEvent>(Packing.UnpackCookStartEvent, Packing.ChangedCookStartEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedCookStartEvent, handler), priority, flags);
+        public static ulong OnCampfireStart(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CookStartEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.CampfireStart, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CookStartEvent>(Packing.UnpackCookStartEvent, Packing.ChangedCookStartEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedCookStartEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BREWING_START</c>; answers the handler's id.</summary>
-        public static ulong OnBrewingStart(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CookStartEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.BrewingStart, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CookStartEvent>(Packing.UnpackCookStartEvent, Packing.ChangedCookStartEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedCookStartEvent, handler), priority, flags);
+        public static ulong OnBrewingStart(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CookStartEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BrewingStart, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CookStartEvent>(Packing.UnpackCookStartEvent, Packing.ChangedCookStartEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedCookStartEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::CAMPFIRE_COOK</c>; answers the handler's id.</summary>
-        public static ulong OnCampfireCook(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SmeltEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.CampfireCook, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SmeltEvent>(Packing.ChangedSmeltEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedSmeltEvent, handler), priority, flags);
+        public static ulong OnCampfireCook(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SmeltEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.CampfireCook, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SmeltEvent>(Packing.ChangedSmeltEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedSmeltEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BREWING_FUEL</c>; answers the handler's id.</summary>
-        public static ulong OnBrewingFuel(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BrewFuelEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.BrewingFuel, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BrewFuelEvent>(Packing.ChangedBrewFuelEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBrewFuelEvent, handler), priority, flags);
+        public static ulong OnBrewingFuel(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BrewFuelEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BrewingFuel, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BrewFuelEvent>(Packing.ChangedBrewFuelEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBrewFuelEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::INVENTORY_PICKUP_ITEM</c>; answers the handler's id.</summary>
-        public static ulong OnInventoryPickupItem(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ContainerPickupEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.InventoryPickupItem, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ContainerPickupEvent>(Packing.ChangedContainerPickupEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedContainerPickupEvent, handler), priority, flags);
+        public static ulong OnInventoryPickupItem(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ContainerPickupEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.InventoryPickupItem, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ContainerPickupEvent>(Packing.ChangedContainerPickupEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedContainerPickupEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::HOPPER_SEARCH</c>; answers the handler's id.</summary>
-        public static ulong OnHopperSearch(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.HopperSearchEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.HopperSearch, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.HopperSearchEvent>(Packing.ChangedHopperSearchEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedHopperSearchEvent, handler), priority, flags);
+        public static ulong OnHopperSearch(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.HopperSearchEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.HopperSearch, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.HopperSearchEvent>(Packing.ChangedHopperSearchEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedHopperSearchEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::CRAFTER_CRAFT</c>; answers the handler's id.</summary>
-        public static ulong OnCrafterCraft(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CrafterCraftEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.CrafterCraft, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CrafterCraftEvent>(Packing.UnpackCrafterCraftEvent, Packing.ChangedCrafterCraftEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedCrafterCraftEvent, handler), priority, flags);
+        public static ulong OnCrafterCraft(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CrafterCraftEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.CrafterCraft, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CrafterCraftEvent>(Packing.UnpackCrafterCraftEvent, Packing.ChangedCrafterCraftEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedCrafterCraftEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::INVENTORY_CREATIVE</c>; answers the handler's id.</summary>
-        public static ulong OnInventoryCreative(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CreativeSlotEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.InventoryCreative, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CreativeSlotEvent>(Packing.ChangedCreativeSlotEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedCreativeSlotEvent, handler), priority, flags);
+        public static ulong OnInventoryCreative(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CreativeSlotEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.InventoryCreative, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CreativeSlotEvent>(Packing.ChangedCreativeSlotEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedCreativeSlotEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::TRADE_SELECT</c>; answers the handler's id.</summary>
-        public static ulong OnTradeSelect(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TradeSelectEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.TradeSelect, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TradeSelectEvent>(Packing.ChangedTradeSelectEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedTradeSelectEvent, handler), priority, flags);
+        public static ulong OnTradeSelect(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TradeSelectEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.TradeSelect, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TradeSelectEvent>(Packing.ChangedTradeSelectEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedTradeSelectEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_TRADE</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerTrade(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerTradeEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerTrade, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerTradeEvent>(Packing.UnpackPlayerTradeEvent, Packing.ChangedPlayerTradeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerTradeEvent, handler), priority, flags);
+        public static ulong OnPlayerTrade(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerTradeEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerTrade, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerTradeEvent>(Packing.UnpackPlayerTradeEvent, Packing.ChangedPlayerTradeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPlayerTradeEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::VILLAGER_ACQUIRE_TRADE</c>; answers the handler's id.</summary>
-        public static ulong OnVillagerAcquireTrade(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TradeEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.VillagerAcquireTrade, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TradeEvent>(Packing.UnpackTradeEvent, Packing.ChangedTradeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedTradeEvent, handler), priority, flags);
+        public static ulong OnVillagerAcquireTrade(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TradeEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.VillagerAcquireTrade, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TradeEvent>(Packing.UnpackTradeEvent, Packing.ChangedTradeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedTradeEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::VILLAGER_REPLENISH_TRADE</c>; answers the handler's id.</summary>
-        public static ulong OnVillagerReplenishTrade(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TradeEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.VillagerReplenishTrade, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TradeEvent>(Packing.UnpackTradeEvent, Packing.ChangedTradeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedTradeEvent, handler), priority, flags);
+        public static ulong OnVillagerReplenishTrade(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TradeEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.VillagerReplenishTrade, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TradeEvent>(Packing.UnpackTradeEvent, Packing.ChangedTradeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedTradeEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::INVENTORY_SLOT_CHANGE</c>; answers the handler's id.</summary>
-        public static ulong OnInventorySlotChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SlotChangeEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.InventorySlotChange, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SlotChangeEvent>(Packing.ChangedSlotChangeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedSlotChangeEvent, handler), priority, flags);
+        public static ulong OnInventorySlotChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SlotChangeEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.InventorySlotChange, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SlotChangeEvent>(Packing.ChangedSlotChangeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedSlotChangeEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ARMOR_CHANGE</c>; answers the handler's id.</summary>
-        public static ulong OnArmorChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SlotChangeEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.ArmorChange, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SlotChangeEvent>(Packing.ChangedSlotChangeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedSlotChangeEvent, handler), priority, flags);
+        public static ulong OnArmorChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SlotChangeEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.ArmorChange, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SlotChangeEvent>(Packing.ChangedSlotChangeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedSlotChangeEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::RECIPE_DISCOVER</c>; answers the handler's id.</summary>
-        public static ulong OnRecipeDiscover(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RecipeDiscoverEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.RecipeDiscover, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RecipeDiscoverEvent>(Packing.UnpackRecipeDiscoverEvent, Packing.ChangedRecipeDiscoverEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedRecipeDiscoverEvent, handler), priority, flags);
+        public static ulong OnRecipeDiscover(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RecipeDiscoverEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.RecipeDiscover, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RecipeDiscoverEvent>(Packing.UnpackRecipeDiscoverEvent, Packing.ChangedRecipeDiscoverEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedRecipeDiscoverEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::MENU_SELECT</c>; answers the handler's id.</summary>
-        public static ulong OnMenuSelect(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.MenuSelectEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.MenuSelect, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.MenuSelectEvent>(Packing.UnpackMenuSelectEvent, Packing.ChangedMenuSelectEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedMenuSelectEvent, handler), priority, flags);
+        public static ulong OnMenuSelect(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.MenuSelectEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.MenuSelect, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.MenuSelectEvent>(Packing.UnpackMenuSelectEvent, Packing.ChangedMenuSelectEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedMenuSelectEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BEACON_EFFECT</c>; answers the handler's id.</summary>
-        public static ulong OnBeaconEffect(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BeaconEffectEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.BeaconEffect, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BeaconEffectEvent>(Packing.ChangedBeaconEffectEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBeaconEffectEvent, handler), priority, flags);
+        public static ulong OnBeaconEffect(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BeaconEffectEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BeaconEffect, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BeaconEffectEvent>(Packing.ChangedBeaconEffectEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBeaconEffectEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BUNDLE_SELECT</c>; answers the handler's id.</summary>
-        public static ulong OnBundleSelect(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BundleSelectEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.BundleSelect, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BundleSelectEvent>(Packing.ChangedBundleSelectEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBundleSelectEvent, handler), priority, flags);
+        public static ulong OnBundleSelect(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BundleSelectEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BundleSelect, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BundleSelectEvent>(Packing.ChangedBundleSelectEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBundleSelectEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ANVIL_DAMAGE</c>; answers the handler's id.</summary>
-        public static ulong OnAnvilDamage(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.AnvilDamageEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.AnvilDamage, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.AnvilDamageEvent>(Packing.ChangedAnvilDamageEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedAnvilDamageEvent, handler), priority, flags);
+        public static ulong OnAnvilDamage(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.AnvilDamageEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.AnvilDamage, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.AnvilDamageEvent>(Packing.ChangedAnvilDamageEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedAnvilDamageEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::LECTERN_TAKE</c>; answers the handler's id.</summary>
-        public static ulong OnLecternTake(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LecternEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.LecternTake, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LecternEvent>(Packing.ChangedLecternEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedLecternEvent, handler), priority, flags);
+        public static ulong OnLecternTake(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LecternEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.LecternTake, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LecternEvent>(Packing.ChangedLecternEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedLecternEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::LECTERN_INSERT</c>; answers the handler's id.</summary>
-        public static ulong OnLecternInsert(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LecternEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.LecternInsert, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LecternEvent>(Packing.ChangedLecternEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedLecternEvent, handler), priority, flags);
+        public static ulong OnLecternInsert(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LecternEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.LecternInsert, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LecternEvent>(Packing.ChangedLecternEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedLecternEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::LECTERN_PAGE</c>; answers the handler's id.</summary>
-        public static ulong OnLecternPage(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LecternEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.LecternPage, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LecternEvent>(Packing.ChangedLecternEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedLecternEvent, handler), priority, flags);
+        public static ulong OnLecternPage(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LecternEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.LecternPage, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LecternEvent>(Packing.ChangedLecternEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedLecternEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::CHUNK_LOAD</c>; answers the handler's id.</summary>
-        public static ulong OnChunkLoad(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ChunkEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.ChunkLoad, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ChunkEvent>(Packing.ChangedChunkEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedChunkEvent, handler), priority, flags);
+        public static ulong OnChunkLoad(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ChunkEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.ChunkLoad, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ChunkEvent>(Packing.ChangedChunkEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedChunkEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::CHUNK_UNLOAD</c>; answers the handler's id.</summary>
-        public static ulong OnChunkUnload(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ChunkEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.ChunkUnload, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ChunkEvent>(Packing.ChangedChunkEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedChunkEvent, handler), priority, flags);
+        public static ulong OnChunkUnload(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ChunkEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.ChunkUnload, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ChunkEvent>(Packing.ChangedChunkEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedChunkEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::WORLD_SAVE</c>; answers the handler's id.</summary>
-        public static ulong OnWorldSave(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.WorldEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.WorldSave, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.WorldEvent>(Packing.ChangedWorldEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedWorldEvent, handler), priority, flags);
+        public static ulong OnWorldSave(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.WorldEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.WorldSave, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.WorldEvent>(Packing.ChangedWorldEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedWorldEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::WEATHER_CHANGE</c>; answers the handler's id.</summary>
-        public static ulong OnWeatherChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.WeatherChangeEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.WeatherChange, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.WeatherChangeEvent>(Packing.ChangedWeatherChangeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedWeatherChangeEvent, handler), priority, flags);
+        public static ulong OnWeatherChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.WeatherChangeEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.WeatherChange, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.WeatherChangeEvent>(Packing.ChangedWeatherChangeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedWeatherChangeEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::TIME_SKIP</c>; answers the handler's id.</summary>
-        public static ulong OnTimeSkip(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TimeSkipEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.TimeSkip, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TimeSkipEvent>(Packing.ChangedTimeSkipEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedTimeSkipEvent, handler), priority, flags);
+        public static ulong OnTimeSkip(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TimeSkipEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.TimeSkip, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TimeSkipEvent>(Packing.ChangedTimeSkipEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedTimeSkipEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PORTAL_CREATE</c>; answers the handler's id.</summary>
-        public static ulong OnPortalCreate(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PortalCreateEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PortalCreate, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PortalCreateEvent>(Packing.UnpackPortalCreateEvent, Packing.ChangedPortalCreateEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPortalCreateEvent, handler), priority, flags);
+        public static ulong OnPortalCreate(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PortalCreateEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PortalCreate, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PortalCreateEvent>(Packing.UnpackPortalCreateEvent, Packing.ChangedPortalCreateEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPortalCreateEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::WORLD_LOAD</c>; answers the handler's id.</summary>
-        public static ulong OnWorldLoad(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.WorldLoadEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.WorldLoad, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.WorldLoadEvent>(Packing.UnpackWorldLoadEvent, Packing.ChangedWorldLoadEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedWorldLoadEvent, handler), priority, flags);
+        public static ulong OnWorldLoad(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.WorldLoadEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.WorldLoad, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.WorldLoadEvent>(Packing.UnpackWorldLoadEvent, Packing.ChangedWorldLoadEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedWorldLoadEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::WORLD_UNLOAD</c>; answers the handler's id.</summary>
-        public static ulong OnWorldUnload(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.WorldLoadEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.WorldUnload, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.WorldLoadEvent>(Packing.UnpackWorldLoadEvent, Packing.ChangedWorldLoadEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedWorldLoadEvent, handler), priority, flags);
+        public static ulong OnWorldUnload(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.WorldLoadEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.WorldUnload, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.WorldLoadEvent>(Packing.UnpackWorldLoadEvent, Packing.ChangedWorldLoadEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedWorldLoadEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::WORLD_OVERLOAD</c>; answers the handler's id.</summary>
-        public static ulong OnWorldOverload(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.OverloadEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.WorldOverload, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.OverloadEvent>(Packing.UnpackOverloadEvent, Packing.ChangedOverloadEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedOverloadEvent, handler), priority, flags);
+        public static ulong OnWorldOverload(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.OverloadEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.WorldOverload, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.OverloadEvent>(Packing.UnpackOverloadEvent, Packing.ChangedOverloadEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedOverloadEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::GENERIC_GAME_EVENT</c>; answers the handler's id.</summary>
-        public static ulong OnGenericGameEvent(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.GameSignalEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.GenericGameEvent, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.GameSignalEvent>(Packing.ChangedGameSignalEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedGameSignalEvent, handler), priority, flags);
+        public static ulong OnGenericGameEvent(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.GameSignalEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.GenericGameEvent, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.GameSignalEvent>(Packing.ChangedGameSignalEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedGameSignalEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::LOOT_GENERATE</c>; answers the handler's id.</summary>
-        public static ulong OnLootGenerate(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LootEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.LootGenerate, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LootEvent>(Packing.UnpackLootEvent, Packing.ChangedLootEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedLootEvent, handler), priority, flags);
+        public static ulong OnLootGenerate(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LootEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.LootGenerate, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LootEvent>(Packing.UnpackLootEvent, Packing.ChangedLootEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedLootEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::SPAWN_CHANGE</c>; answers the handler's id.</summary>
-        public static ulong OnSpawnChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SpawnChangeEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.SpawnChange, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SpawnChangeEvent>(Packing.ChangedSpawnChangeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedSpawnChangeEvent, handler), priority, flags);
+        public static ulong OnSpawnChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SpawnChangeEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.SpawnChange, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SpawnChangeEvent>(Packing.ChangedSpawnChangeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedSpawnChangeEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::DIFFICULTY_CHANGE</c>; answers the handler's id.</summary>
-        public static ulong OnDifficultyChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.DifficultyEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.DifficultyChange, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.DifficultyEvent>(Packing.ChangedDifficultyEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedDifficultyEvent, handler), priority, flags);
+        public static ulong OnDifficultyChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.DifficultyEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.DifficultyChange, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.DifficultyEvent>(Packing.ChangedDifficultyEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedDifficultyEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::GAME_RULE_CHANGE</c>; answers the handler's id.</summary>
-        public static ulong OnGameRuleChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.GameRuleEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.GameRuleChange, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.GameRuleEvent>(Packing.UnpackGameRuleEvent, Packing.ChangedGameRuleEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedGameRuleEvent, handler), priority, flags);
+        public static ulong OnGameRuleChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.GameRuleEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.GameRuleChange, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.GameRuleEvent>(Packing.UnpackGameRuleEvent, Packing.ChangedGameRuleEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedGameRuleEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BORDER_SIZE_CHANGE</c>; answers the handler's id.</summary>
-        public static ulong OnBorderSizeChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BorderEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.BorderSizeChange, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BorderEvent>(Packing.ChangedBorderEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBorderEvent, handler), priority, flags);
+        public static ulong OnBorderSizeChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BorderEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BorderSizeChange, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BorderEvent>(Packing.ChangedBorderEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBorderEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BORDER_SIZE_FINISH</c>; answers the handler's id.</summary>
-        public static ulong OnBorderSizeFinish(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BorderEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.BorderSizeFinish, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BorderEvent>(Packing.ChangedBorderEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBorderEvent, handler), priority, flags);
+        public static ulong OnBorderSizeFinish(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BorderEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BorderSizeFinish, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BorderEvent>(Packing.ChangedBorderEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBorderEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BORDER_CENTER_CHANGE</c>; answers the handler's id.</summary>
-        public static ulong OnBorderCenterChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BorderEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.BorderCenterChange, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BorderEvent>(Packing.ChangedBorderEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBorderEvent, handler), priority, flags);
+        public static ulong OnBorderCenterChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BorderEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BorderCenterChange, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BorderEvent>(Packing.ChangedBorderEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBorderEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::LIGHTNING_STRIKE</c>; answers the handler's id.</summary>
-        public static ulong OnLightningStrike(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LightningEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.LightningStrike, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LightningEvent>(Packing.ChangedLightningEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedLightningEvent, handler), priority, flags);
+        public static ulong OnLightningStrike(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LightningEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.LightningStrike, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LightningEvent>(Packing.ChangedLightningEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedLightningEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::WORLD_PREGEN_START</c>; answers the handler's id.</summary>
-        public static ulong OnWorldPregenStart(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PregenEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.WorldPregenStart, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PregenEvent>(Packing.ChangedPregenEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPregenEvent, handler), priority, flags);
+        public static ulong OnWorldPregenStart(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PregenEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.WorldPregenStart, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PregenEvent>(Packing.ChangedPregenEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPregenEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::WORLD_PREGEN_FINISH</c>; answers the handler's id.</summary>
-        public static ulong OnWorldPregenFinish(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PregenEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.WorldPregenFinish, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PregenEvent>(Packing.ChangedPregenEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPregenEvent, handler), priority, flags);
+        public static ulong OnWorldPregenFinish(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PregenEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.WorldPregenFinish, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PregenEvent>(Packing.ChangedPregenEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPregenEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::CHUNKS_SAVED</c>; answers the handler's id.</summary>
-        public static ulong OnChunksSaved(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ChunksSavedEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.ChunksSaved, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ChunksSavedEvent>(Packing.UnpackChunksSavedEvent, Packing.ChangedChunksSavedEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedChunksSavedEvent, handler), priority, flags);
+        public static ulong OnChunksSaved(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ChunksSavedEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.ChunksSaved, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ChunksSavedEvent>(Packing.UnpackChunksSavedEvent, Packing.ChangedChunksSavedEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedChunksSavedEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::STRUCTURES_LOCATE</c>; answers the handler's id.</summary>
-        public static ulong OnStructuresLocate(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.StructuresLocateEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.StructuresLocate, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.StructuresLocateEvent>(Packing.UnpackStructuresLocateEvent, Packing.ChangedStructuresLocateEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedStructuresLocateEvent, handler), priority, flags);
+        public static ulong OnStructuresLocate(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.StructuresLocateEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.StructuresLocate, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.StructuresLocateEvent>(Packing.UnpackStructuresLocateEvent, Packing.ChangedStructuresLocateEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedStructuresLocateEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::WORLD_INIT</c>; answers the handler's id.</summary>
-        public static ulong OnWorldInit(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.WorldLoadEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.WorldInit, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.WorldLoadEvent>(Packing.UnpackWorldLoadEvent, Packing.ChangedWorldLoadEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedWorldLoadEvent, handler), priority, flags);
+        public static ulong OnWorldInit(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.WorldLoadEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.WorldInit, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.WorldLoadEvent>(Packing.UnpackWorldLoadEvent, Packing.ChangedWorldLoadEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedWorldLoadEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::RAID_TRIGGER</c>; answers the handler's id.</summary>
-        public static ulong OnRaidTrigger(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RaidEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.RaidTrigger, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RaidEvent>(Packing.UnpackRaidEvent, Packing.ChangedRaidEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedRaidEvent, handler), priority, flags);
+        public static ulong OnRaidTrigger(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RaidEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.RaidTrigger, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RaidEvent>(Packing.UnpackRaidEvent, Packing.ChangedRaidEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedRaidEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::RAID_SPAWN_WAVE</c>; answers the handler's id.</summary>
-        public static ulong OnRaidSpawnWave(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RaidEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.RaidSpawnWave, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RaidEvent>(Packing.UnpackRaidEvent, Packing.ChangedRaidEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedRaidEvent, handler), priority, flags);
+        public static ulong OnRaidSpawnWave(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RaidEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.RaidSpawnWave, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RaidEvent>(Packing.UnpackRaidEvent, Packing.ChangedRaidEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedRaidEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::RAID_FINISH</c>; answers the handler's id.</summary>
-        public static ulong OnRaidFinish(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RaidEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.RaidFinish, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RaidEvent>(Packing.UnpackRaidEvent, Packing.ChangedRaidEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedRaidEvent, handler), priority, flags);
+        public static ulong OnRaidFinish(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RaidEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.RaidFinish, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RaidEvent>(Packing.UnpackRaidEvent, Packing.ChangedRaidEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedRaidEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::RAID_STOP</c>; answers the handler's id.</summary>
-        public static ulong OnRaidStop(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RaidEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.RaidStop, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RaidEvent>(Packing.UnpackRaidEvent, Packing.ChangedRaidEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedRaidEvent, handler), priority, flags);
+        public static ulong OnRaidStop(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RaidEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.RaidStop, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RaidEvent>(Packing.UnpackRaidEvent, Packing.ChangedRaidEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedRaidEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::BEDROCK_FORM_RESPONSE</c>; answers the handler's id.</summary>
-        public static ulong OnBedrockFormResponse(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FormResponseEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.BedrockFormResponse, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FormResponseEvent>(Packing.UnpackFormResponseEvent, Packing.ChangedFormResponseEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedFormResponseEvent, handler), priority, flags);
+        public static ulong OnBedrockFormResponse(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FormResponseEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.BedrockFormResponse, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FormResponseEvent>(Packing.UnpackFormResponseEvent, Packing.ChangedFormResponseEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedFormResponseEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::SERVER_MAINTENANCE</c>; answers the handler's id.</summary>
-        public static ulong OnServerMaintenance(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.MaintenanceEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.ServerMaintenance, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.MaintenanceEvent>(Packing.UnpackMaintenanceEvent, Packing.ChangedMaintenanceEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedMaintenanceEvent, handler), priority, flags);
+        public static ulong OnServerMaintenance(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.MaintenanceEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.ServerMaintenance, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.MaintenanceEvent>(Packing.UnpackMaintenanceEvent, Packing.ChangedMaintenanceEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedMaintenanceEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::SERVER_RESTART_SCHEDULE</c>; answers the handler's id.</summary>
-        public static ulong OnServerRestartSchedule(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RestartEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.ServerRestartSchedule, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RestartEvent>(Packing.UnpackRestartEvent, Packing.ChangedRestartEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedRestartEvent, handler), priority, flags);
+        public static ulong OnServerRestartSchedule(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RestartEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.ServerRestartSchedule, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RestartEvent>(Packing.UnpackRestartEvent, Packing.ChangedRestartEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedRestartEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::SERVER_RESTART_CANCEL</c>; answers the handler's id.</summary>
-        public static ulong OnServerRestartCancel(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RestartEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.ServerRestartCancel, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RestartEvent>(Packing.UnpackRestartEvent, Packing.ChangedRestartEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedRestartEvent, handler), priority, flags);
+        public static ulong OnServerRestartCancel(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RestartEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.ServerRestartCancel, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RestartEvent>(Packing.UnpackRestartEvent, Packing.ChangedRestartEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedRestartEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::SERVER_BACKUP_START</c>; answers the handler's id.</summary>
-        public static ulong OnServerBackupStart(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BackupEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.ServerBackupStart, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BackupEvent>(Packing.UnpackBackupEvent, Packing.ChangedBackupEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBackupEvent, handler), priority, flags);
+        public static ulong OnServerBackupStart(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BackupEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.ServerBackupStart, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BackupEvent>(Packing.UnpackBackupEvent, Packing.ChangedBackupEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBackupEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::SERVER_BACKUP_FINISH</c>; answers the handler's id.</summary>
-        public static ulong OnServerBackupFinish(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BackupEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.ServerBackupFinish, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BackupEvent>(Packing.UnpackBackupEvent, Packing.ChangedBackupEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBackupEvent, handler), priority, flags);
+        public static ulong OnServerBackupFinish(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BackupEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.ServerBackupFinish, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BackupEvent>(Packing.UnpackBackupEvent, Packing.ChangedBackupEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedBackupEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::TAB_COMPLETE</c>; answers the handler's id.</summary>
-        public static ulong OnTabComplete(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TabCompleteEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.TabComplete, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TabCompleteEvent>(Packing.UnpackTabCompleteEvent, Packing.ChangedTabCompleteEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedTabCompleteEvent, handler), priority, flags);
+        public static ulong OnTabComplete(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TabCompleteEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.TabComplete, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TabCompleteEvent>(Packing.UnpackTabCompleteEvent, Packing.ChangedTabCompleteEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedTabCompleteEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_EDIT_BOOK</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerEditBook(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EditBookEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerEditBook, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EditBookEvent>(Packing.ChangedEditBookEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedEditBookEvent, handler), priority, flags);
+        public static ulong OnPlayerEditBook(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EditBookEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerEditBook, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EditBookEvent>(Packing.ChangedEditBookEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedEditBookEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_HARVEST_BLOCK</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerHarvestBlock(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.HarvestBlockEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerHarvestBlock, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.HarvestBlockEvent>(Packing.UnpackHarvestBlockEvent, Packing.ChangedHarvestBlockEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedHarvestBlockEvent, handler), priority, flags);
+        public static ulong OnPlayerHarvestBlock(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.HarvestBlockEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerHarvestBlock, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.HarvestBlockEvent>(Packing.UnpackHarvestBlockEvent, Packing.ChangedHarvestBlockEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedHarvestBlockEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_ITEM_FRAME_CHANGE</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerItemFrameChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ItemFrameChangeEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerItemFrameChange, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ItemFrameChangeEvent>(Packing.ChangedItemFrameChangeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedItemFrameChangeEvent, handler), priority, flags);
+        public static ulong OnPlayerItemFrameChange(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ItemFrameChangeEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerItemFrameChange, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ItemFrameChangeEvent>(Packing.ChangedItemFrameChangeEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedItemFrameChangeEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::COOKIE_RESPONSE</c>; answers the handler's id.</summary>
-        public static ulong OnCookieResponse(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CookieEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.CookieResponse, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CookieEvent>(Packing.UnpackCookieEvent, Packing.ChangedCookieEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedCookieEvent, handler), priority, flags);
+        public static ulong OnCookieResponse(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CookieEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.CookieResponse, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CookieEvent>(Packing.UnpackCookieEvent, Packing.ChangedCookieEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedCookieEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PERMISSIONS_CHANGED</c>; answers the handler's id.</summary>
-        public static ulong OnPermissionsChanged(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PermissionsEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PermissionsChanged, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PermissionsEvent>(Packing.UnpackPermissionsEvent, Packing.ChangedPermissionsEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPermissionsEvent, handler), priority, flags);
+        public static ulong OnPermissionsChanged(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PermissionsEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PermissionsChanged, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PermissionsEvent>(Packing.UnpackPermissionsEvent, Packing.ChangedPermissionsEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPermissionsEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_PICK_BLOCK</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerPickBlock(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PickItemEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerPickBlock, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PickItemEvent>(Packing.ChangedPickItemEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPickItemEvent, handler), priority, flags);
+        public static ulong OnPlayerPickBlock(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PickItemEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerPickBlock, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PickItemEvent>(Packing.ChangedPickItemEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPickItemEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_PICK_ENTITY</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerPickEntity(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PickItemEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerPickEntity, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PickItemEvent>(Packing.ChangedPickItemEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPickItemEvent, handler), priority, flags);
+        public static ulong OnPlayerPickEntity(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PickItemEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerPickEntity, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PickItemEvent>(Packing.ChangedPickItemEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPickItemEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_PICKUP_ATTEMPT</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerPickupAttempt(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PickupAttemptEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerPickupAttempt, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PickupAttemptEvent>(Packing.ChangedPickupAttemptEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPickupAttemptEvent, handler), priority, flags);
+        public static ulong OnPlayerPickupAttempt(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PickupAttemptEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerPickupAttempt, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PickupAttemptEvent>(Packing.ChangedPickupAttemptEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPickupAttemptEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_TRACK_ENTITY</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerTrackEntity(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TrackEntityEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerTrackEntity, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TrackEntityEvent>(Packing.ChangedTrackEntityEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedTrackEntityEvent, handler), priority, flags);
+        public static ulong OnPlayerTrackEntity(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TrackEntityEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerTrackEntity, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TrackEntityEvent>(Packing.ChangedTrackEntityEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedTrackEntityEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLAYER_UNTRACK_ENTITY</c>; answers the handler's id.</summary>
-        public static ulong OnPlayerUntrackEntity(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TrackEntityEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PlayerUntrackEntity, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TrackEntityEvent>(Packing.ChangedTrackEntityEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedTrackEntityEvent, handler), priority, flags);
+        public static ulong OnPlayerUntrackEntity(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TrackEntityEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PlayerUntrackEntity, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TrackEntityEvent>(Packing.ChangedTrackEntityEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedTrackEntityEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ENTITIES_LOAD</c>; answers the handler's id.</summary>
-        public static ulong OnEntitiesLoad(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ChunkEntitiesEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.EntitiesLoad, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ChunkEntitiesEvent>(Packing.UnpackChunkEntitiesEvent, Packing.ChangedChunkEntitiesEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedChunkEntitiesEvent, handler), priority, flags);
+        public static ulong OnEntitiesLoad(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ChunkEntitiesEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.EntitiesLoad, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ChunkEntitiesEvent>(Packing.UnpackChunkEntitiesEvent, Packing.ChangedChunkEntitiesEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedChunkEntitiesEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::ENTITIES_UNLOAD</c>; answers the handler's id.</summary>
-        public static ulong OnEntitiesUnload(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ChunkEntitiesEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.EntitiesUnload, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ChunkEntitiesEvent>(Packing.UnpackChunkEntitiesEvent, Packing.ChangedChunkEntitiesEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedChunkEntitiesEvent, handler), priority, flags);
+        public static ulong OnEntitiesUnload(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ChunkEntitiesEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.EntitiesUnload, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ChunkEntitiesEvent>(Packing.UnpackChunkEntitiesEvent, Packing.ChangedChunkEntitiesEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedChunkEntitiesEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::SERVER_LIST_PING</c>; answers the handler's id.</summary>
-        public static ulong OnServerListPing(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ServerListPingEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.ServerListPing, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ServerListPingEvent>(Packing.UnpackServerListPingEvent, Packing.ChangedServerListPingEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedServerListPingEvent, handler), priority, flags);
+        public static ulong OnServerListPing(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ServerListPingEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.ServerListPing, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ServerListPingEvent>(Packing.UnpackServerListPingEvent, Packing.ChangedServerListPingEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedServerListPingEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::TICK_START</c>; answers the handler's id.</summary>
-        public static ulong OnTickStart(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TickEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.TickStart, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TickEvent>(Packing.ChangedTickEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedTickEvent, handler), priority, flags);
+        public static ulong OnTickStart(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TickEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.TickStart, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TickEvent>(Packing.ChangedTickEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedTickEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::TICK_END</c>; answers the handler's id.</summary>
-        public static ulong OnTickEnd(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TickEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.TickEnd, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TickEvent>(Packing.ChangedTickEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedTickEvent, handler), priority, flags);
+        public static ulong OnTickEnd(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TickEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.TickEnd, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TickEvent>(Packing.ChangedTickEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedTickEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLUGIN_ENABLE</c>; answers the handler's id.</summary>
-        public static ulong OnPluginEnable(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PluginStateEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PluginEnable, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PluginStateEvent>(Packing.UnpackPluginStateEvent, Packing.ChangedPluginStateEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPluginStateEvent, handler), priority, flags);
+        public static ulong OnPluginEnable(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PluginStateEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PluginEnable, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PluginStateEvent>(Packing.UnpackPluginStateEvent, Packing.ChangedPluginStateEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPluginStateEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLUGIN_DISABLE</c>; answers the handler's id.</summary>
-        public static ulong OnPluginDisable(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PluginStateEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.PluginDisable, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PluginStateEvent>(Packing.UnpackPluginStateEvent, Packing.ChangedPluginStateEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPluginStateEvent, handler), priority, flags);
+        public static ulong OnPluginDisable(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PluginStateEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PluginDisable, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PluginStateEvent>(Packing.UnpackPluginStateEvent, Packing.ChangedPluginStateEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPluginStateEvent, handler), priority, flags);
+
+        /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::HANDLERS_CHANGED</c>; answers the handler's id.</summary>
+        public static ulong OnHandlersChanged(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.HandlersEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.HandlersChanged, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.HandlersEvent>(Packing.UnpackHandlersEvent, Packing.ChangedHandlersEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedHandlersEvent, handler), priority, flags);
 
         /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::RESOURCES_RELOADED</c>; answers the handler's id.</summary>
-        public static ulong OnResourcesReloaded(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ReloadEvent> handler, int priority = 0, uint flags = 0) =>
-            Subscribe(Abi.Event.ResourcesReloaded, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ReloadEvent>(Packing.ChangedReloadEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedReloadEvent, handler), priority, flags);
+        public static ulong OnResourcesReloaded(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ReloadEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.ResourcesReloaded, Plain<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ReloadEvent>(Packing.ChangedReloadEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedReloadEvent, handler), priority, flags);
+
+        /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLUGIN_API_ADDED</c>; answers the handler's id.</summary>
+        public static ulong OnPluginApiAdded(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PluginApiEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PluginApiAdded, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PluginApiEvent>(Packing.UnpackPluginApiEvent, Packing.ChangedPluginApiEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPluginApiEvent, handler), priority, flags);
+
+        /// <summary>Subscribes <paramref name="handler"/> to the events of <c>event::PLUGIN_API_REMOVED</c>; answers the handler's id.</summary>
+        public static ulong OnPluginApiRemoved(Handler<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PluginApiEvent> handler, int priority = 0, uint flags = 0) =>
+            Subscribe(Abi.Event.PluginApiRemoved, Packed<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PluginApiEvent>(Packing.UnpackPluginApiEvent, Packing.ChangedPluginApiEvent, global::PluginWorld.wit.Imports.soulshale.guest.IEventChangesImports.ChangedPluginApiEvent, handler), priority, flags);
 
     }
 
     internal static partial class Packing
     {
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ActionEvent UnpackActionEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ActionEvent UnpackActionEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = r.Uint();
@@ -6141,10 +6229,10 @@ namespace Soulshale
         var f15 = r.Int();
         var f16 = r.Int();
         var f17 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ActionEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12, f13, f14, f15, f16, f17);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ActionEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12, f13, f14, f15, f16, f17);
     }
 
-    internal static bool ChangedActionEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ActionEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ActionEvent b) =>
+    internal static bool ChangedActionEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ActionEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ActionEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         a.action != b.action ||
         ChangedUuid(a.entity, b.entity) ||
@@ -6164,81 +6252,81 @@ namespace Soulshale
         a.extra != b.extra ||
         a.flags != b.flags;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.AdvancementCriterionEvent UnpackAdvancementCriterionEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.AdvancementCriterionEvent UnpackAdvancementCriterionEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Str();
         var f3 = r.Str();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.AdvancementCriterionEvent(f0, f1, f2, f3);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.AdvancementCriterionEvent(f0, f1, f2, f3);
     }
 
-    internal static bool ChangedAdvancementCriterionEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.AdvancementCriterionEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.AdvancementCriterionEvent b) =>
+    internal static bool ChangedAdvancementCriterionEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.AdvancementCriterionEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.AdvancementCriterionEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player);
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.AdvancementEvent UnpackAdvancementEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.AdvancementEvent UnpackAdvancementEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Str();
         var f3 = r.Str();
         var f4 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.AdvancementEvent(f0, f1, f2, f3, f4);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.AdvancementEvent(f0, f1, f2, f3, f4);
     }
 
-    internal static bool ChangedAdvancementEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.AdvancementEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.AdvancementEvent b) =>
+    internal static bool ChangedAdvancementEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.AdvancementEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.AdvancementEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.messageOut != b.messageOut;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.AnvilDamageEvent UnpackAnvilDamageEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.AnvilDamageEvent UnpackAnvilDamageEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = UnpackBlockPos(r);
         var f3 = r.Uint();
         var f4 = r.Int();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.AnvilDamageEvent(f0, f1, f2, f3, f4);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.AnvilDamageEvent(f0, f1, f2, f3, f4);
     }
 
-    internal static bool ChangedAnvilDamageEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.AnvilDamageEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.AnvilDamageEvent b) =>
+    internal static bool ChangedAnvilDamageEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.AnvilDamageEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.AnvilDamageEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         ChangedBlockPos(a.pos, b.pos) ||
         a.state != b.state ||
         a.damage != b.damage;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.AnvilPrepareEvent UnpackAnvilPrepareEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.AnvilPrepareEvent UnpackAnvilPrepareEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Ulong();
         var f3 = r.Int();
         var f4 = r.Str();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.AnvilPrepareEvent(f0, f1, f2, f3, f4);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.AnvilPrepareEvent(f0, f1, f2, f3, f4);
     }
 
-    internal static bool ChangedAnvilPrepareEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.AnvilPrepareEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.AnvilPrepareEvent b) =>
+    internal static bool ChangedAnvilPrepareEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.AnvilPrepareEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.AnvilPrepareEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.result != b.result ||
         a.cost != b.cost;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ArmSwingEvent UnpackArmSwingEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ArmSwingEvent UnpackArmSwingEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ArmSwingEvent(f0, f1, f2);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ArmSwingEvent(f0, f1, f2);
     }
 
-    internal static bool ChangedArmSwingEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ArmSwingEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ArmSwingEvent b) =>
+    internal static bool ChangedArmSwingEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ArmSwingEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ArmSwingEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.hand != b.hand;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.AttributeChangeEvent UnpackAttributeChangeEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.AttributeChangeEvent UnpackAttributeChangeEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
@@ -6248,10 +6336,10 @@ namespace Soulshale
         var f5 = r.Str();
         var f6 = r.Double();
         var f7 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.AttributeChangeEvent(f0, f1, f2, f3, f4, f5, f6, f7);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.AttributeChangeEvent(f0, f1, f2, f3, f4, f5, f6, f7);
     }
 
-    internal static bool ChangedAttributeChangeEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.AttributeChangeEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.AttributeChangeEvent b) =>
+    internal static bool ChangedAttributeChangeEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.AttributeChangeEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.AttributeChangeEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.entity, b.entity) ||
         a.kind != b.kind ||
@@ -6260,19 +6348,19 @@ namespace Soulshale
         a.amount != b.amount ||
         a.operation != b.operation;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BackupEvent UnpackBackupEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BackupEvent UnpackBackupEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = r.Str();
         var f2 = r.Bool();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BackupEvent(f0, f1, f2);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BackupEvent(f0, f1, f2);
     }
 
-    internal static bool ChangedBackupEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BackupEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BackupEvent b) =>
+    internal static bool ChangedBackupEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BackupEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BackupEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         a.ok != b.ok;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BeaconApplyEvent UnpackBeaconApplyEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BeaconApplyEvent UnpackBeaconApplyEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -6282,10 +6370,10 @@ namespace Soulshale
         var f5 = r.Int();
         var f6 = r.Int();
         var f7 = r.Bool();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BeaconApplyEvent(f0, f1, f2, f3, f4, f5, f6, f7);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BeaconApplyEvent(f0, f1, f2, f3, f4, f5, f6, f7);
     }
 
-    internal static bool ChangedBeaconApplyEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BeaconApplyEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BeaconApplyEvent b) =>
+    internal static bool ChangedBeaconApplyEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BeaconApplyEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BeaconApplyEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedBlockPos(a.pos, b.pos) ||
@@ -6295,7 +6383,7 @@ namespace Soulshale
         a.duration != b.duration ||
         a.primary != b.primary;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BeaconEffectEvent UnpackBeaconEffectEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BeaconEffectEvent UnpackBeaconEffectEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
@@ -6303,10 +6391,10 @@ namespace Soulshale
         var f3 = r.Uint();
         var f4 = r.Uint();
         var f5 = r.Bool();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BeaconEffectEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BeaconEffectEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedBeaconEffectEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BeaconEffectEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BeaconEffectEvent b) =>
+    internal static bool ChangedBeaconEffectEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BeaconEffectEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BeaconEffectEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         ChangedBlockPos(a.pos, b.pos) ||
@@ -6314,7 +6402,7 @@ namespace Soulshale
         a.secondary != b.secondary ||
         a.consume != b.consume;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BellResonateEvent UnpackBellResonateEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BellResonateEvent UnpackBellResonateEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -6325,34 +6413,34 @@ namespace Soulshale
         var nf4 = r.Count();
         var f4 = new global::System.Collections.Generic.List<bool>(nf4);
         for (var i = 0; i < nf4; i++) f4.Add(r.Bool());
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BellResonateEvent(f0, f1, f2, f3, f4);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BellResonateEvent(f0, f1, f2, f3, f4);
     }
 
-    internal static bool ChangedBellResonateEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BellResonateEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BellResonateEvent b) =>
+    internal static bool ChangedBellResonateEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BellResonateEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BellResonateEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedBlockPos(a.pos, b.pos) ||
         ChangedList(a.raiders, b.raiders, i => ChangedUuid(a.raiders[i], b.raiders[i])) ||
         ChangedList(a.reveal, b.reveal, i => a.reveal[i] != b.reveal[i]);
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BellRingEvent UnpackBellRingEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BellRingEvent UnpackBellRingEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
         var f2 = UnpackBlockPos(r);
         var f3 = r.Uint();
         var f4 = UnpackUuid(r);
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BellRingEvent(f0, f1, f2, f3, f4);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BellRingEvent(f0, f1, f2, f3, f4);
     }
 
-    internal static bool ChangedBellRingEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BellRingEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BellRingEvent b) =>
+    internal static bool ChangedBellRingEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BellRingEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BellRingEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedBlockPos(a.pos, b.pos) ||
         a.face != b.face ||
         ChangedUuid(a.entity, b.entity);
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockBreakBlockEvent UnpackBlockBreakBlockEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockBreakBlockEvent UnpackBlockBreakBlockEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -6362,10 +6450,10 @@ namespace Soulshale
         var f5 = new ulong[r.Count()];
         for (var i = 0; i < f5.Length; i++) f5[i] = r.Ulong();
         var f6 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockBreakBlockEvent(f0, f1, f2, f3, f4, f5, f6);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockBreakBlockEvent(f0, f1, f2, f3, f4, f5, f6);
     }
 
-    internal static bool ChangedBlockBreakBlockEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockBreakBlockEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockBreakBlockEvent b) =>
+    internal static bool ChangedBlockBreakBlockEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockBreakBlockEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockBreakBlockEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedBlockPos(a.pos, b.pos) ||
@@ -6374,40 +6462,40 @@ namespace Soulshale
         ChangedList(a.drops, b.drops, i => a.drops[i] != b.drops[i]) ||
         a.dropsOut != b.dropsOut;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockChangeEvent UnpackBlockChangeEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockChangeEvent UnpackBlockChangeEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
         var f2 = UnpackBlockPos(r);
         var f3 = r.Uint();
         var f4 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockChangeEvent(f0, f1, f2, f3, f4);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockChangeEvent(f0, f1, f2, f3, f4);
     }
 
-    internal static bool ChangedBlockChangeEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockChangeEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockChangeEvent b) =>
+    internal static bool ChangedBlockChangeEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockChangeEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockChangeEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedBlockPos(a.pos, b.pos) ||
         a.oldState != b.oldState ||
         a.newState != b.newState;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockCommandEvent UnpackBlockCommandEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockCommandEvent UnpackBlockCommandEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = r.Str();
         var f2 = r.Uint();
         var f3 = UnpackLocationRecord(r);
         var f4 = UnpackUuid(r);
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockCommandEvent(f0, f1, f2, f3, f4);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockCommandEvent(f0, f1, f2, f3, f4);
     }
 
-    internal static bool ChangedBlockCommandEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockCommandEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockCommandEvent b) =>
+    internal static bool ChangedBlockCommandEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockCommandEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockCommandEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         a.commandOut != b.commandOut ||
         ChangedLocationRecord(a.location, b.location) ||
         ChangedUuid(a.entity, b.entity);
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockDamageEvent UnpackBlockDamageEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockDamageEvent UnpackBlockDamageEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -6417,10 +6505,10 @@ namespace Soulshale
         var f5 = r.Uint();
         var f6 = r.Ulong();
         var f7 = r.Bool();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockDamageEvent(f0, f1, f2, f3, f4, f5, f6, f7);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockDamageEvent(f0, f1, f2, f3, f4, f5, f6, f7);
     }
 
-    internal static bool ChangedBlockDamageEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockDamageEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockDamageEvent b) =>
+    internal static bool ChangedBlockDamageEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockDamageEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockDamageEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedUuid(a.player, b.player) ||
@@ -6430,7 +6518,7 @@ namespace Soulshale
         a.item != b.item ||
         a.instaBreak != b.instaBreak;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockDestroyEvent UnpackBlockDestroyEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockDestroyEvent UnpackBlockDestroyEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -6439,10 +6527,10 @@ namespace Soulshale
         var f4 = r.Uint();
         var f5 = r.Bool();
         var f6 = r.Bool();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockDestroyEvent(f0, f1, f2, f3, f4, f5, f6);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockDestroyEvent(f0, f1, f2, f3, f4, f5, f6);
     }
 
-    internal static bool ChangedBlockDestroyEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockDestroyEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockDestroyEvent b) =>
+    internal static bool ChangedBlockDestroyEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockDestroyEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockDestroyEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedBlockPos(a.pos, b.pos) ||
@@ -6451,7 +6539,7 @@ namespace Soulshale
         a.drops != b.drops ||
         a.effect != b.effect;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockDropEvent UnpackBlockDropEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockDropEvent UnpackBlockDropEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -6463,10 +6551,10 @@ namespace Soulshale
         var f6 = r.Uint();
         var f7 = r.Int();
         var f8 = r.Str();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockDropEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockDropEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8);
     }
 
-    internal static bool ChangedBlockDropEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockDropEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockDropEvent b) =>
+    internal static bool ChangedBlockDropEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockDropEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockDropEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedUuid(a.player, b.player) ||
@@ -6476,34 +6564,51 @@ namespace Soulshale
         a.dropsOut != b.dropsOut ||
         a.experience != b.experience;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockGameEvent UnpackBlockGameEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockExpEvent UnpackBlockExpEvent(Reader r)
+    {
+        var f0 = UnpackEventHeader(r);
+        var f1 = UnpackWorldHandle(r);
+        var f2 = UnpackBlockPos(r);
+        var f3 = UnpackUuid(r);
+        var f4 = r.Int();
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockExpEvent(f0, f1, f2, f3, f4);
+    }
+
+    internal static bool ChangedBlockExpEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockExpEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockExpEvent b) =>
+        ChangedEventHeader(a.header, b.header) ||
+        ChangedWorldHandle(a.world, b.world) ||
+        ChangedBlockPos(a.pos, b.pos) ||
+        ChangedUuid(a.player, b.player) ||
+        a.experience != b.experience;
+
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockGameEvent UnpackBlockGameEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
         var f2 = UnpackBlockPos(r);
         var f3 = r.Uint();
         var f4 = UnpackUuid(r);
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockGameEvent(f0, f1, f2, f3, f4);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockGameEvent(f0, f1, f2, f3, f4);
     }
 
-    internal static bool ChangedBlockGameEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockGameEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockGameEvent b) =>
+    internal static bool ChangedBlockGameEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockGameEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockGameEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedBlockPos(a.pos, b.pos) ||
         a.@event != b.@event ||
         ChangedUuid(a.source, b.source);
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockItemEvent UnpackBlockItemEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockItemEvent UnpackBlockItemEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
         var f2 = UnpackBlockPos(r);
         var f3 = r.Uint();
         var f4 = r.Ulong();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockItemEvent(f0, f1, f2, f3, f4);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockItemEvent(f0, f1, f2, f3, f4);
     }
 
-    internal static bool ChangedBlockItemEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockItemEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BlockItemEvent b) =>
+    internal static bool ChangedBlockItemEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockItemEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BlockItemEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedBlockPos(a.pos, b.pos) ||
@@ -6523,7 +6628,7 @@ namespace Soulshale
         a.y != b.y ||
         a.z != b.z;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BorderEvent UnpackBorderEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BorderEvent UnpackBorderEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -6534,10 +6639,10 @@ namespace Soulshale
         var f6 = r.Double();
         var f7 = r.Double();
         var f8 = r.Double();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BorderEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BorderEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8);
     }
 
-    internal static bool ChangedBorderEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BorderEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BorderEvent b) =>
+    internal static bool ChangedBorderEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BorderEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BorderEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         a.oldSize != b.oldSize ||
@@ -6548,24 +6653,24 @@ namespace Soulshale
         a.newX != b.newX ||
         a.newZ != b.newZ;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BreakProgressEvent UnpackBreakProgressEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BreakProgressEvent UnpackBreakProgressEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
         var f2 = UnpackBlockPos(r);
         var f3 = UnpackUuid(r);
         var f4 = r.Float();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BreakProgressEvent(f0, f1, f2, f3, f4);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BreakProgressEvent(f0, f1, f2, f3, f4);
     }
 
-    internal static bool ChangedBreakProgressEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BreakProgressEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BreakProgressEvent b) =>
+    internal static bool ChangedBreakProgressEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BreakProgressEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BreakProgressEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedBlockPos(a.pos, b.pos) ||
         ChangedUuid(a.entity, b.entity) ||
         a.progress != b.progress;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BreedEvent UnpackBreedEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BreedEvent UnpackBreedEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
@@ -6573,10 +6678,10 @@ namespace Soulshale
         var f3 = UnpackUuid(r);
         var f4 = UnpackUuid(r);
         var f5 = r.Int();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BreedEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BreedEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedBreedEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BreedEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BreedEvent b) =>
+    internal static bool ChangedBreedEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BreedEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BreedEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.child, b.child) ||
         ChangedUuid(a.mother, b.mother) ||
@@ -6584,7 +6689,7 @@ namespace Soulshale
         ChangedUuid(a.breeder, b.breeder) ||
         a.experience != b.experience;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BrewEvent UnpackBrewEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BrewEvent UnpackBrewEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -6592,17 +6697,17 @@ namespace Soulshale
         var f3 = new ulong[r.Count()];
         for (var i = 0; i < f3.Length; i++) f3[i] = r.Ulong();
         var f4 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BrewEvent(f0, f1, f2, f3, f4);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BrewEvent(f0, f1, f2, f3, f4);
     }
 
-    internal static bool ChangedBrewEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BrewEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BrewEvent b) =>
+    internal static bool ChangedBrewEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BrewEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BrewEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedBlockPos(a.pos, b.pos) ||
         ChangedList(a.results, b.results, i => a.results[i] != b.results[i]) ||
         a.resultsOut != b.resultsOut;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BrewFuelEvent UnpackBrewFuelEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BrewFuelEvent UnpackBrewFuelEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -6610,10 +6715,10 @@ namespace Soulshale
         var f3 = r.Ulong();
         var f4 = r.Int();
         var f5 = r.Bool();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BrewFuelEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BrewFuelEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedBrewFuelEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BrewFuelEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BrewFuelEvent b) =>
+    internal static bool ChangedBrewFuelEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BrewFuelEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BrewFuelEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedBlockPos(a.pos, b.pos) ||
@@ -6621,7 +6726,7 @@ namespace Soulshale
         a.power != b.power ||
         a.consume != b.consume;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BucketEvent UnpackBucketEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BucketEvent UnpackBucketEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -6633,10 +6738,10 @@ namespace Soulshale
         var f7 = r.Uint();
         var f8 = r.Ulong();
         var f9 = r.Ulong();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BucketEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8, f9);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BucketEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8, f9);
     }
 
-    internal static bool ChangedBucketEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BucketEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BucketEvent b) =>
+    internal static bool ChangedBucketEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BucketEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BucketEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedUuid(a.player, b.player) ||
@@ -6648,7 +6753,7 @@ namespace Soulshale
         a.bucket != b.bucket ||
         a.result != b.result;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BundleSelectEvent UnpackBundleSelectEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BundleSelectEvent UnpackBundleSelectEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
@@ -6656,10 +6761,10 @@ namespace Soulshale
         var f3 = r.Ulong();
         var f4 = r.Int();
         var f5 = r.Int();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BundleSelectEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BundleSelectEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedBundleSelectEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BundleSelectEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.BundleSelectEvent b) =>
+    internal static bool ChangedBundleSelectEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BundleSelectEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.BundleSelectEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.slot != b.slot ||
@@ -6667,7 +6772,7 @@ namespace Soulshale
         a.previous != b.previous ||
         a.selected != b.selected;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CanBuildEvent UnpackCanBuildEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CanBuildEvent UnpackCanBuildEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -6676,10 +6781,10 @@ namespace Soulshale
         var f4 = r.Uint();
         var f5 = r.Uint();
         var f6 = r.Bool();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CanBuildEvent(f0, f1, f2, f3, f4, f5, f6);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CanBuildEvent(f0, f1, f2, f3, f4, f5, f6);
     }
 
-    internal static bool ChangedCanBuildEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CanBuildEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CanBuildEvent b) =>
+    internal static bool ChangedCanBuildEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CanBuildEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CanBuildEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedUuid(a.player, b.player) ||
@@ -6688,7 +6793,7 @@ namespace Soulshale
         a.hand != b.hand ||
         a.buildable != b.buildable;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CauldronEvent UnpackCauldronEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CauldronEvent UnpackCauldronEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -6697,10 +6802,10 @@ namespace Soulshale
         var f4 = r.Uint();
         var f5 = UnpackUuid(r);
         var f6 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CauldronEvent(f0, f1, f2, f3, f4, f5, f6);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CauldronEvent(f0, f1, f2, f3, f4, f5, f6);
     }
 
-    internal static bool ChangedCauldronEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CauldronEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CauldronEvent b) =>
+    internal static bool ChangedCauldronEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CauldronEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CauldronEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedBlockPos(a.pos, b.pos) ||
@@ -6709,7 +6814,7 @@ namespace Soulshale
         ChangedUuid(a.entity, b.entity) ||
         a.reason != b.reason;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ChangeBlockEvent UnpackChangeBlockEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ChangeBlockEvent UnpackChangeBlockEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -6717,10 +6822,10 @@ namespace Soulshale
         var f3 = r.Uint();
         var f4 = UnpackBlockPos(r);
         var f5 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ChangeBlockEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ChangeBlockEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedChangeBlockEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ChangeBlockEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ChangeBlockEvent b) =>
+    internal static bool ChangedChangeBlockEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ChangeBlockEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ChangeBlockEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedUuid(a.entity, b.entity) ||
@@ -6728,7 +6833,7 @@ namespace Soulshale
         ChangedBlockPos(a.pos, b.pos) ||
         a.state != b.state;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ChunkEntitiesEvent UnpackChunkEntitiesEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ChunkEntitiesEvent UnpackChunkEntitiesEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -6737,48 +6842,48 @@ namespace Soulshale
         var nf4 = r.Count();
         var f4 = new global::System.Collections.Generic.List<global::PluginWorld.wit.Imports.soulshale.core.v2_3_0.ITypesImports.Uuid>(nf4);
         for (var i = 0; i < nf4; i++) f4.Add(UnpackUuid(r));
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ChunkEntitiesEvent(f0, f1, f2, f3, f4);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ChunkEntitiesEvent(f0, f1, f2, f3, f4);
     }
 
-    internal static bool ChangedChunkEntitiesEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ChunkEntitiesEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ChunkEntitiesEvent b) =>
+    internal static bool ChangedChunkEntitiesEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ChunkEntitiesEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ChunkEntitiesEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         a.x != b.x ||
         a.z != b.z ||
         ChangedList(a.entities, b.entities, i => ChangedUuid(a.entities[i], b.entities[i]));
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ChunkEvent UnpackChunkEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ChunkEvent UnpackChunkEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
         var f2 = r.Int();
         var f3 = r.Int();
         var f4 = r.Bool();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ChunkEvent(f0, f1, f2, f3, f4);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ChunkEvent(f0, f1, f2, f3, f4);
     }
 
-    internal static bool ChangedChunkEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ChunkEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ChunkEvent b) =>
+    internal static bool ChangedChunkEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ChunkEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ChunkEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         a.x != b.x ||
         a.z != b.z ||
         a.generated != b.generated;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ChunksSavedEvent UnpackChunksSavedEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ChunksSavedEvent UnpackChunksSavedEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
         var f2 = new long[r.Count()];
         for (var i = 0; i < f2.Length; i++) f2[i] = r.Long();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ChunksSavedEvent(f0, f1, f2);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ChunksSavedEvent(f0, f1, f2);
     }
 
-    internal static bool ChangedChunksSavedEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ChunksSavedEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ChunksSavedEvent b) =>
+    internal static bool ChangedChunksSavedEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ChunksSavedEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ChunksSavedEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedList(a.chunks, b.chunks, i => a.chunks[i] != b.chunks[i]);
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ClickEvent UnpackClickEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ClickEvent UnpackClickEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
@@ -6789,10 +6894,10 @@ namespace Soulshale
         var f6 = r.Ulong();
         var f7 = r.Ulong();
         var f8 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ClickEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ClickEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8);
     }
 
-    internal static bool ChangedClickEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ClickEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ClickEvent b) =>
+    internal static bool ChangedClickEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ClickEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ClickEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.slot != b.slot ||
@@ -6802,20 +6907,20 @@ namespace Soulshale
         a.cursor != b.cursor ||
         a.flags != b.flags;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ClientLoadedEvent UnpackClientLoadedEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ClientLoadedEvent UnpackClientLoadedEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Bool();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ClientLoadedEvent(f0, f1, f2);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ClientLoadedEvent(f0, f1, f2);
     }
 
-    internal static bool ChangedClientLoadedEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ClientLoadedEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ClientLoadedEvent b) =>
+    internal static bool ChangedClientLoadedEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ClientLoadedEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ClientLoadedEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.timedOut != b.timedOut;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ClientOptionsEvent UnpackClientOptionsEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ClientOptionsEvent UnpackClientOptionsEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
@@ -6828,10 +6933,10 @@ namespace Soulshale
         var f8 = r.Bool();
         var f9 = r.Bool();
         var f10 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ClientOptionsEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8, f9, f10);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ClientOptionsEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8, f9, f10);
     }
 
-    internal static bool ChangedClientOptionsEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ClientOptionsEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ClientOptionsEvent b) =>
+    internal static bool ChangedClientOptionsEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ClientOptionsEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ClientOptionsEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.viewDistance != b.viewDistance ||
@@ -6843,7 +6948,7 @@ namespace Soulshale
         a.serverListings != b.serverListings ||
         a.particleStatus != b.particleStatus;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CombustEvent UnpackCombustEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CombustEvent UnpackCombustEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
@@ -6852,10 +6957,10 @@ namespace Soulshale
         var f4 = r.Uint();
         var f5 = UnpackUuid(r);
         var f6 = UnpackBlockPos(r);
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CombustEvent(f0, f1, f2, f3, f4, f5, f6);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CombustEvent(f0, f1, f2, f3, f4, f5, f6);
     }
 
-    internal static bool ChangedCombustEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CombustEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CombustEvent b) =>
+    internal static bool ChangedCombustEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CombustEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CombustEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.entity, b.entity) ||
         a.kind != b.kind ||
@@ -6864,21 +6969,21 @@ namespace Soulshale
         ChangedUuid(a.combuster, b.combuster) ||
         ChangedBlockPos(a.pos, b.pos);
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CommandMessageEvent UnpackCommandMessageEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CommandMessageEvent UnpackCommandMessageEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Str();
         var f3 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CommandMessageEvent(f0, f1, f2, f3);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CommandMessageEvent(f0, f1, f2, f3);
     }
 
-    internal static bool ChangedCommandMessageEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CommandMessageEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CommandMessageEvent b) =>
+    internal static bool ChangedCommandMessageEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CommandMessageEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CommandMessageEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.messageOut != b.messageOut;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CompostEvent UnpackCompostEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CompostEvent UnpackCompostEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -6886,10 +6991,10 @@ namespace Soulshale
         var f3 = UnpackUuid(r);
         var f4 = r.Ulong();
         var f5 = r.Bool();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CompostEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CompostEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedCompostEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CompostEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CompostEvent b) =>
+    internal static bool ChangedCompostEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CompostEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CompostEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedBlockPos(a.pos, b.pos) ||
@@ -6897,20 +7002,20 @@ namespace Soulshale
         a.item != b.item ||
         a.raise != b.raise;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ConnectionCloseEvent UnpackConnectionCloseEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ConnectionCloseEvent UnpackConnectionCloseEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Str();
         var f3 = r.Str();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ConnectionCloseEvent(f0, f1, f2, f3);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ConnectionCloseEvent(f0, f1, f2, f3);
     }
 
-    internal static bool ChangedConnectionCloseEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ConnectionCloseEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ConnectionCloseEvent b) =>
+    internal static bool ChangedConnectionCloseEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ConnectionCloseEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ConnectionCloseEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player);
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ContainerPickupEvent UnpackContainerPickupEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ContainerPickupEvent UnpackContainerPickupEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -6918,10 +7023,10 @@ namespace Soulshale
         var f3 = UnpackUuid(r);
         var f4 = UnpackUuid(r);
         var f5 = r.Ulong();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ContainerPickupEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ContainerPickupEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedContainerPickupEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ContainerPickupEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ContainerPickupEvent b) =>
+    internal static bool ChangedContainerPickupEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ContainerPickupEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ContainerPickupEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedVec3(a.pos, b.pos) ||
@@ -6929,7 +7034,7 @@ namespace Soulshale
         ChangedUuid(a.entity, b.entity) ||
         a.item != b.item;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CookStartEvent UnpackCookStartEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CookStartEvent UnpackCookStartEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -6938,10 +7043,10 @@ namespace Soulshale
         var f4 = r.Ulong();
         var f5 = r.Str();
         var f6 = r.Int();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CookStartEvent(f0, f1, f2, f3, f4, f5, f6);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CookStartEvent(f0, f1, f2, f3, f4, f5, f6);
     }
 
-    internal static bool ChangedCookStartEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CookStartEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CookStartEvent b) =>
+    internal static bool ChangedCookStartEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CookStartEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CookStartEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedBlockPos(a.pos, b.pos) ||
@@ -6949,23 +7054,23 @@ namespace Soulshale
         a.input != b.input ||
         a.ticks != b.ticks;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CookieEvent UnpackCookieEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CookieEvent UnpackCookieEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Str();
         var f3 = r.Bool();
         var f4 = r.Bytes();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CookieEvent(f0, f1, f2, f3, f4);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CookieEvent(f0, f1, f2, f3, f4);
     }
 
-    internal static bool ChangedCookieEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CookieEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CookieEvent b) =>
+    internal static bool ChangedCookieEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CookieEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CookieEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.present != b.present ||
         ChangedList(a.value, b.value, i => a.value[i] != b.value[i]);
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CraftEvent UnpackCraftEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CraftEvent UnpackCraftEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
@@ -6973,75 +7078,75 @@ namespace Soulshale
         var f3 = r.Ulong();
         var f4 = r.Uint();
         var f5 = r.Int();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CraftEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CraftEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedCraftEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CraftEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CraftEvent b) =>
+    internal static bool ChangedCraftEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CraftEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CraftEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.result != b.result ||
         a.click != b.click ||
         a.button != b.button;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CraftPrepareEvent UnpackCraftPrepareEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CraftPrepareEvent UnpackCraftPrepareEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Str();
         var f3 = r.Ulong();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CraftPrepareEvent(f0, f1, f2, f3);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CraftPrepareEvent(f0, f1, f2, f3);
     }
 
-    internal static bool ChangedCraftPrepareEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CraftPrepareEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CraftPrepareEvent b) =>
+    internal static bool ChangedCraftPrepareEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CraftPrepareEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CraftPrepareEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.result != b.result;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CrafterCraftEvent UnpackCrafterCraftEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CrafterCraftEvent UnpackCrafterCraftEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
         var f2 = UnpackBlockPos(r);
         var f3 = r.Str();
         var f4 = r.Ulong();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CrafterCraftEvent(f0, f1, f2, f3, f4);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CrafterCraftEvent(f0, f1, f2, f3, f4);
     }
 
-    internal static bool ChangedCrafterCraftEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CrafterCraftEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CrafterCraftEvent b) =>
+    internal static bool ChangedCrafterCraftEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CrafterCraftEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CrafterCraftEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedBlockPos(a.pos, b.pos) ||
         a.result != b.result;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CreativeSlotEvent UnpackCreativeSlotEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CreativeSlotEvent UnpackCreativeSlotEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Int();
         var f3 = r.Ulong();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CreativeSlotEvent(f0, f1, f2, f3);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CreativeSlotEvent(f0, f1, f2, f3);
     }
 
-    internal static bool ChangedCreativeSlotEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CreativeSlotEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CreativeSlotEvent b) =>
+    internal static bool ChangedCreativeSlotEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CreativeSlotEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CreativeSlotEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.slot != b.slot ||
         a.item != b.item;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CustomClickEvent UnpackCustomClickEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CustomClickEvent UnpackCustomClickEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Str();
         var f3 = r.Str();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CustomClickEvent(f0, f1, f2, f3);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CustomClickEvent(f0, f1, f2, f3);
     }
 
-    internal static bool ChangedCustomClickEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CustomClickEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.CustomClickEvent b) =>
+    internal static bool ChangedCustomClickEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CustomClickEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.CustomClickEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player);
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.DifficultyEvent UnpackDifficultyEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.DifficultyEvent UnpackDifficultyEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -7049,10 +7154,10 @@ namespace Soulshale
         var f3 = r.Uint();
         var f4 = r.Bool();
         var f5 = UnpackUuid(r);
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.DifficultyEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.DifficultyEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedDifficultyEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.DifficultyEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.DifficultyEvent b) =>
+    internal static bool ChangedDifficultyEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.DifficultyEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.DifficultyEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         a.difficulty != b.difficulty ||
@@ -7060,7 +7165,7 @@ namespace Soulshale
         a.byCommand != b.byCommand ||
         ChangedUuid(a.player, b.player);
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.DispenseEntityEvent UnpackDispenseEntityEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.DispenseEntityEvent UnpackDispenseEntityEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -7071,10 +7176,10 @@ namespace Soulshale
         var f6 = new ulong[r.Count()];
         for (var i = 0; i < f6.Length; i++) f6[i] = r.Ulong();
         var f7 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.DispenseEntityEvent(f0, f1, f2, f3, f4, f5, f6, f7);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.DispenseEntityEvent(f0, f1, f2, f3, f4, f5, f6, f7);
     }
 
-    internal static bool ChangedDispenseEntityEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.DispenseEntityEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.DispenseEntityEvent b) =>
+    internal static bool ChangedDispenseEntityEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.DispenseEntityEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.DispenseEntityEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedBlockPos(a.pos, b.pos) ||
@@ -7084,24 +7189,24 @@ namespace Soulshale
         ChangedList(a.drops, b.drops, i => a.drops[i] != b.drops[i]) ||
         a.dropsOut != b.dropsOut;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.DispenseEvent UnpackDispenseEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.DispenseEvent UnpackDispenseEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
         var f2 = UnpackBlockPos(r);
         var f3 = r.Uint();
         var f4 = r.Ulong();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.DispenseEvent(f0, f1, f2, f3, f4);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.DispenseEvent(f0, f1, f2, f3, f4);
     }
 
-    internal static bool ChangedDispenseEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.DispenseEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.DispenseEvent b) =>
+    internal static bool ChangedDispenseEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.DispenseEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.DispenseEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedBlockPos(a.pos, b.pos) ||
         a.state != b.state ||
         a.item != b.item;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.DragEvent UnpackDragEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.DragEvent UnpackDragEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
@@ -7111,10 +7216,10 @@ namespace Soulshale
         var f4 = r.Uint();
         var f5 = r.Ulong();
         var f6 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.DragEvent(f0, f1, f2, f3, f4, f5, f6);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.DragEvent(f0, f1, f2, f3, f4, f5, f6);
     }
 
-    internal static bool ChangedDragEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.DragEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.DragEvent b) =>
+    internal static bool ChangedDragEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.DragEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.DragEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         ChangedList(a.slots, b.slots, i => a.slots[i] != b.slots[i]) ||
@@ -7122,7 +7227,7 @@ namespace Soulshale
         a.cursor != b.cursor ||
         a.flags != b.flags;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EditBookEvent UnpackEditBookEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EditBookEvent UnpackEditBookEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
@@ -7131,10 +7236,10 @@ namespace Soulshale
         var f4 = r.Ulong();
         var f5 = r.Bool();
         var f6 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EditBookEvent(f0, f1, f2, f3, f4, f5, f6);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EditBookEvent(f0, f1, f2, f3, f4, f5, f6);
     }
 
-    internal static bool ChangedEditBookEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EditBookEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EditBookEvent b) =>
+    internal static bool ChangedEditBookEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EditBookEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EditBookEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.slot != b.slot ||
@@ -7143,7 +7248,7 @@ namespace Soulshale
         a.signing != b.signing ||
         a.bookOut != b.bookOut;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EggThrowEvent UnpackEggThrowEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EggThrowEvent UnpackEggThrowEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -7152,10 +7257,10 @@ namespace Soulshale
         var f4 = r.Bool();
         var f5 = r.Uint();
         var f6 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EggThrowEvent(f0, f1, f2, f3, f4, f5, f6);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EggThrowEvent(f0, f1, f2, f3, f4, f5, f6);
     }
 
-    internal static bool ChangedEggThrowEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EggThrowEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EggThrowEvent b) =>
+    internal static bool ChangedEggThrowEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EggThrowEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EggThrowEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedUuid(a.player, b.player) ||
@@ -7164,7 +7269,7 @@ namespace Soulshale
         a.hatches != b.hatches ||
         a.hatchType != b.hatchType;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EnchantEvent UnpackEnchantEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EnchantEvent UnpackEnchantEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
@@ -7172,30 +7277,30 @@ namespace Soulshale
         var f3 = r.Ulong();
         var f4 = r.Int();
         var f5 = r.Str();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EnchantEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EnchantEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedEnchantEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EnchantEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EnchantEvent b) =>
+    internal static bool ChangedEnchantEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EnchantEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EnchantEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         ChangedBlockPos(a.pos, b.pos) ||
         a.item != b.item ||
         a.cost != b.cost;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EnchantOffer UnpackEnchantOffer(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EnchantOffer UnpackEnchantOffer(Reader r)
     {
         var f0 = r.Uint();
         var f1 = r.Int();
         var f2 = r.Int();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EnchantOffer(f0, f1, f2);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EnchantOffer(f0, f1, f2);
     }
 
-    internal static bool ChangedEnchantOffer(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EnchantOffer a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EnchantOffer b) =>
+    internal static bool ChangedEnchantOffer(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EnchantOffer a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EnchantOffer b) =>
         a.enchantment != b.enchantment ||
         a.level != b.level ||
         a.cost != b.cost;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EnchantPrepareEvent UnpackEnchantPrepareEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EnchantPrepareEvent UnpackEnchantPrepareEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
@@ -7203,12 +7308,12 @@ namespace Soulshale
         var f3 = r.Ulong();
         var f4 = r.Int();
         var nf5 = r.Count();
-        var f5 = new global::System.Collections.Generic.List<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EnchantOffer>(nf5);
+        var f5 = new global::System.Collections.Generic.List<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EnchantOffer>(nf5);
         for (var i = 0; i < nf5; i++) f5.Add(UnpackEnchantOffer(r));
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EnchantPrepareEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EnchantPrepareEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedEnchantPrepareEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EnchantPrepareEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EnchantPrepareEvent b) =>
+    internal static bool ChangedEnchantPrepareEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EnchantPrepareEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EnchantPrepareEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         ChangedBlockPos(a.pos, b.pos) ||
@@ -7216,7 +7321,7 @@ namespace Soulshale
         a.bonus != b.bonus ||
         ChangedList(a.offers, b.offers, i => ChangedEnchantOffer(a.offers[i], b.offers[i]));
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityBlockFormEvent UnpackEntityBlockFormEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityBlockFormEvent UnpackEntityBlockFormEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -7224,10 +7329,10 @@ namespace Soulshale
         var f3 = r.Uint();
         var f4 = r.Uint();
         var f5 = UnpackUuid(r);
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityBlockFormEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityBlockFormEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedEntityBlockFormEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityBlockFormEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityBlockFormEvent b) =>
+    internal static bool ChangedEntityBlockFormEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityBlockFormEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityBlockFormEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedBlockPos(a.pos, b.pos) ||
@@ -7235,7 +7340,7 @@ namespace Soulshale
         a.newState != b.newState ||
         ChangedUuid(a.entity, b.entity);
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityDamageEvent UnpackEntityDamageEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityDamageEvent UnpackEntityDamageEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -7251,10 +7356,10 @@ namespace Soulshale
         var f11 = r.Int();
         var f12 = r.Float();
         var f13 = r.Bool();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityDamageEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12, f13);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityDamageEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12, f13);
     }
 
-    internal static bool ChangedEntityDamageEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityDamageEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityDamageEvent b) =>
+    internal static bool ChangedEntityDamageEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityDamageEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityDamageEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedUuid(a.entity, b.entity) ||
@@ -7270,7 +7375,7 @@ namespace Soulshale
         a.absorption != b.absorption ||
         a.helmet != b.helmet;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityDeathEvent UnpackEntityDeathEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityDeathEvent UnpackEntityDeathEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -7278,10 +7383,10 @@ namespace Soulshale
         var f3 = r.Uint();
         var f4 = r.Uint();
         var f5 = UnpackUuid(r);
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityDeathEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityDeathEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedEntityDeathEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityDeathEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityDeathEvent b) =>
+    internal static bool ChangedEntityDeathEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityDeathEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityDeathEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedUuid(a.entity, b.entity) ||
@@ -7289,24 +7394,24 @@ namespace Soulshale
         a.damageType != b.damageType ||
         ChangedUuid(a.killer, b.killer);
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityDropItemEvent UnpackEntityDropItemEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityDropItemEvent UnpackEntityDropItemEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Uint();
         var f3 = r.Uint();
         var f4 = UnpackUuid(r);
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityDropItemEvent(f0, f1, f2, f3, f4);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityDropItemEvent(f0, f1, f2, f3, f4);
     }
 
-    internal static bool ChangedEntityDropItemEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityDropItemEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityDropItemEvent b) =>
+    internal static bool ChangedEntityDropItemEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityDropItemEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityDropItemEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.entity, b.entity) ||
         a.kind != b.kind ||
         a.item != b.item ||
         ChangedUuid(a.drop, b.drop);
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityDropsEvent UnpackEntityDropsEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityDropsEvent UnpackEntityDropsEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -7318,10 +7423,10 @@ namespace Soulshale
         for (var i = 0; i < f6.Length; i++) f6[i] = r.Ulong();
         var f7 = r.Uint();
         var f8 = r.Int();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityDropsEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityDropsEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8);
     }
 
-    internal static bool ChangedEntityDropsEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityDropsEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityDropsEvent b) =>
+    internal static bool ChangedEntityDropsEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityDropsEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityDropsEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedUuid(a.entity, b.entity) ||
@@ -7332,7 +7437,7 @@ namespace Soulshale
         a.dropsOut != b.dropsOut ||
         a.experience != b.experience;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityDyingEvent UnpackEntityDyingEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityDyingEvent UnpackEntityDyingEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -7350,10 +7455,10 @@ namespace Soulshale
         var f12 = r.Float();
         var f13 = r.Bool();
         var f14 = r.Double();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityDyingEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12, f13, f14);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityDyingEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12, f13, f14);
     }
 
-    internal static bool ChangedEntityDyingEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityDyingEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityDyingEvent b) =>
+    internal static bool ChangedEntityDyingEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityDyingEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityDyingEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedUuid(a.entity, b.entity) ||
@@ -7370,35 +7475,35 @@ namespace Soulshale
         a.playSound != b.playSound ||
         a.reviveHealth != b.reviveHealth;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityEvent UnpackEntityEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityEvent UnpackEntityEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityEvent(f0, f1, f2);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityEvent(f0, f1, f2);
     }
 
-    internal static bool ChangedEntityEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityEvent b) =>
+    internal static bool ChangedEntityEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.entity, b.entity) ||
         a.kind != b.kind;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityItemEvent UnpackEntityItemEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityItemEvent UnpackEntityItemEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Uint();
         var f3 = r.Ulong();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityItemEvent(f0, f1, f2, f3);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityItemEvent(f0, f1, f2, f3);
     }
 
-    internal static bool ChangedEntityItemEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityItemEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityItemEvent b) =>
+    internal static bool ChangedEntityItemEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityItemEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityItemEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.entity, b.entity) ||
         a.kind != b.kind ||
         a.item != b.item;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntitySpawnEvent UnpackEntitySpawnEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntitySpawnEvent UnpackEntitySpawnEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
@@ -7406,10 +7511,10 @@ namespace Soulshale
         var f3 = r.Uint();
         var f4 = UnpackLocationRecord(r);
         var f5 = UnpackUuid(r);
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntitySpawnEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntitySpawnEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedEntitySpawnEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntitySpawnEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntitySpawnEvent b) =>
+    internal static bool ChangedEntitySpawnEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntitySpawnEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntitySpawnEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.entity, b.entity) ||
         a.kind != b.kind ||
@@ -7417,63 +7522,63 @@ namespace Soulshale
         ChangedLocationRecord(a.at, b.at) ||
         ChangedUuid(a.parent, b.parent);
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityTargetEvent UnpackEntityTargetEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityTargetEvent UnpackEntityTargetEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = UnpackUuid(r);
         var f3 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityTargetEvent(f0, f1, f2, f3);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityTargetEvent(f0, f1, f2, f3);
     }
 
-    internal static bool ChangedEntityTargetEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityTargetEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityTargetEvent b) =>
+    internal static bool ChangedEntityTargetEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityTargetEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityTargetEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.entity, b.entity) ||
         ChangedUuid(a.target, b.target) ||
         a.reason != b.reason;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityToggleEvent UnpackEntityToggleEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityToggleEvent UnpackEntityToggleEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Uint();
         var f3 = r.Uint();
         var f4 = r.Bool();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityToggleEvent(f0, f1, f2, f3, f4);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityToggleEvent(f0, f1, f2, f3, f4);
     }
 
-    internal static bool ChangedEntityToggleEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityToggleEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EntityToggleEvent b) =>
+    internal static bool ChangedEntityToggleEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityToggleEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EntityToggleEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.entity, b.entity) ||
         a.kind != b.kind ||
         a.toggle != b.toggle ||
         a.on != b.on;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EquipmentChange UnpackEquipmentChange(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EquipmentChange UnpackEquipmentChange(Reader r)
     {
         var f0 = r.Uint();
         var f1 = r.Ulong();
         var f2 = r.Ulong();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EquipmentChange(f0, f1, f2);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EquipmentChange(f0, f1, f2);
     }
 
-    internal static bool ChangedEquipmentChange(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EquipmentChange a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EquipmentChange b) =>
+    internal static bool ChangedEquipmentChange(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EquipmentChange a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EquipmentChange b) =>
         a.slot != b.slot ||
         a.oldItem != b.oldItem ||
         a.newItem != b.newItem;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EquipmentChangeEvent UnpackEquipmentChangeEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EquipmentChangeEvent UnpackEquipmentChangeEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Uint();
         var nf3 = r.Count();
-        var f3 = new global::System.Collections.Generic.List<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EquipmentChange>(nf3);
+        var f3 = new global::System.Collections.Generic.List<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EquipmentChange>(nf3);
         for (var i = 0; i < nf3; i++) f3.Add(UnpackEquipmentChange(r));
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EquipmentChangeEvent(f0, f1, f2, f3);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EquipmentChangeEvent(f0, f1, f2, f3);
     }
 
-    internal static bool ChangedEquipmentChangeEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EquipmentChangeEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.EquipmentChangeEvent b) =>
+    internal static bool ChangedEquipmentChangeEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EquipmentChangeEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.EquipmentChangeEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.entity, b.entity) ||
         a.kind != b.kind ||
@@ -7490,37 +7595,37 @@ namespace Soulshale
         a.kind != b.kind ||
         a.cancelled != b.cancelled;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ExhaustionEvent UnpackExhaustionEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ExhaustionEvent UnpackExhaustionEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Uint();
         var f3 = r.Float();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ExhaustionEvent(f0, f1, f2, f3);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ExhaustionEvent(f0, f1, f2, f3);
     }
 
-    internal static bool ChangedExhaustionEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ExhaustionEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ExhaustionEvent b) =>
+    internal static bool ChangedExhaustionEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ExhaustionEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ExhaustionEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.reason != b.reason ||
         a.amount != b.amount;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ExpChangeEvent UnpackExpChangeEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ExpChangeEvent UnpackExpChangeEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = UnpackUuid(r);
         var f3 = r.Int();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ExpChangeEvent(f0, f1, f2, f3);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ExpChangeEvent(f0, f1, f2, f3);
     }
 
-    internal static bool ChangedExpChangeEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ExpChangeEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ExpChangeEvent b) =>
+    internal static bool ChangedExpChangeEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ExpChangeEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ExpChangeEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         ChangedUuid(a.orb, b.orb) ||
         a.amount != b.amount;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ExplodeEvent UnpackExplodeEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ExplodeEvent UnpackExplodeEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -7534,10 +7639,10 @@ namespace Soulshale
         var f8 = new global::System.Collections.Generic.List<global::PluginWorld.wit.Imports.soulshale.core.v2_3_0.ITypesImports.BlockPos>(nf8);
         for (var i = 0; i < nf8; i++) f8.Add(UnpackBlockPos(r));
         var f9 = r.Bytes();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ExplodeEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8, f9);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ExplodeEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8, f9);
     }
 
-    internal static bool ChangedExplodeEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ExplodeEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ExplodeEvent b) =>
+    internal static bool ChangedExplodeEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ExplodeEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ExplodeEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedUuid(a.source, b.source) ||
@@ -7549,7 +7654,7 @@ namespace Soulshale
         ChangedList(a.blocks, b.blocks, i => ChangedBlockPos(a.blocks[i], b.blocks[i])) ||
         ChangedList(a.destroy, b.destroy, i => a.destroy[i] != b.destroy[i]);
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FishEvent UnpackFishEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FishEvent UnpackFishEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
@@ -7559,10 +7664,10 @@ namespace Soulshale
         var f5 = r.Uint();
         var f6 = r.Int();
         var f7 = r.Ulong();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FishEvent(f0, f1, f2, f3, f4, f5, f6, f7);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FishEvent(f0, f1, f2, f3, f4, f5, f6, f7);
     }
 
-    internal static bool ChangedFishEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FishEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FishEvent b) =>
+    internal static bool ChangedFishEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FishEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FishEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.state != b.state ||
@@ -7572,7 +7677,7 @@ namespace Soulshale
         a.experience != b.experience ||
         a.item != b.item;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FluidFlowEvent UnpackFluidFlowEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FluidFlowEvent UnpackFluidFlowEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -7580,10 +7685,10 @@ namespace Soulshale
         var f3 = UnpackBlockPos(r);
         var f4 = r.Uint();
         var f5 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FluidFlowEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FluidFlowEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedFluidFlowEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FluidFlowEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FluidFlowEvent b) =>
+    internal static bool ChangedFluidFlowEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FluidFlowEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FluidFlowEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedBlockPos(a.from, b.from) ||
@@ -7591,38 +7696,38 @@ namespace Soulshale
         a.oldState != b.oldState ||
         a.newState != b.newState;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FoodLevelEvent UnpackFoodLevelEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FoodLevelEvent UnpackFoodLevelEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Int();
         var f3 = r.Ulong();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FoodLevelEvent(f0, f1, f2, f3);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FoodLevelEvent(f0, f1, f2, f3);
     }
 
-    internal static bool ChangedFoodLevelEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FoodLevelEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FoodLevelEvent b) =>
+    internal static bool ChangedFoodLevelEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FoodLevelEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FoodLevelEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.foodLevel != b.foodLevel ||
         a.item != b.item;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FormResponseEvent UnpackFormResponseEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FormResponseEvent UnpackFormResponseEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Uint();
         var f3 = r.Bool();
         var f4 = r.Str();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FormResponseEvent(f0, f1, f2, f3, f4);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FormResponseEvent(f0, f1, f2, f3, f4);
     }
 
-    internal static bool ChangedFormResponseEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FormResponseEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FormResponseEvent b) =>
+    internal static bool ChangedFormResponseEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FormResponseEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FormResponseEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.form != b.form ||
         a.closed != b.closed;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FuelBurnEvent UnpackFuelBurnEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FuelBurnEvent UnpackFuelBurnEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -7630,10 +7735,10 @@ namespace Soulshale
         var f3 = r.Uint();
         var f4 = r.Ulong();
         var f5 = r.Int();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FuelBurnEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FuelBurnEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedFuelBurnEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FuelBurnEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FuelBurnEvent b) =>
+    internal static bool ChangedFuelBurnEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FuelBurnEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FuelBurnEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedBlockPos(a.pos, b.pos) ||
@@ -7641,39 +7746,39 @@ namespace Soulshale
         a.fuel != b.fuel ||
         a.burnTicks != b.burnTicks;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FurnaceExtractEvent UnpackFurnaceExtractEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FurnaceExtractEvent UnpackFurnaceExtractEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = UnpackBlockPos(r);
         var f3 = r.Ulong();
         var f4 = r.Int();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FurnaceExtractEvent(f0, f1, f2, f3, f4);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FurnaceExtractEvent(f0, f1, f2, f3, f4);
     }
 
-    internal static bool ChangedFurnaceExtractEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FurnaceExtractEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.FurnaceExtractEvent b) =>
+    internal static bool ChangedFurnaceExtractEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FurnaceExtractEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.FurnaceExtractEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         ChangedBlockPos(a.pos, b.pos) ||
         a.item != b.item ||
         a.experience != b.experience;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.GameModeEvent UnpackGameModeEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.GameModeEvent UnpackGameModeEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Uint();
         var f3 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.GameModeEvent(f0, f1, f2, f3);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.GameModeEvent(f0, f1, f2, f3);
     }
 
-    internal static bool ChangedGameModeEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.GameModeEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.GameModeEvent b) =>
+    internal static bool ChangedGameModeEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.GameModeEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.GameModeEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.from != b.from ||
         a.to != b.to;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.GameRuleEvent UnpackGameRuleEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.GameRuleEvent UnpackGameRuleEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -7681,16 +7786,16 @@ namespace Soulshale
         var f3 = r.Str();
         var f4 = r.Str();
         var f5 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.GameRuleEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.GameRuleEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedGameRuleEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.GameRuleEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.GameRuleEvent b) =>
+    internal static bool ChangedGameRuleEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.GameRuleEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.GameRuleEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedUuid(a.player, b.player) ||
         a.valueOut != b.valueOut;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.GameSignalEvent UnpackGameSignalEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.GameSignalEvent UnpackGameSignalEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -7698,10 +7803,10 @@ namespace Soulshale
         var f3 = UnpackVec3(r);
         var f4 = UnpackUuid(r);
         var f5 = r.Int();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.GameSignalEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.GameSignalEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedGameSignalEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.GameSignalEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.GameSignalEvent b) =>
+    internal static bool ChangedGameSignalEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.GameSignalEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.GameSignalEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         a.@event != b.@event ||
@@ -7709,7 +7814,21 @@ namespace Soulshale
         ChangedUuid(a.entity, b.entity) ||
         a.radius != b.radius;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.HarvestBlockEvent UnpackHarvestBlockEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.HandlersEvent UnpackHandlersEvent(Reader r)
+    {
+        var f0 = UnpackEventHeader(r);
+        var f1 = r.Uint();
+        var f2 = r.Bool();
+        var f3 = r.Str();
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.HandlersEvent(f0, f1, f2, f3);
+    }
+
+    internal static bool ChangedHandlersEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.HandlersEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.HandlersEvent b) =>
+        ChangedEventHeader(a.header, b.header) ||
+        a.kind != b.kind ||
+        a.handled != b.handled;
+
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.HarvestBlockEvent UnpackHarvestBlockEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -7719,10 +7838,10 @@ namespace Soulshale
         var f5 = new ulong[r.Count()];
         for (var i = 0; i < f5.Length; i++) f5[i] = r.Ulong();
         var f6 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.HarvestBlockEvent(f0, f1, f2, f3, f4, f5, f6);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.HarvestBlockEvent(f0, f1, f2, f3, f4, f5, f6);
     }
 
-    internal static bool ChangedHarvestBlockEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.HarvestBlockEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.HarvestBlockEvent b) =>
+    internal static bool ChangedHarvestBlockEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.HarvestBlockEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.HarvestBlockEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedUuid(a.player, b.player) ||
@@ -7731,24 +7850,24 @@ namespace Soulshale
         ChangedList(a.drops, b.drops, i => a.drops[i] != b.drops[i]) ||
         a.dropsOut != b.dropsOut;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.HopperSearchEvent UnpackHopperSearchEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.HopperSearchEvent UnpackHopperSearchEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
         var f2 = UnpackBlockPos(r);
         var f3 = UnpackBlockPos(r);
         var f4 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.HopperSearchEvent(f0, f1, f2, f3, f4);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.HopperSearchEvent(f0, f1, f2, f3, f4);
     }
 
-    internal static bool ChangedHopperSearchEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.HopperSearchEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.HopperSearchEvent b) =>
+    internal static bool ChangedHopperSearchEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.HopperSearchEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.HopperSearchEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedBlockPos(a.pos, b.pos) ||
         ChangedBlockPos(a.search, b.search) ||
         a.flags != b.flags;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.IgniteEvent UnpackIgniteEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.IgniteEvent UnpackIgniteEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -7756,10 +7875,10 @@ namespace Soulshale
         var f3 = r.Uint();
         var f4 = UnpackUuid(r);
         var f5 = UnpackUuid(r);
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.IgniteEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.IgniteEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedIgniteEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.IgniteEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.IgniteEvent b) =>
+    internal static bool ChangedIgniteEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.IgniteEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.IgniteEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedBlockPos(a.pos, b.pos) ||
@@ -7767,20 +7886,20 @@ namespace Soulshale
         ChangedUuid(a.entity, b.entity) ||
         ChangedUuid(a.player, b.player);
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.InputEvent UnpackInputEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.InputEvent UnpackInputEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.InputEvent(f0, f1, f2);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.InputEvent(f0, f1, f2);
     }
 
-    internal static bool ChangedInputEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.InputEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.InputEvent b) =>
+    internal static bool ChangedInputEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.InputEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.InputEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.keys != b.keys;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.InteractEntityEvent UnpackInteractEntityEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.InteractEntityEvent UnpackInteractEntityEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
@@ -7788,10 +7907,10 @@ namespace Soulshale
         var f3 = r.Uint();
         var f4 = r.Ulong();
         var f5 = UnpackVec3(r);
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.InteractEntityEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.InteractEntityEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedInteractEntityEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.InteractEntityEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.InteractEntityEvent b) =>
+    internal static bool ChangedInteractEntityEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.InteractEntityEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.InteractEntityEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         ChangedUuid(a.entity, b.entity) ||
@@ -7799,7 +7918,7 @@ namespace Soulshale
         a.item != b.item ||
         ChangedVec3(a.point, b.point);
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.InteractEvent UnpackInteractEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.InteractEvent UnpackInteractEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -7812,10 +7931,10 @@ namespace Soulshale
         var f8 = r.Uint();
         var f9 = UnpackVec3(r);
         var f10 = r.Bool();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.InteractEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8, f9, f10);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.InteractEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8, f9, f10);
     }
 
-    internal static bool ChangedInteractEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.InteractEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.InteractEvent b) =>
+    internal static bool ChangedInteractEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.InteractEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.InteractEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedUuid(a.player, b.player) ||
@@ -7828,7 +7947,7 @@ namespace Soulshale
         ChangedVec3(a.cursor, b.cursor) ||
         a.hasCursor != b.hasCursor;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ItemDamageEvent UnpackItemDamageEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ItemDamageEvent UnpackItemDamageEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
@@ -7836,10 +7955,10 @@ namespace Soulshale
         var f3 = r.Ulong();
         var f4 = r.Int();
         var f5 = r.Int();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ItemDamageEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ItemDamageEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedItemDamageEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ItemDamageEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ItemDamageEvent b) =>
+    internal static bool ChangedItemDamageEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ItemDamageEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ItemDamageEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.entity, b.entity) ||
         a.kind != b.kind ||
@@ -7847,7 +7966,7 @@ namespace Soulshale
         a.damage != b.damage ||
         a.original != b.original;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ItemFrameChangeEvent UnpackItemFrameChangeEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ItemFrameChangeEvent UnpackItemFrameChangeEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
@@ -7855,10 +7974,10 @@ namespace Soulshale
         var f3 = r.Uint();
         var f4 = r.Ulong();
         var f5 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ItemFrameChangeEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ItemFrameChangeEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedItemFrameChangeEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ItemFrameChangeEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ItemFrameChangeEvent b) =>
+    internal static bool ChangedItemFrameChangeEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ItemFrameChangeEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ItemFrameChangeEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         ChangedUuid(a.frame, b.frame) ||
@@ -7866,22 +7985,22 @@ namespace Soulshale
         a.item != b.item ||
         a.itemOut != b.itemOut;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ItemHeldEvent UnpackItemHeldEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ItemHeldEvent UnpackItemHeldEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Uint();
         var f3 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ItemHeldEvent(f0, f1, f2, f3);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ItemHeldEvent(f0, f1, f2, f3);
     }
 
-    internal static bool ChangedItemHeldEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ItemHeldEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ItemHeldEvent b) =>
+    internal static bool ChangedItemHeldEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ItemHeldEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ItemHeldEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.slot != b.slot ||
         a.previous != b.previous;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ItemMendEvent UnpackItemMendEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ItemMendEvent UnpackItemMendEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
@@ -7890,10 +8009,10 @@ namespace Soulshale
         var f4 = UnpackUuid(r);
         var f5 = r.Int();
         var f6 = r.Int();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ItemMendEvent(f0, f1, f2, f3, f4, f5, f6);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ItemMendEvent(f0, f1, f2, f3, f4, f5, f6);
     }
 
-    internal static bool ChangedItemMendEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ItemMendEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ItemMendEvent b) =>
+    internal static bool ChangedItemMendEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ItemMendEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ItemMendEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.item != b.item ||
@@ -7902,7 +8021,7 @@ namespace Soulshale
         a.repair != b.repair ||
         a.experience != b.experience;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ItemMoveEvent UnpackItemMoveEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ItemMoveEvent UnpackItemMoveEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -7910,10 +8029,10 @@ namespace Soulshale
         var f3 = UnpackVec3(r);
         var f4 = UnpackUuid(r);
         var f5 = r.Ulong();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ItemMoveEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ItemMoveEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedItemMoveEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ItemMoveEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ItemMoveEvent b) =>
+    internal static bool ChangedItemMoveEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ItemMoveEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ItemMoveEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedVec3(a.from, b.from) ||
@@ -7921,34 +8040,34 @@ namespace Soulshale
         ChangedUuid(a.minecart, b.minecart) ||
         a.item != b.item;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.KickEvent UnpackKickEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.KickEvent UnpackKickEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Str();
         var f3 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.KickEvent(f0, f1, f2, f3);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.KickEvent(f0, f1, f2, f3);
     }
 
-    internal static bool ChangedKickEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.KickEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.KickEvent b) =>
+    internal static bool ChangedKickEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.KickEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.KickEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.reasonOut != b.reasonOut;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LaunchProjectileEvent UnpackLaunchProjectileEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LaunchProjectileEvent UnpackLaunchProjectileEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LaunchProjectileEvent(f0, f1, f2);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LaunchProjectileEvent(f0, f1, f2);
     }
 
-    internal static bool ChangedLaunchProjectileEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LaunchProjectileEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LaunchProjectileEvent b) =>
+    internal static bool ChangedLaunchProjectileEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LaunchProjectileEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LaunchProjectileEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.projectile != b.projectile;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LecternEvent UnpackLecternEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LecternEvent UnpackLecternEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
@@ -7956,10 +8075,10 @@ namespace Soulshale
         var f3 = r.Ulong();
         var f4 = r.Int();
         var f5 = r.Int();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LecternEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LecternEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedLecternEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LecternEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LecternEvent b) =>
+    internal static bool ChangedLecternEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LecternEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LecternEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         ChangedBlockPos(a.pos, b.pos) ||
@@ -7967,22 +8086,22 @@ namespace Soulshale
         a.page != b.page ||
         a.newPage != b.newPage;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LevelChangeEvent UnpackLevelChangeEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LevelChangeEvent UnpackLevelChangeEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Int();
         var f3 = r.Int();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LevelChangeEvent(f0, f1, f2, f3);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LevelChangeEvent(f0, f1, f2, f3);
     }
 
-    internal static bool ChangedLevelChangeEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LevelChangeEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LevelChangeEvent b) =>
+    internal static bool ChangedLevelChangeEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LevelChangeEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LevelChangeEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.oldLevel != b.oldLevel ||
         a.newLevel != b.newLevel;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LightningEvent UnpackLightningEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LightningEvent UnpackLightningEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -7990,10 +8109,10 @@ namespace Soulshale
         var f3 = UnpackVec3(r);
         var f4 = r.Bool();
         var f5 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LightningEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LightningEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedLightningEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LightningEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LightningEvent b) =>
+    internal static bool ChangedLightningEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LightningEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LightningEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedUuid(a.bolt, b.bolt) ||
@@ -8001,7 +8120,7 @@ namespace Soulshale
         a.visual != b.visual ||
         a.cause != b.cause;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LoadCrossbowEvent UnpackLoadCrossbowEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LoadCrossbowEvent UnpackLoadCrossbowEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
@@ -8009,10 +8128,10 @@ namespace Soulshale
         var f3 = r.Ulong();
         var f4 = r.Uint();
         var f5 = r.Bool();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LoadCrossbowEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LoadCrossbowEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedLoadCrossbowEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LoadCrossbowEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LoadCrossbowEvent b) =>
+    internal static bool ChangedLoadCrossbowEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LoadCrossbowEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LoadCrossbowEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.entity, b.entity) ||
         a.kind != b.kind ||
@@ -8020,15 +8139,15 @@ namespace Soulshale
         a.hand != b.hand ||
         a.consume != b.consume;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LocaleChangeEvent UnpackLocaleChangeEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LocaleChangeEvent UnpackLocaleChangeEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Str();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LocaleChangeEvent(f0, f1, f2);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LocaleChangeEvent(f0, f1, f2);
     }
 
-    internal static bool ChangedLocaleChangeEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LocaleChangeEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LocaleChangeEvent b) =>
+    internal static bool ChangedLocaleChangeEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LocaleChangeEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LocaleChangeEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player);
 
@@ -8047,7 +8166,7 @@ namespace Soulshale
         a.yaw != b.yaw ||
         a.pitch != b.pitch;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LoginEvent UnpackLoginEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LoginEvent UnpackLoginEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
@@ -8059,17 +8178,17 @@ namespace Soulshale
         var f7 = r.Str();
         var f8 = r.Str();
         var f9 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LoginEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8, f9);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LoginEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8, f9);
     }
 
-    internal static bool ChangedLoginEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LoginEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LoginEvent b) =>
+    internal static bool ChangedLoginEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LoginEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LoginEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.reason != b.reason ||
         a.messageOut != b.messageOut ||
         a.profileOut != b.profileOut;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LootEvent UnpackLootEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LootEvent UnpackLootEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -8080,10 +8199,10 @@ namespace Soulshale
         var f6 = new ulong[r.Count()];
         for (var i = 0; i < f6.Length; i++) f6[i] = r.Ulong();
         var f7 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LootEvent(f0, f1, f2, f3, f4, f5, f6, f7);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LootEvent(f0, f1, f2, f3, f4, f5, f6, f7);
     }
 
-    internal static bool ChangedLootEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LootEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.LootEvent b) =>
+    internal static bool ChangedLootEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LootEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.LootEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedBlockPos(a.pos, b.pos) ||
@@ -8092,19 +8211,19 @@ namespace Soulshale
         ChangedList(a.drops, b.drops, i => a.drops[i] != b.drops[i]) ||
         a.dropsOut != b.dropsOut;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.MaintenanceEvent UnpackMaintenanceEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.MaintenanceEvent UnpackMaintenanceEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = r.Bool();
         var f2 = r.Str();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.MaintenanceEvent(f0, f1, f2);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.MaintenanceEvent(f0, f1, f2);
     }
 
-    internal static bool ChangedMaintenanceEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.MaintenanceEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.MaintenanceEvent b) =>
+    internal static bool ChangedMaintenanceEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.MaintenanceEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.MaintenanceEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         a.on != b.on;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.MenuEvent UnpackMenuEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.MenuEvent UnpackMenuEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
@@ -8114,10 +8233,10 @@ namespace Soulshale
         var f5 = UnpackBlockPos(r);
         var f6 = r.Bool();
         var f7 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.MenuEvent(f0, f1, f2, f3, f4, f5, f6, f7);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.MenuEvent(f0, f1, f2, f3, f4, f5, f6, f7);
     }
 
-    internal static bool ChangedMenuEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.MenuEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.MenuEvent b) =>
+    internal static bool ChangedMenuEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.MenuEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.MenuEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.container != b.container ||
@@ -8125,7 +8244,7 @@ namespace Soulshale
         a.hasPos != b.hasPos ||
         a.flags != b.flags;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.MenuLockEvent UnpackMenuLockEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.MenuLockEvent UnpackMenuLockEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
@@ -8133,10 +8252,10 @@ namespace Soulshale
         var f3 = UnpackBlockPos(r);
         var f4 = r.Bool();
         var f5 = r.Bool();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.MenuLockEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.MenuLockEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedMenuLockEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.MenuLockEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.MenuLockEvent b) =>
+    internal static bool ChangedMenuLockEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.MenuLockEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.MenuLockEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         ChangedWorldHandle(a.world, b.world) ||
@@ -8144,7 +8263,7 @@ namespace Soulshale
         a.allowed != b.allowed ||
         a.notify != b.notify;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.MenuSelectEvent UnpackMenuSelectEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.MenuSelectEvent UnpackMenuSelectEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
@@ -8152,47 +8271,47 @@ namespace Soulshale
         var f3 = r.Int();
         var f4 = r.Str();
         var f5 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.MenuSelectEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.MenuSelectEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedMenuSelectEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.MenuSelectEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.MenuSelectEvent b) =>
+    internal static bool ChangedMenuSelectEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.MenuSelectEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.MenuSelectEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.index != b.index ||
         a.keyOut != b.keyOut;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.MergeEvent UnpackMergeEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.MergeEvent UnpackMergeEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Uint();
         var f3 = UnpackUuid(r);
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.MergeEvent(f0, f1, f2, f3);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.MergeEvent(f0, f1, f2, f3);
     }
 
-    internal static bool ChangedMergeEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.MergeEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.MergeEvent b) =>
+    internal static bool ChangedMergeEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.MergeEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.MergeEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.entity, b.entity) ||
         a.kind != b.kind ||
         ChangedUuid(a.target, b.target);
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.NotePlayEvent UnpackNotePlayEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.NotePlayEvent UnpackNotePlayEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
         var f2 = UnpackBlockPos(r);
         var f3 = r.Str();
         var f4 = r.Int();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.NotePlayEvent(f0, f1, f2, f3, f4);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.NotePlayEvent(f0, f1, f2, f3, f4);
     }
 
-    internal static bool ChangedNotePlayEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.NotePlayEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.NotePlayEvent b) =>
+    internal static bool ChangedNotePlayEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.NotePlayEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.NotePlayEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedBlockPos(a.pos, b.pos) ||
         a.note != b.note;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.OverloadEvent UnpackOverloadEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.OverloadEvent UnpackOverloadEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -8200,63 +8319,63 @@ namespace Soulshale
         var f3 = r.Uint();
         var f4 = r.Double();
         var f5 = r.Str();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.OverloadEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.OverloadEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedOverloadEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.OverloadEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.OverloadEvent b) =>
+    internal static bool ChangedOverloadEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.OverloadEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.OverloadEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         a.level != b.level ||
         a.previous != b.previous ||
         a.mspt != b.mspt;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PermissionsEvent UnpackPermissionsEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PermissionsEvent UnpackPermissionsEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Str();
         var f3 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PermissionsEvent(f0, f1, f2, f3);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PermissionsEvent(f0, f1, f2, f3);
     }
 
-    internal static bool ChangedPermissionsEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PermissionsEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PermissionsEvent b) =>
+    internal static bool ChangedPermissionsEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PermissionsEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PermissionsEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.change != b.change;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PhysicsBatchEvent UnpackPhysicsBatchEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PhysicsBatchEvent UnpackPhysicsBatchEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
         var f2 = r.Uint();
         var nf3 = r.Count();
-        var f3 = new global::System.Collections.Generic.List<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PhysicsEntry>(nf3);
+        var f3 = new global::System.Collections.Generic.List<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PhysicsEntry>(nf3);
         for (var i = 0; i < nf3; i++) f3.Add(UnpackPhysicsEntry(r));
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PhysicsBatchEvent(f0, f1, f2, f3);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PhysicsBatchEvent(f0, f1, f2, f3);
     }
 
-    internal static bool ChangedPhysicsBatchEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PhysicsBatchEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PhysicsBatchEvent b) =>
+    internal static bool ChangedPhysicsBatchEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PhysicsBatchEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PhysicsBatchEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         a.sourceState != b.sourceState ||
         ChangedList(a.entries, b.entries, i => ChangedPhysicsEntry(a.entries[i], b.entries[i]));
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PhysicsEntry UnpackPhysicsEntry(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PhysicsEntry UnpackPhysicsEntry(Reader r)
     {
         var f0 = UnpackBlockPos(r);
         var f1 = r.Uint();
         var f2 = UnpackBlockPos(r);
         var f3 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PhysicsEntry(f0, f1, f2, f3);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PhysicsEntry(f0, f1, f2, f3);
     }
 
-    internal static bool ChangedPhysicsEntry(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PhysicsEntry a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PhysicsEntry b) =>
+    internal static bool ChangedPhysicsEntry(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PhysicsEntry a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PhysicsEntry b) =>
         ChangedBlockPos(a.pos, b.pos) ||
         a.state != b.state ||
         ChangedBlockPos(a.source, b.source) ||
         a.cancelled != b.cancelled;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PhysicsEvent UnpackPhysicsEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PhysicsEvent UnpackPhysicsEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -8264,10 +8383,10 @@ namespace Soulshale
         var f3 = r.Uint();
         var f4 = UnpackBlockPos(r);
         var f5 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PhysicsEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PhysicsEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedPhysicsEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PhysicsEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PhysicsEvent b) =>
+    internal static bool ChangedPhysicsEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PhysicsEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PhysicsEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedBlockPos(a.pos, b.pos) ||
@@ -8275,7 +8394,7 @@ namespace Soulshale
         ChangedBlockPos(a.source, b.source) ||
         a.sourceState != b.sourceState;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PickItemEvent UnpackPickItemEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PickItemEvent UnpackPickItemEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -8286,10 +8405,10 @@ namespace Soulshale
         var f6 = r.Bool();
         var f7 = r.Int();
         var f8 = r.Int();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PickItemEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PickItemEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8);
     }
 
-    internal static bool ChangedPickItemEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PickItemEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PickItemEvent b) =>
+    internal static bool ChangedPickItemEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PickItemEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PickItemEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedUuid(a.player, b.player) ||
@@ -8300,24 +8419,24 @@ namespace Soulshale
         a.targetSlot != b.targetSlot ||
         a.sourceSlot != b.sourceSlot;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PickupArrowEvent UnpackPickupArrowEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PickupArrowEvent UnpackPickupArrowEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
         var f2 = UnpackUuid(r);
         var f3 = UnpackUuid(r);
         var f4 = r.Ulong();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PickupArrowEvent(f0, f1, f2, f3, f4);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PickupArrowEvent(f0, f1, f2, f3, f4);
     }
 
-    internal static bool ChangedPickupArrowEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PickupArrowEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PickupArrowEvent b) =>
+    internal static bool ChangedPickupArrowEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PickupArrowEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PickupArrowEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedUuid(a.player, b.player) ||
         ChangedUuid(a.arrow, b.arrow) ||
         a.item != b.item;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PickupAttemptEvent UnpackPickupAttemptEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PickupAttemptEvent UnpackPickupAttemptEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
@@ -8325,10 +8444,10 @@ namespace Soulshale
         var f3 = r.Uint();
         var f4 = r.Uint();
         var f5 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PickupAttemptEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PickupAttemptEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedPickupAttemptEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PickupAttemptEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PickupAttemptEvent b) =>
+    internal static bool ChangedPickupAttemptEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PickupAttemptEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PickupAttemptEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         ChangedUuid(a.itemEntity, b.itemEntity) ||
@@ -8336,24 +8455,24 @@ namespace Soulshale
         a.fits != b.fits ||
         a.animation != b.animation;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PickupEvent UnpackPickupEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PickupEvent UnpackPickupEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = UnpackUuid(r);
         var f3 = r.Ulong();
         var f4 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PickupEvent(f0, f1, f2, f3, f4);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PickupEvent(f0, f1, f2, f3, f4);
     }
 
-    internal static bool ChangedPickupEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PickupEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PickupEvent b) =>
+    internal static bool ChangedPickupEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PickupEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PickupEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.entity, b.entity) ||
         ChangedUuid(a.itemEntity, b.itemEntity) ||
         a.item != b.item ||
         a.count != b.count;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PistonEvent UnpackPistonEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PistonEvent UnpackPistonEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -8367,10 +8486,10 @@ namespace Soulshale
         var nf7 = r.Count();
         var f7 = new global::System.Collections.Generic.List<global::PluginWorld.wit.Imports.soulshale.core.v2_3_0.ITypesImports.BlockPos>(nf7);
         for (var i = 0; i < nf7; i++) f7.Add(UnpackBlockPos(r));
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PistonEvent(f0, f1, f2, f3, f4, f5, f6, f7);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PistonEvent(f0, f1, f2, f3, f4, f5, f6, f7);
     }
 
-    internal static bool ChangedPistonEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PistonEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PistonEvent b) =>
+    internal static bool ChangedPistonEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PistonEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PistonEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedBlockPos(a.pos, b.pos) ||
@@ -8380,7 +8499,7 @@ namespace Soulshale
         ChangedList(a.moved, b.moved, i => ChangedBlockPos(a.moved[i], b.moved[i])) ||
         ChangedList(a.broken, b.broken, i => ChangedBlockPos(a.broken[i], b.broken[i]));
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerBlockChangeEvent UnpackPlayerBlockChangeEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerBlockChangeEvent UnpackPlayerBlockChangeEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -8388,10 +8507,10 @@ namespace Soulshale
         var f3 = UnpackBlockPos(r);
         var f4 = r.Uint();
         var f5 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerBlockChangeEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerBlockChangeEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedPlayerBlockChangeEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerBlockChangeEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerBlockChangeEvent b) =>
+    internal static bool ChangedPlayerBlockChangeEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerBlockChangeEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerBlockChangeEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedUuid(a.player, b.player) ||
@@ -8399,7 +8518,7 @@ namespace Soulshale
         a.oldState != b.oldState ||
         a.newState != b.newState;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerBlockEvent UnpackPlayerBlockEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerBlockEvent UnpackPlayerBlockEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -8411,10 +8530,10 @@ namespace Soulshale
         var f7 = r.Ulong();
         var f8 = r.Int();
         var f9 = r.Bool();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerBlockEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8, f9);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerBlockEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8, f9);
     }
 
-    internal static bool ChangedPlayerBlockEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerBlockEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerBlockEvent b) =>
+    internal static bool ChangedPlayerBlockEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerBlockEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerBlockEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedUuid(a.player, b.player) ||
@@ -8426,7 +8545,7 @@ namespace Soulshale
         a.experience != b.experience ||
         a.dropItems != b.dropItems;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerConfigureEvent UnpackPlayerConfigureEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerConfigureEvent UnpackPlayerConfigureEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
@@ -8437,17 +8556,17 @@ namespace Soulshale
         var f6 = r.Int();
         var f7 = r.Ulong();
         var f8 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerConfigureEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerConfigureEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8);
     }
 
-    internal static bool ChangedPlayerConfigureEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerConfigureEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerConfigureEvent b) =>
+    internal static bool ChangedPlayerConfigureEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerConfigureEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerConfigureEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.protocol != b.protocol ||
         a.connection != b.connection ||
         a.packsOut != b.packsOut;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerDeathEvent UnpackPlayerDeathEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerDeathEvent UnpackPlayerDeathEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -8457,10 +8576,10 @@ namespace Soulshale
         var f5 = r.Str();
         var f6 = r.Uint();
         var f7 = r.Bool();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerDeathEvent(f0, f1, f2, f3, f4, f5, f6, f7);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerDeathEvent(f0, f1, f2, f3, f4, f5, f6, f7);
     }
 
-    internal static bool ChangedPlayerDeathEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerDeathEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerDeathEvent b) =>
+    internal static bool ChangedPlayerDeathEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerDeathEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerDeathEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedUuid(a.player, b.player) ||
@@ -8469,24 +8588,24 @@ namespace Soulshale
         a.messageOut != b.messageOut ||
         a.keepInventory != b.keepInventory;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerItemEvent UnpackPlayerItemEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerItemEvent UnpackPlayerItemEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Ulong();
         var f3 = r.Uint();
         var f4 = UnpackUuid(r);
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerItemEvent(f0, f1, f2, f3, f4);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerItemEvent(f0, f1, f2, f3, f4);
     }
 
-    internal static bool ChangedPlayerItemEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerItemEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerItemEvent b) =>
+    internal static bool ChangedPlayerItemEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerItemEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerItemEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.item != b.item ||
         a.hand != b.hand ||
         ChangedUuid(a.entity, b.entity);
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerJoinEvent UnpackPlayerJoinEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerJoinEvent UnpackPlayerJoinEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
@@ -8494,63 +8613,63 @@ namespace Soulshale
         var f3 = UnpackWorldHandle(r);
         var f4 = r.Str();
         var f5 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerJoinEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerJoinEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedPlayerJoinEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerJoinEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerJoinEvent b) =>
+    internal static bool ChangedPlayerJoinEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerJoinEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerJoinEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         ChangedWorldHandle(a.world, b.world) ||
         a.messageOut != b.messageOut;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerMove UnpackPlayerMove(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerMove UnpackPlayerMove(Reader r)
     {
         var f0 = UnpackUuid(r);
         var f1 = UnpackVec3(r);
         var f2 = UnpackVec3(r);
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerMove(f0, f1, f2);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerMove(f0, f1, f2);
     }
 
-    internal static bool ChangedPlayerMove(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerMove a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerMove b) =>
+    internal static bool ChangedPlayerMove(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerMove a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerMove b) =>
         ChangedUuid(a.player, b.player) ||
         ChangedVec3(a.from, b.from) ||
         ChangedVec3(a.to, b.to);
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerMoveEvent UnpackPlayerMoveEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerMoveEvent UnpackPlayerMoveEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = UnpackLocationRecord(r);
         var f3 = UnpackLocationRecord(r);
         var f4 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerMoveEvent(f0, f1, f2, f3, f4);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerMoveEvent(f0, f1, f2, f3, f4);
     }
 
-    internal static bool ChangedPlayerMoveEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerMoveEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerMoveEvent b) =>
+    internal static bool ChangedPlayerMoveEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerMoveEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerMoveEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         ChangedLocationRecord(a.from, b.from) ||
         ChangedLocationRecord(a.to, b.to) ||
         a.flags != b.flags;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerTeleportEvent UnpackPlayerTeleportEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerTeleportEvent UnpackPlayerTeleportEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Uint();
         var f3 = UnpackLocationRecord(r);
         var f4 = UnpackLocationRecord(r);
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerTeleportEvent(f0, f1, f2, f3, f4);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerTeleportEvent(f0, f1, f2, f3, f4);
     }
 
-    internal static bool ChangedPlayerTeleportEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerTeleportEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerTeleportEvent b) =>
+    internal static bool ChangedPlayerTeleportEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerTeleportEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerTeleportEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.cause != b.cause ||
         ChangedLocationRecord(a.from, b.from) ||
         ChangedLocationRecord(a.to, b.to);
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerTextEvent UnpackPlayerTextEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerTextEvent UnpackPlayerTextEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
@@ -8564,10 +8683,10 @@ namespace Soulshale
         var f6 = new global::System.Collections.Generic.List<bool>(nf6);
         for (var i = 0; i < nf6; i++) f6.Add(r.Bool());
         var f7 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerTextEvent(f0, f1, f2, f3, f4, f5, f6, f7);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerTextEvent(f0, f1, f2, f3, f4, f5, f6, f7);
     }
 
-    internal static bool ChangedPlayerTextEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerTextEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerTextEvent b) =>
+    internal static bool ChangedPlayerTextEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerTextEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerTextEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.textOut != b.textOut ||
@@ -8575,20 +8694,20 @@ namespace Soulshale
         ChangedList(a.receives, b.receives, i => a.receives[i] != b.receives[i]) ||
         a.rendererOut != b.rendererOut;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerToggleEvent UnpackPlayerToggleEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerToggleEvent UnpackPlayerToggleEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Bool();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerToggleEvent(f0, f1, f2);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerToggleEvent(f0, f1, f2);
     }
 
-    internal static bool ChangedPlayerToggleEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerToggleEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerToggleEvent b) =>
+    internal static bool ChangedPlayerToggleEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerToggleEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerToggleEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.on != b.on;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerTradeEvent UnpackPlayerTradeEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerTradeEvent UnpackPlayerTradeEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
@@ -8597,10 +8716,10 @@ namespace Soulshale
         var f4 = r.Str();
         var f5 = r.Bool();
         var f6 = r.Bool();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerTradeEvent(f0, f1, f2, f3, f4, f5, f6);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerTradeEvent(f0, f1, f2, f3, f4, f5, f6);
     }
 
-    internal static bool ChangedPlayerTradeEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerTradeEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerTradeEvent b) =>
+    internal static bool ChangedPlayerTradeEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerTradeEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerTradeEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         ChangedUuid(a.merchant, b.merchant) ||
@@ -8608,62 +8727,77 @@ namespace Soulshale
         a.rewardExp != b.rewardExp ||
         a.increaseUses != b.increaseUses;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerWorldEvent UnpackPlayerWorldEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerWorldEvent UnpackPlayerWorldEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = UnpackWorldHandle(r);
         var f3 = UnpackLocationRecord(r);
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerWorldEvent(f0, f1, f2, f3);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerWorldEvent(f0, f1, f2, f3);
     }
 
-    internal static bool ChangedPlayerWorldEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerWorldEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerWorldEvent b) =>
+    internal static bool ChangedPlayerWorldEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerWorldEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerWorldEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         ChangedWorldHandle(a.from, b.from) ||
         ChangedLocationRecord(a.to, b.to);
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayersMovedEvent UnpackPlayersMovedEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayersMovedEvent UnpackPlayersMovedEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
         var nf2 = r.Count();
-        var f2 = new global::System.Collections.Generic.List<global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayerMove>(nf2);
+        var f2 = new global::System.Collections.Generic.List<global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayerMove>(nf2);
         for (var i = 0; i < nf2; i++) f2.Add(UnpackPlayerMove(r));
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayersMovedEvent(f0, f1, f2);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayersMovedEvent(f0, f1, f2);
     }
 
-    internal static bool ChangedPlayersMovedEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayersMovedEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PlayersMovedEvent b) =>
+    internal static bool ChangedPlayersMovedEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayersMovedEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PlayersMovedEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedList(a.moves, b.moves, i => ChangedPlayerMove(a.moves[i], b.moves[i]));
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PluginMessageEvent UnpackPluginMessageEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PluginApiEvent UnpackPluginApiEvent(Reader r)
+    {
+        var f0 = UnpackEventHeader(r);
+        var f1 = r.Str();
+        var f2 = r.Str();
+        var f3 = r.Uint();
+        var f4 = r.Uint();
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PluginApiEvent(f0, f1, f2, f3, f4);
+    }
+
+    internal static bool ChangedPluginApiEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PluginApiEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PluginApiEvent b) =>
+        ChangedEventHeader(a.header, b.header) ||
+        a.major != b.major ||
+        a.minor != b.minor;
+
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PluginMessageEvent UnpackPluginMessageEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Str();
         var f3 = r.Bytes();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PluginMessageEvent(f0, f1, f2, f3);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PluginMessageEvent(f0, f1, f2, f3);
     }
 
-    internal static bool ChangedPluginMessageEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PluginMessageEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PluginMessageEvent b) =>
+    internal static bool ChangedPluginMessageEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PluginMessageEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PluginMessageEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         ChangedList(a.data, b.data, i => a.data[i] != b.data[i]);
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PluginStateEvent UnpackPluginStateEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PluginStateEvent UnpackPluginStateEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = r.Str();
         var f2 = r.Str();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PluginStateEvent(f0, f1, f2);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PluginStateEvent(f0, f1, f2);
     }
 
-    internal static bool ChangedPluginStateEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PluginStateEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PluginStateEvent b) =>
+    internal static bool ChangedPluginStateEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PluginStateEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PluginStateEvent b) =>
         ChangedEventHeader(a.header, b.header);
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PortalCreateEvent UnpackPortalCreateEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PortalCreateEvent UnpackPortalCreateEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -8674,10 +8808,10 @@ namespace Soulshale
         for (var i = 0; i < nf4; i++) f4.Add(UnpackBlockPos(r));
         var f5 = new uint[r.Count()];
         for (var i = 0; i < f5.Length; i++) f5[i] = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PortalCreateEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PortalCreateEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedPortalCreateEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PortalCreateEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PortalCreateEvent b) =>
+    internal static bool ChangedPortalCreateEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PortalCreateEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PortalCreateEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedBlockPos(a.pos, b.pos) ||
@@ -8685,24 +8819,24 @@ namespace Soulshale
         ChangedList(a.blocks, b.blocks, i => ChangedBlockPos(a.blocks[i], b.blocks[i])) ||
         ChangedList(a.states, b.states, i => a.states[i] != b.states[i]);
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PortalEvent UnpackPortalEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PortalEvent UnpackPortalEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Uint();
         var f3 = UnpackLocationRecord(r);
         var f4 = UnpackLocationRecord(r);
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PortalEvent(f0, f1, f2, f3, f4);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PortalEvent(f0, f1, f2, f3, f4);
     }
 
-    internal static bool ChangedPortalEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PortalEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PortalEvent b) =>
+    internal static bool ChangedPortalEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PortalEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PortalEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.entity, b.entity) ||
         a.portal != b.portal ||
         ChangedLocationRecord(a.from, b.from) ||
         ChangedLocationRecord(a.to, b.to);
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PotionEffectEvent UnpackPotionEffectEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PotionEffectEvent UnpackPotionEffectEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
@@ -8720,10 +8854,10 @@ namespace Soulshale
         var f13 = r.Int();
         var f14 = r.Uint();
         var f15 = r.Bool();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PotionEffectEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12, f13, f14, f15);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PotionEffectEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12, f13, f14, f15);
     }
 
-    internal static bool ChangedPotionEffectEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PotionEffectEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PotionEffectEvent b) =>
+    internal static bool ChangedPotionEffectEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PotionEffectEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PotionEffectEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.entity, b.entity) ||
         a.kind != b.kind ||
@@ -8741,7 +8875,7 @@ namespace Soulshale
         a.newFlags != b.newFlags ||
         a.replace != b.replace;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PotionSplashEvent UnpackPotionSplashEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PotionSplashEvent UnpackPotionSplashEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
@@ -8751,17 +8885,17 @@ namespace Soulshale
         for (var i = 0; i < nf3; i++) f3.Add(UnpackUuid(r));
         var f4 = new double[r.Count()];
         for (var i = 0; i < f4.Length; i++) f4[i] = r.Double();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PotionSplashEvent(f0, f1, f2, f3, f4);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PotionSplashEvent(f0, f1, f2, f3, f4);
     }
 
-    internal static bool ChangedPotionSplashEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PotionSplashEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PotionSplashEvent b) =>
+    internal static bool ChangedPotionSplashEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PotionSplashEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PotionSplashEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.potion, b.potion) ||
         ChangedUuid(a.shooter, b.shooter) ||
         ChangedList(a.entities, b.entities, i => ChangedUuid(a.entities[i], b.entities[i])) ||
         ChangedList(a.intensities, b.intensities, i => a.intensities[i] != b.intensities[i]);
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PreDispenseEvent UnpackPreDispenseEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PreDispenseEvent UnpackPreDispenseEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -8769,10 +8903,10 @@ namespace Soulshale
         var f3 = r.Uint();
         var f4 = r.Ulong();
         var f5 = r.Int();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PreDispenseEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PreDispenseEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedPreDispenseEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PreDispenseEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PreDispenseEvent b) =>
+    internal static bool ChangedPreDispenseEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PreDispenseEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PreDispenseEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedBlockPos(a.pos, b.pos) ||
@@ -8780,7 +8914,7 @@ namespace Soulshale
         a.item != b.item ||
         a.slot != b.slot;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PreSpawnEvent UnpackPreSpawnEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PreSpawnEvent UnpackPreSpawnEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = r.Uint();
@@ -8788,10 +8922,10 @@ namespace Soulshale
         var f3 = r.Uint();
         var f4 = UnpackBlockPos(r);
         var f5 = r.Bool();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PreSpawnEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PreSpawnEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedPreSpawnEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PreSpawnEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PreSpawnEvent b) =>
+    internal static bool ChangedPreSpawnEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PreSpawnEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PreSpawnEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         a.kind != b.kind ||
         ChangedLocationRecord(a.at, b.at) ||
@@ -8799,7 +8933,7 @@ namespace Soulshale
         ChangedBlockPos(a.spawner, b.spawner) ||
         a.abort != b.abort;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PregenEvent UnpackPregenEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PregenEvent UnpackPregenEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -8808,10 +8942,10 @@ namespace Soulshale
         var f4 = r.Int();
         var f5 = r.Ulong();
         var f6 = r.Bool();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PregenEvent(f0, f1, f2, f3, f4, f5, f6);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PregenEvent(f0, f1, f2, f3, f4, f5, f6);
     }
 
-    internal static bool ChangedPregenEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PregenEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.PregenEvent b) =>
+    internal static bool ChangedPregenEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PregenEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.PregenEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         a.centerX != b.centerX ||
@@ -8820,7 +8954,7 @@ namespace Soulshale
         a.chunks != b.chunks ||
         a.finished != b.finished;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ProjectileHitEvent UnpackProjectileHitEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ProjectileHitEvent UnpackProjectileHitEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
@@ -8829,10 +8963,10 @@ namespace Soulshale
         var f4 = UnpackBlockPos(r);
         var f5 = r.Uint();
         var f6 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ProjectileHitEvent(f0, f1, f2, f3, f4, f5, f6);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ProjectileHitEvent(f0, f1, f2, f3, f4, f5, f6);
     }
 
-    internal static bool ChangedProjectileHitEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ProjectileHitEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ProjectileHitEvent b) =>
+    internal static bool ChangedProjectileHitEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ProjectileHitEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ProjectileHitEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.projectile, b.projectile) ||
         ChangedUuid(a.shooter, b.shooter) ||
@@ -8841,22 +8975,22 @@ namespace Soulshale
         a.state != b.state ||
         a.face != b.face;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ProjectileLaunchEvent UnpackProjectileLaunchEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ProjectileLaunchEvent UnpackProjectileLaunchEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Uint();
         var f3 = UnpackUuid(r);
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ProjectileLaunchEvent(f0, f1, f2, f3);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ProjectileLaunchEvent(f0, f1, f2, f3);
     }
 
-    internal static bool ChangedProjectileLaunchEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ProjectileLaunchEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ProjectileLaunchEvent b) =>
+    internal static bool ChangedProjectileLaunchEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ProjectileLaunchEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ProjectileLaunchEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.projectile, b.projectile) ||
         a.kind != b.kind ||
         ChangedUuid(a.shooter, b.shooter);
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RaidEvent UnpackRaidEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RaidEvent UnpackRaidEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -8868,10 +9002,10 @@ namespace Soulshale
         var f6 = new global::System.Collections.Generic.List<global::PluginWorld.wit.Imports.soulshale.core.v2_3_0.ITypesImports.Uuid>(nf6);
         for (var i = 0; i < nf6; i++) f6.Add(UnpackUuid(r));
         var f7 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RaidEvent(f0, f1, f2, f3, f4, f5, f6, f7);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RaidEvent(f0, f1, f2, f3, f4, f5, f6, f7);
     }
 
-    internal static bool ChangedRaidEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RaidEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RaidEvent b) =>
+    internal static bool ChangedRaidEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RaidEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RaidEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         a.raid != b.raid ||
@@ -8881,52 +9015,52 @@ namespace Soulshale
         ChangedList(a.entities, b.entities, i => ChangedUuid(a.entities[i], b.entities[i])) ||
         a.reason != b.reason;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RecipeBookClickEvent UnpackRecipeBookClickEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RecipeBookClickEvent UnpackRecipeBookClickEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Str();
         var f3 = r.Bool();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RecipeBookClickEvent(f0, f1, f2, f3);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RecipeBookClickEvent(f0, f1, f2, f3);
     }
 
-    internal static bool ChangedRecipeBookClickEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RecipeBookClickEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RecipeBookClickEvent b) =>
+    internal static bool ChangedRecipeBookClickEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RecipeBookClickEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RecipeBookClickEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.makeAll != b.makeAll;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RecipeBookSettingsEvent UnpackRecipeBookSettingsEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RecipeBookSettingsEvent UnpackRecipeBookSettingsEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Uint();
         var f3 = r.Bool();
         var f4 = r.Bool();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RecipeBookSettingsEvent(f0, f1, f2, f3, f4);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RecipeBookSettingsEvent(f0, f1, f2, f3, f4);
     }
 
-    internal static bool ChangedRecipeBookSettingsEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RecipeBookSettingsEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RecipeBookSettingsEvent b) =>
+    internal static bool ChangedRecipeBookSettingsEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RecipeBookSettingsEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RecipeBookSettingsEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.book != b.book ||
         a.open != b.open ||
         a.filtering != b.filtering;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RecipeDiscoverEvent UnpackRecipeDiscoverEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RecipeDiscoverEvent UnpackRecipeDiscoverEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Str();
         var f3 = r.Bool();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RecipeDiscoverEvent(f0, f1, f2, f3);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RecipeDiscoverEvent(f0, f1, f2, f3);
     }
 
-    internal static bool ChangedRecipeDiscoverEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RecipeDiscoverEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RecipeDiscoverEvent b) =>
+    internal static bool ChangedRecipeDiscoverEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RecipeDiscoverEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RecipeDiscoverEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.notify != b.notify;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RedstoneEvent UnpackRedstoneEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RedstoneEvent UnpackRedstoneEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -8934,10 +9068,10 @@ namespace Soulshale
         var f3 = r.Uint();
         var f4 = r.Int();
         var f5 = r.Int();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RedstoneEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RedstoneEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedRedstoneEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RedstoneEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RedstoneEvent b) =>
+    internal static bool ChangedRedstoneEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RedstoneEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RedstoneEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedBlockPos(a.pos, b.pos) ||
@@ -8945,7 +9079,7 @@ namespace Soulshale
         a.oldPower != b.oldPower ||
         a.newPower != b.newPower;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RegainHealthEvent UnpackRegainHealthEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RegainHealthEvent UnpackRegainHealthEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
@@ -8953,10 +9087,10 @@ namespace Soulshale
         var f3 = r.Float();
         var f4 = r.Uint();
         var f5 = r.Bool();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RegainHealthEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RegainHealthEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedRegainHealthEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RegainHealthEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RegainHealthEvent b) =>
+    internal static bool ChangedRegainHealthEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RegainHealthEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RegainHealthEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.entity, b.entity) ||
         a.kind != b.kind ||
@@ -8964,33 +9098,33 @@ namespace Soulshale
         a.reason != b.reason ||
         a.fast != b.fast;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ReloadEvent UnpackReloadEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ReloadEvent UnpackReloadEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ReloadEvent(f0, f1);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ReloadEvent(f0, f1);
     }
 
-    internal static bool ChangedReloadEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ReloadEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ReloadEvent b) =>
+    internal static bool ChangedReloadEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ReloadEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ReloadEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         a.cause != b.cause;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ResourcePackEvent UnpackResourcePackEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ResourcePackEvent UnpackResourcePackEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = UnpackUuid(r);
         var f3 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ResourcePackEvent(f0, f1, f2, f3);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ResourcePackEvent(f0, f1, f2, f3);
     }
 
-    internal static bool ChangedResourcePackEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ResourcePackEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ResourcePackEvent b) =>
+    internal static bool ChangedResourcePackEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ResourcePackEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ResourcePackEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         ChangedUuid(a.pack, b.pack) ||
         a.status != b.status;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RespawnLocationEvent UnpackRespawnLocationEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RespawnLocationEvent UnpackRespawnLocationEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
@@ -8999,10 +9133,10 @@ namespace Soulshale
         var f4 = r.Bool();
         var f5 = r.Bool();
         var f6 = UnpackLocationRecord(r);
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RespawnLocationEvent(f0, f1, f2, f3, f4, f5, f6);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RespawnLocationEvent(f0, f1, f2, f3, f4, f5, f6);
     }
 
-    internal static bool ChangedRespawnLocationEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RespawnLocationEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RespawnLocationEvent b) =>
+    internal static bool ChangedRespawnLocationEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RespawnLocationEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RespawnLocationEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.reason != b.reason ||
@@ -9011,63 +9145,63 @@ namespace Soulshale
         a.missing != b.missing ||
         ChangedLocationRecord(a.location, b.location);
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RestartEvent UnpackRestartEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RestartEvent UnpackRestartEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = r.Uint();
         var f2 = r.Str();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RestartEvent(f0, f1, f2);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RestartEvent(f0, f1, f2);
     }
 
-    internal static bool ChangedRestartEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RestartEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.RestartEvent b) =>
+    internal static bool ChangedRestartEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RestartEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.RestartEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         a.seconds != b.seconds;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ResultPrepareEvent UnpackResultPrepareEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ResultPrepareEvent UnpackResultPrepareEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Str();
         var f3 = r.Ulong();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ResultPrepareEvent(f0, f1, f2, f3);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ResultPrepareEvent(f0, f1, f2, f3);
     }
 
-    internal static bool ChangedResultPrepareEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ResultPrepareEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ResultPrepareEvent b) =>
+    internal static bool ChangedResultPrepareEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ResultPrepareEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ResultPrepareEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.result != b.result;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SculkBloomEvent UnpackSculkBloomEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SculkBloomEvent UnpackSculkBloomEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
         var f2 = UnpackBlockPos(r);
         var f3 = r.Int();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SculkBloomEvent(f0, f1, f2, f3);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SculkBloomEvent(f0, f1, f2, f3);
     }
 
-    internal static bool ChangedSculkBloomEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SculkBloomEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SculkBloomEvent b) =>
+    internal static bool ChangedSculkBloomEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SculkBloomEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SculkBloomEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedBlockPos(a.pos, b.pos) ||
         a.charge != b.charge;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ServerCommandEvent UnpackServerCommandEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ServerCommandEvent UnpackServerCommandEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = r.Uint();
         var f2 = r.Str();
         var f3 = r.Uint();
         var f4 = r.Str();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ServerCommandEvent(f0, f1, f2, f3, f4);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ServerCommandEvent(f0, f1, f2, f3, f4);
     }
 
-    internal static bool ChangedServerCommandEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ServerCommandEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ServerCommandEvent b) =>
+    internal static bool ChangedServerCommandEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ServerCommandEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ServerCommandEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         a.sender != b.sender ||
         a.commandOut != b.commandOut;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ServerListPingEvent UnpackServerListPingEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ServerListPingEvent UnpackServerListPingEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = r.Str();
@@ -9085,10 +9219,10 @@ namespace Soulshale
         var f13 = r.Str();
         var f14 = r.Uint();
         var f15 = r.Int();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ServerListPingEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12, f13, f14, f15);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ServerListPingEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12, f13, f14, f15);
     }
 
-    internal static bool ChangedServerListPingEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ServerListPingEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ServerListPingEvent b) =>
+    internal static bool ChangedServerListPingEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ServerListPingEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ServerListPingEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         a.clientProtocol != b.clientProtocol ||
         a.motdOut != b.motdOut ||
@@ -9100,7 +9234,7 @@ namespace Soulshale
         a.versionOut != b.versionOut ||
         a.protocol != b.protocol;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ShearBlockEvent UnpackShearBlockEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ShearBlockEvent UnpackShearBlockEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -9112,10 +9246,10 @@ namespace Soulshale
         var f7 = new ulong[r.Count()];
         for (var i = 0; i < f7.Length; i++) f7[i] = r.Ulong();
         var f8 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ShearBlockEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ShearBlockEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8);
     }
 
-    internal static bool ChangedShearBlockEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ShearBlockEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ShearBlockEvent b) =>
+    internal static bool ChangedShearBlockEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ShearBlockEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ShearBlockEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedUuid(a.player, b.player) ||
@@ -9126,21 +9260,21 @@ namespace Soulshale
         ChangedList(a.drops, b.drops, i => a.drops[i] != b.drops[i]) ||
         a.dropsOut != b.dropsOut;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SheepDyeEvent UnpackSheepDyeEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SheepDyeEvent UnpackSheepDyeEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = UnpackUuid(r);
         var f3 = r.Str();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SheepDyeEvent(f0, f1, f2, f3);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SheepDyeEvent(f0, f1, f2, f3);
     }
 
-    internal static bool ChangedSheepDyeEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SheepDyeEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SheepDyeEvent b) =>
+    internal static bool ChangedSheepDyeEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SheepDyeEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SheepDyeEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.entity, b.entity) ||
         ChangedUuid(a.player, b.player);
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ShootBowEvent UnpackShootBowEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ShootBowEvent UnpackShootBowEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
@@ -9151,10 +9285,10 @@ namespace Soulshale
         var f6 = r.Uint();
         var f7 = r.Uint();
         var f8 = r.Float();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ShootBowEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ShootBowEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8);
     }
 
-    internal static bool ChangedShootBowEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ShootBowEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.ShootBowEvent b) =>
+    internal static bool ChangedShootBowEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ShootBowEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.ShootBowEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.shooter, b.shooter) ||
         a.kind != b.kind ||
@@ -9165,7 +9299,7 @@ namespace Soulshale
         a.hand != b.hand ||
         a.force != b.force;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SignChangeEvent UnpackSignChangeEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SignChangeEvent UnpackSignChangeEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -9176,10 +9310,10 @@ namespace Soulshale
         var f5 = new global::System.Collections.Generic.List<string>(nf5);
         for (var i = 0; i < nf5; i++) f5.Add(r.Str());
         var f6 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SignChangeEvent(f0, f1, f2, f3, f4, f5, f6);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SignChangeEvent(f0, f1, f2, f3, f4, f5, f6);
     }
 
-    internal static bool ChangedSignChangeEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SignChangeEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SignChangeEvent b) =>
+    internal static bool ChangedSignChangeEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SignChangeEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SignChangeEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedUuid(a.player, b.player) ||
@@ -9187,7 +9321,7 @@ namespace Soulshale
         a.front != b.front ||
         a.linesOut != b.linesOut;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SlotChangeEvent UnpackSlotChangeEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SlotChangeEvent UnpackSlotChangeEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
@@ -9195,10 +9329,10 @@ namespace Soulshale
         var f3 = r.Ulong();
         var f4 = r.Ulong();
         var f5 = r.Bool();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SlotChangeEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SlotChangeEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedSlotChangeEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SlotChangeEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SlotChangeEvent b) =>
+    internal static bool ChangedSlotChangeEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SlotChangeEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SlotChangeEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.slot != b.slot ||
@@ -9206,7 +9340,7 @@ namespace Soulshale
         a.newItem != b.newItem ||
         a.advancements != b.advancements;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SmeltEvent UnpackSmeltEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SmeltEvent UnpackSmeltEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -9214,10 +9348,10 @@ namespace Soulshale
         var f3 = r.Uint();
         var f4 = r.Ulong();
         var f5 = r.Ulong();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SmeltEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SmeltEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedSmeltEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SmeltEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SmeltEvent b) =>
+    internal static bool ChangedSmeltEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SmeltEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SmeltEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedBlockPos(a.pos, b.pos) ||
@@ -9225,38 +9359,38 @@ namespace Soulshale
         a.input != b.input ||
         a.result != b.result;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SpawnChangeEvent UnpackSpawnChangeEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SpawnChangeEvent UnpackSpawnChangeEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
         var f2 = UnpackLocationRecord(r);
         var f3 = UnpackLocationRecord(r);
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SpawnChangeEvent(f0, f1, f2, f3);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SpawnChangeEvent(f0, f1, f2, f3);
     }
 
-    internal static bool ChangedSpawnChangeEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SpawnChangeEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SpawnChangeEvent b) =>
+    internal static bool ChangedSpawnChangeEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SpawnChangeEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SpawnChangeEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedLocationRecord(a.from, b.from) ||
         ChangedLocationRecord(a.to, b.to);
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SpawnLocationEvent UnpackSpawnLocationEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SpawnLocationEvent UnpackSpawnLocationEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Str();
         var f3 = r.Bool();
         var f4 = UnpackLocationRecord(r);
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SpawnLocationEvent(f0, f1, f2, f3, f4);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SpawnLocationEvent(f0, f1, f2, f3, f4);
     }
 
-    internal static bool ChangedSpawnLocationEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SpawnLocationEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SpawnLocationEvent b) =>
+    internal static bool ChangedSpawnLocationEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SpawnLocationEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SpawnLocationEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.newPlayer != b.newPlayer ||
         ChangedLocationRecord(a.location, b.location);
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SpongeAbsorbEvent UnpackSpongeAbsorbEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SpongeAbsorbEvent UnpackSpongeAbsorbEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -9267,50 +9401,50 @@ namespace Soulshale
         var nf4 = r.Count();
         var f4 = new global::System.Collections.Generic.List<bool>(nf4);
         for (var i = 0; i < nf4; i++) f4.Add(r.Bool());
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SpongeAbsorbEvent(f0, f1, f2, f3, f4);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SpongeAbsorbEvent(f0, f1, f2, f3, f4);
     }
 
-    internal static bool ChangedSpongeAbsorbEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SpongeAbsorbEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SpongeAbsorbEvent b) =>
+    internal static bool ChangedSpongeAbsorbEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SpongeAbsorbEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SpongeAbsorbEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedBlockPos(a.pos, b.pos) ||
         ChangedList(a.blocks, b.blocks, i => ChangedBlockPos(a.blocks[i], b.blocks[i])) ||
         ChangedList(a.keep, b.keep, i => a.keep[i] != b.keep[i]);
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.StatisticEvent UnpackStatisticEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.StatisticEvent UnpackStatisticEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Str();
         var f3 = r.Int();
         var f4 = r.Int();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.StatisticEvent(f0, f1, f2, f3, f4);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.StatisticEvent(f0, f1, f2, f3, f4);
     }
 
-    internal static bool ChangedStatisticEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.StatisticEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.StatisticEvent b) =>
+    internal static bool ChangedStatisticEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.StatisticEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.StatisticEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.value != b.value ||
         a.previous != b.previous;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.StructureGrowEvent UnpackStructureGrowEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.StructureGrowEvent UnpackStructureGrowEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
         var f2 = UnpackBlockPos(r);
         var f3 = r.Uint();
         var f4 = UnpackUuid(r);
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.StructureGrowEvent(f0, f1, f2, f3, f4);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.StructureGrowEvent(f0, f1, f2, f3, f4);
     }
 
-    internal static bool ChangedStructureGrowEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.StructureGrowEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.StructureGrowEvent b) =>
+    internal static bool ChangedStructureGrowEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.StructureGrowEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.StructureGrowEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedBlockPos(a.pos, b.pos) ||
         a.state != b.state ||
         ChangedUuid(a.player, b.player);
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.StructuresLocateEvent UnpackStructuresLocateEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.StructuresLocateEvent UnpackStructuresLocateEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -9323,10 +9457,10 @@ namespace Soulshale
         var f7 = r.Bool();
         var f8 = UnpackBlockPos(r);
         var f9 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.StructuresLocateEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8, f9);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.StructuresLocateEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8, f9);
     }
 
-    internal static bool ChangedStructuresLocateEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.StructuresLocateEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.StructuresLocateEvent b) =>
+    internal static bool ChangedStructuresLocateEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.StructuresLocateEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.StructuresLocateEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedBlockPos(a.origin, b.origin) ||
@@ -9338,22 +9472,22 @@ namespace Soulshale
         ChangedBlockPos(a.result, b.result) ||
         a.resultStructure != b.resultStructure;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SwapHandsEvent UnpackSwapHandsEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SwapHandsEvent UnpackSwapHandsEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Ulong();
         var f3 = r.Ulong();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SwapHandsEvent(f0, f1, f2, f3);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SwapHandsEvent(f0, f1, f2, f3);
     }
 
-    internal static bool ChangedSwapHandsEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SwapHandsEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.SwapHandsEvent b) =>
+    internal static bool ChangedSwapHandsEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SwapHandsEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.SwapHandsEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.mainHand != b.mainHand ||
         a.offHand != b.offHand;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TabCompleteEvent UnpackTabCompleteEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TabCompleteEvent UnpackTabCompleteEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
@@ -9363,29 +9497,29 @@ namespace Soulshale
         var f4 = new global::System.Collections.Generic.List<string>(nf4);
         for (var i = 0; i < nf4; i++) f4.Add(r.Str());
         var f5 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TabCompleteEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TabCompleteEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedTabCompleteEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TabCompleteEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TabCompleteEvent b) =>
+    internal static bool ChangedTabCompleteEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TabCompleteEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TabCompleteEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.start != b.start ||
         a.suggestionsOut != b.suggestionsOut;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TameEvent UnpackTameEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TameEvent UnpackTameEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = UnpackUuid(r);
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TameEvent(f0, f1, f2);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TameEvent(f0, f1, f2);
     }
 
-    internal static bool ChangedTameEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TameEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TameEvent b) =>
+    internal static bool ChangedTameEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TameEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TameEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.entity, b.entity) ||
         ChangedUuid(a.owner, b.owner);
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TargetHitEvent UnpackTargetHitEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TargetHitEvent UnpackTargetHitEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -9393,10 +9527,10 @@ namespace Soulshale
         var f3 = UnpackUuid(r);
         var f4 = r.Uint();
         var f5 = r.Int();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TargetHitEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TargetHitEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedTargetHitEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TargetHitEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TargetHitEvent b) =>
+    internal static bool ChangedTargetHitEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TargetHitEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TargetHitEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedBlockPos(a.pos, b.pos) ||
@@ -9404,37 +9538,37 @@ namespace Soulshale
         a.face != b.face ||
         a.signal != b.signal;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TickEvent UnpackTickEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TickEvent UnpackTickEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = r.Ulong();
         var f2 = r.Ulong();
         var f3 = r.Long();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TickEvent(f0, f1, f2, f3);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TickEvent(f0, f1, f2, f3);
     }
 
-    internal static bool ChangedTickEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TickEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TickEvent b) =>
+    internal static bool ChangedTickEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TickEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TickEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         a.tick != b.tick ||
         a.duration != b.duration ||
         a.remaining != b.remaining;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TimeSkipEvent UnpackTimeSkipEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TimeSkipEvent UnpackTimeSkipEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
         var f2 = r.Long();
         var f3 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TimeSkipEvent(f0, f1, f2, f3);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TimeSkipEvent(f0, f1, f2, f3);
     }
 
-    internal static bool ChangedTimeSkipEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TimeSkipEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TimeSkipEvent b) =>
+    internal static bool ChangedTimeSkipEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TimeSkipEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TimeSkipEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         a.ticks != b.ticks ||
         a.reason != b.reason;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TntPrimeEvent UnpackTntPrimeEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TntPrimeEvent UnpackTntPrimeEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -9443,10 +9577,10 @@ namespace Soulshale
         var f4 = UnpackUuid(r);
         var f5 = r.Bool();
         var f6 = UnpackBlockPos(r);
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TntPrimeEvent(f0, f1, f2, f3, f4, f5, f6);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TntPrimeEvent(f0, f1, f2, f3, f4, f5, f6);
     }
 
-    internal static bool ChangedTntPrimeEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TntPrimeEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TntPrimeEvent b) =>
+    internal static bool ChangedTntPrimeEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TntPrimeEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TntPrimeEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         ChangedBlockPos(a.pos, b.pos) ||
@@ -9455,7 +9589,7 @@ namespace Soulshale
         a.hasSource != b.hasSource ||
         ChangedBlockPos(a.source, b.source);
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TrackEntityEvent UnpackTrackEntityEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TrackEntityEvent UnpackTrackEntityEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
@@ -9464,10 +9598,10 @@ namespace Soulshale
         var f4 = r.Bool();
         var f5 = UnpackLocationRecord(r);
         var f6 = r.Int();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TrackEntityEvent(f0, f1, f2, f3, f4, f5, f6);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TrackEntityEvent(f0, f1, f2, f3, f4, f5, f6);
     }
 
-    internal static bool ChangedTrackEntityEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TrackEntityEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TrackEntityEvent b) =>
+    internal static bool ChangedTrackEntityEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TrackEntityEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TrackEntityEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         ChangedUuid(a.entity, b.entity) ||
@@ -9476,7 +9610,7 @@ namespace Soulshale
         ChangedLocationRecord(a.at, b.at) ||
         a.networkId != b.networkId;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TradeEvent UnpackTradeEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TradeEvent UnpackTradeEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
@@ -9484,32 +9618,32 @@ namespace Soulshale
         var f3 = r.Int();
         var f4 = r.Str();
         var f5 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TradeEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TradeEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedTradeEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TradeEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TradeEvent b) =>
+    internal static bool ChangedTradeEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TradeEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TradeEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.merchant, b.merchant) ||
         a.kind != b.kind ||
         a.index != b.index ||
         a.tradeOut != b.tradeOut;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TradeSelectEvent UnpackTradeSelectEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TradeSelectEvent UnpackTradeSelectEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = UnpackUuid(r);
         var f3 = r.Int();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TradeSelectEvent(f0, f1, f2, f3);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TradeSelectEvent(f0, f1, f2, f3);
     }
 
-    internal static bool ChangedTradeSelectEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TradeSelectEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TradeSelectEvent b) =>
+    internal static bool ChangedTradeSelectEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TradeSelectEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TradeSelectEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         ChangedUuid(a.merchant, b.merchant) ||
         a.index != b.index;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TransformEvent UnpackTransformEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TransformEvent UnpackTransformEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
@@ -9517,10 +9651,10 @@ namespace Soulshale
         var f3 = UnpackUuid(r);
         var f4 = r.Uint();
         var f5 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TransformEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TransformEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedTransformEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TransformEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.TransformEvent b) =>
+    internal static bool ChangedTransformEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TransformEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.TransformEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.entity, b.entity) ||
         a.kind != b.kind ||
@@ -9528,22 +9662,22 @@ namespace Soulshale
         a.newKind != b.newKind ||
         a.reason != b.reason;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.UnknownCommandEvent UnpackUnknownCommandEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.UnknownCommandEvent UnpackUnknownCommandEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Str();
         var f3 = r.Str();
         var f4 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.UnknownCommandEvent(f0, f1, f2, f3, f4);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.UnknownCommandEvent(f0, f1, f2, f3, f4);
     }
 
-    internal static bool ChangedUnknownCommandEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.UnknownCommandEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.UnknownCommandEvent b) =>
+    internal static bool ChangedUnknownCommandEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.UnknownCommandEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.UnknownCommandEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.messageOut != b.messageOut;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.UnknownEntityEvent UnpackUnknownEntityEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.UnknownEntityEvent UnpackUnknownEntityEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
@@ -9551,10 +9685,10 @@ namespace Soulshale
         var f3 = r.Bool();
         var f4 = r.Uint();
         var f5 = UnpackVec3(r);
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.UnknownEntityEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.UnknownEntityEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedUnknownEntityEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.UnknownEntityEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.UnknownEntityEvent b) =>
+    internal static bool ChangedUnknownEntityEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.UnknownEntityEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.UnknownEntityEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.entityId != b.entityId ||
@@ -9586,95 +9720,95 @@ namespace Soulshale
         a.y != b.y ||
         a.z != b.z;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleBlockEvent UnpackVehicleBlockEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleBlockEvent UnpackVehicleBlockEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = UnpackBlockPos(r);
         var f3 = UnpackVec3(r);
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleBlockEvent(f0, f1, f2, f3);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleBlockEvent(f0, f1, f2, f3);
     }
 
-    internal static bool ChangedVehicleBlockEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleBlockEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleBlockEvent b) =>
+    internal static bool ChangedVehicleBlockEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleBlockEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleBlockEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.vehicle, b.vehicle) ||
         ChangedBlockPos(a.pos, b.pos) ||
         ChangedVec3(a.velocity, b.velocity);
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleCollisionEvent UnpackVehicleCollisionEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleCollisionEvent UnpackVehicleCollisionEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = UnpackUuid(r);
         var f3 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleCollisionEvent(f0, f1, f2, f3);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleCollisionEvent(f0, f1, f2, f3);
     }
 
-    internal static bool ChangedVehicleCollisionEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleCollisionEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleCollisionEvent b) =>
+    internal static bool ChangedVehicleCollisionEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleCollisionEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleCollisionEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.vehicle, b.vehicle) ||
         ChangedUuid(a.entity, b.entity) ||
         a.flags != b.flags;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleDamageEvent UnpackVehicleDamageEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleDamageEvent UnpackVehicleDamageEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = UnpackUuid(r);
         var f3 = r.Uint();
         var f4 = r.Double();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleDamageEvent(f0, f1, f2, f3, f4);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleDamageEvent(f0, f1, f2, f3, f4);
     }
 
-    internal static bool ChangedVehicleDamageEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleDamageEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleDamageEvent b) =>
+    internal static bool ChangedVehicleDamageEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleDamageEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleDamageEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.vehicle, b.vehicle) ||
         ChangedUuid(a.attacker, b.attacker) ||
         a.damageType != b.damageType ||
         a.damage != b.damage;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleEvent UnpackVehicleEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleEvent UnpackVehicleEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = UnpackUuid(r);
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleEvent(f0, f1, f2);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleEvent(f0, f1, f2);
     }
 
-    internal static bool ChangedVehicleEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleEvent b) =>
+    internal static bool ChangedVehicleEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.passenger, b.passenger) ||
         ChangedUuid(a.vehicle, b.vehicle);
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleMoveEvent UnpackVehicleMoveEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleMoveEvent UnpackVehicleMoveEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = UnpackLocationRecord(r);
         var f3 = UnpackLocationRecord(r);
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleMoveEvent(f0, f1, f2, f3);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleMoveEvent(f0, f1, f2, f3);
     }
 
-    internal static bool ChangedVehicleMoveEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleMoveEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VehicleMoveEvent b) =>
+    internal static bool ChangedVehicleMoveEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleMoveEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VehicleMoveEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.vehicle, b.vehicle) ||
         ChangedLocationRecord(a.from, b.from) ||
         ChangedLocationRecord(a.to, b.to);
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VoiceEvent UnpackVoiceEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VoiceEvent UnpackVoiceEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackUuid(r);
         var f2 = r.Bool();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VoiceEvent(f0, f1, f2);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VoiceEvent(f0, f1, f2);
     }
 
-    internal static bool ChangedVoiceEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VoiceEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.VoiceEvent b) =>
+    internal static bool ChangedVoiceEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VoiceEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.VoiceEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedUuid(a.player, b.player) ||
         a.whispering != b.whispering;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.WeatherChangeEvent UnpackWeatherChangeEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.WeatherChangeEvent UnpackWeatherChangeEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
@@ -9682,10 +9816,10 @@ namespace Soulshale
         var f3 = r.Uint();
         var f4 = r.Uint();
         var f5 = r.Uint();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.WeatherChangeEvent(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.WeatherChangeEvent(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedWeatherChangeEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.WeatherChangeEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.WeatherChangeEvent b) =>
+    internal static bool ChangedWeatherChangeEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.WeatherChangeEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.WeatherChangeEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         a.to != b.to ||
@@ -9693,14 +9827,14 @@ namespace Soulshale
         a.cause != b.cause ||
         a.thunder != b.thunder;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.WorldEvent UnpackWorldEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.WorldEvent UnpackWorldEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.WorldEvent(f0, f1);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.WorldEvent(f0, f1);
     }
 
-    internal static bool ChangedWorldEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.WorldEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.WorldEvent b) =>
+    internal static bool ChangedWorldEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.WorldEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.WorldEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world);
 
@@ -9715,17 +9849,17 @@ namespace Soulshale
         a.index != b.index ||
         a.generation != b.generation;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.WorldLoadEvent UnpackWorldLoadEvent(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.WorldLoadEvent UnpackWorldLoadEvent(Reader r)
     {
         var f0 = UnpackEventHeader(r);
         var f1 = UnpackWorldHandle(r);
         var f2 = r.Str();
         var f3 = r.Str();
         var f4 = r.Bool();
-        return new global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.WorldLoadEvent(f0, f1, f2, f3, f4);
+        return new global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.WorldLoadEvent(f0, f1, f2, f3, f4);
     }
 
-    internal static bool ChangedWorldLoadEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.WorldLoadEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_64_0.IApiImports.WorldLoadEvent b) =>
+    internal static bool ChangedWorldLoadEvent(global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.WorldLoadEvent a, global::PluginWorld.wit.Imports.soulshale.events.v2_66_0.IApiImports.WorldLoadEvent b) =>
         ChangedEventHeader(a.header, b.header) ||
         ChangedWorldHandle(a.world, b.world) ||
         a.save != b.save;

@@ -223,6 +223,7 @@ package soulshale.wit;
  * - `event::TRADE_RESULT_UPDATE = 1576`
  * - `event::MENU_LOCK = 1577`
  * - `event::ITEM_CRAFTED = 1578`
+ * - `event::BLOCK_EXP = 1579`
  * - `event::CHUNK_LOAD = 1793`
  * - `event::CHUNK_UNLOAD = 1794`
  * - `event::WORLD_SAVE = 1795`
@@ -274,6 +275,9 @@ package soulshale.wit;
  * - `event::PLUGIN_ENABLE = 2569`
  * - `event::PLUGIN_DISABLE = 2570`
  * - `event::RESOURCES_RELOADED = 2571`
+ * - `event::PLUGIN_API_ADDED = 2572`
+ * - `event::PLUGIN_API_REMOVED = 2573`
+ * - `event::HANDLERS_CHANGED = 2574`
  * - `event::FIRST_CUSTOM = 65536`
  * - `subscribe_flag::IGNORE_CANCELLED = 1`
  * - `subscribe_flag::NESTED = 2`
@@ -283,6 +287,7 @@ package soulshale.wit;
  * - `subscribe_flag::SOLE = 32`
  * - `subscribe_flag::NOT_SOLE = 64`
  * - `subscribe_flag::BATCH_STOPS = 128`
+ * - `subscribe_flag::GENUINE = 256`
  * - `item_frame_action::PLACE = 0`
  * - `item_frame_action::REMOVE = 1`
  * - `item_frame_action::ROTATE = 2`
@@ -576,6 +581,30 @@ package soulshale.wit;
  * - `click::THROW = 4`
  * - `click::QUICK_CRAFT = 5`
  * - `click::PICKUP_ALL = 6`
+ * - `click_action::UNKNOWN = 0`
+ * - `click_action::NOTHING = 1`
+ * - `click_action::PICKUP_ALL = 2`
+ * - `click_action::PICKUP_SOME = 3`
+ * - `click_action::PICKUP_HALF = 4`
+ * - `click_action::PICKUP_ONE = 5`
+ * - `click_action::PLACE_ALL = 6`
+ * - `click_action::PLACE_SOME = 7`
+ * - `click_action::PLACE_ONE = 8`
+ * - `click_action::SWAP_WITH_CURSOR = 9`
+ * - `click_action::DROP_ALL_CURSOR = 10`
+ * - `click_action::DROP_ONE_CURSOR = 11`
+ * - `click_action::DROP_ALL_SLOT = 12`
+ * - `click_action::DROP_ONE_SLOT = 13`
+ * - `click_action::MOVE_TO_OTHER_INVENTORY = 14`
+ * - `click_action::HOTBAR_SWAP = 15`
+ * - `click_action::CLONE_STACK = 16`
+ * - `click_action::COLLECT_TO_CURSOR = 17`
+ * - `click_action::PICKUP_FROM_BUNDLE = 18`
+ * - `click_action::PICKUP_ALL_INTO_BUNDLE = 19`
+ * - `click_action::PICKUP_SOME_INTO_BUNDLE = 20`
+ * - `click_action::PLACE_FROM_BUNDLE = 21`
+ * - `click_action::PLACE_ALL_INTO_BUNDLE = 22`
+ * - `click_action::PLACE_SOME_INTO_BUNDLE = 23`
  * - `drag_type::SPLIT = 0`
  * - `drag_type::ONE_EACH = 1`
  * - `drag_type::CLONE = 2`
@@ -1465,6 +1494,45 @@ public final class EventsApi {
             this.dropsOut = dropsOut;
             this.experience = experience;
             this.blockEntity = blockEntity;
+        }
+    }
+
+    /**
+     * `BLOCK_EXP`. Since 1.65.
+     */
+    public static final class BlockExpEvent {
+        /**
+         * Header (not cancellable).
+         */
+        public soulshale.wit.CoreTypes.EventHeader header;
+        /**
+         * The world.
+         */
+        public soulshale.wit.CoreTypes.WorldHandle world;
+        /**
+         * The block.
+         */
+        public soulshale.wit.CoreTypes.BlockPos pos;
+        /**
+         * The player who takes the result (`Uuid::NIL` when the block goes).
+         */
+        public soulshale.wit.CoreTypes.Uuid player;
+        /**
+         * The experience; changeable.
+         */
+        public int experience;
+
+        /** A record of zero values. */
+        public BlockExpEvent() {
+        }
+
+        /** A record of these values. */
+        public BlockExpEvent(soulshale.wit.CoreTypes.EventHeader header, soulshale.wit.CoreTypes.WorldHandle world, soulshale.wit.CoreTypes.BlockPos pos, soulshale.wit.CoreTypes.Uuid player, int experience) {
+            this.header = header;
+            this.world = world;
+            this.pos = pos;
+            this.player = player;
+            this.experience = experience;
         }
     }
 
@@ -4398,6 +4466,40 @@ public final class EventsApi {
     }
 
     /**
+     * `HANDLERS_CHANGED`. Since 1.66.
+     */
+    public static final class HandlersEvent {
+        /**
+         * Header (not cancellable).
+         */
+        public soulshale.wit.CoreTypes.EventHeader header;
+        /**
+         * The kind of the plugin event.
+         */
+        public int kind;
+        /**
+         * Non-zero when another plugin has an armed handler for it now.
+         */
+        public boolean handled;
+        /**
+         * The name of the plugin event.
+         */
+        public String name;
+
+        /** A record of zero values. */
+        public HandlersEvent() {
+        }
+
+        /** A record of these values. */
+        public HandlersEvent(soulshale.wit.CoreTypes.EventHeader header, int kind, boolean handled, String name) {
+            this.header = header;
+            this.kind = kind;
+            this.handled = handled;
+            this.name = name;
+        }
+    }
+
+    /**
      * `PLAYER_HARVEST_BLOCK`. Since 1.30.
      */
     public static final class HarvestBlockEvent {
@@ -6575,6 +6677,45 @@ public final class EventsApi {
             this.header = header;
             this.world = world;
             this.moves = moves;
+        }
+    }
+
+    /**
+     * `PLUGIN_API_ADDED` and `PLUGIN_API_REMOVED`. Since 1.65.
+     */
+    public static final class PluginApiEvent {
+        /**
+         * Header (not cancellable).
+         */
+        public soulshale.wit.CoreTypes.EventHeader header;
+        /**
+         * The name of the API (`shop`, `shop:orders`).
+         */
+        public String name;
+        /**
+         * The id of the plugin that offers it.
+         */
+        public String plugin;
+        /**
+         * Its major version.
+         */
+        public int major;
+        /**
+         * Its minor version.
+         */
+        public int minor;
+
+        /** A record of zero values. */
+        public PluginApiEvent() {
+        }
+
+        /** A record of these values. */
+        public PluginApiEvent(soulshale.wit.CoreTypes.EventHeader header, String name, String plugin, int major, int minor) {
+            this.header = header;
+            this.name = name;
+            this.plugin = plugin;
+            this.major = major;
+            this.minor = minor;
         }
     }
 
@@ -9164,7 +9305,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.64.0", name = "subscribe")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.66.0", name = "subscribe")
     private static native void subscribe$(int p0, int p1, int p2, int p3, int p4, long p5, int p6);
 
     /**
@@ -9195,7 +9336,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.64.0", name = "unsubscribe")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.66.0", name = "unsubscribe")
     private static native void unsubscribe$(long p0, int p1);
 
     /**
@@ -9220,7 +9361,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.64.0", name = "kind-of")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.66.0", name = "kind-of")
     private static native void kindOf$(int p0, int p1, int p2);
 
     /**
@@ -9250,7 +9391,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.64.0", name = "fire")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.66.0", name = "fire")
     private static native void fire$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -9284,7 +9425,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.64.0", name = "fired-kinds")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.66.0", name = "fired-kinds")
     private static native void firedKinds$(int p0);
 
     /**
@@ -9319,7 +9460,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.64.0", name = "take-stages")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.66.0", name = "take-stages")
     private static native void takeStages$(int p0, int p1);
 
     /**
@@ -9353,7 +9494,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.64.0", name = "fire-voice")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.66.0", name = "fire-voice")
     private static native void fireVoice$(int p0, long p1, long p2, int p3, int p4);
 
     /**
@@ -9385,7 +9526,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.64.0", name = "set-armed")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.66.0", name = "set-armed")
     private static native void setArmed$(long p0, int p1, int p2);
 
     /**
@@ -9411,6 +9552,78 @@ public final class EventsApi {
                 soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
                 throw new soulshale.SoulshaleException(t7.code, t7.message);
             }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.66.0", name = "publish")
+    private static native void publish$(int p0, int p1, int p2, int p3, int p4, int p5);
+
+    /**
+     * Since 1.65. `Events::fire` of an event under the plugin's own name: the name of
+     * `kind` begins with the id of the plugin that fires it and `:` (`shop:sold`,
+     * `crate::status::DENIED` otherwise), so a handler with
+     * `subscribe_flag::GENUINE` knows whom it comes from. `identity` names a plugin this
+     * one hosts (`hosting.open_identity`), 0 the plugin itself; an event of a hosted
+     * plugin also reaches the handlers of its host (those with
+     * `subscribe_flag::NESTED` when the host is in a call on this thread).
+     * `crate::status::LIMIT` for more than
+     * `MAX_DATA` bytes.
+     *
+     * A context parameter is a flag: pass the running callback's context.
+     */
+    public static boolean publish(boolean ctx, int identity, int kind, byte[] data) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.bytes(data);
+            int t2 = soulshale.internal.Canon.length;
+            int t3 = soulshale.internal.Canon.alloc(16, 4);
+            publish$((ctx ? 1 : 0), identity, kind, t1, t2, t3);
+            if (org.teavm.interop.Address.fromInt(t3).getByte() != 0) {
+                int t4 = t3 + 4;
+                int t5 = t4 + 0;
+                int t6 = org.teavm.interop.Address.fromInt(t5).getInt();
+                int t7 = t4 + 4;
+                String t8 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t7).getInt(), org.teavm.interop.Address.fromInt(t7 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t9 = new soulshale.wit.CoreTypes.Error(t6, t8);
+                throw new soulshale.SoulshaleException(t9.code, t9.message);
+            }
+            int t10 = t3 + 4;
+            return (org.teavm.interop.Address.fromInt(t10).getByte() != 0);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.66.0", name = "has-handlers")
+    private static native void hasHandlers$(int p0, int p1);
+
+    /**
+     * Since 1.66. Whether another plugin has an armed handler for a plugin event
+     * (`kind_of`), so that an event that is costly to prepare is prepared only then. From
+     * any thread, without a lock. A plugin's own handlers do not count: `fire` does not
+     * call them either. `event::HANDLERS_CHANGED` tells of changes.
+     * `crate::status::INVALID_ARGUMENT` for a built-in kind or one `kind_of` never gave.
+     * A plugin another plugin hosts in a sandbox asks and hears only about names that
+     * begin with its id (`<plugin id>:`), else `crate::status::DENIED`.
+     */
+    public static boolean hasHandlers(int kind) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            hasHandlers$(kind, t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return (org.teavm.interop.Address.fromInt(t8).getByte() != 0);
         } finally {
             soulshale.internal.Canon.release(m);
         }
