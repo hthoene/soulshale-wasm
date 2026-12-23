@@ -34,7 +34,7 @@ const MAX_CRASH: usize = 8 << 10;
 const MAX_RESOURCES: usize = 1024;
 
 /// Which instance a callback belongs to.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Bound {
     /// The one instance of a shared guest.
     Any,
@@ -306,11 +306,8 @@ pub struct Guest {
     stopped: AtomicBool,
     /// The capabilities the console already said it lacks.
     lacking: Mutex<Vec<&'static str>>,
-    /// The callbacks the host keeps without dropping them ([`Cx::kept_callback`](crate::rt::Cx::kept_callback)), as addresses.
-    kept: Mutex<Vec<usize>>,
-    /// The callbacks of registrations without a `drop`, as addresses: never freed, since the
-    /// host may still call one it copied before the registration was removed.
-    lasting: Mutex<Vec<usize>>,
+    /// Its commands and chat renderers.
+    pub(crate) shared: Mutex<crate::shared::Numbers>,
     /// How many callbacks it has registered.
     pub callbacks: AtomicUsize,
     /// The kinds of events that are cancelled while it is crashed.
@@ -428,15 +425,6 @@ impl Busy {
     }
 }
 
-/// The callback of `fns`, `user` and `bound` among those a guest keeps.
-fn find_callback(list: &[usize], fns: &[u32], user: u64, bound: Bound) -> Option<usize> {
-    list.iter().copied().find(|&b| {
-        // SAFETY: made by `Guest::shared_callback`; `free_kept` empties the list it frees.
-        let cb = unsafe { &*(b as *const Callback) };
-        cb.fns == fns && cb.user == user && cb.bound == bound
-    })
-}
-
 impl Guest {
     /// A guest of a compiled component (not instantiated yet).
     pub fn new(
@@ -483,8 +471,7 @@ impl Guest {
             told_refused: AtomicBool::new(false),
             stopped: AtomicBool::new(false),
             lacking: Mutex::new(Vec::new()),
-            kept: Mutex::new(Vec::new()),
-            lasting: Mutex::new(Vec::new()),
+            shared: Mutex::default(),
             callbacks: AtomicUsize::new(0),
         }
     }
@@ -497,61 +484,6 @@ impl Guest {
             lacking.push(capability);
         }
         new
-    }
-
-    /// The kept callback of `fns`, `user` and `bound`, made on first use.
-    pub fn kept_callback(
-        self: &Arc<Self>,
-        fns: &[u32],
-        user: u64,
-        bound: Bound,
-    ) -> Result<*mut core::ffi::c_void, Fail> {
-        let mut kept = self.kept.lock().unwrap_or_else(PoisonError::into_inner);
-        if kept.len() >= quota::MAX_KEPT && find_callback(&kept, fns, user, bound).is_none() {
-            return Err(quota::limit(format!(
-                "this plugin set {} different chat renderers, its limit",
-                quota::MAX_KEPT
-            )));
-        }
-        self.shared_callback(&mut kept, fns, user, bound)
-    }
-
-    /// The callback of a registration without a `drop`, made on first use.
-    pub fn lasting_callback(
-        self: &Arc<Self>,
-        fns: &[u32],
-        user: u64,
-        bound: Bound,
-    ) -> Result<*mut core::ffi::c_void, Fail> {
-        let mut lasting = self.lasting.lock().unwrap_or_else(PoisonError::into_inner);
-        self.shared_callback(&mut lasting, fns, user, bound)
-    }
-
-    /// The callback of `fns`, `user` and `bound` in `list`, added when it is not there.
-    fn shared_callback(
-        self: &Arc<Self>,
-        list: &mut Vec<usize>,
-        fns: &[u32],
-        user: u64,
-        bound: Bound,
-    ) -> Result<*mut core::ffi::c_void, Fail> {
-        if let Some(b) = find_callback(list, fns, user, bound) {
-            return Ok(b as *mut core::ffi::c_void);
-        }
-        let callback = Callback::new(Arc::clone(self), fns, user, None, bound)?;
-        let b = Box::into_raw(Box::new(callback));
-        list.push(b as usize);
-        Ok(b.cast())
-    }
-
-    /// Frees the kept callbacks, once the host calls none of them any more (its child is
-    /// removed).
-    pub fn free_kept(&self) {
-        let kept = std::mem::take(&mut *self.kept.lock().unwrap_or_else(PoisonError::into_inner));
-        for b in kept {
-            // SAFETY: made by `kept_callback`; the host no longer has it.
-            drop(unsafe { Box::from_raw(b as *mut crate::rt::Callback) });
-        }
     }
 
     /// Marks it stopped; false when it was already.
@@ -936,11 +868,18 @@ impl Guest {
             }
         }
         let slot = Arc::new(slot);
-        self.slots
-            .write()
-            .unwrap_or_else(PoisonError::into_inner)
-            .push((key, Arc::clone(&slot)));
-        Ok(slot)
+        {
+            let mut slots = self.slots.write().unwrap_or_else(PoisonError::into_inner);
+            // Its status changes before `drop_instances` takes the instances.
+            if !matches!(self.status(), Status::Red | Status::Removed) {
+                slots.push((key, Arc::clone(&slot)));
+                return Ok(slot);
+            }
+        }
+        if let Some(layer) = crate::layer() {
+            self.release_held(layer, &slot);
+        }
+        Err(Fail::new(status::DISABLED, "the plugin is being removed"))
     }
 
     /// The owner whose instance runs a call that holds `hold`.
@@ -1221,18 +1160,23 @@ impl Guest {
                 ));
                 continue;
             };
-            let mut store = slot.store.lock().unwrap_or_else(PoisonError::into_inner);
-            let owned = store.data_mut().handles.take_owned();
-            store.data_mut().buffers.clear();
-            for (kind, host) in owned {
-                layer.release(self, kind, host);
-            }
+            self.release_held(layer, &slot);
         }
         self.records
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .clear();
         *self.results.lock().unwrap_or_else(PoisonError::into_inner) = None;
+    }
+
+    /// Releases what an instance still holds.
+    fn release_held(&self, layer: &crate::Layer, slot: &Slot) {
+        let mut store = slot.store.lock().unwrap_or_else(PoisonError::into_inner);
+        let owned = store.data_mut().handles.take_owned();
+        store.data_mut().buffers.clear();
+        for (kind, host) in owned {
+            layer.release(self, kind, host);
+        }
     }
 
     /// How many handles the guest holds now.

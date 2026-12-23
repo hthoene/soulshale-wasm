@@ -20,6 +20,7 @@ use wasmtime::component::{
 use crate::glue::{Error, Exports, HANDLE_NONE};
 use crate::guest::{Bound, Guest};
 use crate::quota;
+use crate::shared::Kind;
 use crate::state::{Raw, State};
 
 pub use crate::guest::Entry;
@@ -343,8 +344,8 @@ impl<'a> Cx<'a> {
     }
 
     /// The native user data of a registration record's callbacks. The host never says when it
-    /// is done with one that has no `drop` (a command): such a callback stays, and the same
-    /// one is used again, so adding and removing a command does not grow.
+    /// is done with one that has no `drop` (a command): such a callback stays until the guest
+    /// stops, and the same one is used again, so adding and removing a command does not grow.
     pub fn callback(
         &mut self,
         fns: &[u32],
@@ -368,7 +369,7 @@ impl<'a> Cx<'a> {
             Bound::Instance(self.state.owner)
         };
         if drop.is_none() {
-            return guest.lasting_callback(fns, user, bound);
+            return guest.shared_callback(Kind::Lasting, fns, user, bound);
         }
         let callback = Callback::new(guest, fns, user, drop, bound)?;
         let b = Box::into_raw(Box::new(callback)) as usize;
@@ -393,7 +394,7 @@ impl<'a> Cx<'a> {
         } else {
             Bound::Instance(self.state.owner)
         };
-        guest.kept_callback(fns, user, bound)
+        guest.shared_callback(Kind::Kept, fns, user, bound)
     }
 
     /// The running callback's context.
@@ -593,7 +594,7 @@ pub fn host_call<T>(
     r.map_err(Error::from)
 }
 
-/// Runs a guest callback from a trampoline: `user` is a [`Callback`], `field` the function's
+/// Runs a guest callback from a trampoline: `user` stands for a [`Callback`], `field` the function's
 /// place in it.
 pub fn callback<R>(
     user: *mut c_void,
@@ -602,17 +603,16 @@ pub fn callback<R>(
     f: impl FnOnce(&mut Entry<'_>, u32, u64) -> Result<R, Fail>,
 ) -> Result<R, Fail> {
     // SAFETY: the host passes back the user data of a registration the glue made.
-    let Some(cb) = (unsafe { user.cast::<Callback>().as_ref() }) else {
-        return Err(Fail::invalid("a callback without its data"));
+    let Some(cb) = (unsafe { crate::shared::find(user) }) else {
+        return Err(Fail::new(status::DISABLED, "the plugin was removed"));
     };
-    std::panic::catch_unwind(AssertUnwindSafe(|| cb.guest.enter(cb, field, ctx, f))).unwrap_or_else(
-        |_| {
+    std::panic::catch_unwind(AssertUnwindSafe(|| cb.guest.enter(&cb, field, ctx, f)))
+        .unwrap_or_else(|_| {
             Err(Fail::new(
                 status::PANICKED,
                 "the layer panicked in a callback",
             ))
-        },
-    )
+        })
 }
 
 /// The status of a callback's result.

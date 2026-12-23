@@ -11,7 +11,7 @@ use soulshale_abi::{EventHeader, Str, status};
 use crate::glue::{
     COMMAND_LINES, CommandSpec, EVENT_NAMES, Error, GUARDED_CANCELS, GUARDED_EVENTS, GUARDED_OUTS,
 };
-use crate::rt::{Callback, Cx, Fail};
+use crate::rt::{Cx, Fail};
 use crate::scan;
 use crate::state::State;
 
@@ -231,7 +231,7 @@ pub fn handled(
     };
     // SAFETY: the host passes back the user data of the registration, and the record of the
     // running event, exclusive to its handler.
-    let (Some(cb), Some(header)) = (unsafe { user.cast::<Callback>().as_ref() }, unsafe {
+    let (Some(cb), Some(header)) = (unsafe { crate::shared::find(user) }, unsafe {
         event.as_mut()
     }) else {
         return r;
