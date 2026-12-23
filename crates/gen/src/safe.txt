@@ -125,7 +125,7 @@ events: EnchantEvent.enchantments_out PlayerDeathEvent.drops_out PlayerDeathEven
 later: BlockChangeEvent.source BlockDropEvent.add BlockDropEvent.entities ClickEvent.action ClientInfo.handshake_host
 later: CompostEvent.levels CraftEvent.action CraftPrepareEvent.flags DensityInstance.key
 later: DragEvent.rest DragEvent.results EnchantEvent.button EntityDamageEvent.last_hurt GenWorld.uid
-later: LoginEvent.handshake_host PhysicsBatchEvent.changed PhysicsBatchEvent.fired
+later: InteractEvent.refused LoginEvent.handshake_host PhysicsBatchEvent.changed PhysicsBatchEvent.fired
 later: PickupEvent.animation PlayerDeathEvent.drops PlayerDeathEvent.experience
 later: PlayerDeathEvent.full_message PlayerDeathEvent.level_fate PlayerDeathEvent.new_experience
 later: PlayerDeathEvent.new_level PlayerDeathEvent.new_total_experience PlayerDeathEvent.play_sound

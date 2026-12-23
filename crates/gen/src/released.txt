@@ -1718,3 +1718,5 @@ record soulshale:players/client-info-with-handshake-host client-info: client-inf
 func soulshale:players/api/client-with-handshake-host func(player: uuid) -> result<list<client-info-with-handshake-host>, error>
 record soulshale:worlds/world-info-with-uid world-info: world-info, uid: uuid
 func soulshale:worlds/api/info-with-uid func(world: world-handle) -> result<list<world-info-with-uid>, error>
+func soulshale:guest/later-fields/interact-event-refused func() -> result<u64, error>
+func soulshale:guest/later-fields/set-interact-event-refused func(value: u64) -> result<_, error>

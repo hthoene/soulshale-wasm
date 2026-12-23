@@ -13,7 +13,10 @@
 
 mod common;
 
-use common::{chat, child, global, host, install, logged, results, run_tasks, wasm_command, world};
+use common::{
+    chat, child, click, global, host, install, logged, results, run_tasks, wasm_command, world,
+};
+use soulshale_abi::events::click_part;
 use soulshale_abi::{hosting::child_state, status};
 
 fn mode(dir: &std::path::Path, id: &str, mode: &str) {
@@ -178,6 +181,11 @@ fn hostile_guests_stay_in_their_sandbox() {
     for line in ["chat Alex 2", "chat Alex 300"] {
         assert!(r.iter().any(|l| l == line), "{line}: {r:?}");
     }
+    // A number the server added to a released record: the guest reads and changes it, too.
+    let (block, item) = (u64::from(click_part::BLOCK), u64::from(click_part::ITEM));
+    assert_eq!(click(item), item | block);
+    let r = results(&dir, "veto");
+    assert!(r.iter().any(|l| l == "click item refused true"), "{r:?}");
     assert!(
         after.contains(&(trap.id, false)),
         "the trap left the event as it was: {after:?}"

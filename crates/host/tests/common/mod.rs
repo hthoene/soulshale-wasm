@@ -615,6 +615,18 @@ pub fn chat(ctx: Ctx, message: &str) -> Vec<(PluginId, bool)> {
     after
 }
 
+/// Fires a click on a block of which `refused` is refused already; answers what is after the
+/// handlers.
+pub fn click(refused: u64) -> u64 {
+    // SAFETY: a record of numbers, for which zero is a value.
+    let mut e: soulshale_abi::events::InteractEvent = unsafe { core::mem::zeroed() };
+    e.header.size = soulshale_abi::size_of::<soulshale_abi::events::InteractEvent>();
+    e.header.kind = event::PLAYER_INTERACT;
+    e.refused = refused;
+    fire((&raw mut e).cast());
+    e.refused
+}
+
 /// Calls every handler of the event's kind with it.
 fn fire(e: *mut EventHeader) {
     // SAFETY: the caller's record.

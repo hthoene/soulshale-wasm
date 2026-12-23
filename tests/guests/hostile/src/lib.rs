@@ -186,7 +186,8 @@ fn data(ctx: &Ctx<'_>) {
         let mut chunk: ChunkData = unsafe { core::mem::zeroed() };
         chunk.size = size_of::<ChunkData>();
         chunk.block_entities_in = Bytes::new(nbt);
-        let wrote = raw::chunks::write(ctx, world, &mut chunk);
+        // SAFETY: the only pointer of the record is to `nbt`, which outlives the call.
+        let wrote = unsafe { raw::chunks::write(ctx, world, &mut chunk) };
         report(&format!("chunk {name} {}", status(wrote)));
         let template = raw::structures::load(nbt);
         let placed = template.and_then(|t| raw::structures::store("a:b", t, 0));
@@ -305,14 +306,16 @@ fn later(load: &mut Load<Hostile>) -> Result<()> {
         let host = unsafe { c.handshake_host.to_str() };
         report(&format!("client {} {host:?}", c.protocol));
     })?;
-    raw::slots::density_function(&abi::slots::DensityFunctionSpec {
+    let spec = abi::slots::DensityFunctionSpec {
         size: abi::size_of::<abi::slots::DensityFunctionSpec>(),
         name: abi::Str::new("later"),
         user: core::ptr::null_mut(),
         create,
         destroy,
         sample,
-    })
+    };
+    // SAFETY: the callbacks are functions of this plugin and need no user data.
+    unsafe { raw::slots::density_function(&spec) }
 }
 
 struct Hostile {
@@ -406,6 +409,13 @@ impl Plugin for Hostile {
             load.on::<event::PlayerChat>().handle(|_, _, e| {
                 e.cancel();
                 Err(Error::new(soulshale_plugin::ErrorCode::Other, "it fails"))
+            })?;
+        }
+        if mode == "event" {
+            load.on::<event::PlayerInteract>().handle(|_, _, e| {
+                report(&format!("click item refused {}", e.refuses_item()));
+                e.refuse_block();
+                Ok(())
             })?;
         }
         if mode == "event" || mode == "event-trap" || mode == "slow" {
