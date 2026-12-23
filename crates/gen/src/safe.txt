@@ -17,7 +17,7 @@ soulshale.blocks: destroy_progress dispense drops entity_nbt entity_nbt_bytes fa
 soulshale.blocks: get_box heights is_suffocating light
 soulshale.blocks: parse_state prop read_key release_bees remove_data ring_bell set set_biome
 soulshale.blocks: set_box set_data set_prop signal state_outline state_shape state_text state_type
-soulshale.blocks: stop_jukebox tick_block
+soulshale.blocks: stop_jukebox tick_block transform_states
 soulshale.bossbars: create entity_bar get info list remove set set_entity_bar set_entity_bar_name
 soulshale.bossbars: set_name show show_entity_bar
 soulshale.chunks: capture capture_nbt capture_queued force_loaded is_force_loaded light load
@@ -31,7 +31,7 @@ soulshale.client: fake_move fake_remove fake_show fake_spawn hide_effect level_e
 soulshale.client: map_update server_links set_border show_block_entity show_effect
 soulshale.client: show_experience show_health show_op_level show_screen tab_entry
 soulshale.client: tab_listed tab_remove
-soulshale.commands: add has_permission remove revoke server_commands storage
+soulshale.commands: add has_permission permission_state remove revoke server_commands storage
 soulshale.commands: storage_keys update
 soulshale.data: attribute block_state_info block_type config_bool config_float config_int
 soulshale.data: config_load config_save config_set config_string config_toml data_pack_dir

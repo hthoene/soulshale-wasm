@@ -2912,6 +2912,10 @@ public final class Abi {
         public static final int ALLOW = 1;
         /** {@code permission::UNDEFINED} */
         public static final int UNDEFINED = 2;
+        /** {@code permission::ALLOW_BY_DEFAULT} */
+        public static final int ALLOW_BY_DEFAULT = 3;
+        /** {@code permission::DENY_BY_DEFAULT} */
+        public static final int DENY_BY_DEFAULT = 4;
     }
 
     /** The constants {@code permission_change::…}. */

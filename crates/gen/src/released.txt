@@ -1613,7 +1613,9 @@ func soulshale:guest/event-changes/changed-pickup-attempt-event func(event: pick
 record soulshale:events/command-message-event header: event-header, player: uuid, message: string, message-out: u32
 record soulshale:events/load-crossbow-event header: event-header, entity: uuid, kind: u32, crossbow: u64, hand: u32, consume: bool
 record soulshale:events/pickup-attempt-event header: event-header, player: uuid, item-entity: uuid, amount: u32, fits: u32, animation: u32
+func soulshale:commands/api/permission-state func(player: uuid, node: string) -> result<u32, error>
 func soulshale:players/api/records func(player: uuid) -> result<string, error>
+func soulshale:blocks/api/transform-states func(states: list<u32>, rotation: u32, mirror: u32, out: u32) -> result<list<u32>, error>
 func soulshale:chunks/api/packet-data func(world: world-handle, x: s32, z: s32) -> result<list<u8>, error>
 func soulshale:inventories/api/player-stamps func(player: uuid, out: u32) -> result<list<u64>, error>
 func soulshale:inventories/api/rolled-slot-contents func(holder: holder, first: u32, out: u32) -> result<list<slot-content>, error>

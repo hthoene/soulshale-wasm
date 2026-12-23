@@ -62,6 +62,8 @@ package soulshale.wit;
  * - `permission::DENY = 0`
  * - `permission::ALLOW = 1`
  * - `permission::UNDEFINED = 2`
+ * - `permission::ALLOW_BY_DEFAULT = 3`
+ * - `permission::DENY_BY_DEFAULT = 4`
  * - `command_flag::ASYNC_SUGGEST = 1`
  * - `permission_default::FALSE = 0`
  * - `permission_default::TRUE = 1`
@@ -452,7 +454,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.9.0", name = "add")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.10.0", name = "add")
     private static native void add$(int p0, int p1, int p2, int p3, long p4, int p5, int p6, int p7, int p8);
 
     /**
@@ -530,7 +532,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.9.0", name = "run-console")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.10.0", name = "run-console")
     private static native void runConsole$(int p0, int p1, int p2);
 
     /**
@@ -557,7 +559,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.9.0", name = "update")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.10.0", name = "update")
     private static native void update$(long p0, long p1, int p2);
 
     /**
@@ -583,7 +585,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.9.0", name = "register-permission")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.10.0", name = "register-permission")
     private static native void registerPermission$(int p0, int p1, int p2, int p3);
 
     /**
@@ -611,7 +613,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.9.0", name = "has-permission")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.10.0", name = "has-permission")
     private static native void hasPermission$(long p0, long p1, int p2, int p3, int p4);
 
     /**
@@ -641,7 +643,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.9.0", name = "run")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.10.0", name = "run")
     private static native void run$(int p0, int p1, int p2, long p3, long p4, int p5, int p6, double p7, double p8, double p9, int p10, int p11, int p12);
 
     /**
@@ -690,7 +692,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.9.0", name = "server-commands")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.10.0", name = "server-commands")
     private static native void serverCommands$(int p0);
 
     /**
@@ -734,7 +736,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.9.0", name = "grant")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.10.0", name = "grant")
     private static native void grant$(long p0, long p1, int p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -769,7 +771,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.9.0", name = "revoke")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.10.0", name = "revoke")
     private static native void revoke$(long p0, int p1);
 
     /**
@@ -795,7 +797,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.9.0", name = "remove")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.10.0", name = "remove")
     private static native void remove$(int p0, int p1, int p2);
 
     /**
@@ -826,7 +828,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.9.0", name = "storage")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.10.0", name = "storage")
     private static native void storage$(int p0, int p1, int p2);
 
     /**
@@ -857,7 +859,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.9.0", name = "set-storage")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.10.0", name = "set-storage")
     private static native void setStorage$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -889,7 +891,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.9.0", name = "storage-keys")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.10.0", name = "storage-keys")
     private static native void storageKeys$(int p0);
 
     /**
@@ -919,6 +921,44 @@ public final class CommandsApi {
                 t11.add(soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t13).getInt(), org.teavm.interop.Address.fromInt(t13 + 4).getInt()));
             }
             return t11;
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.10.0", name = "permission-state")
+    private static native void permissionState$(long p0, long p1, int p2, int p3, int p4);
+
+    /**
+     * Since 1.10. Whether a permission node was allowed or denied to a player on purpose:
+     * `ALLOW`, `DENY` or `UNDEFINED` of `permission`, from the same grants and permission
+     * provider as `has_permission`, on the same threads. A value the provider finds through
+     * a wildcard, a group or a parent node counts as set. `UNDEFINED`: nobody set the
+     * node, `has_permission` answers by a default. What an operator may do by being one and
+     * the defaults of nodes (`register_permission`, `plugin.yml`) never count as set. The
+     * provider answers for players who are offline as it does in `has_permission`; one that
+     * cannot tell answers `UNDEFINED`. `status::ERROR` when the provider fails (then
+     * `has_permission` denies): do not take that as `UNDEFINED`. An Open Bukkit Layer built
+     * before 1.10 reports the defaults of registered Bukkit permissions as set.
+     */
+    public static int permissionState(soulshale.wit.CoreTypes.Uuid player, String node) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.string(node);
+            int t2 = soulshale.internal.Canon.length;
+            int t3 = soulshale.internal.Canon.alloc(16, 4);
+            permissionState$(player.hi, player.lo, t1, t2, t3);
+            if (org.teavm.interop.Address.fromInt(t3).getByte() != 0) {
+                int t4 = t3 + 4;
+                int t5 = t4 + 0;
+                int t6 = org.teavm.interop.Address.fromInt(t5).getInt();
+                int t7 = t4 + 4;
+                String t8 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t7).getInt(), org.teavm.interop.Address.fromInt(t7 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t9 = new soulshale.wit.CoreTypes.Error(t6, t8);
+                throw new soulshale.SoulshaleException(t9.code, t9.message);
+            }
+            int t10 = t3 + 4;
+            return org.teavm.interop.Address.fromInt(t10).getInt();
         } finally {
             soulshale.internal.Canon.release(m);
         }
