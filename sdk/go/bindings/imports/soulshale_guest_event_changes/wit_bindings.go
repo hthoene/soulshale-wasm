@@ -14,7 +14,7 @@
 //     soulshale:commands@2.11.0
 //     soulshale:data@2.8.0
 //     soulshale:entities@2.28.0
-//     soulshale:events@2.66.0
+//     soulshale:events@2.67.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:network@2.6.0
 //     soulshale:services@2.1.0
@@ -481,6 +481,25 @@ func ChangedInteractEvent(event soulshale_events_api.InteractEvent) {
 	}
 	*(*int8)(unsafe.Add(unsafe.Pointer(returnArea), 96)) = int8(result)
 	wasm_import_changed_interact_event(returnArea)
+
+}
+
+//go:wasmimport soulshale:guest/event-changes interact-event-refused
+func wasm_import_interact_event_refused() int64
+
+func InteractEventRefused() uint64 {
+
+	result := wasm_import_interact_event_refused()
+	return uint64(result)
+
+}
+
+//go:wasmimport soulshale:guest/event-changes changed-interact-event-refused
+func wasm_import_changed_interact_event_refused(arg0 int64)
+
+func ChangedInteractEventRefused(value uint64) {
+
+	wasm_import_changed_interact_event_refused(int64(value))
 
 }
 

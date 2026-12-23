@@ -25,6 +25,10 @@ pub trait Convert: Sized {
     fn write_back(&self, n: &mut Self::Native, cx: &mut Cx<'_>) -> Result<(), Fail>;
     /// Whether the plain fields of two native records differ.
     fn changed(a: &Self::Native, b: &Self::Native) -> bool;
+    /// Asks the layer for the numbers of the running event its WIT record lacks.
+    fn read_late(_n: &mut Self::Native) {}
+    /// Passes on which of them the handler changed (`b` against `a`).
+    fn write_late(_a: &Self::Native, _b: &Self::Native) {}
 }
 
 /// A failed call: a status code and the reason.
@@ -590,10 +594,12 @@ fn deliver<W: Convert>(
         let header = core::ptr::from_mut(&mut n).cast::<EventHeader>();
         // SAFETY: every event record opens with its header.
         unsafe { (*header).size = soulshale_abi::size_of::<W::Native>() };
+        W::read_late(&mut n);
         let before = n;
         // SAFETY: the plugin's handler with its own user data and a record of its kind.
         let r = check(unsafe { f(user as usize as *mut c_void, ctx(), header) });
         // What it changed counts also when it failed after that, as for a native plugin.
+        W::write_late(&before, &n);
         if W::changed(&before, &n) {
             changed(&W::from_native(&n, cx)?);
         }

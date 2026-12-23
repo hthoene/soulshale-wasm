@@ -390,6 +390,12 @@ pub fn event_changed(record: &str) -> String {
     format!("changed-{}", kebab(record))
 }
 
+/// The WIT name of the import that reads a field the record of the running event lacks
+/// (`interact-event-refused`); `changed-` before it writes it.
+pub fn event_late(record: &str, field: &str) -> String {
+    format!("{}-{}", kebab(record), kebab(field))
+}
+
 /// The WIT name of the export for the handlers of an event record (`on-player-join-event`).
 pub fn event_export(record: &str) -> String {
     format!("on-{}", kebab(record))
@@ -500,6 +506,20 @@ pub fn guest_with(model: &Model, inline: bool) -> String {
             event_changed(r),
             wit_ident(&model.wit_record(r))
         );
+        for (f, p) in model.late_numbers(r) {
+            let (name, record, ty) = (event_late(r, &f.name), kebab(r), p.wit());
+            let _ = writeln!(
+                out,
+                "    /// `{}` of the running `{record}`, which the released record lacks:",
+                kebab(&f.name)
+            );
+            docs(&mut out, "    ", f.docs);
+            let _ = writeln!(
+                out,
+                "    {name}: func() -> {ty};\n\n    /// The changed `{}` of the running `{record}`.\n    changed-{name}: func(value: {ty});\n",
+                kebab(&f.name)
+            );
+        }
     }
     let _ = writeln!(out, "}}\n");
     let _ = writeln!(

@@ -581,6 +581,14 @@ fn event_changes(g: &Gen<'_>, out: &mut String) {
             wit::event_changed(r),
             g.record_path(r)
         );
+        for (f, p) in g.model.late_numbers(r) {
+            let (name, w, ty) = (wit::event_late(r, &f.name), g.record_path(r), p.rust());
+            let field = raw_ident(&f.name);
+            let _ = writeln!(
+                out,
+                "    inst.func_wrap(\"{name}\", |mut store: StoreContextMut<'_, State>, (): ()| -> wasmtime::Result<({ty},)> {{\n        rt::host_call(&mut store, |cx| rt::running::<{w}>(cx, {record}).map(|n| (n.{field},))).map_err(|e| wasmtime::Error::msg(e.message))\n    }})?;\n    inst.func_wrap(\"changed-{name}\", |mut store: StoreContextMut<'_, State>, (value,): ({ty},)| -> wasmtime::Result<()> {{\n        rt::host_call(&mut store, |cx| rt::running::<{w}>(cx, {record}).map(|n| n.{field} = value)).map_err(|e| wasmtime::Error::msg(e.message))\n    }})?;"
+            );
+        }
     }
     let _ = writeln!(out, "    Ok(())\n}}\n");
 }

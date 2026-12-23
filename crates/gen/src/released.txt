@@ -1642,3 +1642,5 @@ func soulshale:commands/api/taken-commands func() -> result<list<taken-command>,
 func soulshale:players/api/can-see func(viewer: uuid, entity: uuid) -> result<bool, error>
 func soulshale:players/api/hidden-from func(viewer: uuid) -> result<list<uuid>, error>
 func soulshale:inventories/api/set-container-max-stack func(container: u64, max: u32) -> result<_, error>
+func soulshale:guest/event-changes/interact-event-refused func() -> u64
+func soulshale:guest/event-changes/changed-interact-event-refused func(value: u64)

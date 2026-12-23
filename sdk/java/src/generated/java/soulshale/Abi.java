@@ -674,6 +674,19 @@ public final class Abi {
         public static final int PLACE_SOME_INTO_BUNDLE = 23;
     }
 
+    /** The constants {@code click_part::…}. */
+    public static final class ClickPart {
+        private ClickPart() {
+        }
+
+        /** {@code click_part::BLOCK} */
+        public static final int BLOCK = 1;
+        /** {@code click_part::ITEM} */
+        public static final int ITEM = 2;
+        /** {@code click_part::PASS} */
+        public static final int PASS = 4;
+    }
+
     /** The constants {@code client_edition::…}. */
     public static final class ClientEdition {
         private ClientEdition() {
@@ -4296,6 +4309,8 @@ public final class Abi {
         public static final int BATCH_STOPS = 128;
         /** {@code subscribe_flag::GENUINE} */
         public static final int GENUINE = 256;
+        /** {@code subscribe_flag::RESTED} */
+        public static final int RESTED = 512;
     }
 
     /** The constants {@code support_type::…}. */

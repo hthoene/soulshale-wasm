@@ -574,7 +574,9 @@ gives the pattern for them. The `hello` example answers `/hello` this way.
 - **Fields a later server added to a record** are empty, zero or nil: records keep the shape
   they were released with, so plugins keep loading without a rebuild. Today these are
   `handshake_host` (login, server list ping, client info), `uid` of a world and `flags` of
-  `CraftPrepareEvent`.
+  `CraftPrepareEvent`. The Rust SDK reads and changes `refused` of `InteractEvent` all the same
+  (`refuse_block`, `refuse_item`). In other languages, call `interact-event-refused` and
+  `changed-interact-event-refused` of `event-changes` in the handler.
 - **Re-entry:** while the plugin runs on a thread, a callback of it on the same thread (an
   event it causes itself) is skipped.
 - **Events the plugin cannot decide:** in rare cases a handler waits for something that itself

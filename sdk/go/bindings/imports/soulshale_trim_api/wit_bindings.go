@@ -14,7 +14,7 @@
 //     soulshale:commands@2.11.0
 //     soulshale:data@2.8.0
 //     soulshale:entities@2.28.0
-//     soulshale:events@2.66.0
+//     soulshale:events@2.67.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:network@2.6.0
 //     soulshale:services@2.1.0

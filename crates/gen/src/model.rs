@@ -283,6 +283,11 @@ impl Field {
     }
 }
 
+/// Numbers the ABI added to an event record after its release, by record and field. The WIT
+/// record keeps its shape, so guests read and change them with functions of `event-changes`.
+/// Each costs every guest that hears the event one call and stays forever: only what plugins need.
+const LATE_NUMBERS: &[(&str, &str)] = &[("InteractEvent", "refused")];
+
 /// A record.
 #[derive(Clone, Debug)]
 pub struct Record {
@@ -1134,6 +1139,19 @@ impl Model {
         model.keep_released()?;
         model.check()?;
         Ok(model)
+    }
+
+    /// The numbers the ABI added to an event record after its release that guests get all the
+    /// same ([`LATE_NUMBERS`]).
+    pub fn late_numbers(&self, event: &str) -> Vec<(&Field, Prim)> {
+        let late = self.records.get(event).map_or(&[][..], |r| &r.late);
+        late.iter()
+            .filter(|f| LATE_NUMBERS.contains(&(event, f.name.as_str())))
+            .filter_map(|f| match f.ty {
+                Ty::Prim(p) => Some((f, p)),
+                _ => None,
+            })
+            .collect()
     }
 
     /// Keeps the released shapes: fields the ABI added to a listed record leave it, and the

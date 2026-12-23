@@ -689,9 +689,8 @@ where
     }
 }
 
-/// Writes back a record a handler changed (`event-changes`): only into the running event,
-/// and only a record of its type.
-pub fn changed<W: Convert>(cx: &mut Cx<'_>, record: u32, w: &W) -> Result<(), Fail> {
+/// The record of the running event for its handler (`event-changes`): only one of its type.
+pub fn running<'a, W: Convert>(cx: &Cx<'_>, record: u32) -> Result<&'a mut W::Native, Fail> {
     let event = match cx.state.frames.last() {
         Some(f) if f.event.1 == record && !f.event.0.0.is_null() => f.event.0.0,
         _ => {
@@ -703,8 +702,15 @@ pub fn changed<W: Convert>(cx: &mut Cx<'_>, record: u32, w: &W) -> Result<(), Fa
     };
     // SAFETY: the record of the running event, checked by `event` to be at least as large as
     // `W::Native`; the host keeps it valid and exclusive for the callback.
-    let n = unsafe { deref_mut(event.cast_mut().cast::<W::Native>()) }?;
-    let header = event.cast_mut().cast::<EventHeader>();
+    unsafe { deref_mut(event.cast_mut().cast::<W::Native>()) }
+}
+
+/// Writes back a record a handler changed (`event-changes`): only into the running event,
+/// and only a record of its type.
+pub fn changed<W: Convert>(cx: &mut Cx<'_>, record: u32, w: &W) -> Result<(), Fail> {
+    let n = running::<W>(cx, record)?;
+    let event = core::ptr::from_mut(n);
+    let header = event.cast::<EventHeader>();
     // SAFETY: every record starts with its header.
     let before = unsafe { *header };
     let written = w.write_back(n, cx);
