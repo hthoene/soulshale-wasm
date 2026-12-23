@@ -1,0 +1,9 @@
+# What the plugin is, for both kinds: the server reads this file from the native package (.soul),
+# and `soulshale-wasm build` puts the same into the WebAssembly plugin (.wasm).
+id = "hello"
+name = "Hello"
+version = "1.0.0"
+authors = ["Soulshale"]
+description = "A join message and a /hello command."
+# The plugin API version it needs.
+api = "1.0"

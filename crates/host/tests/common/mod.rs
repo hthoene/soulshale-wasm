@@ -1074,8 +1074,8 @@ const EXAMPLE_GRANTS: &[(&str, &[&str])] = &[];
 
 /// The manifest `soulshale-wasm pack` writes into the component of `examples/<name>`.
 pub fn example_manifest(name: &str, component: &[u8]) -> soulshale_wasm_manifest::Manifest {
-    let file = repo().join("examples").join(name).join("wasm-plugin.toml");
-    let text = std::fs::read_to_string(file).unwrap();
+    let example = repo().join("examples").join(name);
+    let text = std::fs::read_to_string(example.join("wasm-plugin.toml")).unwrap();
     let mut manifest = soulshale_wasm_manifest::Manifest::parse(&text).unwrap();
     let read = soulshale_wasm_manifest::read(component).unwrap();
     manifest.api = soulshale_wasm_manifest::api(&read.imports);

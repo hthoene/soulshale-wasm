@@ -1,11 +1,13 @@
-//! The smallest useful plugin as a WebAssembly component: a configurable join message and a
-//! `/hello` command that answers in the player's language (`lang/<locale>.json`, which
-//! `soulshale-wasm pack` puts into the component and the server translates). The code is the same as for a native plugin; the guest adapter makes it a
-//! component (`cargo build --target wasm32-wasip2`, then `soulshale-wasm pack`).
+//! A small plugin: a configurable join message and a `/hello` command that answers in the
+//! player's language (`lang/<locale>.json`, translated by the server). `soulshale-wasm build`
+//! makes a native plugin and a WebAssembly plugin of the same code.
+
+#![forbid(unsafe_code)]
 
 use soulshale_plugin::TextColor;
 use soulshale_plugin::prelude::*;
-// The guest adapter: the host side of the plugin ABI inside the component.
+// Only the WebAssembly plugin needs this: the plugin API inside the component.
+#[cfg(target_arch = "wasm32")]
 use soulshale_wasm_guest as _;
 
 struct Hello {
@@ -24,7 +26,7 @@ impl Plugin for Hello {
 
         load.command(
             Command::literal("hello")
-                .requires("hello-wasm.use")
+                .requires("hello.use")
                 .executes(|_, _ctx, inv| {
                     let name = inv.player()?.name()?;
                     let reply = Component::translatable("hello.reply").args([name]);
@@ -32,8 +34,9 @@ impl Plugin for Hello {
                     Ok(1)
                 }),
         )?;
-        // A node of its own starts with the plugin's id; any other needs the owner's approval.
-        load.permission("hello-wasm.use", PermissionDefault::True)?;
+        // Permission nodes start with the plugin's id; a WebAssembly plugin needs the owner's
+        // approval for any other.
+        load.permission("hello.use", PermissionDefault::True)?;
 
         Ok(Hello { greeting })
     }

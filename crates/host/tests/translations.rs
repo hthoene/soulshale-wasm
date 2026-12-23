@@ -1,7 +1,8 @@
-//! A WebAssembly plugin's language files through the layer in a real plugin host: the `hello`
-//! example, packed with its `lang/en_us.json` and `lang/ru_ru.json`, has its key rendered into
-//! the system messages of a player of each locale, like a native plugin's. The example loads
-//! with its own manifest and without a grant.
+//! Plugins as `soulshale-wasm build` makes them, in a real plugin host. A new project
+//! (`soulshale-wasm new`) loads as a native plugin and as a WebAssembly plugin. The `hello`
+//! example as a WebAssembly plugin has the key of its `lang/en_us.json` and `lang/ru_ru.json`
+//! rendered into the system messages of a player of each locale, like a native plugin's, and
+//! loads without a grant.
 
 #![allow(
     clippy::unwrap_used,
@@ -14,7 +15,7 @@ mod common;
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, PoisonError};
 
 use soulshale_abi::events::event;
 use soulshale_abi::network as net;
@@ -129,20 +130,88 @@ fn layer_library() -> PathBuf {
         .join(loader::library_file("soulshale_wasm"))
 }
 
-/// The `<locale>.json` files of a folder.
-fn lang(dir: &Path) -> Vec<(String, Vec<u8>)> {
-    let mut files: Vec<(String, Vec<u8>)> = std::fs::read_dir(dir)
-        .unwrap()
-        .flatten()
-        .map(|e| {
-            let name = e.file_name().to_string_lossy().into_owned();
-            let locale = name.trim_end_matches(".json").to_owned();
-            (locale, std::fs::read(e.path()).unwrap())
-        })
-        .collect();
-    files.sort();
-    files
+/// Runs the tool `soulshale-wasm`; the plugins it builds go to the guests' target folder.
+fn tool(args: &[&str]) -> String {
+    let target = std::env::var_os("CARGO_TARGET_DIR")
+        .map_or_else(|| common::repo().join("target"), PathBuf::from);
+    let cargo = std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
+    let built = Command::new(&cargo)
+        .current_dir(common::repo())
+        .args(["build", "-q", "--locked", "-p", "soulshale-wasm-pack"])
+        .args(["--target-dir".as_ref(), target.as_os_str()])
+        .status()
+        .expect("run cargo")
+        .success();
+    assert!(built, "building soulshale-wasm failed");
+    let program = target
+        .join("debug")
+        .join(format!("soulshale-wasm{}", std::env::consts::EXE_SUFFIX));
+    let out = Command::new(program)
+        .args(args)
+        .env("CARGO", &cargo)
+        .env("CARGO_TARGET_DIR", target.join("guest-tests"))
+        .output()
+        .expect("run soulshale-wasm");
+    let text = String::from_utf8_lossy(&out.stdout).into_owned();
+    assert!(
+        out.status.success(),
+        "soulshale-wasm {args:?}: {text}{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    text
 }
+
+/// A fresh folder of this process.
+fn fresh(name: &str) -> PathBuf {
+    let dir = std::env::temp_dir().join(format!("soulshale-wasm-{name}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    dir
+}
+
+/// Puts the layer into `plugins`, and the plugin `wasm` into the layer's folder.
+fn install_layer(plugins: &Path, wasm: &Path) {
+    let library = layer_library();
+    let package = plugins.join("wasm-layer");
+    std::fs::create_dir_all(&package).unwrap();
+    std::fs::create_dir_all(plugins.join("wasm")).unwrap();
+    let manifest = common::repo().join("package/plugin.toml");
+    std::fs::copy(manifest, package.join("plugin.toml")).unwrap();
+    std::fs::copy(&library, package.join(library.file_name().unwrap())).unwrap();
+    std::fs::copy(wasm, plugins.join("wasm").join(wasm.file_name().unwrap())).unwrap();
+}
+
+/// Starts a server's plugin host on `plugins` and enables what it loads.
+fn start(plugins: &Path) -> PluginHost {
+    // The first of the tests sets the logger.
+    if log::set_logger(&LOG).is_ok() {
+        log::set_max_level(log::LevelFilter::Info);
+    }
+    LOG.0.lock().unwrap().clear();
+    let host = PluginHost::load(
+        plugins,
+        Settings {
+            enabled: true,
+            skip_crashed: false,
+            data_version: 1,
+            packet_protocol: Some(Protocol(Arc::new(ChatProtocol))),
+            ..Settings::default()
+        },
+    );
+    host.enable_all(&mut NoWorlds);
+    host
+}
+
+/// Checks that `host` runs the plugin `id`, and that nobody had to grant it anything.
+fn runs(host: &PluginHost, id: &str) {
+    let log = LOG.0.lock().unwrap().clone();
+    common::no_grant_asked(id, log.iter().map(String::as_str));
+    let plugins = host.plugins();
+    assert!(plugins.iter().any(|p| p == id), "{id} loads: {log:#?}");
+}
+
+/// The hosts of the tests run one after another: they share the log.
+static HOSTS: Mutex<()> = Mutex::new(());
 
 #[test]
 fn every_example_is_loaded_by_a_test() {
@@ -165,53 +234,48 @@ fn every_example_is_loaded_by_a_test() {
 }
 
 #[test]
-fn a_wasm_plugin_speaks_each_players_language() {
-    log::set_logger(&LOG).unwrap();
-    log::set_max_level(log::LevelFilter::Info);
-    let guest = common::build_guests(&["soulshale-wasm-example-hello"]).remove(0);
-    let library = layer_library();
-    let dir = std::env::temp_dir().join(format!("soulshale-wasm-lang-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
-    let plugins = dir.join("plugins");
-    // The layer's package, and the guest in the layer's folder (`plugins/wasm/`).
-    let package = plugins.join("wasm-layer");
-    std::fs::create_dir_all(&package).unwrap();
+fn a_new_project_loads_as_a_native_and_as_a_wasm_plugin() {
+    let _one = HOSTS.lock().unwrap_or_else(PoisonError::into_inner);
+    let dir = fresh("new");
+    let project = dir.join("my-plugin");
+    let path = project.to_str().unwrap();
+    // The SDK and the adapter of this checkout, with the versions of its Cargo.lock.
+    let repo = common::repo();
+    tool(&["new", path, "--layer", repo.to_str().unwrap()]);
+    std::fs::copy(repo.join("Cargo.lock"), project.join("Cargo.lock")).unwrap();
+    let told = tool(&["build", path]);
+    assert!(told.contains("runs on: every system"), "{told}");
+    assert!(!told.contains("do not have"), "nothing is missing: {told}");
+
+    // One server with each, as the two have one id.
+    let native = dir.join("native");
+    std::fs::create_dir_all(&native).unwrap();
     std::fs::copy(
-        common::repo().join("package/plugin.toml"),
-        package.join("plugin.toml"),
+        project.join("dist/my-plugin.soul"),
+        native.join("my-plugin.soul"),
     )
     .unwrap();
-    std::fs::copy(&library, package.join(library.file_name().unwrap())).unwrap();
-    std::fs::create_dir_all(plugins.join("wasm")).unwrap();
-    let bytes = std::fs::read(&guest).unwrap();
-    let manifest = common::example_manifest("hello", &bytes);
-    let files = lang(&common::repo().join("examples/hello/lang"));
-    let packed = soulshale_wasm_manifest::write_with(&bytes, &manifest, Some(&files)).unwrap();
-    assert_eq!(
-        soulshale_wasm_manifest::read(&packed).unwrap().lang,
-        files,
-        "the component keeps its language files"
-    );
-    std::fs::write(plugins.join("wasm/hello.wasm"), packed).unwrap();
+    let wasm = dir.join("wasm");
+    install_layer(&wasm, &project.join("dist/my-plugin.wasm"));
+    for plugins in [native, wasm] {
+        let host = start(&plugins);
+        runs(&host, "my-plugin");
+        host.disable_all(&mut NoWorlds);
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
 
-    let host = PluginHost::load(
-        &plugins,
-        Settings {
-            enabled: true,
-            skip_crashed: false,
-            data_version: 1,
-            packet_protocol: Some(Protocol(Arc::new(ChatProtocol))),
-            ..Settings::default()
-        },
-    );
-    host.enable_all(&mut NoWorlds);
-    let log = LOG.0.lock().unwrap().clone();
-    common::no_grant_asked("hello", log.iter().map(String::as_str));
-    assert!(
-        host.plugins().contains(&manifest.id),
-        "the guest loads: {:?}",
-        host.list()
-    );
+#[test]
+fn a_wasm_plugin_speaks_each_players_language() {
+    let _one = HOSTS.lock().unwrap_or_else(PoisonError::into_inner);
+    let dir = fresh("lang");
+    let example = common::repo().join("examples").join("hello");
+    let (example, out) = (example.to_str().unwrap(), dir.to_str().unwrap());
+    tool(&["build", example, "--wasm", "-o", out, "--", "--locked"]);
+    let plugins = dir.join("plugins");
+    install_layer(&plugins, &dir.join("hello.wasm"));
+    let host = start(&plugins);
+    runs(&host, "hello");
 
     let players = [(1u128, "ru_ru"), (2, "en_us")];
     for (player, locale) in players {

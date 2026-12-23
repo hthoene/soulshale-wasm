@@ -1,5 +1,11 @@
-//! `soulshale-wasm`: packs and inspects Soulshale WebAssembly plugins.
+//! `soulshale-wasm`: creates, builds, packs and inspects Soulshale plugins.
 //!
+//! - `soulshale-wasm new <folder>` creates a Rust project that builds as a native plugin and as a
+//!   WebAssembly plugin ([`new`]).
+//! - `soulshale-wasm build [<folder>]` builds both of a project: `dist/<id>.soul` and
+//!   `dist/<id>.wasm` ([`build`]).
+//! - `soulshale-wasm versions` prints the versions of the SDK and the guest adapter that belong
+//!   together ([`versions`]).
 //! - `soulshale-wasm pack <component.wasm> [--manifest wasm-plugin.toml] [--lang <dir>]
 //!   [-o <out.wasm>]` inserts the manifest (its `api` taken from the component's imports;
 //!   without `permissions` it requests every safe capability) and the language files
@@ -9,14 +15,40 @@
 //! - `soulshale-wasm componentize-java <teavm.wasm> --wit <wit folder> -o <out.wasm>` makes a
 //!   component of the module TeaVM built for a Java plugin ([`teavm`]).
 
+mod build;
+mod cargo;
+mod new;
+mod scan;
+mod soul;
 mod teavm;
+mod versions;
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use soulshale_wasm_manifest::{self as manifest, Manifest};
 
-const USAGE: &str = "usage:\n  soulshale-wasm pack <component.wasm> [--manifest wasm-plugin.toml] [--lang <dir>] [-o <out.wasm>]\n  soulshale-wasm inspect <plugin.wasm>\n  soulshale-wasm componentize-java <teavm.wasm> --wit <wit folder> -o <out.wasm>";
+const USAGE: &str = "\
+Creates and builds Soulshale plugins.
+
+Rust plugins, native and WebAssembly from one project:
+  soulshale-wasm new <folder> [--id <id>] [--server <release>]
+      creates a project; the folder's name is the plugin's id
+  soulshale-wasm build [<folder>] [--native | --wasm] [-o <folder>] [-- <cargo arguments>]
+      builds dist/<id>.soul (native) and dist/<id>.wasm (WebAssembly)
+      --target <target>      the system of the native library (default: this one)
+      --glibc <version>      Linux: the oldest glibc it runs with (needs cargo-zigbuild)
+      --libraries <folder>   put the libraries <folder>/<target>/ into the .soul, build none
+  soulshale-wasm versions [--server <release>]
+      prints the SDK and guest adapter of a Soulshale release for Cargo.toml
+
+WebAssembly components of any language:
+  soulshale-wasm pack <component.wasm> [--manifest wasm-plugin.toml] [--lang <dir>] [-o <out.wasm>]
+  soulshale-wasm inspect <plugin.wasm>
+  soulshale-wasm componentize-java <teavm.wasm> --wit <wit folder> -o <out.wasm>
+
+--server is the tag of a Soulshale release (default: the newest). new and versions also take
+--layer <folder>, a checkout of soulshale-wasm, for a layer you build yourself.";
 
 fn read(path: &Path) -> Result<Vec<u8>, String> {
     std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))
@@ -52,8 +84,34 @@ fn pack(
     let bytes = read(input)?;
     let text = std::fs::read_to_string(manifest_path)
         .map_err(|e| format!("{}: {e}", manifest_path.display()))?;
-    let mut m = Manifest::parse(&text).map_err(|e| format!("{}: {e}", manifest_path.display()))?;
-    let component = manifest::read(&bytes)?;
+    let m = Manifest::parse(&text).map_err(|e| format!("{}: {e}", manifest_path.display()))?;
+    let lang = lang.unwrap_or_else(|| {
+        manifest_path
+            .parent()
+            .unwrap_or_else(|| Path::new("."))
+            .join("lang")
+    });
+    let files = lang_files(&lang)?;
+    let (packed, m) = seal(&bytes, m, &files)?;
+    let output = output.unwrap_or_else(|| PathBuf::from(format!("{}.wasm", m.id)));
+    std::fs::write(&output, &packed).map_err(|e| format!("{}: {e}", output.display()))?;
+    println!("packed {} {} into {}", m.id, m.version, output.display());
+    if !files.is_empty() {
+        let locales: Vec<&str> = files.iter().map(|(l, _)| l.as_str()).collect();
+        println!("  translations: {}", locales.join(" "));
+    }
+    print!("{}", show(&m));
+    Ok(())
+}
+
+/// The component `bytes` with the manifest `m`, completed from its imports, and the language
+/// files.
+fn seal(
+    bytes: &[u8],
+    mut m: Manifest,
+    files: &[(String, Vec<u8>)],
+) -> Result<(Vec<u8>, Manifest), String> {
+    let component = manifest::read(bytes)?;
     m.api = manifest::api(&component.imports);
     if m.permissions.is_empty() {
         m.permissions = manifest::safe_capabilities(&m.api);
@@ -73,45 +131,36 @@ fn pack(
                 .join(", ")
         ));
     }
-    let lang = lang.unwrap_or_else(|| {
-        manifest_path
-            .parent()
-            .unwrap_or_else(|| Path::new("."))
-            .join("lang")
-    });
-    let files = lang_files(&lang)?;
-    let packed = manifest::write_with(&bytes, &m, Some(&files))?;
-    let output = output.unwrap_or_else(|| PathBuf::from(format!("{}.wasm", m.id)));
-    std::fs::write(&output, &packed).map_err(|e| format!("{}: {e}", output.display()))?;
-    println!("packed {} {} into {}", m.id, m.version, output.display());
-    if !files.is_empty() {
-        let locales: Vec<&str> = files.iter().map(|(l, _)| l.as_str()).collect();
-        println!("  translations: {}", locales.join(" "));
-    }
-    show(&m);
-    Ok(())
+    Ok((manifest::write_with(bytes, &m, Some(files))?, m))
 }
 
-fn show(m: &Manifest) {
-    println!("  interfaces: {}", m.api.len());
-    let (dangerous, safe): (Vec<&String>, Vec<&String>) =
-        m.permissions.iter().partition(|p| manifest::dangerous(p));
-    println!(
-        "  capabilities ({}): {}",
+/// The interfaces and capabilities of a manifest, as lines.
+fn show(m: &Manifest) -> String {
+    let safe: Vec<&str> = m
+        .permissions
+        .iter()
+        .map(String::as_str)
+        .filter(|p| !manifest::dangerous(p))
+        .collect();
+    format!(
+        "  interfaces: {}\n  capabilities ({}): {}\n{}",
+        m.api.len(),
         safe.len(),
-        safe.iter()
-            .map(|s| s.as_str())
-            .collect::<Vec<_>>()
-            .join(" ")
-    );
-    if !dangerous.is_empty() {
-        println!(
-            "  dangerous capabilities (the operator must grant them in plugins/wasm/permissions.toml):"
-        );
-        for d in dangerous {
-            println!("    {d}: {}", manifest::functions_of(d).join(", "));
+        safe.join(" "),
+        show_dangerous(m)
+    )
+}
+
+/// The capabilities the owner of a server has to grant, as lines.
+fn show_dangerous(m: &Manifest) -> String {
+    let mut out = String::new();
+    for d in m.permissions.iter().filter(|p| manifest::dangerous(p)) {
+        if out.is_empty() {
+            out += "  dangerous capabilities (the operator must grant them in plugins/wasm/permissions.toml):\n";
         }
+        out += &format!("    {d}: {}\n", manifest::functions_of(d).join(", "));
     }
+    out
 }
 
 fn inspect(input: &Path) -> Result<(), String> {
@@ -121,7 +170,7 @@ fn inspect(input: &Path) -> Result<(), String> {
         Some(Err(e)) => println!("invalid manifest: {e}"),
         Some(Ok(m)) => {
             println!("{} {} ({})", m.id, m.version, m.name);
-            show(m);
+            print!("{}", show(m));
         }
     }
     if !component.lang.is_empty() {
@@ -135,8 +184,81 @@ fn inspect(input: &Path) -> Result<(), String> {
     Ok(())
 }
 
+/// The value of a flag.
+fn value<'a>(it: &mut impl Iterator<Item = &'a String>, flag: &str) -> Result<&'a String, String> {
+    it.next().ok_or_else(|| format!("{flag} needs a value"))
+}
+
+fn unknown(argument: &str) -> String {
+    format!("unknown argument {argument}\n\n{USAGE}")
+}
+
+fn run_build(args: &[String]) -> Result<(), String> {
+    let mut options = build::Options {
+        project: PathBuf::from("."),
+        ..build::Options::default()
+    };
+    let mut it = args.iter();
+    while let Some(arg) = it.next() {
+        match arg.as_str() {
+            "--native" => options.native = true,
+            "--wasm" => options.wasm = true,
+            "--target" => options.target = Some(value(&mut it, arg)?.clone()),
+            "--glibc" => options.glibc = Some(value(&mut it, arg)?.clone()),
+            "--libraries" => options.libraries = Some(value(&mut it, arg)?.into()),
+            "-o" | "--output" => options.output = Some(value(&mut it, arg)?.into()),
+            "--" => options.arguments = it.by_ref().cloned().collect(),
+            flag if flag.starts_with('-') => return Err(unknown(flag)),
+            folder => options.project = PathBuf::from(folder),
+        }
+    }
+    build::build(&options)
+}
+
+fn run_new(args: &[String]) -> Result<(), String> {
+    let (mut folder, mut id, mut server, mut layer) = (None, None, None, None);
+    let mut it = args.iter();
+    while let Some(arg) = it.next() {
+        match arg.as_str() {
+            "--id" => id = Some(value(&mut it, arg)?.as_str()),
+            "--server" => server = Some(value(&mut it, arg)?.as_str()),
+            "--layer" => layer = Some(value(&mut it, arg)?.as_str()),
+            flag if flag.starts_with('-') || folder.is_some() => return Err(unknown(flag)),
+            name => folder = Some(name),
+        }
+    }
+    let folder = folder.ok_or("soulshale-wasm new needs the folder of the new plugin")?;
+    new::new(Path::new(folder), id, || pair(server, layer))
+}
+
+/// The SDK and the guest adapter of a checkout, or else of a server release.
+fn pair(server: Option<&str>, layer: Option<&str>) -> Result<versions::Pair, String> {
+    match layer {
+        Some(dir) => versions::checkout(Path::new(dir)),
+        None => versions::released(server),
+    }
+}
+
+fn run_versions(args: &[String]) -> Result<(), String> {
+    let pair = match args {
+        [] => pair(None, None)?,
+        [flag, tag] if flag == "--server" => pair(Some(tag), None)?,
+        [flag, dir] if flag == "--layer" => pair(None, Some(dir))?,
+        _ => return Err(unknown(&args.join(" "))),
+    };
+    println!("# {}\n{}", pair.from, pair.lines());
+    Ok(())
+}
+
 fn run(args: &[String]) -> Result<(), String> {
     match args {
+        [cmd, rest @ ..] if cmd == "new" => run_new(rest),
+        [cmd, rest @ ..] if cmd == "build" => run_build(rest),
+        [cmd, rest @ ..] if cmd == "versions" => run_versions(rest),
+        [cmd] if matches!(cmd.as_str(), "help" | "-h" | "--help") => {
+            println!("{USAGE}");
+            Ok(())
+        }
         [cmd, input, rest @ ..] if cmd == "pack" => {
             let mut manifest_path = PathBuf::from("wasm-plugin.toml");
             let mut lang = None;

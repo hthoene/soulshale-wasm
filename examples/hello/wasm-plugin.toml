@@ -1,6 +1,0 @@
-# The manifest `soulshale-wasm pack` puts into the component.
-id = "hello-wasm"
-name = "Hello from WebAssembly"
-version = "1.0.0"
-authors = ["Soulshale"]
-description = "A join message and a /hello command."

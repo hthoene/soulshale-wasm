@@ -1,6 +1,6 @@
 [package]
 name = "soulshale-wasm-pack"
-description = "soulshale-wasm pack: turns a component into a Soulshale WebAssembly plugin (inserts the manifest, shows the capabilities)."
+description = "soulshale-wasm: creates plugin projects, builds them as native and WebAssembly plugins, and packs and inspects WebAssembly plugins."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -13,11 +13,18 @@ name = "soulshale-wasm"
 path = "src/main.rs"
 
 [dependencies]
+proc-macro2.workspace = true
+serde_json.workspace = true
 soulshale-wasm-manifest.workspace = true
+toml.workspace = true
 wasm-encoder = { workspace = true, features = ["wasmparser"] }
 wasmparser.workspace = true
 wit-component.workspace = true
 wit-parser.workspace = true
+zip.workspace = true
+
+[dev-dependencies]
+soulshale-wasm-gen.workspace = true
 
 [lints]
 workspace = true
