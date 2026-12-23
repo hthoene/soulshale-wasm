@@ -15,18 +15,50 @@ env:
   WASI_SDK_SHA256: b761e3a0721dbae9c09a0059e5fdb2bf917d1b4a8a7b430fb3b5aafb0984b2c4
   COMPONENTIZE_GO_VERSION: "0.5.4"
   COMPONENTIZE_GO_SHA256: 51083f38c1a4b50887e6e53b94aa14fe3b55c3f18faaee0c47c7f136f7417486
+  # Part of the keys of the Rust caches, which leave out the profiles of Cargo.toml: raise it
+  # when those change, or every run restores a cache it cannot use.
+  RUST_CACHE: v1-rust
 
 jobs:
-  check:
+  # The parts of scripts/check.sh, each on a runner of its own. Only pushes save the Rust caches:
+  # branches read those of main, and theirs would push them out of the cache's 10 GB.
+  lint:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       # The toolchain, components and the wasm32-wasip2 target of rust-toolchain.toml.
       - run: rustup show active-toolchain || rustup toolchain install
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
+          prefix-key: ${{ env.RUST_CACHE }}
+          save-if: ${{ github.event_name == 'push' }}
+      - run: scripts/check.sh lint
+
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          prefix-key: ${{ env.RUST_CACHE }}
           # The guests the tests build go to target/guest-tests.
           cache-directories: target/guest-tests
+          save-if: ${{ github.event_name == 'push' }}
+      - run: scripts/check.sh tests
+
+  sdks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          prefix-key: ${{ env.RUST_CACHE }}
+          save-if: ${{ github.event_name == 'push' }}
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         id: wasi-sdk
         with:
@@ -76,17 +108,26 @@ jobs:
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
         with:
           gradle-version: "9.9.4"
-      - run: WASI_SDK_PATH="$HOME/wasi-sdk" SOULSHALE_SDK_TESTS=require scripts/check.sh
+      - run: WASI_SDK_PATH="$HOME/wasi-sdk" SOULSHALE_SDK_TESTS=require scripts/check.sh sdks
 
   # What differs on Windows: the access list of the compiled code's folder, and the folders and
   # files of the plugins.
   windows:
     runs-on: windows-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - run: rustup show active-toolchain || rustup toolchain install
         shell: bash
+      # The build script of aws-lc-sys records the 8.3 names of its source files, which are others
+      # after a cache was restored, so Cargo built it and what depends on it again in every run.
+      # The sources get none; the tests run with the volume's setting as it was.
+      - run: "fsutil 8dot3name set C: 1"
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
+          prefix-key: ${{ env.RUST_CACHE }}
           cache-directories: target/guest-tests
+          save-if: ${{ github.event_name == 'push' }}
+      - run: cargo fetch --locked
+      - run: "fsutil 8dot3name set C: 0"
       - run: cargo test --locked -p soulshale-wasm --lib --test approvals --test limits --test released --no-fail-fast
