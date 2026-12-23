@@ -657,7 +657,8 @@ impl Builder {
             "*mutc_void" => return Ok(Ty::User),
             _ => {}
         }
-        if let Some(p) = ty.strip_prefix("*mut").and_then(Prim::parse) {
+        let place = ty.strip_prefix("*mut").or(ty.strip_prefix("*const"));
+        if let Some(p) = place.and_then(Prim::parse) {
             return Ok(Ty::Slot(p));
         }
         if ALIASES.contains(&ty.as_str()) {
@@ -1149,10 +1150,13 @@ impl Model {
                 f.is_size() || fields.contains(&crate::names::kebab(&f.name).as_str())
             });
         }
-        // They are left zeroed, lists empty and out records null (`Gen::late_fields`).
+        // They are left zeroed, lists empty, out records and slots null (`Gen::late_fields`).
         for record in self.records.values() {
             if let Some(f) = record.late.iter().find(|f| {
-                !matches!(f.ty, Ty::List(_) | Ty::ListMut(_) | Ty::Out(_)) && !f.ty.zero_valid(self)
+                !matches!(
+                    f.ty,
+                    Ty::List(_) | Ty::ListMut(_) | Ty::Out(_) | Ty::Slot(_)
+                ) && !f.ty.zero_valid(self)
             }) {
                 return Err(format!("{}.{} has no empty value", record.name, f.name));
             }

@@ -559,6 +559,16 @@ public final class Events {
         return EventSupport.subscribe(Abi.Event.UNKNOWN_COMMAND, EventSupport.packed(Packing::unpackUnknownCommandEvent, Packing::changedUnknownCommandEvent, soulshale.wit.GuestEventChanges::changedUnknownCommandEvent, handler), priority, flags);
     }
 
+    /** Subscribes {@code handler} to {@code event::COMMAND_MESSAGE} at the normal priority. */
+    public static long onCommandMessage(Handler<soulshale.wit.EventsApi.CommandMessageEvent> handler) {
+        return onCommandMessage(handler, Abi.Priority.NORMAL, 0);
+    }
+
+    /** Subscribes {@code handler} to {@code event::COMMAND_MESSAGE} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
+    public static long onCommandMessage(Handler<soulshale.wit.EventsApi.CommandMessageEvent> handler, int priority, int flags) {
+        return EventSupport.subscribe(Abi.Event.COMMAND_MESSAGE, EventSupport.packed(Packing::unpackCommandMessageEvent, Packing::changedCommandMessageEvent, soulshale.wit.GuestEventChanges::changedCommandMessageEvent, handler), priority, flags);
+    }
+
     /** Subscribes {@code handler} to {@code event::PLAYER_PRE_LOGIN} at the normal priority. */
     public static long onPlayerPreLogin(Handler<soulshale.wit.EventsApi.LoginEvent> handler) {
         return onPlayerPreLogin(handler, Abi.Priority.NORMAL, 0);
@@ -837,6 +847,16 @@ public final class Events {
     /** Subscribes {@code handler} to {@code event::ENTITY_SHOOT_BOW} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
     public static long onEntityShootBow(Handler<soulshale.wit.EventsApi.ShootBowEvent> handler, int priority, int flags) {
         return EventSupport.subscribe(Abi.Event.ENTITY_SHOOT_BOW, EventSupport.plain(Packing::changedShootBowEvent, soulshale.wit.GuestEventChanges::changedShootBowEvent, handler), priority, flags);
+    }
+
+    /** Subscribes {@code handler} to {@code event::ENTITY_LOAD_CROSSBOW} at the normal priority. */
+    public static long onEntityLoadCrossbow(Handler<soulshale.wit.EventsApi.LoadCrossbowEvent> handler) {
+        return onEntityLoadCrossbow(handler, Abi.Priority.NORMAL, 0);
+    }
+
+    /** Subscribes {@code handler} to {@code event::ENTITY_LOAD_CROSSBOW} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
+    public static long onEntityLoadCrossbow(Handler<soulshale.wit.EventsApi.LoadCrossbowEvent> handler, int priority, int flags) {
+        return EventSupport.subscribe(Abi.Event.ENTITY_LOAD_CROSSBOW, EventSupport.plain(Packing::changedLoadCrossbowEvent, soulshale.wit.GuestEventChanges::changedLoadCrossbowEvent, handler), priority, flags);
     }
 
     /** Subscribes {@code handler} to {@code event::ENTITY_CHANGE_BLOCK} at the normal priority. */
@@ -1127,6 +1147,16 @@ public final class Events {
     /** Subscribes {@code handler} to {@code event::AREA_EFFECT_CLOUD_APPLY} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
     public static long onAreaEffectCloudApply(Handler<soulshale.wit.EventsApi.PotionSplashEvent> handler, int priority, int flags) {
         return EventSupport.subscribe(Abi.Event.AREA_EFFECT_CLOUD_APPLY, EventSupport.packed(Packing::unpackPotionSplashEvent, Packing::changedPotionSplashEvent, soulshale.wit.GuestEventChanges::changedPotionSplashEvent, handler), priority, flags);
+    }
+
+    /** Subscribes {@code handler} to {@code event::POTION_WATER_SPLASH} at the normal priority. */
+    public static long onPotionWaterSplash(Handler<soulshale.wit.EventsApi.PotionSplashEvent> handler) {
+        return onPotionWaterSplash(handler, Abi.Priority.NORMAL, 0);
+    }
+
+    /** Subscribes {@code handler} to {@code event::POTION_WATER_SPLASH} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
+    public static long onPotionWaterSplash(Handler<soulshale.wit.EventsApi.PotionSplashEvent> handler, int priority, int flags) {
+        return EventSupport.subscribe(Abi.Event.POTION_WATER_SPLASH, EventSupport.packed(Packing::unpackPotionSplashEvent, Packing::changedPotionSplashEvent, soulshale.wit.GuestEventChanges::changedPotionSplashEvent, handler), priority, flags);
     }
 
     /** Subscribes {@code handler} to {@code event::VEHICLE_ENTER} at the normal priority. */
@@ -1879,6 +1909,16 @@ public final class Events {
         return EventSupport.subscribe(Abi.Event.MENU_LOCK, EventSupport.plain(Packing::changedMenuLockEvent, soulshale.wit.GuestEventChanges::changedMenuLockEvent, handler), priority, flags);
     }
 
+    /** Subscribes {@code handler} to {@code event::ITEM_CRAFTED} at the normal priority. */
+    public static long onItemCrafted(Handler<soulshale.wit.EventsApi.PlayerItemEvent> handler) {
+        return onItemCrafted(handler, Abi.Priority.NORMAL, 0);
+    }
+
+    /** Subscribes {@code handler} to {@code event::ITEM_CRAFTED} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
+    public static long onItemCrafted(Handler<soulshale.wit.EventsApi.PlayerItemEvent> handler, int priority, int flags) {
+        return EventSupport.subscribe(Abi.Event.ITEM_CRAFTED, EventSupport.plain(Packing::changedPlayerItemEvent, soulshale.wit.GuestEventChanges::changedPlayerItemEvent, handler), priority, flags);
+    }
+
     /** Subscribes {@code handler} to {@code event::ENCHANT_PREPARE} at the normal priority. */
     public static long onEnchantPrepare(Handler<soulshale.wit.EventsApi.EnchantPrepareEvent> handler) {
         return onEnchantPrepare(handler, Abi.Priority.NORMAL, 0);
@@ -2527,6 +2567,16 @@ public final class Events {
     /** Subscribes {@code handler} to {@code event::PLAYER_PICK_ENTITY} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
     public static long onPlayerPickEntity(Handler<soulshale.wit.EventsApi.PickItemEvent> handler, int priority, int flags) {
         return EventSupport.subscribe(Abi.Event.PLAYER_PICK_ENTITY, EventSupport.plain(Packing::changedPickItemEvent, soulshale.wit.GuestEventChanges::changedPickItemEvent, handler), priority, flags);
+    }
+
+    /** Subscribes {@code handler} to {@code event::PLAYER_PICKUP_ATTEMPT} at the normal priority. */
+    public static long onPlayerPickupAttempt(Handler<soulshale.wit.EventsApi.PickupAttemptEvent> handler) {
+        return onPlayerPickupAttempt(handler, Abi.Priority.NORMAL, 0);
+    }
+
+    /** Subscribes {@code handler} to {@code event::PLAYER_PICKUP_ATTEMPT} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
+    public static long onPlayerPickupAttempt(Handler<soulshale.wit.EventsApi.PickupAttemptEvent> handler, int priority, int flags) {
+        return EventSupport.subscribe(Abi.Event.PLAYER_PICKUP_ATTEMPT, EventSupport.plain(Packing::changedPickupAttemptEvent, soulshale.wit.GuestEventChanges::changedPickupAttemptEvent, handler), priority, flags);
     }
 
     /** Subscribes {@code handler} to {@code event::PLAYER_TRACK_ENTITY} at the normal priority. */

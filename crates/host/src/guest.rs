@@ -302,6 +302,9 @@ pub struct Guest {
     lacking: Mutex<Vec<&'static str>>,
     /// The callbacks the host keeps without dropping them ([`Cx::kept_callback`](crate::rt::Cx::kept_callback)), as addresses.
     kept: Mutex<Vec<usize>>,
+    /// The callbacks of registrations without a `drop`, as addresses: never freed, since the
+    /// host may still call one it copied before the registration was removed.
+    lasting: Mutex<Vec<usize>>,
     /// How many callbacks it has registered.
     pub callbacks: AtomicUsize,
     /// The kinds of events that are cancelled while it is crashed.
@@ -419,6 +422,15 @@ impl Busy {
     }
 }
 
+/// The callback of `fns`, `user` and `bound` among those a guest keeps.
+fn find_callback(list: &[usize], fns: &[u32], user: u64, bound: Bound) -> Option<usize> {
+    list.iter().copied().find(|&b| {
+        // SAFETY: made by `Guest::shared_callback`; `free_kept` empties the list it frees.
+        let cb = unsafe { &*(b as *const Callback) };
+        cb.fns == fns && cb.user == user && cb.bound == bound
+    })
+}
+
 impl Guest {
     /// A guest of a compiled component (not instantiated yet).
     pub fn new(
@@ -465,6 +477,7 @@ impl Guest {
             stopped: AtomicBool::new(false),
             lacking: Mutex::new(Vec::new()),
             kept: Mutex::new(Vec::new()),
+            lasting: Mutex::new(Vec::new()),
             callbacks: AtomicUsize::new(0),
         }
     }
@@ -487,23 +500,40 @@ impl Guest {
         bound: Bound,
     ) -> Result<*mut core::ffi::c_void, Fail> {
         let mut kept = self.kept.lock().unwrap_or_else(PoisonError::into_inner);
-        let found = kept.iter().copied().find(|&b| {
-            // SAFETY: made below and freed only by `free_kept`, which empties the list.
-            let cb = unsafe { &*(b as *const crate::rt::Callback) };
-            cb.fns == fns && cb.user == user && cb.bound == bound
-        });
-        if let Some(b) = found {
-            return Ok(b as *mut core::ffi::c_void);
-        }
-        if kept.len() >= quota::MAX_KEPT {
+        if kept.len() >= quota::MAX_KEPT && find_callback(&kept, fns, user, bound).is_none() {
             return Err(quota::limit(format!(
                 "this plugin set {} different chat renderers, its limit",
                 quota::MAX_KEPT
             )));
         }
+        self.shared_callback(&mut kept, fns, user, bound)
+    }
+
+    /// The callback of a registration without a `drop`, made on first use.
+    pub fn lasting_callback(
+        self: &Arc<Self>,
+        fns: &[u32],
+        user: u64,
+        bound: Bound,
+    ) -> Result<*mut core::ffi::c_void, Fail> {
+        let mut lasting = self.lasting.lock().unwrap_or_else(PoisonError::into_inner);
+        self.shared_callback(&mut lasting, fns, user, bound)
+    }
+
+    /// The callback of `fns`, `user` and `bound` in `list`, added when it is not there.
+    fn shared_callback(
+        self: &Arc<Self>,
+        list: &mut Vec<usize>,
+        fns: &[u32],
+        user: u64,
+        bound: Bound,
+    ) -> Result<*mut core::ffi::c_void, Fail> {
+        if let Some(b) = find_callback(list, fns, user, bound) {
+            return Ok(b as *mut core::ffi::c_void);
+        }
         let callback = Callback::new(Arc::clone(self), fns, user, None, bound)?;
         let b = Box::into_raw(Box::new(callback));
-        kept.push(b as usize);
+        list.push(b as usize);
         Ok(b.cast())
     }
 

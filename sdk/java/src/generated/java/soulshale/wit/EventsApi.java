@@ -47,6 +47,7 @@ package soulshale.wit;
  * - `event::PLAYER_UNTRACK_ENTITY = 324`
  * - `event::BLOCK_COMMAND = 325`
  * - `event::PLAYER_RESPAWN_LOCATION = 326`
+ * - `event::COMMAND_MESSAGE = 327`
  * - `event::PLAYER_FOOD_LEVEL_CHANGE = 291`
  * - `event::PLAYER_BUCKET = 292`
  * - `event::PLAYER_LOCALE_CHANGE = 293`
@@ -116,10 +117,12 @@ package soulshale.wit;
  * - `event::SLIME_PATHFIND = 554`
  * - `event::PLAYER_NATURAL_SPAWN = 555`
  * - `event::ENTITY_DYING = 556`
+ * - `event::ENTITY_LOAD_CROSSBOW = 557`
  * - `event::PROJECTILE_LAUNCH = 769`
  * - `event::PROJECTILE_HIT = 770`
  * - `event::POTION_SPLASH = 771`
  * - `event::AREA_EFFECT_CLOUD_APPLY = 772`
+ * - `event::POTION_WATER_SPLASH = 773`
  * - `event::VEHICLE_ENTER = 1025`
  * - `event::VEHICLE_EXIT = 1026`
  * - `event::VEHICLE_CREATE = 1027`
@@ -219,6 +222,7 @@ package soulshale.wit;
  * - `event::LECTERN_PAGE = 1575`
  * - `event::TRADE_RESULT_UPDATE = 1576`
  * - `event::MENU_LOCK = 1577`
+ * - `event::ITEM_CRAFTED = 1578`
  * - `event::CHUNK_LOAD = 1793`
  * - `event::CHUNK_UNLOAD = 1794`
  * - `event::WORLD_SAVE = 1795`
@@ -261,6 +265,7 @@ package soulshale.wit;
  * - `event::PERMISSIONS_CHANGED = 317`
  * - `event::PLAYER_PICK_BLOCK = 318`
  * - `event::PLAYER_PICK_ENTITY = 319`
+ * - `event::PLAYER_PICKUP_ATTEMPT = 328`
  * - `event::ENTITIES_LOAD = 1816`
  * - `event::ENTITIES_UNLOAD = 1817`
  * - `event::SERVER_LIST_PING = 2566`
@@ -277,6 +282,7 @@ package soulshale.wit;
  * - `subscribe_flag::BATCH_ONCE = 16`
  * - `subscribe_flag::SOLE = 32`
  * - `subscribe_flag::NOT_SOLE = 64`
+ * - `subscribe_flag::BATCH_STOPS = 128`
  * - `item_frame_action::PLACE = 0`
  * - `item_frame_action::REMOVE = 1`
  * - `item_frame_action::ROTATE = 2`
@@ -326,6 +332,11 @@ package soulshale.wit;
  * - `level_fate::WITH_INVENTORY = 0`
  * - `level_fate::KEEP = 1`
  * - `level_fate::RESET = 2`
+ * - `pickup_animation::WITH_PICKUP = 0`
+ * - `pickup_animation::ALWAYS = 1`
+ * - `pickup_animation::NEVER = 2`
+ * - `potion_water::EXTINGUISH = 1`
+ * - `potion_water::REHYDRATE = 2`
  * - `spawn_reason::DEFAULT = 0`
  * - `spawn_reason::NATURAL = 1`
  * - `spawn_reason::CHUNK_GENERATION = 2`
@@ -2369,6 +2380,40 @@ public final class EventsApi {
     }
 
     /**
+     * `COMMAND_MESSAGE`. Since 1.55.
+     */
+    public static final class CommandMessageEvent {
+        /**
+         * Header (not cancellable).
+         */
+        public soulshale.wit.CoreTypes.EventHeader header;
+        /**
+         * The player the command runs as; nil for anything else.
+         */
+        public soulshale.wit.CoreTypes.Uuid player;
+        /**
+         * The message with its selectors resolved, as a JSON text component.
+         */
+        public String message;
+        /**
+         * Replaces the message.
+         */
+        public int messageOut;
+
+        /** A record of zero values. */
+        public CommandMessageEvent() {
+        }
+
+        /** A record of these values. */
+        public CommandMessageEvent(soulshale.wit.CoreTypes.EventHeader header, soulshale.wit.CoreTypes.Uuid player, String message, int messageOut) {
+            this.header = header;
+            this.player = player;
+            this.message = message;
+            this.messageOut = messageOut;
+        }
+    }
+
+    /**
      * `COMPOST_ITEM`.
      */
     public static final class CompostEvent {
@@ -2385,7 +2430,7 @@ public final class EventsApi {
          */
         public soulshale.wit.CoreTypes.BlockPos pos;
         /**
-         * The villager (`Uuid::NIL` for a hopper).
+         * The villager or player (`Uuid::NIL` for a hopper).
          */
         public soulshale.wit.CoreTypes.Uuid entity;
         /**
@@ -2393,7 +2438,7 @@ public final class EventsApi {
          */
         public long item;
         /**
-         * Whether the level rises; changeable.
+         * Whether the level rises; changeable. Before 1.52 it was set for every item.
          */
         public boolean raise;
 
@@ -2937,7 +2982,8 @@ public final class EventsApi {
     }
 
     /**
-     * `INVENTORY_DRAG`.
+     * `INVENTORY_DRAG`: the end of a drag over two slots or more. Since 1.53 a drag over one
+     * slot is the click it is run as (`INVENTORY_CLICK`).
      */
     public static final class DragEvent {
         /**
@@ -2953,7 +2999,7 @@ public final class EventsApi {
          */
         public String menuType;
         /**
-         * The slots.
+         * The slots; since 1.53 only those that take some of the cursor's stack.
          */
         public int[] slots;
         /**
@@ -2961,7 +3007,7 @@ public final class EventsApi {
          */
         public int drag;
         /**
-         * The cursor's stack.
+         * The cursor's stack before the drag.
          */
         public long cursor;
         /**
@@ -3103,11 +3149,14 @@ public final class EventsApi {
          */
         public soulshale.wit.CoreTypes.BlockPos pos;
         /**
-         * The item.
+         * The item. Since 1.53 changeable (write another stack, which the host copies, or
+         * change this one); a changed item is put into its slot even when the event is
+         * cancelled.
          */
         public long item;
         /**
-         * The level cost.
+         * The level cost: the levels the player must have (the button takes 1 to 3 of them).
+         * Since 1.53 changeable; above the player's level nothing is enchanted.
          */
         public int cost;
         /**
@@ -4819,7 +4868,9 @@ public final class EventsApi {
          */
         public soulshale.wit.CoreTypes.Uuid minecart;
         /**
-         * The stack moved.
+         * The stack moved. Since 1.53 changeable: write another stack, which the host
+         * copies and puts into the target. A hopper gives one item for it; a dropper keeps
+         * its item then.
          */
         public long item;
 
@@ -5020,6 +5071,51 @@ public final class EventsApi {
             this.pos = pos;
             this.visual = visual;
             this.cause = cause;
+        }
+    }
+
+    /**
+     * `ENTITY_LOAD_CROSSBOW`. Since 1.52.
+     */
+    public static final class LoadCrossbowEvent {
+        /**
+         * Header; cancellable: the crossbow stays empty and nothing is used up.
+         */
+        public soulshale.wit.CoreTypes.EventHeader header;
+        /**
+         * Who loads it.
+         */
+        public soulshale.wit.CoreTypes.Uuid entity;
+        /**
+         * Its type.
+         */
+        public int kind;
+        /**
+         * The crossbow, not loaded yet.
+         */
+        public long crossbow;
+        /**
+         * The hand holding it (`hand`).
+         */
+        public int hand;
+        /**
+         * Whether the load uses up the arrow or rocket; changeable. A projectile that cost
+         * nothing cannot be picked up, except in creative mode.
+         */
+        public boolean consume;
+
+        /** A record of zero values. */
+        public LoadCrossbowEvent() {
+        }
+
+        /** A record of these values. */
+        public LoadCrossbowEvent(soulshale.wit.CoreTypes.EventHeader header, soulshale.wit.CoreTypes.Uuid entity, int kind, long crossbow, int hand, boolean consume) {
+            this.header = header;
+            this.entity = entity;
+            this.kind = kind;
+            this.crossbow = crossbow;
+            this.hand = hand;
+            this.consume = consume;
         }
     }
 
@@ -5515,7 +5611,7 @@ public final class EventsApi {
          */
         public int state;
         /**
-         * The block that changed next to it.
+         * The block that changed next to it; before 1.62 always `pos`.
          */
         public soulshale.wit.CoreTypes.BlockPos source;
         /**
@@ -5540,7 +5636,8 @@ public final class EventsApi {
      * `BLOCK_PHYSICS_BATCH`. Since 1.29. The `BLOCK_PHYSICS` events of one block change's
      * neighbours, in the order the single events would fire, for a handler with
      * `subscribe_flag::BATCH`. Each entry is one
-     * event; the world does not change between them.
+     * event; the world does not change between them, unless the handler changes it
+     * (`subscribe_flag::BATCH_STOPS`).
      */
     public static final class PhysicsBatchEvent {
         /**
@@ -5594,11 +5691,14 @@ public final class EventsApi {
          */
         public int state;
         /**
-         * The block that changed next to it.
+         * The block that changed next to it; before 1.62 always `pos`. Since 1.62 it is `pos`
+         * for the update of a single block and for the event about the block itself: it
+         * changed (`source_state` is then `state`; cancelled, its neighbours keep their
+         * shapes) or it is a plant that cannot stay (cancelled, it stays).
          */
         public soulshale.wit.CoreTypes.BlockPos source;
         /**
-         * That block's state.
+         * The default state of that block's type before the change.
          */
         public int sourceState;
 
@@ -5713,6 +5813,52 @@ public final class EventsApi {
             this.player = player;
             this.arrow = arrow;
             this.item = item;
+        }
+    }
+
+    /**
+     * `PLAYER_PICKUP_ATTEMPT`. Since 1.64.
+     */
+    public static final class PickupAttemptEvent {
+        /**
+         * Header; cancellable.
+         */
+        public soulshale.wit.CoreTypes.EventHeader header;
+        /**
+         * The player.
+         */
+        public soulshale.wit.CoreTypes.Uuid player;
+        /**
+         * The item entity (its stack: `entities.item`).
+         */
+        public soulshale.wit.CoreTypes.Uuid itemEntity;
+        /**
+         * How many items the stack has.
+         */
+        public int amount;
+        /**
+         * How many of them fit into the inventory: 0, or more where the item belongs to
+         * somebody else.
+         */
+        public int fits;
+        /**
+         * One of `pickup_animation`; changeable: `ALWAYS` shows the item flying to the
+         * player when the event is cancelled.
+         */
+        public int animation;
+
+        /** A record of zero values. */
+        public PickupAttemptEvent() {
+        }
+
+        /** A record of these values. */
+        public PickupAttemptEvent(soulshale.wit.CoreTypes.EventHeader header, soulshale.wit.CoreTypes.Uuid player, soulshale.wit.CoreTypes.Uuid itemEntity, int amount, int fits, int animation) {
+            this.header = header;
+            this.player = player;
+            this.itemEntity = itemEntity;
+            this.amount = amount;
+            this.fits = fits;
+            this.animation = animation;
         }
     }
 
@@ -6035,11 +6181,11 @@ public final class EventsApi {
     }
 
     /**
-     * `PLAYER_DROP_ITEM` and `PLAYER_ITEM_CONSUME`.
+     * `PLAYER_DROP_ITEM`, `PLAYER_ITEM_CONSUME` and `ITEM_CRAFTED`.
      */
     public static final class PlayerItemEvent {
         /**
-         * Header; cancellable.
+         * Header; cancellable (not for `ITEM_CRAFTED`).
          */
         public soulshale.wit.CoreTypes.EventHeader header;
         /**
@@ -8636,7 +8782,7 @@ public final class EventsApi {
          */
         public soulshale.wit.CoreTypes.EventHeader header;
         /**
-         * The player who ran it; nil for the console.
+         * The player who ran it; nil for the console and RCON.
          */
         public soulshale.wit.CoreTypes.Uuid player;
         /**
@@ -9018,7 +9164,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.51.0", name = "subscribe")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.64.0", name = "subscribe")
     private static native void subscribe$(int p0, int p1, int p2, int p3, int p4, long p5, int p6);
 
     /**
@@ -9049,7 +9195,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.51.0", name = "unsubscribe")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.64.0", name = "unsubscribe")
     private static native void unsubscribe$(long p0, int p1);
 
     /**
@@ -9074,7 +9220,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.51.0", name = "kind-of")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.64.0", name = "kind-of")
     private static native void kindOf$(int p0, int p1, int p2);
 
     /**
@@ -9104,7 +9250,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.51.0", name = "fire")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.64.0", name = "fire")
     private static native void fire$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -9138,7 +9284,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.51.0", name = "fired-kinds")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.64.0", name = "fired-kinds")
     private static native void firedKinds$(int p0);
 
     /**
@@ -9173,7 +9319,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.51.0", name = "take-stages")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.64.0", name = "take-stages")
     private static native void takeStages$(int p0, int p1);
 
     /**
@@ -9207,7 +9353,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.51.0", name = "fire-voice")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.64.0", name = "fire-voice")
     private static native void fireVoice$(int p0, long p1, long p2, int p3, int p4);
 
     /**
@@ -9239,7 +9385,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.51.0", name = "set-armed")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.64.0", name = "set-armed")
     private static native void setArmed$(long p0, int p1, int p2);
 
     /**

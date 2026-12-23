@@ -1191,3 +1191,18 @@ func OnMenuLockEvent(callback uint32, _ uint64, p0 soulshale_events_api.MenuLock
 func OnEntityDyingEvent(callback uint32, _ uint64, p0 []uint8) int32 {
 	return get(callback).(func([]uint8) int32)(p0)
 }
+
+// OnCommandMessageEvent is `on-command-message-event`.
+func OnCommandMessageEvent(callback uint32, _ uint64, p0 []uint8) int32 {
+	return get(callback).(func([]uint8) int32)(p0)
+}
+
+// OnLoadCrossbowEvent is `on-load-crossbow-event`.
+func OnLoadCrossbowEvent(callback uint32, _ uint64, p0 soulshale_events_api.LoadCrossbowEvent) int32 {
+	return get(callback).(func(soulshale_events_api.LoadCrossbowEvent) int32)(p0)
+}
+
+// OnPickupAttemptEvent is `on-pickup-attempt-event`.
+func OnPickupAttemptEvent(callback uint32, _ uint64, p0 soulshale_events_api.PickupAttemptEvent) int32 {
+	return get(callback).(func(soulshale_events_api.PickupAttemptEvent) int32)(p0)
+}

@@ -323,9 +323,9 @@ public final class MenuTargetsApi {
     /**
      * Since 1.2. What a block's menu does before a player sees it, ahead of
      * `MenuTargets::open_target` with the same target and session, which then does
-     * not do it again: asks the block's lock (`MENU_LOCK`) and prepares a crafter's
-     * result (`CRAFT_PREPARE`). The menu open now stays open. `false` when the block
-     * stays locked; the player was told.
+     * not do it again: asks the block's lock (`MENU_LOCK`), rolls its loot table (also a
+     * container entity's) and prepares a crafter's result (`CRAFT_PREPARE`). The menu open
+     * now stays open. `false` when the block stays locked; the player was told.
      */
     public static boolean prepareTarget(soulshale.wit.CoreTypes.Uuid player, soulshale.wit.MenuTargetsApi.MenuTarget target, String name) {
         long m = soulshale.internal.Canon.mark();
