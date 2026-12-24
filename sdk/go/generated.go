@@ -123,6 +123,10 @@ const MobCategoryUndergroundWaterCreature uint32 = 4
 const MobCategoryWaterCreature uint32 = 5
 const MobCategoryWaterAmbient uint32 = 6
 const MobCategoryMisc uint32 = 7
+const UpgradeKindEntity uint32 = 0
+const UpgradeKindBlockEntity uint32 = 1
+const UpgradeKindItem uint32 = 2
+const UpgradeLimitsMaxNbt uint32 = 2097152
 const EntityTypeFlagFireImmune uint32 = 1
 const EntityTypeFlagSummonable uint32 = 2
 const EntityTypeFlagFixedSize uint32 = 4
@@ -303,6 +307,7 @@ const EventTargetHit uint32 = 1327
 const EventBlockDestroy uint32 = 1328
 const EventCompostItem uint32 = 1329
 const EventBlockPhysicsBatch uint32 = 1330
+const EventGrowthBlocks uint32 = 1331
 const EventInventoryOpen uint32 = 1537
 const EventInventoryClick uint32 = 1538
 const EventInventoryDrag uint32 = 1539
@@ -410,12 +415,14 @@ const SubscribeFlagNotSole uint32 = 64
 const SubscribeFlagBatchStops uint32 = 128
 const SubscribeFlagGenuine uint32 = 256
 const SubscribeFlagRested uint32 = 512
+const SubscribeFlagBatchOwn uint32 = 1024
 const ItemFrameActionPlace uint32 = 0
 const ItemFrameActionRemove uint32 = 1
 const ItemFrameActionRotate uint32 = 2
 const PermissionChangeGranted uint32 = 0
 const PermissionChangeRevoked uint32 = 1
 const PermissionChangeExpired uint32 = 2
+const PermissionChangeAnnounced uint32 = 3
 const BucketActionEmpty uint32 = 0
 const BucketActionFill uint32 = 1
 const LoginReasonAllowed uint32 = 0
@@ -682,6 +689,10 @@ const IgniteCauseFireball uint32 = 5
 const IgniteCauseExplosion uint32 = 6
 const IgniteCauseArrow uint32 = 7
 const IgniteCauseEnderCrystal uint32 = 8
+const GrowCauseRandomTick uint32 = 0
+const GrowCausePlayer uint32 = 1
+const GrowCauseDispenser uint32 = 2
+const GrowCausePlugin uint32 = 3
 const TntCauseFire uint32 = 0
 const TntCauseRedstone uint32 = 1
 const TntCausePlayer uint32 = 2
@@ -1270,6 +1281,16 @@ const TeleportFlagVelocityZ uint32 = 128
 const TeleportFlagVelocityRotation uint32 = 256
 const TeleportFlagVehicle uint32 = 512
 const EntityLimitsMaxBoxSide uint32 = 2048
+const EntityLimitsMaxListEntities uint32 = 4096
+const EntityLimitsMaxListBytes uint32 = 16777216
+const EntityLimitsMaxListMemory uint32 = 268435456
+const SpawnListFlagKeepUuids uint32 = 1
+const RemoveListFlagDiscardContents uint32 = 1
+const SpawnResultSpawned uint32 = 0
+const SpawnResultExists uint32 = 1
+const SpawnResultCancelled uint32 = 2
+const SpawnResultNotLoaded uint32 = 3
+const SpawnResultRefused uint32 = 4
 const GoalFlagMove uint32 = 1
 const GoalFlagLook uint32 = 2
 const GoalFlagJump uint32 = 4
@@ -1418,7 +1439,9 @@ const BatchFlagLoad uint32 = 1
 const BatchFlagUpdate uint32 = 2
 const BatchFlagReplaceBlockEntities uint32 = 4
 const ChunkLimitsMaxCaptureBatch uint32 = 4096
+const ChunkLimitsMaxHolds uint32 = 512
 const ChunkRequestFlagGenerate uint32 = 1
+const ChunkRequestFlagHold uint32 = 2
 const HolderEntity uint32 = 1
 const HolderBlock uint32 = 2
 const HolderBlockEntity uint32 = 3
@@ -1589,6 +1612,9 @@ const TrimKeepSpawn uint32 = 5
 const TrimKeepPlayer uint32 = 6
 const TrimKeepUnknownData uint32 = 7
 const TrimKeepUnreadable uint32 = 8
+const TrimKeepLoaded uint32 = 9
+const TrimKeepChanged uint32 = 10
+const TrimKeepMissing uint32 = 11
 const TrimFolderRegion uint32 = 0
 const TrimFolderPoi uint32 = 1
 const TrimFormatAnvil uint32 = 0
@@ -1661,6 +1687,7 @@ const FunctionAccessRestricted uint32 = 2
 const FunctionFlagNested uint32 = 1
 const FunctionFlagConcurrent uint32 = 2
 const CallFlagLater uint32 = 1
+const CallFlagNoWait uint32 = 2
 const PluginKindNative uint32 = 1
 const PluginKindSandboxed uint32 = 2
 const PluginKindHosted uint32 = 3
@@ -2539,6 +2566,11 @@ func OnCompostItem(h func(e *soulshale_events_api.CompostEvent) error, opts ...S
 // OnBlockPhysicsBatch subscribes h to the events of `event::BLOCK_PHYSICS_BATCH`.
 func OnBlockPhysicsBatch(h func(e *soulshale_events_api.PhysicsBatchEvent) error, opts ...SubscribeOption) (uint64, error) {
 	return subscribe(EventBlockPhysicsBatch, packed(unpackPhysicsBatchEvent, changedPhysicsBatchEvent, soulshale_guest_event_changes.ChangedPhysicsBatchEvent, h), opts)
+}
+
+// OnGrowthBlocks subscribes h to the events of `event::GROWTH_BLOCKS`.
+func OnGrowthBlocks(h func(e *soulshale_events_api.GrowthBlocksEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventGrowthBlocks, packed(unpackGrowthBlocksEvent, changedGrowthBlocksEvent, soulshale_guest_event_changes.ChangedGrowthBlocksEvent, h), opts)
 }
 
 // OnInventoryOpen subscribes h to the events of `event::INVENTORY_OPEN`.
@@ -4651,6 +4683,41 @@ func changedGameSignalEvent(a, b *soulshale_events_api.GameSignalEvent) bool {
 		changedVec3(&a.At, &b.At) ||
 		changedUuid(&a.Entity, &b.Entity) ||
 		a.Radius != b.Radius
+}
+
+func unpackGrowthBlocksEvent(r *reader) (v soulshale_events_api.GrowthBlocksEvent) {
+	v.Header = unpackEventHeader(r)
+	v.World = unpackWorldHandle(r)
+	v.Pos = unpackBlockPos(r)
+	v.State = r.u32()
+	v.Player = unpackUuid(r)
+	v.Cause = r.u32()
+	v.Feature = r.str()
+	v.Blocks = make([]soulshale_core_types.BlockPos, r.count())
+	for i1 := range v.Blocks {
+		v.Blocks[i1] = unpackBlockPos(r)
+	}
+	v.States = make([]uint32, r.count())
+	for i1 := range v.States {
+		v.States[i1] = r.u32()
+	}
+	v.Keep = make([]bool, r.count())
+	for i1 := range v.Keep {
+		v.Keep[i1] = r.boolean()
+	}
+	return
+}
+
+func changedGrowthBlocksEvent(a, b *soulshale_events_api.GrowthBlocksEvent) bool {
+	return changedEventHeader(&a.Header, &b.Header) ||
+		changedWorldHandle(&a.World, &b.World) ||
+		changedBlockPos(&a.Pos, &b.Pos) ||
+		a.State != b.State ||
+		changedUuid(&a.Player, &b.Player) ||
+		a.Cause != b.Cause ||
+		changedList(len(a.Blocks), len(b.Blocks), func(i int) bool { return changedBlockPos(&a.Blocks[i], &b.Blocks[i]) }) ||
+		changedList(len(a.States), len(b.States), func(i int) bool { return a.States[i] != b.States[i] }) ||
+		changedList(len(a.Keep), len(b.Keep), func(i int) bool { return a.Keep[i] != b.Keep[i] })
 }
 
 func unpackHandlersEvent(r *reader) (v soulshale_events_api.HandlersEvent) {

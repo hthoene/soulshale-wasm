@@ -544,7 +544,7 @@ static inline void soul_take_bytes(void *state, SoulBytes bytes) {
 /* One attempt of a call: at once with `answer`, else later with `reply`. */
 static inline SoulStatus soul_try(const SoulInterop *interop, SoulPluginId self, SoulContext *ctx, uint64_t function,
                                   SoulBytes request, SoulCallData *answer, const SoulReplySpec *reply, uint64_t *call) {
-    SoulCallRequest spec = { sizeof(SoulCallRequest), 0, function, request };
+    SoulCallRequest spec = { sizeof(SoulCallRequest), 0, function, request, 0 };
     SoulByteSink sink = { sizeof(SoulByteSink), answer, soul_take_bytes };
     if (reply != NULL) {
         return interop->call_later(self, &spec, reply, call);

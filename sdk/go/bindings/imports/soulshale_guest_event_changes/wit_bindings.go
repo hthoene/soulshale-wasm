@@ -6,24 +6,24 @@
 //     soulshale:ai@2.1.0
 //     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:blocks@2.17.0
+//     soulshale:blocks@2.18.0
 //     soulshale:bossbars@2.1.0
-//     soulshale:chunks@2.7.0
-//     soulshale:players@2.27.0
+//     soulshale:chunks@2.8.0
+//     soulshale:players@2.28.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.11.0
-//     soulshale:data@2.8.0
-//     soulshale:entities@2.29.0
-//     soulshale:events@2.68.0
+//     soulshale:commands@2.12.0
+//     soulshale:data@2.9.0
+//     soulshale:entities@2.30.0
+//     soulshale:events@2.71.0
 //     soulshale:fakeplayers@2.1.0
-//     soulshale:interop@2.0.0
-//     soulshale:network@2.6.0
+//     soulshale:interop@2.1.0
+//     soulshale:network@2.7.0
 //     soulshale:services@2.2.0
 //     soulshale:slots@2.15.0
 //     soulshale:lifecycle@2.1.0
 //     soulshale:scoreboard@2.1.0
 //     soulshale:server@2.12.0
-//     soulshale:worlds@2.21.0
+//     soulshale:worlds@2.22.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.11.0
 //     soulshale:menu-targets@2.2.0
@@ -34,7 +34,7 @@
 //     soulshale:raids@2.0.0
 //     soulshale:maps@2.0.0
 //     soulshale:structures@2.1.0
-//     soulshale:trim@2.0.0
+//     soulshale:trim@2.1.0
 //     soulshale:translations@2.0.0
 //     soulshale:guest
 
@@ -147,6 +147,7 @@ type FurnaceExtractEvent = soulshale_events_api.FurnaceExtractEvent
 type GameModeEvent = soulshale_events_api.GameModeEvent
 type GameRuleEvent = soulshale_events_api.GameRuleEvent
 type GameSignalEvent = soulshale_events_api.GameSignalEvent
+type GrowthBlocksEvent = soulshale_events_api.GrowthBlocksEvent
 type HandlersEvent = soulshale_events_api.HandlersEvent
 type HarvestBlockEvent = soulshale_events_api.HarvestBlockEvent
 type HopperSearchEvent = soulshale_events_api.HopperSearchEvent
@@ -3293,5 +3294,66 @@ func ChangedPluginApiEvent(event soulshale_events_api.PluginApiEvent) {
 	utf80 := unsafe.Pointer(unsafe.StringData((event).Plugin))
 	pinner.Pin(utf80)
 	wasm_import_changed_plugin_api_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), uintptr(utf8), uint32(len((event).Name)), uintptr(utf80), uint32(len((event).Plugin)), int32((event).Major), int32((event).Minor))
+
+}
+
+//go:wasmimport soulshale:guest/event-changes changed-growth-blocks-event
+func wasm_import_changed_growth_blocks_event(arg0 uintptr)
+
+func ChangedGrowthBlocksEvent(event soulshale_events_api.GrowthBlocksEvent) {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (56 + 8*4), 8))
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 0)) = int32(((event).Header).Kind)
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)) = int32(((event).Header).Cancelled)
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 8)) = int32(((event).World).Index)
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 12)) = int32(((event).World).Generation)
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 16)) = ((event).Pos).X
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 20)) = ((event).Pos).Y
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 24)) = ((event).Pos).Z
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 28)) = int32((event).State)
+	*(*int64)(unsafe.Add(unsafe.Pointer(returnArea), 32)) = int64(((event).Player).Hi)
+	*(*int64)(unsafe.Add(unsafe.Pointer(returnArea), 40)) = int64(((event).Player).Lo)
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 48)) = int32((event).Cause)
+	utf8 := unsafe.Pointer(unsafe.StringData((event).Feature))
+	pinner.Pin(utf8)
+	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (48 + 2*4))) = uint32(uint32(len((event).Feature)))
+	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (48 + 1*4))) = uint32(uintptr(uintptr(utf8)))
+	slice := (event).Blocks
+	length := uint32(len(slice))
+	result := witRuntime.Allocate(pinner, uintptr(length*12), 4)
+	for index, element := range slice {
+		base := unsafe.Add(result, index*12)
+		*(*int32)(unsafe.Add(unsafe.Pointer(base), 0)) = (element).X
+		*(*int32)(unsafe.Add(unsafe.Pointer(base), 4)) = (element).Y
+		*(*int32)(unsafe.Add(unsafe.Pointer(base), 8)) = (element).Z
+
+	}
+
+	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (48 + 4*4))) = uint32(length)
+	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (48 + 3*4))) = uint32(uintptr(uintptr(result)))
+	data := unsafe.Pointer(unsafe.SliceData((event).States))
+	pinner.Pin(data)
+	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (48 + 6*4))) = uint32(uint32(len((event).States)))
+	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (48 + 5*4))) = uint32(uintptr(uintptr(data)))
+	slice1 := (event).Keep
+	length3 := uint32(len(slice1))
+	result2 := witRuntime.Allocate(pinner, uintptr(length3*1), 1)
+	for index, element := range slice1 {
+		base := unsafe.Add(result2, index*1)
+		var result0 int32
+		if element {
+			result0 = 1
+		} else {
+			result0 = 0
+		}
+		*(*int8)(unsafe.Add(unsafe.Pointer(base), 0)) = int8(result0)
+
+	}
+
+	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (48 + 8*4))) = uint32(length3)
+	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (48 + 7*4))) = uint32(uintptr(uintptr(result2)))
+	wasm_import_changed_growth_blocks_event(returnArea)
 
 }

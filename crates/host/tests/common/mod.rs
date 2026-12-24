@@ -20,8 +20,9 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use soulshale_abi::commands::{CommandArg, CommandInvocation, CommandNode, CommandSpec, Sender};
 use soulshale_abi::events::{
-    BlockDropEvent, FormResponseEvent, LoginEvent, PlayerConfigureEvent, PlayerDeathEvent,
-    PlayerJoinEvent, PlayerTextEvent, ResourcePacksOut, ServerCommandEvent, SubscribeSpec, event,
+    BlockDropEvent, FormResponseEvent, GrowthBlocksEvent, LoginEvent, PlayerConfigureEvent,
+    PlayerDeathEvent, PlayerJoinEvent, PlayerTextEvent, ResourcePacksOut, ServerCommandEvent,
+    SubscribeSpec, event,
 };
 use soulshale_abi::hosting::{ChildPlugin, Hosting};
 use soulshale_abi::lifecycle::Lifecycle;
@@ -1011,6 +1012,29 @@ pub fn block_drop() -> [u8; 2] {
     };
     fire(&raw mut e.header);
     add
+}
+
+/// Three blocks grow: the states they get and which of them the handlers keep.
+pub fn growth_blocks() -> ([u32; 3], [u32; 3]) {
+    let mut states = [1, 2, 3];
+    let mut keep = [1, 1, 1];
+    let blocks = [0, 1, 2].map(|y| BlockPos { x: 0, y, z: 0 });
+    // SAFETY: plain data and pointers, for which zero is valid.
+    let mut e: GrowthBlocksEvent = unsafe { core::mem::zeroed() };
+    e.header.size = soulshale_abi::size_of::<GrowthBlocksEvent>();
+    e.header.kind = event::GROWTH_BLOCKS;
+    e.feature = Str::new("minecraft:oak");
+    e.blocks = Items::new(&blocks);
+    e.states = soulshale_abi::ItemsMut {
+        ptr: states.as_mut_ptr(),
+        len: states.len(),
+    };
+    e.keep = soulshale_abi::ItemsMut {
+        ptr: keep.as_mut_ptr(),
+        len: keep.len(),
+    };
+    fire(&raw mut e.header);
+    (states, keep)
 }
 
 unsafe extern "C" fn to_snbt(_plugin: PluginId, stack: u64, out: *mut StrBuf) -> Status {

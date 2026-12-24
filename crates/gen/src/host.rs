@@ -45,7 +45,7 @@ const COUNTED: &[(&str, &str, &str, &str)] = &[
     (
         "soulshale.events",
         "subscribe",
-        "guard::subscribed(cx.state, w_spec.kind);",
+        "let mut w_spec = w_spec;\n                guard::subscribed(cx.state, &mut w_spec);",
         "",
     ),
     (
@@ -66,6 +66,12 @@ const COUNTED: &[(&str, &str, &str, &str)] = &[
         "set_container_slot",
         ROOM,
         "cx.weigh_slot(w_container, w_slot, w_stack);",
+    ),
+    (
+        "soulshale.structures",
+        "place_begin",
+        ROOM,
+        "cx.weigh_placement(r, w_template);",
     ),
     (
         "soulshale.bedrock",

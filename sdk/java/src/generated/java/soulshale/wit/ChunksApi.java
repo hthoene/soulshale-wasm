@@ -14,7 +14,9 @@ package soulshale.wit;
  * - `batch_flag::UPDATE = 2`
  * - `batch_flag::REPLACE_BLOCK_ENTITIES = 4`
  * - `chunk_limits::MAX_CAPTURE_BATCH = 4096`
+ * - `chunk_limits::MAX_HOLDS = 512`
  * - `chunk_request_flag::GENERATE = 1`
+ * - `chunk_request_flag::HOLD = 2`
  */
 public final class ChunksApi {
     private ChunksApi() {
@@ -191,7 +193,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "state")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.8.0", name = "state")
     private static native void state$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -218,7 +220,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "load")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.8.0", name = "load")
     private static native void load$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -244,7 +246,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "set-force-loaded")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.8.0", name = "set-force-loaded")
     private static native void setForceLoaded$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -269,7 +271,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "set-ticket")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.8.0", name = "set-ticket")
     private static native void setTicket$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -295,7 +297,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "capture")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.8.0", name = "capture")
     private static native void capture$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -325,7 +327,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "capture-nbt")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.8.0", name = "capture-nbt")
     private static native void captureNbt$(long p0, int p1);
 
     /**
@@ -355,7 +357,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "read")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.8.0", name = "read")
     private static native void read$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11);
 
     /**
@@ -490,7 +492,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "write")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.8.0", name = "write")
     private static native void write$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11);
 
     /**
@@ -625,7 +627,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "read-queued")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.8.0", name = "read-queued")
     private static native void readQueued$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11);
 
     /**
@@ -759,7 +761,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "write-queued")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.8.0", name = "write-queued")
     private static native void writeQueued$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11);
 
     /**
@@ -889,7 +891,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "request")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.8.0", name = "request")
     private static native void request$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, long p7, int p8);
 
     /**
@@ -897,7 +899,8 @@ public final class ChunksApi {
      * generates it with `chunk_request_flag::GENERATE`, in its parallel chunk pipeline
      * like the chunks of its players, and `spec.run` runs on the chunk's owner once the
      * request ended. Writes the request's id. `status::INVALID_ARGUMENT` outside the
-     * world's coordinate limits; when refused, `spec.drop` does not run.
+     * world's coordinate limits, `status::LIMIT` for a hold beyond
+     * `chunk_limits::MAX_HOLDS`; when refused, `spec.drop` does not run.
      */
     public static long request(soulshale.wit.CoreTypes.WorldHandle world, int x, int z, int flags, soulshale.wit.ChunksApi.ChunkRequestSpec spec) {
         long m = soulshale.internal.Canon.mark();
@@ -920,7 +923,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "unload")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.8.0", name = "unload")
     private static native void unload$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -952,7 +955,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "is-force-loaded")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.8.0", name = "is-force-loaded")
     private static native void isForceLoaded$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -979,7 +982,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "force-loaded")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.8.0", name = "force-loaded")
     private static native void forceLoaded$(int p0, int p1, int p2);
 
     /**
@@ -1014,7 +1017,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "refresh")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.8.0", name = "refresh")
     private static native void refresh$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -1043,7 +1046,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "structures")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.8.0", name = "structures")
     private static native void structures$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -1098,7 +1101,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "set-inhabited-time")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.8.0", name = "set-inhabited-time")
     private static native void setInhabitedTime$(int p0, int p1, int p2, int p3, long p4, int p5);
 
     /**
@@ -1125,7 +1128,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "light")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.8.0", name = "light")
     private static native void light$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -1156,7 +1159,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "loaded")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.8.0", name = "loaded")
     private static native void loaded$(int p0, int p1, int p2);
 
     /**
@@ -1190,7 +1193,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "capture-queued")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.8.0", name = "capture-queued")
     private static native void captureQueued$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -1244,7 +1247,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "release-capture")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.8.0", name = "release-capture")
     private static native void releaseCapture$(long p0, int p1);
 
     /**
@@ -1269,7 +1272,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "packet-data")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.8.0", name = "packet-data")
     private static native void packetData$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -1302,7 +1305,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "capture-read")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.8.0", name = "capture-read")
     private static native void captureRead$(long p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10);
 
     /**
@@ -1441,6 +1444,36 @@ public final class ChunksApi {
             int t83 = t40 + 32;
             int t84 = org.teavm.interop.Address.fromInt(t83).getInt();
             return new soulshale.wit.ChunksApi.ChunkData(t42, t44, t46, t78, t80, t82, t84);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.8.0", name = "release")
+    private static native void release$(long p0, int p1, int p2);
+
+    /**
+     * Since 1.8. Ends the hold of a `request` with `chunk_request_flag::HOLD`, from any
+     * thread; `request` is the id that call wrote. The world lets go of the chunk between
+     * its ticks: when nothing else keeps it loaded, it unloads after the world's unload
+     * delay, with non-zero `unload` within the next ticks as by `unload` with `save`.
+     * Before the request ended, it goes on and `run` runs, only the hold is gone. Nothing
+     * for an id that holds nothing (any more).
+     */
+    public static void release(long request, boolean unload) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            release$(request, (unload ? 1 : 0), t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
         } finally {
             soulshale.internal.Canon.release(m);
         }

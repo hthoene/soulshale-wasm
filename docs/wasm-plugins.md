@@ -85,6 +85,7 @@ plugin:
 | `services.provide` | Answering as the economy, the groups or the protection other plugins ask |
 | `worlds.manage` | Creating, loading and unloading worlds |
 | `trim.manage` | Removing chunks from a world and putting them back |
+| `trim.delete` | Removing chosen chunks from a world whatever they hold, also what players built. The plugin can put them back with `trim.manage` until their backup is deleted |
 | `data.registries` | Changing registries |
 | `players.kick`, `players.transfer` | Kicking players, sending them to another server |
 | `players.profile` | Changing a player's profile |
@@ -187,9 +188,9 @@ memory. A call that goes over it answers `LIMIT`; nothing is lost:
 
 | What | Limit |
 |---|---|
-| Item stacks, containers, structure templates and chunk captures it holds | As many bytes as its memory limit, and 16,384 at once |
+| Item stacks, containers, structure templates, structures it places in parts and chunk captures it holds | As many bytes as its memory limit, and 16,384 at once |
 | Handlers, tasks and other callbacks | 10,000 at once |
-| Chunks it keeps loaded | 4,096 |
+| Chunks it keeps loaded | 4,096, and 512 held by a request (`HOLD`) |
 | Permission nodes with a default, permission grants | 4,096 each |
 | Commands at once | 1,024 |
 | Open files | 1,024 |

@@ -1749,6 +1749,16 @@ public final class Events {
         return EventSupport.subscribe(Abi.Event.BLOCK_PHYSICS_BATCH, EventSupport.packed(Packing::unpackPhysicsBatchEvent, Packing::changedPhysicsBatchEvent, soulshale.wit.GuestEventChanges::changedPhysicsBatchEvent, handler), priority, flags);
     }
 
+    /** Subscribes {@code handler} to {@code event::GROWTH_BLOCKS} at the normal priority. */
+    public static long onGrowthBlocks(Handler<soulshale.wit.EventsApi.GrowthBlocksEvent> handler) {
+        return onGrowthBlocks(handler, Abi.Priority.NORMAL, 0);
+    }
+
+    /** Subscribes {@code handler} to {@code event::GROWTH_BLOCKS} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
+    public static long onGrowthBlocks(Handler<soulshale.wit.EventsApi.GrowthBlocksEvent> handler, int priority, int flags) {
+        return EventSupport.subscribe(Abi.Event.GROWTH_BLOCKS, EventSupport.packed(Packing::unpackGrowthBlocksEvent, Packing::changedGrowthBlocksEvent, soulshale.wit.GuestEventChanges::changedGrowthBlocksEvent, handler), priority, flags);
+    }
+
     /** Subscribes {@code handler} to {@code event::INVENTORY_OPEN} at the normal priority. */
     public static long onInventoryOpen(Handler<soulshale.wit.EventsApi.MenuEvent> handler) {
         return onInventoryOpen(handler, Abi.Priority.NORMAL, 0);

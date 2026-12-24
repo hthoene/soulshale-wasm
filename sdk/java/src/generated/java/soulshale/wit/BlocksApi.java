@@ -259,7 +259,7 @@ public final class BlocksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.17.0", name = "parse-state")
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "parse-state")
     private static native void parseState$(int p0, int p1, int p2);
 
     /**
@@ -289,7 +289,7 @@ public final class BlocksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.17.0", name = "state-text")
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "state-text")
     private static native void stateText$(int p0, int p1);
 
     /**
@@ -317,7 +317,7 @@ public final class BlocksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.17.0", name = "state-type")
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "state-type")
     private static native void stateType$(int p0, int p1);
 
     /**
@@ -345,7 +345,7 @@ public final class BlocksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.17.0", name = "get")
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "get")
     private static native void get$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -372,7 +372,7 @@ public final class BlocksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.17.0", name = "set")
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "set")
     private static native void set$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7);
 
     /**
@@ -399,7 +399,7 @@ public final class BlocksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.17.0", name = "get-box")
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "get-box")
     private static native void getBox$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9);
 
     /**
@@ -436,7 +436,7 @@ public final class BlocksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.17.0", name = "set-box")
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "set-box")
     private static native void setBox$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11);
 
     /**
@@ -475,7 +475,7 @@ public final class BlocksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.17.0", name = "entity-nbt")
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "entity-nbt")
     private static native void entityNbt$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -503,7 +503,7 @@ public final class BlocksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.17.0", name = "merge-entity-nbt")
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "merge-entity-nbt")
     private static native void mergeEntityNbt$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7);
 
     /**
@@ -534,7 +534,7 @@ public final class BlocksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.17.0", name = "biome")
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "biome")
     private static native void biome$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -561,7 +561,7 @@ public final class BlocksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.17.0", name = "set-biome")
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "set-biome")
     private static native void setBiome$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9);
 
     /**
@@ -587,7 +587,7 @@ public final class BlocksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.17.0", name = "light")
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "light")
     private static native void light$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -618,7 +618,7 @@ public final class BlocksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.17.0", name = "destroy")
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "destroy")
     private static native void destroy$(int p0, int p1, int p2, int p3, int p4, long p5, long p6, long p7, int p8, int p9);
 
     /**
@@ -648,7 +648,7 @@ public final class BlocksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.17.0", name = "drops")
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "drops")
     private static native void drops$(int p0, int p1, int p2, int p3, int p4, long p5, long p6, long p7, int p8);
 
     /**
@@ -684,7 +684,7 @@ public final class BlocksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.17.0", name = "signal")
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "signal")
     private static native void signal$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7);
 
     /**
@@ -712,7 +712,7 @@ public final class BlocksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.17.0", name = "bone-meal")
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "bone-meal")
     private static native void boneMeal$(int p0, int p1, int p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -740,7 +740,7 @@ public final class BlocksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.17.0", name = "tick-block")
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "tick-block")
     private static native void tickBlock$(int p0, int p1, int p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -765,7 +765,7 @@ public final class BlocksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.17.0", name = "can-survive")
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "can-survive")
     private static native void canSurvive$(int p0, int p1, int p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -793,7 +793,7 @@ public final class BlocksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.17.0", name = "ring-bell")
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "ring-bell")
     private static native void ringBell$(int p0, int p1, int p2, int p3, int p4, long p5, long p6, int p7, int p8);
 
     /**
@@ -822,7 +822,7 @@ public final class BlocksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.17.0", name = "bell")
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "bell")
     private static native void bell$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -858,7 +858,7 @@ public final class BlocksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.17.0", name = "release-bees")
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "release-bees")
     private static native void releaseBees$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -899,7 +899,7 @@ public final class BlocksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.17.0", name = "add-bee")
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "add-bee")
     private static native void addBee$(int p0, int p1, int p2, int p3, int p4, long p5, long p6, int p7);
 
     /**
@@ -929,7 +929,7 @@ public final class BlocksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.17.0", name = "face-sturdy")
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "face-sturdy")
     private static native void faceSturdy$(int p0, int p1, int p2, int p3);
 
     /**
@@ -958,7 +958,7 @@ public final class BlocksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.17.0", name = "state-shape")
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "state-shape")
     private static native void stateShape$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -1011,7 +1011,7 @@ public final class BlocksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.17.0", name = "dispense")
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "dispense")
     private static native void dispense$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -1040,7 +1040,7 @@ public final class BlocksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.17.0", name = "stop-jukebox")
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "stop-jukebox")
     private static native void stopJukebox$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -1068,7 +1068,7 @@ public final class BlocksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.17.0", name = "destroy-progress")
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "destroy-progress")
     private static native void destroyProgress$(int p0, int p1, int p2, int p3, int p4, long p5, long p6, int p7);
 
     /**
@@ -1097,7 +1097,7 @@ public final class BlocksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.17.0", name = "is-suffocating")
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "is-suffocating")
     private static native void isSuffocating$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -1125,7 +1125,7 @@ public final class BlocksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.17.0", name = "prop")
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "prop")
     private static native void prop$(int p0, int p1, int p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -1178,7 +1178,7 @@ public final class BlocksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.17.0", name = "set-prop")
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "set-prop")
     private static native void setProp$(int p0, int p1);
 
     /**
@@ -1244,7 +1244,7 @@ public final class BlocksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.17.0", name = "act")
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "act")
     private static native void act$(int p0, int p1, int p2, int p3, int p4, int p5, long p6, long p7, long p8, int p9, int p10, int p11, int p12, int p13, int p14);
 
     /**
@@ -1298,7 +1298,7 @@ public final class BlocksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.17.0", name = "read-key")
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "read-key")
     private static native void readKey$(int p0, int p1, int p2);
 
     /**
@@ -1332,7 +1332,7 @@ public final class BlocksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.17.0", name = "heights")
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "heights")
     private static native void heights$(int p0, int p1, int p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -1372,7 +1372,7 @@ public final class BlocksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.17.0", name = "data")
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "data")
     private static native void data$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7);
 
     /**
@@ -1415,7 +1415,7 @@ public final class BlocksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.17.0", name = "set-data")
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "set-data")
     private static native void setData$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10);
 
     /**
@@ -1445,7 +1445,7 @@ public final class BlocksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.17.0", name = "remove-data")
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "remove-data")
     private static native void removeData$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7);
 
     /**
@@ -1473,7 +1473,7 @@ public final class BlocksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.17.0", name = "data-keys")
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "data-keys")
     private static native void dataKeys$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -1507,7 +1507,7 @@ public final class BlocksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.17.0", name = "entity-nbt-bytes")
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "entity-nbt-bytes")
     private static native void entityNbtBytes$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -1535,7 +1535,7 @@ public final class BlocksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.17.0", name = "merge-entity-nbt-bytes")
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "merge-entity-nbt-bytes")
     private static native void mergeEntityNbtBytes$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7);
 
     /**
@@ -1563,7 +1563,7 @@ public final class BlocksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.17.0", name = "update-state")
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "update-state")
     private static native void updateState$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11, int p12, int p13);
 
     /**
@@ -1605,7 +1605,7 @@ public final class BlocksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.17.0", name = "state-outline")
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "state-outline")
     private static native void stateOutline$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -1658,7 +1658,7 @@ public final class BlocksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.17.0", name = "transform-states")
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "transform-states")
     private static native void transformStates$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -1705,6 +1705,48 @@ public final class BlocksApi {
                 t18[t19] = org.teavm.interop.Address.fromInt(t20).getInt();
             }
             return t18;
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:blocks/api@2.18.0", name = "upgrade-state")
+    private static native void upgradeState$(int p0, int p1, int p2, int p3);
+
+    /**
+     * Since 1.18. The state this server has for the text of a block state saved with an
+     * older data version (`minecraft:stone[variant=granite]`), with all properties as that
+     * version saved them. Properties the block no longer has are ignored, missing ones get
+     * their default, as Vanilla reads saved states.
+     *
+     * `status::NOT_FOUND`: valid text, but there is no such block now.
+     * `status::INVALID_ARGUMENT`: no block state text (`name` or
+     * `name[key=value,key=value]`; without a namespace `minecraft`).
+     * `status::UNSUPPORTED`: a data version below 1139 (Minecraft 1.12) or above the
+     * server's. `status::LIMIT`: more than 4096 bytes. The form is checked alike for
+     * every data version.
+     *
+     * The number is valid until the server stops, like every `BlockState`: on disk
+     * belongs the text, with the data version (`Data::game`). Any thread; also in `load`.
+     */
+    public static int upgradeState(int dataVersion, String text) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.string(text);
+            int t2 = soulshale.internal.Canon.length;
+            int t3 = soulshale.internal.Canon.alloc(16, 4);
+            upgradeState$(dataVersion, t1, t2, t3);
+            if (org.teavm.interop.Address.fromInt(t3).getByte() != 0) {
+                int t4 = t3 + 4;
+                int t5 = t4 + 0;
+                int t6 = org.teavm.interop.Address.fromInt(t5).getInt();
+                int t7 = t4 + 4;
+                String t8 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t7).getInt(), org.teavm.interop.Address.fromInt(t7 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t9 = new soulshale.wit.CoreTypes.Error(t6, t8);
+                throw new soulshale.SoulshaleException(t9.code, t9.message);
+            }
+            int t10 = t3 + 4;
+            return org.teavm.interop.Address.fromInt(t10).getInt();
         } finally {
             soulshale.internal.Canon.release(m);
         }

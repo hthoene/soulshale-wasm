@@ -82,6 +82,8 @@ pub const DANGEROUS: &[(&str, &str, &str)] = &[
     ("soulshale.trim", "run_remove", "trim.manage"),
     ("soulshale.trim", "remove", "trim.manage"),
     ("soulshale.trim", "restore", "trim.manage"),
+    // Chunks whatever they hold, with players' buildings.
+    ("soulshale.trim", "remove_chosen", "trim.delete"),
     ("soulshale.trim", "backup", "trim.manage"),
     ("soulshale.slots", "player_data", "players.storage"),
     ("soulshale.network", "subscribe_http", "network.http"),
@@ -176,6 +178,7 @@ pub const GUARDED: &[Guarded] = &[
     data(ENTITIES, "merge_nbt_bytes", &["nbt"], "nbt_command"),
     data(ENTITIES, "load_nbt_bytes", &["nbt"], "nbt_command"),
     data(ENTITIES, "spawn", &["spec.nbt"], "snbt_command"),
+    data(ENTITIES, "spawn_list", &["entities"], "nbt_command"),
     data(ENTITIES, "spawn_prepared", &["spec.nbt"], "snbt_command"),
     data(ENTITIES, "drop_slot", &["spec.nbt"], "snbt_command"),
     data(ENTITIES, "act", &["spec.data"], "snbt_command"),

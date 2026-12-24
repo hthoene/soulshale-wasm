@@ -26,6 +26,9 @@ const STACK: usize = 0;
 const CONTAINER: usize = 1;
 const CAPTURE: usize = 2;
 const TEMPLATE: usize = 3;
+const PLACEMENT: usize = 4;
+// A new kind needs its bytes in `host_bytes`.
+const _: () = assert!(crate::glue::HANDLE_KINDS.len() == 5);
 
 /// A chunk a guest keeps loaded: the world's index and the chunk's place.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -74,6 +77,8 @@ impl Cx<'_> {
             STACK => 128 + self.stack_bytes(host),
             CONTAINER => 4 << 10,
             CAPTURE => 64 << 10,
+            // What it places, by `weigh_placement`.
+            PLACEMENT => 0,
             _ => self.template_bytes(host),
         }
     }
@@ -150,6 +155,14 @@ impl Cx<'_> {
             let bytes = self.host_bytes(STACK, host);
             self.state.handles.weigh(id, bytes);
         }
+    }
+
+    /// Counts a placement like its template, which it keeps when the guest releases that.
+    pub fn weigh_placement(&mut self, placement: u64, template: u64) {
+        let bytes = self
+            .template(template)
+            .map_or(0, |t| self.template_bytes(t));
+        self.state.handles.weigh(placement, bytes);
     }
 
     /// Counts the stack put into a slot of a container of the guest.

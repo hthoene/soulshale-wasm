@@ -1237,3 +1237,8 @@ func OnHandlersEvent(callback uint32, _ uint64, p0 []uint8) int32 {
 func OnPluginApiEvent(callback uint32, _ uint64, p0 []uint8) int32 {
 	return get(callback).(func([]uint8) int32)(p0)
 }
+
+// OnGrowthBlocksEvent is `on-growth-blocks-event`.
+func OnGrowthBlocksEvent(callback uint32, _ uint64, p0 []uint8) int32 {
+	return get(callback).(func([]uint8) int32)(p0)
+}

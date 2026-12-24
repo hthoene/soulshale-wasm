@@ -24,6 +24,9 @@ package soulshale.wit;
  * - `trim_keep::PLAYER = 6`
  * - `trim_keep::UNKNOWN_DATA = 7`
  * - `trim_keep::UNREADABLE = 8`
+ * - `trim_keep::LOADED = 9`
+ * - `trim_keep::CHANGED = 10`
+ * - `trim_keep::MISSING = 11`
  * - `trim_folder::REGION = 0`
  * - `trim_folder::POI = 1`
  * - `trim_format::ANVIL = 0`
@@ -337,7 +340,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.0.0", name = "world")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.1.0", name = "world")
     private static native void world$(int p0, int p1, int p2);
 
     /**
@@ -374,7 +377,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.0.0", name = "generator")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.1.0", name = "generator")
     private static native void generator$(int p0, int p1, int p2);
 
     /**
@@ -402,7 +405,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.0.0", name = "dimension")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.1.0", name = "dimension")
     private static native void dimension$(int p0, int p1, int p2);
 
     /**
@@ -430,7 +433,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.0.0", name = "regions")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.1.0", name = "regions")
     private static native void regions$(int p0, int p1, int p2, int p3);
 
     /**
@@ -468,7 +471,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.0.0", name = "scan-region")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.1.0", name = "scan-region")
     private static native void scanRegion$(int p0, int p1, int p2, int p3, long p4, int p5);
 
     /**
@@ -516,7 +519,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.0.0", name = "places")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.1.0", name = "places")
     private static native void places$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -561,7 +564,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.0.0", name = "poi-places")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.1.0", name = "poi-places")
     private static native void poiPlaces$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -604,11 +607,14 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.0.0", name = "run-create")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.1.0", name = "run-create")
     private static native void runCreate$(int p0, int p1, int p2);
 
     /**
-     * Makes a new trim in the world's undo store and writes its id.
+     * Makes a new trim in the world's undo store and writes its id. It belongs to the
+     * plugin: for any other plugin it is not in `Trim::runs` and every function answers
+     * `status::NOT_FOUND`. Trims of servers before 1.1 belong to nobody and are
+     * everybody's.
      */
     public static String runCreate(soulshale.wit.CoreTypes.WorldHandle world) {
         long m = soulshale.internal.Canon.mark();
@@ -631,7 +637,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.0.0", name = "runs")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.1.0", name = "runs")
     private static native void runs$(int p0, int p1, int p2);
 
     /**
@@ -659,7 +665,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.0.0", name = "run-info")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.1.0", name = "run-info")
     private static native void runInfo$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -692,7 +698,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.0.0", name = "run-read")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.1.0", name = "run-read")
     private static native void runRead$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -721,12 +727,12 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.0.0", name = "run-write")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.1.0", name = "run-write")
     private static native void runWrite$(int p0, int p1, int p2, int p3, int p4, int p5, int p6);
 
     /**
      * Replaces a trim's `run.json` atomically with a JSON object (at most 64 MiB); the
-     * server keeps its own keys in it (`format`). `status::INVALID_ARGUMENT` for anything
+     * server keeps its own keys in it (`format`, `plugin`). `status::INVALID_ARGUMENT` for anything
      * but a JSON object.
      */
     public static void runWrite(soulshale.wit.CoreTypes.WorldHandle world, String run, byte[] json) {
@@ -752,7 +758,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.0.0", name = "run-remove")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.1.0", name = "run-remove")
     private static native void runRemove$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -779,7 +785,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.0.0", name = "remove")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.1.0", name = "remove")
     private static native void remove$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, long p8, int p9);
 
     /**
@@ -842,7 +848,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.0.0", name = "undo-files")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.1.0", name = "undo-files")
     private static native void undoFiles$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -871,12 +877,13 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.0.0", name = "restore")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.1.0", name = "restore")
     private static native void restore$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
      * Puts back the chunks of undo file `index` of trim `run` where the world holds none
-     * now, on the world's owner, where they are not loaded and have no player near.
+     * now, on the world's owner, where they are not loaded and have no player near. Each
+     * comes back once: the file does not hold it any more afterwards.
      * `status::ERROR` when the world's format changed since the trim.
      */
     public static soulshale.wit.TrimApi.TrimRestored restore(soulshale.wit.CoreTypes.WorldHandle world, String run, int index) {
@@ -910,7 +917,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.0.0", name = "backup")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.1.0", name = "backup")
     private static native void backup$(int p0, int p1, int p2);
 
     /**
@@ -940,7 +947,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.0.0", name = "busy")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.1.0", name = "busy")
     private static native void busy$(int p0);
 
     /**
@@ -962,6 +969,81 @@ public final class TrimApi {
             }
             int t8 = t1 + 4;
             return (org.teavm.interop.Address.fromInt(t8).getByte() != 0);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.1.0", name = "remove-chosen")
+    private static native void removeChosen$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7);
+
+    /**
+     * Since 1.1. Removes `chunks` (packed as in `Trim::remove`, all of one region, at most
+     * 1024) into trim `run` because an operator chose them, whatever they hold: buildings,
+     * containers, entities of players. Loaded chunks no ticket keeps are saved and unloaded
+     * first; then the chunk, entity and POI records go as in `Trim::remove`, into the
+     * undo store before anything is deleted.
+     *
+     * `results` (as many as `chunks`) gets a `trim_keep` for each chunk:
+     * `trim_keep::NONE` when it was removed, else `trim_keep::PLAYER` (within the view
+     * distance and two chunks), `trim_keep::LOADED`, `trim_keep::CHANGED`,
+     * `trim_keep::MISSING` or `trim_keep::UNREADABLE`. It has no meaning when
+     * `TrimRemoved::gone` is set: the chunks may be in the world, in the undo store or in
+     * both.
+     *
+     * The server asks nobody: a command that calls this needs a permission of its own and a
+     * confirmation that shows the number of chunks. Beds, last positions of players, lit
+     * portals and lodestones are not protected (`Trim::places`, `Trim::poi_places` name
+     * them). `status::INVALID_ARGUMENT` as for `Trim::remove`, and for a chunk named
+     * twice or `results` of another length.
+     *
+     * A filled list's parameter is its capacity; the list comes back in the result.
+     */
+    public static soulshale.Tuple2<int[], soulshale.wit.TrimApi.TrimRemoved> removeChosen(soulshale.wit.CoreTypes.WorldHandle world, String run, long[] chunks, int results) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.string(run);
+            int t2 = soulshale.internal.Canon.length;
+            long[] t4 = chunks;
+            int t5 = t4 == null ? 0 : t4.length;
+            int t3 = soulshale.internal.Canon.alloc(t5 * 8, 8);
+            for (int t6 = 0; t6 < t5; t6++) {
+                long t7 = t4[t6];
+                int t8 = t3 + t6 * 8;
+                org.teavm.interop.Address.fromInt(t8).putLong(t7);
+            }
+            soulshale.internal.Canon.length = t5;
+            int t9 = soulshale.internal.Canon.length;
+            int t10 = soulshale.internal.Canon.alloc(40, 8);
+            removeChosen$(world.index, world.generation, t1, t2, t3, t9, results, t10);
+            if (org.teavm.interop.Address.fromInt(t10).getByte() != 0) {
+                int t11 = t10 + 8;
+                int t12 = t11 + 0;
+                int t13 = org.teavm.interop.Address.fromInt(t12).getInt();
+                int t14 = t11 + 4;
+                String t15 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t14).getInt(), org.teavm.interop.Address.fromInt(t14 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t16 = new soulshale.wit.CoreTypes.Error(t13, t15);
+                throw new soulshale.SoulshaleException(t16.code, t16.message);
+            }
+            int t17 = t10 + 8;
+            int t18 = t17 + 0;
+            int t19 = org.teavm.interop.Address.fromInt(t18).getInt();
+            int t20 = soulshale.internal.Canon.count(org.teavm.interop.Address.fromInt(t18 + 4).getInt());
+            int[] t21 = new int[t20];
+            for (int t22 = 0; t22 < t20; t22++) {
+                int t23 = t19 + t22 * 4;
+                t21[t22] = org.teavm.interop.Address.fromInt(t23).getInt();
+            }
+            int[] t24 = t21;
+            int t25 = t17 + 8;
+            int t26 = t25 + 0;
+            long t27 = org.teavm.interop.Address.fromInt(t26).getLong();
+            int t28 = t25 + 8;
+            long t29 = org.teavm.interop.Address.fromInt(t28).getLong();
+            int t30 = t25 + 16;
+            boolean t31 = (org.teavm.interop.Address.fromInt(t30).getByte() != 0);
+            soulshale.wit.TrimApi.TrimRemoved t32 = new soulshale.wit.TrimApi.TrimRemoved(t27, t29, t31);
+            return new soulshale.Tuple2<int[], soulshale.wit.TrimApi.TrimRemoved>(t24, t32);
         } finally {
             soulshale.internal.Canon.release(m);
         }
