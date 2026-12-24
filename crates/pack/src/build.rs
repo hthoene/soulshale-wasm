@@ -41,7 +41,7 @@ fn table(file: &Path) -> Result<Option<toml::Table>, String> {
     }
     std::fs::read_to_string(file)
         .map_err(|e| e.to_string())
-        .and_then(|text| text.parse().map_err(|e| format!("{e}")))
+        .and_then(|text| soulshale_wasm_manifest::table(&text))
         .map(Some)
         .map_err(|e| format!("{}: {e}", file.display()))
 }

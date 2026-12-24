@@ -8,6 +8,10 @@
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
+mod read;
+
+pub use read::{place, table};
+
 mod caps {
     include!(concat!(env!("OUT_DIR"), "/caps.rs"));
 }
@@ -157,7 +161,7 @@ impl Manifest {
     /// # Errors
     /// Invalid TOML, an invalid id, or a field of the wrong type.
     pub fn parse(text: &str) -> Result<Manifest, String> {
-        let table: toml::Table = text.parse().map_err(|e| format!("{e}"))?;
+        let table = table(text)?;
         let id = string(&table, "id");
         check_id(&id)?;
         let mut api = BTreeMap::new();
