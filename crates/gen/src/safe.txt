@@ -18,11 +18,12 @@ soulshale.blocks: destroy_progress dispense drops entity_nbt entity_nbt_bytes fa
 soulshale.blocks: get_box heights is_suffocating light
 soulshale.blocks: parse_state prop read_key release_bees remove_data ring_bell set set_biome
 soulshale.blocks: set_box set_data set_prop signal state_outline state_shape state_text state_type
-soulshale.blocks: stop_jukebox tick_block transform_states
+soulshale.blocks: stop_jukebox tick_block transform_states upgrade_state
 soulshale.bossbars: create entity_bar get info list remove set set_entity_bar set_entity_bar_name
 soulshale.bossbars: set_name show show_entity_bar
 soulshale.chunks: capture capture_nbt capture_read capture_queued force_loaded is_force_loaded light load
-soulshale.chunks: loaded packet_data read read_queued refresh release_capture request set_force_loaded
+soulshale.chunks: loaded packet_data read read_queued refresh release release_capture request
+soulshale.chunks: set_force_loaded
 soulshale.chunks: set_inhabited_time set_ticket state structures unload
 soulshale.client: animate bar_create bar_release bar_set bar_show block_damage board_create
 soulshale.client: board_display board_objective board_objective_remove board_release board_score
@@ -32,18 +33,18 @@ soulshale.client: fake_move fake_remove fake_show fake_spawn hide_effect level_e
 soulshale.client: map_update server_links set_border show_block_entity show_effect
 soulshale.client: show_experience show_health show_op_level show_screen tab_entry
 soulshale.client: tab_listed tab_remove
-soulshale.commands: add has_permission permission_state remove revoke server_commands storage
+soulshale.commands: add has_permission permission_state permissions_changed remove revoke server_commands storage
 soulshale.commands: storage_keys taken_commands update
 soulshale.data: attribute block_state_info block_type config_bool config_float config_int
 soulshale.data: config_load config_save config_set config_string config_toml data_pack_dir
 soulshale.data: data_packs entity_type game item_type key key_name registry_entries registry_entry
-soulshale.data: registry_tags server_rule tag_entries
+soulshale.data: registry_tags server_rule tag_entries upgrade_biome upgrade_nbt
 soulshale.entities: add_effect add_modifier all_into attribute damage data data_keys
 soulshale.entities: discard_prepared dismount get get_many in_box in_box_into kind
 soulshale.entities: location modifiers mount move_now name nbt nbt_bytes
 soulshale.entities: near passengers prepare_mob prepared_attribute prepared_data prepared_property
-soulshale.entities: prepared_slot register_attribute remove remove_data remove_effect
-soulshale.entities: remove_modifier set set_attribute_base set_data set_name set_prepared_base
+soulshale.entities: prepared_slot read_box register_attribute remove remove_data remove_effect
+soulshale.entities: remove_list remove_modifier set set_attribute_base set_data set_name set_prepared_base
 soulshale.entities: set_prepared_property set_prepared_slot set_velocity
 soulshale.entities: teleport teleport_with touch_attribute vehicle velocity viewers watch_removal
 soulshale.events: fire fire_voice fired_kinds has_handlers kind_of publish set_armed subscribe
@@ -66,9 +67,9 @@ soulshale.maps: colors create holders info set_info set_plugin_drawn
 soulshale.menu_storage: attach deposits restore restore_saved track
 soulshale.menu_targets: close_remote close_target identity open_remote open_target prepare_target
 soulshale.menu_targets: unlocks
-soulshale.network: decode encode http_close http_write packet_id packet_name protocol_version
+soulshale.network: connection_mods decode encode http_close http_write packet_id packet_name protocol_version
 soulshale.network: register_channel unsubscribe unsubscribe_http unsubscribe_transactions
-soulshale.players: advancement_done can_see chat clear_dialog click_callback client cooldown
+soulshale.players: advancement_done can_see chat clear_dialog click_callback client client_mods cooldown
 soulshale.players: delete_chat display_name find find_known hidden_by_default hidden_from info
 soulshale.players: item_use_hand known list_name load_data lookup_profile move_now move_to name
 soulshale.players: online open_book open_merchant open_sign play_sound play_times
@@ -110,7 +111,7 @@ soulshale.worlds: set_border set_clock set_game_rule set_plugin_data set_prop
 soulshale.worlds: set_simulation_distance set_spawn set_spawn_flags set_spawn_limit
 soulshale.worlds: set_ticks_per_spawn set_time set_view_distance set_weather simulation_distance
 soulshale.worlds: sky_darken spawn spawn_flags spawn_limit strike_lightning structure_at
-soulshale.worlds: ticks_per_spawn time view_distance weather
+soulshale.worlds: tick_time_left ticks_per_spawn time view_distance weather
 events: AdvancementEvent.message_out BlockBreakBlockEvent.drops_out BlockDropEvent.drops_out
 events: BrewEvent.results_out CommandMessageEvent.message_out DispenseEntityEvent.drops_out EditBookEvent.book_out
 events: EntityDropsEvent.drops_out EntityDyingEvent.drops_out GameRuleEvent.value_out
@@ -126,6 +127,8 @@ events: EnchantEvent.enchantments_out PlayerDeathEvent.drops_out PlayerDeathEven
 later: DispenseEvent.velocity
 later: BlockChangeEvent.source BlockDropEvent.add BlockDropEvent.entities ClickEvent.action ClientInfo.handshake_host
 later: CompostEvent.levels CraftEvent.action CraftPrepareEvent.flags DensityInstance.key
+later: EntityDamageEvent.has_source EntityDamageEvent.source EntityDamageEvent.source_state
+later: IgniteEvent.has_source IgniteEvent.source
 later: DragEvent.rest DragEvent.results EnchantEvent.button EntityDamageEvent.last_hurt GenWorld.uid
 later: InteractEvent.refused LoginEvent.handshake_host PhysicsBatchEvent.changed PhysicsBatchEvent.fired
 later: PickupEvent.animation PlayerDeathEvent.drops PlayerDeathEvent.experience

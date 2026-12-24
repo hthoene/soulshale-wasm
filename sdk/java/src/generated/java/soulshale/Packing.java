@@ -1640,6 +1640,42 @@ final class Packing {
             || a.radius != b.radius;
     }
 
+    static soulshale.wit.EventsApi.GrowthBlocksEvent unpackGrowthBlocksEvent(Reader r) {
+        soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
+        soulshale.wit.CoreTypes.WorldHandle f1 = unpackWorldHandle(r);
+        soulshale.wit.CoreTypes.BlockPos f2 = unpackBlockPos(r);
+        int f3 = r.s32();
+        soulshale.wit.CoreTypes.Uuid f4 = unpackUuid(r);
+        int f5 = r.s32();
+        String f6 = r.str();
+        int nf7 = r.count();
+        java.util.ArrayList<soulshale.wit.CoreTypes.BlockPos> f7 = new java.util.ArrayList<>(nf7);
+        for (int i = 0; i < nf7; i++) {
+            f7.add(unpackBlockPos(r));
+        }
+        int[] f8 = new int[r.count()];
+        for (int i = 0; i < f8.length; i++) {
+            f8[i] = r.s32();
+        }
+        boolean[] f9 = new boolean[r.count()];
+        for (int i = 0; i < f9.length; i++) {
+            f9[i] = r.bool();
+        }
+        return new soulshale.wit.EventsApi.GrowthBlocksEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8, f9);
+    }
+
+    static boolean changedGrowthBlocksEvent(soulshale.wit.EventsApi.GrowthBlocksEvent a, soulshale.wit.EventsApi.GrowthBlocksEvent b) {
+        return changedEventHeader(a.header, b.header)
+            || changedWorldHandle(a.world, b.world)
+            || changedBlockPos(a.pos, b.pos)
+            || a.state != b.state
+            || changedUuid(a.player, b.player)
+            || a.cause != b.cause
+            || EventSupport.changedList(a.blocks, b.blocks, (x, y) -> changedBlockPos(x, y))
+            || !java.util.Arrays.equals(a.states, b.states)
+            || !java.util.Arrays.equals(a.keep, b.keep);
+    }
+
     static soulshale.wit.EventsApi.HandlersEvent unpackHandlersEvent(Reader r) {
         soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
         int f1 = r.s32();

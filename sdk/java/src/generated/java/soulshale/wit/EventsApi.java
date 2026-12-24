@@ -182,6 +182,7 @@ package soulshale.wit;
  * - `event::BLOCK_DESTROY = 1328`
  * - `event::COMPOST_ITEM = 1329`
  * - `event::BLOCK_PHYSICS_BATCH = 1330`
+ * - `event::GROWTH_BLOCKS = 1331`
  * - `event::INVENTORY_OPEN = 1537`
  * - `event::INVENTORY_CLICK = 1538`
  * - `event::INVENTORY_DRAG = 1539`
@@ -289,12 +290,14 @@ package soulshale.wit;
  * - `subscribe_flag::BATCH_STOPS = 128`
  * - `subscribe_flag::GENUINE = 256`
  * - `subscribe_flag::RESTED = 512`
+ * - `subscribe_flag::BATCH_OWN = 1024`
  * - `item_frame_action::PLACE = 0`
  * - `item_frame_action::REMOVE = 1`
  * - `item_frame_action::ROTATE = 2`
  * - `permission_change::GRANTED = 0`
  * - `permission_change::REVOKED = 1`
  * - `permission_change::EXPIRED = 2`
+ * - `permission_change::ANNOUNCED = 3`
  * - `bucket_action::EMPTY = 0`
  * - `bucket_action::FILL = 1`
  * - `login_reason::ALLOWED = 0`
@@ -561,6 +564,10 @@ package soulshale.wit;
  * - `ignite_cause::EXPLOSION = 6`
  * - `ignite_cause::ARROW = 7`
  * - `ignite_cause::ENDER_CRYSTAL = 8`
+ * - `grow_cause::RANDOM_TICK = 0`
+ * - `grow_cause::PLAYER = 1`
+ * - `grow_cause::DISPENSER = 2`
+ * - `grow_cause::PLUGIN = 3`
  * - `tnt_cause::FIRE = 0`
  * - `tnt_cause::REDSTONE = 1`
  * - `tnt_cause::PLAYER = 2`
@@ -4475,6 +4482,78 @@ public final class EventsApi {
     }
 
     /**
+     * `GROWTH_BLOCKS`. Since 1.71.
+     */
+    public static final class GrowthBlocksEvent {
+        /**
+         * Header; cancellable: nothing grows. A player keeps the bone meal, a dispenser uses
+         * it up.
+         */
+        public soulshale.wit.CoreTypes.EventHeader header;
+        /**
+         * The world.
+         */
+        public soulshale.wit.CoreTypes.WorldHandle world;
+        /**
+         * The sapling, mushroom or fungus, or the block bone meal was used on; for a
+         * dispenser the block or water in front of it.
+         */
+        public soulshale.wit.CoreTypes.BlockPos pos;
+        /**
+         * Its state.
+         */
+        public int state;
+        /**
+         * The player that used bone meal (`Uuid::NIL` for none).
+         */
+        public soulshale.wit.CoreTypes.Uuid player;
+        /**
+         * One of `grow_cause`.
+         */
+        public int cause;
+        /**
+         * The tree, huge mushroom or huge fungus that grows, e.g. `minecraft:fancy_oak`;
+         * empty for everything else (also for a sapling that only gets older).
+         */
+        public String feature;
+        /**
+         * The blocks that change, each once, in the order they are first set: the plants,
+         * the saplings and the ground they change.
+         */
+        public java.util.List<soulshale.wit.CoreTypes.BlockPos> blocks;
+        /**
+         * The state each of `blocks` gets; changeable. A state that does not exist is
+         * ignored. Neighbour updates may still adapt it, as after any change of a block.
+         */
+        public int[] states;
+        /**
+         * Per block: 1 changes it; a handler sets 0 to leave it as it is. Every block
+         * stands alone: the other half of a double plant or the vine below is an entry of
+         * its own, and what cannot stand without a block left out breaks by the normal
+         * rules.
+         */
+        public boolean[] keep;
+
+        /** A record of zero values. */
+        public GrowthBlocksEvent() {
+        }
+
+        /** A record of these values. */
+        public GrowthBlocksEvent(soulshale.wit.CoreTypes.EventHeader header, soulshale.wit.CoreTypes.WorldHandle world, soulshale.wit.CoreTypes.BlockPos pos, int state, soulshale.wit.CoreTypes.Uuid player, int cause, String feature, java.util.List<soulshale.wit.CoreTypes.BlockPos> blocks, int[] states, boolean[] keep) {
+            this.header = header;
+            this.world = world;
+            this.pos = pos;
+            this.state = state;
+            this.player = player;
+            this.cause = cause;
+            this.feature = feature;
+            this.blocks = blocks;
+            this.states = states;
+            this.keep = keep;
+        }
+    }
+
+    /**
      * `HANDLERS_CHANGED`. Since 1.66.
      */
     public static final class HandlersEvent {
@@ -5154,7 +5233,8 @@ public final class EventsApi {
          */
         public soulshale.wit.CoreTypes.WorldHandle world;
         /**
-         * The bolt (not in the world yet).
+         * The bolt, not in the world yet. Since 1.70 always given, and its properties can be
+         * read and changed (the player who caused it, its flashes).
          */
         public soulshale.wit.CoreTypes.Uuid bolt;
         /**
@@ -5688,7 +5768,8 @@ public final class EventsApi {
          */
         public soulshale.wit.CoreTypes.Uuid player;
         /**
-         * The node that changed.
+         * The node that changed. Since 1.69 empty when any node may have changed
+         * (`permission_change::ANNOUNCED`).
          */
         public String node;
         /**
@@ -5722,7 +5803,8 @@ public final class EventsApi {
          */
         public int state;
         /**
-         * The block that changed next to it; before 1.62 always `pos`.
+         * The block that changed next to it; before 1.62 always `pos`. Since 1.69 `pos` for the
+         * event about the changed block itself.
          */
         public soulshale.wit.CoreTypes.BlockPos source;
         /**
@@ -5760,7 +5842,8 @@ public final class EventsApi {
          */
         public soulshale.wit.CoreTypes.WorldHandle world;
         /**
-         * The state of the block that changed (the `source_state` of every entry).
+         * The state of the block that changed (the `source_state` of every entry, but of the
+         * event about that block itself).
          */
         public int sourceState;
         /**
@@ -9316,7 +9399,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.68.0", name = "subscribe")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.71.0", name = "subscribe")
     private static native void subscribe$(int p0, int p1, int p2, int p3, int p4, long p5, int p6);
 
     /**
@@ -9347,7 +9430,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.68.0", name = "unsubscribe")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.71.0", name = "unsubscribe")
     private static native void unsubscribe$(long p0, int p1);
 
     /**
@@ -9372,7 +9455,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.68.0", name = "kind-of")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.71.0", name = "kind-of")
     private static native void kindOf$(int p0, int p1, int p2);
 
     /**
@@ -9402,14 +9485,16 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.68.0", name = "fire")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.71.0", name = "fire")
     private static native void fire$(int p0, int p1, int p2, int p3, int p4);
 
     /**
      * Fires a plugin event (`CustomEvent`) to the handlers of its kind on the calling
      * thread (not to the firing plugin's own); `ctx` (may be null) is the caller's
      * context, whose subjects the handlers may touch. Writes whether a handler cancelled
-     * it.
+     * it. In a call that must not wait
+     * (`NO_WAIT`) it may end with
+     * `BUSY`: nobody heard it.
      *
      * A context parameter is a flag: pass the running callback's context.
      */
@@ -9436,7 +9521,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.68.0", name = "fired-kinds")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.71.0", name = "fired-kinds")
     private static native void firedKinds$(int p0);
 
     /**
@@ -9471,7 +9556,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.68.0", name = "take-stages")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.71.0", name = "take-stages")
     private static native void takeStages$(int p0, int p1);
 
     /**
@@ -9505,7 +9590,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.68.0", name = "fire-voice")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.71.0", name = "fire-voice")
     private static native void fireVoice$(int p0, long p1, long p2, int p3, int p4);
 
     /**
@@ -9537,7 +9622,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.68.0", name = "set-armed")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.71.0", name = "set-armed")
     private static native void setArmed$(long p0, int p1, int p2);
 
     /**
@@ -9568,7 +9653,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.68.0", name = "publish")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.71.0", name = "publish")
     private static native void publish$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -9607,7 +9692,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.68.0", name = "has-handlers")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.71.0", name = "has-handlers")
     private static native void hasHandlers$(int p0, int p1);
 
     /**

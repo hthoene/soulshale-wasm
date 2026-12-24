@@ -510,6 +510,8 @@ public final class Abi {
 
         /** {@code call_flag::LATER} */
         public static final int LATER = 1;
+        /** {@code call_flag::NO_WAIT} */
+        public static final int NO_WAIT = 2;
     }
 
     /** The constants {@code capture_flag::…}. */
@@ -581,6 +583,8 @@ public final class Abi {
 
         /** {@code chunk_limits::MAX_CAPTURE_BATCH} */
         public static final int MAX_CAPTURE_BATCH = 4096;
+        /** {@code chunk_limits::MAX_HOLDS} */
+        public static final int MAX_HOLDS = 512;
     }
 
     /** The constants {@code chunk_request_flag::…}. */
@@ -590,6 +594,8 @@ public final class Abi {
 
         /** {@code chunk_request_flag::GENERATE} */
         public static final int GENERATE = 1;
+        /** {@code chunk_request_flag::HOLD} */
+        public static final int HOLD = 2;
     }
 
     /** The constants {@code chunk_state::…}. */
@@ -1246,6 +1252,12 @@ public final class Abi {
 
         /** {@code entity_limits::MAX_BOX_SIDE} */
         public static final int MAX_BOX_SIDE = 2048;
+        /** {@code entity_limits::MAX_LIST_ENTITIES} */
+        public static final int MAX_LIST_ENTITIES = 4096;
+        /** {@code entity_limits::MAX_LIST_BYTES} */
+        public static final int MAX_LIST_BYTES = 16777216;
+        /** {@code entity_limits::MAX_LIST_MEMORY} */
+        public static final int MAX_LIST_MEMORY = 268435456;
     }
 
     /** The constants {@code entity_type_flag::…}. */
@@ -1675,6 +1687,8 @@ public final class Abi {
         public static final int COMPOST_ITEM = 1329;
         /** {@code event::BLOCK_PHYSICS_BATCH} */
         public static final int BLOCK_PHYSICS_BATCH = 1330;
+        /** {@code event::GROWTH_BLOCKS} */
+        public static final int GROWTH_BLOCKS = 1331;
         /** {@code event::INVENTORY_OPEN} */
         public static final int INVENTORY_OPEN = 1537;
         /** {@code event::INVENTORY_CLICK} */
@@ -2273,6 +2287,21 @@ public final class Abi {
         public static final int SUFFIX = 3;
         /** {@code group_value::META} */
         public static final int META = 4;
+    }
+
+    /** The constants {@code grow_cause::…}. */
+    public static final class GrowCause {
+        private GrowCause() {
+        }
+
+        /** {@code grow_cause::RANDOM_TICK} */
+        public static final int RANDOM_TICK = 0;
+        /** {@code grow_cause::PLAYER} */
+        public static final int PLAYER = 1;
+        /** {@code grow_cause::DISPENSER} */
+        public static final int DISPENSER = 2;
+        /** {@code grow_cause::PLUGIN} */
+        public static final int PLUGIN = 3;
     }
 
     /** The constants {@code hand::…}. */
@@ -3072,6 +3101,8 @@ public final class Abi {
         public static final int REVOKED = 1;
         /** {@code permission_change::EXPIRED} */
         public static final int EXPIRED = 2;
+        /** {@code permission_change::ANNOUNCED} */
+        public static final int ANNOUNCED = 3;
     }
 
     /** The constants {@code permission_default::…}. */
@@ -4047,6 +4078,15 @@ public final class Abi {
         public static final int DISCARD = 13;
     }
 
+    /** The constants {@code remove_list_flag::…}. */
+    public static final class RemoveListFlag {
+        private RemoveListFlag() {
+        }
+
+        /** {@code remove_list_flag::DISCARD_CONTENTS} */
+        public static final int DISCARD_CONTENTS = 1;
+    }
+
     /** The constants {@code render_type::…}. */
     public static final class RenderType {
         private RenderType() {
@@ -4300,6 +4340,15 @@ public final class Abi {
         public static final int ANIMALS = 2;
     }
 
+    /** The constants {@code spawn_list_flag::…}. */
+    public static final class SpawnListFlag {
+        private SpawnListFlag() {
+        }
+
+        /** {@code spawn_list_flag::KEEP_UUIDS} */
+        public static final int KEEP_UUIDS = 1;
+    }
+
     /** The constants {@code spawn_reason::…}. */
     public static final class SpawnReason {
         private SpawnReason() {
@@ -4345,6 +4394,23 @@ public final class Abi {
         public static final int DIMENSION_TRAVEL = 18;
         /** {@code spawn_reason::PLUGIN} */
         public static final int PLUGIN = 19;
+    }
+
+    /** The constants {@code spawn_result::…}. */
+    public static final class SpawnResult {
+        private SpawnResult() {
+        }
+
+        /** {@code spawn_result::SPAWNED} */
+        public static final int SPAWNED = 0;
+        /** {@code spawn_result::EXISTS} */
+        public static final int EXISTS = 1;
+        /** {@code spawn_result::CANCELLED} */
+        public static final int CANCELLED = 2;
+        /** {@code spawn_result::NOT_LOADED} */
+        public static final int NOT_LOADED = 3;
+        /** {@code spawn_result::REFUSED} */
+        public static final int REFUSED = 4;
     }
 
     /** The constants {@code status::…}. */
@@ -4414,6 +4480,8 @@ public final class Abi {
         public static final int GENUINE = 256;
         /** {@code subscribe_flag::RESTED} */
         public static final int RESTED = 512;
+        /** {@code subscribe_flag::BATCH_OWN} */
+        public static final int BATCH_OWN = 1024;
     }
 
     /** The constants {@code support_type::…}. */
@@ -4740,6 +4808,12 @@ public final class Abi {
         public static final int UNKNOWN_DATA = 7;
         /** {@code trim_keep::UNREADABLE} */
         public static final int UNREADABLE = 8;
+        /** {@code trim_keep::LOADED} */
+        public static final int LOADED = 9;
+        /** {@code trim_keep::CHANGED} */
+        public static final int CHANGED = 10;
+        /** {@code trim_keep::MISSING} */
+        public static final int MISSING = 11;
     }
 
     /** The constants {@code unleash_reason::…}. */
@@ -4757,6 +4831,28 @@ public final class Abi {
         public static final int LEASHED_GONE = 3;
         /** {@code unleash_reason::UNKNOWN} */
         public static final int UNKNOWN = 4;
+    }
+
+    /** The constants {@code upgrade_kind::…}. */
+    public static final class UpgradeKind {
+        private UpgradeKind() {
+        }
+
+        /** {@code upgrade_kind::ENTITY} */
+        public static final int ENTITY = 0;
+        /** {@code upgrade_kind::BLOCK_ENTITY} */
+        public static final int BLOCK_ENTITY = 1;
+        /** {@code upgrade_kind::ITEM} */
+        public static final int ITEM = 2;
+    }
+
+    /** The constants {@code upgrade_limits::…}. */
+    public static final class UpgradeLimits {
+        private UpgradeLimits() {
+        }
+
+        /** {@code upgrade_limits::MAX_NBT} */
+        public static final int MAX_NBT = 2097152;
     }
 
     /** The constants {@code value_tag::…}. */

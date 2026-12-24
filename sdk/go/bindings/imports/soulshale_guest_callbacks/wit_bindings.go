@@ -6,24 +6,24 @@
 //     soulshale:ai@2.1.0
 //     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:blocks@2.17.0
+//     soulshale:blocks@2.18.0
 //     soulshale:bossbars@2.1.0
-//     soulshale:chunks@2.7.0
-//     soulshale:players@2.27.0
+//     soulshale:chunks@2.8.0
+//     soulshale:players@2.28.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.11.0
-//     soulshale:data@2.8.0
-//     soulshale:entities@2.29.0
-//     soulshale:events@2.68.0
+//     soulshale:commands@2.12.0
+//     soulshale:data@2.9.0
+//     soulshale:entities@2.30.0
+//     soulshale:events@2.71.0
 //     soulshale:fakeplayers@2.1.0
-//     soulshale:interop@2.0.0
-//     soulshale:network@2.6.0
+//     soulshale:interop@2.1.0
+//     soulshale:network@2.7.0
 //     soulshale:services@2.2.0
 //     soulshale:slots@2.15.0
 //     soulshale:lifecycle@2.1.0
 //     soulshale:scoreboard@2.1.0
 //     soulshale:server@2.12.0
-//     soulshale:worlds@2.21.0
+//     soulshale:worlds@2.22.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.11.0
 //     soulshale:menu-targets@2.2.0
@@ -34,7 +34,7 @@
 //     soulshale:raids@2.0.0
 //     soulshale:maps@2.0.0
 //     soulshale:structures@2.1.0
-//     soulshale:trim@2.0.0
+//     soulshale:trim@2.1.0
 //     soulshale:translations@2.0.0
 //     soulshale:guest
 
@@ -144,6 +144,7 @@ type FurnaceExtractEvent = soulshale_events_api.FurnaceExtractEvent
 type GameModeEvent = soulshale_events_api.GameModeEvent
 type GameRuleEvent = soulshale_events_api.GameRuleEvent
 type GameSignalEvent = soulshale_events_api.GameSignalEvent
+type GrowthBlocksEvent = soulshale_events_api.GrowthBlocksEvent
 type HandlersEvent = soulshale_events_api.HandlersEvent
 type HarvestBlockEvent = soulshale_events_api.HarvestBlockEvent
 type HopperSearchEvent = soulshale_events_api.HopperSearchEvent

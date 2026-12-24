@@ -25,6 +25,7 @@ fn a_plugin_reads_and_changes_fields_added_later() {
     common::join(global());
     let death = common::player_death();
     let dropped = common::block_drop();
+    let grown = common::growth_blocks();
     let key = common::density_key();
     let got = results(&dir, "later");
     common::stop();
@@ -43,10 +44,13 @@ fn a_plugin_reads_and_changes_fields_added_later() {
             format!("join {refused}"),
             "death 3 true".to_owned(),
             "drop 2".to_owned(),
+            "growth 3 \"minecraft:oak\"".to_owned(),
             "density 9 0".to_owned(),
         ]
     );
     assert_eq!(death, (4, 0.5, Some("gone".to_owned())));
     assert_eq!(dropped, [1, 0]);
+    // Both lists a handler may change come back.
+    assert_eq!(grown, ([7, 2, 3], [1, 1, 0]));
     assert_eq!(key, 5);
 }

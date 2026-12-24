@@ -39,6 +39,10 @@ package soulshale.wit;
  * - `mob_category::WATER_CREATURE = 5`
  * - `mob_category::WATER_AMBIENT = 6`
  * - `mob_category::MISC = 7`
+ * - `upgrade_kind::ENTITY = 0`
+ * - `upgrade_kind::BLOCK_ENTITY = 1`
+ * - `upgrade_kind::ITEM = 2`
+ * - `upgrade_limits::MAX_NBT = 2097152`
  * - `entity_type_flag::FIRE_IMMUNE = 1`
  * - `entity_type_flag::SUMMONABLE = 2`
  * - `entity_type_flag::FIXED_SIZE = 4`
@@ -426,7 +430,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.8.0", name = "config-load")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "config-load")
     private static native void configLoad$(int p0, int p1, int p2);
 
     /**
@@ -454,7 +458,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.8.0", name = "config-string")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "config-string")
     private static native void configString$(int p0, int p1, int p2);
 
     /**
@@ -483,7 +487,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.8.0", name = "config-int")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "config-int")
     private static native void configInt$(int p0, int p1, int p2);
 
     /**
@@ -512,7 +516,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.8.0", name = "config-float")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "config-float")
     private static native void configFloat$(int p0, int p1, int p2);
 
     /**
@@ -541,7 +545,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.8.0", name = "config-bool")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "config-bool")
     private static native void configBool$(int p0, int p1, int p2);
 
     /**
@@ -570,7 +574,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.8.0", name = "config-toml")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "config-toml")
     private static native void configToml$(int p0, int p1, int p2);
 
     /**
@@ -599,7 +603,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.8.0", name = "config-set")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "config-set")
     private static native void configSet$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -628,7 +632,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.8.0", name = "config-save")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "config-save")
     private static native void configSave$(int p0);
 
     /**
@@ -653,7 +657,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.8.0", name = "server-rule")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "server-rule")
     private static native void serverRule$(int p0, int p1, int p2);
 
     /**
@@ -684,7 +688,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.8.0", name = "key")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "key")
     private static native void key$(int p0, int p1, int p2);
 
     /**
@@ -715,7 +719,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.8.0", name = "key-name")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "key-name")
     private static native void keyName$(int p0, int p1);
 
     /**
@@ -742,7 +746,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.8.0", name = "registry-entries")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "registry-entries")
     private static native void registryEntries$(int p0, int p1, int p2);
 
     /**
@@ -779,7 +783,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.8.0", name = "registry-entry")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "registry-entry")
     private static native void registryEntry$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -828,7 +832,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.8.0", name = "registry-tags")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "registry-tags")
     private static native void registryTags$(int p0, int p1, int p2);
 
     /**
@@ -864,7 +868,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.8.0", name = "tag-entries")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "tag-entries")
     private static native void tagEntries$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -903,7 +907,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.8.0", name = "data-pack-dir")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "data-pack-dir")
     private static native void dataPackDir$(int p0);
 
     /**
@@ -930,7 +934,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.8.0", name = "data-packs")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "data-packs")
     private static native void dataPacks$(int p0);
 
     /**
@@ -965,7 +969,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.8.0", name = "block-type")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "block-type")
     private static native void blockType$(int p0, int p1);
 
     /**
@@ -1011,7 +1015,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.8.0", name = "item-type")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "item-type")
     private static native void itemType$(int p0, int p1);
 
     /**
@@ -1051,7 +1055,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.8.0", name = "block-state-info")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "block-state-info")
     private static native void blockStateInfo$(int p0, int p1);
 
     /**
@@ -1104,7 +1108,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.8.0", name = "entity-type")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "entity-type")
     private static native void entityType$(int p0, int p1);
 
     /**
@@ -1143,7 +1147,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.8.0", name = "attribute")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "attribute")
     private static native void attribute$(int p0, int p1);
 
     /**
@@ -1180,7 +1184,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.8.0", name = "modify-registry")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "modify-registry")
     private static native void modifyRegistry$(int p0, int p1, int p2, int p3, int p4, int p5, long p6, int p7);
 
     /**
@@ -1216,7 +1220,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.8.0", name = "game")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "game")
     private static native void game$(int p0);
 
     /**
@@ -1256,6 +1260,89 @@ public final class DataApi {
                 t11.add(new soulshale.wit.DataApi.GameInfo(t15, t17, t19, t21, t23));
             }
             return t11;
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "upgrade-nbt")
+    private static native void upgradeNbt$(int p0, int p1, int p2, int p3, int p4);
+
+    /**
+     * Since 1.9. A record of an older data version in this server's format, with all items,
+     * entities, block entities and texts in it; `kind` from `upgrade_kind`. `nbt` and the
+     * result are binary NBT (an uncompressed compound with an empty name); a record of the
+     * server's own version is checked like any other and comes back as it was. Data in,
+     * data out: nothing enters a world, and UUIDs stay.
+     *
+     * OK means that every fix the server knows was applied, not that it knows the content:
+     * unknown ids and fields, e.g. of mods, come back unchanged.
+     *
+     * `status::UNSUPPORTED`: an unknown kind, or a data version below 1139 (Minecraft
+     * 1.12) or above the server's. `status::INVALID_ARGUMENT`: no NBT, no `id`, or an
+     * item stack from before 1.20.5 without `Count`. `status::LIMIT`: more than
+     * `upgrade_limits::MAX_NBT` bytes, more than 32 MiB in memory (estimated as Vanilla
+     * does), or nested deeper than 512 levels; also for the result's depth, and when the
+     * copies some fixes leave behind take more than 8 MiB. `status::ERROR`: the system
+     * starts no thread for a deeply nested record now; try again later. Keep the original
+     * on every error.
+     *
+     * The caller waits until it is done: tens of microseconds for a common record, one to
+     * two seconds and 200 MiB of memory for the worst one within the limits, several
+     * seconds on a slow or busy machine. Upgrade at most a few small records in a
+     * callback; whatever comes from players or in bulk belongs into a background task. Any
+     * thread, several at once; also in `load`.
+     */
+    public static byte[] upgradeNbt(int kind, int dataVersion, byte[] nbt) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.bytes(nbt);
+            int t2 = soulshale.internal.Canon.length;
+            int t3 = soulshale.internal.Canon.alloc(16, 4);
+            upgradeNbt$(kind, dataVersion, t1, t2, t3);
+            if (org.teavm.interop.Address.fromInt(t3).getByte() != 0) {
+                int t4 = t3 + 4;
+                int t5 = t4 + 0;
+                int t6 = org.teavm.interop.Address.fromInt(t5).getInt();
+                int t7 = t4 + 4;
+                String t8 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t7).getInt(), org.teavm.interop.Address.fromInt(t7 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t9 = new soulshale.wit.CoreTypes.Error(t6, t8);
+                throw new soulshale.SoulshaleException(t9.code, t9.message);
+            }
+            int t10 = t3 + 4;
+            return soulshale.internal.Canon.liftBytes(org.teavm.interop.Address.fromInt(t10).getInt(), org.teavm.interop.Address.fromInt(t10 + 4).getInt());
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "upgrade-biome")
+    private static native void upgradeBiome$(int p0, int p1, int p2, int p3);
+
+    /**
+     * Since 1.9. The name a biome of an older data version has now, always with its
+     * namespace (`plains` is `minecraft:plains`). A name no version renamed stays, also
+     * one the server does not know. `status::INVALID_ARGUMENT` for text that is no valid
+     * name, `status::UNSUPPORTED` as for `upgrade_nbt`. Any thread; also in `load`.
+     */
+    public static String upgradeBiome(int dataVersion, String biome) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.string(biome);
+            int t2 = soulshale.internal.Canon.length;
+            int t3 = soulshale.internal.Canon.alloc(16, 4);
+            upgradeBiome$(dataVersion, t1, t2, t3);
+            if (org.teavm.interop.Address.fromInt(t3).getByte() != 0) {
+                int t4 = t3 + 4;
+                int t5 = t4 + 0;
+                int t6 = org.teavm.interop.Address.fromInt(t5).getInt();
+                int t7 = t4 + 4;
+                String t8 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t7).getInt(), org.teavm.interop.Address.fromInt(t7 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t9 = new soulshale.wit.CoreTypes.Error(t6, t8);
+                throw new soulshale.SoulshaleException(t9.code, t9.message);
+            }
+            int t10 = t3 + 4;
+            return soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t10).getInt(), org.teavm.interop.Address.fromInt(t10 + 4).getInt());
         } finally {
             soulshale.internal.Canon.release(m);
         }

@@ -332,7 +332,7 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "subscribe")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.7.0", name = "subscribe")
     private static native void subscribe$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, long p7, int p8, int p9, int p10);
 
     /**
@@ -363,7 +363,7 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "unsubscribe")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.7.0", name = "unsubscribe")
     private static native void unsubscribe$(long p0, int p1);
 
     /**
@@ -388,7 +388,7 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "packet-id")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.7.0", name = "packet-id")
     private static native void packetId$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -419,7 +419,7 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "packet-name")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.7.0", name = "packet-name")
     private static native void packetName$(int p0, int p1, int p2, int p3);
 
     /**
@@ -446,7 +446,7 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "protocol-version")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.7.0", name = "protocol-version")
     private static native void protocolVersion$(int p0);
 
     /**
@@ -473,7 +473,7 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "send")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.7.0", name = "send")
     private static native void send$(long p0, long p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -501,7 +501,7 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "receive")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.7.0", name = "receive")
     private static native void receive$(long p0, long p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -531,7 +531,7 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "register-channel")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.7.0", name = "register-channel")
     private static native void registerChannel$(int p0, int p1, int p2);
 
     /**
@@ -559,7 +559,7 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "send-plugin-message")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.7.0", name = "send-plugin-message")
     private static native void sendPluginMessage$(long p0, long p1, int p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -588,7 +588,7 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "subscribe-transactions")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.7.0", name = "subscribe-transactions")
     private static native void subscribeTransactions$(int p0, int p1, long p2, int p3);
 
     /**
@@ -617,7 +617,7 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "unsubscribe-transactions")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.7.0", name = "unsubscribe-transactions")
     private static native void unsubscribeTransactions$(long p0, int p1);
 
     /**
@@ -642,7 +642,7 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "send-transaction")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.7.0", name = "send-transaction")
     private static native void sendTransaction$(long p0, long p1, int p2);
 
     /**
@@ -670,7 +670,7 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "send-connection")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.7.0", name = "send-connection")
     private static native void sendConnection$(long p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -702,7 +702,7 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "receive-connection")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.7.0", name = "receive-connection")
     private static native void receiveConnection$(long p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -733,7 +733,7 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "hold-configuration")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.7.0", name = "hold-configuration")
     private static native void holdConfiguration$(long p0, int p1);
 
     /**
@@ -762,7 +762,7 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "release-configuration")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.7.0", name = "release-configuration")
     private static native void releaseConfiguration$(long p0, int p1);
 
     /**
@@ -787,7 +787,7 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "reconfigure")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.7.0", name = "reconfigure")
     private static native void reconfigure$(long p0, long p1, int p2);
 
     /**
@@ -815,7 +815,7 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "set-login-profile")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.7.0", name = "set-login-profile")
     private static native void setLoginProfile$(long p0, long p1, long p2, int p3, int p4, int p5, int p6, int p7);
 
     /**
@@ -854,7 +854,7 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "decode")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.7.0", name = "decode")
     private static native void decode$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -891,7 +891,7 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "encode")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.7.0", name = "encode")
     private static native void encode$(int p0, int p1, int p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -923,7 +923,7 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "subscribe-http")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.7.0", name = "subscribe-http")
     private static native void subscribeHttp$(int p0, int p1, long p2, int p3);
 
     /**
@@ -955,7 +955,7 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "unsubscribe-http")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.7.0", name = "unsubscribe-http")
     private static native void unsubscribeHttp$(long p0, int p1);
 
     /**
@@ -981,7 +981,7 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "http-write")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.7.0", name = "http-write")
     private static native void httpWrite$(long p0, int p1, int p2, int p3);
 
     /**
@@ -1012,7 +1012,7 @@ public final class NetworkApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:network/api@2.6.0", name = "http-close")
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.7.0", name = "http-close")
     private static native void httpClose$(long p0, int p1);
 
     /**
@@ -1033,6 +1033,57 @@ public final class NetworkApi {
                 soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
                 throw new soulshale.SoulshaleException(t7.code, t7.message);
             }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:network/api@2.7.0", name = "connection-mods")
+    private static native void connectionMods$(long p0, int p1);
+
+    /**
+     * Since 1.7. The mods the client of a connection says it has, as
+     * `soulshale.players`' `client_mods`, already while it is in configuration.
+     * `status::NOT_FOUND` when it sent no list (yet), and for a closed connection.
+     */
+    public static java.util.List<soulshale.wit.PlayersApi.ClientMod> connectionMods(long connection) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            connectionMods$(connection, t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            int t9 = org.teavm.interop.Address.fromInt(t8).getInt();
+            int t10 = soulshale.internal.Canon.count(org.teavm.interop.Address.fromInt(t8 + 4).getInt());
+            java.util.ArrayList<soulshale.wit.PlayersApi.ClientMod> t11 = new java.util.ArrayList<>(t10);
+            for (int t12 = 0; t12 < t10; t12++) {
+                int t13 = t9 + t12 * 16;
+                int t14 = t13 + 0;
+                String t15 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t14).getInt(), org.teavm.interop.Address.fromInt(t14 + 4).getInt());
+                int t16 = t13 + 8;
+                int t17 = org.teavm.interop.Address.fromInt(t16).getInt();
+                int t18 = soulshale.internal.Canon.count(org.teavm.interop.Address.fromInt(t16 + 4).getInt());
+                java.util.ArrayList<soulshale.wit.PlayersApi.ModProperty> t19 = new java.util.ArrayList<>(t18);
+                for (int t20 = 0; t20 < t18; t20++) {
+                    int t21 = t17 + t20 * 16;
+                    int t22 = t21 + 0;
+                    String t23 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t22).getInt(), org.teavm.interop.Address.fromInt(t22 + 4).getInt());
+                    int t24 = t21 + 8;
+                    String t25 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t24).getInt(), org.teavm.interop.Address.fromInt(t24 + 4).getInt());
+                    t19.add(new soulshale.wit.PlayersApi.ModProperty(t23, t25));
+                }
+                java.util.List<soulshale.wit.PlayersApi.ModProperty> t26 = t19;
+                t11.add(new soulshale.wit.PlayersApi.ClientMod(t15, t26));
+            }
+            return t11;
         } finally {
             soulshale.internal.Canon.release(m);
         }

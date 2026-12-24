@@ -864,6 +864,174 @@ public final class GuestLaterFields {
         }
     }
 
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "entity-damage-event-has-source")
+    private static native void entityDamageEventHasSource$(int p0);
+
+    /**
+     * `has_source` of the running event, a `entity-damage-event`.
+     * Since 1.70. Whether a block deals the damage (`source`): a cactus, a berry bush,
+     * magma, fire, lava, a campfire, pointed dripstone, a conduit, or a bed or respawn
+     * anchor that exploded.
+     */
+    public static boolean entityDamageEventHasSource() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            entityDamageEventHasSource$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return (org.teavm.interop.Address.fromInt(t8).getByte() != 0);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "set-entity-damage-event-has-source")
+    private static native void setEntityDamageEventHasSource$(int p0, int p1);
+
+    /**
+     * Changes `has_source` of the running event, where its description says that a handler may.
+     */
+    public static void setEntityDamageEventHasSource(boolean value) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            setEntityDamageEventHasSource$((value ? 1 : 0), t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "entity-damage-event-source")
+    private static native void entityDamageEventSource$(int p0);
+
+    /**
+     * `source` of the running event, a `entity-damage-event`.
+     * Since 1.70. That block.
+     */
+    public static soulshale.wit.CoreTypes.BlockPos entityDamageEventSource() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            entityDamageEventSource$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            int t9 = t8 + 0;
+            int t10 = org.teavm.interop.Address.fromInt(t9).getInt();
+            int t11 = t8 + 4;
+            int t12 = org.teavm.interop.Address.fromInt(t11).getInt();
+            int t13 = t8 + 8;
+            int t14 = org.teavm.interop.Address.fromInt(t13).getInt();
+            return new soulshale.wit.CoreTypes.BlockPos(t10, t12, t14);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "set-entity-damage-event-source")
+    private static native void setEntityDamageEventSource$(int p0, int p1, int p2, int p3);
+
+    /**
+     * Changes `source` of the running event, where its description says that a handler may.
+     */
+    public static void setEntityDamageEventSource(soulshale.wit.CoreTypes.BlockPos value) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            setEntityDamageEventSource$(value.x, value.y, value.z, t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "entity-damage-event-source-state")
+    private static native void entityDamageEventSourceState$(int p0);
+
+    /**
+     * `source_state` of the running event, a `entity-damage-event`.
+     * Since 1.70. Its state; what it was for a bed or respawn anchor, which is gone.
+     * `block_state::NONE` without a block or when unknown.
+     */
+    public static int entityDamageEventSourceState() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            entityDamageEventSourceState$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return org.teavm.interop.Address.fromInt(t8).getInt();
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "set-entity-damage-event-source-state")
+    private static native void setEntityDamageEventSourceState$(int p0, int p1);
+
+    /**
+     * Changes `source_state` of the running event, where its description says that a handler may.
+     */
+    public static void setEntityDamageEventSourceState(int value) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            setEntityDamageEventSourceState$(value, t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
     @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "pickup-event-animation")
     private static native void pickupEventAnimation$(int p0);
 
@@ -1371,7 +1539,8 @@ public final class GuestLaterFields {
 
     /**
      * `source` of the running event, a `block-change-event`.
-     * Since 1.66. `BLOCK_BURN`: the block of the fire that burns it; else `pos`.
+     * Since 1.66. `BLOCK_BURN`: the block of the fire that burns it. Since 1.70 also
+     * `BLOCK_SPREAD`: the block it spreads from (the catalyst for sculk). Else `pos`.
      */
     public static soulshale.wit.CoreTypes.BlockPos blockChangeEventSource() {
         long m = soulshale.internal.Canon.mark();
@@ -1411,6 +1580,119 @@ public final class GuestLaterFields {
         try {
             int t1 = soulshale.internal.Canon.alloc(16, 4);
             setBlockChangeEventSource$(value.x, value.y, value.z, t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "ignite-event-has-source")
+    private static native void igniteEventHasSource$(int p0);
+
+    /**
+     * `has_source` of the running event, a `ignite-event`.
+     * Since 1.70. Whether a block lit it (`source`): lava, the fire that spreads or a
+     * dispenser.
+     */
+    public static boolean igniteEventHasSource() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            igniteEventHasSource$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return (org.teavm.interop.Address.fromInt(t8).getByte() != 0);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "set-ignite-event-has-source")
+    private static native void setIgniteEventHasSource$(int p0, int p1);
+
+    /**
+     * Changes `has_source` of the running event, where its description says that a handler may.
+     */
+    public static void setIgniteEventHasSource(boolean value) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            setIgniteEventHasSource$((value ? 1 : 0), t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "ignite-event-source")
+    private static native void igniteEventSource$(int p0);
+
+    /**
+     * `source` of the running event, a `ignite-event`.
+     * Since 1.70. That block; `pos` without one.
+     */
+    public static soulshale.wit.CoreTypes.BlockPos igniteEventSource() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            igniteEventSource$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            int t9 = t8 + 0;
+            int t10 = org.teavm.interop.Address.fromInt(t9).getInt();
+            int t11 = t8 + 4;
+            int t12 = org.teavm.interop.Address.fromInt(t11).getInt();
+            int t13 = t8 + 8;
+            int t14 = org.teavm.interop.Address.fromInt(t13).getInt();
+            return new soulshale.wit.CoreTypes.BlockPos(t10, t12, t14);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "set-ignite-event-source")
+    private static native void setIgniteEventSource$(int p0, int p1, int p2, int p3);
+
+    /**
+     * Changes `source` of the running event, where its description says that a handler may.
+     */
+    public static void setIgniteEventSource(soulshale.wit.CoreTypes.BlockPos value) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            setIgniteEventSource$(value.x, value.y, value.z, t1);
             if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
                 int t2 = t1 + 4;
                 int t3 = t2 + 0;

@@ -92,6 +92,16 @@ pub const EXCLUDED_EVENTS: &[(u32, &str)] = &[(
 pub const EXCLUDED_FIELDS: &[(&str, &str, &str)] = &[
     ("PhysicsBatchEvent", "reserved", "it holds nothing"),
     (
+        "PhysicsBatchEvent",
+        "own",
+        "a place in the server's memory; the layer takes BATCH_OWN from guests, so it is null",
+    ),
+    (
+        "CallRequest",
+        "flags",
+        "its only flag is for threads of a plugin's own, which guests do not have",
+    ),
+    (
         "Sender",
         "answer",
         "guests do not get the functions that answer a remote console",

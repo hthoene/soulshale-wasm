@@ -109,12 +109,13 @@ mod tests {
     use super::*;
     use std::io::Write as _;
 
-    const COMMANDS: [&str; 12] = [
+    const COMMANDS: [&str; 13] = [
         "{Command:\"op Alex\"}",
         "{auto:1b,'\\u0043ommand':\"say hi\"}",
         "{SpawnData:{entity:{id:\"command_block_minecart\",Command:\"say hi\"}}}",
         "{BlockState:{Name:\"command_block\"},TileEntityData:{Command:\"say hi\"}}",
         "{Passengers:[{id:\"command_block_minecart\",Command:\"say hi\"}]}",
+        "{entities:[{id:\"pig\",Passengers:[{id:\"boat\",Passengers:[{id:\"command_block_minecart\",Command:\"say hi\"}]}]}]}",
         "{id:\"command_block\",components:{\"minecraft:block_entity_data\":{id:\"command_block\",Command:\"say hi\"}}}",
         "{Items:[{id:\"chest\",components:{\"minecraft:container\":[{slot:0,item:{id:\"x\",components:{\"minecraft:entity_data\":{Command:\"say hi\"}}}}]}}]}",
         "{front_text:{messages:[\"\",{text:\"x\",click_event:{action:\"run_command\",command:\"say hi\"}},\"\",\"\"]}}",

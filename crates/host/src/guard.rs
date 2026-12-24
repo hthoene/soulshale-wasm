@@ -6,10 +6,12 @@ use core::ffi::c_void;
 
 use soulshale_abi::events::FormResponseEvent;
 use soulshale_abi::events::event::BEDROCK_FORM_RESPONSE;
+use soulshale_abi::events::subscribe_flag;
 use soulshale_abi::{EventHeader, Str, status};
 
 use crate::glue::{
     COMMAND_LINES, CommandSpec, EVENT_NAMES, Error, GUARDED_CANCELS, GUARDED_EVENTS, GUARDED_OUTS,
+    SubscribeSpec,
 };
 use crate::rt::{Cx, Fail};
 use crate::scan;
@@ -160,9 +162,12 @@ pub fn out(cx: &Cx<'_>, out: *const c_void, text: &str) -> Result<(), Fail> {
     Ok(())
 }
 
-/// Says once when a guest adds a handler of an event it does not get.
-pub fn subscribed(state: &State, kind: u32) {
-    let _ = gets(state, kind);
+/// Says once when a guest adds a handler of an event it does not get, and leaves out the flag
+/// that lets a batch end with an event the handler must mark before it delivers it: guests do not
+/// reach the mark (`PhysicsBatchEvent.own`), so they get that event alone.
+pub fn subscribed(state: &State, spec: &mut SubscribeSpec) {
+    spec.flags &= !subscribe_flag::BATCH_OWN;
+    let _ = gets(state, spec.kind);
 }
 
 /// Whether the guest gets events of a kind (`GUARDED_EVENTS`).

@@ -175,7 +175,17 @@ fn data(ctx: &Ctx<'_>) {
         let set = raw::items::set_component(item_stack::EMPTY, "minecraft:block_entity_data", snbt);
         report(&format!("component {name} {}", status(set)));
     }
+    // `{entities: [{Passengers: [...]}]}` with these as the passenger.
+    let list = |passenger: &[u8]| {
+        let mut nbt = b"\x0a\0\0\x09\0\x08entities\x0a\0\0\0\x01".to_vec();
+        nbt.extend_from_slice(b"\x09\0\x0aPassengers\x0a\0\0\0\x01");
+        nbt.extend_from_slice(&passenger[3..]);
+        nbt.extend_from_slice(b"\0\0");
+        nbt
+    };
     for (name, nbt) in [("command", &command[..]), ("chest", &plain[..])] {
+        let spawned = raw::entities::spawn_list(ctx, world, &list(nbt), at, 0, &mut |_| {});
+        report(&format!("list {name} {}", status(spawned)));
         let block = raw::blocks::merge_entity_nbt_bytes(ctx, world, at, nbt);
         report(&format!("block-bytes {name} {}", status(block)));
         report(&format!(
@@ -292,6 +302,12 @@ fn later(load: &mut Load<Hostile>) -> Result<()> {
         if let Some(add) = e.add().last_mut() {
             *add = 0;
         }
+        Ok(())
+    })?;
+    load.on::<event::GrowthBlocks>().handle(|_, _, e| {
+        report(&format!("growth {} {:?}", e.blocks().len(), e.feature()));
+        e.states()[0] = 7;
+        e.keep()[2] = 0;
         Ok(())
     })?;
     let world = WorldHandle {

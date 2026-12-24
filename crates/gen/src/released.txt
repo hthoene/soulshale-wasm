@@ -1746,3 +1746,32 @@ func soulshale:interop/api/call func(ctx: bool, request: call-request) -> result
 func soulshale:interop/api/call-later func(request: call-request, reply: reply-spec) -> result<u64, error>
 func soulshale:interop/api/answer func(call: u64, result: s32, data: list<u8>) -> result<_, error>
 func soulshale:interop/api/apis func() -> result<list<api-info>, error>
+event growth-blocks-event
+func soulshale:guest/callbacks/on-growth-blocks-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/event-changes/changed-growth-blocks-event func(event: growth-blocks-event)
+func soulshale:guest/later-fields/entity-damage-event-has-source func() -> result<bool, error>
+func soulshale:guest/later-fields/set-entity-damage-event-has-source func(value: bool) -> result<_, error>
+func soulshale:guest/later-fields/entity-damage-event-source func() -> result<block-pos, error>
+func soulshale:guest/later-fields/set-entity-damage-event-source func(value: block-pos) -> result<_, error>
+func soulshale:guest/later-fields/entity-damage-event-source-state func() -> result<u32, error>
+func soulshale:guest/later-fields/set-entity-damage-event-source-state func(value: u32) -> result<_, error>
+func soulshale:guest/later-fields/ignite-event-has-source func() -> result<bool, error>
+func soulshale:guest/later-fields/set-ignite-event-has-source func(value: bool) -> result<_, error>
+func soulshale:guest/later-fields/ignite-event-source func() -> result<block-pos, error>
+func soulshale:guest/later-fields/set-ignite-event-source func(value: block-pos) -> result<_, error>
+func soulshale:data/api/upgrade-nbt func(kind: u32, data-version: s32, nbt: list<u8>) -> result<list<u8>, error>
+func soulshale:data/api/upgrade-biome func(data-version: s32, biome: string) -> result<string, error>
+record soulshale:events/growth-blocks-event header: event-header, world: world-handle, pos: block-pos, state: u32, player: uuid, cause: u32, feature: string, blocks: list<block-pos>, states: list<u32>, keep: list<bool>
+func soulshale:commands/api/permissions-changed func(player: option<uuid>, commands: bool) -> result<_, error>
+record soulshale:players/client-mod name: string, properties: list<mod-property>
+record soulshale:players/mod-property key: string, value: string
+func soulshale:players/api/client-mods func(player: uuid) -> result<list<client-mod>, error>
+record soulshale:entities/spawned-entity entry: u32, result: u32, uuid: uuid
+func soulshale:entities/api/read-box func(world: world-handle, area: aabb, max: u32) -> result<list<u8>, error>
+func soulshale:entities/api/spawn-list func(world: world-handle, entities: list<u8>, offset: block-pos, flags: u32) -> result<list<spawned-entity>, error>
+func soulshale:entities/api/remove-list func(world: world-handle, entities: list<uuid>, flags: u32) -> result<u32, error>
+func soulshale:worlds/api/tick-time-left func(world: world-handle) -> result<u64, error>
+func soulshale:blocks/api/upgrade-state func(data-version: s32, text: string) -> result<u32, error>
+func soulshale:chunks/api/release func(request: u64, unload: bool) -> result<_, error>
+func soulshale:network/api/connection-mods func(connection: u64) -> result<list<client-mod>, error>
+func soulshale:trim/api/remove-chosen func(world: world-handle, run: string, chunks: list<s64>, results: u32) -> result<tuple<list<u32>, trim-removed>, error>
