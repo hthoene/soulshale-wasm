@@ -75,6 +75,11 @@ pub struct Perms {
     doc: DocumentMut,
 }
 
+/// The reason and the place of a TOML error, without the file's content.
+pub(crate) fn broken(text: &str, e: &toml_edit::TomlError) -> String {
+    soulshale_wasm_manifest::place(text, e.message(), e.span())
+}
+
 impl Perms {
     /// Reads the file (writes the default one when there is none).
     ///
@@ -91,7 +96,7 @@ impl Perms {
         };
         let doc = text
             .parse::<DocumentMut>()
-            .map_err(|e| format!("{}: {e}", path.display()))?;
+            .map_err(|e| format!("{}: {}", path.display(), broken(&text, &e)))?;
         Ok(Perms { path, doc })
     }
 

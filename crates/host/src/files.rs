@@ -87,6 +87,7 @@ impl Files {
         let text = text.unwrap_or_default();
         let entries = text.strip_prefix(HEAD).unwrap_or(&text);
         let doc = entries.parse().unwrap_or_else(|e| {
+            let e = crate::perms::broken(entries, &e);
             crate::native::warn(&format!("{}: {e}", path.display()));
             DocumentMut::new()
         });
