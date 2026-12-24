@@ -430,7 +430,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "config-load")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "config-load")
     private static native void configLoad$(int p0, int p1, int p2);
 
     /**
@@ -458,7 +458,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "config-string")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "config-string")
     private static native void configString$(int p0, int p1, int p2);
 
     /**
@@ -487,7 +487,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "config-int")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "config-int")
     private static native void configInt$(int p0, int p1, int p2);
 
     /**
@@ -516,7 +516,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "config-float")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "config-float")
     private static native void configFloat$(int p0, int p1, int p2);
 
     /**
@@ -545,7 +545,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "config-bool")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "config-bool")
     private static native void configBool$(int p0, int p1, int p2);
 
     /**
@@ -574,7 +574,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "config-toml")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "config-toml")
     private static native void configToml$(int p0, int p1, int p2);
 
     /**
@@ -603,7 +603,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "config-set")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "config-set")
     private static native void configSet$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -632,7 +632,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "config-save")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "config-save")
     private static native void configSave$(int p0);
 
     /**
@@ -657,7 +657,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "server-rule")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "server-rule")
     private static native void serverRule$(int p0, int p1, int p2);
 
     /**
@@ -688,7 +688,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "key")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "key")
     private static native void key$(int p0, int p1, int p2);
 
     /**
@@ -719,7 +719,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "key-name")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "key-name")
     private static native void keyName$(int p0, int p1);
 
     /**
@@ -746,7 +746,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "registry-entries")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "registry-entries")
     private static native void registryEntries$(int p0, int p1, int p2);
 
     /**
@@ -783,7 +783,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "registry-entry")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "registry-entry")
     private static native void registryEntry$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -832,7 +832,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "registry-tags")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "registry-tags")
     private static native void registryTags$(int p0, int p1, int p2);
 
     /**
@@ -868,7 +868,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "tag-entries")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "tag-entries")
     private static native void tagEntries$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -907,7 +907,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "data-pack-dir")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "data-pack-dir")
     private static native void dataPackDir$(int p0);
 
     /**
@@ -934,7 +934,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "data-packs")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "data-packs")
     private static native void dataPacks$(int p0);
 
     /**
@@ -969,7 +969,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "block-type")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "block-type")
     private static native void blockType$(int p0, int p1);
 
     /**
@@ -1015,7 +1015,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "item-type")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "item-type")
     private static native void itemType$(int p0, int p1);
 
     /**
@@ -1055,7 +1055,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "block-state-info")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "block-state-info")
     private static native void blockStateInfo$(int p0, int p1);
 
     /**
@@ -1108,7 +1108,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "entity-type")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "entity-type")
     private static native void entityType$(int p0, int p1);
 
     /**
@@ -1147,7 +1147,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "attribute")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "attribute")
     private static native void attribute$(int p0, int p1);
 
     /**
@@ -1184,7 +1184,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "modify-registry")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "modify-registry")
     private static native void modifyRegistry$(int p0, int p1, int p2, int p3, int p4, int p5, long p6, int p7);
 
     /**
@@ -1220,7 +1220,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "game")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "game")
     private static native void game$(int p0);
 
     /**
@@ -1265,7 +1265,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "upgrade-nbt")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "upgrade-nbt")
     private static native void upgradeNbt$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -1316,7 +1316,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.9.0", name = "upgrade-biome")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "upgrade-biome")
     private static native void upgradeBiome$(int p0, int p1, int p2, int p3);
 
     /**

@@ -1032,6 +1032,60 @@ public final class GuestLaterFields {
         }
     }
 
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "entity-damage-event-direct-kind")
+    private static native void entityDamageEventDirectKind$(int p0);
+
+    /**
+     * `direct_kind` of the running event, a `entity-damage-event`.
+     * Since 1.73. The type of `direct`, which can be gone, as an end crystal is;
+     * `key::NONE` for none.
+     */
+    public static int entityDamageEventDirectKind() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            entityDamageEventDirectKind$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return org.teavm.interop.Address.fromInt(t8).getInt();
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "set-entity-damage-event-direct-kind")
+    private static native void setEntityDamageEventDirectKind$(int p0, int p1);
+
+    /**
+     * Changes `direct_kind` of the running event, where its description says that a handler may.
+     */
+    public static void setEntityDamageEventDirectKind(int value) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            setEntityDamageEventDirectKind$(value, t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
     @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "pickup-event-animation")
     private static native void pickupEventAnimation$(int p0);
 
@@ -1768,6 +1822,65 @@ public final class GuestLaterFields {
         }
     }
 
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "sculk-bloom-event-start")
+    private static native void sculkBloomEventStart$(int p0);
+
+    /**
+     * `start` of the running event, a `sculk-bloom-event`.
+     * Since 1.73. Where the charge starts: the block the mob died in.
+     */
+    public static soulshale.wit.CoreTypes.BlockPos sculkBloomEventStart() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            sculkBloomEventStart$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            int t9 = t8 + 0;
+            int t10 = org.teavm.interop.Address.fromInt(t9).getInt();
+            int t11 = t8 + 4;
+            int t12 = org.teavm.interop.Address.fromInt(t11).getInt();
+            int t13 = t8 + 8;
+            int t14 = org.teavm.interop.Address.fromInt(t13).getInt();
+            return new soulshale.wit.CoreTypes.BlockPos(t10, t12, t14);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "set-sculk-bloom-event-start")
+    private static native void setSculkBloomEventStart$(int p0, int p1, int p2, int p3);
+
+    /**
+     * Changes `start` of the running event, where its description says that a handler may.
+     */
+    public static void setSculkBloomEventStart(soulshale.wit.CoreTypes.BlockPos value) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            setSculkBloomEventStart$(value.x, value.y, value.z, t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
     @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "compost-event-levels")
     private static native void compostEventLevels$(int p0);
 
@@ -2177,6 +2290,60 @@ public final class GuestLaterFields {
             }
             int t8 = t1 + 4;
             return soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t8).getInt(), org.teavm.interop.Address.fromInt(t8 + 4).getInt());
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "item-move-event-pushed")
+    private static native void itemMoveEventPushed$(int p0);
+
+    /**
+     * `pushed` of the running event, a `item-move-event`.
+     * Since 1.72. Whether the source moves it (a hopper, dropper or crafter that puts it
+     * into the target), not a hopper that takes it out of the source.
+     */
+    public static boolean itemMoveEventPushed() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            itemMoveEventPushed$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return (org.teavm.interop.Address.fromInt(t8).getByte() != 0);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "set-item-move-event-pushed")
+    private static native void setItemMoveEventPushed$(int p0, int p1);
+
+    /**
+     * Changes `pushed` of the running event, where its description says that a handler may.
+     */
+    public static void setItemMoveEventPushed(boolean value) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            setItemMoveEventPushed$((value ? 1 : 0), t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
         } finally {
             soulshale.internal.Canon.release(m);
         }

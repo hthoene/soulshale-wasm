@@ -39,10 +39,12 @@ soulshale.data: attribute block_state_info block_type config_bool config_float c
 soulshale.data: config_load config_save config_set config_string config_toml data_pack_dir
 soulshale.data: data_packs entity_type game item_type key key_name registry_entries registry_entry
 soulshale.data: registry_tags server_rule tag_entries upgrade_biome upgrade_nbt
-soulshale.entities: add_effect add_modifier all_into attribute damage data data_keys
+soulshale.entities: add_effect add_modifier add_prepared_modifier add_transient_modifier all_into
+soulshale.entities: attribute by_network_id damage data data_keys
 soulshale.entities: discard_prepared dismount get get_many in_box in_box_into kind
 soulshale.entities: location modifiers mount move_now name nbt nbt_bytes
-soulshale.entities: near passengers prepare_mob prepared_attribute prepared_data prepared_property
+soulshale.entities: near passengers prepare_mob prepared_attribute prepared_data prepared_modifiers
+soulshale.entities: prepared_property remove_prepared_modifier
 soulshale.entities: prepared_slot read_box register_attribute remove remove_data remove_effect
 soulshale.entities: remove_list remove_modifier set set_attribute_base set_data set_name set_prepared_base
 soulshale.entities: set_prepared_property set_prepared_slot set_velocity
@@ -128,7 +130,8 @@ later: DispenseEvent.velocity
 later: BlockChangeEvent.source BlockDropEvent.add BlockDropEvent.entities ClickEvent.action ClientInfo.handshake_host
 later: CompostEvent.levels CraftEvent.action CraftPrepareEvent.flags DensityInstance.key
 later: EntityDamageEvent.has_source EntityDamageEvent.source EntityDamageEvent.source_state
-later: IgniteEvent.has_source IgniteEvent.source
+later: EntityDamageEvent.direct_kind
+later: IgniteEvent.has_source IgniteEvent.source ItemMoveEvent.pushed SculkBloomEvent.start
 later: DragEvent.rest DragEvent.results EnchantEvent.button EntityDamageEvent.last_hurt GenWorld.uid
 later: InteractEvent.refused LoginEvent.handshake_host PhysicsBatchEvent.changed PhysicsBatchEvent.fired
 later: PickupEvent.animation PlayerDeathEvent.drops PlayerDeathEvent.experience

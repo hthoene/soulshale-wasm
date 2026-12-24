@@ -1377,7 +1377,9 @@ public final class WorldsApi {
     private static native void explode$(int p0, int p1, double p2, double p3, double p4, float p5, int p6, long p7, long p8, int p9);
 
     /**
-     * An explosion as TNT makes it.
+     * An explosion. Since 1.73 of the events its blocks drop as those of its source: all
+     * without one, by `tnt_explosion_drop_decay` for TNT and its minecart, by
+     * `mob_explosion_drop_decay` for any other entity.
      */
     public static void explode(soulshale.wit.CoreTypes.WorldHandle world, soulshale.wit.WorldsApi.ExplosionSpec spec) {
         long m = soulshale.internal.Canon.mark();

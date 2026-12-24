@@ -9,12 +9,12 @@
 //     soulshale:blocks@2.18.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.8.0
-//     soulshale:players@2.28.0
+//     soulshale:players@2.29.0
 //     soulshale:client@2.2.0
 //     soulshale:commands@2.12.0
-//     soulshale:data@2.9.0
-//     soulshale:entities@2.30.0
-//     soulshale:events@2.71.0
+//     soulshale:data@2.10.0
+//     soulshale:entities@2.32.0
+//     soulshale:events@2.73.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:interop@2.1.0
 //     soulshale:network@2.7.0
@@ -2936,6 +2936,16 @@ func wasm_export_soulshale_guest_callbacks_on_growth_blocks_event(arg0 int32, ar
 	value := unsafe.Slice((*uint8)(unsafe.Pointer(arg2)), arg3)
 	witRuntime.Unpin()
 	result := export_soulshale_guest_callbacks.OnGrowthBlocksEvent(uint32(arg0), uint64(arg1), value)
+	return result
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#on-explosion-blocks-event
+func wasm_export_soulshale_guest_callbacks_on_explosion_blocks_event(arg0 int32, arg1 int64, arg2 uintptr, arg3 uint32) int32 {
+
+	value := unsafe.Slice((*uint8)(unsafe.Pointer(arg2)), arg3)
+	witRuntime.Unpin()
+	result := export_soulshale_guest_callbacks.OnExplosionBlocksEvent(uint32(arg0), uint64(arg1), value)
 	return result
 
 }

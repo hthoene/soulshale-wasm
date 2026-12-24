@@ -1775,3 +1775,19 @@ func soulshale:blocks/api/upgrade-state func(data-version: s32, text: string) ->
 func soulshale:chunks/api/release func(request: u64, unload: bool) -> result<_, error>
 func soulshale:network/api/connection-mods func(connection: u64) -> result<list<client-mod>, error>
 func soulshale:trim/api/remove-chosen func(world: world-handle, run: string, chunks: list<s64>, results: u32) -> result<tuple<list<u32>, trim-removed>, error>
+event explosion-blocks-event
+func soulshale:guest/callbacks/on-explosion-blocks-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/event-changes/changed-explosion-blocks-event func(event: explosion-blocks-event)
+func soulshale:guest/later-fields/entity-damage-event-direct-kind func() -> result<u32, error>
+func soulshale:guest/later-fields/set-entity-damage-event-direct-kind func(value: u32) -> result<_, error>
+func soulshale:guest/later-fields/sculk-bloom-event-start func() -> result<block-pos, error>
+func soulshale:guest/later-fields/set-sculk-bloom-event-start func(value: block-pos) -> result<_, error>
+func soulshale:guest/later-fields/item-move-event-pushed func() -> result<bool, error>
+func soulshale:guest/later-fields/set-item-move-event-pushed func(value: bool) -> result<_, error>
+record soulshale:events/explosion-blocks-event header: event-header, world: world-handle, source: uuid, source-kind: u32, source-pos: block-pos, source-state: u32, center: vec3, effect: u32, drop-chance: f32, blocks: list<block-pos>, destroy: list<bool>
+func soulshale:players/api/data-on-disk func(player: uuid) -> result<bool, error>
+func soulshale:entities/api/by-network-id func(world: world-handle, id: s32) -> result<uuid, error>
+func soulshale:entities/api/add-transient-modifier func(entity: uuid, attribute: u32, modifier: attribute-modifier) -> result<_, error>
+func soulshale:entities/api/prepared-modifiers func(draft: u64, attribute: u32) -> result<list<attribute-modifier>, error>
+func soulshale:entities/api/add-prepared-modifier func(draft: u64, attribute: u32, modifier: attribute-modifier, saved: bool) -> result<_, error>
+func soulshale:entities/api/remove-prepared-modifier func(draft: u64, attribute: u32, id: string) -> result<_, error>

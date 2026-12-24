@@ -859,6 +859,16 @@ public final class Events {
         return EventSupport.subscribe(Abi.Event.ENTITY_LOAD_CROSSBOW, EventSupport.plain(Packing::changedLoadCrossbowEvent, soulshale.wit.GuestEventChanges::changedLoadCrossbowEvent, handler), priority, flags);
     }
 
+    /** Subscribes {@code handler} to {@code event::EXPLOSION_BLOCKS} at the normal priority. */
+    public static long onExplosionBlocks(Handler<soulshale.wit.EventsApi.ExplosionBlocksEvent> handler) {
+        return onExplosionBlocks(handler, Abi.Priority.NORMAL, 0);
+    }
+
+    /** Subscribes {@code handler} to {@code event::EXPLOSION_BLOCKS} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
+    public static long onExplosionBlocks(Handler<soulshale.wit.EventsApi.ExplosionBlocksEvent> handler, int priority, int flags) {
+        return EventSupport.subscribe(Abi.Event.EXPLOSION_BLOCKS, EventSupport.packed(Packing::unpackExplosionBlocksEvent, Packing::changedExplosionBlocksEvent, soulshale.wit.GuestEventChanges::changedExplosionBlocksEvent, handler), priority, flags);
+    }
+
     /** Subscribes {@code handler} to {@code event::ENTITY_CHANGE_BLOCK} at the normal priority. */
     public static long onEntityChangeBlock(Handler<soulshale.wit.EventsApi.ChangeBlockEvent> handler) {
         return onEntityChangeBlock(handler, Abi.Priority.NORMAL, 0);

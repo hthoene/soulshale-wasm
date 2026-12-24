@@ -1480,6 +1480,42 @@ final class Packing {
             || !java.util.Arrays.equals(a.destroy, b.destroy);
     }
 
+    static soulshale.wit.EventsApi.ExplosionBlocksEvent unpackExplosionBlocksEvent(Reader r) {
+        soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
+        soulshale.wit.CoreTypes.WorldHandle f1 = unpackWorldHandle(r);
+        soulshale.wit.CoreTypes.Uuid f2 = unpackUuid(r);
+        int f3 = r.s32();
+        soulshale.wit.CoreTypes.BlockPos f4 = unpackBlockPos(r);
+        int f5 = r.s32();
+        soulshale.wit.CoreTypes.Vec3 f6 = unpackVec3(r);
+        int f7 = r.s32();
+        float f8 = r.f32();
+        int nf9 = r.count();
+        java.util.ArrayList<soulshale.wit.CoreTypes.BlockPos> f9 = new java.util.ArrayList<>(nf9);
+        for (int i = 0; i < nf9; i++) {
+            f9.add(unpackBlockPos(r));
+        }
+        boolean[] f10 = new boolean[r.count()];
+        for (int i = 0; i < f10.length; i++) {
+            f10[i] = r.bool();
+        }
+        return new soulshale.wit.EventsApi.ExplosionBlocksEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8, f9, f10);
+    }
+
+    static boolean changedExplosionBlocksEvent(soulshale.wit.EventsApi.ExplosionBlocksEvent a, soulshale.wit.EventsApi.ExplosionBlocksEvent b) {
+        return changedEventHeader(a.header, b.header)
+            || changedWorldHandle(a.world, b.world)
+            || changedUuid(a.source, b.source)
+            || a.sourceKind != b.sourceKind
+            || changedBlockPos(a.sourcePos, b.sourcePos)
+            || a.sourceState != b.sourceState
+            || changedVec3(a.center, b.center)
+            || a.effect != b.effect
+            || a.dropChance != b.dropChance
+            || EventSupport.changedList(a.blocks, b.blocks, (x, y) -> changedBlockPos(x, y))
+            || !java.util.Arrays.equals(a.destroy, b.destroy);
+    }
+
     static soulshale.wit.EventsApi.FishEvent unpackFishEvent(Reader r) {
         soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
         soulshale.wit.CoreTypes.Uuid f1 = unpackUuid(r);

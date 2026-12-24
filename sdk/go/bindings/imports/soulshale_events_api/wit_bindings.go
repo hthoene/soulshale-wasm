@@ -9,12 +9,12 @@
 //     soulshale:blocks@2.18.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.8.0
-//     soulshale:players@2.28.0
+//     soulshale:players@2.29.0
 //     soulshale:client@2.2.0
 //     soulshale:commands@2.12.0
-//     soulshale:data@2.9.0
-//     soulshale:entities@2.30.0
-//     soulshale:events@2.71.0
+//     soulshale:data@2.10.0
+//     soulshale:entities@2.32.0
+//     soulshale:events@2.73.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:interop@2.1.0
 //     soulshale:network@2.7.0
@@ -1324,6 +1324,35 @@ type ExplodeEvent struct {
 	Destroy []uint8
 }
 
+// `EXPLOSION_BLOCKS`. Since 1.73.
+type ExplosionBlocksEvent struct {
+	// Header; cancellable: every block stays and no fire starts.
+	Header soulshale_core_types.EventHeader
+	// The world.
+	World soulshale_core_types.WorldHandle
+	// Its source entity, `Uuid::NIL` for none. It can be gone, as an end crystal is.
+	Source soulshale_core_types.Uuid
+	// The type of the source entity; `key::NONE` for none.
+	SourceKind uint32
+	// Without a source entity the block that exploded (a bed or respawn anchor), else the
+	// block at the centre.
+	SourcePos soulshale_core_types.BlockPos
+	// The state of the bed or respawn anchor that exploded, else `block_state::NONE`.
+	SourceState uint32
+	// The centre; for an ender dragon its position.
+	Center soulshale_core_types.Vec3
+	// One of `explosion_effect`.
+	Effect uint32
+	// The chance of each block to drop its loot, 0 to 1; changeable. For an ender dragon
+	// 0: then only what is in the blocks drops.
+	DropChance float32
+	// The blocks (not air) it reaches.
+	Blocks []soulshale_core_types.BlockPos
+	// Per block: 1 leaves it to the explosion; a handler sets 0 to keep the block out of
+	// it. With every entry 0 no fire starts either.
+	Destroy []bool
+}
+
 // `PLAYER_FISH`.
 type FishEvent struct {
 	// Header; cancellable: no cast, or the bobber stays without pulling or loot.
@@ -1480,8 +1509,9 @@ type GrowthBlocksEvent struct {
 	// The tree, huge mushroom or huge fungus that grows, e.g. `minecraft:fancy_oak`;
 	// empty for everything else (also for a sapling that only gets older).
 	Feature string
-	// The blocks that change, each once, in the order they are first set: the plants,
-	// the saplings and the ground they change.
+	// The blocks the growth sets, each once, in the order they are first set: the plants,
+	// the saplings and the ground they change. One may get the state it has: a tree
+	// without room is only its saplings, which stay.
 	Blocks []soulshale_core_types.BlockPos
 	// The state each of `blocks` gets; changeable. A state that does not exist is
 	// ignored. Neighbour updates may still adapt it, as after any change of a block.
@@ -1668,7 +1698,10 @@ type ItemMendEvent struct {
 	Experience int32
 }
 
-// `INVENTORY_MOVE_ITEM`.
+// `INVENTORY_MOVE_ITEM`: a hopper, hopper minecart or dropper moves one item. Since 1.72
+// also a crafter that puts a stack it crafted (the result, then each remainder) into the
+// container in front: cancelled, the stack drops there; its ingredients are used up either
+// way.
 type ItemMoveEvent struct {
 	// Header; cancellable.
 	Header soulshale_core_types.EventHeader
@@ -3294,7 +3327,7 @@ type WorldLoadEvent struct {
 	Save bool
 }
 
-//go:wasmimport soulshale:events/api@2.71.0 subscribe
+//go:wasmimport soulshale:events/api@2.73.0 subscribe
 func wasm_import_subscribe(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 int64, arg6 uintptr)
 
 func Subscribe(spec SubscribeSpec) witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -3320,7 +3353,7 @@ func Subscribe(spec SubscribeSpec) witTypes.Result[uint64, soulshale_core_types.
 
 }
 
-//go:wasmimport soulshale:events/api@2.71.0 unsubscribe
+//go:wasmimport soulshale:events/api@2.73.0 unsubscribe
 func wasm_import_unsubscribe(arg0 int64, arg1 uintptr)
 
 func Unsubscribe(handler uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -3346,7 +3379,7 @@ func Unsubscribe(handler uint64) witTypes.Result[witTypes.Unit, soulshale_core_t
 
 }
 
-//go:wasmimport soulshale:events/api@2.71.0 kind-of
+//go:wasmimport soulshale:events/api@2.73.0 kind-of
 func wasm_import_kind_of(arg0 uintptr, arg1 uint32, arg2 uintptr)
 
 func KindOf(name string) witTypes.Result[uint32, soulshale_core_types.Error] {
@@ -3374,7 +3407,7 @@ func KindOf(name string) witTypes.Result[uint32, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:events/api@2.71.0 fire
+//go:wasmimport soulshale:events/api@2.73.0 fire
 func wasm_import_fire(arg0 int32, arg1 int32, arg2 uintptr, arg3 uint32, arg4 uintptr)
 
 func Fire(ctx bool, kind uint32, data []uint8) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -3408,7 +3441,7 @@ func Fire(ctx bool, kind uint32, data []uint8) witTypes.Result[bool, soulshale_c
 
 }
 
-//go:wasmimport soulshale:events/api@2.71.0 fired-kinds
+//go:wasmimport soulshale:events/api@2.73.0 fired-kinds
 func wasm_import_fired_kinds(arg0 uintptr)
 
 func FiredKinds() witTypes.Result[[]uint32, soulshale_core_types.Error] {
@@ -3435,7 +3468,7 @@ func FiredKinds() witTypes.Result[[]uint32, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:events/api@2.71.0 take-stages
+//go:wasmimport soulshale:events/api@2.73.0 take-stages
 func wasm_import_take_stages(arg0 int32, arg1 uintptr)
 
 func TakeStages(ctx bool) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -3467,7 +3500,7 @@ func TakeStages(ctx bool) witTypes.Result[bool, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:events/api@2.71.0 fire-voice
+//go:wasmimport soulshale:events/api@2.73.0 fire-voice
 func wasm_import_fire_voice(arg0 int32, arg1 int64, arg2 int64, arg3 int32, arg4 uintptr)
 
 func FireVoice(kind uint32, player soulshale_core_types.Uuid, whispering bool) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -3499,7 +3532,7 @@ func FireVoice(kind uint32, player soulshale_core_types.Uuid, whispering bool) w
 
 }
 
-//go:wasmimport soulshale:events/api@2.71.0 set-armed
+//go:wasmimport soulshale:events/api@2.73.0 set-armed
 func wasm_import_set_armed(arg0 int64, arg1 int32, arg2 uintptr)
 
 func SetArmed(handler uint64, armed bool) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -3531,7 +3564,7 @@ func SetArmed(handler uint64, armed bool) witTypes.Result[witTypes.Unit, soulsha
 
 }
 
-//go:wasmimport soulshale:events/api@2.71.0 publish
+//go:wasmimport soulshale:events/api@2.73.0 publish
 func wasm_import_publish(arg0 int32, arg1 int32, arg2 int32, arg3 uintptr, arg4 uint32, arg5 uintptr)
 
 func Publish(ctx bool, identity uint32, kind uint32, data []uint8) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -3565,7 +3598,7 @@ func Publish(ctx bool, identity uint32, kind uint32, data []uint8) witTypes.Resu
 
 }
 
-//go:wasmimport soulshale:events/api@2.71.0 has-handlers
+//go:wasmimport soulshale:events/api@2.73.0 has-handlers
 func wasm_import_has_handlers(arg0 int32, arg1 uintptr)
 
 func HasHandlers(kind uint32) witTypes.Result[bool, soulshale_core_types.Error] {

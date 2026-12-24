@@ -9,12 +9,12 @@
 //     soulshale:blocks@2.18.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.8.0
-//     soulshale:players@2.28.0
+//     soulshale:players@2.29.0
 //     soulshale:client@2.2.0
 //     soulshale:commands@2.12.0
-//     soulshale:data@2.9.0
-//     soulshale:entities@2.30.0
-//     soulshale:events@2.71.0
+//     soulshale:data@2.10.0
+//     soulshale:entities@2.32.0
+//     soulshale:events@2.73.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:interop@2.1.0
 //     soulshale:network@2.7.0
@@ -138,6 +138,7 @@ type EquipmentChangeEvent = soulshale_events_api.EquipmentChangeEvent
 type ExhaustionEvent = soulshale_events_api.ExhaustionEvent
 type ExpChangeEvent = soulshale_events_api.ExpChangeEvent
 type ExplodeEvent = soulshale_events_api.ExplodeEvent
+type ExplosionBlocksEvent = soulshale_events_api.ExplosionBlocksEvent
 type FishEvent = soulshale_events_api.FishEvent
 type FluidFlowEvent = soulshale_events_api.FluidFlowEvent
 type FoodLevelEvent = soulshale_events_api.FoodLevelEvent
@@ -3355,5 +3356,63 @@ func ChangedGrowthBlocksEvent(event soulshale_events_api.GrowthBlocksEvent) {
 	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (48 + 8*4))) = uint32(length3)
 	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (48 + 7*4))) = uint32(uintptr(uintptr(result2)))
 	wasm_import_changed_growth_blocks_event(returnArea)
+
+}
+
+//go:wasmimport soulshale:guest/event-changes changed-explosion-blocks-event
+func wasm_import_changed_explosion_blocks_event(arg0 uintptr)
+
+func ChangedExplosionBlocksEvent(event soulshale_events_api.ExplosionBlocksEvent) {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (88 + 4*4), 8))
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 0)) = int32(((event).Header).Kind)
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)) = int32(((event).Header).Cancelled)
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 8)) = int32(((event).World).Index)
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 12)) = int32(((event).World).Generation)
+	*(*int64)(unsafe.Add(unsafe.Pointer(returnArea), 16)) = int64(((event).Source).Hi)
+	*(*int64)(unsafe.Add(unsafe.Pointer(returnArea), 24)) = int64(((event).Source).Lo)
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 32)) = int32((event).SourceKind)
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 36)) = ((event).SourcePos).X
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 40)) = ((event).SourcePos).Y
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 44)) = ((event).SourcePos).Z
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 48)) = int32((event).SourceState)
+	*(*float64)(unsafe.Add(unsafe.Pointer(returnArea), 56)) = ((event).Center).X
+	*(*float64)(unsafe.Add(unsafe.Pointer(returnArea), 64)) = ((event).Center).Y
+	*(*float64)(unsafe.Add(unsafe.Pointer(returnArea), 72)) = ((event).Center).Z
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 80)) = int32((event).Effect)
+	*(*float32)(unsafe.Add(unsafe.Pointer(returnArea), 84)) = (event).DropChance
+	slice := (event).Blocks
+	length := uint32(len(slice))
+	result := witRuntime.Allocate(pinner, uintptr(length*12), 4)
+	for index, element := range slice {
+		base := unsafe.Add(result, index*12)
+		*(*int32)(unsafe.Add(unsafe.Pointer(base), 0)) = (element).X
+		*(*int32)(unsafe.Add(unsafe.Pointer(base), 4)) = (element).Y
+		*(*int32)(unsafe.Add(unsafe.Pointer(base), 8)) = (element).Z
+
+	}
+
+	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (88 + 1*4))) = uint32(length)
+	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 88)) = uint32(uintptr(uintptr(result)))
+	slice1 := (event).Destroy
+	length3 := uint32(len(slice1))
+	result2 := witRuntime.Allocate(pinner, uintptr(length3*1), 1)
+	for index, element := range slice1 {
+		base := unsafe.Add(result2, index*1)
+		var result0 int32
+		if element {
+			result0 = 1
+		} else {
+			result0 = 0
+		}
+		*(*int8)(unsafe.Add(unsafe.Pointer(base), 0)) = int8(result0)
+
+	}
+
+	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (88 + 3*4))) = uint32(length3)
+	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (88 + 2*4))) = uint32(uintptr(uintptr(result2)))
+	wasm_import_changed_explosion_blocks_event(returnArea)
 
 }
