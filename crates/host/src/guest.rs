@@ -238,6 +238,11 @@ impl Entry<'_> {
         })
     }
 
+    /// Whether the guest crashed in this entry.
+    pub fn crashed(&self) -> bool {
+        self.trapped.is_some()
+    }
+
     /// The block to pack an event into (empty; give it back with [`Entry::give_pack`]).
     pub fn take_pack(&mut self) -> Vec<u8> {
         let mut buf = std::mem::take(&mut self.store.data_mut().pack);
@@ -324,6 +329,28 @@ pub struct Guest {
     log: Arc<GuestLog>,
     folder: Arc<Folder>,
     busy: Busy,
+}
+
+/// Whom the time counts for that the server's ticks wait for an entry ([`Limits::load`]): a
+/// function other guests call must not stop its guest because they call it too often.
+#[derive(Clone, Copy)]
+pub enum Pays<'a> {
+    /// The guest that runs.
+    Itself,
+    /// The guest whose own entry is around this one, and counts the time already.
+    Around(&'a Guest),
+    /// The guest that asked for this call before.
+    Other(&'a Guest),
+}
+
+impl Pays<'_> {
+    /// The child id of the guest that pays, when `guest` runs.
+    pub fn child(self, guest: &Guest) -> PluginId {
+        match self {
+            Pays::Itself => guest.child(),
+            Pays::Around(other) | Pays::Other(other) => other.child(),
+        }
+    }
 }
 
 /// Which deadlines an entry gets.
@@ -813,13 +840,17 @@ impl Guest {
             .slot(OwnerKey::Global)
             .ok_or_else(|| Fail::new(status::DISABLED, "the plugin has no instance"))?;
         let hold = layer.hold_now(ctx);
-        let _held = enter::domains(layer, self, hold, &mut Wait::new(ctx))
+        let _held = enter::domains(layer, self, (hold, self.child()), &mut Wait::new(ctx))
             .map_err(|_| enter::refused(self))?;
         let mut store = slot.store.lock().unwrap_or_else(PoisonError::into_inner);
         store.data_mut().template = template && self.per_owner();
-        let r = self.run(&mut store, &slot, ctx, Phase::Lifecycle, |e| {
-            f(e, &slot.life)
-        });
+        let r = self.run(
+            &mut store,
+            &slot,
+            ctx,
+            (Phase::Lifecycle, Pays::Itself),
+            |e| f(e, &slot.life),
+        );
         store.data_mut().template = false;
         r
     }
@@ -852,17 +883,23 @@ impl Guest {
                 &mut store,
                 &slot,
                 core::ptr::null_mut(),
-                Phase::Lifecycle,
+                (Phase::Lifecycle, Pays::Itself),
                 |e| {
                     let f = slot.life.load.ok_or_else(|| Fail::missing("load"))?;
                     e.call(&f, (owner,))?.0.map_err(Fail::from)
                 },
             );
             let r = r.and_then(|()| {
-                self.run(&mut store, &slot, ctx, Phase::Lifecycle, |e| {
-                    let f = slot.life.enable.ok_or_else(|| Fail::missing("enable"))?;
-                    e.call(&f, ())?.0.map_err(Fail::from)
-                })
+                self.run(
+                    &mut store,
+                    &slot,
+                    ctx,
+                    (Phase::Lifecycle, Pays::Itself),
+                    |e| {
+                        let f = slot.life.enable.ok_or_else(|| Fail::missing("enable"))?;
+                        e.call(&f, ())?.0.map_err(Fail::from)
+                    },
+                )
             });
             let state = store.data_mut();
             state.replayed = state.replay.take().map(|r| r.users).unwrap_or_default();
@@ -910,7 +947,7 @@ impl Guest {
         layer: &crate::Layer,
         cb: &Callback,
         field: usize,
-        (ctx, hold): (Ctx, Hold),
+        (ctx, hold, pays): (Ctx, Hold, Pays<'_>),
         f: impl FnOnce(&mut Entry<'_>, u32, u64) -> Result<R, Fail>,
     ) -> Result<R, Fail> {
         let key = self.key(hold);
@@ -960,7 +997,7 @@ impl Guest {
         } else {
             Phase::Background
         };
-        self.run(&mut store, &slot, ctx, phase, |e| f(e, index, user))
+        self.run(&mut store, &slot, ctx, (phase, pays), |e| f(e, index, user))
     }
 
     /// Runs one entry in an instance: its frame, its deadline, its statistics, and the guest
@@ -970,7 +1007,7 @@ impl Guest {
         store: &mut Store<State>,
         slot: &Slot,
         ctx: Ctx,
-        phase: Phase,
+        (phase, pays): (Phase, Pays<'_>),
         f: impl FnOnce(&mut Entry<'_>) -> Result<R, Fail>,
     ) -> Result<R, Fail> {
         let (soft, hard) = match phase {
@@ -1000,7 +1037,7 @@ impl Guest {
             s.host_calls
         };
         store.set_epoch_deadline(soft.max(1));
-        let together = phase.ticks() && self.per_owner();
+        let together = phase.ticks() && self.per_owner() && matches!(pays, Pays::Itself);
         if together {
             self.busy.enter(now);
         }
@@ -1022,7 +1059,15 @@ impl Guest {
         } else {
             0
         };
-        trapped = trapped.or(self.waited_for(waited, ended));
+        let too_long = match pays {
+            Pays::Itself => self.waited_for(waited, ended),
+            Pays::Around(_) => None,
+            Pays::Other(other) => {
+                other.kept_waiting(waited, ended);
+                None
+            }
+        };
+        trapped = trapped.or(too_long);
         let s = store.data_mut();
         if let Some(frame) = s.frames.pop() {
             s.outs.truncate(frame.outs);

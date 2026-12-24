@@ -22,11 +22,11 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, PoisonError, RwLock, Weak};
 use std::time::{Duration, Instant};
 
-use soulshale_abi::hosting::{ChildPlugin, Hosting, child_state};
+use soulshale_abi::hosting::{ChildPlugin, ChildRights, Hosting, child_state};
 use soulshale_abi::scheduler::{Scheduler, TaskFn, TaskSpec};
 use soulshale_abi::{
-    ABI_MAJOR, ABI_MINOR, Bytes, Ctx, DropFn, HostRoot, Owner, PluginId, PluginInfo, Status, Str,
-    owner, panic_strategy, plugin_flag, status,
+    ABI_MAJOR, ABI_MINOR, Bytes, Ctx, DropFn, HostRoot, Items, Owner, PluginId, PluginInfo, Status,
+    Str, owner, panic_strategy, plugin_flag, status,
 };
 use wasmtime::component::Linker;
 
@@ -38,6 +38,7 @@ mod engine;
 mod enter;
 mod files;
 mod folder;
+mod function;
 mod guard;
 mod guest;
 mod handles;
@@ -64,9 +65,9 @@ mod wait;
     reason = "generated from the ABI's definition"
 )]
 mod glue {
-    use crate::guard;
     use crate::rt::{self, Convert, Cx, Entry, Fail};
     use crate::state::State;
+    use crate::{function, guard};
     use wasmtime::component::{
         ComponentType, Instance, Lift, Linker, LinkerInstance, Lower, TypedFunc,
     };
@@ -129,6 +130,8 @@ pub struct Layer {
     hosting: &'static Hosting,
     /// `soulshale.hosting` with the waits for a held domain; none on a server before 1.4.
     pub(crate) locks: Option<&'static Hosting>,
+    /// `soulshale.hosting` with the rights of children; none on a server before 1.5.
+    rights: Option<&'static Hosting>,
     scheduler: &'static Scheduler,
     /// `plugins/wasm/`.
     pub dir: PathBuf,
@@ -594,6 +597,7 @@ impl Layer {
             });
         }
         guest.set_child(child);
+        self.tell_rights(guest);
         self.translations(guest);
         guest.load().map_err(|f| {
             if f.code == status::PANICKED {
@@ -609,6 +613,38 @@ impl Layer {
             self.enable_guest(guest, ctx)?;
         }
         Ok(())
+    }
+
+    /// Tells the server the dangerous capabilities of a guest: it decides by them which functions
+    /// of other plugins the guest may call. Until then it refuses every restricted one.
+    pub(crate) fn tell_rights(&self, guest: &Guest) {
+        let (Some(hosting), child) = (self.rights, guest.child()) else {
+            return;
+        };
+        // The server has already removed the child of a crashed guest.
+        if child == 0 || guest.status() == GuestStatus::Red {
+            return;
+        }
+        let rights = {
+            let perms = self.perms.lock().unwrap_or_else(PoisonError::into_inner);
+            perms.rights(&guest.id, &guest.granted)
+        };
+        let rights: Vec<Str> = rights.iter().map(|r| Str::new(r)).collect();
+        let record = ChildRights {
+            size: soulshale_abi::size_of::<ChildRights>(),
+            rights: Items::new(&rights),
+            grant: Str::new("/wasm grant"),
+        };
+        // SAFETY: the host's table; the record and its strings live during the call.
+        let s = unsafe { (hosting.set_child_rights)(self.id, child, &raw const record) };
+        if s != status::OK {
+            let why = native::last_error(self.root).unwrap_or_else(|| format!("status {s}"));
+            native::warn(&format!(
+                "{}: the server did not take its capabilities, so it may not call restricted \
+                 functions of other plugins: {why}",
+                guest.id
+            ));
+        }
     }
 
     /// Registers a guest's language files as its child's translations, as the server reads a
@@ -712,6 +748,10 @@ impl Layer {
     fn reload(&self, id: Option<&str>, ctx: Ctx, reply: command::Reply) {
         if let Ok(p) = perms::Perms::load(&self.dir) {
             *self.perms.lock().unwrap_or_else(PoisonError::into_inner) = p;
+            // Also of the plugins that are not reloaded now: what the operator took back counts.
+            for guest in command::loaded(self) {
+                self.tell_rights(&guest);
+            }
             // `max-file` may have changed.
             let mut ids = self.ids.lock().unwrap_or_else(PoisonError::into_inner);
             ids.clear();
@@ -1032,6 +1072,8 @@ fn init(root: &'static HostRoot, plugin: PluginId) -> Result<&'static Layer, Str
     // SAFETY: as above.
     let locks = unsafe { native::interface::<Hosting>(root, plugin, "soulshale.hosting", 4) };
     // SAFETY: as above.
+    let rights = unsafe { native::interface::<Hosting>(root, plugin, "soulshale.hosting", 5) };
+    // SAFETY: as above.
     let scheduler =
         unsafe { native::interface::<Scheduler>(root, plugin, "soulshale.scheduler", 0) }
             .ok_or("the server lacks soulshale.scheduler")?;
@@ -1053,6 +1095,7 @@ fn init(root: &'static HostRoot, plugin: PluginId) -> Result<&'static Layer, Str
         tables,
         hosting,
         locks,
+        rights,
         scheduler,
         dir,
         domains: Domains::default(),

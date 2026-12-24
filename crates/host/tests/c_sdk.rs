@@ -31,5 +31,6 @@ fn a_c_plugin_runs_as_a_component() {
     common::start();
     common::example_runs("hello-c", &id);
     assert!(logged("hello from C"));
+    common::calls::example_offers(&id, "Hello from C in WebAssembly!");
     common::stop();
 }

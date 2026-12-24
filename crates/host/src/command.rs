@@ -10,6 +10,8 @@ use soulshale_abi::commands::{
 };
 use soulshale_abi::{Ctx, Items, ListSink, Status, Str, Text, Uuid, status};
 
+use soulshale_wasm_manifest::called_plugin;
+
 use crate::guest::{Guest, Status as GuestStatus};
 use crate::{Action, Layer, native};
 
@@ -219,6 +221,15 @@ fn run(layer: &Layer, command: u32, id: &str, capability: &str, reply: Reply) ->
                 .unwrap_or_else(PoisonError::into_inner)
                 .grant(id, capability);
             match granted {
+                // The server decides at each call: no need to stop the plugin.
+                Ok(())
+                    if let Some(other) = called_plugin(capability)
+                        && let Some(guest) =
+                            layer.guest(id).filter(|g| g.status() != GuestStatus::Red) =>
+                {
+                    layer.tell_rights(&guest);
+                    reply.send(&text::may_call(id, other));
+                }
                 Ok(()) => {
                     reply.send(&text::granted(id, capability));
                     layer.defer(Action::Reload(Some(id.to_owned()), reply));
@@ -315,6 +326,8 @@ unsafe extern "C" fn suggest(
                 .filter(|(_, _, cap, d)| *d && !perms.granted(&id, cap))
                 .map(|(_, _, cap, _)| (*cap).to_owned())
                 .collect();
+            let calls = crate::function::callable(layer).into_iter();
+            caps.extend(calls.filter(|cap| !perms.granted(&id, cap)));
             caps.sort();
             caps.dedup();
             caps
@@ -335,7 +348,7 @@ fn with_status(layer: &Layer, status: GuestStatus) -> Vec<String> {
     with.map(|g| g.id.clone()).collect()
 }
 
-fn loaded(layer: &Layer) -> Vec<Arc<Guest>> {
+pub(crate) fn loaded(layer: &Layer) -> Vec<Arc<Guest>> {
     layer
         .guests
         .read()
@@ -350,6 +363,8 @@ pub mod text {
     use std::sync::atomic::Ordering;
 
     use super::{Layer, loaded};
+    use soulshale_wasm_manifest::called_plugin;
+
     use crate::guest::{Guest, Status as GuestStatus};
 
     /// A part of a text.
@@ -622,15 +637,20 @@ pub mod text {
         // What the operator grants besides is not in the manifest.
         let mut requested = requested.to_vec();
         requested.extend(g.into_iter().flat_map(|g| g.granted.clone()));
+        let perms = layer.perms.lock().unwrap_or_else(PoisonError::into_inner);
+        requested.extend(perms.rights(id, &[]));
         requested.sort();
         requested.dedup();
         msg = msg.t("\n  Capabilities: ", "gray");
-        let perms = layer.perms.lock().unwrap_or_else(PoisonError::into_inner);
         for (i, cap) in requested.iter().enumerate() {
             if i > 0 {
                 msg = msg.t(" ", "gray");
             }
-            let granted = g.map_or_else(|| perms.granted(id, cap), |g| g.granted.contains(cap));
+            let calls = called_plugin(cap);
+            let granted = match g {
+                Some(g) if calls.is_none() => g.granted.contains(cap),
+                _ => perms.granted(id, cap),
+            };
             let dangerous = soulshale_wasm_manifest::dangerous(cap);
             let functions = soulshale_wasm_manifest::functions_of(cap).join(", ");
             let hover = format!(
@@ -641,7 +661,9 @@ pub mod text {
                 } else {
                     ""
                 },
-                if functions.is_empty() {
+                if let Some(other) = calls {
+                    format!("Every function of the plugin {other}")
+                } else if functions.is_empty() {
                     "Its own folder /data".to_owned()
                 } else {
                     functions
@@ -755,7 +777,15 @@ pub mod text {
             .t("; loading it…", "gray")
     }
 
-    /// A capability was granted.
+    /// The answer to a grant of another plugin's functions.
+    pub fn may_call(id: &str, other: &str) -> Msg {
+        Msg::new().t(
+            &format!("{id} may call every function of {other} now"),
+            "green",
+        )
+    }
+
+    /// The answer to a grant.
     pub fn granted(id: &str, cap: &str) -> Msg {
         Msg::new()
             .t(&format!("Granted {cap} to {id}"), "green")

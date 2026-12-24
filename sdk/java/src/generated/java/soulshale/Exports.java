@@ -1076,6 +1076,35 @@ final class Exports {
         soulshale.internal.Canon.exit();
     }
 
+    @org.teavm.interop.Export(name = "soulshale:guest/callbacks#function-fn")
+    public static int callbacks$functionFn(int p0, long p1, int p2, int p3, int p4, long p5, int p6, int p7, int p8, int p9, int p10) {
+        soulshale.internal.Canon.enter();
+        int t1 = p0;
+        long t2 = p1;
+        int t3 = p2;
+        int t4 = p3;
+        int t5 = p4;
+        long t6 = p5;
+        String t7 = soulshale.internal.Canon.liftString(p6, p7);
+        byte[] t8 = soulshale.internal.Canon.liftBytes(p8, p9);
+        soulshale.wit.InteropApi.FunctionCall t9 = new soulshale.wit.InteropApi.FunctionCall(t3, t4, t5, t6, t7, t8);
+        int t10 = p10;
+        int t11 = soulshale.internal.Canon.alloc(8, 4);
+        try {
+            ((soulshale.Fns.FunctionFn) soulshale.Callbacks.get(t1)).run(t9, t10);
+            org.teavm.interop.Address.fromInt(t11).putByte((byte) 0);
+        } catch (Throwable e) {
+            org.teavm.interop.Address.fromInt(t11).putByte((byte) 1);
+            org.teavm.interop.Address.fromInt(t11 + 4).putInt(soulshale.Callbacks.fail(e));
+        }
+        return t11;
+    }
+
+    @org.teavm.interop.Export(name = "cabi_post_soulshale:guest/callbacks#function-fn")
+    public static void post$callbacks$functionFn(int area) {
+        soulshale.internal.Canon.exit();
+    }
+
     @org.teavm.interop.Export(name = "soulshale:guest/callbacks#goal-check-fn")
     public static int callbacks$goalCheckFn(int p0) {
         soulshale.internal.Canon.enter();
@@ -1667,6 +1696,112 @@ final class Exports {
         soulshale.internal.Canon.exit();
     }
 
+    @org.teavm.interop.Export(name = "soulshale:guest/callbacks#protection-area-fn")
+    public static int callbacks$protectionAreaFn(int p0) {
+        soulshale.internal.Canon.enter();
+        int t1 = p0 + 0;
+        int t2 = org.teavm.interop.Address.fromInt(t1).getInt();
+        int t3 = p0 + 8;
+        long t4 = org.teavm.interop.Address.fromInt(t3).getLong();
+        int t5 = p0 + 16;
+        int t6 = t5 + 0;
+        int t7 = org.teavm.interop.Address.fromInt(t6).getInt();
+        int t8 = t5 + 8;
+        int t9 = t8 + 0;
+        long t10 = org.teavm.interop.Address.fromInt(t9).getLong();
+        int t11 = t8 + 8;
+        long t12 = org.teavm.interop.Address.fromInt(t11).getLong();
+        soulshale.wit.CoreTypes.Uuid t13 = new soulshale.wit.CoreTypes.Uuid(t10, t12);
+        int t14 = t5 + 24;
+        int t15 = t14 + 0;
+        int t16 = org.teavm.interop.Address.fromInt(t15).getInt();
+        int t17 = t14 + 4;
+        int t18 = org.teavm.interop.Address.fromInt(t17).getInt();
+        soulshale.wit.CoreTypes.WorldHandle t19 = new soulshale.wit.CoreTypes.WorldHandle(t16, t18);
+        int t20 = t5 + 32;
+        int t21 = t20 + 0;
+        int t22 = t21 + 0;
+        int t23 = org.teavm.interop.Address.fromInt(t22).getInt();
+        int t24 = t21 + 4;
+        int t25 = org.teavm.interop.Address.fromInt(t24).getInt();
+        int t26 = t21 + 8;
+        int t27 = org.teavm.interop.Address.fromInt(t26).getInt();
+        soulshale.wit.CoreTypes.BlockPos t28 = new soulshale.wit.CoreTypes.BlockPos(t23, t25, t27);
+        int t29 = t20 + 12;
+        int t30 = t29 + 0;
+        int t31 = org.teavm.interop.Address.fromInt(t30).getInt();
+        int t32 = t29 + 4;
+        int t33 = org.teavm.interop.Address.fromInt(t32).getInt();
+        int t34 = t29 + 8;
+        int t35 = org.teavm.interop.Address.fromInt(t34).getInt();
+        soulshale.wit.CoreTypes.BlockPos t36 = new soulshale.wit.CoreTypes.BlockPos(t31, t33, t35);
+        soulshale.wit.CoreTypes.BlockBox t37 = new soulshale.wit.CoreTypes.BlockBox(t28, t36);
+        soulshale.wit.ServicesApi.ProtectionAreaQuery t38 = new soulshale.wit.ServicesApi.ProtectionAreaQuery(t7, t13, t19, t37);
+        int t39 = p0 + 72;
+        int t40 = t39 + 0;
+        int t41 = org.teavm.interop.Address.fromInt(t40).getInt();
+        int t42 = t39 + 4;
+        int t43 = org.teavm.interop.Address.fromInt(t42).getInt();
+        int t44 = soulshale.internal.Canon.count(org.teavm.interop.Address.fromInt(t42 + 4).getInt());
+        long[] t45 = new long[t44];
+        for (int t46 = 0; t46 < t44; t46++) {
+            int t47 = t43 + t46 * 8;
+            t45[t46] = org.teavm.interop.Address.fromInt(t47).getLong();
+        }
+        long[] t48 = t45;
+        int t49 = t39 + 12;
+        int t50 = org.teavm.interop.Address.fromInt(t49).getInt();
+        int t51 = soulshale.internal.Canon.count(org.teavm.interop.Address.fromInt(t49 + 4).getInt());
+        long[] t52 = new long[t51];
+        for (int t53 = 0; t53 < t51; t53++) {
+            int t54 = t50 + t53 * 8;
+            t52[t53] = org.teavm.interop.Address.fromInt(t54).getLong();
+        }
+        long[] t55 = t52;
+        soulshale.wit.ServicesApi.ProtectionAreaAnswer t56 = new soulshale.wit.ServicesApi.ProtectionAreaAnswer(t41, t48, t55);
+        int t57 = soulshale.internal.Canon.alloc(24, 4);
+        try {
+            soulshale.wit.ServicesApi.ProtectionAreaAnswer t58 = ((soulshale.Fns.ProtectionAreaFn) soulshale.Callbacks.get(t2)).run(t38, t56);
+            org.teavm.interop.Address.fromInt(t57).putByte((byte) 0);
+            int t59 = t57 + 4;
+            int t60 = t59 + 0;
+            org.teavm.interop.Address.fromInt(t60).putInt(t58.answer);
+            int t61 = t59 + 4;
+            long[] t63 = t58.allow;
+            int t64 = t63 == null ? 0 : t63.length;
+            int t62 = soulshale.internal.Canon.alloc(t64 * 8, 8);
+            for (int t65 = 0; t65 < t64; t65++) {
+                long t66 = t63[t65];
+                int t67 = t62 + t65 * 8;
+                org.teavm.interop.Address.fromInt(t67).putLong(t66);
+            }
+            soulshale.internal.Canon.length = t64;
+            org.teavm.interop.Address.fromInt(t61).putInt(t62);
+            org.teavm.interop.Address.fromInt(t61 + 4).putInt(soulshale.internal.Canon.length);
+            int t68 = t59 + 12;
+            long[] t70 = t58.deny;
+            int t71 = t70 == null ? 0 : t70.length;
+            int t69 = soulshale.internal.Canon.alloc(t71 * 8, 8);
+            for (int t72 = 0; t72 < t71; t72++) {
+                long t73 = t70[t72];
+                int t74 = t69 + t72 * 8;
+                org.teavm.interop.Address.fromInt(t74).putLong(t73);
+            }
+            soulshale.internal.Canon.length = t71;
+            org.teavm.interop.Address.fromInt(t68).putInt(t69);
+            org.teavm.interop.Address.fromInt(t68 + 4).putInt(soulshale.internal.Canon.length);
+        } catch (Throwable e) {
+            org.teavm.interop.Address.fromInt(t57).putByte((byte) 1);
+            org.teavm.interop.Address.fromInt(t57 + 4).putInt(soulshale.Callbacks.fail(e));
+        }
+        return t57;
+    }
+
+    @org.teavm.interop.Export(name = "cabi_post_soulshale:guest/callbacks#protection-area-fn")
+    public static void post$callbacks$protectionAreaFn(int area) {
+        soulshale.internal.Canon.exit();
+    }
+
     @org.teavm.interop.Export(name = "soulshale:guest/callbacks#protection-fn")
     public static int callbacks$protectionFn(int p0, long p1, int p2, long p3, long p4, int p5, int p6, int p7, int p8, int p9, long p10, long p11, int p12) {
         soulshale.internal.Canon.enter();
@@ -1728,6 +1863,32 @@ final class Exports {
 
     @org.teavm.interop.Export(name = "cabi_post_soulshale:guest/callbacks#registry-entry-fn")
     public static void post$callbacks$registryEntryFn(int area) {
+        soulshale.internal.Canon.exit();
+    }
+
+    @org.teavm.interop.Export(name = "soulshale:guest/callbacks#reply-fn")
+    public static int callbacks$replyFn(int p0, long p1, int p2, long p3, int p4, int p5, int p6, int p7) {
+        soulshale.internal.Canon.enter();
+        int t1 = p0;
+        long t2 = p1;
+        int t3 = p2;
+        long t4 = p3;
+        byte[] t5 = soulshale.internal.Canon.liftBytes(p4, p5);
+        String t6 = soulshale.internal.Canon.liftString(p6, p7);
+        soulshale.wit.InteropApi.CallReply t7 = new soulshale.wit.InteropApi.CallReply(t3, t4, t5, t6);
+        int t8 = soulshale.internal.Canon.alloc(8, 4);
+        try {
+            ((soulshale.Fns.ReplyFn) soulshale.Callbacks.get(t1)).run(t7);
+            org.teavm.interop.Address.fromInt(t8).putByte((byte) 0);
+        } catch (Throwable e) {
+            org.teavm.interop.Address.fromInt(t8).putByte((byte) 1);
+            org.teavm.interop.Address.fromInt(t8 + 4).putInt(soulshale.Callbacks.fail(e));
+        }
+        return t8;
+    }
+
+    @org.teavm.interop.Export(name = "cabi_post_soulshale:guest/callbacks#reply-fn")
+    public static void post$callbacks$replyFn(int area) {
         soulshale.internal.Canon.exit();
     }
 

@@ -93,6 +93,7 @@ plugin:
 | `players.offline` | Reading and changing the saved data of players who are offline |
 | `players.storage` | Storing the player data in place of the server |
 | `players.fake` | Placing players without a client |
+| `plugins.call.<plugin>` | Calling the restricted functions of that one plugin, such as giving money in an economy ([below](#functions-of-other-plugins)) |
 
 Every other function is safe: somebody looked at each one before it got there, and a function
 that is new counts as dangerous until somebody has.
@@ -130,6 +131,33 @@ A plugin cannot call a function its capabilities do not cover: the call answers 
 the console says once which capability is missing and how to grant it. A plugin that was packed
 before a capability existed does not ask for it when it loads; you see that line when it first
 needs it. Grant the capability only if you trust the plugin with it.
+
+#### Functions of other plugins
+
+Plugins can offer functions to each other: a shop tells its prices, an economy moves money. The
+author of each function says who may call it.
+
+- **Open** functions need no approval. Every plugin may ask a shop for a price.
+- **Restricted** functions need yours when a WebAssembly plugin wants to call them. The call is
+  refused, and the console shows the command once:
+
+  ```
+  /wasm grant my-menu plugins.call.shop
+  ```
+
+This lets `my-menu` call the restricted functions of `shop`, and of no other plugin. It works at
+once, without a reload, and stays after a restart. Ask yourself first:
+
+- **Do you know why it needs this?** A shop menu that wants to use your shop makes sense. A plugin
+  for colourful chat that wants to use your economy does not.
+- **Do you trust it with that?** With the right for an economy plugin it can give and take money.
+
+`/wasm info my-menu` shows what it may do. **To take a right back,** remove it from the plugin's line
+under `[grants]` in `permissions.toml` and run `/wasm reload my-menu`.
+
+A WebAssembly plugin cannot get around you through another one: when the plugin it calls has a
+dangerous capability or right that it lacks itself, the open functions of that plugin need your
+approval too.
 
 ### Limits
 
@@ -203,7 +231,7 @@ these restarts, only operators can join
 | `/wasm reload [<id>]` | Loads a plugin again from its file (keeping its state if it supports that); without an id: every plugin and every new file |
 | `/wasm disable <id>` | Pauses a plugin until the next start: its handlers, tasks and commands are skipped |
 | `/wasm enable <id>` | Resumes it, also one that was turned off with `/soulshale plugins disable` |
-| `/wasm grant <id> <capability>` | Grants a capability and reloads the plugin; its commands work at once |
+| `/wasm grant <id> <capability>` | Grants a capability and reloads the plugin; its commands work at once. For `plugins.call.<plugin>` no reload is needed |
 | `/wasm approve <file>` | Gives a waiting file the id it asks for, with the grants and the folder of that id |
 
 The commands need permission level 3.
@@ -397,7 +425,7 @@ sdk/go/build.sh my-plugin/ my-plugin.wasm     # the folder of the plugin's go.mo
 soulshale-wasm pack my-plugin.wasm --manifest wasm-plugin.toml
 ```
 
-`examples/hello-go` greets players and adds `/hello`. A handler gets the event's record and
+`examples/hello-go` greets players, adds `/hello` and offers two functions to other plugins. A handler gets the event's record and
 may change it (`e.Header.Cancelled = 1`); a failed call answers an `*soulshale.Error`, and
 `soulshale.Check` turns the result of any binding call into a value and an error.
 
@@ -437,8 +465,8 @@ soulshale-wasm pack my-plugin.wasm --manifest wasm-plugin.toml
 The interfaces of the API have short names (`PlayersApi`, `EventsApi`, `CoreTypes`, …), the
 constants are in `Soulshale.Abi` (`LogLevel.Info`, `Event.PlayerJoin`, …). A failed call throws
 a `SoulshaleException` (`Plugin.Call` turns the binding's exception into one); an exception a
-handler throws fails the callback with its status. `examples/hello-dotnet` greets players and
-adds `/hello`.
+handler throws fails the callback with its status. `examples/hello-dotnet` greets players,
+adds `/hello` and offers two functions to other plugins.
 
 ### Java
 
@@ -487,8 +515,8 @@ Java type of their width (`u32` as `int`, `u64` as `long`; `u8` and `u16` as `in
 call throws a `SoulshaleException`; an exception a handler throws fails the callback with its
 status. A handler may change its record (`e.header.cancelled = 1`). Specs that take a callback
 get its index from `Callbacks.register` with a type of `soulshale.Fns`; `Plugin.command` and
-`Plugin.schedule` cover simple commands and tasks. `examples/hello-java` greets players and
-adds `/hello`.
+`Plugin.schedule` cover simple commands and tasks. `examples/hello-java` greets players,
+adds `/hello` and offers two functions to other plugins.
 
 TeaVM compiles a subset of the JDK, so not every Java program runs:
 
@@ -511,6 +539,102 @@ TeaVM compiles a subset of the JDK, so not every Java program runs:
 - Only about a quarter of the memory limit holds live objects: the heap grows by doubling and
   stops below the limit (64 MiB give a 32 MiB heap), and the collector keeps half of it free to
   copy into. As a rule of thumb, set the limit to 4 × the live objects you expect.
+
+### Offer and call functions
+
+A plugin can offer functions to other plugins and call theirs, whatever those are built with:
+WebAssembly, native or Java. Every function is **open** or **restricted**; you have to say which,
+otherwise the plugin does not build.
+
+| | Who may call it | For what |
+|---|---|---|
+| **Open** | Every plugin | What gives the caller no power: asking for a price |
+| **Restricted** | A WebAssembly plugin only after the owner of the server allowed it | Everything else: giving money |
+
+Not sure? Take restricted. The guide
+[Functions other plugins call](https://github.com/hthoene/soulshale/blob/dev/docs/plugins-calls.md)
+explains versions, errors and events, with the Rust SDK. A Rust plugin uses the same source for
+both kinds. The other SDKs look like this.
+
+**Go**
+
+```go
+// In Load:
+_, err := ss.Offer("shop", 1, 0).
+	Open("price", func(call *ss.FunctionCall) (ss.Data, error) {
+		item, err := call.Text("item")
+		return ss.Data{"price": prices[item]}, err
+	}).
+	Restricted("give_money", giveMoney).
+	Register()
+
+// In another plugin, from Enable on:
+var shop = ss.NewPluginApi("shop", 1, 0)
+
+answer, err := shop.Call("price", ss.Data{"item": "diamond"})
+```
+
+**C#**
+
+```csharp
+// In Load:
+new ApiOffer("shop", 1, 0)
+    .Open("price", call => new Data { ["price"] = prices[call.Request.Text("item")] })
+    .Restricted("give_money", GiveMoney)
+    .Register();
+
+// In another plugin, from Enable on:
+private readonly PluginApi shop = new("shop", 1, 0);
+
+var price = shop.Call("price", new Data { ["item"] = "diamond" }).Float("price");
+```
+
+**Java**
+
+```java
+// In load:
+new ApiOffer("shop", 1, 0)
+        .open("price", call -> new Data().with("price", prices.get(call.request().text("item"))))
+        .restricted("give_money", this::giveMoney)
+        .register();
+
+// In another plugin, from enable on:
+private final PluginApi shop = new PluginApi("shop", 1, 0);
+
+double price = shop.call("price", new Data().with("item", "diamond")).number("price");
+```
+
+**C and C++:** include `soulshale_calls.h`. Its first comment shows both sides, `examples/hello-c`
+offers two functions.
+
+```c
+static const SoulOffered functions[] = {
+    SOUL_OPEN("price", price),
+    SOUL_RESTRICTED("give_money", give_money),
+};
+soul_offer(interop, self, "shop", 1, 0, functions, 2, NULL, NULL);
+```
+
+A function that has to wait for something answers later: `OpenLater` and `RestrictedLater` get an
+`Answer` to send. `CallLater` calls without waiting; the answer comes to a function of yours, exactly
+once. In Java the names start with a small letter, in C they are `SOUL_OPEN_LATER`,
+`SOUL_RESTRICTED_LATER`, `soul_answer` and `soul_call_later`.
+
+The code of a failed call says whether the function ran:
+
+| Code | Did it run? | What to do |
+|---|---|---|
+| `BUSY` | No | Call later, or try again in a later tick |
+| `DENIED` | No | The owner of the server has to allow it; the console names the command |
+| `NOT_FOUND`, `DISABLED` | No | The other plugin is not there |
+| `LIMIT`, `INVALID_ARGUMENT`, `WRONG_PHASE` | No | Change your call |
+| `UNCLEAR` | **Maybe** | **Do not call again**, or money arrives twice. Ask the other plugin what happened |
+| `ERROR` | Yes | The function failed; the text says why |
+
+`BUSY` and `UNCLEAR` are in the group `InteropStatus`, the others in `Status`.
+
+The events plugins send each other are in the Rust SDK only. In the other SDKs `EventsApi` has them
+as bytes ([the format](https://github.com/hthoene/soulshale/blob/dev/docs/plugins-calls.md#what-you-can-send)).
 
 ### The manifest
 
@@ -569,8 +693,9 @@ gives the pattern for them. The `hello` example answers `/hello` this way.
   it did not get, or one it released, answers `NOT_FOUND`.
 - **Not available:** native service tables (`provide_service`, `find_service`; the standard
   contracts of `soulshale.services` work), world generation providers, the permission
-  provider, structure transformers, plugin hosting and the functions plugins offer each other
-  (`soulshale.interop`). They answer `UNSUPPORTED`.
+  provider, structure transformers and plugin hosting. They answer `UNSUPPORTED`.
+- **Functions of other plugins:** restricted ones answer `DENIED` until the owner of the server
+  allows them ([Offer and call functions](#offer-and-call-functions)).
 - **Fields a later server added to a record** are not in the records of the Go, C# and Java
   SDKs: a record keeps the shape it was released with, so plugins keep loading without a
   rebuild. Functions of their own give these fields
@@ -590,7 +715,8 @@ gives the pattern for them. The `hello` example answers `/hello` this way.
   are made by the first; the others see the same results. Keep state that worlds share
   outside the plugin (files, the server's data). Register commands in `load`: one that
   `ctx.command` adds later belongs to the instance that added it and does nothing in the other
-  worlds.
+  worlds. A function of another plugin you call in `enable` runs once for each instance: do not
+  give money there.
 
 ### Fields added later
 

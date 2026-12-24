@@ -1720,3 +1720,29 @@ record soulshale:worlds/world-info-with-uid world-info: world-info, uid: uuid
 func soulshale:worlds/api/info-with-uid func(world: world-handle) -> result<list<world-info-with-uid>, error>
 func soulshale:guest/later-fields/interact-event-refused func() -> result<u64, error>
 func soulshale:guest/later-fields/set-interact-event-refused func(value: u64) -> result<_, error>
+func soulshale:guest/callbacks/function-fn func(callback: u32, user: u64, call: function-call, answer: u32) -> result<_, s32>
+func soulshale:guest/callbacks/protection-area-fn func(callback: u32, user: u64, query: protection-area-query, answer: protection-area-answer) -> result<protection-area-answer, s32>
+func soulshale:guest/callbacks/reply-fn func(callback: u32, user: u64, reply: call-reply) -> result<_, s32>
+func soulshale:guest/later-fields/dispense-event-velocity func() -> result<vec3, error>
+func soulshale:guest/later-fields/set-dispense-event-velocity func(value: vec3) -> result<_, error>
+func soulshale:chunks/api/capture-read func(capture: u64, data: chunk-data) -> result<chunk-data, error>
+record soulshale:services/protection-area-answer answer: u32, allow: list<u64>, deny: list<u64>
+record soulshale:services/protection-area-query action: u32, player: uuid, world: world-handle, area: block-box
+record soulshale:services/protection-area-spec user: u64, drop: u32, check: u32
+func soulshale:services/api/protection-area-register func(spec: protection-area-spec) -> result<_, error>
+func soulshale:services/api/may-area func(query: protection-area-query, denied: u32) -> result<tuple<list<u64>, u32>, error>
+record soulshale:interop/api-info kind: u32, major: u32, minor: u32, name: string, plugin: string, functions: list<function-info>
+record soulshale:interop/api-spec identity: u32, name: string, major: u32, minor: u32, later: u32, functions: list<function-spec>, run: u32, drop: u32, user: u64
+record soulshale:interop/call-reply status: s32, call: u64, data: list<u8>, error: string
+record soulshale:interop/call-request identity: u32, function: u64, data: list<u8>
+record soulshale:interop/function-call flags: u32, function: u32, caller-kind: u32, call: u64, caller: string, data: list<u8>
+record soulshale:interop/function-info access: u32, flags: u32, name: string
+record soulshale:interop/function-spec access: u32, flags: u32, name: string
+record soulshale:interop/reply-spec owner: owner, run: u32, drop: u32, user: u64
+func soulshale:interop/api/offer func(spec: api-spec) -> result<u64, error>
+func soulshale:interop/api/withdraw func(api: u64) -> result<_, error>
+func soulshale:interop/api/find func(api: string, major: u32, minor: u32, function: string) -> result<u64, error>
+func soulshale:interop/api/call func(ctx: bool, request: call-request) -> result<list<u8>, error>
+func soulshale:interop/api/call-later func(request: call-request, reply: reply-spec) -> result<u64, error>
+func soulshale:interop/api/answer func(call: u64, result: s32, data: list<u8>) -> result<_, error>
+func soulshale:interop/api/apis func() -> result<list<api-info>, error>

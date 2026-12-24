@@ -25,9 +25,18 @@ pub struct Pair {
     pub sdk: String,
     /// The value of the guest adapter's dependency.
     pub guest: String,
+    /// The release of the layer; none for the checkout.
+    pub layer: Option<String>,
 }
 
 impl Pair {
+    /// Whether plugins can offer functions to each other with this pair.
+    pub fn has_calls(&self) -> Result<bool, String> {
+        self.layer.as_ref().map_or(Ok(true), |layer| {
+            Ok(file_of(LAYER, layer, "wit/guest.wit")?.contains("soulshale:interop"))
+        })
+    }
+
     /// The dependency lines of `Cargo.toml`.
     pub fn lines(&self) -> String {
         format!(
@@ -141,6 +150,7 @@ pub fn released(tag: Option<&str>) -> Result<Pair, String> {
         from: format!("Soulshale {tag}"),
         sdk: sdk_at(&commit),
         guest: format!("{{ git = \"{LAYER}\", tag = \"{layer}\" }}"),
+        layer: Some(layer),
     })
 }
 
@@ -158,6 +168,7 @@ pub fn checkout(dir: &Path) -> Result<Pair, String> {
         from: format!("the checkout {}", dir.display()),
         sdk: sdk_at(&commit),
         guest: format!("{{ path = {guest} }}"),
+        layer: None,
     })
 }
 

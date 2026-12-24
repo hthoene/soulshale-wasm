@@ -1,6 +1,6 @@
 /*
- * A plugin in C as a WebAssembly component: greets players when they join and logs its
- * start. The code is the same as for a native plugin; only the build differs (see
+ * A plugin in C as a WebAssembly component: greets players when they join, logs its start and
+ * offers two functions to other plugins. The code is the same as for a native plugin; only the build differs (see
  * sdk/c/README.md):
  *
  *   sdk/c/build.sh examples/hello-c/hello.c hello-c.wasm
@@ -10,11 +10,14 @@
 #include <string.h>
 
 #include "soulshale.h"
+#include "soulshale_calls.h"
 
 static const SoulHostRoot *root;
 static SoulPluginId self;
 static const SoulPlayers *players;
 static const SoulEvents *events;
+static const SoulInterop *interop;
+static char greeting[128] = "Hello from C in WebAssembly!";
 
 static SoulStr str(const char *s) {
     SoulStr out = { (const uint8_t *)s, strlen(s) };
@@ -25,9 +28,40 @@ static SoulStatus on_join(void *user, SoulContext *ctx, SoulEventHeader *header)
     (void)user;
     (void)ctx;
     const SoulPlayerJoinEvent *join = (const SoulPlayerJoinEvent *)header;
-    SoulText text = { str("Hello from C in WebAssembly!"), SOUL_TEXT_FORMAT_PLAIN };
+    SoulText text = { str(greeting), SOUL_TEXT_FORMAT_PLAIN };
     return players->send_message(self, join->player, text);
 }
+
+/* Open: every plugin may ask for the greeting. */
+static SoulStatus get_greeting(void *user, SoulContext *ctx, const SoulFunctionCall *call, SoulCallData *answer) {
+    (void)user;
+    (void)ctx;
+    (void)call;
+    soul_fields(answer, 1);
+    soul_name(answer, "text");
+    soul_text(answer, greeting);
+    return SOUL_STATUS_OK;
+}
+
+/* Restricted: it changes what players see, so the server's owner decides which WebAssembly plugins
+ * may call it. */
+static SoulStatus set_greeting(void *user, SoulContext *ctx, const SoulFunctionCall *call, SoulCallData *answer) {
+    SoulStr text;
+    (void)user;
+    (void)ctx;
+    if (!soul_read_text(soul_field(call->data, "text"), &text) || text.len >= sizeof(greeting)) {
+        return soul_fail(answer, "text is missing or too long");
+    }
+    memcpy(greeting, text.ptr, text.len);
+    greeting[text.len] = 0;
+    soul_fields(answer, 0);
+    return SOUL_STATUS_OK;
+}
+
+static const SoulOffered functions[] = {
+    SOUL_OPEN("greeting", get_greeting),
+    SOUL_RESTRICTED("set_greeting", set_greeting),
+};
 
 static SoulStatus load(const SoulHostRoot *host, SoulPluginId plugin) {
     root = host;
@@ -35,8 +69,13 @@ static SoulStatus load(const SoulHostRoot *host, SoulPluginId plugin) {
     uint16_t minor = 0;
     players = root->interface(plugin, str(SOUL_PLAYERS_NAME), SOUL_PLAYERS_MAJOR, 0, &minor);
     events = root->interface(plugin, str(SOUL_EVENTS_NAME), SOUL_EVENTS_MAJOR, 0, &minor);
-    if (players == NULL || events == NULL) {
+    interop = root->interface(plugin, str(SOUL_INTEROP_NAME), SOUL_INTEROP_MAJOR, 0, &minor);
+    if (players == NULL || events == NULL || interop == NULL) {
         return SOUL_STATUS_UNSUPPORTED;
+    }
+    SoulStatus status = soul_offer(interop, plugin, "hello-c", 1, 0, functions, 2, NULL, NULL);
+    if (status != SOUL_STATUS_OK) {
+        return status;
     }
     root->log(plugin, SOUL_LOG_LEVEL_INFO, str("hello from C"));
     SoulSubscribeSpec spec = {

@@ -560,6 +560,7 @@ package soulshale.wit;
  * - `ignite_cause::FIREBALL = 5`
  * - `ignite_cause::EXPLOSION = 6`
  * - `ignite_cause::ARROW = 7`
+ * - `ignite_cause::ENDER_CRYSTAL = 8`
  * - `tnt_cause::FIRE = 0`
  * - `tnt_cause::REDSTONE = 1`
  * - `tnt_cause::PLAYER = 2`
@@ -2981,7 +2982,8 @@ public final class EventsApi {
          */
         public int state;
         /**
-         * The armor or the shears.
+         * The armor or the shears. Since 1.67 the armor is changeable: the entity wears the
+         * other item instead and the dispenser keeps its own.
          */
         public long item;
         /**
@@ -3035,7 +3037,7 @@ public final class EventsApi {
          */
         public int state;
         /**
-         * The stack it dispenses; changeable.
+         * The stack it dispenses; changeable. Another item goes out in its own way.
          */
         public long item;
 
@@ -3411,7 +3413,8 @@ public final class EventsApi {
          */
         public soulshale.wit.CoreTypes.Uuid attacker;
         /**
-         * The entity that hit directly (the projectile; `Uuid::NIL` for none).
+         * The entity that hit directly (the projectile, since 1.68 also the lightning bolt of
+         * any victim and the ender pearl; `Uuid::NIL` for none).
          */
         public soulshale.wit.CoreTypes.Uuid direct;
         /**
@@ -4056,7 +4059,9 @@ public final class EventsApi {
          */
         public soulshale.wit.CoreTypes.Vec3 center;
         /**
-         * The radius; changeable.
+         * The radius; changeable. Since 1.67 0 for the blocks an ender dragon flies
+         * through: they drop nothing but what is in them. With a radius set here each drops
+         * with a chance of 1 / radius; more blocks do not go.
          */
         public float radius;
         /**
@@ -5071,7 +5076,7 @@ public final class EventsApi {
          */
         public soulshale.wit.CoreTypes.Uuid player;
         /**
-         * The lectern.
+         * The lectern; in a menu a plugin opened over its own container, the player's block.
          */
         public soulshale.wit.CoreTypes.BlockPos pos;
         /**
@@ -6036,11 +6041,12 @@ public final class EventsApi {
          */
         public int facing;
         /**
-         * The blocks it moves.
+         * The blocks it moves: those it pushes, or those a retracting sticky piston pulls
+         * (since 1.67; empty when it leaves the block in front of it).
          */
         public java.util.List<soulshale.wit.CoreTypes.BlockPos> moved;
         /**
-         * The blocks it breaks.
+         * The blocks it breaks, on their way.
          */
         public java.util.List<soulshale.wit.CoreTypes.BlockPos> broken;
 
@@ -9310,7 +9316,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.67.0", name = "subscribe")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.68.0", name = "subscribe")
     private static native void subscribe$(int p0, int p1, int p2, int p3, int p4, long p5, int p6);
 
     /**
@@ -9341,7 +9347,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.67.0", name = "unsubscribe")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.68.0", name = "unsubscribe")
     private static native void unsubscribe$(long p0, int p1);
 
     /**
@@ -9366,7 +9372,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.67.0", name = "kind-of")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.68.0", name = "kind-of")
     private static native void kindOf$(int p0, int p1, int p2);
 
     /**
@@ -9396,7 +9402,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.67.0", name = "fire")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.68.0", name = "fire")
     private static native void fire$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -9430,7 +9436,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.67.0", name = "fired-kinds")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.68.0", name = "fired-kinds")
     private static native void firedKinds$(int p0);
 
     /**
@@ -9465,7 +9471,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.67.0", name = "take-stages")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.68.0", name = "take-stages")
     private static native void takeStages$(int p0, int p1);
 
     /**
@@ -9499,7 +9505,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.67.0", name = "fire-voice")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.68.0", name = "fire-voice")
     private static native void fireVoice$(int p0, long p1, long p2, int p3, int p4);
 
     /**
@@ -9531,7 +9537,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.67.0", name = "set-armed")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.68.0", name = "set-armed")
     private static native void setArmed$(long p0, int p1, int p2);
 
     /**
@@ -9562,7 +9568,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.67.0", name = "publish")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.68.0", name = "publish")
     private static native void publish$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -9601,7 +9607,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.67.0", name = "has-handlers")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.68.0", name = "has-handlers")
     private static native void hasHandlers$(int p0, int p1);
 
     /**

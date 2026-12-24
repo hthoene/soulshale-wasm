@@ -34,6 +34,6 @@
 
   <ItemGroup>
     <Wit Include="$(SoulshaleSdk)../../wit" World="plugin" />
-    <Compile Include="$(SoulshaleSdk)Soulshale.cs;$(SoulshaleSdk)Generated.cs" Visible="false" />
+    <Compile Include="$(SoulshaleSdk)Soulshale.cs;$(SoulshaleSdk)Generated.cs;$(SoulshaleSdk)Data.cs;$(SoulshaleSdk)Calls.cs" Visible="false" />
   </ItemGroup>
 </Project>

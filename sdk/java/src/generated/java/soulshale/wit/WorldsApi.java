@@ -2659,6 +2659,10 @@ public final class WorldsApi {
      * touching the live world. `min` is the lowest block corner. `states` contains the
      * numeric block states in generator order (X fastest, then Z, then Y). Returns
      * each position once with its final state, or no blocks if placement failed.
+     * The feature's `origin` must lie in the middle chunk of the area; outside it, or for
+     * an invalid area, the call answers `status::INVALID_ARGUMENT`. Beyond the area the
+     * feature finds air and sets nothing. `status::NOT_FOUND` for another feature than
+     * those of `place_feature`.
      */
     public static java.util.List<soulshale.wit.WorldsApi.FeatureBlock> planFeature(soulshale.wit.WorldsApi.FeatureSpec spec, soulshale.wit.CoreTypes.BlockPos min, int[] states) {
         long m = soulshale.internal.Canon.mark();

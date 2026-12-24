@@ -38,7 +38,21 @@ On GitHub, `.github/workflows/build.yml` builds the same two files on every push
 | `lang/` | The texts, one file per language |
 | `Cargo.toml` | The dependencies |
 
-How to go on: [Plugin development](https://github.com/hthoene/soulshale/blob/dev/docs/plugins.md)
+## Functions for other plugins
+
+`src/lib.rs` offers two functions that other plugins can call. Each one is **open** or
+**restricted**:
+
+- **Open:** every plugin may call it. Only for what gives the caller no power, such as asking for a
+  price.
+- **Restricted:** a WebAssembly plugin may call it only after the owner of the server allowed it.
+  For everything else, such as giving money. Not sure? Take this one.
+
+More: [Functions other plugins call](https://github.com/hthoene/soulshale/blob/dev/docs/plugins-calls.md)
+
+## How to go on
+
+[Plugin development](https://github.com/hthoene/soulshale/blob/dev/docs/plugins.md)
 and [WebAssembly plugins](https://github.com/hthoene/soulshale-wasm/blob/main/docs/wasm-plugins.md#for-plugin-authors).
 Working with an AI agent? Give it the rules for plugins:
 

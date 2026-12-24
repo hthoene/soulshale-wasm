@@ -51,6 +51,8 @@ pub mod fake {
     }
 }
 
+pub mod calls;
+
 /// The layer's plugin id.
 pub const LAYER: PluginId = 1;
 
@@ -125,6 +127,8 @@ pub struct Host {
     pub off: Vec<String>,
     /// The services the layer offers, with the address of their tables.
     pub services: Vec<(String, usize)>,
+    /// The functions plugins offer each other.
+    pub offered: Vec<calls::Offered>,
     /// The console commands plugins ran.
     pub console: Vec<String>,
     /// The density functions plugins registered: how to create one, with its user data.
@@ -237,6 +241,10 @@ unsafe extern "C" fn root_interface(
         "soulshale.structures" => (
             core::ptr::from_ref(&STRUCTURES).cast(),
             fake::f_structures::TABLE.minor,
+        ),
+        "soulshale.interop" => (
+            core::ptr::from_ref(&calls::INTEROP).cast(),
+            fake::f_interop::TABLE.minor,
         ),
         "soulshale.bedrock" => (
             core::ptr::from_ref(&BEDROCK).cast(),
@@ -1448,7 +1456,8 @@ pub fn toolchain(tool: &str, arg: &str) -> bool {
 }
 
 /// Builds the example `examples/<name>` (`source` in it) with its SDK's build script, installs
-/// and starts it, and checks what it does without a grant: its log line, its greeting when a player joins and its reply to `/hello`.
+/// and starts it, and checks what it does without a grant: its log line, its greeting when a player joins,
+/// its reply to `/hello` and the functions it offers.
 pub fn run_example(script: &str, name: &str, source: &str, language: &str) {
     let dir = folder(name);
     let out = dir.join(format!("{name}.build.wasm"));
@@ -1479,6 +1488,7 @@ pub fn run_example(script: &str, name: &str, source: &str, language: &str) {
             .any(|m| m == &format!("Hello from {language}!")),
         "/hello replies"
     );
+    calls::example_offers(&id, &format!("Hello from {language} in WebAssembly, Alex!"));
     example_runs(name, &id);
     stop();
 }

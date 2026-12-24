@@ -517,11 +517,12 @@ public final class CommandsApi {
     /**
      * Adds a command tree, also after `load`: the server adds the trees registered during
      * a tick at its next tick and sends every player its command tree again. A top-level
-     * name of a server command replaces it (the server's stays as `minecraft:<name>`)
-     * unless the server has `minecraft:<name>` as a name of its own; one of an earlier
-     * plugin stays with that plugin. Neither is an error: `Commands::taken_commands`
-     * lists the names the plugin did not get. `Commands::remove` removes a tree; adding
-     * one of the name again afterwards replaces it.
+     * name of a server command replaces it (the server's stays as `minecraft:<name>`),
+     * except for those that run the server, such as `stop` and `op`, while it has them as
+     * `minecraft:<name>` too; one of an earlier plugin stays with that plugin. Neither is an
+     * error: `Commands::taken_commands` lists the names the plugin did not get.
+     * `Commands::remove` removes a tree; adding one of the name again afterwards replaces
+     * it.
      */
     public static void add(soulshale.wit.CommandsApi.CommandSpec spec) {
         long m = soulshale.internal.Canon.mark();

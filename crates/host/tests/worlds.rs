@@ -184,7 +184,7 @@ impl ServerHost for Server {
         false
     }
 
-    fn plugin_disabled(&self, _: &str) {}
+    fn plugin_disabled(&self, _: &str, _: u32) {}
 
     fn is_operator(&self, _: u128) -> bool {
         false

@@ -29,6 +29,15 @@ pub const MAX_LANG_BYTES: usize = 4 << 20;
 /// The capability of the guest's own files (`/data`), granted by default.
 pub const STORAGE: &str = "storage";
 
+/// The start of the capabilities to call restricted functions of another plugin, whose id follows
+/// (`plugins.call.shop`).
+pub const CALL: &str = "plugins.call.";
+
+/// The plugin whose restricted functions a capability allows to call.
+pub fn called_plugin(capability: &str) -> Option<&str> {
+    capability.strip_prefix(CALL).filter(|id| valid_id(id))
+}
+
 /// How a guest's instances are kept.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Threading {
@@ -417,14 +426,15 @@ pub fn capability(interface: &str, function: &str) -> Option<&'static str> {
 
 /// Whether a capability is dangerous (never granted automatically).
 pub fn dangerous(capability: &str) -> bool {
-    CAPABILITIES
-        .iter()
-        .any(|(_, _, cap, d)| *d && *cap == capability)
+    let listed = |(_, _, cap, d): &(&str, &str, &str, bool)| *d && *cap == capability;
+    called_plugin(capability).is_some() || CAPABILITIES.iter().any(listed)
 }
 
 /// Whether a capability exists.
 pub fn known(capability: &str) -> bool {
-    capability == STORAGE || CAPABILITIES.iter().any(|(_, _, cap, _)| *cap == capability)
+    capability == STORAGE
+        || called_plugin(capability).is_some()
+        || CAPABILITIES.iter().any(|(_, _, cap, _)| *cap == capability)
 }
 
 /// Every safe capability of the interfaces `api` names, and `storage`.
