@@ -75,6 +75,19 @@ fn lang_files(dir: &Path) -> Result<Vec<(String, Vec<u8>)>, String> {
     Ok(files)
 }
 
+/// Names the keys of the manifest `text` that mean nothing: a misspelled one would only show as a
+/// plugin that behaves differently.
+fn warn_unknown(file: &str, text: &str) {
+    let unknown = Manifest::unknown_keys(text);
+    if !unknown.is_empty() {
+        eprintln!(
+            "warning: {file}: unknown and left out: {} (known: {})",
+            unknown.join(", "),
+            soulshale_wasm_manifest::KEYS.join(", ")
+        );
+    }
+}
+
 fn pack(
     input: &Path,
     manifest_path: &Path,
@@ -85,6 +98,7 @@ fn pack(
     let text = std::fs::read_to_string(manifest_path)
         .map_err(|e| format!("{}: {e}", manifest_path.display()))?;
     let m = Manifest::parse(&text).map_err(|e| format!("{}: {e}", manifest_path.display()))?;
+    warn_unknown(&manifest_path.display().to_string(), &text);
     let lang = lang.unwrap_or_else(|| {
         manifest_path
             .parent()

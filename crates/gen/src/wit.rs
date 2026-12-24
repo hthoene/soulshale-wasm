@@ -470,6 +470,13 @@ pub fn guest_with(model: &Model, inline: bool) -> String {
             continue;
         }
         docs(&mut out, "    ", c.docs);
+        for p in c.params.iter().filter(|p| p.may_lack()) {
+            let _ = writeln!(
+                out,
+                "    /// `{}` with both halves 0 stands for \"no player\" (`plugin-info.flags`, bit 31).",
+                wit_ident(&p.name)
+            );
+        }
         let mut params = vec!["callback: u32".to_owned(), "user: u64".to_owned()];
         params.extend(cb_params(model, &c.params));
         let result = callback_result(model, c)
@@ -525,7 +532,9 @@ interface lifecycle {
     record plugin-info {
         /// The minor version of the ABI it was built against.
         abi-minor: u16,
-        /// Bits of `plugin-flag`.
+        /// Bits of `plugin-flag`. Bit 31 is the guest adapter's own: it takes a player UUID of
+        /// a callback with both halves 0 for "no player". Without the bit the layer does not call
+        /// such a callback when there is no player.
         %flags: u32,
         /// The SDK that built it.
         sdk-version: string,

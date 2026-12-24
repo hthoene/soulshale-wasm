@@ -3,9 +3,11 @@
 //! bytes up to a second limit of the same size, the rest by number.
 
 use core::ffi::c_void;
+use std::collections::HashMap;
 
 use soulshale_abi::structures::TemplateInfo;
-use soulshale_abi::{ByteSink, Bytes, status};
+use soulshale_abi::worlds::{WorldInfo, world_flag};
+use soulshale_abi::{ByteSink, Bytes, ListSink, WorldHandle, status};
 
 use crate::rt::{Cx, Fail};
 
@@ -30,13 +32,22 @@ const PLACEMENT: usize = 4;
 // A new kind needs its bytes in `host_bytes`.
 const _: () = assert!(crate::glue::HANDLE_KINDS.len() == 5);
 
-/// A chunk a guest keeps loaded: the world's index and the chunk's place.
+/// A chunk a guest keeps loaded: the world (its handle's index and generation, which
+/// never name another world) and the chunk's place.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Hold {
     /// By `set-force-loaded`.
-    Forced(u32, i32, i32),
+    Forced((u32, u32), i32, i32),
     /// By `set-ticket`.
-    Ticket(u32, i32, i32),
+    Ticket((u32, u32), i32, i32),
+}
+
+impl Hold {
+    fn world(self) -> (u32, u32) {
+        match self {
+            Hold::Forced(world, ..) | Hold::Ticket(world, ..) => world,
+        }
+    }
 }
 
 /// `LIMIT` with the reason.
@@ -175,8 +186,48 @@ impl Cx<'_> {
         self.state.handles.weigh_slot(container, slot, bytes);
     }
 
-    /// Notes a chunk the guest keeps loaded, or no longer.
+    /// Whether a world is loaded.
+    fn loaded(&self, (index, generation): (u32, u32)) -> bool {
+        unsafe extern "C" fn flags(state: *mut c_void, info: *const WorldInfo) {
+            // SAFETY: `state` is the number below; the host's record is valid during the push.
+            if let (Some(out), Some(info)) =
+                unsafe { (state.cast::<u32>().as_mut(), info.as_ref()) }
+            {
+                *out = info.flags;
+            }
+        }
+        let Some(worlds) = crate::layer().and_then(|l| l.tables.worlds) else {
+            return true;
+        };
+        let world = WorldHandle { index, generation };
+        let mut found = 0u32;
+        let sink = ListSink {
+            size: soulshale_abi::size_of::<ListSink<WorldInfo>>(),
+            state: (&raw mut found).cast(),
+            push: flags,
+        };
+        // SAFETY: the host's table; the sink and its number live during the call.
+        let s = unsafe { (worlds.info)(self.plugin(), world, &raw const sink) };
+        match s {
+            status::OK => found & world_flag::LOADED != 0,
+            // The handle of a world that is gone.
+            status::NOT_FOUND => false,
+            _ => true,
+        }
+    }
+
+    /// Notes a chunk the guest keeps loaded, or no longer. The server let the chunks of an
+    /// unloaded world go, so at the limit those no longer count.
     pub fn hold_chunk(&mut self, hold: Hold, held: bool) -> Result<(), Fail> {
+        if held && self.state.chunks.len() >= MAX_CHUNKS && !self.state.chunks.contains(&hold) {
+            let mut worlds: HashMap<(u32, u32), bool> = HashMap::new();
+            for hold in &self.state.chunks {
+                let world = hold.world();
+                worlds.entry(world).or_insert_with(|| self.loaded(world));
+            }
+            let loaded = |hold: &Hold| worlds.get(&hold.world()).is_none_or(|l| *l);
+            self.state.chunks.retain(loaded);
+        }
         let chunks = &mut self.state.chunks;
         if !held {
             chunks.remove(&hold);

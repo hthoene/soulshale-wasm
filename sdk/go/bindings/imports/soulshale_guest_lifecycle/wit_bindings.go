@@ -51,7 +51,9 @@ type Owner = soulshale_core_types.Owner
 type PluginInfo struct {
 	// The minor version of the ABI it was built against.
 	AbiMinor uint16
-	// Bits of `plugin-flag`.
+	// Bits of `plugin-flag`. Bit 31 is the guest adapter's own: it takes a player UUID of
+	// a callback with both halves 0 for "no player". Without the bit the layer does not call
+	// such a callback when there is no player.
 	Flags uint32
 	// The SDK that built it.
 	SdkVersion string

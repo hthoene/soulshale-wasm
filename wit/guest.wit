@@ -145,15 +145,18 @@ interface callbacks {
 
     /// The groups or meta of `player` changed; with a null `player` those of the group
     /// `group`, with an empty `group` too: of anyone.
+    /// `player` with both halves 0 stands for "no player" (`plugin-info.flags`, bit 31).
     groups-changed-fn: func(callback: u32, user: u64, player: uuid, group: string);
 
     /// Pushes the groups of `player` to `out`, its primary group first; with a null
     /// `player` every group. `world` names the world they apply in, empty: everywhere.
+    /// `player` with both halves 0 stands for "no player" (`plugin-info.flags`, bit 31).
     groups-list-fn: func(callback: u32, user: u64, player: uuid, %world: string) -> result<list<string>, s32>;
 
     /// Writes a value (`kind`, one of `group_value`; `key` names a meta value) of
     /// `player`, or with a null `player` of the group `group`, to `out`.
     /// `status::NOT_FOUND`: it has none.
+    /// `player` with both halves 0 stands for "no player" (`plugin-info.flags`, bit 31).
     groups-value-fn: func(callback: u32, user: u64, player: uuid, group: string, %world: string, kind: u32, key: string, out: u32) -> result<_, s32>;
 
     /// Since 1.5. An HTTP handler of the game port; the event is valid for the call.
@@ -166,6 +169,7 @@ interface callbacks {
     /// what follows `<namespace>_` (`%<namespace>_<params>%`, empty for `%<namespace>%`),
     /// `player` the player it is resolved for, null without one.
     /// `status::NOT_FOUND`: no such placeholder (the text stays as it is).
+    /// `player` with both halves 0 stands for "no player" (`plugin-info.flags`, bit 31).
     placeholder-fn: func(callback: u32, user: u64, player: uuid, params: string, out: u32) -> result<_, s32>;
 
     /// Since 1.2. The server stops: called once after the last write, which the store
@@ -1978,7 +1982,9 @@ interface lifecycle {
     record plugin-info {
         /// The minor version of the ABI it was built against.
         abi-minor: u16,
-        /// Bits of `plugin-flag`.
+        /// Bits of `plugin-flag`. Bit 31 is the guest adapter's own: it takes a player UUID of
+        /// a callback with both halves 0 for "no player". Without the bit the layer does not call
+        /// such a callback when there is no player.
         %flags: u32,
         /// The SDK that built it.
         sdk-version: string,
