@@ -79,7 +79,7 @@ package soulshale:worlds@2.22.0;
     /// - `query_limits::MAX_POI_RADIUS = 256`
 interface api {
     use soulshale:core/types@2.3.0.{aabb, block-pos, error, location-record, uuid, value, vec3, world-handle};
-    use soulshale:players/api@2.28.0.{particle-spec, sound-spec};
+    use soulshale:players/api@2.29.0.{particle-spec, sound-spec};
 
     /// Since 1.6. A biome `locate_biome` found.
     record biome-hit {
@@ -405,7 +405,9 @@ interface api {
     /// Changes the world border as `/worldborder` (clients are told).
     set-border: func(%world: world-handle, border: border-info) -> result<_, error>;
 
-    /// An explosion as TNT makes it.
+    /// An explosion. Since 1.73 of the events its blocks drop as those of its source: all
+    /// without one, by `tnt_explosion_drop_decay` for TNT and its minecart, by
+    /// `mob_explosion_drop_decay` for any other entity.
     explode: func(%world: world-handle, spec: explosion-spec) -> result<_, error>;
 
     /// Traces a ray and writes the nearest hit (`kind` `ray_hit::MISS` for none).

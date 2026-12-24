@@ -243,6 +243,7 @@ const EventSlimePathfind uint32 = 554
 const EventPlayerNaturalSpawn uint32 = 555
 const EventEntityDying uint32 = 556
 const EventEntityLoadCrossbow uint32 = 557
+const EventExplosionBlocks uint32 = 558
 const EventProjectileLaunch uint32 = 769
 const EventProjectileHit uint32 = 770
 const EventPotionSplash uint32 = 771
@@ -531,6 +532,9 @@ const RegainReasonCustom uint32 = 8
 const CombustCauseOther uint32 = 0
 const CombustCauseEntity uint32 = 1
 const CombustCauseBlock uint32 = 2
+const ExplosionEffectDestroy uint32 = 0
+const ExplosionEffectDestroyWithDecay uint32 = 1
+const ExplosionEffectTrigger uint32 = 2
 const ExhaustionReasonUnknown uint32 = 0
 const ExhaustionReasonBlockMined uint32 = 1
 const ExhaustionReasonHungerEffect uint32 = 2
@@ -2121,6 +2125,11 @@ func OnEntityShootBow(h func(e *soulshale_events_api.ShootBowEvent) error, opts 
 // OnEntityLoadCrossbow subscribes h to the events of `event::ENTITY_LOAD_CROSSBOW`.
 func OnEntityLoadCrossbow(h func(e *soulshale_events_api.LoadCrossbowEvent) error, opts ...SubscribeOption) (uint64, error) {
 	return subscribe(EventEntityLoadCrossbow, plain(changedLoadCrossbowEvent, soulshale_guest_event_changes.ChangedLoadCrossbowEvent, h), opts)
+}
+
+// OnExplosionBlocks subscribes h to the events of `event::EXPLOSION_BLOCKS`.
+func OnExplosionBlocks(h func(e *soulshale_events_api.ExplosionBlocksEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventExplosionBlocks, packed(unpackExplosionBlocksEvent, changedExplosionBlocksEvent, soulshale_guest_event_changes.ChangedExplosionBlocksEvent, h), opts)
 }
 
 // OnEntityChangeBlock subscribes h to the events of `event::ENTITY_CHANGE_BLOCK`.
@@ -4521,6 +4530,41 @@ func changedExplodeEvent(a, b *soulshale_events_api.ExplodeEvent) bool {
 		changedVec3(&a.Center, &b.Center) ||
 		a.Radius != b.Radius ||
 		a.Flags != b.Flags ||
+		changedList(len(a.Blocks), len(b.Blocks), func(i int) bool { return changedBlockPos(&a.Blocks[i], &b.Blocks[i]) }) ||
+		changedList(len(a.Destroy), len(b.Destroy), func(i int) bool { return a.Destroy[i] != b.Destroy[i] })
+}
+
+func unpackExplosionBlocksEvent(r *reader) (v soulshale_events_api.ExplosionBlocksEvent) {
+	v.Header = unpackEventHeader(r)
+	v.World = unpackWorldHandle(r)
+	v.Source = unpackUuid(r)
+	v.SourceKind = r.u32()
+	v.SourcePos = unpackBlockPos(r)
+	v.SourceState = r.u32()
+	v.Center = unpackVec3(r)
+	v.Effect = r.u32()
+	v.DropChance = r.f32()
+	v.Blocks = make([]soulshale_core_types.BlockPos, r.count())
+	for i1 := range v.Blocks {
+		v.Blocks[i1] = unpackBlockPos(r)
+	}
+	v.Destroy = make([]bool, r.count())
+	for i1 := range v.Destroy {
+		v.Destroy[i1] = r.boolean()
+	}
+	return
+}
+
+func changedExplosionBlocksEvent(a, b *soulshale_events_api.ExplosionBlocksEvent) bool {
+	return changedEventHeader(&a.Header, &b.Header) ||
+		changedWorldHandle(&a.World, &b.World) ||
+		changedUuid(&a.Source, &b.Source) ||
+		a.SourceKind != b.SourceKind ||
+		changedBlockPos(&a.SourcePos, &b.SourcePos) ||
+		a.SourceState != b.SourceState ||
+		changedVec3(&a.Center, &b.Center) ||
+		a.Effect != b.Effect ||
+		a.DropChance != b.DropChance ||
 		changedList(len(a.Blocks), len(b.Blocks), func(i int) bool { return changedBlockPos(&a.Blocks[i], &b.Blocks[i]) }) ||
 		changedList(len(a.Destroy), len(b.Destroy), func(i int) bool { return a.Destroy[i] != b.Destroy[i] })
 }

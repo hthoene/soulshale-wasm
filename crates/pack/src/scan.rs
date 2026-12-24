@@ -48,6 +48,10 @@ const MISSING: &[Missing] = &[
         ],
     },
     Missing {
+        what: "holding back a data pack (register the plugin's own with data_pack_dir)",
+        names: &["defer_data_pack"],
+    },
+    Missing {
         what: "hosting other plugins",
         names: &["raw::hosting", "abi::hosting"],
     },

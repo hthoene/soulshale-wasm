@@ -1559,6 +1559,8 @@ public final class Abi {
         public static final int ENTITY_DYING = 556;
         /** {@code event::ENTITY_LOAD_CROSSBOW} */
         public static final int ENTITY_LOAD_CROSSBOW = 557;
+        /** {@code event::EXPLOSION_BLOCKS} */
+        public static final int EXPLOSION_BLOCKS = 558;
         /** {@code event::PROJECTILE_LAUNCH} */
         public static final int PROJECTILE_LAUNCH = 769;
         /** {@code event::PROJECTILE_HIT} */
@@ -1929,6 +1931,19 @@ public final class Abi {
         public static final int BREAK_BLOCKS = 1;
         /** {@code explode_flag::FIRE} */
         public static final int FIRE = 2;
+    }
+
+    /** The constants {@code explosion_effect::…}. */
+    public static final class ExplosionEffect {
+        private ExplosionEffect() {
+        }
+
+        /** {@code explosion_effect::DESTROY} */
+        public static final int DESTROY = 0;
+        /** {@code explosion_effect::DESTROY_WITH_DECAY} */
+        public static final int DESTROY_WITH_DECAY = 1;
+        /** {@code explosion_effect::TRIGGER} */
+        public static final int TRIGGER = 2;
     }
 
     /** The constants {@code face::…}. */

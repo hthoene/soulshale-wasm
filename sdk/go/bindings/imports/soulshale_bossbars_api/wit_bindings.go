@@ -9,12 +9,12 @@
 //     soulshale:blocks@2.18.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.8.0
-//     soulshale:players@2.28.0
+//     soulshale:players@2.29.0
 //     soulshale:client@2.2.0
 //     soulshale:commands@2.12.0
-//     soulshale:data@2.9.0
-//     soulshale:entities@2.30.0
-//     soulshale:events@2.71.0
+//     soulshale:data@2.10.0
+//     soulshale:entities@2.32.0
+//     soulshale:events@2.73.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:interop@2.1.0
 //     soulshale:network@2.7.0

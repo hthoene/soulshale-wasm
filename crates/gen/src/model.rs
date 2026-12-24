@@ -75,6 +75,11 @@ pub const EXCLUDED: &[(&str, &str, &str)] = &[
         "a context for a plugin's own thread: guests have no threads of their own",
     ),
     (
+        "soulshale.data",
+        "defer_data_pack",
+        "for a layer that writes packs into the world's folder: guests register theirs with `data_pack_dir`",
+    ),
+    (
         "soulshale.hosting",
         "*",
         "for plugins that host plugins: guests do not host plugins",

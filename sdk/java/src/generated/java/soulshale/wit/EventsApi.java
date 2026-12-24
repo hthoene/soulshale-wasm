@@ -118,6 +118,7 @@ package soulshale.wit;
  * - `event::PLAYER_NATURAL_SPAWN = 555`
  * - `event::ENTITY_DYING = 556`
  * - `event::ENTITY_LOAD_CROSSBOW = 557`
+ * - `event::EXPLOSION_BLOCKS = 558`
  * - `event::PROJECTILE_LAUNCH = 769`
  * - `event::PROJECTILE_HIT = 770`
  * - `event::POTION_SPLASH = 771`
@@ -406,6 +407,9 @@ package soulshale.wit;
  * - `combust_cause::OTHER = 0`
  * - `combust_cause::ENTITY = 1`
  * - `combust_cause::BLOCK = 2`
+ * - `explosion_effect::DESTROY = 0`
+ * - `explosion_effect::DESTROY_WITH_DECAY = 1`
+ * - `explosion_effect::TRIGGER = 2`
  * - `exhaustion_reason::UNKNOWN = 0`
  * - `exhaustion_reason::BLOCK_MINED = 1`
  * - `exhaustion_reason::HUNGER_EFFECT = 2`
@@ -4105,6 +4109,78 @@ public final class EventsApi {
     }
 
     /**
+     * `EXPLOSION_BLOCKS`. Since 1.73.
+     */
+    public static final class ExplosionBlocksEvent {
+        /**
+         * Header; cancellable: every block stays and no fire starts.
+         */
+        public soulshale.wit.CoreTypes.EventHeader header;
+        /**
+         * The world.
+         */
+        public soulshale.wit.CoreTypes.WorldHandle world;
+        /**
+         * Its source entity, `Uuid::NIL` for none. It can be gone, as an end crystal is.
+         */
+        public soulshale.wit.CoreTypes.Uuid source;
+        /**
+         * The type of the source entity; `key::NONE` for none.
+         */
+        public int sourceKind;
+        /**
+         * Without a source entity the block that exploded (a bed or respawn anchor), else the
+         * block at the centre.
+         */
+        public soulshale.wit.CoreTypes.BlockPos sourcePos;
+        /**
+         * The state of the bed or respawn anchor that exploded, else `block_state::NONE`.
+         */
+        public int sourceState;
+        /**
+         * The centre; for an ender dragon its position.
+         */
+        public soulshale.wit.CoreTypes.Vec3 center;
+        /**
+         * One of `explosion_effect`.
+         */
+        public int effect;
+        /**
+         * The chance of each block to drop its loot, 0 to 1; changeable. For an ender dragon
+         * 0: then only what is in the blocks drops.
+         */
+        public float dropChance;
+        /**
+         * The blocks (not air) it reaches.
+         */
+        public java.util.List<soulshale.wit.CoreTypes.BlockPos> blocks;
+        /**
+         * Per block: 1 leaves it to the explosion; a handler sets 0 to keep the block out of
+         * it. With every entry 0 no fire starts either.
+         */
+        public boolean[] destroy;
+
+        /** A record of zero values. */
+        public ExplosionBlocksEvent() {
+        }
+
+        /** A record of these values. */
+        public ExplosionBlocksEvent(soulshale.wit.CoreTypes.EventHeader header, soulshale.wit.CoreTypes.WorldHandle world, soulshale.wit.CoreTypes.Uuid source, int sourceKind, soulshale.wit.CoreTypes.BlockPos sourcePos, int sourceState, soulshale.wit.CoreTypes.Vec3 center, int effect, float dropChance, java.util.List<soulshale.wit.CoreTypes.BlockPos> blocks, boolean[] destroy) {
+            this.header = header;
+            this.world = world;
+            this.source = source;
+            this.sourceKind = sourceKind;
+            this.sourcePos = sourcePos;
+            this.sourceState = sourceState;
+            this.center = center;
+            this.effect = effect;
+            this.dropChance = dropChance;
+            this.blocks = blocks;
+            this.destroy = destroy;
+        }
+    }
+
+    /**
      * `PLAYER_FISH`.
      */
     public static final class FishEvent {
@@ -4517,8 +4593,9 @@ public final class EventsApi {
          */
         public String feature;
         /**
-         * The blocks that change, each once, in the order they are first set: the plants,
-         * the saplings and the ground they change.
+         * The blocks the growth sets, each once, in the order they are first set: the plants,
+         * the saplings and the ground they change. One may get the state it has: a tree
+         * without room is only its saplings, which stay.
          */
         public java.util.List<soulshale.wit.CoreTypes.BlockPos> blocks;
         /**
@@ -5034,7 +5111,10 @@ public final class EventsApi {
     }
 
     /**
-     * `INVENTORY_MOVE_ITEM`.
+     * `INVENTORY_MOVE_ITEM`: a hopper, hopper minecart or dropper moves one item. Since 1.72
+     * also a crafter that puts a stack it crafted (the result, then each remainder) into the
+     * container in front: cancelled, the stack drops there; its ingredients are used up either
+     * way.
      */
     public static final class ItemMoveEvent {
         /**
@@ -9399,7 +9479,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.71.0", name = "subscribe")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.73.0", name = "subscribe")
     private static native void subscribe$(int p0, int p1, int p2, int p3, int p4, long p5, int p6);
 
     /**
@@ -9430,7 +9510,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.71.0", name = "unsubscribe")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.73.0", name = "unsubscribe")
     private static native void unsubscribe$(long p0, int p1);
 
     /**
@@ -9455,7 +9535,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.71.0", name = "kind-of")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.73.0", name = "kind-of")
     private static native void kindOf$(int p0, int p1, int p2);
 
     /**
@@ -9485,7 +9565,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.71.0", name = "fire")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.73.0", name = "fire")
     private static native void fire$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -9521,7 +9601,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.71.0", name = "fired-kinds")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.73.0", name = "fired-kinds")
     private static native void firedKinds$(int p0);
 
     /**
@@ -9556,7 +9636,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.71.0", name = "take-stages")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.73.0", name = "take-stages")
     private static native void takeStages$(int p0, int p1);
 
     /**
@@ -9590,7 +9670,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.71.0", name = "fire-voice")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.73.0", name = "fire-voice")
     private static native void fireVoice$(int p0, long p1, long p2, int p3, int p4);
 
     /**
@@ -9622,7 +9702,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.71.0", name = "set-armed")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.73.0", name = "set-armed")
     private static native void setArmed$(long p0, int p1, int p2);
 
     /**
@@ -9653,7 +9733,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.71.0", name = "publish")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.73.0", name = "publish")
     private static native void publish$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -9692,7 +9772,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.71.0", name = "has-handlers")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.73.0", name = "has-handlers")
     private static native void hasHandlers$(int p0, int p1);
 
     /**

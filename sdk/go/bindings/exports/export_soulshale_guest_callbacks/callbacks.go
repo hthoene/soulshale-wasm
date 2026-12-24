@@ -1242,3 +1242,8 @@ func OnPluginApiEvent(callback uint32, _ uint64, p0 []uint8) int32 {
 func OnGrowthBlocksEvent(callback uint32, _ uint64, p0 []uint8) int32 {
 	return get(callback).(func([]uint8) int32)(p0)
 }
+
+// OnExplosionBlocksEvent is `on-explosion-blocks-event`.
+func OnExplosionBlocksEvent(callback uint32, _ uint64, p0 []uint8) int32 {
+	return get(callback).(func([]uint8) int32)(p0)
+}

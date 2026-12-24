@@ -4288,4 +4288,87 @@ public final class GuestEventChanges {
             soulshale.internal.Canon.release(m);
         }
     }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/event-changes", name = "changed-explosion-blocks-event")
+    private static native void changedExplosionBlocksEvent$(int p0);
+
+    /**
+     * The changed `explosion-blocks-event` of the running event.
+     */
+    public static void changedExplosionBlocksEvent(soulshale.wit.EventsApi.ExplosionBlocksEvent event) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(104, 8);
+            int t2 = t1 + 0;
+            int t3 = t2 + 0;
+            int t4 = t3 + 0;
+            org.teavm.interop.Address.fromInt(t4).putInt(event.header.kind);
+            int t5 = t3 + 4;
+            org.teavm.interop.Address.fromInt(t5).putInt(event.header.cancelled);
+            int t6 = t2 + 8;
+            int t7 = t6 + 0;
+            org.teavm.interop.Address.fromInt(t7).putInt(event.world.index);
+            int t8 = t6 + 4;
+            org.teavm.interop.Address.fromInt(t8).putInt(event.world.generation);
+            int t9 = t2 + 16;
+            int t10 = t9 + 0;
+            org.teavm.interop.Address.fromInt(t10).putLong(event.source.hi);
+            int t11 = t9 + 8;
+            org.teavm.interop.Address.fromInt(t11).putLong(event.source.lo);
+            int t12 = t2 + 32;
+            org.teavm.interop.Address.fromInt(t12).putInt(event.sourceKind);
+            int t13 = t2 + 36;
+            int t14 = t13 + 0;
+            org.teavm.interop.Address.fromInt(t14).putInt(event.sourcePos.x);
+            int t15 = t13 + 4;
+            org.teavm.interop.Address.fromInt(t15).putInt(event.sourcePos.y);
+            int t16 = t13 + 8;
+            org.teavm.interop.Address.fromInt(t16).putInt(event.sourcePos.z);
+            int t17 = t2 + 48;
+            org.teavm.interop.Address.fromInt(t17).putInt(event.sourceState);
+            int t18 = t2 + 56;
+            int t19 = t18 + 0;
+            org.teavm.interop.Address.fromInt(t19).putDouble(event.center.x);
+            int t20 = t18 + 8;
+            org.teavm.interop.Address.fromInt(t20).putDouble(event.center.y);
+            int t21 = t18 + 16;
+            org.teavm.interop.Address.fromInt(t21).putDouble(event.center.z);
+            int t22 = t2 + 80;
+            org.teavm.interop.Address.fromInt(t22).putInt(event.effect);
+            int t23 = t2 + 84;
+            org.teavm.interop.Address.fromInt(t23).putFloat(event.dropChance);
+            int t24 = t2 + 88;
+            java.util.List<soulshale.wit.CoreTypes.BlockPos> t26 = event.blocks;
+            int t27 = t26 == null ? 0 : t26.size();
+            int t25 = soulshale.internal.Canon.alloc(t27 * 12, 4);
+            for (int t28 = 0; t28 < t27; t28++) {
+                soulshale.wit.CoreTypes.BlockPos t29 = t26.get(t28);
+                int t30 = t25 + t28 * 12;
+                int t31 = t30 + 0;
+                org.teavm.interop.Address.fromInt(t31).putInt(t29.x);
+                int t32 = t30 + 4;
+                org.teavm.interop.Address.fromInt(t32).putInt(t29.y);
+                int t33 = t30 + 8;
+                org.teavm.interop.Address.fromInt(t33).putInt(t29.z);
+            }
+            soulshale.internal.Canon.length = t27;
+            org.teavm.interop.Address.fromInt(t24).putInt(t25);
+            org.teavm.interop.Address.fromInt(t24 + 4).putInt(soulshale.internal.Canon.length);
+            int t34 = t2 + 96;
+            boolean[] t36 = event.destroy;
+            int t37 = t36 == null ? 0 : t36.length;
+            int t35 = soulshale.internal.Canon.alloc(t37 * 1, 1);
+            for (int t38 = 0; t38 < t37; t38++) {
+                boolean t39 = t36[t38];
+                int t40 = t35 + t38 * 1;
+                org.teavm.interop.Address.fromInt(t40).putByte((byte) (t39 ? 1 : 0));
+            }
+            soulshale.internal.Canon.length = t37;
+            org.teavm.interop.Address.fromInt(t34).putInt(t35);
+            org.teavm.interop.Address.fromInt(t34 + 4).putInt(soulshale.internal.Canon.length);
+            changedExplosionBlocksEvent$(t1);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
 }
