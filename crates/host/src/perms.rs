@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use soulshale_wasm_manifest::{Manifest, dangerous, known};
+use soulshale_wasm_manifest::{Manifest, called_plugin, dangerous, known};
 use toml_edit::{Array, DocumentMut, Item, Table, value};
 
 use crate::guest::Limits;
@@ -127,6 +127,22 @@ impl Perms {
     pub fn granted(&self, id: &str, capability: &str) -> bool {
         (self.auto_safe() && !dangerous(capability))
             || self.listed(id).iter().any(|c| c == capability)
+    }
+
+    /// The dangerous capabilities of a running guest with the capabilities `has`: those, but the
+    /// functions of other plugins it may call are the ones the operator lists now.
+    pub fn rights(&self, id: &str, has: &[String]) -> Vec<String> {
+        let calls = |c: &&String| called_plugin(c).is_some();
+        let listed = self.listed(id);
+        let mut rights: Vec<String> = has
+            .iter()
+            .filter(|c| dangerous(c) && !calls(c))
+            .chain(listed.iter().filter(calls))
+            .cloned()
+            .collect();
+        rights.sort();
+        rights.dedup();
+        rights
     }
 
     /// The capabilities `manifest` gets: those it requests and those the operator lists for it

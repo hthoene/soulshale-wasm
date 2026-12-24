@@ -246,6 +246,10 @@ package soulshale.wit;
  * - `prop::LOOT_SEED = 291`
  * - `prop::LOOT_LAST_FILLED = 292`
  * - `prop::LOOT_NEXT_REFILL = 293`
+ * - `prop::VEX_LIMITED_LIFE = 294`
+ * - `prop::VEX_LIFE_TICKS = 295`
+ * - `prop::VILLAGER_CURE_TICKS = 296`
+ * - `prop::BULLET_TARGET = 297`
  * - `xp_orb_reason::UNKNOWN = 0`
  * - `xp_orb_reason::PLAYER_DEATH = 1`
  * - `xp_orb_reason::ENTITY_DEATH = 2`
@@ -608,7 +612,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "location")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "location")
     private static native void location$(long p0, long p1, int p2);
 
     /**
@@ -653,7 +657,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "kind")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "kind")
     private static native void kind$(long p0, long p1, int p2);
 
     /**
@@ -680,7 +684,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "teleport")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "teleport")
     private static native void teleport$(long p0, long p1, int p2, int p3, double p4, double p5, double p6, float p7, float p8, int p9);
 
     /**
@@ -706,7 +710,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "set-velocity")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "set-velocity")
     private static native void setVelocity$(long p0, long p1, double p2, double p3, double p4, int p5);
 
     /**
@@ -731,7 +735,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "spawn")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "spawn")
     private static native void spawn$(int p0, int p1, int p2, double p3, double p4, double p5, float p6, float p7, int p8, int p9, int p10);
 
     /**
@@ -764,7 +768,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "remove")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "remove")
     private static native void remove$(long p0, long p1, int p2);
 
     /**
@@ -789,7 +793,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "near")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "near")
     private static native void near$(int p0, int p1, double p2, double p3, double p4, double p5, int p6, int p7);
 
     /**
@@ -828,7 +832,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "in-box")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "in-box")
     private static native void inBox$(int p0, int p1, double p2, double p3, double p4, double p5, double p6, double p7, int p8, int p9);
 
     /**
@@ -884,7 +888,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "get")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "get")
     private static native void get$(long p0, long p1, int p2, int p3);
 
     /**
@@ -935,7 +939,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "set")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "set")
     private static native void set$(long p0, long p1, int p2, int p3, long p4, double p5, double p6, double p7, double p8, long p9, long p10, int p11, int p12, int p13, int p14);
 
     /**
@@ -962,7 +966,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "name")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "name")
     private static native void name$(long p0, long p1, int p2);
 
     /**
@@ -989,7 +993,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "set-name")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "set-name")
     private static native void setName$(long p0, long p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -1016,7 +1020,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "passengers")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "passengers")
     private static native void passengers$(long p0, long p1, int p2);
 
     /**
@@ -1054,7 +1058,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "vehicle")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "vehicle")
     private static native void vehicle$(long p0, long p1, int p2);
 
     /**
@@ -1085,7 +1089,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "mount")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "mount")
     private static native void mount$(long p0, long p1, long p2, long p3, int p4);
 
     /**
@@ -1111,7 +1115,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "dismount")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "dismount")
     private static native void dismount$(long p0, long p1, int p2);
 
     /**
@@ -1136,7 +1140,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "attribute")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "attribute")
     private static native void attribute$(long p0, long p1, int p2, int p3);
 
     /**
@@ -1167,7 +1171,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "set-attribute-base")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "set-attribute-base")
     private static native void setAttributeBase$(long p0, long p1, int p2, double p3, int p4);
 
     /**
@@ -1192,7 +1196,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "modifiers")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "modifiers")
     private static native void modifiers$(long p0, long p1, int p2, int p3);
 
     /**
@@ -1232,7 +1236,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "add-modifier")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "add-modifier")
     private static native void addModifier$(long p0, long p1, int p2, int p3, int p4, double p5, int p6, int p7);
 
     /**
@@ -1259,7 +1263,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "remove-modifier")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "remove-modifier")
     private static native void removeModifier$(long p0, long p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -1286,7 +1290,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "add-effect")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "add-effect")
     private static native void addEffect$(long p0, long p1, int p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -1311,7 +1315,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "remove-effect")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "remove-effect")
     private static native void removeEffect$(long p0, long p1, int p2, int p3);
 
     /**
@@ -1336,7 +1340,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "nbt")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "nbt")
     private static native void nbt$(long p0, long p1, int p2);
 
     /**
@@ -1363,7 +1367,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "merge-nbt")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "merge-nbt")
     private static native void mergeNbt$(long p0, long p1, int p2, int p3, int p4);
 
     /**
@@ -1390,7 +1394,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "data")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "data")
     private static native void data$(long p0, long p1, int p2, int p3, int p4);
 
     /**
@@ -1432,7 +1436,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "set-data")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "set-data")
     private static native void setData$(long p0, long p1, int p2, int p3, int p4, int p5, int p6, int p7);
 
     /**
@@ -1461,7 +1465,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "remove-data")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "remove-data")
     private static native void removeData$(long p0, long p1, int p2, int p3, int p4);
 
     /**
@@ -1488,7 +1492,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "data-keys")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "data-keys")
     private static native void dataKeys$(long p0, long p1, int p2);
 
     /**
@@ -1522,7 +1526,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "viewers")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "viewers")
     private static native void viewers$(long p0, long p1, int p2);
 
     /**
@@ -1560,7 +1564,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "register-attribute")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "register-attribute")
     private static native void registerAttribute$(long p0, long p1, int p2, int p3);
 
     /**
@@ -1590,7 +1594,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "act")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "act")
     private static native void act$(long p0, long p1, int p2, long p3, long p4, long p5, int p6, int p7, int p8, int p9, int p10, int p11);
 
     /**
@@ -1644,7 +1648,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "damage")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "damage")
     private static native void damage$(long p0, long p1, float p2, int p3, long p4, long p5, long p6, long p7, int p8, double p9, double p10, double p11, int p12);
 
     /**
@@ -1673,7 +1677,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "act-text")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "act-text")
     private static native void actText$(long p0, long p1, int p2, long p3, long p4, long p5, int p6, int p7, int p8, int p9, int p10, int p11);
 
     /**
@@ -1703,7 +1707,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "touch-attribute")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "touch-attribute")
     private static native void touchAttribute$(long p0, long p1, int p2, int p3);
 
     /**
@@ -1731,7 +1735,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "velocity")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "velocity")
     private static native void velocity$(long p0, long p1, int p2);
 
     /**
@@ -1765,7 +1769,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "get-many")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "get-many")
     private static native void getMany$(long p0, long p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -1838,7 +1842,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "nbt-bytes")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "nbt-bytes")
     private static native void nbtBytes$(long p0, long p1, int p2);
 
     /**
@@ -1866,7 +1870,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "merge-nbt-bytes")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "merge-nbt-bytes")
     private static native void mergeNbtBytes$(long p0, long p1, int p2, int p3, int p4);
 
     /**
@@ -1894,7 +1898,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "drop-slot")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "drop-slot")
     private static native void dropSlot$(long p0, long p1, int p2, long p3, int p4, int p5, double p6, double p7, double p8, float p9, float p10, int p11, int p12, int p13);
 
     /**
@@ -1931,7 +1935,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "prepare-mob")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "prepare-mob")
     private static native void prepareMob$(int p0, int p1, int p2, double p3, double p4, double p5, int p6);
 
     /**
@@ -1959,7 +1963,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "spawn-prepared")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "spawn-prepared")
     private static native void spawnPrepared$(int p0, int p1, long p2, int p3, double p4, double p5, double p6, float p7, float p8, int p9, int p10, int p11);
 
     /**
@@ -1993,7 +1997,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "discard-prepared")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "discard-prepared")
     private static native void discardPrepared$(long p0, int p1);
 
     /**
@@ -2018,7 +2022,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "prepared-property")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "prepared-property")
     private static native void preparedProperty$(long p0, int p1, int p2);
 
     /**
@@ -2045,7 +2049,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "set-prepared-property")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "set-prepared-property")
     private static native void setPreparedProperty$(long p0, int p1, double p2, int p3);
 
     /**
@@ -2070,7 +2074,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "prepared-attribute")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "prepared-attribute")
     private static native void preparedAttribute$(long p0, int p1, int p2);
 
     /**
@@ -2101,7 +2105,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "set-prepared-base")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "set-prepared-base")
     private static native void setPreparedBase$(long p0, int p1, double p2, int p3);
 
     /**
@@ -2126,7 +2130,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "prepared-slot")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "prepared-slot")
     private static native void preparedSlot$(long p0, int p1, int p2);
 
     /**
@@ -2153,7 +2157,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "set-prepared-slot")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "set-prepared-slot")
     private static native void setPreparedSlot$(long p0, int p1, long p2, int p3);
 
     /**
@@ -2178,7 +2182,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "prepared-data")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "prepared-data")
     private static native void preparedData$(long p0, int p1);
 
     /**
@@ -2205,7 +2209,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "in-box-into")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "in-box-into")
     private static native void inBoxInto$(int p0, int p1, double p2, double p3, double p4, double p5, double p6, double p7, int p8, int p9, int p10);
 
     /**
@@ -2267,7 +2271,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "all-into")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "all-into")
     private static native void allInto$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -2329,7 +2333,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "watch-removal")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "watch-removal")
     private static native void watchRemoval$(long p0, long p1, int p2, int p3);
 
     /**
@@ -2360,7 +2364,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "teleport-with")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "teleport-with")
     private static native void teleportWith$(long p0, long p1, int p2, int p3, double p4, double p5, double p6, float p7, float p8, int p9, int p10);
 
     /**
@@ -2388,7 +2392,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "move-now")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "move-now")
     private static native void moveNow$(long p0, long p1, int p2, int p3, double p4, double p5, double p6, float p7, float p8, int p9, int p10);
 
     /**
@@ -2416,7 +2420,7 @@ public final class EntitiesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:entities/api@2.28.0", name = "load-nbt-bytes")
+    @org.teavm.interop.Import(module = "soulshale:entities/api@2.29.0", name = "load-nbt-bytes")
     private static native void loadNbtBytes$(long p0, long p1, int p2, int p3, int p4);
 
     /**

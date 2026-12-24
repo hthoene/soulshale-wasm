@@ -60,12 +60,27 @@ fn words(id: &str) -> Vec<String> {
         .collect()
 }
 
-/// The files of the project with the id `id`: path and text.
-fn files(id: &str, pair: &Pair) -> Vec<(&'static str, String)> {
+/// The example's code without the functions it offers to other plugins.
+fn without_calls(code: &str) -> String {
+    let cut = code.split_once("        // Functions for other plugins.");
+    let end = cut.and_then(|(head, rest)| Some((head, rest.split_once(".register()?;\n\n")?.1)));
+    end.map_or_else(|| code.to_owned(), |(head, tail)| format!("{head}{tail}"))
+        .replace(" and functions for other\n//! plugins.", ".\n//!")
+}
+
+/// The files of the project with the id `id`: path and text. `calls`: the SDK can offer functions
+/// to other plugins.
+fn files(id: &str, pair: &Pair, calls: bool) -> Vec<(&'static str, String)> {
     let words = words(id);
     let (name, ty) = (words.join(" "), words.concat());
     let nodes = |text: &str| text.replace("\"hello.", &format!("\"{id}."));
-    let code = nodes(CODE)
+    let code = if calls {
+        CODE.to_owned()
+    } else {
+        without_calls(CODE)
+    };
+    let code = nodes(&code)
+        .replace("offer(\"hello\"", &format!("offer(\"{id}\""))
         .replace("struct Hello ", &format!("struct {ty} "))
         .replace("for Hello ", &format!("for {ty} "))
         .replace("Ok(Hello ", &format!("Ok({ty} "))
@@ -79,7 +94,14 @@ fn files(id: &str, pair: &Pair) -> Vec<(&'static str, String)> {
         "[package]\nname = \"{id}\"\n# The plugin's version is in plugin.toml.\nversion = \"0.0.0\"\nedition = \"2024\"\npublish = false\n\n[lib]\ncrate-type = [\"cdylib\"]\n\n# These two belong together. For a newer Soulshale release: `soulshale-wasm versions`.\n{}\n[workspace]\n",
         pair.lines()
     );
-    let readme = README.replace("{{id}}", id).replace("{{name}}", &name);
+    let readme = match README.split_once("## Functions for other plugins") {
+        Some((head, rest)) if !calls => match rest.split_once("## How to go on") {
+            Some((_, tail)) => format!("{head}## How to go on{tail}"),
+            None => README.to_owned(),
+        },
+        _ => README.to_owned(),
+    };
+    let readme = readme.replace("{{id}}", id).replace("{{name}}", &name);
     vec![
         ("Cargo.toml", cargo),
         ("plugin.toml", plugin),
@@ -112,7 +134,8 @@ pub fn new(
         return Err(format!("{} is not empty", folder.display()));
     }
     let pair = pair()?;
-    for (name, text) in files(&id, &pair) {
+    let calls = pair.has_calls()?;
+    for (name, text) in files(&id, &pair, calls) {
         let file = folder.join(name);
         file.parent()
             .map_or(Ok(()), std::fs::create_dir_all)
@@ -138,8 +161,9 @@ mod tests {
             from: String::new(),
             sdk: "\"1\"".to_owned(),
             guest: "\"1\"".to_owned(),
+            layer: None,
         };
-        for (name, text) in files("my-shop", &pair) {
+        for (name, text) in files("my-shop", &pair, true) {
             let left = [
                 "\"hello.",
                 "\"Hello\"",
@@ -147,12 +171,24 @@ mod tests {
                 "(Hello)",
                 "{{",
                 "id = \"hello\"",
+                "offer(\"hello",
             ]
             .into_iter()
             // GitHub's own expressions.
             .find(|l| text.replace("${{", "").contains(l));
             assert_eq!(left, None, "{name}:\n{text}");
         }
+        let code = without_calls(CODE);
+        assert!(CODE.contains("offer(") && !code.contains("offer(") && !code.contains("data!"));
+        assert!(code.contains("Ok(Hello { greeting })"), "{code}");
+        let texts = |calls| -> usize {
+            let files = files("my-shop", &pair, calls);
+            files
+                .iter()
+                .filter(|(_, t)| t.contains("set_greeting") || t.contains("other plugins"))
+                .count()
+        };
+        assert_eq!((texts(true), texts(false)), (2, 0));
         assert_eq!(words("my-shop_2"), ["My", "Shop", "2"]);
         assert!(check_id("my-shop").is_ok());
         assert!(check_id("test").is_err() && check_id("3d").is_err());

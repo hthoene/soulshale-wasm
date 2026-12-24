@@ -79,11 +79,6 @@ pub const EXCLUDED: &[(&str, &str, &str)] = &[
         "*",
         "for plugins that host plugins: guests do not host plugins",
     ),
-    (
-        "soulshale.interop",
-        "*",
-        "its calls need code of the layer: a guest's functions and answers are not wired yet",
-    ),
 ];
 
 /// Event kinds guests cannot subscribe to, with the reason.
@@ -686,6 +681,7 @@ impl Builder {
         }
         match ty.as_str() {
             "Bool" => return Ok(Ty::Bool),
+            "Status" => return Ok(Ty::Prim(Prim::I32)),
             "ItemStack" => return Ok(Ty::Handle("item-stack")),
             "Str" => return Ok(Ty::Str),
             "Bytes" => return Ok(Ty::Bytes),

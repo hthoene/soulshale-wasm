@@ -503,6 +503,15 @@ public final class Abi {
         public static final int FILL = 1;
     }
 
+    /** The constants {@code call_flag::…}. */
+    public static final class CallFlag {
+        private CallFlag() {
+        }
+
+        /** {@code call_flag::LATER} */
+        public static final int LATER = 1;
+    }
+
     /** The constants {@code capture_flag::…}. */
     public static final class CaptureFlag {
         private CaptureFlag() {
@@ -1997,6 +2006,30 @@ public final class Abi {
         public static final int MAX_FORM_JSON = 262144;
     }
 
+    /** The constants {@code function_access::…}. */
+    public static final class FunctionAccess {
+        private FunctionAccess() {
+        }
+
+        /** {@code function_access::UNSAID} */
+        public static final int UNSAID = 0;
+        /** {@code function_access::OPEN} */
+        public static final int OPEN = 1;
+        /** {@code function_access::RESTRICTED} */
+        public static final int RESTRICTED = 2;
+    }
+
+    /** The constants {@code function_flag::…}. */
+    public static final class FunctionFlag {
+        private FunctionFlag() {
+        }
+
+        /** {@code function_flag::NESTED} */
+        public static final int NESTED = 1;
+        /** {@code function_flag::CONCURRENT} */
+        public static final int CONCURRENT = 2;
+    }
+
     /** The constants {@code game_mode::…}. */
     public static final class GameMode {
         private GameMode() {
@@ -2362,6 +2395,8 @@ public final class Abi {
         public static final int EXPLOSION = 6;
         /** {@code ignite_cause::ARROW} */
         public static final int ARROW = 7;
+        /** {@code ignite_cause::ENDER_CRYSTAL} */
+        public static final int ENDER_CRYSTAL = 8;
     }
 
     /** The constants {@code input_key::…}. */
@@ -2419,6 +2454,38 @@ public final class Abi {
         public static final int LEFT_CLICK_AIR = 3;
         /** {@code interact::PHYSICAL} */
         public static final int PHYSICAL = 4;
+    }
+
+    /** The constants {@code interop_limits::…}. */
+    public static final class InteropLimits {
+        private InteropLimits() {
+        }
+
+        /** {@code interop_limits::MAX_DATA} */
+        public static final int MAX_DATA = 1048576;
+        /** {@code interop_limits::MAX_APIS} */
+        public static final int MAX_APIS = 64;
+        /** {@code interop_limits::MAX_FUNCTIONS} */
+        public static final int MAX_FUNCTIONS = 256;
+        /** {@code interop_limits::MAX_PENDING} */
+        public static final int MAX_PENDING = 1024;
+        /** {@code interop_limits::MAX_PENDING_BYTES} */
+        public static final int MAX_PENDING_BYTES = 16777216;
+        /** {@code interop_limits::TIMEOUT_SECONDS} */
+        public static final int TIMEOUT_SECONDS = 30;
+    }
+
+    /** The constants {@code interop_status::…}. */
+    public static final class InteropStatus {
+        private InteropStatus() {
+        }
+
+        /** {@code interop_status::BUSY} */
+        public static final int BUSY = 13;
+        /** {@code interop_status::UNCLEAR} */
+        public static final int UNCLEAR = 14;
+        /** {@code interop_status::PENDING} */
+        public static final int PENDING = 15;
     }
 
     /** The constants {@code item_frame_action::…}. */
@@ -3110,6 +3177,19 @@ public final class Abi {
         public static final int NAMED_LOG = 8;
     }
 
+    /** The constants {@code plugin_kind::…}. */
+    public static final class PluginKind {
+        private PluginKind() {
+        }
+
+        /** {@code plugin_kind::NATIVE} */
+        public static final int NATIVE = 1;
+        /** {@code plugin_kind::SANDBOXED} */
+        public static final int SANDBOXED = 2;
+        /** {@code plugin_kind::HOSTED} */
+        public static final int HOSTED = 3;
+    }
+
     /** The constants {@code poi_occupancy::…}. */
     public static final class PoiOccupancy {
         private PoiOccupancy() {
@@ -3686,6 +3766,14 @@ public final class Abi {
         public static final int LOOT_LAST_FILLED = 292;
         /** {@code prop::LOOT_NEXT_REFILL} */
         public static final int LOOT_NEXT_REFILL = 293;
+        /** {@code prop::VEX_LIMITED_LIFE} */
+        public static final int VEX_LIMITED_LIFE = 294;
+        /** {@code prop::VEX_LIFE_TICKS} */
+        public static final int VEX_LIFE_TICKS = 295;
+        /** {@code prop::VILLAGER_CURE_TICKS} */
+        public static final int VILLAGER_CURE_TICKS = 296;
+        /** {@code prop::BULLET_TARGET} */
+        public static final int BULLET_TARGET = 297;
     }
 
     /** The constants {@code protection_action::…}. */
@@ -3703,6 +3791,8 @@ public final class Abi {
         public static final int DAMAGE = 4;
         /** {@code protection_action::ENTER} */
         public static final int ENTER = 5;
+        /** {@code protection_action::EDIT} */
+        public static final int EDIT = 6;
     }
 
     /** The constants {@code protection_answer::…}. */
@@ -3716,6 +3806,19 @@ public final class Abi {
         public static final int ALLOW = 1;
         /** {@code protection_answer::DENY} */
         public static final int DENY = 2;
+        /** {@code protection_answer::MIXED} */
+        public static final int MIXED = 3;
+    }
+
+    /** The constants {@code protection_limits::…}. */
+    public static final class ProtectionLimits {
+        private ProtectionLimits() {
+        }
+
+        /** {@code protection_limits::MAX_MASK_VOLUME} */
+        public static final int MAX_MASK_VOLUME = 131072;
+        /** {@code protection_limits::MAX_CHECKED_VOLUME} */
+        public static final int MAX_CHECKED_VOLUME = 4096;
     }
 
     /** The constants {@code push_reaction::…}. */

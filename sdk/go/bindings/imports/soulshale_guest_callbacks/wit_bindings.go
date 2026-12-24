@@ -8,16 +8,17 @@
 //     soulshale:bedrock@2.0.0
 //     soulshale:blocks@2.17.0
 //     soulshale:bossbars@2.1.0
-//     soulshale:chunks@2.6.0
+//     soulshale:chunks@2.7.0
 //     soulshale:players@2.27.0
 //     soulshale:client@2.2.0
 //     soulshale:commands@2.11.0
 //     soulshale:data@2.8.0
-//     soulshale:entities@2.28.0
-//     soulshale:events@2.67.0
+//     soulshale:entities@2.29.0
+//     soulshale:events@2.68.0
 //     soulshale:fakeplayers@2.1.0
+//     soulshale:interop@2.0.0
 //     soulshale:network@2.6.0
-//     soulshale:services@2.1.0
+//     soulshale:services@2.2.0
 //     soulshale:slots@2.15.0
 //     soulshale:lifecycle@2.1.0
 //     soulshale:scoreboard@2.1.0
@@ -45,6 +46,7 @@ import (
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_commands_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_core_types"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_events_api"
+	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_interop_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_network_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_services_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_slots_api"
@@ -252,10 +254,14 @@ type VoiceEvent = soulshale_events_api.VoiceEvent
 type WeatherChangeEvent = soulshale_events_api.WeatherChangeEvent
 type WorldEvent = soulshale_events_api.WorldEvent
 type WorldLoadEvent = soulshale_events_api.WorldLoadEvent
+type CallReply = soulshale_interop_api.CallReply
+type FunctionCall = soulshale_interop_api.FunctionCall
 type HttpEvent = soulshale_network_api.HttpEvent
 type PacketEvent = soulshale_network_api.PacketEvent
 type TransactionEvent = soulshale_network_api.TransactionEvent
 type EconomyResult = soulshale_services_api.EconomyResult
+type ProtectionAreaAnswer = soulshale_services_api.ProtectionAreaAnswer
+type ProtectionAreaQuery = soulshale_services_api.ProtectionAreaQuery
 type ProtectionQuery = soulshale_services_api.ProtectionQuery
 type DensityGrid = soulshale_slots_api.DensityGrid
 type DensityInstance = soulshale_slots_api.DensityInstance

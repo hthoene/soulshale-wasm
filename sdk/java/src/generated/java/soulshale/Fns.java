@@ -158,6 +158,12 @@ public final class Fns {
         void run(int kind, String currency, double amount, int out) throws Exception;
     }
 
+    /** {@code function-fn} */
+    @FunctionalInterface
+    public interface FunctionFn {
+        void run(soulshale.wit.InteropApi.FunctionCall call, int answer) throws Exception;
+    }
+
     /** {@code goal-check-fn} */
     @FunctionalInterface
     public interface GoalCheckFn {
@@ -242,6 +248,12 @@ public final class Fns {
         void run(soulshale.wit.CoreTypes.Uuid player, int record_, byte[] data) throws Exception;
     }
 
+    /** {@code protection-area-fn} */
+    @FunctionalInterface
+    public interface ProtectionAreaFn {
+        soulshale.wit.ServicesApi.ProtectionAreaAnswer run(soulshale.wit.ServicesApi.ProtectionAreaQuery query, soulshale.wit.ServicesApi.ProtectionAreaAnswer answer) throws Exception;
+    }
+
     /** {@code protection-fn} */
     @FunctionalInterface
     public interface ProtectionFn {
@@ -252,6 +264,12 @@ public final class Fns {
     @FunctionalInterface
     public interface RegistryEntryFn {
         void run(String registry, String entry, String json, int out) throws Exception;
+    }
+
+    /** {@code reply-fn} */
+    @FunctionalInterface
+    public interface ReplyFn {
+        void run(soulshale.wit.InteropApi.CallReply reply) throws Exception;
     }
 
     /** {@code suggest-fn} */

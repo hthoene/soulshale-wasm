@@ -1,0 +1,19 @@
+[package]
+name = "soulshale-wasm-test-calls"
+description = "Two WebAssembly plugins that call each other: /data/mode says which of them it is."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+soulshale-plugin.workspace = true
+soulshale-wasm-guest.workspace = true
+
+[lints]
+workspace = true

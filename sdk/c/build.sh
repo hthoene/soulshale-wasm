@@ -2,7 +2,7 @@
 # The C/C++ SDK of Soulshale's WebAssembly plugins.
 #
 #   sdk/c/build.sh                      builds the SDK into target/sdk-c/ (include/soulshale.h,
-#                                       lib/libsoulshale_wasm_guest.a)
+#                                       include/soulshale_calls.h, lib/libsoulshale_wasm_guest.a)
 #   sdk/c/build.sh plugin.c [more.c] out.wasm
 #                                       also compiles C (or C++) sources into a component
 #
@@ -28,7 +28,7 @@ abi=$(cargo metadata --quiet --format-version 1 --manifest-path "$root/Cargo.tom
     python3 -c 'import json, sys
 m = json.load(sys.stdin)
 print(next(p["manifest_path"] for p in m["packages"] if p["name"] == "soulshale-abi"))')
-cp "$(dirname "$abi")/include/soulshale.h" "$out/include/"
+cp "$(dirname "$abi")/include/soulshale.h" "$root/sdk/c/soulshale_calls.h" "$out/include/"
 
 if [ "$#" -lt 2 ]; then
     echo "SDK in $out"

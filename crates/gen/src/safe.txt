@@ -21,7 +21,7 @@ soulshale.blocks: set_box set_data set_prop signal state_outline state_shape sta
 soulshale.blocks: stop_jukebox tick_block transform_states
 soulshale.bossbars: create entity_bar get info list remove set set_entity_bar set_entity_bar_name
 soulshale.bossbars: set_name show show_entity_bar
-soulshale.chunks: capture capture_nbt capture_queued force_loaded is_force_loaded light load
+soulshale.chunks: capture capture_nbt capture_read capture_queued force_loaded is_force_loaded light load
 soulshale.chunks: loaded packet_data read read_queued refresh release_capture request set_force_loaded
 soulshale.chunks: set_inhabited_time set_ticket state structures unload
 soulshale.client: animate bar_create bar_release bar_set bar_show block_damage board_create
@@ -48,6 +48,7 @@ soulshale.entities: set_prepared_property set_prepared_slot set_velocity
 soulshale.entities: teleport teleport_with touch_attribute vehicle velocity viewers watch_removal
 soulshale.events: fire fire_voice fired_kinds has_handlers kind_of publish set_armed subscribe
 soulshale.events: take_stages unsubscribe
+soulshale.interop: answer apis call call_later find offer withdraw
 soulshale.inventories: anvil anvil_text broadcast_changes close_menu container_slot
 soulshale.inventories: container_version create_container give holder_max_stack holder_size
 soulshale.inventories: menu_cursor menu_data menu_offers menu_recipe menu_slot merchant move_slot
@@ -93,7 +94,7 @@ soulshale.server: update_resources version whitelist_enforced
 soulshale.services: economy_balance economy_change economy_create_account economy_digits
 soulshale.services: economy_has_account economy_text economy_unregister
 soulshale.services: groups_changed groups_list groups_listen groups_unregister
-soulshale.services: groups_value may placeholder_register placeholder_resolve
+soulshale.services: groups_value may may_area placeholder_register placeholder_resolve
 soulshale.services: placeholder_unregister placeholder_value
 soulshale.services: protection_unregister providers
 soulshale.slots: density_function mark_post_processing
@@ -122,6 +123,7 @@ events: ServerListPingEvent.sample_out ServerListPingEvent.version_out ShearBloc
 events: StructuresLocateEvent.structures_out
 events: TabCompleteEvent.suggestions_out UnknownCommandEvent.message_out
 events: EnchantEvent.enchantments_out PlayerDeathEvent.drops_out PlayerDeathEvent.screen_message_out
+later: DispenseEvent.velocity
 later: BlockChangeEvent.source BlockDropEvent.add BlockDropEvent.entities ClickEvent.action ClientInfo.handshake_host
 later: CompostEvent.levels CraftEvent.action CraftPrepareEvent.flags DensityInstance.key
 later: DragEvent.rest DragEvent.results EnchantEvent.button EntityDamageEvent.last_hurt GenWorld.uid

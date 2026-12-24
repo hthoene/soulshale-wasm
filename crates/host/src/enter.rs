@@ -4,11 +4,11 @@
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
-use soulshale_abi::{Ctx, status};
+use soulshale_abi::{Ctx, PluginId, status};
 
 use crate::Layer;
 use crate::domain::{self, Domain, Guard, Held, Hold, OwnerKey};
-use crate::guest::{Entry, Guest, LONG_WAIT, Status};
+use crate::guest::{Entry, Guest, LONG_WAIT, Pays, Status};
 use crate::rt::{Callback, Fail};
 use crate::server_wait::{NoLock, Wait};
 
@@ -17,6 +17,18 @@ impl Guest {
     /// its owner, with its deadline.
     pub fn enter<R>(
         self: &Arc<Self>,
+        cb: &Callback,
+        field: usize,
+        ctx: Ctx,
+        f: impl FnOnce(&mut Entry<'_>, u32, u64) -> Result<R, Fail>,
+    ) -> Result<R, Fail> {
+        self.enter_for(Pays::Itself, cb, field, ctx, f)
+    }
+
+    /// [`Guest::enter`] with the time counted for the guest that `pays`.
+    pub fn enter_for<R>(
+        self: &Arc<Self>,
+        pays: Pays<'_>,
         cb: &Callback,
         field: usize,
         ctx: Ctx,
@@ -35,6 +47,7 @@ impl Guest {
         let mut call = Call {
             layer,
             guest: self,
+            pays,
             cb,
             field,
             ctx,
@@ -56,6 +69,7 @@ impl Guest {
 struct Call<'a, F, R> {
     layer: &'static Layer,
     guest: &'a Arc<Guest>,
+    pays: Pays<'a>,
     cb: &'a Callback,
     field: usize,
     ctx: Ctx,
@@ -72,12 +86,18 @@ where
     /// Makes the call, on this thread or on the one that holds a domain it needs.
     fn run(&mut self) {
         let (layer, guest, ctx, hold) = (self.layer, self.guest, self.ctx, self.hold);
+        let payer = self.pays.child(guest);
         let mut there = || self.run_there();
-        let held = domains(layer, guest, hold, &mut Wait::for_call(ctx, &mut there));
+        let held = domains(
+            layer,
+            guest,
+            (hold, payer),
+            &mut Wait::for_call(ctx, &mut there),
+        );
         match held {
             Ok(_held) => {
                 if let Some(f) = self.f.take() {
-                    let r = guest.call(layer, self.cb, self.field, (ctx, hold), f);
+                    let r = guest.call(layer, self.cb, self.field, (ctx, hold, self.pays), f);
                     self.result = Some(r);
                 }
             }
@@ -121,7 +141,7 @@ pub struct Domains {
 /// The shared domain, held by one guest.
 struct Shared {
     domain: Arc<Domain>,
-    /// The guest that holds it around this one (its child id).
+    /// The guest it is held for around this call (its child id).
     outer: u32,
     _guard: Guard,
 }
@@ -133,11 +153,11 @@ impl Drop for Shared {
 }
 
 impl Shared {
-    /// Takes the shared domain for `guest`. The guest a tick (`ticks`) waits for longer than
+    /// Takes the shared domain for a call `payer` (a child id) answers for. The guest a tick (`ticks`) waits for longer than
     /// [`LONG_WAIT`] has kept it waiting.
     fn take(
         layer: &Layer,
-        guest: &Guest,
+        payer: PluginId,
         ticks: bool,
         wait: &mut Wait<'_>,
     ) -> Result<Shared, NoLock> {
@@ -151,7 +171,7 @@ impl Shared {
             layer.kept_waiting(holder, waited, now);
         }
         let guard = guard?;
-        let outer = domain.holder.swap(guest.child(), Ordering::Relaxed);
+        let outer = domain.holder.swap(payer, Ordering::Relaxed);
         Ok(Shared {
             domain,
             outer,
@@ -161,11 +181,11 @@ impl Shared {
 }
 
 /// Takes the domains of an entry that holds `hold`: the owner's on the outermost entry of the
-/// thread, then the shared one for shared guests.
+/// thread, then the shared one for shared guests, held for the guest with the child id `payer`.
 pub fn domains(
     layer: &Layer,
     guest: &Guest,
-    hold: Hold,
+    (hold, payer): (Hold, PluginId),
     wait: &mut Wait<'_>,
 ) -> Result<Domains, NoLock> {
     let owner = match domain::current() {
@@ -176,7 +196,7 @@ pub fn domains(
         None
     } else {
         let ticks = matches!(hold, Hold::Owner(OwnerKey::World(_))) || layer.owns(wait.ctx());
-        Some(Shared::take(layer, guest, ticks, wait)?)
+        Some(Shared::take(layer, payer, ticks, wait)?)
     };
     Ok(Domains {
         _shared: shared,

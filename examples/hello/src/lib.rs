@@ -1,6 +1,6 @@
-//! A small plugin: a configurable join message and a `/hello` command that answers in the
-//! player's language (`lang/<locale>.json`, translated by the server). `soulshale-wasm build`
-//! makes a native plugin and a WebAssembly plugin of the same code.
+//! A small plugin: a configurable join message, a `/hello` command that answers in the
+//! player's language (`lang/<locale>.json`, translated by the server) and functions for other
+//! plugins. `soulshale-wasm build` makes a native plugin and a WebAssembly plugin of the same code.
 
 #![forbid(unsafe_code)]
 
@@ -37,6 +37,21 @@ impl Plugin for Hello {
         // Permission nodes start with the plugin's id; a WebAssembly plugin needs the owner's
         // approval for any other.
         load.permission("hello.use", PermissionDefault::True)?;
+
+        // Functions for other plugins. Open: every plugin may call it, so only for what gives no
+        // power. Restricted: the server's owner decides which WebAssembly plugins may call it.
+        load.offer("hello", (1, 0))
+            .open("greeting", |this, _ctx, call| {
+                let text = this
+                    .greeting
+                    .replace("{name}", &call.get::<String>("name")?);
+                Ok(soulshale_plugin::data!({ "text": text }))
+            })
+            .restricted("set_greeting", |this, _ctx, call| {
+                this.greeting = call.get("text")?;
+                Ok(soulshale_plugin::data!({}))
+            })
+            .register()?;
 
         Ok(Hello { greeting })
     }

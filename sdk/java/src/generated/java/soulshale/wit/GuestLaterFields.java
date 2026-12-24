@@ -1425,6 +1425,67 @@ public final class GuestLaterFields {
         }
     }
 
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "dispense-event-velocity")
+    private static native void dispenseEventVelocity$(int p0);
+
+    /**
+     * `velocity` of the running event, a `dispense-event`.
+     * Since 1.67. The movement of an item that drops, the direction of a projectile, the
+     * place where TNT, a boat or a minecart appears, else the block it acts on;
+     * changeable.
+     */
+    public static soulshale.wit.CoreTypes.Vec3 dispenseEventVelocity() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(32, 8);
+            dispenseEventVelocity$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 8;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 8;
+            int t9 = t8 + 0;
+            double t10 = org.teavm.interop.Address.fromInt(t9).getDouble();
+            int t11 = t8 + 8;
+            double t12 = org.teavm.interop.Address.fromInt(t11).getDouble();
+            int t13 = t8 + 16;
+            double t14 = org.teavm.interop.Address.fromInt(t13).getDouble();
+            return new soulshale.wit.CoreTypes.Vec3(t10, t12, t14);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "set-dispense-event-velocity")
+    private static native void setDispenseEventVelocity$(double p0, double p1, double p2, int p3);
+
+    /**
+     * Changes `velocity` of the running event, where its description says that a handler may.
+     */
+    public static void setDispenseEventVelocity(soulshale.wit.CoreTypes.Vec3 value) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            setDispenseEventVelocity$(value.x, value.y, value.z, t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
     @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "compost-event-levels")
     private static native void compostEventLevels$(int p0);
 

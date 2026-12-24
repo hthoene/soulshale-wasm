@@ -24,9 +24,18 @@ const OVERRIDES: &[(&str, &str, &str)] = &[(
     "Ok(\"/data\".to_owned())",
 )];
 
+/// The callback that runs a function other plugins call.
+const FUNCTION: &str = "FunctionFn";
+
 /// What the layer checks and counts of a guest besides the call: `(interface, function, before, after)`.
 /// The server's memory a guest causes has a limit like its own (`rt::Cx::room`).
 const COUNTED: &[(&str, &str, &str, &str)] = &[
+    (
+        "soulshale.interop",
+        "offer",
+        "function::says_access(&w_spec)?;",
+        "",
+    ),
     (
         "soulshale.commands",
         "add",
@@ -398,6 +407,10 @@ fn callbacks(g: &Gen<'_>, out: &mut String) -> Result<(), String> {
             })
             .collect();
         let value = match c.ret {
+            // Its text went to the caller.
+            CbRet::Status if c.name == FUNCTION => {
+                "let v = match r.0 { Ok(v) => v, Err(code) => return Err(Fail::new(code, \"\")) };"
+            }
             CbRet::Status => {
                 "let v = match r.0 { Ok(v) => v, Err(code) => return Err(e.failed(code)) };"
             }
@@ -562,6 +575,14 @@ fn trampoline(g: &Gen<'_>, out: &mut String, fn_name: &str, i: usize, c: &Callba
     );
     let event = c.params.iter().find(|p| p.kind == CbKind::Event);
     let body = match c.ret {
+        // Its caller learns whether it ran.
+        _ if c.name == FUNCTION => call
+            .replacen("rt::callback(", "function::called(", 1)
+            .replacen(
+                &format!(", {ctx}, "),
+                &format!(", {ctx}, (p_call, p_answer), "),
+                1,
+            ),
         CbRet::Status if let Some(e) = event => {
             format!("rt::status(guard::handled(user, p_{}, {call}))", e.name)
         }

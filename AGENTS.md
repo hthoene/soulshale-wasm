@@ -17,6 +17,11 @@ into the plugin's repository. For WebAssembly in particular:
   requests.
 - A plugin has no threads, no network and only its own folder (`/data`); callbacks on a world
   thread warn after 5 ms and stop the plugin after 50 ms. Keep handlers short.
+- Offering a function to other plugins: decide for each one whether it is open (gives the caller no
+  power, such as asking for a price) or restricted (everything else, such as giving money; when in
+  doubt, this one). A WebAssembly plugin calls a restricted one only after the owner ran `/wasm grant
+  <id> plugins.call.<plugin>`. Never repeat a call that ended with `UNCLEAR`: it may have run.
+  See [Offer and call functions](docs/wasm-plugins.md#offer-and-call-functions).
 - Use `threading = "per-owner"` for frequent events; each world then has its own instance.
 - Rust plugins: `soulshale-wasm new` creates a project, `soulshale-wasm build` builds it as a
   native and as a WebAssembly plugin and lists what WebAssembly plugins do not have.

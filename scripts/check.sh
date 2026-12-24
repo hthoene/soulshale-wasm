@@ -21,6 +21,7 @@ run_tests() {
     cargo test --locked --workspace --exclude soulshale-wasm-guest \
         --exclude soulshale-wasm-example-hello --exclude soulshale-wasm-conformance \
         --exclude soulshale-wasm-test-hostile --exclude soulshale-wasm-test-worlds \
+        --exclude soulshale-wasm-test-calls \
         --no-fail-fast "$@"
 }
 

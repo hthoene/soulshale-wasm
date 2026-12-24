@@ -10,6 +10,7 @@ import (
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_commands_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_core_types"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_events_api"
+	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_interop_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_network_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_services_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_slots_api"
@@ -167,6 +168,11 @@ func EconomyTextFn(callback uint32, _ uint64, p0 uint32, p1 string, p2 float64, 
 	return get(callback).(func(uint32, string, float64, uint32) witTypes.Result[witTypes.Unit, int32])(p0, p1, p2, p3)
 }
 
+// FunctionFn is `function-fn`.
+func FunctionFn(callback uint32, _ uint64, p0 soulshale_interop_api.FunctionCall, p1 uint32) witTypes.Result[witTypes.Unit, int32] {
+	return get(callback).(func(soulshale_interop_api.FunctionCall, uint32) witTypes.Result[witTypes.Unit, int32])(p0, p1)
+}
+
 // GoalCheckFn is `goal-check-fn`.
 func GoalCheckFn(callback uint32, _ uint64, p0 soulshale_ai_api.GoalMob) bool {
 	return get(callback).(func(soulshale_ai_api.GoalMob) bool)(p0)
@@ -237,6 +243,11 @@ func PlayerDataWriteFn(callback uint32, _ uint64, p0 soulshale_core_types.Uuid, 
 	return get(callback).(func(soulshale_core_types.Uuid, uint32, []uint8) witTypes.Result[witTypes.Unit, int32])(p0, p1, p2)
 }
 
+// ProtectionAreaFn is `protection-area-fn`.
+func ProtectionAreaFn(callback uint32, _ uint64, p0 soulshale_services_api.ProtectionAreaQuery, p1 soulshale_services_api.ProtectionAreaAnswer) witTypes.Result[soulshale_services_api.ProtectionAreaAnswer, int32] {
+	return get(callback).(func(soulshale_services_api.ProtectionAreaQuery, soulshale_services_api.ProtectionAreaAnswer) witTypes.Result[soulshale_services_api.ProtectionAreaAnswer, int32])(p0, p1)
+}
+
 // ProtectionFn is `protection-fn`.
 func ProtectionFn(callback uint32, _ uint64, p0 soulshale_services_api.ProtectionQuery, p1 uint32) witTypes.Result[uint32, int32] {
 	return get(callback).(func(soulshale_services_api.ProtectionQuery, uint32) witTypes.Result[uint32, int32])(p0, p1)
@@ -245,6 +256,11 @@ func ProtectionFn(callback uint32, _ uint64, p0 soulshale_services_api.Protectio
 // RegistryEntryFn is `registry-entry-fn`.
 func RegistryEntryFn(callback uint32, _ uint64, p0 string, p1 string, p2 string, p3 uint32) witTypes.Result[witTypes.Unit, int32] {
 	return get(callback).(func(string, string, string, uint32) witTypes.Result[witTypes.Unit, int32])(p0, p1, p2, p3)
+}
+
+// ReplyFn is `reply-fn`.
+func ReplyFn(callback uint32, _ uint64, p0 soulshale_interop_api.CallReply) witTypes.Result[witTypes.Unit, int32] {
+	return get(callback).(func(soulshale_interop_api.CallReply) witTypes.Result[witTypes.Unit, int32])(p0)
 }
 
 // SuggestFn is `suggest-fn`.

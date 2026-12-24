@@ -8,16 +8,17 @@
 //     soulshale:bedrock@2.0.0
 //     soulshale:blocks@2.17.0
 //     soulshale:bossbars@2.1.0
-//     soulshale:chunks@2.6.0
+//     soulshale:chunks@2.7.0
 //     soulshale:players@2.27.0
 //     soulshale:client@2.2.0
 //     soulshale:commands@2.11.0
 //     soulshale:data@2.8.0
-//     soulshale:entities@2.28.0
-//     soulshale:events@2.67.0
+//     soulshale:entities@2.29.0
+//     soulshale:events@2.68.0
 //     soulshale:fakeplayers@2.1.0
+//     soulshale:interop@2.0.0
 //     soulshale:network@2.6.0
-//     soulshale:services@2.1.0
+//     soulshale:services@2.2.0
 //     soulshale:slots@2.15.0
 //     soulshale:lifecycle@2.1.0
 //     soulshale:scoreboard@2.1.0
@@ -47,6 +48,7 @@ import (
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_commands_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_core_types"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_events_api"
+	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_interop_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_network_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_services_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_slots_api"
@@ -638,6 +640,31 @@ func wasm_export_soulshale_guest_callbacks_economy_text_fn(arg0 int32, arg1 int6
 
 }
 
+//go:wasmexport soulshale:guest/callbacks#function-fn
+func wasm_export_soulshale_guest_callbacks_function_fn(arg0 int32, arg1 int64, arg2 int32, arg3 int32, arg4 int32, arg5 int64, arg6 uintptr, arg7 uint32, arg8 uintptr, arg9 uint32, arg10 int32) uintptr {
+
+	value := unsafe.String((*uint8)(unsafe.Pointer(arg6)), arg7)
+	value0 := unsafe.Slice((*uint8)(unsafe.Pointer(arg8)), arg9)
+	witRuntime.Unpin()
+	result := export_soulshale_guest_callbacks.FunctionFn(uint32(arg0), uint64(arg1), soulshale_interop_api.FunctionCall{Flags: uint32(arg2), Function: uint32(arg3), CallerKind: uint32(arg4), Call: uint64(arg5), Caller: value, Data: value0}, uint32(arg10))
+
+	switch result.Tag() {
+	case witTypes.ResultOk:
+
+		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 0)) = int8(int32(0))
+
+	case witTypes.ResultErr:
+		payload := result.Err()
+		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 0)) = int8(int32(1))
+		*(*int32)(unsafe.Add(unsafe.Pointer(exportReturnArea), 4)) = payload
+
+	default:
+		panic("unreachable")
+	}
+	return exportReturnArea
+
+}
+
 //go:wasmexport soulshale:guest/callbacks#goal-check-fn
 func wasm_export_soulshale_guest_callbacks_goal_check_fn(arg0 uintptr) int32 {
 
@@ -981,6 +1008,46 @@ func wasm_export_soulshale_guest_callbacks_player_data_write_fn(arg0 int32, arg1
 
 }
 
+//go:wasmexport soulshale:guest/callbacks#protection-area-fn
+func wasm_export_soulshale_guest_callbacks_protection_area_fn(arg0 uintptr) uintptr {
+
+	pinner := &syncExportPinner
+	value := unsafe.Slice((*uint64)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(arg0), (72 + 1*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(arg0), (72 + 2*4))))
+	value0 := unsafe.Slice((*uint64)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(arg0), (72 + 3*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(arg0), (72 + 4*4))))
+	witRuntime.Unpin()
+	result := export_soulshale_guest_callbacks.ProtectionAreaFn(uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 0))), uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), 8))), soulshale_services_api.ProtectionAreaQuery{Action: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 16))), Player: soulshale_core_types.Uuid{Hi: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), 24))), Lo: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), 32)))}, World: soulshale_core_types.WorldHandle{Index: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 40))), Generation: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 44)))}, Area: soulshale_core_types.BlockBox{Min: soulshale_core_types.BlockPos{X: *(*int32)(unsafe.Add(unsafe.Pointer(arg0), 48)), Y: *(*int32)(unsafe.Add(unsafe.Pointer(arg0), 52)), Z: *(*int32)(unsafe.Add(unsafe.Pointer(arg0), 56))}, Max: soulshale_core_types.BlockPos{X: *(*int32)(unsafe.Add(unsafe.Pointer(arg0), 60)), Y: *(*int32)(unsafe.Add(unsafe.Pointer(arg0), 64)), Z: *(*int32)(unsafe.Add(unsafe.Pointer(arg0), 68))}}}, soulshale_services_api.ProtectionAreaAnswer{Answer: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 72))), Allow: value, Deny: value0})
+
+	switch result.Tag() {
+	case witTypes.ResultOk:
+		payload := result.Ok()
+		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 0)) = int8(int32(0))
+		*(*int32)(unsafe.Add(unsafe.Pointer(exportReturnArea), 4)) = int32((payload).Answer)
+		data := unsafe.Pointer(unsafe.SliceData((payload).Allow))
+		pinner.Pin(data)
+		*(*uint32)(unsafe.Add(unsafe.Pointer(exportReturnArea), (3 * 4))) = uint32(uint32(len((payload).Allow)))
+		*(*uint32)(unsafe.Add(unsafe.Pointer(exportReturnArea), (2 * 4))) = uint32(uintptr(uintptr(data)))
+		data1 := unsafe.Pointer(unsafe.SliceData((payload).Deny))
+		pinner.Pin(data1)
+		*(*uint32)(unsafe.Add(unsafe.Pointer(exportReturnArea), (5 * 4))) = uint32(uint32(len((payload).Deny)))
+		*(*uint32)(unsafe.Add(unsafe.Pointer(exportReturnArea), (4 * 4))) = uint32(uintptr(uintptr(data1)))
+
+	case witTypes.ResultErr:
+		payload := result.Err()
+		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 0)) = int8(int32(1))
+		*(*int32)(unsafe.Add(unsafe.Pointer(exportReturnArea), 4)) = payload
+
+	default:
+		panic("unreachable")
+	}
+	return exportReturnArea
+
+}
+
+//go:wasmexport cabi_post_soulshale:guest/callbacks#protection-area-fn
+func wasm_export_post_return_soulshale_guest_callbacks_protection_area_fn(result uintptr) {
+	syncExportPinner.Unpin()
+}
+
 //go:wasmexport soulshale:guest/callbacks#protection-fn
 func wasm_export_soulshale_guest_callbacks_protection_fn(arg0 int32, arg1 int64, arg2 int32, arg3 int64, arg4 int64, arg5 int32, arg6 int32, arg7 int32, arg8 int32, arg9 int32, arg10 int64, arg11 int64, arg12 int32) uintptr {
 
@@ -1012,6 +1079,31 @@ func wasm_export_soulshale_guest_callbacks_registry_entry_fn(arg0 int32, arg1 in
 	value1 := unsafe.String((*uint8)(unsafe.Pointer(arg6)), arg7)
 	witRuntime.Unpin()
 	result := export_soulshale_guest_callbacks.RegistryEntryFn(uint32(arg0), uint64(arg1), value, value0, value1, uint32(arg8))
+
+	switch result.Tag() {
+	case witTypes.ResultOk:
+
+		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 0)) = int8(int32(0))
+
+	case witTypes.ResultErr:
+		payload := result.Err()
+		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 0)) = int8(int32(1))
+		*(*int32)(unsafe.Add(unsafe.Pointer(exportReturnArea), 4)) = payload
+
+	default:
+		panic("unreachable")
+	}
+	return exportReturnArea
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#reply-fn
+func wasm_export_soulshale_guest_callbacks_reply_fn(arg0 int32, arg1 int64, arg2 int32, arg3 int64, arg4 uintptr, arg5 uint32, arg6 uintptr, arg7 uint32) uintptr {
+
+	value := unsafe.Slice((*uint8)(unsafe.Pointer(arg4)), arg5)
+	value0 := unsafe.String((*uint8)(unsafe.Pointer(arg6)), arg7)
+	witRuntime.Unpin()
+	result := export_soulshale_guest_callbacks.ReplyFn(uint32(arg0), uint64(arg1), soulshale_interop_api.CallReply{Status: arg2, Call: uint64(arg3), Data: value, Error: value0})
 
 	switch result.Tag() {
 	case witTypes.ResultOk:

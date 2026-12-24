@@ -191,7 +191,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.6.0", name = "state")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "state")
     private static native void state$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -218,7 +218,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.6.0", name = "load")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "load")
     private static native void load$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -244,7 +244,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.6.0", name = "set-force-loaded")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "set-force-loaded")
     private static native void setForceLoaded$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -269,7 +269,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.6.0", name = "set-ticket")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "set-ticket")
     private static native void setTicket$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -295,7 +295,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.6.0", name = "capture")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "capture")
     private static native void capture$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -325,7 +325,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.6.0", name = "capture-nbt")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "capture-nbt")
     private static native void captureNbt$(long p0, int p1);
 
     /**
@@ -355,7 +355,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.6.0", name = "read")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "read")
     private static native void read$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11);
 
     /**
@@ -490,7 +490,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.6.0", name = "write")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "write")
     private static native void write$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11);
 
     /**
@@ -625,7 +625,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.6.0", name = "read-queued")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "read-queued")
     private static native void readQueued$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11);
 
     /**
@@ -759,7 +759,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.6.0", name = "write-queued")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "write-queued")
     private static native void writeQueued$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11);
 
     /**
@@ -889,7 +889,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.6.0", name = "request")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "request")
     private static native void request$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, long p7, int p8);
 
     /**
@@ -920,7 +920,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.6.0", name = "unload")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "unload")
     private static native void unload$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -952,7 +952,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.6.0", name = "is-force-loaded")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "is-force-loaded")
     private static native void isForceLoaded$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -979,7 +979,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.6.0", name = "force-loaded")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "force-loaded")
     private static native void forceLoaded$(int p0, int p1, int p2);
 
     /**
@@ -1014,7 +1014,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.6.0", name = "refresh")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "refresh")
     private static native void refresh$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -1043,7 +1043,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.6.0", name = "structures")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "structures")
     private static native void structures$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -1098,7 +1098,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.6.0", name = "set-inhabited-time")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "set-inhabited-time")
     private static native void setInhabitedTime$(int p0, int p1, int p2, int p3, long p4, int p5);
 
     /**
@@ -1125,7 +1125,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.6.0", name = "light")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "light")
     private static native void light$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -1156,7 +1156,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.6.0", name = "loaded")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "loaded")
     private static native void loaded$(int p0, int p1, int p2);
 
     /**
@@ -1190,7 +1190,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.6.0", name = "capture-queued")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "capture-queued")
     private static native void captureQueued$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -1244,7 +1244,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.6.0", name = "release-capture")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "release-capture")
     private static native void releaseCapture$(long p0, int p1);
 
     /**
@@ -1269,7 +1269,7 @@ public final class ChunksApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.6.0", name = "packet-data")
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "packet-data")
     private static native void packetData$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -1297,6 +1297,150 @@ public final class ChunksApi {
             }
             int t8 = t1 + 4;
             return soulshale.internal.Canon.liftBytes(org.teavm.interop.Address.fromInt(t8).getInt(), org.teavm.interop.Address.fromInt(t8 + 4).getInt());
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:chunks/api@2.7.0", name = "capture-read")
+    private static native void captureRead$(long p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10);
+
+    /**
+     * Since 1.7. Reads whole sections of a capture as `read` reads a loaded chunk
+     * (blocks, biomes and, with `block_entities_out`, the block entities as of the
+     * capture) and keeps the capture: it can be read several times, also by several
+     * threads at once. `data.x` and `data.z` are set to the captured chunk's position;
+     * `data.flags` must be 0, no other flag has a meaning here.
+     *
+     * A capture of a chunk that was in memory reads on any thread, also in a callback.
+     * Any other is read from storage at its first `capture_read` and kept until the
+     * capture is freed; that first read may wait and is `status::WRONG_OWNER` in a
+     * callback, background tasks excepted.
+     *
+     * `status::NOT_FOUND` for an unknown handle, one of another plugin and a chunk that
+     * was never generated to the end; `status::INVALID_ARGUMENT` for a flag or a section
+     * outside the world's height. Free the capture with `release_capture` or
+     * `capture_nbt`; those a plugin still holds are freed when it is disabled.
+     */
+    public static soulshale.wit.ChunksApi.ChunkData captureRead(long capture, soulshale.wit.ChunksApi.ChunkData data) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            java.util.List<soulshale.wit.ChunksApi.ChunkSection> t2 = data.sections;
+            int t3 = t2 == null ? 0 : t2.size();
+            int t1 = soulshale.internal.Canon.alloc(t3 * 32, 4);
+            for (int t4 = 0; t4 < t3; t4++) {
+                soulshale.wit.ChunksApi.ChunkSection t5 = t2.get(t4);
+                int t6 = t1 + t4 * 32;
+                int t7 = t6 + 0;
+                org.teavm.interop.Address.fromInt(t7).putInt(t5.y);
+                int t8 = t6 + 4;
+                int[] t10 = t5.palette;
+                int t11 = t10 == null ? 0 : t10.length;
+                int t9 = soulshale.internal.Canon.alloc(t11 * 4, 4);
+                for (int t12 = 0; t12 < t11; t12++) {
+                    int t13 = t10[t12];
+                    int t14 = t9 + t12 * 4;
+                    org.teavm.interop.Address.fromInt(t14).putInt(t13);
+                }
+                soulshale.internal.Canon.length = t11;
+                org.teavm.interop.Address.fromInt(t8).putInt(t9);
+                org.teavm.interop.Address.fromInt(t8 + 4).putInt(soulshale.internal.Canon.length);
+                int t15 = t6 + 12;
+                org.teavm.interop.Address.fromInt(t15).putInt(t5.paletteLen);
+                int t16 = t6 + 16;
+                int[] t18 = t5.indices;
+                int t19 = t18 == null ? 0 : t18.length;
+                int t17 = soulshale.internal.Canon.alloc(t19 * 2, 2);
+                for (int t20 = 0; t20 < t19; t20++) {
+                    int t21 = t18[t20];
+                    int t22 = t17 + t20 * 2;
+                    org.teavm.interop.Address.fromInt(t22).putShort((short) t21);
+                }
+                soulshale.internal.Canon.length = t19;
+                org.teavm.interop.Address.fromInt(t16).putInt(t17);
+                org.teavm.interop.Address.fromInt(t16 + 4).putInt(soulshale.internal.Canon.length);
+                int t23 = t6 + 24;
+                int[] t25 = t5.biomes;
+                int t26 = t25 == null ? 0 : t25.length;
+                int t24 = soulshale.internal.Canon.alloc(t26 * 4, 4);
+                for (int t27 = 0; t27 < t26; t27++) {
+                    int t28 = t25[t27];
+                    int t29 = t24 + t27 * 4;
+                    org.teavm.interop.Address.fromInt(t29).putInt(t28);
+                }
+                soulshale.internal.Canon.length = t26;
+                org.teavm.interop.Address.fromInt(t23).putInt(t24);
+                org.teavm.interop.Address.fromInt(t23 + 4).putInt(soulshale.internal.Canon.length);
+            }
+            soulshale.internal.Canon.length = t3;
+            int t30 = soulshale.internal.Canon.length;
+            int t31 = soulshale.internal.Canon.bytes(data.blockEntitiesIn);
+            int t32 = soulshale.internal.Canon.length;
+            int t33 = soulshale.internal.Canon.alloc(40, 4);
+            captureRead$(capture, data.x, data.z, data.flags, t1, t30, data.blockEntitiesOut, t31, t32, data.changed, t33);
+            if (org.teavm.interop.Address.fromInt(t33).getByte() != 0) {
+                int t34 = t33 + 4;
+                int t35 = t34 + 0;
+                int t36 = org.teavm.interop.Address.fromInt(t35).getInt();
+                int t37 = t34 + 4;
+                String t38 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t37).getInt(), org.teavm.interop.Address.fromInt(t37 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t39 = new soulshale.wit.CoreTypes.Error(t36, t38);
+                throw new soulshale.SoulshaleException(t39.code, t39.message);
+            }
+            int t40 = t33 + 4;
+            int t41 = t40 + 0;
+            int t42 = org.teavm.interop.Address.fromInt(t41).getInt();
+            int t43 = t40 + 4;
+            int t44 = org.teavm.interop.Address.fromInt(t43).getInt();
+            int t45 = t40 + 8;
+            int t46 = org.teavm.interop.Address.fromInt(t45).getInt();
+            int t47 = t40 + 12;
+            int t48 = org.teavm.interop.Address.fromInt(t47).getInt();
+            int t49 = soulshale.internal.Canon.count(org.teavm.interop.Address.fromInt(t47 + 4).getInt());
+            java.util.ArrayList<soulshale.wit.ChunksApi.ChunkSection> t50 = new java.util.ArrayList<>(t49);
+            for (int t51 = 0; t51 < t49; t51++) {
+                int t52 = t48 + t51 * 32;
+                int t53 = t52 + 0;
+                int t54 = org.teavm.interop.Address.fromInt(t53).getInt();
+                int t55 = t52 + 4;
+                int t56 = org.teavm.interop.Address.fromInt(t55).getInt();
+                int t57 = soulshale.internal.Canon.count(org.teavm.interop.Address.fromInt(t55 + 4).getInt());
+                int[] t58 = new int[t57];
+                for (int t59 = 0; t59 < t57; t59++) {
+                    int t60 = t56 + t59 * 4;
+                    t58[t59] = org.teavm.interop.Address.fromInt(t60).getInt();
+                }
+                int[] t61 = t58;
+                int t62 = t52 + 12;
+                int t63 = org.teavm.interop.Address.fromInt(t62).getInt();
+                int t64 = t52 + 16;
+                int t65 = org.teavm.interop.Address.fromInt(t64).getInt();
+                int t66 = soulshale.internal.Canon.count(org.teavm.interop.Address.fromInt(t64 + 4).getInt());
+                int[] t67 = new int[t66];
+                for (int t68 = 0; t68 < t66; t68++) {
+                    int t69 = t65 + t68 * 2;
+                    t67[t68] = (org.teavm.interop.Address.fromInt(t69).getShort() & 0xFFFF);
+                }
+                int[] t70 = t67;
+                int t71 = t52 + 24;
+                int t72 = org.teavm.interop.Address.fromInt(t71).getInt();
+                int t73 = soulshale.internal.Canon.count(org.teavm.interop.Address.fromInt(t71 + 4).getInt());
+                int[] t74 = new int[t73];
+                for (int t75 = 0; t75 < t73; t75++) {
+                    int t76 = t72 + t75 * 4;
+                    t74[t75] = org.teavm.interop.Address.fromInt(t76).getInt();
+                }
+                int[] t77 = t74;
+                t50.add(new soulshale.wit.ChunksApi.ChunkSection(t54, t61, t63, t70, t77));
+            }
+            java.util.List<soulshale.wit.ChunksApi.ChunkSection> t78 = t50;
+            int t79 = t40 + 20;
+            int t80 = org.teavm.interop.Address.fromInt(t79).getInt();
+            int t81 = t40 + 24;
+            byte[] t82 = soulshale.internal.Canon.liftBytes(org.teavm.interop.Address.fromInt(t81).getInt(), org.teavm.interop.Address.fromInt(t81 + 4).getInt());
+            int t83 = t40 + 32;
+            int t84 = org.teavm.interop.Address.fromInt(t83).getInt();
+            return new soulshale.wit.ChunksApi.ChunkData(t42, t44, t46, t78, t80, t82, t84);
         } finally {
             soulshale.internal.Canon.release(m);
         }

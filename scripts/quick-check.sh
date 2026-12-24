@@ -9,4 +9,4 @@ cargo fmt --all -- --check
 cargo clippy --locked --all-targets -- -D warnings
 cargo clippy --locked --target wasm32-wasip2 -p soulshale-wasm-guest -p soulshale-wasm-example-hello \
     -p soulshale-wasm-conformance -p soulshale-wasm-test-hostile \
-    -p soulshale-wasm-test-worlds -- -D warnings
+    -p soulshale-wasm-test-worlds -p soulshale-wasm-test-calls -- -D warnings
