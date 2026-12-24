@@ -135,6 +135,8 @@ pub struct State {
     pub wasi: WasiCtx,
     /// WASI's resources.
     pub table: ResourceTable,
+    /// The timers it made.
+    pub timers: crate::wait::Timers,
     /// Memory and table limits.
     pub limits: Limiter,
     /// The running callbacks.

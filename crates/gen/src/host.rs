@@ -27,6 +27,18 @@ const OVERRIDES: &[(&str, &str, &str)] = &[(
 /// The callback that runs a function other plugins call.
 const FUNCTION: &str = "FunctionFn";
 
+/// The callbacks that only tell the guest something: skipping one is no failure. Every other one
+/// answers its caller, who must not take a skipped call for an answer.
+const TOLD: &[&str] = &[
+    "ChatRenderFn",
+    "ClickCallbackFn",
+    "HttpFn",
+    "PacketFn",
+    "ReplyFn",
+    "TaskFn",
+    "TransactionFn",
+];
+
 /// What the layer checks and counts of a guest besides the call: `(interface, function, before, after)`.
 /// The server's memory a guest causes has a limit like its own (`rt::Cx::room`).
 const COUNTED: &[(&str, &str, &str, &str)] = &[
@@ -82,13 +94,13 @@ const COUNTED: &[(&str, &str, &str, &str)] = &[
     (
         "soulshale.chunks",
         "set_force_loaded",
-        "cx.hold_chunk(rt::Hold::Forced(w_world.index, w_x, w_z), w_loaded)?;",
+        "cx.hold_chunk(rt::Hold::Forced((w_world.index, w_world.generation), w_x, w_z), w_loaded)?;",
         "",
     ),
     (
         "soulshale.chunks",
         "set_ticket",
-        "cx.hold_chunk(rt::Hold::Ticket(w_world.index, w_x, w_z), w_held)?;",
+        "cx.hold_chunk(rt::Hold::Ticket((w_world.index, w_world.generation), w_x, w_z), w_held)?;",
         "",
     ),
 ];
@@ -379,6 +391,11 @@ fn callbacks(g: &Gen<'_>, out: &mut String) -> Result<(), String> {
         let mut names = vec!["index".to_owned(), "user".to_owned()];
         for p in &args {
             let value = match p.kind {
+                CbKind::In if p.may_lack() => format!(
+                    "{{ let v = unsafe {{ cx.player(p_{}) }}?; {} }}",
+                    p.name,
+                    g.from_native(&p.ty, "v")
+                ),
                 CbKind::In | CbKind::InOut => format!(
                     "{{ let v = unsafe {{ rt::deref(p_{}) }}?; {} }}",
                     p.name,
@@ -418,6 +435,14 @@ fn callbacks(g: &Gen<'_>, out: &mut String) -> Result<(), String> {
                 "let v = match r.0 { Ok(v) => v, Err(code) => return Err(Fail::new(code, \"\")) };"
             }
             CbRet::Status => {
+                let regular = c.regular();
+                if !regular.is_empty() {
+                    let _ = writeln!(
+                        out,
+                        "        if let Err(code @ ({})) = r.0 {{ return Err(e.declined(code)); }}",
+                        regular.join(" | ")
+                    );
+                }
                 "let v = match r.0 { Ok(v) => v, Err(code) => return Err(e.failed(code)) };"
             }
             CbRet::Bool => "return Ok(r.0);",
@@ -592,7 +617,14 @@ fn trampoline(g: &Gen<'_>, out: &mut String, fn_name: &str, i: usize, c: &Callba
         CbRet::Status if let Some(e) = event => {
             format!("rt::status(guard::handled(user, p_{}, {call}))", e.name)
         }
-        CbRet::Status => format!("rt::status({call})"),
+        CbRet::Status if c.name == "CommandFn" => {
+            format!("command::ran(user, p_invocation, {call})")
+        }
+        CbRet::Status if TOLD.contains(&c.name.as_str()) => format!("rt::status({call})"),
+        CbRet::Status if c.name == "PlaceholderFn" => {
+            format!("rt::answered(soulshale_abi::status::NOT_FOUND, {call})")
+        }
+        CbRet::Status => format!("rt::answered(soulshale_abi::status::ERROR, {call})"),
         CbRet::Bool => format!("u32::from({call}.unwrap_or(false))"),
         CbRet::Unit => format!("let _ = {call};"),
     };

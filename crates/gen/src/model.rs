@@ -480,6 +480,13 @@ pub struct CbParam {
     pub slots: Vec<(String, Prim)>,
 }
 
+impl CbParam {
+    /// Whether the host may pass null: a player there is none of. Records are always there.
+    pub fn may_lack(&self) -> bool {
+        self.kind == CbKind::In && matches!(&self.ty, Ty::Record(r) if r == "Uuid")
+    }
+}
+
 /// What a callback type returns.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CbRet {
@@ -504,6 +511,31 @@ pub struct Callback {
     pub params: Vec<CbParam>,
     /// What it returns.
     pub ret: CbRet,
+}
+
+/// The failures of callbacks that are regular answers, besides those the callback's own
+/// documentation names: `NOT_FOUND` for a player without voice chat, as `audio.state` has it.
+const REGULAR: &[(&str, &str)] = &[("AudioStateFn", "NOT_FOUND")];
+
+impl Callback {
+    /// The failures the ABI names as answers of the callback (`NOT_FOUND`: no such placeholder),
+    /// as Rust paths: nothing is wrong with a guest that answers one.
+    pub fn regular(&self) -> Vec<String> {
+        let docs = self.docs.join(" ");
+        let named = docs
+            .split("[`status::")
+            .skip(1)
+            .filter_map(|rest| rest.split('`').next());
+        let more = REGULAR.iter().filter(|(c, _)| *c == self.name);
+        let mut out: Vec<String> = named
+            .chain(more.map(|(_, s)| *s))
+            .filter(|s| *s != "OK")
+            .map(|s| format!("soulshale_abi::status::{s}"))
+            .collect();
+        out.sort();
+        out.dedup();
+        out
+    }
 }
 
 /// A function of an out record (`TextOut::set`): the guest imports it with the slot.

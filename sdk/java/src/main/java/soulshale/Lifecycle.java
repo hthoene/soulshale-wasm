@@ -26,7 +26,8 @@ final class Lifecycle {
         if (p == null) {
             return null;
         }
-        return new GuestLifecycle.PluginInfo(Abi.MINOR, 0, "java", 0, p.keepsState(), p.keepsState());
+        // The all-zero player UUID in a callback means "no player" (see wit/guest.wit).
+        return new GuestLifecycle.PluginInfo(Abi.MINOR, 1 << 31, "java", 0, p.keepsState(), p.keepsState());
     }
 
     static void load(CoreTypes.Owner owner) throws Exception {

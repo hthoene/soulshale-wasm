@@ -17,6 +17,7 @@ use wasmtime_wasi::{FsPerms, WasiCtxBuilder};
 use crate::domain::{Hold, OwnerKey};
 use crate::enter;
 use crate::folder::Folder;
+use crate::freed::Freed;
 use crate::glue::{Error, Exports};
 use crate::logpipe::GuestLog;
 use crate::quota;
@@ -32,6 +33,11 @@ const MAX_CRASH: usize = 8 << 10;
 
 /// The most open files and streams of an instance.
 const MAX_RESOURCES: usize = 1024;
+
+/// The flag of [`GuestInfo::flags`] of a guest whose adapter or SDK takes the all-zero UUID in a
+/// callback for "no player" (null natively). One built before that would take it for a player, so
+/// it is not asked without one. Not one of the ABI's `plugin_flag`.
+pub const NO_PLAYER: u32 = 1 << 31;
 
 /// Which instance a callback belongs to.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -194,7 +200,7 @@ impl Lifecycle {
 /// An instance of a guest.
 pub struct Slot {
     /// Its store; locked while a call runs in it.
-    store: Mutex<Store<State>>,
+    pub(crate) store: Mutex<Store<State>>,
     exports: Exports,
     life: Lifecycle,
 }
@@ -269,6 +275,12 @@ impl Entry<'_> {
         }
     }
 
+    /// The failure of a callback that answered `code`, which the ABI names as one of its answers
+    /// (no such placeholder): the console says nothing.
+    pub fn declined(&mut self, code: i32) -> Fail {
+        Fail::new(code, "")
+    }
+
     /// The failure of a callback that answered `code`, with the reason the guest gives.
     pub fn failed(&mut self, code: i32) -> Fail {
         let message = match self.exports.last_error {
@@ -320,8 +332,10 @@ pub struct Guest {
     lacking: Mutex<Vec<&'static str>>,
     /// Its commands and chat renderers.
     pub(crate) shared: Mutex<crate::shared::Numbers>,
-    /// How many callbacks it has registered.
+    /// How many callbacks it has registered, with those whose data it has still to free.
     pub callbacks: AtomicUsize,
+    /// The data of callbacks the host freed.
+    pub freed: Freed,
     /// The kinds of events that are cancelled while it is crashed.
     pub closed: Vec<u32>,
     /// The ids of the forms it sent last.
@@ -329,6 +343,8 @@ pub struct Guest {
     log: Arc<GuestLog>,
     folder: Arc<Folder>,
     busy: Busy,
+    /// [`NO_PLAYER`] is among its flags.
+    no_player: AtomicBool,
 }
 
 /// Whom the time counts for that the server's ticks wait for an entry ([`Limits::load`]): a
@@ -355,7 +371,7 @@ impl Pays<'_> {
 
 /// Which deadlines an entry gets.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Phase {
+pub enum Phase {
     /// `load`, `enable`, `disable` and the state over a reload.
     Lifecycle,
     /// On a world's thread.
@@ -492,6 +508,7 @@ impl Guest {
             log: Arc::new(log),
             folder: Arc::new(folder),
             busy: Busy::default(),
+            no_player: AtomicBool::new(false),
             child,
             status: AtomicU8::new(Status::Loading as u8),
             stats: Stats::default(),
@@ -507,6 +524,7 @@ impl Guest {
             lacking: Mutex::new(Vec::new()),
             shared: Mutex::default(),
             callbacks: AtomicUsize::new(0),
+            freed: Freed::default(),
         }
     }
 
@@ -518,6 +536,11 @@ impl Guest {
             lacking.push(capability);
         }
         new
+    }
+
+    /// Whether it takes the all-zero UUID for "no player".
+    pub fn knows_no_player(&self) -> bool {
+        self.no_player.load(Ordering::Acquire)
     }
 
     /// Marks it stopped; false when it was already.
@@ -563,7 +586,8 @@ impl Guest {
             .push(r);
     }
 
-    fn slot(&self, key: OwnerKey) -> Option<Arc<Slot>> {
+    /// The instance of `key`, if it has one.
+    pub fn slot(&self, key: OwnerKey) -> Option<Arc<Slot>> {
         self.slots
             .read()
             .unwrap_or_else(PoisonError::into_inner)
@@ -608,6 +632,7 @@ impl Guest {
             owner: key,
             wasi: wasi.build(),
             table,
+            timers: crate::wait::Timers::new(),
             limits: Limiter {
                 max_memory: self.limits.memory,
                 memory: 0,
@@ -699,6 +724,8 @@ impl Guest {
                 ),
             ));
         }
+        self.no_player
+            .store(info.flags & NO_PLAYER != 0, Ordering::Release);
         *self.info.lock().unwrap_or_else(PoisonError::into_inner) = Some(info.clone());
         self.slots
             .write()
@@ -852,6 +879,7 @@ impl Guest {
             |e| f(e, &slot.life),
         );
         store.data_mut().template = false;
+        self.free_data(&mut store, &slot, OwnerKey::Global, Phase::Lifecycle);
         r
     }
 
@@ -955,9 +983,8 @@ impl Guest {
             && k != key
         {
             self.stats.other_owner.fetch_add(1, Ordering::Relaxed);
-            return Err(Fail::new(
-                status::OK,
-                "a callback of another owner's instance",
+            return Err(Fail::skipped(
+                "it belongs to the plugin's instance of another world",
             ));
         }
         let slot = self.slot_for(key, ctx)?;
@@ -965,9 +992,8 @@ impl Guest {
             Ok(store) => store,
             Err(TryLockError::WouldBlock) => {
                 self.stats.reentry.fetch_add(1, Ordering::Relaxed);
-                return Err(Fail::new(
-                    status::OK,
-                    "the plugin is running already on this thread",
+                return Err(Fail::skipped(
+                    "the plugin is busy with the call this one comes from",
                 ));
             }
             Err(TryLockError::Poisoned(_)) => {
@@ -986,7 +1012,9 @@ impl Guest {
             _ => (cb.fns.get(field).copied().unwrap_or(0), cb.user),
         };
         if index == 0 {
-            return Err(Fail::new(status::OK, "no function of this instance"));
+            return Err(Fail::skipped(
+                "this instance of the plugin did not register it",
+            ));
         }
         let phase = if matches!(key, OwnerKey::World(_))
             || matches!(hold, Hold::Owner(OwnerKey::World(_)))
@@ -997,12 +1025,14 @@ impl Guest {
         } else {
             Phase::Background
         };
-        self.run(&mut store, &slot, ctx, (phase, pays), |e| f(e, index, user))
+        let r = self.run(&mut store, &slot, ctx, (phase, pays), |e| f(e, index, user));
+        self.free_data(&mut store, &slot, key, phase);
+        r
     }
 
     /// Runs one entry in an instance: its frame, its deadline, its statistics, and the guest
     /// turns red when it trapped.
-    fn run<R>(
+    pub fn run<R>(
         &self,
         store: &mut Store<State>,
         slot: &Slot,
@@ -1194,6 +1224,7 @@ impl Guest {
     /// Removes every instance: releases what the guest still holds (item stacks logged).
     /// Waits for calls that run; `ctx` is the context of the removing callback.
     pub fn drop_instances(&self, ctx: Ctx) {
+        self.end_freed();
         let slots =
             std::mem::take(&mut *self.slots.write().unwrap_or_else(PoisonError::into_inner));
         let Some(layer) = crate::layer() else {

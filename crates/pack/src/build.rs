@@ -234,6 +234,9 @@ fn build_wasm(
     }
     let (manifest, differs) = wasm_manifest(plugin, wasm.as_ref())
         .map_err(|e| format!("{PLUGIN} and {WASM_PLUGIN}: {e}"))?;
+    if let Some(wasm) = &wasm {
+        crate::warn_unknown(WASM_PLUGIN, &wasm.to_string());
+    }
     let missing = missing(project, plugin, packages);
     let list = |title: &str| {
         if missing.is_empty() {
@@ -324,6 +327,21 @@ mod tests {
         let parse =
             |text: &str| -> toml::Table { text.parse().unwrap_or_else(|e| panic!("{text}: {e}")) };
         wasm_manifest(Some(&parse(plugin)), wasm.map(parse).as_ref())
+    }
+
+    #[test]
+    fn keys_that_mean_nothing_are_named() {
+        let text = "id = \"shop\"\nmemory = 64\nauthor = \"A\"\ncancel_on_crash = []\n[api]\n";
+        assert_eq!(Manifest::unknown_keys(text), ["author", "cancel_on_crash"]);
+        let all = Manifest {
+            id: "shop".to_owned(),
+            memory_mib: Some(64),
+            deadline_ms: Some(20),
+            threading: soulshale_wasm_manifest::Threading::PerOwner,
+            cancel_on_crash: vec!["PLAYER_CHAT".to_owned()],
+            ..Manifest::default()
+        };
+        assert!(Manifest::unknown_keys(&all.to_toml()).is_empty());
     }
 
     #[test]

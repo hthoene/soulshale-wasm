@@ -560,7 +560,11 @@ fn callback(g: &Gen<'_>, out: &mut String, c: &Callback) {
                     g.to_native(&p.ty, &format!("&{n}"))
                 );
                 crate::later::guest_fill(g, out, &later, &format!("a_{}", p.name));
-                args.push(format!("&a_{}", p.name));
+                args.push(if p.may_lack() {
+                    format!("rt::player(&a_{})", p.name)
+                } else {
+                    format!("&a_{}", p.name)
+                });
             }
             CbKind::InOut => {
                 let _ = writeln!(

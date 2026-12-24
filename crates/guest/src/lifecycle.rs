@@ -21,6 +21,10 @@ unsafe extern "C" {
 /// The plugin id the adapter passes; the layer adds the guest's real one.
 const PLUGIN: PluginId = 1;
 
+/// The adapter takes the all-zero UUID in a callback for "no player" ([`rt::player`]); an older
+/// layer ignores the flag.
+const NO_PLAYER: u32 = 1 << 31;
+
 /// The root table the plugin's `load` receives.
 static ROOT: HostRoot = HostRoot {
     size: soulshale_abi::size_of::<HostRoot>(),
@@ -99,7 +103,7 @@ impl Guest for crate::Adapter {
         let info = info().ok()?;
         Some(Info {
             abi_minor: info.abi_minor,
-            flags: info.flags,
+            flags: info.flags | NO_PLAYER,
             // SAFETY: the plugin's static string.
             sdk_version: unsafe { rt::string(info.sdk_version) },
             data_version: info.data_version,

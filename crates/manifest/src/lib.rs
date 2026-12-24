@@ -155,6 +155,22 @@ pub fn check_id(id: &str) -> Result<(), String> {
     Ok(())
 }
 
+/// The keys of a manifest.
+pub const KEYS: [&str; 12] = [
+    "id",
+    "name",
+    "version",
+    "authors",
+    "description",
+    "website",
+    "api",
+    "permissions",
+    "memory",
+    "deadline",
+    "threading",
+    "cancel-on-crash",
+];
+
 impl Manifest {
     /// Parses a manifest.
     ///
@@ -198,6 +214,20 @@ impl Manifest {
             threading,
             cancel_on_crash: strings(&table, "cancel-on-crash"),
         })
+    }
+
+    /// The keys of the manifest `text` that mean nothing, such as misspelled ones; [`parse`]
+    /// leaves them out.
+    ///
+    /// [`parse`]: Manifest::parse
+    pub fn unknown_keys(text: &str) -> Vec<String> {
+        let known = |key: &String| KEYS.contains(&key.as_str());
+        table(text)
+            .map(|t| t.into_iter().map(|(key, _)| key))
+            .into_iter()
+            .flatten()
+            .filter(|key| !known(key))
+            .collect()
     }
 
     /// The manifest as TOML.

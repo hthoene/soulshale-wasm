@@ -14,7 +14,8 @@
 mod common;
 
 use common::{
-    chat, child, click, global, host, install, logged, results, run_tasks, wasm_command, world,
+    chat, child, click, global, host, install, logged, results, run_command, run_tasks,
+    wasm_command, world,
 };
 use soulshale_abi::events::click_part;
 use soulshale_abi::{hosting::child_state, status};
@@ -220,11 +221,18 @@ fn hostile_guests_stay_in_their_sandbox() {
             "{id}: the crash is logged"
         );
     }
+    // A wait that ends after the deadline fails at once, with the reason.
+    assert!(logged("sleep ran longer than its hard deadline: it waits"));
     // What the server keeps for a guest has a limit.
     let r = results(&dir, "hoard");
     for line in ["chunks Some(4096)", "tasks true"] {
         assert!(r.iter().any(|l| l == line), "{line}: {r:?}");
     }
+    // The chunks of an unloaded world do not count.
+    host().unloaded.push((0, 1));
+    assert_eq!(run_command(child("hoard").unwrap().id, 1, "again", &[]), 1);
+    let r = results(&dir, "hoard");
+    assert!(r.iter().any(|l| l == "again Some(4096)"), "{r:?}");
     // The layer removes the crashed guests in the next global phase.
     run_tasks(global());
     for id in ["loop", "sleep", "memory", "stack", "event-trap", "corrupt"] {
