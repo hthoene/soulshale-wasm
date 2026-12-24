@@ -179,6 +179,12 @@ deadline = 100           # ms: stops the plugin
 soft-deadline = 10       # ms: a warning, once
 ```
 
+While a callback sleeps or waits, no other callback of the plugin runs: no task, event or answer of
+its own can end the wait. A wait for a time after the deadline therefore stops the plugin at once,
+and so does a lock or condition only another thread could release. Many short waits in a loop, for
+a value another callback would set, end at the deadline. Return from the callback instead and do the
+rest in the task, event or answer you wait for.
+
 Time the server spends on a plugin's calls does not count towards these deadlines, but it has
 limits of its own: one callback on a tick ends after 10 s in all, and a plugin that keeps ticks
 waiting for 27 of 30 seconds is stopped.
@@ -189,7 +195,7 @@ memory. A call that goes over it answers `LIMIT`; nothing is lost:
 | What | Limit |
 |---|---|
 | Item stacks, containers, structure templates, structures it places in parts and chunk captures it holds | As many bytes as its memory limit, and 16,384 at once |
-| Handlers, tasks and other callbacks | 10,000 at once |
+| Handlers, tasks and other callbacks | 10,000 at once, with ended ones whose data the plugin has still to free |
 | Chunks it keeps loaded | 4,096, and 512 held by a request (`HOLD`) |
 | Permission nodes with a default, permission grants | 4,096 each |
 | Commands at once | 1,024 |
@@ -660,7 +666,11 @@ permissions = ["players.read", "players.write", "events", "storage"]
 memory = 128              # MiB it needs (optional)
 deadline = 100            # ms, the hard deadline of its tick callbacks (optional)
 threading = "per-owner"   # optional, see below
+cancel-on-crash = ["PLAYER_CHAT"]   # events that stay cancelled while it is crashed (optional)
 ```
+
+`pack` and `build` warn about a key that is none of these and not `api`, such as a misspelled one;
+it does nothing.
 
 `soulshale-wasm inspect my-plugin.wasm` shows the manifest and the imports of a component.
 
@@ -704,20 +714,28 @@ gives the pattern for them. The `hello` example answers `/hello` this way.
   native plugin. These are missing everywhere, since they serve only functions a WebAssembly
   plugin does not have: `answer` of a command's sender, `ServerCommandEvent` and
   `UnknownCommandEvent`; and in Rust and C `changed` of `PhysicsBatchEvent` is null.
-- **Re-entry:** while the plugin runs on a thread, a callback of it on the same thread (an
-  event it causes itself) is skipped.
+- **Re-entry:** while the plugin runs on a thread, a callback of it on the same thread does not
+  run. An event it causes itself is skipped. A placeholder of its own stays in the text as it is
+  written. A command of its own that it runs with `run_command` fails (`successes` is 0), and the
+  sender gets a message. Every other callback that has to answer something, such as an economy or
+  protection provider, answers `ERROR`. Call your own function directly instead.
+- **Placeholders and groups without a player:** in the raw callbacks of the Go, C# and Java SDKs the
+  player's UUID is then all zeros; in Rust it is `None` and in C null, as in a native plugin. A
+  plugin built with an SDK before this is not asked without a player.
+- **Freed data:** the data of an ended task or removed handler is freed when the plugin is not
+  running, at the latest after its next callback, so not always at once.
 - **Events the plugin cannot decide:** in rare cases a handler waits for something that itself
   waits for another event of the plugin (a third thread changes the world the handler lent while
   it waits). That event is cancelled, as nobody could ask the plugin. The console says so once;
   `/wasm info` counts them as "refused".
-- **Threads:** a plugin has no threads of its own. Its calls run one at a time, in every
-  world. With `threading = "per-owner"`, it gets one instance per world (and one for the
-  server), which run in parallel. Each instance runs `load` and `enable` once. Registrations
-  are made by the first; the others see the same results. Keep state that worlds share
-  outside the plugin (files, the server's data). Register commands in `load`: one that
-  `ctx.command` adds later belongs to the instance that added it and does nothing in the other
-  worlds. A function of another plugin you call in `enable` runs once for each instance: do not
-  give money there.
+- **Threads:** a plugin has no threads of its own. Its calls run one at a time, in every world. When
+  several threads want to call it, the ticks go first; a background task waits at most about half a
+  second longer for that. With `threading = "per-owner"`, it gets one instance per world (and one
+  for the server), which run in parallel. Each instance runs `load` and `enable` once. Registrations
+  are made by the first; the others see the same results. Keep state that worlds share outside the
+  plugin (files, the server's data). Register commands in `load`: one that `ctx.command` adds later
+  belongs to the instance that added it and does nothing in the other worlds. A function of another
+  plugin you call in `enable` runs once for each instance: do not give money there.
 
 ### Fields added later
 

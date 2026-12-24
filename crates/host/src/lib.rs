@@ -38,6 +38,7 @@ mod engine;
 mod enter;
 mod files;
 mod folder;
+mod freed;
 mod function;
 mod guard;
 mod guest;
@@ -67,7 +68,7 @@ mod wait;
 mod glue {
     use crate::rt::{self, Convert, Cx, Entry, Fail};
     use crate::state::State;
-    use crate::{function, guard};
+    use crate::{command, function, guard};
     use wasmtime::component::{
         ComponentType, Instance, Lift, Linker, LinkerInstance, Lower, TypedFunc,
     };

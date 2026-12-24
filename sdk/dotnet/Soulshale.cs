@@ -342,10 +342,13 @@ namespace PluginWorld.wit.Exports.soulshale.guest
     /// <summary>The lifecycle exports: the registered <see cref="global::Soulshale.Plugin"/>.</summary>
     public class LifecycleExportsImpl : ILifecycleExports
     {
+        /// <summary>The all-zero player UUID in a callback means "no player" (see wit/guest.wit).</summary>
+        private const uint NoPlayer = 1u << 31;
+
         /// <summary><c>info</c>: none without a registered plugin.</summary>
         public static ILifecycleExports.PluginInfo? Info() =>
             global::Soulshale.Plugin.Current is { } p
-                ? new ILifecycleExports.PluginInfo(global::Soulshale.Plugin.AbiMinor, 0, "dotnet", 0, p.KeepsState,
+                ? new ILifecycleExports.PluginInfo(global::Soulshale.Plugin.AbiMinor, NoPlayer, "dotnet", 0, p.KeepsState,
                     p.KeepsState)
                 : null;
 

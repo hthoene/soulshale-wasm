@@ -13,6 +13,7 @@ use soulshale_abi::{Ctx, Items, ListSink, Status, Str, Text, Uuid, status};
 use soulshale_wasm_manifest::called_plugin;
 
 use crate::guest::{Guest, Status as GuestStatus};
+use crate::rt::Fail;
 use crate::{Action, Layer, native};
 
 /// Who gets a command's answers.
@@ -55,6 +56,23 @@ impl Reply {
             }
         }
     }
+}
+
+/// The status of a guest's command that ended with `r`. When the guest could not run it, its
+/// sender learns why: the server only says that the command failed.
+pub fn ran(user: *mut c_void, invocation: *const CommandInvocation, r: Result<(), Fail>) -> Status {
+    if let Err(fail) = &r
+        && (fail.skipped || fail.refused)
+        // SAFETY: the host passes back the user data of the registration.
+        && let Some(cb) = unsafe { crate::shared::find(user) }
+        // SAFETY: the host's record, valid for the call.
+        && let Some(invocation) = unsafe { invocation.as_ref() }
+    {
+        // SAFETY: the sender of the record.
+        let reply = unsafe { Reply::of(invocation.sender) };
+        reply.send(&text::not_run(&cb.guest.id, &fail.message));
+    }
+    crate::rt::answered(status::ERROR, r)
 }
 
 /// The commands' numbers.
@@ -756,6 +774,11 @@ pub mod text {
             .t(&format!("{id} did not load: "), "red")
             .t(why.lines().next().unwrap_or_default(), "white")
             .hover(why)
+    }
+
+    /// A guest's command could not run.
+    pub fn not_run(id: &str, why: &str) -> Msg {
+        Msg::new().t(&format!("{id} did not run the command: {why}"), "red")
     }
 
     /// A guest's file is gone.

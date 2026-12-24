@@ -8,7 +8,7 @@ use soulshale_abi::{Ctx, PluginId, status};
 
 use crate::Layer;
 use crate::domain::{self, Domain, Guard, Held, Hold, OwnerKey};
-use crate::guest::{Entry, Guest, LONG_WAIT, Pays, Status};
+use crate::guest::{Entry, Guest, LONG_WAIT, Pays};
 use crate::rt::{Callback, Fail};
 use crate::server_wait::{NoLock, Wait};
 
@@ -34,14 +34,13 @@ impl Guest {
         ctx: Ctx,
         f: impl FnOnce(&mut Entry<'_>, u32, u64) -> Result<R, Fail>,
     ) -> Result<R, Fail> {
-        if !matches!(self.status(), Status::Loading | Status::Enabled) {
+        if !self.runs() {
             // The server still calls a crashed guest whose events stay cancelled.
-            let code = if self.guards() {
-                status::OK
+            return Err(if self.guards() {
+                Fail::skipped("the plugin is disabled")
             } else {
-                status::DISABLED
-            };
-            return Err(Fail::new(code, "the plugin is disabled"));
+                Fail::new(status::DISABLED, "the plugin is disabled")
+            });
         }
         let layer = crate::layer().ok_or_else(|| Fail::new(status::DISABLED, "no layer"))?;
         let mut call = Call {
@@ -95,11 +94,14 @@ where
             &mut Wait::for_call(ctx, &mut there),
         );
         match held {
-            Ok(_held) => {
+            Ok(held) => {
                 if let Some(f) = self.f.take() {
                     let r = guest.call(layer, self.cb, self.field, (ctx, hold, self.pays), f);
                     self.result = Some(r);
                 }
+                drop(held);
+                // Freed by another thread after this one looked, and before the guest was idle.
+                guest.free_if_idle(guest.key(hold));
             }
             Err(NoLock::Ran) => {}
             Err(NoLock::Refused) => self.result = Some(Err(refused(guest))),
@@ -153,8 +155,8 @@ impl Drop for Shared {
 }
 
 impl Shared {
-    /// Takes the shared domain for a call `payer` (a child id) answers for. The guest a tick (`ticks`) waits for longer than
-    /// [`LONG_WAIT`] has kept it waiting.
+    /// Takes the shared domain for a call `payer` (a child id) answers for. The guest a tick
+    /// (`ticks`) waits for longer than [`LONG_WAIT`] has kept it waiting.
     fn take(
         layer: &Layer,
         payer: PluginId,
@@ -170,14 +172,38 @@ impl Shared {
         if ticks && waited * crate::engine::EPOCH_MS >= LONG_WAIT && holder != 0 {
             layer.kept_waiting(holder, waited, now);
         }
-        let guard = guard?;
+        Ok(Shared::held(domain, guard?, payer))
+    }
+
+    fn held(domain: Arc<Domain>, guard: Guard, payer: PluginId) -> Shared {
         let outer = domain.holder.swap(payer, Ordering::Relaxed);
-        Ok(Shared {
+        Shared {
             domain,
             outer,
             _guard: guard,
-        })
+        }
     }
+}
+
+/// The domains of an entry into the instance of `key`, if they are free now: this never waits.
+pub fn idle_domains(layer: &Layer, guest: &Guest, key: OwnerKey) -> Option<Domains> {
+    let owner = match domain::current() {
+        // The domain of another owner does not come after the ones this thread holds.
+        Some(hold) if guest.per_owner() && guest.key(hold) != key => return None,
+        Some(_) => None,
+        None => Some(layer.domains.try_enter(key)?),
+    };
+    let shared = if guest.per_owner() {
+        None
+    } else {
+        let domain = Arc::clone(&layer.domains.shared);
+        let guard = domain.try_lock()?;
+        Some(Shared::held(domain, guard, guest.child()))
+    };
+    Some(Domains {
+        _shared: shared,
+        _owner: owner,
+    })
 }
 
 /// Takes the domains of an entry that holds `hold`: the owner's on the outermost entry of the
@@ -188,6 +214,9 @@ pub fn domains(
     (hold, payer): (Hold, PluginId),
     wait: &mut Wait<'_>,
 ) -> Result<Domains, NoLock> {
+    if matches!(hold, Hold::Owner(OwnerKey::World(_))) {
+        wait.in_tick();
+    }
     let owner = match domain::current() {
         Some(_) => None,
         None => Some(layer.domains.enter(hold, wait)?),
@@ -195,7 +224,7 @@ pub fn domains(
     let shared = if guest.per_owner() {
         None
     } else {
-        let ticks = matches!(hold, Hold::Owner(OwnerKey::World(_))) || layer.owns(wait.ctx());
+        let ticks = wait.ticks();
         Some(Shared::take(layer, payer, ticks, wait)?)
     };
     Ok(Domains {

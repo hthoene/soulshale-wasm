@@ -243,6 +243,15 @@ pub fn failed_reason() -> String {
         .unwrap_or_default()
 }
 
+/// The player of a callback as the plugin gets it: null for the all-zero UUID, "no player".
+pub fn player(player: &soulshale_abi::Uuid) -> *const soulshale_abi::Uuid {
+    if player.to_u128() == 0 {
+        core::ptr::null()
+    } else {
+        player
+    }
+}
+
 /// The context of the running callback (null in one without a context).
 pub fn ctx() -> Ctx {
     let top = STATE.with_borrow(|s| s.frames.last().copied().unwrap_or(0));

@@ -11,7 +11,7 @@ use soulshale_abi::{ByteSink, Bytes, Ctx, ListSink, Status, status};
 use soulshale_wasm_manifest::CALL;
 
 use crate::glue::ApiSpec;
-use crate::guest::{Entry, Guest, Pays};
+use crate::guest::{Entry, Pays};
 use crate::rt::{self, Fail};
 
 /// Runs a guest's function from its trampoline: `user` stands for a [`rt::Callback`], `field` the
@@ -69,17 +69,11 @@ pub fn called(
         // SAFETY: as above; the text lives during the call.
         unsafe { (sink.write)(sink.state, Bytes::new(text.as_bytes())) };
     }
-    if runs(&cb.guest) {
+    if cb.guest.runs() {
         interop_status::BUSY
     } else {
         status::DISABLED
     }
-}
-
-/// Whether the guest takes calls, so the same one may succeed later.
-fn runs(guest: &Guest) -> bool {
-    use crate::guest::Status;
-    matches!(guest.status(), Status::Loading | Status::Enabled)
 }
 
 /// The capabilities to call the plugins that offer functions now.

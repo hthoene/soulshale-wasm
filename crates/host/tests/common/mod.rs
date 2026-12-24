@@ -18,7 +18,9 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use soulshale_abi::commands::{CommandArg, CommandInvocation, CommandNode, CommandSpec, Sender};
+use soulshale_abi::commands::{
+    CommandArg, CommandInvocation, CommandNode, CommandResult, CommandSpec, Sender,
+};
 use soulshale_abi::events::{
     BlockDropEvent, FormResponseEvent, GrowthBlocksEvent, LoginEvent, PlayerConfigureEvent,
     PlayerDeathEvent, PlayerJoinEvent, PlayerTextEvent, ResourcePacksOut, ServerCommandEvent,
@@ -28,11 +30,12 @@ use soulshale_abi::hosting::{ChildPlugin, Hosting};
 use soulshale_abi::lifecycle::Lifecycle;
 use soulshale_abi::players::ClientInfo;
 use soulshale_abi::scheduler::{Scheduler, TaskSpec};
+use soulshale_abi::services::{PlaceholderSpec, Services};
 use soulshale_abi::slots::{DensityCreateFn, DensityFunctionSpec, DensityInstance, GenWorld};
-use soulshale_abi::worlds::WorldInfo;
+use soulshale_abi::worlds::{WorldInfo, world_flag};
 use soulshale_abi::{
-    ABI_MAJOR, ABI_MINOR, BlockPos, Ctx, EventHeader, HostRoot, Items, ListSink, Owner, PluginId,
-    Status, Str, StrBuf, Text, TextOut, Uuid, Vec3, WorldHandle, owner, status,
+    ABI_MAJOR, ABI_MINOR, BlockPos, ByteSink, Bytes, Ctx, EventHeader, HostRoot, Items, ListSink,
+    Owner, PluginId, Status, Str, StrBuf, Text, TextOut, Uuid, Vec3, WorldHandle, owner, status,
 };
 
 /// The generated stub tables.
@@ -136,7 +139,21 @@ pub struct Host {
     pub densities: Vec<(DensityCreateFn, usize)>,
     /// An interface the host lacks, and the newest minor it has of it.
     pub lack: Option<(&'static str, u16)>,
+    /// The placeholder providers.
+    pub placeholders: Vec<Provider>,
+    /// The worlds that are unloaded: index and generation.
+    pub unloaded: Vec<(u32, u32)>,
 }
+
+/// A placeholder provider.
+#[derive(Clone)]
+pub struct Provider {
+    pub namespace: String,
+    pub spec: PlaceholderSpec,
+}
+
+// SAFETY: as above.
+unsafe impl Send for Provider {}
 
 static HOST: Mutex<Option<Host>> = Mutex::new(None);
 
@@ -238,6 +255,10 @@ unsafe extern "C" fn root_interface(
         "soulshale.items" => (
             core::ptr::from_ref(&ITEMS).cast(),
             fake::f_items::TABLE.minor,
+        ),
+        "soulshale.services" => (
+            core::ptr::from_ref(&SERVICES).cast(),
+            fake::f_services::TABLE.minor,
         ),
         "soulshale.structures" => (
             core::ptr::from_ref(&STRUCTURES).cast(),
@@ -431,6 +452,17 @@ unsafe extern "C" fn schedule(plugin: PluginId, spec: *const TaskSpec, out: *mut
     // SAFETY: the caller's place.
     unsafe { *out = id };
     status::OK
+}
+
+/// Cancels every task of `plugin`, on this thread; how many there were.
+pub fn cancel_tasks(plugin: PluginId) -> usize {
+    let of = |t: &&Task| t.plugin == plugin;
+    let tasks: Vec<u64> = host().tasks.iter().filter(of).map(|t| t.id).collect();
+    for id in &tasks {
+        // SAFETY: a task of this plugin.
+        let _ = unsafe { cancel(plugin, *id) };
+    }
+    tasks.len()
 }
 
 unsafe extern "C" fn cancel(plugin: PluginId, task: u64) -> Status {
@@ -894,7 +926,109 @@ static COMMANDS: soulshale_abi::commands::Commands = soulshale_abi::commands::Co
     add: add_command,
     remove: remove_command,
     run_console,
+    run: run_line,
     ..fake::f_commands::TABLE
+};
+
+/// Runs a plugin's command without arguments, nested in the caller as the server does.
+unsafe extern "C" fn run_line(
+    ctx: Ctx,
+    _world: WorldHandle,
+    sender: *const Sender,
+    line: Str,
+    out: *mut CommandResult,
+) -> Status {
+    let line = text(line);
+    let cmd = host().commands.iter().find(|c| c.name == line).cloned();
+    let Some(cmd) = cmd else {
+        return fake::called("commands.run");
+    };
+    let (code, result) = execute(&cmd, ctx, sender, cmd.numbers.0, &line, &[]);
+    // SAFETY: the caller's place; plain data, for which zero is valid.
+    unsafe {
+        *out = core::mem::zeroed();
+        (*out).known = 1;
+        (*out).parsed = 1;
+        (*out).successes = i32::from(code == status::OK);
+        (*out).result = result;
+    }
+    status::OK
+}
+
+// ---- services ----
+
+unsafe extern "C" fn placeholder_register(
+    _plugin: PluginId,
+    spec: *const PlaceholderSpec,
+) -> Status {
+    // SAFETY: the caller's record.
+    let spec = unsafe { *spec };
+    host().placeholders.push(Provider {
+        namespace: text(spec.namespace),
+        spec,
+    });
+    status::OK
+}
+
+/// Resolves a text that is one placeholder, `%<namespace>_<params>%`.
+unsafe extern "C" fn placeholder_resolve(
+    _plugin: PluginId,
+    player: *const Uuid,
+    whole: Str,
+    _flags: u32,
+    out: *mut StrBuf,
+) -> Status {
+    // SAFETY: null or the caller's.
+    let player = unsafe { player.as_ref() }.copied();
+    let whole = text(whole);
+    let (_, value) = placeholder(player, &whole);
+    write_str(out, &value.unwrap_or(whole))
+}
+
+/// Asks the provider of the placeholder `text`; its status and value.
+pub fn placeholder(player: Option<Uuid>, text: &str) -> (Status, Option<String>) {
+    unsafe extern "C" fn write(state: *mut c_void, bytes: Bytes) {
+        // SAFETY: `state` is the text below; the bytes are valid for the call.
+        unsafe {
+            (*state.cast::<Vec<u8>>())
+                .extend_from_slice(core::slice::from_raw_parts(bytes.ptr, bytes.len));
+        }
+    }
+    let (namespace, params) = text.trim_matches('%').split_once('_').unwrap();
+    let provider = host()
+        .placeholders
+        .iter()
+        .find(|p| p.namespace == namespace)
+        .cloned();
+    let Some(provider) = provider else {
+        return (status::NOT_FOUND, None);
+    };
+    let mut value = Vec::<u8>::new();
+    let sink = ByteSink {
+        size: soulshale_abi::size_of::<ByteSink>(),
+        state: (&raw mut value).cast(),
+        write,
+    };
+    let player = player
+        .as_ref()
+        .map_or(core::ptr::null(), core::ptr::from_ref);
+    // SAFETY: the provider's function and data; the rest lives during the call.
+    let code = unsafe {
+        (provider.spec.resolve)(
+            provider.spec.user,
+            player,
+            Str::new(params),
+            &raw const sink,
+        )
+    };
+    let value = (code == status::OK).then(|| String::from_utf8(value).unwrap());
+    (code, value)
+}
+
+static SERVICES: Services = Services {
+    placeholder_register,
+    placeholder_resolve,
+    ..fake::f_services::TABLE
 };
 
 unsafe extern "C" fn send_message(_plugin: PluginId, _player: Uuid, message: Text) -> Status {
@@ -936,6 +1070,9 @@ unsafe extern "C" fn world_info(
     let mut info: WorldInfo = unsafe { core::mem::zeroed() };
     info.size = soulshale_abi::size_of::<WorldInfo>();
     info.world = world;
+    if !host().unloaded.contains(&(world.index, world.generation)) {
+        info.flags = world_flag::LOADED;
+    }
     info.seed = 42;
     info.uid = Uuid::from_u128(9);
     // SAFETY: the caller's sink, valid for the call.
@@ -1124,6 +1261,33 @@ pub fn run_command(plugin: PluginId, command: u32, line: &str, args: &[(&str, &s
         .find(|c| c.plugin == plugin)
         .cloned()
         .expect("the plugin added a command");
+    let sender = Sender {
+        size: soulshale_abi::size_of::<Sender>(),
+        kind: soulshale_abi::commands::sender::PLAYER,
+        entity: Uuid::from_u128(7),
+        world: WorldHandle {
+            index: 0,
+            generation: 1,
+        },
+        pos: Vec3 {
+            x: 0.0,
+            y: 0.0,
+            z: 0.0,
+        },
+        answer: 0,
+    };
+    execute(&cmd, global(), &raw const sender, command, line, args).1
+}
+
+/// Runs the command numbered `command` of `cmd`; its status and result.
+fn execute(
+    cmd: &Cmd,
+    ctx: Ctx,
+    sender: *const Sender,
+    command: u32,
+    line: &str,
+    args: &[(&str, &str)],
+) -> (Status, i32) {
     let args: Vec<CommandArg> = args
         .iter()
         .map(|(name, value)| CommandArg {
@@ -1142,32 +1306,17 @@ pub fn run_command(plugin: PluginId, command: u32, line: &str, args: &[(&str, &s
             entities: Items::new(&[]),
         })
         .collect();
-    let sender = Sender {
-        size: soulshale_abi::size_of::<Sender>(),
-        kind: soulshale_abi::commands::sender::PLAYER,
-        entity: Uuid::from_u128(7),
-        world: WorldHandle {
-            index: 0,
-            generation: 1,
-        },
-        pos: Vec3 {
-            x: 0.0,
-            y: 0.0,
-            z: 0.0,
-        },
-        answer: 0,
-    };
     let inv = CommandInvocation {
         size: soulshale_abi::size_of::<CommandInvocation>(),
         command,
-        sender: &raw const sender,
+        sender,
         line: Str::new(line),
         args: Items::new(&args),
     };
     let mut result = 0i32;
     // SAFETY: the layer's command; the records live for the call.
-    let _ = unsafe { (cmd.spec.execute)(cmd.spec.user, global(), &raw const inv, &raw mut result) };
-    result
+    let code = unsafe { (cmd.spec.execute)(cmd.spec.user, ctx, &raw const inv, &raw mut result) };
+    (code, result)
 }
 
 unsafe extern "C" fn push_text(state: *mut c_void, item: *const Str) {

@@ -215,15 +215,22 @@ fn data(ctx: &Ctx<'_>) {
 }
 
 /// Asks the server to keep more and more for it.
-fn hoard(ctx: &Ctx<'_>) {
+/// Which of its calls the layer refuses.
+fn limit(keep: &dyn Fn(i32) -> i32) -> Option<i32> {
+    (0..20_000).find(|i| keep(*i) == soulshale_plugin::abi::status::LIMIT)
+}
+
+/// Keeps chunks of the first world loaded.
+fn hold_chunks(ctx: &Ctx<'_>, generation: u32) -> Option<i32> {
     let world = WorldHandle {
         index: 0,
-        generation: 1,
+        generation,
     };
-    let limit = |keep: &dyn Fn(i32) -> i32| {
-        (0..20_000).find(|i| keep(*i) == soulshale_plugin::abi::status::LIMIT)
-    };
-    let chunks = limit(&|i| status(ctx.world(world).set_force_loaded(i, 0, true)));
+    limit(&|i| status(ctx.world(world).set_force_loaded(i, 0, true)))
+}
+
+fn hoard(ctx: &Ctx<'_>) {
+    let chunks = hold_chunks(ctx, 1);
     report(&format!("chunks {chunks:?}"));
     let tasks = limit(&|_| status(scheduler::run_on(Owner::Global, 1000, |_| Ok(()))));
     report(&format!("tasks {}", tasks.is_some_and(|t| t > 9000)));
@@ -334,6 +341,66 @@ fn later(load: &mut Load<Hostile>) -> Result<()> {
     unsafe { raw::slots::density_function(&spec) }
 }
 
+/// Data of a callback that tells when it is freed.
+struct Freed;
+
+impl Drop for Freed {
+    fn drop(&mut self) {
+        report("freed");
+    }
+}
+
+/// Queues tasks the test cancels, each with data the plugin frees.
+fn free_later(tasks: usize) -> Result<()> {
+    for _ in 0..tasks {
+        let data = Freed;
+        scheduler::run_on(Owner::Global, 1000, move |_| {
+            let _kept = &data;
+            Ok(())
+        })?;
+    }
+    Ok(())
+}
+
+/// A command that runs for a while, with the plugin's lock, and ends well or not.
+fn busy(name: &str, crashes: bool) -> Command<Hostile> {
+    Command::literal(name).executes(move |_, _, _| {
+        free_later(100)?;
+        report("busy");
+        std::thread::sleep(std::time::Duration::from_millis(700));
+        assert!(!crashes, "it ends badly");
+        Ok(1)
+    })
+}
+
+/// Calls that come back to the plugin while it runs.
+fn answers(load: &mut Load<Hostile>) -> Result<()> {
+    use soulshale_plugin::services::{
+        ServicePriority, register_placeholders, resolve_placeholders,
+    };
+    register_placeholders("own", ServicePriority::Normal, |player, params| {
+        (params == "who").then(|| player.map_or("nobody".to_owned(), |p| p.to_u128().to_string()))
+    })?;
+    load.command(Command::literal("outer").executes(|_, ctx, _| {
+        let player = Uuid::from_u128(7);
+        let text = resolve_placeholders(Some(player), "%own_who%");
+        report(&format!("text {text:?}"));
+        let world = WorldHandle {
+            index: 0,
+            generation: 1,
+        };
+        let ran = ctx
+            .world(world)
+            .run_command(soulshale_plugin::Sender::Player(player), "inner")?;
+        report(&format!("inner {} {}", ran.known, ran.successes));
+        Ok(1)
+    }))?;
+    load.command(Command::literal("inner").executes(|_, _, _| {
+        report("inner ran");
+        Ok(1)
+    }))
+}
+
 struct Hostile {
     mode: String,
 }
@@ -377,6 +444,13 @@ impl Plugin for Hostile {
             }
             "powers" => powers(load)?,
             "later" => later(load)?,
+            "answers" => answers(load)?,
+            "busy" => load.command(busy("busy", false))?,
+            "busy-crash" => load.command(busy("busy", true))?,
+            "hoard" => load.command(Command::literal("again").executes(|_, ctx, _| {
+                report(&format!("again {:?}", hold_chunks(ctx, 2)));
+                Ok(1)
+            }))?,
             "disk" => disk(),
             "forms" => {
                 let sent = raw::bedrock::send_form(Uuid::from_u128(7), "{}");

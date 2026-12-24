@@ -10,12 +10,14 @@ use std::panic::AssertUnwindSafe;
 use soulshale_abi::hosting::{HostedLock, lock_wait};
 use soulshale_abi::{Bool, Ctx, status};
 
-use crate::domain::Domain;
+use crate::domain::{Domain, Try, Turn};
 
 /// How a thread waits for a domain.
 pub struct Wait<'a> {
     /// The context of the callback that needs it; null for none.
     ctx: Ctx,
+    /// Whether a tick waits with it, when the caller knows it already.
+    ticks: bool,
     /// Makes the call that needs the domain, on the thread that holds it. False when it cannot
     /// run there; then it did nothing.
     call: Option<&'a mut dyn FnMut() -> bool>,
@@ -24,15 +26,30 @@ pub struct Wait<'a> {
 impl<'a> Wait<'a> {
     /// For something only this thread can do.
     pub fn new(ctx: Ctx) -> Wait<'a> {
-        Wait { ctx, call: None }
+        Wait {
+            ctx,
+            ticks: false,
+            call: None,
+        }
     }
 
     /// For `call`, which the thread that holds the domain may run instead.
     pub fn for_call(ctx: Ctx, call: &'a mut dyn FnMut() -> bool) -> Wait<'a> {
         Wait {
             ctx,
+            ticks: false,
             call: Some(call),
         }
+    }
+
+    /// Notes that a tick waits with it.
+    pub fn in_tick(&mut self) {
+        self.ticks = true;
+    }
+
+    /// Whether one of the server's ticks waits with it.
+    pub fn ticks(&self) -> bool {
+        self.ticks || crate::layer().is_some_and(|l| l.owns(self.ctx))
     }
 
     /// The context of the callback.
@@ -62,13 +79,19 @@ pub fn token() -> Option<u64> {
 /// What [`try_lock`] and [`call`] get.
 struct User<'a, 'w> {
     domain: &'a Domain,
+    turn: &'a Turn,
+    /// A try took it.
+    taken: bool,
     wait: &'a mut Wait<'w>,
 }
 
 unsafe extern "C" fn try_lock(user: *mut c_void) -> Bool {
     // SAFETY: the record of the running `wait`, which nobody else uses now.
-    let user = unsafe { &*user.cast::<User<'_, '_>>() };
-    Bool::from(user.domain.try_take())
+    let user = unsafe { &mut *user.cast::<User<'_, '_>>() };
+    let tried = user.domain.retry(user.turn);
+    user.taken |= tried == Try::Taken;
+    // Free but another thread's turn ends the wait too: nobody would wake this one.
+    Bool::from(tried != Try::Held)
 }
 
 unsafe extern "C" fn call(user: *mut c_void) -> Bool {
@@ -81,12 +104,18 @@ unsafe extern "C" fn call(user: *mut c_void) -> Bool {
     Bool::from(std::panic::catch_unwind(AssertUnwindSafe(call)).unwrap_or(true))
 }
 
-/// Waits for `domain` and takes it; `None` when the server cannot wait for it.
-pub fn wait(domain: &Domain, wait: &mut Wait<'_>) -> Option<Result<(), NoLock>> {
+/// Waits until `domain` is free and takes it for `turn`; false when it is another one's turn
+/// ([`Try::NotYet`]), `None` when the server cannot wait for it.
+pub fn wait(domain: &Domain, turn: &Turn, wait: &mut Wait<'_>) -> Option<Result<bool, NoLock>> {
     let layer = crate::layer()?;
     let locks = layer.locks?;
     let (ctx, nests) = (wait.ctx, wait.call.is_some());
-    let mut user = User { domain, wait };
+    let mut user = User {
+        domain,
+        turn,
+        taken: false,
+        wait,
+    };
     let lock = HostedLock {
         size: soulshale_abi::size_of::<HostedLock>(),
         ctx,
@@ -102,7 +131,7 @@ pub fn wait(domain: &Domain, wait: &mut Wait<'_>) -> Option<Result<(), NoLock>> 
         return None;
     }
     Some(match ended {
-        lock_wait::TAKEN => Ok(()),
+        lock_wait::TAKEN => Ok(user.taken),
         lock_wait::RAN => Err(NoLock::Ran),
         _ => Err(NoLock::Refused),
     })

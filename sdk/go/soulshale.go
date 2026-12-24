@@ -43,6 +43,8 @@ func Register(p Plugin) {
 	lc.Exports.Info = func() witTypes.Option[soulshale_guest_lifecycle.PluginInfo] {
 		return witTypes.Some(soulshale_guest_lifecycle.PluginInfo{
 			AbiMinor:     abiMinor,
+			// The all-zero player UUID in a callback means "no player" (see wit/guest.wit).
+			Flags:        1 << 31,
 			SdkVersion:   "go",
 			SaveState:    p.SaveState != nil,
 			RestoreState: p.RestoreState != nil,

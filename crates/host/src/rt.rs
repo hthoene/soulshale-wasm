@@ -116,6 +116,8 @@ pub struct Fail {
     pub message: String,
     /// The guest could not run, so it decided nothing ([`crate::enter::refused`]).
     pub refused: bool,
+    /// The guest was not asked, and nothing is wrong with it ([`Fail::skipped`]).
+    pub skipped: bool,
 }
 
 impl Fail {
@@ -125,6 +127,17 @@ impl Fail {
             code,
             message: message.into(),
             refused: false,
+            skipped: false,
+        }
+    }
+
+    /// A callback the guest was not asked for: it runs already on this thread, or the callback
+    /// belongs to another instance. `OK` for one that only tells the guest something; one that
+    /// answers fails ([`answered`]).
+    pub fn skipped(why: &str) -> Fail {
+        Fail {
+            skipped: true,
+            ..Fail::new(status::OK, why)
         }
     }
 
@@ -410,6 +423,28 @@ impl<'a> Cx<'a> {
         guest.shared_callback(Kind::Kept, fns, user, bound)
     }
 
+    /// The player of a callback, null for none: the all-zero UUID for a guest that knows it.
+    ///
+    /// # Safety
+    /// `player` is null or valid for the call.
+    pub unsafe fn player<'p>(
+        &self,
+        player: *const soulshale_abi::Uuid,
+    ) -> Result<&'p soulshale_abi::Uuid, Fail> {
+        static NONE: soulshale_abi::Uuid = soulshale_abi::Uuid::from_u128(0);
+        // SAFETY: the caller's contract.
+        if let Some(player) = unsafe { player.as_ref() } {
+            return Ok(player);
+        }
+        let guest = self.state.guest.upgrade();
+        if guest.is_some_and(|g| g.knows_no_player()) {
+            return Ok(&NONE);
+        }
+        Err(Fail::invalid(
+            "the plugin was built with an SDK that does not know callbacks without a player",
+        ))
+    }
+
     /// The running callback's context.
     pub fn ctx(&self) -> Result<Ctx, Fail> {
         match self.state.frames.last() {
@@ -654,8 +689,17 @@ pub fn status(r: Result<(), Fail>) -> Status {
     }
 }
 
-/// The `drop` of every registration record: calls the guest's drop function and frees the
-/// callback.
+/// The status of a callback that answers something: `skipped` when the guest was not asked,
+/// which must not look like an empty answer.
+pub fn answered(skipped: Status, r: Result<(), Fail>) -> Status {
+    match r {
+        Err(f) if f.skipped => skipped,
+        r => status(r),
+    }
+}
+
+/// The `drop` of every registration record: frees the callback, and lets the guest free its data
+/// without waiting for it ([`Guest::free_later`]).
 pub unsafe extern "C" fn drop_callback(user: *mut c_void) {
     let b = user as usize;
     if b == 0 {
@@ -673,15 +717,10 @@ pub unsafe extern "C" fn drop_callback(user: *mut c_void) {
     // A registration the host refused while the guest is still in the call: the guest frees its
     // own data when the call fails.
     if !pending
-        && let Some(i) = cb.drop
-        && cb.fns.get(i).copied().unwrap_or(0) != 0
+        && let Some(index) = cb.drop.and_then(|i| cb.fns.get(i)).copied()
+        && index != 0
     {
-        let _ = std::panic::catch_unwind(AssertUnwindSafe(|| {
-            cb.guest
-                .enter(&cb, i, core::ptr::null_mut(), |e, index, user| {
-                    crate::glue::call::drop_fn(e, index, user)
-                })
-        }));
+        let _ = std::panic::catch_unwind(AssertUnwindSafe(|| cb.guest.free_later(&cb, index)));
     }
     drop(cb);
 }
