@@ -33,7 +33,8 @@ into the plugin's repository. For WebAssembly in particular:
 - Rust plugins: `soulshale-wasm new` creates a project, `soulshale-wasm build` builds it as a
   native and as a WebAssembly plugin and lists what WebAssembly plugins do not have.
   `soulshale-wasm versions` prints the `soulshale-plugin` and `soulshale-wasm-guest` that belong
-  together; never change one alone.
+  together; never change one alone. When a library (such as SoulKit) brings both, do not add these
+  lines: a plugin with two SDKs or two guest adapters is refused.
 
 ## Changing this repository
 

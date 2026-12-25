@@ -387,6 +387,9 @@ glibc (2.28), so its `.soul` runs on older distributions too.
 
    These numbers are an example: take the ones the tool prints.
 
+   If a library you use, such as SoulKit, already brings both, leave the lines out and skip step 3.
+   If the plugin also uses `soulshale_plugin` itself, name exactly the version the library names.
+
 3. Add this to `src/lib.rs`. Only the WebAssembly build uses it; the native plugin stays as it is:
 
    ```rust
@@ -415,7 +418,9 @@ WebAssembly plugins cannot do everything a native one can
 - **A crate does not build for WebAssembly.** There is no `.wasm`; `build` names the crate and what
   needs it.
 - **The SDK and the guest adapter do not match.** There is no `.wasm`; `soulshale-wasm versions`
-  prints lines that do.
+  prints lines that do. If they come through a library, use a version of it whose two match.
+- **There are two SDKs or two guest adapters**, often one from `Cargo.toml` and one from a library.
+  There is no `.wasm`; `build` names each version and what brings it. All have to ask for the same.
 
 `build` reads your own source for the usual names. It does not see what a dependency does, or a
 call behind another name: test the `.wasm` on a server too.
