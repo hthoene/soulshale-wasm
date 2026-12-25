@@ -1,7 +1,8 @@
 //! `soulshale-wasm`: creates, builds, packs and inspects Soulshale plugins.
 //!
 //! - `soulshale-wasm new <folder>` creates a Rust project that builds as a native plugin and as a
-//!   WebAssembly plugin ([`new`]).
+//!   WebAssembly plugin ([`new`]), with `--template` from somebody else's starter project
+//!   ([`template`]).
 //! - `soulshale-wasm build [<folder>]` builds both of a project: `dist/<id>.soul` and
 //!   `dist/<id>.wasm` ([`build`]).
 //! - `soulshale-wasm versions` prints the versions of the SDK and the guest adapter that belong
@@ -21,6 +22,7 @@ mod new;
 mod scan;
 mod soul;
 mod teavm;
+mod template;
 mod versions;
 
 use std::path::{Path, PathBuf};
@@ -34,6 +36,10 @@ Creates and builds Soulshale plugins.
 Rust plugins, native and WebAssembly from one project:
   soulshale-wasm new <folder> [--id <id>] [--server <release>]
       creates a project; the folder's name is the plugin's id
+      --template <from>      start from this folder or <git address>[#<branch or tag>] instead of
+                             the example; fills in __plugin_id__, __plugin_name__,
+                             __plugin_crate__ and __PluginType__, and the versions in lines of
+                             Cargo.toml that end with # __plugin_sdk__ or # __plugin_guest__
   soulshale-wasm build [<folder>] [--native | --wasm] [-o <folder>] [-- <cargo arguments>]
       builds dist/<id>.soul (native) and dist/<id>.wasm (WebAssembly)
       --target <target>      the system of the native library (default: this one)
@@ -230,11 +236,13 @@ fn run_build(args: &[String]) -> Result<(), String> {
 }
 
 fn run_new(args: &[String]) -> Result<(), String> {
-    let (mut folder, mut id, mut server, mut layer) = (None, None, None, None);
+    let (mut folder, mut id, mut template) = (None, None, None);
+    let (mut server, mut layer) = (None, None);
     let mut it = args.iter();
     while let Some(arg) = it.next() {
         match arg.as_str() {
             "--id" => id = Some(value(&mut it, arg)?.as_str()),
+            "--template" => template = Some(value(&mut it, arg)?.as_str()),
             "--server" => server = Some(value(&mut it, arg)?.as_str()),
             "--layer" => layer = Some(value(&mut it, arg)?.as_str()),
             flag if flag.starts_with('-') || folder.is_some() => return Err(unknown(flag)),
@@ -242,7 +250,7 @@ fn run_new(args: &[String]) -> Result<(), String> {
         }
     }
     let folder = folder.ok_or("soulshale-wasm new needs the folder of the new plugin")?;
-    new::new(Path::new(folder), id, || pair(server, layer))
+    new::new(Path::new(folder), id, template, || pair(server, layer))
 }
 
 /// The SDK and the guest adapter of a checkout, or else of a server release.

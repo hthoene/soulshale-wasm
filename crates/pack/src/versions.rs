@@ -49,9 +49,11 @@ impl Pair {
     }
 }
 
-fn git(args: &[&str]) -> Result<String, String> {
+/// Runs git. It asks for no password: a wrong address of GitHub would look like a private one.
+pub fn git(args: &[&str]) -> Result<String, String> {
     let out = Command::new("git")
         .args(args)
+        .env("GIT_TERMINAL_PROMPT", "0")
         .output()
         .map_err(|e| format!("cannot run git: {e}; install it from https://git-scm.com"))?;
     if !out.status.success() {

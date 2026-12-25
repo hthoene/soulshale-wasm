@@ -356,6 +356,47 @@ The tool `soulshale-wasm` creates such a project and builds it.
 
 `soulshale-wasm build --native` or `--wasm` builds only one of them.
 
+#### Start from a template
+
+A library can offer its own starter project. Name its folder or its git address, if you like with a
+branch or tag:
+
+```sh
+soulshale-wasm new my-plugin --template https://github.com/someone/their-template#v1
+```
+
+`new` only copies files and fills in the names. `build` then runs the project's code like that of any
+Rust project, so use templates you trust.
+
+**Make a template.** It is a normal plugin project in the top folder of a repository, with
+placeholders where the names belong. They are valid names, so `soulshale-wasm build` also builds the
+template itself. For `soulshale-wasm new my-shop` they become:
+
+| Placeholder | Becomes | Use it for |
+|---|---|---|
+| `__plugin_id__` | `my-shop` | `id` in `plugin.toml`, `name` in `Cargo.toml`, permissions |
+| `__plugin_name__` | `My Shop` | `name` in `plugin.toml`, texts |
+| `__plugin_crate__` | `my_shop` | The crate's name in Rust code and in file names |
+| `__PluginType__` | `MyShop` | The plugin's type in Rust code |
+
+They work in every text file and in the names of files and folders. For the versions, end the line of
+the dependency in `Cargo.toml` with a comment. `new` then puts in the version `soulshale-wasm versions`
+prints, keeps settings such as `features`, and removes the comment:
+
+```toml
+[dependencies]
+soulshale-plugin = "2" # __plugin_sdk__
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+soulshale-wasm-guest = "0.1" # __plugin_guest__
+```
+
+Leave the comments out if your library decides the versions. Good to know:
+
+- `new` names other `__plugin_…__` and `__Plugin…__` it finds and leaves them as they are.
+- `.git` and the top folders `target` and `dist` are not copied.
+- A link must lead to a file of the template. Any other link stops `new` before it writes anything.
+
 #### One `.soul` for every system
 
 A native library runs only on the system it was built for. A `.soul` file can hold the libraries

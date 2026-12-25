@@ -29,6 +29,9 @@ soulshale-wasm build
 Copy `dist/my-plugin.wasm` into `plugins/wasm/` and restart the server. **It works when** the plugin greets you after
 you join, and `/hello` answers.
 
+To start from a library's own starter project, add `--template <folder or git address>`
+([how it works](docs/wasm-plugins.md#start-from-a-template)).
+
 | Language | Example | Guide |
 |---|---|---|
 | Rust | [hello](examples/hello) | [Rust](docs/wasm-plugins.md#rust) |
