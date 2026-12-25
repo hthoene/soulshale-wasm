@@ -129,6 +129,8 @@ pub struct State {
     pub log: Arc<crate::logpipe::GuestLog>,
     /// The use of its folder, shared likewise.
     pub folder: Arc<crate::folder::Folder>,
+    /// The folders of other plugins it may read.
+    pub others: crate::others::Folders,
     /// The owner this instance serves.
     pub owner: OwnerKey,
     /// WASI.

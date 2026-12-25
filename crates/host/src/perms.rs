@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use soulshale_wasm_manifest::{Manifest, called_plugin, dangerous, known};
+use soulshale_wasm_manifest::{Manifest, called_plugin, dangerous, known, no_folder, warning};
 use toml_edit::{Array, DocumentMut, Item, Table, value};
 
 use crate::guest::Limits;
@@ -158,9 +158,9 @@ impl Perms {
     /// An unknown capability, or one that is not granted.
     pub fn decide(&self, manifest: &Manifest) -> Result<Vec<String>, String> {
         if let Some(c) = manifest.permissions.iter().find(|c| !known(c)) {
-            return Err(format!(
-                "it requests the unknown capability `{c}` (built for a newer layer?)"
-            ));
+            return Err(no_folder(c).unwrap_or_else(|| {
+                format!("it requests the unknown capability `{c}` (built for a newer layer?)")
+            }));
         }
         let missing: Vec<&String> = manifest
             .permissions
@@ -182,13 +182,19 @@ impl Perms {
             .iter()
             .map(|c| format!("`/wasm grant {} {c}`", manifest.id))
             .collect();
+        let warnings: Vec<String> = missing
+            .iter()
+            .filter_map(|c| warning(c))
+            .map(|w| format!("\n    Before you grant it: {w}"))
+            .collect();
         Err(format!(
-            "it requests {} that the operator has not granted; to grant, run {}, or add under [grants] in {}:\n    {} = [{}]",
+            "it requests {} that the operator has not granted; to grant, run {}, or add under [grants] in {}:\n    {} = [{}]{}",
             names.join(", "),
             commands.join(" and "),
             self.path.display(),
             manifest.id,
             list.join(", "),
+            warnings.concat(),
         ))
     }
 
@@ -198,7 +204,8 @@ impl Perms {
     /// An unknown capability, or the file cannot be written.
     pub fn grant(&mut self, id: &str, capability: &str) -> Result<(), String> {
         if !known(capability) {
-            return Err(format!("there is no capability `{capability}`"));
+            return Err(no_folder(capability)
+                .unwrap_or_else(|| format!("there is no capability `{capability}`")));
         }
         let grants = self
             .doc
