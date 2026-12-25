@@ -58,7 +58,7 @@ pub struct Switches {
 }
 
 impl Switches {
-    /// Whether an operator turned the guest off for good.
+    /// Whether an operator turned the guest off for good; it may still be stopping.
     pub fn is_off(&self, id: &str) -> bool {
         self.off
             .lock()
@@ -106,7 +106,11 @@ unsafe extern "C" fn run(request: *const Request) -> Status {
     let (id, reply) = unsafe { (crate::rt::string(request.name), Reply::of(request.sender)) };
     match request.op {
         ENABLE => layer.defer(Action::TurnOn(id, reply)),
-        DISABLE => layer.defer(Action::TurnOff(id, reply)),
+        DISABLE => {
+            // Noted now: the guest stays until its background tasks have ended.
+            layer.switches.set_off(&id, true);
+            layer.defer(Action::TurnOff(id, reply));
+        }
         _ => return status::UNSUPPORTED,
     }
     status::OK
