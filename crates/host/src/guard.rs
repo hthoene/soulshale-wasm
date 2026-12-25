@@ -169,10 +169,15 @@ pub fn out(cx: &Cx<'_>, out: *const c_void, text: &str) -> Result<(), Fail> {
 
 /// Says once when a guest adds a handler of an event it does not get, and leaves out the flag
 /// that lets a batch end with an event the handler must mark before it delivers it: guests do not
-/// reach the mark (`PhysicsBatchEvent.own`), so they get that event alone.
+/// reach the mark (`PhysicsBatchEvent.own`), so they get that event alone. From a handler of joins
+/// on, the server asks before a player joins ([`Guest::listens`](crate::guest::Guest::listens)).
 pub fn subscribed(state: &State, spec: &mut SubscribeSpec) {
     spec.flags &= !subscribe_flag::BATCH_OWN;
-    let _ = gets(state, spec.kind);
+    if gets(state, spec.kind)
+        && let Some(guest) = state.guest.upgrade()
+    {
+        guest.listens(spec.kind);
+    }
 }
 
 /// Whether the guest gets events of a kind (`GUARDED_EVENTS`).

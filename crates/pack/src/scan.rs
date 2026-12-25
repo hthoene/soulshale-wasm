@@ -66,6 +66,8 @@ const MISSING: &[Missing] = &[
             "thread::scope",
             "thread::Builder",
             "thread_ctx",
+            "interop::no_wait",
+            "interop::must_not_wait",
         ],
     },
     Missing {

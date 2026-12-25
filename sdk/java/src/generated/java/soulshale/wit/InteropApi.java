@@ -343,7 +343,7 @@ public final class InteropApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:interop/api@2.1.0", name = "offer")
+    @org.teavm.interop.Import(module = "soulshale:interop/api@2.2.0", name = "offer")
     private static native void offer$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, long p10, int p11);
 
     /**
@@ -391,7 +391,7 @@ public final class InteropApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:interop/api@2.1.0", name = "withdraw")
+    @org.teavm.interop.Import(module = "soulshale:interop/api@2.2.0", name = "withdraw")
     private static native void withdraw$(long p0, int p1);
 
     /**
@@ -419,7 +419,7 @@ public final class InteropApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:interop/api@2.1.0", name = "find")
+    @org.teavm.interop.Import(module = "soulshale:interop/api@2.2.0", name = "find")
     private static native void find$(int p0, int p1, int p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -454,7 +454,7 @@ public final class InteropApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:interop/api@2.1.0", name = "call")
+    @org.teavm.interop.Import(module = "soulshale:interop/api@2.2.0", name = "call")
     private static native void call$(int p0, int p1, long p2, int p3, int p4, int p5);
 
     /**
@@ -488,7 +488,7 @@ public final class InteropApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:interop/api@2.1.0", name = "call-later")
+    @org.teavm.interop.Import(module = "soulshale:interop/api@2.2.0", name = "call-later")
     private static native void callLater$(int p0, long p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, long p10, long p11, int p12, int p13, long p14, int p15);
 
     /**
@@ -523,7 +523,7 @@ public final class InteropApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:interop/api@2.1.0", name = "answer")
+    @org.teavm.interop.Import(module = "soulshale:interop/api@2.2.0", name = "answer")
     private static native void answer$(long p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -553,7 +553,7 @@ public final class InteropApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:interop/api@2.1.0", name = "apis")
+    @org.teavm.interop.Import(module = "soulshale:interop/api@2.2.0", name = "apis")
     private static native void apis$(int p0);
 
     /**

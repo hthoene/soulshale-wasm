@@ -80,6 +80,16 @@ pub const EXCLUDED: &[(&str, &str, &str)] = &[
         "for a layer that writes packs into the world's folder: guests register theirs with `data_pack_dir`",
     ),
     (
+        "soulshale.interop",
+        "no_wait",
+        "for a plugin's own thread that a callback waits for: guests have no threads of their own",
+    ),
+    (
+        "soulshale.interop",
+        "must_not_wait",
+        "for providers that wait for other threads: the layer refuses such a call itself",
+    ),
+    (
         "soulshale.hosting",
         "*",
         "for plugins that host plugins: guests do not host plugins",

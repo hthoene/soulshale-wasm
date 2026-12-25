@@ -45,6 +45,7 @@ mod function;
 mod guard;
 mod guest;
 mod handles;
+mod joins;
 mod logpipe;
 mod native;
 mod patience;
@@ -142,6 +143,8 @@ pub struct Layer {
     rights: Option<&'static Hosting>,
     /// The server knows rights for a single API; not before `soulshale.hosting` 1.6.
     api_rights: bool,
+    /// `soulshale.hosting` with the join gates; none on a server before 1.8.
+    pub(crate) gates: Option<&'static Hosting>,
     /// The server takes a child's wish for values per world; not before `soulshale.hosting` 1.7.
     asks_for_values: bool,
     scheduler: &'static Scheduler,
@@ -1205,7 +1208,9 @@ fn init(root: &'static HostRoot, plugin: PluginId) -> Result<&'static Layer, Str
     // SAFETY: as above.
     let api_rights = unsafe { native::interface::<Hosting>(root, plugin, "soulshale.hosting", 6) };
     // SAFETY: as above.
-    let newest = unsafe { native::interface::<Hosting>(root, plugin, "soulshale.hosting", 7) };
+    let values = unsafe { native::interface::<Hosting>(root, plugin, "soulshale.hosting", 7) };
+    // SAFETY: as above.
+    let gates = unsafe { native::interface::<Hosting>(root, plugin, "soulshale.hosting", 8) };
     // SAFETY: as above.
     let scheduler =
         unsafe { native::interface::<Scheduler>(root, plugin, "soulshale.scheduler", 0) }
@@ -1230,7 +1235,8 @@ fn init(root: &'static HostRoot, plugin: PluginId) -> Result<&'static Layer, Str
         locks,
         rights,
         api_rights: api_rights.is_some(),
-        asks_for_values: newest.is_some(),
+        asks_for_values: values.is_some(),
+        gates,
         scheduler,
         dir,
         domains: Domains::default(),

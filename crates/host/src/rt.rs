@@ -3,7 +3,7 @@
 
 use core::ffi::c_void;
 use std::any::Any;
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::panic::AssertUnwindSafe;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -23,6 +23,7 @@ use crate::backlog::Keep;
 use crate::enter::Order;
 use crate::glue::{Error, Exports, HANDLE_NONE};
 use crate::guest::{Bound, Guest};
+use crate::joins::Start;
 use crate::patience::Late;
 use crate::quota;
 use crate::shared::Kind;
@@ -743,26 +744,17 @@ pub fn task(
         return Err(Fail::new(status::DISABLED, "the plugin was removed"));
     };
     let ticks = crate::layer().is_some_and(|l| l.owns(ctx));
-    // Its other tasks have to end before it is removed: this one goes with it, also when that
-    // began while it waited for the guest.
-    let f = |e: &mut Entry<'_>, index: u32, user: u64| {
-        if !ticks && cb.guest.is_ending() {
-            return Err(cb.guest.disabled());
-        }
-        f(e, index, user)
-    };
-    if !ticks && cb.guest.is_ending() {
-        return Err(cb.guest.disabled());
+    if !ticks {
+        return background_task(user, &cb.guest, ctx, f);
     }
-    let late = if ticks { Late::Fails } else { Late::Waits };
-    let r = callback(user, 0, (ctx, late, Order::Keeps), f);
+    let r = callback(user, 0, (ctx, Late::Fails, Order::Keeps), &f);
     if !matches!(&r, Err(fail) if fail.late) {
         return r;
     }
     if cb.period > OFTEN {
         return match cb.guest.keep_task(&cb, user) {
             Keep::Kept => Ok(()),
-            Keep::Full => callback(user, 0, (ctx, Late::Waits, Order::Keeps), f),
+            Keep::Full => callback(user, 0, (ctx, Late::Waits, Order::Keeps), &f),
             Keep::Gone => Err(cb.guest.disabled()),
             Keep::No => r,
         };
@@ -775,6 +767,41 @@ pub fn task(
         return Ok(());
     }
     callback(user, 0, (ctx, Late::Waits, Order::Keeps), f)
+}
+
+/// Runs a guest's background task, after a player who joins now ([`crate::joins`]). When its guest
+/// is going to be removed, it goes with it: the guest's other tasks have to end before.
+fn background_task(
+    user: *mut c_void,
+    guest: &Guest,
+    ctx: Ctx,
+    f: impl Fn(&mut Entry<'_>, u32, u64) -> Result<(), Fail>,
+) -> Result<(), Fail> {
+    let start = Start::now();
+    let again = Cell::new(false);
+    loop {
+        guest.let_joins_in(&start);
+        if guest.is_ending() {
+            return Err(guest.disabled());
+        }
+        again.set(false);
+        let r = callback(
+            user,
+            0,
+            (ctx, Late::Waits, Order::Keeps),
+            |e: &mut Entry<'_>, index, user| {
+                // Both may have begun while it waited for the guest.
+                again.set(!guest.is_ending() && guest.holds_back(&start));
+                if again.get() || guest.is_ending() {
+                    return Err(guest.disabled());
+                }
+                f(e, index, user)
+            },
+        );
+        if !again.get() {
+            return r;
+        }
+    }
 }
 
 /// Lets the task `cb` run once more on the owner of `ctx`, with the next tick. False when the

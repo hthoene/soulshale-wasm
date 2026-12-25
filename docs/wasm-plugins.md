@@ -237,12 +237,16 @@ its task returns:
 | Events every tick (`TICK_START`, `TICK_END`, `PLAYERS_MOVED`, `PLAYERS_CARRIED`, `VEHICLE_MOVE`, ...) | The plugin misses them |
 | Tasks that repeat less often | One run comes later, however many were due |
 | Events that only tell something (a player sneaks, answers a form, changes the language), and those in `late-events` | They come later, in their order |
-| Everything else: a player joins, leaves, respawns or changes the world, a mob dies, and whatever decides about items or a life (`ENTITY_DROPS`, `PLAYER_DEATH`, `BLOCK_DROP`, `ENTITY_SPAWN`) | The server waits until the task returns, so nothing is lost or doubled |
+| A player joins | Only that player waits, on the loading screen and for 10 seconds at most; then the server waits until the task returns. This needs a server with `soulshale.hosting` 1.8, older ones wait at once |
+| Everything else: a player leaves, respawns or changes the world, a mob dies, and whatever decides about items or a life (`ENTITY_DROPS`, `PLAYER_DEATH`, `BLOCK_DROP`, `ENTITY_SPAWN`) | The server waits until the task returns, so nothing is lost or doubled |
 
 "A moment" is 250 ms in any 5 seconds, for all of them together, and never because of a task that has
 run for less than 50 ms. The console names the plugin once. **Authors: let a task return instead of
 sleeping in it,** and schedule the next one with a delay. With `threading = "per-owner"` the plugin's
 events in the worlds run beside its tasks; only what runs outside of a world waits for them.
+
+While a player waits to join, the plugin starts no new background task, so its handler gets its turn:
+such a task begins up to 250 ms after the player joined, and 10 seconds late at most.
 
 **What comes later** comes once and in order, before the plugin's next task, command or event, or in
 the next ticks when there is none. By then the server has gone on: the player may have left, and a text the

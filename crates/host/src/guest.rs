@@ -20,6 +20,7 @@ use crate::enter;
 use crate::folder::Folder;
 use crate::freed::Freed;
 use crate::glue::{Error, Exports};
+use crate::joins::Joins;
 use crate::logpipe::GuestLog;
 use crate::patience::{Late, Patience};
 use crate::quota;
@@ -348,6 +349,8 @@ pub struct Guest {
     pub kept: Vec<u32>,
     /// What it has still to hear.
     pub(crate) backlog: Backlog,
+    /// The server's questions whether a player may join now.
+    pub(crate) joins: Joins,
     /// The ids of the forms it sent last.
     pub forms: Mutex<VecDeque<u32>>,
     log: Arc<GuestLog>,
@@ -536,6 +539,7 @@ impl Guest {
             closed,
             kept,
             backlog: Backlog::default(),
+            joins: Joins::default(),
             forms: Mutex::default(),
             log: Arc::new(log),
             folder: Arc::new(folder),

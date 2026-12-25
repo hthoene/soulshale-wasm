@@ -145,16 +145,19 @@ fn what_only_tells_something_comes_later() {
     let wasm = common::build_guests(&["soulshale-wasm-test-hostile"]).remove(0);
     let dir = common::folder("backlog");
     for id in [
-        "order", "alone", "waits", "full", "off", "again", "gone", "crash", "stop",
+        "order", "alone", "waits", "asked", "full", "off", "again", "gone", "crash", "stop",
     ] {
         std::fs::create_dir_all(dir.join(id)).unwrap();
         std::fs::write(dir.join(id).join("mode"), "backlog").unwrap();
         install(&dir, &wasm, id, &[], |m| {
-            if id != "waits" {
+            if !["waits", "asked"].contains(&id) {
                 m.late_events = vec!["PLAYER_JOIN".to_owned()];
             }
         });
     }
+    install(&dir, &wasm, "apart", &[], |m| {
+        m.threading = soulshale_wasm_manifest::Threading::PerOwner;
+    });
     for (id, name) in [
         ("no-drops", "ENTITY_DROPS"),
         ("no-death", "PLAYER_DEATH"),
@@ -178,6 +181,7 @@ fn what_only_tells_something_comes_later() {
     in_order_before_newer_calls(&dir);
     by_the_layer_itself(&dir);
     a_join_waits_unless_the_author_allows_it(&dir);
+    the_server_asks_before_a_player_joins(&dir);
     a_full_list_makes_the_server_wait(&dir);
     before_the_guest_is_turned_off_or_reloaded(&dir);
     not_to_a_removed_handler(&dir);
@@ -285,6 +289,36 @@ fn a_join_waits_unless_the_author_allows_it(dir: &Path) {
     let mut lines = heard();
     assert_eq!(lines.pop().as_deref(), Some("join Alex"));
     assert_eq!(lines, ["woke", "level 1"]);
+}
+
+fn the_server_asks_before_a_player_joins(dir: &Path) {
+    // Its joins come later, or beside its tasks.
+    for id in ["order", "apart"] {
+        assert!(common::lets_join(child(id).unwrap().id).is_none(), "{id}");
+    }
+    let id = child("asked").unwrap().id;
+    let task = busy(dir, "asked");
+    let start = Instant::now();
+    assert_eq!(common::lets_join(id), Some(false));
+    assert!(start.elapsed() < SOON, "it answers at once");
+    let heard = task.end();
+    // From the answer on, no task gets in before the player.
+    std::fs::remove_file(dir.join("asked/go")).unwrap();
+    assert_eq!(common::lets_join(id), Some(true));
+    let next = common::run_background(id);
+    std::thread::sleep(Duration::from_millis(50));
+    assert_eq!(common::lets_join(id), Some(true));
+    join("asked", world(0), "Alex");
+    assert_eq!(heard(), ["woke", "join Alex"]);
+    // Then it runs.
+    while heard().len() < 3 {
+        assert!(!next.is_finished(), "the task ended early");
+        std::thread::sleep(Duration::from_millis(1));
+    }
+    assert_eq!(common::lets_join(id), Some(false));
+    std::fs::write(dir.join("asked/go"), "").unwrap();
+    next.join().unwrap();
+    assert_eq!(heard(), ["woke", "join Alex", "waits", "woke"]);
 }
 
 fn a_full_list_makes_the_server_wait(dir: &Path) {

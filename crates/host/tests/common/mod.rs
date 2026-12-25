@@ -26,7 +26,7 @@ use soulshale_abi::events::{
     PlayerDeathEvent, PlayerJoinEvent, PlayerTextEvent, ResourcePacksOut, ServerCommandEvent,
     SubscribeSpec, event,
 };
-use soulshale_abi::hosting::{ChildPlugin, Hosting, child_state};
+use soulshale_abi::hosting::{ChildPlugin, Hosting, JoinGate, JoinGateFn, child_state};
 use soulshale_abi::lifecycle::Lifecycle;
 use soulshale_abi::players::ClientInfo;
 use soulshale_abi::scheduler::{Scheduler, TaskSpec};
@@ -34,8 +34,9 @@ use soulshale_abi::services::{PlaceholderSpec, Services};
 use soulshale_abi::slots::{DensityCreateFn, DensityFunctionSpec, DensityInstance, GenWorld};
 use soulshale_abi::worlds::{WorldInfo, world_flag};
 use soulshale_abi::{
-    ABI_MAJOR, ABI_MINOR, BlockPos, ByteSink, Bytes, Ctx, EventHeader, HostRoot, Items, ListSink,
-    Owner, PluginId, Status, Str, StrBuf, Text, TextOut, Uuid, Vec3, WorldHandle, owner, status,
+    ABI_MAJOR, ABI_MINOR, BlockPos, ByteSink, Bytes, Ctx, DropFn, EventHeader, HostRoot, Items,
+    ListSink, Owner, PluginId, Status, Str, StrBuf, Text, TextOut, Uuid, Vec3, WorldHandle, owner,
+    status,
 };
 
 /// The generated stub tables.
@@ -131,6 +132,8 @@ pub struct Host {
     pub calls: Vec<&'static str>,
     pub children: Vec<Child>,
     pub tasks: Vec<Task>,
+    /// The background tasks and chat handlers that run now, by id ([`ran`]).
+    pub running: Vec<u64>,
     pub subs: Vec<Sub>,
     pub commands: Vec<Cmd>,
     pub messages: Vec<String>,
@@ -153,6 +156,23 @@ pub struct Host {
     pub unloaded: Vec<(u32, u32)>,
     /// Runs once, when the layer next says that a child is disabled.
     pub on_disabled: Option<Box<dyn FnOnce() + Send>>,
+    /// The children's join gates.
+    pub gates: Vec<(PluginId, Gate)>,
+}
+
+/// A join gate, with the address of its data.
+#[derive(Clone, Copy)]
+pub struct Gate {
+    ready: JoinGateFn,
+    drop: Option<DropFn>,
+    user: usize,
+}
+
+/// Whether the child `id` lets a player join now; none without a join gate.
+pub fn lets_join(id: PluginId) -> Option<bool> {
+    let gate = host().gates.iter().find(|(c, _)| *c == id)?.1;
+    // SAFETY: the gate's own function and data, dropped with the child.
+    Some(unsafe { (gate.ready)(gate.user as *mut c_void) } != 0)
 }
 
 /// A placeholder provider.
@@ -404,19 +424,33 @@ unsafe extern "C" fn remove_child(_plugin: PluginId, child: PluginId) -> Status 
         let tasks: Vec<Task> = h
             .tasks
             .iter()
-            .filter(|t| t.plugin == child)
+            .filter(|t| t.plugin == child && !h.running.contains(&t.id))
             .copied()
             .collect();
         h.tasks.retain(|t| t.plugin != child);
         let subs: Vec<Sub> = h
             .subs
             .iter()
-            .filter(|s| s.plugin == child)
+            .filter(|s| s.plugin == child && !h.running.contains(&s.id))
             .copied()
             .collect();
         h.subs.retain(|s| s.plugin != child);
         (tasks, subs)
     };
+    let gate = {
+        let mut h = host();
+        let at = h.gates.iter().position(|(c, _)| *c == child);
+        at.map(|at| h.gates.swap_remove(at).1)
+    };
+    if let Some(Gate {
+        drop: Some(d),
+        user,
+        ..
+    }) = gate
+    {
+        // SAFETY: the gate's own drop function and data.
+        unsafe { d(user as *mut c_void) };
+    }
     // As at an unload: queued tasks never run; their data and the handlers' are dropped.
     for t in tasks {
         if let Some(d) = t.spec.drop {
@@ -447,7 +481,26 @@ unsafe extern "C" fn set_child_state(_plugin: PluginId, child: PluginId, state: 
     status::OK
 }
 
+unsafe extern "C" fn set_join_gate(
+    _plugin: PluginId,
+    child: PluginId,
+    gate: *const JoinGate,
+) -> Status {
+    // SAFETY: the layer's record.
+    let gate = unsafe { &*gate };
+    let gate = Gate {
+        ready: gate.ready,
+        drop: gate.drop,
+        user: gate.user as usize,
+    };
+    let mut h = host();
+    assert!(!h.gates.iter().any(|(c, _)| *c == child), "one gate each");
+    h.gates.push((child, gate));
+    status::OK
+}
+
 static HOSTING: Hosting = Hosting {
+    set_join_gate,
     add_child,
     remove_child,
     set_child_state,
@@ -531,16 +584,36 @@ pub static SCHEDULER: Scheduler = Scheduler {
 
 /// Runs the background task of `plugin` once, on another thread.
 pub fn run_background(plugin: PluginId) -> std::thread::JoinHandle<()> {
-    let tasks = &host().tasks;
-    let mut of = tasks.iter().filter(|t| t.plugin == plugin);
-    let task = *of
-        .find(|t| t.spec.owner.kind == owner::BACKGROUND)
-        .expect("it has a background task");
+    let task = {
+        let mut h = host();
+        let background = |t: &&Task| t.plugin == plugin && t.spec.owner.kind == owner::BACKGROUND;
+        let task = h.tasks.iter().find(background).copied();
+        let task = task.expect("it has a background task");
+        h.running.push(task.id);
+        task
+    };
     std::thread::spawn(move || {
         let task = task;
-        // SAFETY: the task's own function and data; the tests keep it queued until it ended.
+        // SAFETY: the task's own function and data, which `remove_child` leaves alone meanwhile.
         let _ = unsafe { (task.spec.run)(task.spec.user, background()) };
+        ran(task.id, task.spec.drop, task.spec.user);
     })
+}
+
+/// A call of the task or handler `id` is over; the last one of a plugin that went meanwhile drops
+/// its data, as in the server.
+fn ran(id: u64, dropped_by: Option<DropFn>, user: *mut c_void) {
+    let mut h = host();
+    let at = h.running.iter().position(|r| *r == id).unwrap();
+    h.running.swap_remove(at);
+    let still = h.running.contains(&id)
+        || h.tasks.iter().any(|t| t.id == id)
+        || h.subs.iter().any(|s| s.id == id);
+    drop(h);
+    if let Some(d) = dropped_by.filter(|_| !still) {
+        // SAFETY: the registration's own drop function and data, which nobody uses any more.
+        unsafe { d(user) };
+    }
 }
 
 /// Runs every due task once (in `ctx`); tasks with a delay stay queued, and so do background
@@ -672,8 +745,9 @@ pub fn chat(ctx: Ctx, message: &str) -> Vec<(PluginId, bool)> {
 /// [`chat`] for the handlers of the plugin `only` alone.
 pub fn chat_to(only: Option<PluginId>, ctx: Ctx, message: &str) -> Vec<(PluginId, bool)> {
     let subs: Vec<Sub> = {
-        let h = host();
-        h.subs
+        let mut h = host();
+        let subs: Vec<Sub> = h
+            .subs
             .iter()
             .filter(|s| s.spec.kind == event::PLAYER_CHAT)
             .filter(|s| only.is_none_or(|plugin| s.plugin == plugin))
@@ -683,7 +757,9 @@ pub fn chat_to(only: Option<PluginId>, ctx: Ctx, message: &str) -> Vec<(PluginId
                     .any(|c| c.id == s.plugin && !c.removed && c.state != 2)
             })
             .copied()
-            .collect()
+            .collect();
+        h.running.extend(subs.iter().map(|s| s.id));
+        subs
     };
     let mut e = PlayerTextEvent {
         header: EventHeader {
@@ -704,8 +780,10 @@ pub fn chat_to(only: Option<PluginId>, ctx: Ctx, message: &str) -> Vec<(PluginId
     };
     let mut after = Vec::new();
     for s in subs {
-        // SAFETY: the handler's own function and data; the record lives for the call.
+        // SAFETY: the handler's own function and data, which `remove_child` leaves alone
+        // meanwhile; the record lives for the call.
         let _ = unsafe { (s.spec.run)(s.spec.user, ctx, &raw mut e.header) };
+        ran(s.id, s.spec.drop, s.spec.user);
         let size = soulshale_abi::size_of::<PlayerTextEvent>();
         assert_eq!(
             e.header.size, size,
@@ -821,6 +899,7 @@ pub fn sign_change() -> Option<String> {
         pos: soulshale_abi::BlockPos { x: 0, y: 64, z: 0 },
         front: 1,
         lines: Items::EMPTY,
+        lines_json: Items::EMPTY,
         lines_out: &raw const out,
     };
     fire(&raw mut e.header);

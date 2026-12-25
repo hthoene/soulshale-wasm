@@ -1895,3 +1895,19 @@ func soulshale:blocks/api/update-neighbors func(world: world-handle, pos: block-
 func soulshale:blocks/api/neighbor-changed func(world: world-handle, pos: block-pos, source: u32, state: u32, moved: bool) -> result<_, error>
 func soulshale:chunks/api/set-persistent func(world: world-handle, x: s32, z: s32, persistent: bool) -> result<bool, error>
 func soulshale:chunks/api/entities-loaded func(world: world-handle, x: s32, z: s32) -> result<bool, error>
+func soulshale:guest/later-fields/player-block-event-spawn-cleared func() -> result<bool, error>
+func soulshale:guest/later-fields/set-player-block-event-spawn-cleared func(value: bool) -> result<_, error>
+func soulshale:guest/later-fields/player-death-event-screen-message func() -> result<string, error>
+func soulshale:guest/later-fields/sign-change-event-lines-json func() -> result<list<string>, error>
+func soulshale:guest/later-fields/vehicle-steer-event-teleport func() -> result<s32, error>
+func soulshale:guest/later-fields/set-vehicle-steer-event-teleport func(value: s32) -> result<_, error>
+func soulshale:guest/later-fields/vehicle-steer-event-placed func() -> result<location-record, error>
+func soulshale:guest/later-fields/set-vehicle-steer-event-placed func(value: location-record) -> result<_, error>
+func soulshale:data/api/set-attribute-max func(attribute: u32, max: f64) -> result<_, error>
+func soulshale:commands/api/permission-states func(player: uuid, nodes: list<string>, flags: u32, out: u32) -> result<list<u32>, error>
+func soulshale:players/api/clear-entity-hidden func(player: uuid, entity: uuid) -> result<_, error>
+func soulshale:server/api/utc-offset func(unix-ms: s64) -> result<s32, error>
+func soulshale:server/api/uptime func() -> result<u64, error>
+func soulshale:entities/api/is-unloaded func(world: world-handle, entity: uuid) -> result<bool, error>
+func soulshale:entities/api/remove-unloaded func(world: world-handle, entity: uuid) -> result<bool, error>
+func soulshale:chunks/api/keep-loaded func(world: world-handle, x: s32, z: s32, ticks: u32) -> result<_, error>

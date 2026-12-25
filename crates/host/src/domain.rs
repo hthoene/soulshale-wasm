@@ -162,7 +162,8 @@ impl Domain {
 
     /// Whether another thread holds it now.
     pub fn is_others(&self) -> bool {
-        let owner = self.owner.load(Ordering::Relaxed);
+        // In one order with the questions of `crate::joins`.
+        let owner = self.owner.load(Ordering::SeqCst);
         owner != 0 && owner != THREAD.with(|t| *t)
     }
 
