@@ -325,6 +325,25 @@ fn disk() {
     report(&format!("files {}", made.count()));
 }
 
+/// Asks which capabilities it has, and uses one it may not have.
+fn optional(load: &mut Load<Hostile>) -> Result<()> {
+    let ask = |capability: &str| {
+        let has = soulshale_wasm_guest::granted(capability);
+        report(&format!("{capability} {has}"));
+    };
+    for capability in ["commands.watch", "commands.run", "storage", "no.such", ""] {
+        ask(capability);
+    }
+    load.on::<event::PlayerCommand>().handle(|_, _, e| {
+        report(&format!("typed {}", e.text()));
+        Ok(())
+    })?;
+    load.command(Command::literal("ask").executes(move |_, _, _| {
+        ask("plugins.call.shop");
+        Ok(1)
+    }))
+}
+
 /// Uses fields the server added to its records after their release, as a native plugin does and
 /// through their own functions.
 fn later(load: &mut Load<Hostile>) -> Result<()> {
@@ -511,6 +530,7 @@ impl Plugin for Hostile {
             }
             "powers" => powers(load)?,
             "packets" => packets()?,
+            "optional" => optional(load)?,
             "later" => later(load)?,
             "answers" => answers(load)?,
             "busy" => load.command(busy("busy", false))?,

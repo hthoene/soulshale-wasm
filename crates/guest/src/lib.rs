@@ -32,6 +32,31 @@ pub mod bindings {
 mod lifecycle;
 mod rt;
 
+/// Whether the owner of the server granted the plugin a capability, such as `commands.watch`: one
+/// of `optional-permissions` in its manifest may be missing. Needs no capability itself. A layer up
+/// to 0.1.4 does not load a plugin that calls this.
+pub fn granted(capability: &str) -> bool {
+    bindings::soulshale::core::host::granted(capability)
+}
+
+/// [`granted`] for C (`sdk/c/soulshale_wasm.h`). Only in its SDK: a Rust plugin would export it, and
+/// so import the function of the layer without calling it.
+///
+/// # Safety
+/// `capability` points to `length` bytes, valid during the call.
+#[cfg(feature = "c")]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn soulshale_wasm_granted(capability: *const u8, length: usize) -> bool {
+    // SAFETY: the caller's promise.
+    let bytes = unsafe {
+        rt::bytes_ref(soulshale_abi::Bytes {
+            ptr: capability,
+            len: length,
+        })
+    };
+    core::str::from_utf8(bytes).is_ok_and(granted)
+}
+
 /// The generated tables, out records and callback exports.
 #[allow(
     clippy::all,

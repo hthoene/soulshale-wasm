@@ -354,15 +354,31 @@ mod tests {
             threading: soulshale_wasm_manifest::Threading::PerOwner,
             cancel_on_crash: vec!["PLAYER_CHAT".to_owned()],
             separate_values: true,
+            optional_permissions: [("commands.watch".to_owned(), "It \"looks\".".to_owned())]
+                .into(),
             ..Manifest::default()
         };
         assert!(Manifest::unknown_keys(&all.to_toml()).is_empty());
-        assert_eq!(
-            Manifest::parse(&all.to_toml()).map(|m| m.separate_values),
-            Ok(true)
-        );
+        let read = Manifest::parse(&all.to_toml()).unwrap_or_else(|e| panic!("{e}"));
+        assert!(read.separate_values);
+        assert_eq!(read.optional_permissions, all.optional_permissions);
         let wrong = Manifest::parse("id = \"shop\"\nseparate-values = \"yes\"\n");
         assert!(wrong.is_err_and(|e| e.contains("`separate-values`")));
+    }
+
+    #[test]
+    fn an_optional_capability_needs_a_reason() {
+        let wasm = |text: &str| manifest_of("id = \"shop\"\n", Some(text)).map(|(m, _)| m);
+        for text in [
+            "optional-permissions = [\"commands.watch\"]",
+            "[optional-permissions]\n\"commands.watch\" = true",
+            "[optional-permissions]\n\"commands.watch\" = \" \"",
+            // Without quotes the dot makes a table of it.
+            "[optional-permissions]\ncommands.watch = \"It looks.\"",
+        ] {
+            let error = wasm(text).err().unwrap_or_default();
+            assert!(error.contains("each with the reason"), "{text}: {error}");
+        }
     }
 
     #[test]

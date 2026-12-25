@@ -1041,7 +1041,8 @@ where
     }
 }
 
-/// The layer's own functions in `soulshale:core/host`: the log and the buffered byte sinks.
+/// The layer's own functions in `soulshale:core/host`: the log, the buffered byte sinks and
+/// the guest's capabilities.
 pub fn link_host(inst: &mut LinkerInstance<'_, State>) -> wasmtime::Result<()> {
     inst.func_wrap(
         "log",
@@ -1060,6 +1061,12 @@ pub fn link_host(inst: &mut LinkerInstance<'_, State>) -> wasmtime::Result<()> {
                 .map(|b| *b)
                 .unwrap_or_default();
             Ok((bytes,))
+        },
+    )?;
+    inst.func_wrap(
+        "granted",
+        |store: StoreContextMut<'_, State>, (capability,): (String,)| {
+            Ok((crate::guard::granted(store.data(), &capability),))
         },
     )?;
     Ok(())

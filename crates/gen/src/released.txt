@@ -1912,3 +1912,4 @@ func soulshale:entities/api/is-unloaded func(world: world-handle, entity: uuid) 
 func soulshale:entities/api/remove-unloaded func(world: world-handle, entity: uuid) -> result<bool, error>
 func soulshale:chunks/api/keep-loaded func(world: world-handle, x: s32, z: s32, ticks: u32) -> result<_, error>
 func soulshale:interop/api/must-not-wait func() -> result<bool, error>
+func soulshale:core/host/granted func(capability: string) -> bool

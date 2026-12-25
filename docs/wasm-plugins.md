@@ -159,6 +159,15 @@ my-plugin = ["commands.console"]
 
 Set `auto-grant = "none"` to grant nothing that `[grants]` does not list.
 
+Some plugins name dangerous capabilities they can do without. They load all the same, and the
+feature that needs one stays off until you grant it. `/wasm info my-plugin` lists these capabilities with
+what the author says they are for:
+
+```
+Optional, in the author's words:
+    commands.watch · not granted · Refuses commands in a region
+```
+
 A plugin cannot call a function its capabilities do not cover: the call answers `DENIED`, and
 the console says once which capability is missing and how to grant it. A plugin that was packed
 before a capability existed does not ask for it when it loads; you see that line when it first
@@ -790,8 +799,9 @@ How to choose good tools:
 
 Rust plugins built with `soulshale-wasm build` need no `wasm-plugin.toml`: id, name, version,
 authors, description, website and `separate-values` come from `plugin.toml`. Add the file only for
-what is special to the WebAssembly plugin (`permissions`, `memory`, `deadline`, `threading`,
-`cancel-on-crash`), with just those lines; what it sets wins over `plugin.toml`.
+what is special to the WebAssembly plugin (`permissions`, `optional-permissions`, `memory`,
+`deadline`, `threading`, `cancel-on-crash`), with just those lines; what it sets wins over
+`plugin.toml`.
 
 `soulshale-wasm pack` writes the manifest into the component and prints the capabilities it
 requests. Without a `permissions` list it requests every safe capability of the interfaces
@@ -821,6 +831,51 @@ with `soulshale.hosting` 1.7; on an older one the console says which setting to 
 
 `pack` and `build` warn about a key that is none of these and not `api`, such as a misspelled one;
 it does nothing.
+
+#### Capabilities the plugin can do without
+
+`permissions` are demanded: without the owner's grant the plugin does not load. Is a dangerous
+capability only for one feature? Name it as optional, with what it is for in one sentence. The owner
+reads that sentence before deciding, so say what they get:
+
+```toml
+[optional-permissions]
+"commands.watch" = "Refuses commands in a region"
+```
+
+The quotes around the name are needed. Put this table after all other lines of the file.
+
+The plugin then loads without the grant. **Ask before you use it**, and leave the feature off when it
+is missing:
+
+| Language | Does the plugin have it? |
+|---|---|
+| Rust | `soulshale_wasm_guest::granted("commands.watch")` |
+| Go | `ss.Granted("commands.watch")` |
+| C# | `Granted("commands.watch")` in the plugin class |
+| Java | `granted("commands.watch")` in the plugin class |
+| C and C++ | `soul_granted("commands.watch")` of `soulshale_wasm.h` |
+
+A native plugin needs no grant. In a Rust project that builds both:
+
+```rust
+fn may(capability: &str) -> bool {
+    #[cfg(target_arch = "wasm32")]
+    return soulshale_wasm_guest::granted(capability);
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let _ = capability;
+        true
+    }
+}
+```
+
+- The question itself needs no capability. A name nobody knows answers `false`.
+- Ask in `load`: a grant reloads the plugin. Only `plugins.call.<plugin>` changes while it runs.
+- Without asking, the call answers `DENIED`, or the handler is not called, and the console names the
+  missing capability once.
+- A layer up to 0.1.4 does not load a plugin that asks; its log names `granted`. It ignores
+  `optional-permissions`.
 
 `soulshale-wasm inspect my-plugin.wasm` shows the manifest and the imports of a component.
 

@@ -151,8 +151,8 @@ impl Perms {
     }
 
     /// The capabilities `manifest` gets: those it requests and those the operator lists for it
-    /// besides (an older plugin does not name every capability it uses), or why it may not load
-    /// (with the line to add).
+    /// besides (an older plugin does not name every capability it uses), with those of its optional
+    /// ones that are granted; or why it may not load (with the line to add).
     ///
     /// # Errors
     /// An unknown capability, or one that is not granted.
@@ -170,6 +170,9 @@ impl Perms {
         if missing.is_empty() {
             let mut granted = manifest.permissions.clone();
             granted.extend(self.listed(&manifest.id).into_iter().filter(|c| known(c)));
+            let optional = manifest.optional_permissions.keys();
+            let has = |c: &&String| known(c) && self.granted(&manifest.id, c);
+            granted.extend(optional.filter(has).cloned());
             granted.sort();
             granted.dedup();
             return Ok(granted);
@@ -339,6 +342,28 @@ mod tests {
         for unknown in ["shop:", ":read", "shop:a:b", "shop:Read", "shop: read"] {
             assert!(!known(&format!("plugins.call.{unknown}")), "{unknown}");
         }
+    }
+
+    #[test]
+    fn a_plugin_loads_without_its_optional_capabilities() {
+        let manifest = Manifest {
+            id: "guard".to_owned(),
+            permissions: vec!["events".to_owned()],
+            optional_permissions: ["commands.watch", "players.read", "from.a.newer.layer"]
+                .map(|c| (c.to_owned(), "why".to_owned()))
+                .into(),
+            ..Manifest::default()
+        };
+        let decide = |text: &str| perms(text).decide(&manifest);
+        let has = |list: &[&str]| Ok(list.iter().map(|c| (*c).to_owned()).collect());
+        assert_eq!(decide(DEFAULT), has(&["events", "players.read"]));
+        let watch = "[grants]\nguard = [\"commands.watch\"]";
+        assert_eq!(
+            decide(watch),
+            has(&["commands.watch", "events", "players.read"])
+        );
+        let none = "auto-grant = \"none\"\n[grants]\nguard = [\"events\"]";
+        assert_eq!(decide(none), has(&["events"]));
     }
 
     #[test]

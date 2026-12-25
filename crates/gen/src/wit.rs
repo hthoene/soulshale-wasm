@@ -346,7 +346,7 @@ pub fn core(model: &Model) -> String {
     let _ = writeln!(out, "}}\n");
     let _ = writeln!(
         out,
-        "/// What the layer itself offers: the log, and the out slots handlers write results\n/// through (valid during the callback that passed the slot)."
+        "/// What the layer itself offers: the log, the plugin's capabilities, and the out slots handlers\n/// write results through (valid during the callback that passed the slot)."
     );
     let _ = writeln!(out, "interface host {{");
     let mut used = BTreeSet::new();
@@ -376,6 +376,10 @@ pub fn core(model: &Model) -> String {
     let _ = writeln!(
         out,
         "    /// What the byte sink `slot` received during the call before: a `ByteSink` a guest passes\n    /// in a record of a call is buffered by the layer and taken with this after the call.\n    take-bytes: func(slot: u32) -> list<u8>;\n"
+    );
+    let _ = writeln!(
+        out,
+        "    /// Whether the plugin has a capability (`commands.watch`), such as one its manifest names in\n    /// `optional-permissions`. Needs no capability itself. A layer up to 0.1.4 does not load a\n    /// plugin that imports this.\n    granted: func(capability: string) -> bool;\n"
     );
     for o in model.outs.values() {
         for f in &o.fns {

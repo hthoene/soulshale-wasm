@@ -4,11 +4,13 @@
 
 use core::ffi::c_void;
 use core::sync::atomic::{AtomicU8, Ordering};
+use std::sync::PoisonError;
 
 use soulshale_abi::events::event::{self, BEDROCK_FORM_RESPONSE};
 use soulshale_abi::events::{FormResponseEvent, subscribe_flag};
 use soulshale_abi::network::{PacketEvent, packet_direction, packet_state};
 use soulshale_abi::{Bytes, EventHeader, PluginId, Str, status};
+use soulshale_wasm_manifest::called;
 
 use crate::glue::{
     CANCELLABLE, COMMAND_LINES, CommandSpec, EVENT_NAMES, Error, GUARDED_CANCELS, GUARDED_EVENTS,
@@ -27,6 +29,20 @@ pub type Line = fn(*const EventHeader) -> Str;
 
 /// The layer's own command.
 const COMMAND: &str = "wasm";
+
+/// Whether the guest has `capability`, for its own question: it asks before it uses something, so
+/// the console says nothing.
+pub fn granted(state: &State, capability: &str) -> bool {
+    let (Some(guest), Some(layer)) = (state.guest.upgrade(), crate::layer()) else {
+        return false;
+    };
+    // The server decides about calls by what the operator lists now, without a reload.
+    if called(capability).is_some() {
+        let perms = layer.perms.lock().unwrap_or_else(PoisonError::into_inner);
+        return perms.granted(&guest.id, capability);
+    }
+    guest.granted.iter().any(|c| c == capability)
+}
 
 /// Checks that the guest has `capability`, which `what` needs.
 pub fn require(state: &State, capability: &'static str, what: &str) -> Result<(), Fail> {
