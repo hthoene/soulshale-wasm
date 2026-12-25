@@ -1541,20 +1541,12 @@ dependencies = [
 [[package]]
 name = "soulshale-abi"
 version = "0.1.0-beta.39"
-<<<<<<< HEAD
 source = "git+https://github.com/hthoene/soulshale?rev=256584fd439d9de0d2b3841c61defd44fea88c70#256584fd439d9de0d2b3841c61defd44fea88c70"
-=======
-source = "git+https://github.com/hthoene/soulshale?rev=d18f2a9cfc4509d8be1e1469fa4d32b4046c4d1d#d18f2a9cfc4509d8be1e1469fa4d32b4046c4d1d"
->>>>>>> origin/main
 
 [[package]]
 name = "soulshale-conformance"
 version = "0.1.0-beta.39"
-<<<<<<< HEAD
 source = "git+https://github.com/hthoene/soulshale?rev=256584fd439d9de0d2b3841c61defd44fea88c70#256584fd439d9de0d2b3841c61defd44fea88c70"
-=======
-source = "git+https://github.com/hthoene/soulshale?rev=d18f2a9cfc4509d8be1e1469fa4d32b4046c4d1d#d18f2a9cfc4509d8be1e1469fa4d32b4046c4d1d"
->>>>>>> origin/main
 dependencies = [
  "soulshale-abi",
 ]
@@ -1562,11 +1554,7 @@ dependencies = [
 [[package]]
 name = "soulshale-handover"
 version = "0.1.0-beta.39"
-<<<<<<< HEAD
 source = "git+https://github.com/hthoene/soulshale?rev=256584fd439d9de0d2b3841c61defd44fea88c70#256584fd439d9de0d2b3841c61defd44fea88c70"
-=======
-source = "git+https://github.com/hthoene/soulshale?rev=d18f2a9cfc4509d8be1e1469fa4d32b4046c4d1d#d18f2a9cfc4509d8be1e1469fa4d32b4046c4d1d"
->>>>>>> origin/main
 dependencies = [
  "log",
  "loom",
@@ -1576,20 +1564,12 @@ dependencies = [
 [[package]]
 name = "soulshale-keys"
 version = "1.0.0"
-<<<<<<< HEAD
 source = "git+https://github.com/hthoene/soulshale?rev=256584fd439d9de0d2b3841c61defd44fea88c70#256584fd439d9de0d2b3841c61defd44fea88c70"
-=======
-source = "git+https://github.com/hthoene/soulshale?rev=d18f2a9cfc4509d8be1e1469fa4d32b4046c4d1d#d18f2a9cfc4509d8be1e1469fa4d32b4046c4d1d"
->>>>>>> origin/main
 
 [[package]]
 name = "soulshale-nbt"
 version = "0.1.0-beta.39"
-<<<<<<< HEAD
 source = "git+https://github.com/hthoene/soulshale?rev=256584fd439d9de0d2b3841c61defd44fea88c70#256584fd439d9de0d2b3841c61defd44fea88c70"
-=======
-source = "git+https://github.com/hthoene/soulshale?rev=d18f2a9cfc4509d8be1e1469fa4d32b4046c4d1d#d18f2a9cfc4509d8be1e1469fa4d32b4046c4d1d"
->>>>>>> origin/main
 dependencies = [
  "serde_json",
 ]
@@ -1597,11 +1577,7 @@ dependencies = [
 [[package]]
 name = "soulshale-platform"
 version = "0.1.0-beta.39"
-<<<<<<< HEAD
 source = "git+https://github.com/hthoene/soulshale?rev=256584fd439d9de0d2b3841c61defd44fea88c70#256584fd439d9de0d2b3841c61defd44fea88c70"
-=======
-source = "git+https://github.com/hthoene/soulshale?rev=d18f2a9cfc4509d8be1e1469fa4d32b4046c4d1d#d18f2a9cfc4509d8be1e1469fa4d32b4046c4d1d"
->>>>>>> origin/main
 dependencies = [
  "getrandom 0.4.3",
  "jiff",
@@ -1618,13 +1594,8 @@ dependencies = [
 
 [[package]]
 name = "soulshale-plugin"
-<<<<<<< HEAD
 version = "2.2.0"
 source = "git+https://github.com/hthoene/soulshale?rev=256584fd439d9de0d2b3841c61defd44fea88c70#256584fd439d9de0d2b3841c61defd44fea88c70"
-=======
-version = "2.1.0"
-source = "git+https://github.com/hthoene/soulshale?rev=d18f2a9cfc4509d8be1e1469fa4d32b4046c4d1d#d18f2a9cfc4509d8be1e1469fa4d32b4046c4d1d"
->>>>>>> origin/main
 dependencies = [
  "soulshale-abi",
  "soulshale-keys",
@@ -1633,11 +1604,7 @@ dependencies = [
 [[package]]
 name = "soulshale-plugin-host"
 version = "0.1.0-beta.39"
-<<<<<<< HEAD
 source = "git+https://github.com/hthoene/soulshale?rev=256584fd439d9de0d2b3841c61defd44fea88c70#256584fd439d9de0d2b3841c61defd44fea88c70"
-=======
-source = "git+https://github.com/hthoene/soulshale?rev=d18f2a9cfc4509d8be1e1469fa4d32b4046c4d1d#d18f2a9cfc4509d8be1e1469fa4d32b4046c4d1d"
->>>>>>> origin/main
 dependencies = [
  "arc-swap",
  "log",
@@ -1657,11 +1624,7 @@ dependencies = [
 [[package]]
 name = "soulshale-toml"
 version = "0.1.0-beta.39"
-<<<<<<< HEAD
 source = "git+https://github.com/hthoene/soulshale?rev=256584fd439d9de0d2b3841c61defd44fea88c70#256584fd439d9de0d2b3841c61defd44fea88c70"
-=======
-source = "git+https://github.com/hthoene/soulshale?rev=d18f2a9cfc4509d8be1e1469fa4d32b4046c4d1d#d18f2a9cfc4509d8be1e1469fa4d32b4046c4d1d"
->>>>>>> origin/main
 dependencies = [
  "toml",
  "toml_edit",

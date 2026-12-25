@@ -16,21 +16,12 @@ homepage = "https://soulshale.org"
 # Pinned by commit; a newer ABI: set rev to that commit of dev and run the generator. The version is
 # the one soulshale-abi has at that commit (Cargo refuses any other). Only the packages on crates.io
 # use it, where one exact ABI joins the guest adapter and the SDK; the release sets it to its own.
-<<<<<<< HEAD
 soulshale-abi = { version = "=0.1.0-beta.39", git = "https://github.com/hthoene/soulshale", rev = "256584fd439d9de0d2b3841c61defd44fea88c70" }
 soulshale-plugin = { git = "https://github.com/hthoene/soulshale", rev = "256584fd439d9de0d2b3841c61defd44fea88c70" }
 soulshale-conformance = { git = "https://github.com/hthoene/soulshale", rev = "256584fd439d9de0d2b3841c61defd44fea88c70" }
 soulshale-plugin-host = { git = "https://github.com/hthoene/soulshale", rev = "256584fd439d9de0d2b3841c61defd44fea88c70" }
 soulshale-handover = { git = "https://github.com/hthoene/soulshale", rev = "256584fd439d9de0d2b3841c61defd44fea88c70" }
 soulshale-nbt = { git = "https://github.com/hthoene/soulshale", rev = "256584fd439d9de0d2b3841c61defd44fea88c70" }
-=======
-soulshale-abi = { version = "=0.1.0-beta.39", git = "https://github.com/hthoene/soulshale", rev = "d18f2a9cfc4509d8be1e1469fa4d32b4046c4d1d" }
-soulshale-plugin = { git = "https://github.com/hthoene/soulshale", rev = "d18f2a9cfc4509d8be1e1469fa4d32b4046c4d1d" }
-soulshale-conformance = { git = "https://github.com/hthoene/soulshale", rev = "d18f2a9cfc4509d8be1e1469fa4d32b4046c4d1d" }
-soulshale-plugin-host = { git = "https://github.com/hthoene/soulshale", rev = "d18f2a9cfc4509d8be1e1469fa4d32b4046c4d1d" }
-soulshale-handover = { git = "https://github.com/hthoene/soulshale", rev = "d18f2a9cfc4509d8be1e1469fa4d32b4046c4d1d" }
-soulshale-nbt = { git = "https://github.com/hthoene/soulshale", rev = "d18f2a9cfc4509d8be1e1469fa4d32b4046c4d1d" }
->>>>>>> origin/main
 soulshale-wasm-guest = { path = "crates/guest" }
 soulshale-wasm-manifest = { path = "crates/manifest" }
 # The version of the workspace: the guest adapter on crates.io needs its own generator.
