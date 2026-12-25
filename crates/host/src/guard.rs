@@ -4,14 +4,14 @@
 
 use core::ffi::c_void;
 
-use soulshale_abi::events::FormResponseEvent;
-use soulshale_abi::events::event::BEDROCK_FORM_RESPONSE;
+use soulshale_abi::events::event::{BEDROCK_FORM_RESPONSE, GAMEPLAY_ACTION};
 use soulshale_abi::events::subscribe_flag;
+use soulshale_abi::events::{ActionEvent, FormResponseEvent};
 use soulshale_abi::{EventHeader, Str, status};
 
 use crate::glue::{
-    COMMAND_LINES, CommandSpec, EVENT_NAMES, Error, GUARDED_CANCELS, GUARDED_EVENTS, GUARDED_OUTS,
-    SubscribeSpec,
+    ACTION_NAMES, COMMAND_LINES, CommandSpec, EVENT_NAMES, Error, GUARDED_CANCELS, GUARDED_EVENTS,
+    GUARDED_OUTS, OWN_KIND_ACTIONS, SubscribeSpec,
 };
 use crate::rt::{Cx, Fail};
 use crate::scan;
@@ -210,17 +210,53 @@ pub fn sent_form(state: &State, form: u32) {
     }
 }
 
-/// The kinds of events a manifest wants cancelled while the plugin is crashed.
-pub fn closed_kinds(names: &[String]) -> Result<Vec<u32>, String> {
-    let kind = |name: &String| {
-        let found = EVENT_NAMES.iter().find(|(n, _)| n == name);
-        found.map(|(_, k)| *k).ok_or_else(|| {
-            format!(
-                "its `cancel-on-crash` names the unknown event {name} (built for a newer layer?)"
-            )
-        })
+/// Events that are cancelled while their guest is crashed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Closed {
+    /// Their kind.
+    kind: u32,
+    /// The only action of `GAMEPLAY_ACTION` that is; none for the whole kind.
+    action: Option<u32>,
+}
+
+impl Closed {
+    /// Whether it means the event, the record a header of `kind` starts.
+    fn covers(self, kind: u32, event: *const EventHeader) -> bool {
+        self.kind == kind
+            && self.action.is_none_or(|action| {
+                // SAFETY: the record of the running event; only `GAMEPLAY_ACTION` has actions
+                // here, whose record this is.
+                unsafe { event.cast::<ActionEvent>().as_ref() }.is_some_and(|e| e.action == action)
+            })
+    }
+}
+
+/// The events a manifest wants cancelled while the plugin is crashed: whole kinds
+/// (`BLOCK_BREAK`) and single actions (`GAMEPLAY_ACTION.HANGING_BREAK`).
+pub fn closed(names: &[String]) -> Result<Vec<Closed>, String> {
+    names.iter().map(|name| closed_by(name)).collect()
+}
+
+fn closed_by(name: &str) -> Result<Closed, String> {
+    let unknown = |what: &str| {
+        format!("its `cancel-on-crash` names the unknown {what} {name} (built for a newer layer?)")
     };
-    names.iter().map(kind).collect()
+    let Some(action) = name.strip_prefix("GAMEPLAY_ACTION.") else {
+        let found = EVENT_NAMES.iter().find(|(n, _)| *n == name);
+        let (_, kind) = *found.ok_or_else(|| unknown("event"))?;
+        return Ok(Closed { kind, action: None });
+    };
+    if let Some((_, kind)) = OWN_KIND_ACTIONS.iter().find(|(n, _)| *n == action) {
+        return Err(format!(
+            "its `cancel-on-crash` names {name}, which comes as the event {kind}: name that"
+        ));
+    }
+    let found = ACTION_NAMES.iter().find(|(n, _)| *n == action);
+    let (_, action) = *found.ok_or_else(|| unknown("action"))?;
+    Ok(Closed {
+        kind: GAMEPLAY_ACTION,
+        action: Some(action),
+    })
 }
 
 /// The result of a handler of an event: the event of a guest that crashed (now or before) is
@@ -253,7 +289,7 @@ pub fn handled(
         && GUARDED_EVENTS
             .iter()
             .all(|(k, capability, _)| *k != kind || has(capability));
-    let wanted = fail.refused || guest.closed.contains(&kind);
+    let wanted = fail.refused || guest.closed.iter().any(|c| c.covers(kind, event));
     if wanted && may && !own_line(kind, event) {
         header.cancelled = 1;
     }
