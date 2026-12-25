@@ -223,7 +223,7 @@ fn run(layer: &Layer, command: u32, id: &str, capability: &str, reply: Reply) ->
             reply.send(&text::note("Reloading ").value(id).text("."));
             layer.defer(Action::Reload(Some(id.to_owned()), reply));
         }
-        cmd::ENABLE if layer.guest(id).is_none() && layer.switches.is_off(id) => {
+        cmd::ENABLE if layer.switches.is_off(id) => {
             return layer.ask_to_turn_on(id, reply);
         }
         cmd::ENABLE | cmd::DISABLE => return layer.pause(id, command == cmd::DISABLE, reply),

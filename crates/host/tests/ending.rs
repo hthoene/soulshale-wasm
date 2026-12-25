@@ -23,6 +23,8 @@ use soulshale_wasm_manifest::Threading;
 
 /// `/wasm reload`.
 const RELOAD: u32 = 4;
+/// `/wasm enable`.
+const WASM_ENABLE: u32 = 5;
 
 fn count(dir: &Path, id: &str, line: &str) -> usize {
     results(dir, id).iter().filter(|l| *l == line).count()
@@ -140,6 +142,16 @@ fn a_waiting_call_ends_with_its_guest() {
         let waiting = common::run_background(old);
         std::thread::sleep(Duration::from_millis(50));
         ask(DISABLE, id);
+        common::run_tasks(common::global());
+        assert!(runs(id), "{id}: it is not off before its task ends");
+        // `/wasm enable` goes through the server meanwhile, as for one that is off.
+        host().console.clear();
+        let args = [("plugin", id)];
+        assert_eq!(common::wasm_command(WASM_ENABLE, &args), 1);
+        assert_eq!(
+            host().console,
+            [format!("soulshale plugins enable wasm:{id}")]
+        );
         ask(ENABLE, id);
         run_until(|| {
             common::skip_delays();
