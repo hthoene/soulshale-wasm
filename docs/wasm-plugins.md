@@ -701,6 +701,25 @@ You can call other plugins from `enable` on. On a server before `soulshale.hosti
 The events plugins send each other are in the Rust SDK only. In the other SDKs `EventsApi` has them
 as bytes ([the format](https://github.com/hthoene/soulshale/blob/dev/docs/plugins-calls.md#what-you-can-send)).
 
+#### Functions for AI agents
+
+A server owner may let an AI agent help on the server. A plugin that connects AI agents finds the
+functions of yours by itself when you offer them as an API named `<your plugin id>:tools`: an open
+function `describe` lists the others and says what each one is for. If an owner may want to use or change
+something in your plugin, offer it this way.
+
+- What only reads is open, or restricted when not everybody may know the answer. What changes something
+  is **restricted**.
+- Never offer passwords, keys, addresses, free console lines, SQL or file paths.
+- The owner does not have to approve that you offer tools. Only if your manifest has a `permissions` list
+  of its own, it needs the safe capability `interop`.
+- Your plugin works the same when nobody reads them.
+
+It works in every language, with the offer shown above. The fields and an example:
+[Functions for AI agents](https://github.com/hthoene/soulshale/blob/dev/docs/plugins-calls.md#functions-for-ai-agents).
+How to choose good tools:
+[Tools for AI agents](https://github.com/hthoene/soulshale/blob/dev/docs/plugins-agents.md#tools-for-ai-agents).
+
 ### The manifest
 
 Rust plugins built with `soulshale-wasm build` need no `wasm-plugin.toml`: id, name, version,
