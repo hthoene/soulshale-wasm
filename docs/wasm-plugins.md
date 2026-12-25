@@ -703,7 +703,9 @@ something in your plugin, offer it this way.
 - What only reads is open, or restricted when not everybody may know the answer. What changes something
   is **restricted**.
 - Never offer passwords, keys, addresses, free console lines, SQL or file paths.
-- Offering tools needs no permission in the manifest. Your plugin works the same when nobody reads them.
+- The owner does not have to approve that you offer tools. Only if your manifest has a `permissions` list
+  of its own, it needs the safe capability `interop`.
+- Your plugin works the same when nobody reads them.
 
 It works in every language, with the offer shown above. The fields and an example:
 [Functions for AI agents](https://github.com/hthoene/soulshale/blob/dev/docs/plugins-calls.md#functions-for-ai-agents).
