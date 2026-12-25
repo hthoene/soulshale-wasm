@@ -31,6 +31,7 @@ use soulshale_abi::{
 };
 use wasmtime::component::Linker;
 
+mod backlog;
 mod cache;
 mod clean;
 mod command;
@@ -44,6 +45,7 @@ mod function;
 mod guard;
 mod guest;
 mod handles;
+mod joins;
 mod logpipe;
 mod native;
 mod others;
@@ -69,10 +71,11 @@ mod wait;
     reason = "generated from the ABI's definition"
 )]
 mod glue {
+    use crate::enter::Order;
     use crate::patience::Late;
     use crate::rt::{self, Convert, Cx, Entry, Fail};
     use crate::state::State;
-    use crate::{command, function, guard};
+    use crate::{backlog, command, function, guard};
     use wasmtime::component::{
         ComponentType, Instance, Lift, Linker, LinkerInstance, Lower, TypedFunc,
     };
@@ -141,6 +144,8 @@ pub struct Layer {
     rights: Option<&'static Hosting>,
     /// The server knows rights for a single API; not before `soulshale.hosting` 1.6.
     api_rights: bool,
+    /// `soulshale.hosting` with the join gates; none on a server before 1.8.
+    pub(crate) gates: Option<&'static Hosting>,
     /// The server takes a child's wish for values per world; not before `soulshale.hosting` 1.7.
     asks_for_values: bool,
     scheduler: &'static Scheduler,
@@ -533,6 +538,7 @@ impl Layer {
             return Err(format!("the id `{}` is loaded already", manifest.id).into());
         }
         let closed = guard::closed(&manifest.cancel_on_crash)?;
+        let kept = guard::kept_kinds(&manifest.late_events)?;
         let sha256 = sha256_hex(&bytes);
         let ask = {
             let perms = self.perms.lock().unwrap_or_else(PoisonError::into_inner);
@@ -587,6 +593,7 @@ impl Layer {
                 granted,
                 limits,
                 closed,
+                kept,
             },
             &self.dir,
             pre,
@@ -774,6 +781,8 @@ impl Layer {
         if !guest.mark_stopped() {
             return None;
         }
+        // What it has still to hear comes before its last calls.
+        guest.end_backlog(self, ctx);
         let was = guest.status();
         let mut state = None;
         if matches!(
@@ -1221,7 +1230,9 @@ fn init(root: &'static HostRoot, plugin: PluginId) -> Result<&'static Layer, Str
     // SAFETY: as above.
     let api_rights = unsafe { native::interface::<Hosting>(root, plugin, "soulshale.hosting", 6) };
     // SAFETY: as above.
-    let newest = unsafe { native::interface::<Hosting>(root, plugin, "soulshale.hosting", 7) };
+    let values = unsafe { native::interface::<Hosting>(root, plugin, "soulshale.hosting", 7) };
+    // SAFETY: as above.
+    let gates = unsafe { native::interface::<Hosting>(root, plugin, "soulshale.hosting", 8) };
     // SAFETY: as above.
     let scheduler =
         unsafe { native::interface::<Scheduler>(root, plugin, "soulshale.scheduler", 0) }
@@ -1246,7 +1257,8 @@ fn init(root: &'static HostRoot, plugin: PluginId) -> Result<&'static Layer, Str
         locks,
         rights,
         api_rights: api_rights.is_some(),
-        asks_for_values: newest.is_some(),
+        asks_for_values: values.is_some(),
+        gates,
         scheduler,
         dir,
         domains: Domains::default(),

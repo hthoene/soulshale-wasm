@@ -183,6 +183,7 @@ pub fn generate(model: &Model) -> Result<String, String> {
     guarded_outs(model, &mut out)?;
     guarded_cancels(model, &mut out)?;
     cancellable(model, &mut out);
+    crate::backlog::host(&g, &mut out)?;
     guarded_events(model, &mut out)?;
     release(model, &mut out)?;
     Ok(out)
@@ -648,9 +649,11 @@ fn trampoline(
         .collect();
     let event = c.params.iter().find(|p| p.kind == CbKind::Event);
     let late = match event {
-        Some(e) => format!("guard::late(p_{})", e.name),
-        None if MAY_FAIL.contains(&c.name.as_str()) => "Late::Fails".to_owned(),
-        None => "Late::Waits".to_owned(),
+        Some(e) => format!("p_{}", e.name),
+        // What a player or the console runs comes after what waits for the guest.
+        None if c.name == "CommandFn" => "Late::Fails, Order::Keeps".to_owned(),
+        None if MAY_FAIL.contains(&c.name.as_str()) => "Late::Fails, Order::Any".to_owned(),
+        None => "Late::Waits, Order::Any".to_owned(),
     };
     let call = format!(
         "rt::callback(user, {i}, ({ctx}, {late}), |e, index, user| call::{}(e, index, user{args}))",
@@ -675,6 +678,7 @@ fn trampoline(
                 1,
             ),
         CbRet::Status if let Some(e) = event => {
+            let call = call.replacen("rt::callback(user, 0, ", "rt::heard(user, ", 1);
             format!("rt::status(guard::handled(user, p_{}, {call}))", e.name)
         }
         CbRet::Status if c.name == "CommandFn" => {

@@ -27,7 +27,7 @@ use soulshale_abi::events::{
     PlayerDeathEvent, PlayerJoinEvent, PlayerTextEvent, ResourcePacksOut, ServerCommandEvent,
     SubscribeSpec, event,
 };
-use soulshale_abi::hosting::{ChildPlugin, Hosting, child_state};
+use soulshale_abi::hosting::{ChildPlugin, Hosting, JoinGate, JoinGateFn, child_state};
 use soulshale_abi::lifecycle::Lifecycle;
 use soulshale_abi::players::ClientInfo;
 use soulshale_abi::scheduler::{Scheduler, TaskSpec};
@@ -155,6 +155,23 @@ pub struct Host {
     pub unloaded: Vec<(u32, u32)>,
     /// Runs once, when the layer next says that a child is disabled.
     pub on_disabled: Option<Box<dyn FnOnce() + Send>>,
+    /// The children's join gates.
+    pub gates: Vec<(PluginId, Gate)>,
+}
+
+/// A join gate, with the address of its data.
+#[derive(Clone, Copy)]
+pub struct Gate {
+    ready: JoinGateFn,
+    drop: Option<DropFn>,
+    user: usize,
+}
+
+/// Whether the child `id` lets a player join now; none without a join gate.
+pub fn lets_join(id: PluginId) -> Option<bool> {
+    let gate = host().gates.iter().find(|(c, _)| *c == id)?.1;
+    // SAFETY: the gate's own function and data, dropped with the child.
+    Some(unsafe { (gate.ready)(gate.user as *mut c_void) } != 0)
 }
 
 /// A placeholder provider.
@@ -474,6 +491,20 @@ unsafe extern "C" fn remove_child(_plugin: PluginId, child: PluginId) -> Status 
         h.subs.retain(|s| s.plugin != child);
         (tasks, subs)
     };
+    let gate = {
+        let mut h = host();
+        let at = h.gates.iter().position(|(c, _)| *c == child);
+        at.map(|at| h.gates.swap_remove(at).1)
+    };
+    if let Some(Gate {
+        drop: Some(d),
+        user,
+        ..
+    }) = gate
+    {
+        // SAFETY: the gate's own drop function and data.
+        unsafe { d(user as *mut c_void) };
+    }
     // As at an unload: queued tasks never run; their data and the handlers' are dropped.
     for t in tasks {
         if let Some(d) = t.spec.drop {
@@ -502,7 +533,26 @@ unsafe extern "C" fn set_child_state(_plugin: PluginId, child: PluginId, state: 
     status::OK
 }
 
+unsafe extern "C" fn set_join_gate(
+    _plugin: PluginId,
+    child: PluginId,
+    gate: *const JoinGate,
+) -> Status {
+    // SAFETY: the layer's record.
+    let gate = unsafe { &*gate };
+    let gate = Gate {
+        ready: gate.ready,
+        drop: gate.drop,
+        user: gate.user as usize,
+    };
+    let mut h = host();
+    assert!(!h.gates.iter().any(|(c, _)| *c == child), "one gate each");
+    h.gates.push((child, gate));
+    status::OK
+}
+
 static HOSTING: Hosting = Hosting {
+    set_join_gate,
     add_child,
     remove_child,
     set_child_state,
@@ -695,6 +745,29 @@ static EVENTS: soulshale_abi::events::Events = soulshale_abi::events::Events {
     unsubscribe,
     ..fake::f_events::TABLE
 };
+
+/// Fires the event `record` starts to the handlers of `plugin`, as the server does.
+pub fn fire_to<E>(plugin: PluginId, ctx: Ctx, record: &mut E) {
+    let header: *mut EventHeader = core::ptr::from_mut(record).cast();
+    // SAFETY: every event record starts with its header.
+    let kind = unsafe { (*header).kind };
+    let of = |s: &&Sub| s.plugin == plugin && s.spec.kind == kind;
+    let subs: Vec<Sub> = host().subs.iter().filter(of).copied().collect();
+    for s in subs {
+        // SAFETY: the handler's own function and data; the record lives for the call.
+        let _ = unsafe { (s.spec.run)(s.spec.user, ctx, header) };
+    }
+}
+
+/// Removes the handlers `plugin` has for events of `kind`, as when the plugin removes them.
+pub fn remove_handlers(plugin: PluginId, kind: u32) {
+    let of = |s: &&Sub| s.plugin == plugin && s.spec.kind == kind;
+    let subs: Vec<u64> = host().subs.iter().filter(of).map(|s| s.id).collect();
+    for id in subs {
+        // SAFETY: a handler of this plugin.
+        let _ = unsafe { unsubscribe(plugin, id) };
+    }
+}
 
 /// Fires a chat message to every chat handler (of plugins that are not removed or
 /// disabled); answers, after each handler, its plugin and whether the event was cancelled.

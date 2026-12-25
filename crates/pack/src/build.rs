@@ -353,6 +353,7 @@ mod tests {
             deadline_ms: Some(20),
             threading: soulshale_wasm_manifest::Threading::PerOwner,
             cancel_on_crash: vec!["PLAYER_CHAT".to_owned()],
+            late_events: vec!["PLAYER_JOIN".to_owned()],
             separate_values: true,
             optional_permissions: [("commands.watch".to_owned(), "It \"looks\".".to_owned())]
                 .into(),
@@ -362,6 +363,7 @@ mod tests {
         let read = Manifest::parse(&all.to_toml()).unwrap_or_else(|e| panic!("{e}"));
         assert!(read.separate_values);
         assert_eq!(read.optional_permissions, all.optional_permissions);
+        assert_eq!(read.late_events, all.late_events);
         let wrong = Manifest::parse("id = \"shop\"\nseparate-values = \"yes\"\n");
         assert!(wrong.is_err_and(|e| e.contains("`separate-values`")));
     }

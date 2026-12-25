@@ -295,12 +295,38 @@ its task returns:
 | Commands, functions for other plugins, placeholders, economy, groups and protection | They fail (`BUSY`) after the same moment. The plugin did nothing, so the caller may try again |
 | Tasks in a world or on the server | One that runs once runs later. One that repeats at least once a second misses the run |
 | Events every tick (`TICK_START`, `TICK_END`, `PLAYERS_MOVED`, `PLAYERS_CARRIED`, `VEHICLE_MOVE`, ...) | The plugin misses them |
-| Everything else: events that cannot be cancelled (a player joins or leaves), those where cancelling would lose something (`BLOCK_DROP`, `ENTITY_SPAWN`, `PLAYER_DEATH`), tasks that repeat less often | The server waits until the task returns, so nothing is lost |
+| Tasks that repeat less often | One run comes later, however many were due |
+| Events that only tell something (a player sneaks, answers a form, changes the language), and those in `late-events` | They come later, in their order |
+| A player joins | Only that player waits, on the loading screen and for 10 seconds at most; then the server waits until the task returns. This needs a server with `soulshale.hosting` 1.8, older ones wait at once |
+| Everything else: a player leaves, respawns or changes the world, a mob dies, and whatever decides about items or a life (`ENTITY_DROPS`, `PLAYER_DEATH`, `BLOCK_DROP`, `ENTITY_SPAWN`) | The server waits until the task returns, so nothing is lost or doubled |
 
 "A moment" is 250 ms in any 5 seconds, for all of them together, and never because of a task that has
 run for less than 50 ms. The console names the plugin once. **Authors: let a task return instead of
 sleeping in it,** and schedule the next one with a delay. With `threading = "per-owner"` the plugin's
 events in the worlds run beside its tasks; only what runs outside of a world waits for them.
+
+While a player waits to join, the plugin starts no new background task, so its handler gets its turn:
+such a task begins up to 250 ms after the player joined, and 10 seconds late at most.
+
+**What comes later** comes once and in order, before the plugin's next task, command or event, or in
+the next ticks when there is none. By then the server has gone on: the player may have left, and a text the
+handler sets (the join message) no longer changes anything. Generators, logins, the voice chat,
+suggestions and calls that answer the server or another plugin may run before it. When 4,096 events or
+1 MiB wait, the server waits for the plugin with the next ones; the console says so once. Turning the
+plugin off, a reload and the server's stop deliver what waits before `disable`. After a crash it is gone,
+and the console says how much it was.
+
+**Authors:** a plugin that can do without the moment itself names more events in its manifest, and the
+server no longer waits for it there:
+
+```toml
+late-events = ["PLAYER_JOIN", "ENTITY_DEATH"]
+```
+
+Do that for a greeting or a counter. Do not do it when the handler sets or saves an inventory, or reads the
+mob or player the event is about: a player may have put items away before a late `PLAYER_JOIN` replaces
+the inventory, and at a late `PLAYER_LEAVE` or `ENTITY_DEATH` the player or mob is gone. Events a handler
+can cancel or change, and all with items, are refused there: the plugin does not load.
 
 `/wasm reload` and turning a plugin off let its running task end first, while the server goes on. Its
 tasks that still wait for their turn no longer run.
@@ -843,6 +869,7 @@ memory = 128              # MiB it needs (optional)
 deadline = 100            # ms, the hard deadline of its tick callbacks (optional)
 threading = "per-owner"   # optional, see below
 cancel-on-crash = ["PLAYER_CHAT"]   # events that stay cancelled while it is crashed (optional, see below)
+late-events = ["PLAYER_JOIN"]       # events that may come later while its background task runs (optional)
 separate-values = true    # each world needs its own game rules, weather, time, difficulty (optional)
 ```
 

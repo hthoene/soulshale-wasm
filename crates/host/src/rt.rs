@@ -3,7 +3,7 @@
 
 use core::ffi::c_void;
 use std::any::Any;
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::panic::AssertUnwindSafe;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -19,8 +19,11 @@ use wasmtime::component::{
     TypedFunc,
 };
 
+use crate::backlog::Keep;
+use crate::enter::Order;
 use crate::glue::{Error, Exports, HANDLE_NONE};
 use crate::guest::{Bound, Guest};
+use crate::joins::Start;
 use crate::patience::Late;
 use crate::quota;
 use crate::shared::Kind;
@@ -681,7 +684,7 @@ fn call_in<T>(
 pub fn callback<R>(
     user: *mut c_void,
     field: usize,
-    (ctx, late): (Ctx, Late),
+    (ctx, late, order): (Ctx, Late, Order),
     f: impl FnOnce(&mut Entry<'_>, u32, u64) -> Result<R, Fail>,
 ) -> Result<R, Fail> {
     // SAFETY: the host passes back the user data of a registration the glue made.
@@ -689,7 +692,7 @@ pub fn callback<R>(
         return Err(Fail::new(status::DISABLED, "the plugin was removed"));
     };
     std::panic::catch_unwind(AssertUnwindSafe(|| {
-        cb.guest.enter(&cb, field, (ctx, late), f)
+        cb.guest.enter(&cb, field, (ctx, late, order), f)
     }))
     .unwrap_or_else(|_| {
         Err(Fail::new(
@@ -699,11 +702,37 @@ pub fn callback<R>(
     })
 }
 
+/// Runs a guest's handler of an event from its trampoline. When the guest is busy for too long, or
+/// cannot run while the server waits for this event, one of its [`Guest::kept`] waits for it.
+pub fn heard(
+    user: *mut c_void,
+    (ctx, event): (Ctx, *mut EventHeader),
+    f: impl Fn(&mut Entry<'_>, u32, u64) -> Result<(), Fail>,
+) -> Result<(), Fail> {
+    let order = Order::InTicks;
+    let r = callback(user, 0, (ctx, crate::guard::late(event), order), &f);
+    let Err(fail) = &r else { return r };
+    if !fail.refused {
+        return r;
+    }
+    // SAFETY: the host passes back the user data of a registration the glue made.
+    let Some(cb) = (unsafe { crate::shared::find(user) }) else {
+        return r;
+    };
+    match cb.guest.keep_event(&cb, user, event, fail.late) {
+        Keep::Kept => Ok(()),
+        Keep::Full => callback(user, 0, (ctx, Late::Waits, order), f),
+        Keep::Gone => Err(cb.guest.disabled()),
+        Keep::No => r,
+    }
+}
+
 /// A repeating task whose runs are at most so many ticks apart may miss one.
 const OFTEN: u64 = 20;
 
 /// Runs a guest's task from its trampoline `run`. When the guest is busy for too long, a task that
-/// runs often misses this run, and one that runs once runs later ([`postpone`]); any other waits.
+/// runs often misses this run, one that runs seldom runs as soon as the guest is free
+/// ([`Guest::keep_task`]), and one that runs once runs later ([`postpone`]).
 pub fn task(
     user: *mut c_void,
     ctx: Ctx,
@@ -715,25 +744,20 @@ pub fn task(
         return Err(Fail::new(status::DISABLED, "the plugin was removed"));
     };
     let ticks = crate::layer().is_some_and(|l| l.owns(ctx));
-    // Its other tasks have to end before it is removed: this one goes with it, also when that
-    // began while it waited for the guest.
-    let f = |e: &mut Entry<'_>, index: u32, user: u64| {
-        if !ticks && cb.guest.is_ending() {
-            return Err(cb.guest.disabled());
-        }
-        f(e, index, user)
-    };
-    if !ticks && cb.guest.is_ending() {
-        return Err(cb.guest.disabled());
+    if !ticks {
+        return background_task(user, &cb.guest, ctx, f);
     }
-    let late = if ticks && cb.period <= OFTEN {
-        Late::Fails
-    } else {
-        Late::Waits
-    };
-    let r = callback(user, 0, (ctx, late), f);
+    let r = callback(user, 0, (ctx, Late::Fails, Order::Keeps), &f);
     if !matches!(&r, Err(fail) if fail.late) {
         return r;
+    }
+    if cb.period > OFTEN {
+        return match cb.guest.keep_task(&cb, user) {
+            Keep::Kept => Ok(()),
+            Keep::Full => callback(user, 0, (ctx, Late::Waits, Order::Keeps), &f),
+            Keep::Gone => Err(cb.guest.disabled()),
+            Keep::No => r,
+        };
     }
     if cb.period > 0 {
         cb.guest.tell_late("a repeating task of it missed a run");
@@ -742,7 +766,42 @@ pub fn task(
     if postpone(&cb, ctx, (run, retired)) {
         return Ok(());
     }
-    callback(user, 0, (ctx, Late::Waits), f)
+    callback(user, 0, (ctx, Late::Waits, Order::Keeps), f)
+}
+
+/// Runs a guest's background task, after a player who joins now ([`crate::joins`]). When its guest
+/// is going to be removed, it goes with it: the guest's other tasks have to end before.
+fn background_task(
+    user: *mut c_void,
+    guest: &Guest,
+    ctx: Ctx,
+    f: impl Fn(&mut Entry<'_>, u32, u64) -> Result<(), Fail>,
+) -> Result<(), Fail> {
+    let start = Start::now();
+    let again = Cell::new(false);
+    loop {
+        guest.let_joins_in(&start);
+        if guest.is_ending() {
+            return Err(guest.disabled());
+        }
+        again.set(false);
+        let r = callback(
+            user,
+            0,
+            (ctx, Late::Waits, Order::Keeps),
+            |e: &mut Entry<'_>, index, user| {
+                // Both may have begun while it waited for the guest.
+                again.set(!guest.is_ending() && guest.holds_back(&start));
+                if again.get() || guest.is_ending() {
+                    return Err(guest.disabled());
+                }
+                f(e, index, user)
+            },
+        );
+        if !again.get() {
+            return r;
+        }
+    }
 }
 
 /// Lets the task `cb` run once more on the owner of `ctx`, with the next tick. False when the
@@ -815,6 +874,7 @@ pub unsafe extern "C" fn drop_callback(user: *mut c_void) {
     });
     // SAFETY: made by `Cx::callback`; the host drops it once.
     let cb = unsafe { Box::from_raw(user.cast::<Callback>()) };
+    cb.guest.backlog.forget(b);
     // A registration the host refused while the guest is still in the call: the guest frees its
     // own data when the call fails.
     if !pending

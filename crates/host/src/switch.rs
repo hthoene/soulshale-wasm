@@ -169,6 +169,7 @@ impl Layer {
             (GuestStatus::Disabled, false) => {
                 g.set_status(GuestStatus::Enabled);
                 self.child_state(g.child(), child_state::ENABLED);
+                g.deliver_soon();
             }
             (GuestStatus::Enabled, true) => {
                 g.set_status(GuestStatus::Disabled);

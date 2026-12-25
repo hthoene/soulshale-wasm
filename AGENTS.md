@@ -30,7 +30,7 @@ into the plugin's repository. For WebAssembly in particular:
   See [Functions for AI agents](docs/wasm-plugins.md#functions-for-ai-agents).
 - Use `threading = "per-owner"` for frequent events; each world then has its own instance.
 - Let a background task return instead of sleeping in it: while it runs, the plugin's own events are
-  cancelled or wait (`docs/wasm-plugins.md#while-a-background-task-runs`).
+  cancelled, come later or make the server wait (`docs/wasm-plugins.md#while-a-background-task-runs`).
 - Rust plugins: `soulshale-wasm new` creates a project, `soulshale-wasm build` builds it as a
   native and as a WebAssembly plugin and lists what WebAssembly plugins do not have.
   `soulshale-wasm versions` prints the `soulshale-plugin` and `soulshale-wasm-guest` that belong

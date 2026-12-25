@@ -7,6 +7,7 @@
 //! The SDKs of other languages get what their binding generators cannot know ([`sdk`], [`go`],
 //! [`csharp`], [`java`]).
 
+pub mod backlog;
 pub mod caps;
 pub mod csharp;
 pub mod fake;
