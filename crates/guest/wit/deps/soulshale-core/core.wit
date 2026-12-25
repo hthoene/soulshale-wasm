@@ -229,7 +229,7 @@ interface host {
     take-bytes: func(slot: u32) -> list<u8>;
 
     /// Whether the plugin has a capability (`commands.watch`), such as one its manifest names in
-    /// `optional-permissions`. Needs no capability itself. A layer up to 0.1.4 does not load a
+    /// `optional-permissions`. Needs no capability itself. A layer up to 0.1.5 does not load a
     /// plugin that imports this.
     granted: func(capability: string) -> bool;
 

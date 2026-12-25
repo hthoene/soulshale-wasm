@@ -6,36 +6,37 @@
 //     soulshale:ai@2.3.0
 //     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:blocks@2.19.0
+//     soulshale:events@2.92.0
+//     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
-//     soulshale:chunks@2.13.0
-//     soulshale:players@2.33.0
+//     soulshale:chunks@2.16.0
+//     soulshale:players@2.35.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.15.0
+//     soulshale:commands@2.16.0
 //     soulshale:data@2.13.0
-//     soulshale:entities@2.35.0
-//     soulshale:events@2.87.0
+//     soulshale:entities@2.38.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:interop@2.2.0
 //     soulshale:network@2.7.0
 //     soulshale:services@2.3.0
-//     soulshale:slots@2.16.0
-//     soulshale:lifecycle@2.2.0
+//     soulshale:slots@2.18.0
+//     soulshale:lifecycle@2.3.0
 //     soulshale:scoreboard@2.1.0
-//     soulshale:server@2.15.0
-//     soulshale:worlds@2.25.0
+//     soulshale:server@2.18.0
+//     soulshale:worlds@2.28.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.15.0
 //     soulshale:menu-targets@2.2.0
 //     soulshale:menu-storage@2.1.0
-//     soulshale:recipes@2.4.0
+//     soulshale:recipes@2.5.0
 //     soulshale:scheduler@2.3.0
 //     soulshale:loot@2.0.0
 //     soulshale:raids@2.0.0
 //     soulshale:maps@2.0.0
+//     soulshale:worldgen@2.2.0
 //     soulshale:structures@2.1.0
 //     soulshale:trim@2.2.0
-//     soulshale:translations@2.0.0
+//     soulshale:translations@2.2.0
 //     soulshale:guest
 
 package soulshale_events_api
@@ -1002,6 +1003,73 @@ type EditBookEvent struct {
 	// Replaces the new book (one stack: its pages and title count; its item type is
 	// kept).
 	BookOut uint32
+}
+
+// Since 1.88. Who and what is behind a bulk edit: what `write_as` and `write_as_queued`
+// of `soulshale.chunks` and `set_box_as` of `soulshale.blocks` take. The server passes
+// it on in `BlocksEditedEvent` and keeps nothing of it.
+type EditSource struct {
+	// One of `edit_cause`.
+	Cause uint32
+	// The edit, chosen by the plugin: the same id in every call of one edit, also in
+	// other worlds; `Uuid::NIL` for none.
+	Id soulshale_core_types.Uuid
+	// The player it is made for; `Uuid::NIL` for none. The plugin's word, unchecked.
+	Player soulshale_core_types.Uuid
+	// For `UNDO`, `REDO` and `ROLLBACK` the edit it is about; `Uuid::NIL` otherwise.
+	Of soulshale_core_types.Uuid
+	// What people read in a log, such as the command: at most
+	// `edit_limits::MAX_LABEL` bytes without control characters.
+	Label string
+}
+
+// Since 1.88. A chunk of a `BlocksEditedEvent`.
+type EditedChunk struct {
+	// Chunk X.
+	X int32
+	// Chunk Z.
+	Z int32
+	// The Ys of the sections the call wrote, in ascending order: those it had blocks,
+	// biomes or block entity data for. Not all of them have to differ.
+	Sections []int32
+	// The chunk right before the call changed it, with the block entities it had in
+	// `sections` (those of other sections may be missing: compare only `sections`). A
+	// capture lent for the handler, on the thread it runs on: `capture_read` of
+	// `soulshale.chunks` reads it at once and `capture_share` keeps it; every other
+	// call, and every call after the handler, answers `status::NOT_FOUND`.
+	// `capture_nbt` refuses a shared one (`status::UNSUPPORTED`):
+	// it is no whole chunk to restore.
+	Before uint64
+}
+
+// `BLOCKS_EDITED`. Since 1.88.
+type BlocksEditedEvent struct {
+	// Header (not cancellable).
+	Header soulshale_core_types.EventHeader
+	// The world.
+	World soulshale_core_types.WorldHandle
+	// Counts the events of this kind in the world, from 1 when it loads. After a jump
+	// the handler missed events: its plugin could not be called, or its own edit fired
+	// one and it is not subscribed with `NESTED`. Nothing is counted while no handler
+	// is armed.
+	Number uint64
+	// The id of the plugin that made the call, set by the server. The fields from
+	// `cause` to `label` are what that plugin says, unchecked.
+	Plugin string
+	// One of `edit_cause`.
+	Cause uint32
+	// The edit (`EditSource::id`); `Uuid::NIL` for a call that named none.
+	Edit soulshale_core_types.Uuid
+	// The player the plugin says it is made for (`EditSource::player`);
+	// `Uuid::NIL` for none. The server does not check it.
+	ClaimedPlayer soulshale_core_types.Uuid
+	// The edit an undo, redo or rollback is about; `Uuid::NIL` for none.
+	Of soulshale_core_types.Uuid
+	// What the plugin calls the edit; may be empty.
+	Label string
+	// The chunks in which the call changed something, at most
+	// `edit_limits::MAX_CHUNKS`.
+	Chunks []EditedChunk
 }
 
 // `PLAYER_EGG_THROW`. Since 1.3.
@@ -3457,7 +3525,22 @@ type WorldLoadEvent struct {
 	Save bool
 }
 
-//go:wasmimport soulshale:events/api@2.87.0 subscribe
+// Since 1.90. `WORLD_SNAPSHOT_FINISH`.
+type WorldSnapshotEvent struct {
+	// Header (not cancellable).
+	Header soulshale_core_types.EventHeader
+	// The dimension key of the world that was copied.
+	Dimension string
+	// The name of the copy, as given to `worlds.snapshot`: `worlds.create` opens it.
+	Name string
+	// Whether the copy is there, complete.
+	Ok bool
+	// Why there is none, in English, for a log or an administrator; the wording may
+	// change. Empty when `ok`.
+	Reason string
+}
+
+//go:wasmimport soulshale:events/api@2.92.0 subscribe
 func wasm_import_subscribe(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 int64, arg6 uintptr)
 
 func Subscribe(spec SubscribeSpec) witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -3483,7 +3566,7 @@ func Subscribe(spec SubscribeSpec) witTypes.Result[uint64, soulshale_core_types.
 
 }
 
-//go:wasmimport soulshale:events/api@2.87.0 unsubscribe
+//go:wasmimport soulshale:events/api@2.92.0 unsubscribe
 func wasm_import_unsubscribe(arg0 int64, arg1 uintptr)
 
 func Unsubscribe(handler uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -3509,7 +3592,7 @@ func Unsubscribe(handler uint64) witTypes.Result[witTypes.Unit, soulshale_core_t
 
 }
 
-//go:wasmimport soulshale:events/api@2.87.0 kind-of
+//go:wasmimport soulshale:events/api@2.92.0 kind-of
 func wasm_import_kind_of(arg0 uintptr, arg1 uint32, arg2 uintptr)
 
 func KindOf(name string) witTypes.Result[uint32, soulshale_core_types.Error] {
@@ -3537,7 +3620,7 @@ func KindOf(name string) witTypes.Result[uint32, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:events/api@2.87.0 fire
+//go:wasmimport soulshale:events/api@2.92.0 fire
 func wasm_import_fire(arg0 int32, arg1 int32, arg2 uintptr, arg3 uint32, arg4 uintptr)
 
 func Fire(ctx bool, kind uint32, data []uint8) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -3571,7 +3654,7 @@ func Fire(ctx bool, kind uint32, data []uint8) witTypes.Result[bool, soulshale_c
 
 }
 
-//go:wasmimport soulshale:events/api@2.87.0 fired-kinds
+//go:wasmimport soulshale:events/api@2.92.0 fired-kinds
 func wasm_import_fired_kinds(arg0 uintptr)
 
 func FiredKinds() witTypes.Result[[]uint32, soulshale_core_types.Error] {
@@ -3598,7 +3681,7 @@ func FiredKinds() witTypes.Result[[]uint32, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:events/api@2.87.0 take-stages
+//go:wasmimport soulshale:events/api@2.92.0 take-stages
 func wasm_import_take_stages(arg0 int32, arg1 uintptr)
 
 func TakeStages(ctx bool) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -3630,7 +3713,7 @@ func TakeStages(ctx bool) witTypes.Result[bool, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:events/api@2.87.0 fire-voice
+//go:wasmimport soulshale:events/api@2.92.0 fire-voice
 func wasm_import_fire_voice(arg0 int32, arg1 int64, arg2 int64, arg3 int32, arg4 uintptr)
 
 func FireVoice(kind uint32, player soulshale_core_types.Uuid, whispering bool) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -3662,7 +3745,7 @@ func FireVoice(kind uint32, player soulshale_core_types.Uuid, whispering bool) w
 
 }
 
-//go:wasmimport soulshale:events/api@2.87.0 set-armed
+//go:wasmimport soulshale:events/api@2.92.0 set-armed
 func wasm_import_set_armed(arg0 int64, arg1 int32, arg2 uintptr)
 
 func SetArmed(handler uint64, armed bool) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -3694,7 +3777,7 @@ func SetArmed(handler uint64, armed bool) witTypes.Result[witTypes.Unit, soulsha
 
 }
 
-//go:wasmimport soulshale:events/api@2.87.0 publish
+//go:wasmimport soulshale:events/api@2.92.0 publish
 func wasm_import_publish(arg0 int32, arg1 int32, arg2 int32, arg3 uintptr, arg4 uint32, arg5 uintptr)
 
 func Publish(ctx bool, identity uint32, kind uint32, data []uint8) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -3728,7 +3811,7 @@ func Publish(ctx bool, identity uint32, kind uint32, data []uint8) witTypes.Resu
 
 }
 
-//go:wasmimport soulshale:events/api@2.87.0 has-handlers
+//go:wasmimport soulshale:events/api@2.92.0 has-handlers
 func wasm_import_has_handlers(arg0 int32, arg1 uintptr)
 
 func HasHandlers(kind uint32) witTypes.Result[bool, soulshale_core_types.Error] {

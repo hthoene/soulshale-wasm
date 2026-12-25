@@ -1913,3 +1913,68 @@ func soulshale:entities/api/remove-unloaded func(world: world-handle, entity: uu
 func soulshale:chunks/api/keep-loaded func(world: world-handle, x: s32, z: s32, ticks: u32) -> result<_, error>
 func soulshale:interop/api/must-not-wait func() -> result<bool, error>
 func soulshale:core/host/granted func(capability: string) -> bool
+event blocks-edited-event
+event world-snapshot-event
+func soulshale:guest/callbacks/on-blocks-edited-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-world-snapshot-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/event-changes/changed-blocks-edited-event func(event: blocks-edited-event)
+func soulshale:guest/event-changes/changed-world-snapshot-event func(event: world-snapshot-event)
+func soulshale:guest/later-fields/difficulty-event-program func() -> result<u64, error>
+func soulshale:guest/later-fields/set-difficulty-event-program func(value: u64) -> result<_, error>
+func soulshale:guest/later-fields/game-rule-event-program func() -> result<u64, error>
+func soulshale:guest/later-fields/set-game-rule-event-program func(value: u64) -> result<_, error>
+func soulshale:guest/later-fields/backup-event-reason func() -> result<string, error>
+record soulshale:lifecycle/plugin-status kind: u32, state: u32, id: string, key: string, name: string, version: string, group: string, reason: string, file: string
+func soulshale:lifecycle/api/all-plugins func() -> result<list<plugin-status>, error>
+record soulshale:events/blocks-edited-event header: event-header, world: world-handle, number: u64, plugin: string, cause: u32, edit: uuid, claimed-player: uuid, of: uuid, label: string, chunks: list<edited-chunk>
+record soulshale:events/edit-source cause: u32, id: uuid, player: uuid, of: uuid, label: string
+record soulshale:events/edited-chunk x: s32, z: s32, sections: list<s32>, before: u64
+record soulshale:events/world-snapshot-event header: event-header, dimension: string, name: string, ok: bool, reason: string
+func soulshale:commands/api/sender-name func(sender: u64) -> result<string, error>
+record soulshale:players/respawn-point-record dimension: string, pos: block-pos, yaw: f32, pitch: f32, forced: bool
+func soulshale:players/api/respawn-point func(player: uuid) -> result<list<respawn-point-record>, error>
+func soulshale:players/api/set-respawn-point func(player: uuid, point: respawn-point-record) -> result<_, error>
+func soulshale:players/api/clear-respawn-point func(player: uuid) -> result<_, error>
+func soulshale:players/api/locale func(player: uuid) -> result<string, error>
+record soulshale:server/planned-restart-record seconds: u32, running: bool, reason: string
+func soulshale:server/api/pause-when-empty func() -> result<s32, error>
+func soulshale:server/api/planned-restart func() -> result<list<planned-restart-record>, error>
+func soulshale:server/api/access-set-with-expires func(entry: access-entry, add: bool, entry-expires: s64) -> result<_, error>
+func soulshale:server/api/access-set-with-source func(entry: access-entry, add: bool, entry-expires: s64, entry-source: string) -> result<_, error>
+func soulshale:server/api/access-set-with-created func(entry: access-entry, add: bool, entry-expires: s64, entry-source: string, entry-created: s64) -> result<_, error>
+func soulshale:server/api/access-write-with-expires func(entry: access-entry, add: bool, entry-expires: s64) -> result<_, error>
+func soulshale:server/api/access-write-with-source func(entry: access-entry, add: bool, entry-expires: s64, entry-source: string) -> result<_, error>
+func soulshale:server/api/access-write-with-created func(entry: access-entry, add: bool, entry-expires: s64, entry-source: string, entry-created: s64) -> result<_, error>
+func soulshale:entities/api/open-unloaded func(world: world-handle, entity: uuid) -> result<bool, error>
+func soulshale:entities/api/close-unloaded func(world: world-handle, entity: uuid) -> result<_, error>
+func soulshale:entities/api/move-to func(entity: uuid, to: location-record, flags: u32) -> result<_, error>
+func soulshale:worlds/api/snapshot func(world: world-handle, name: string) -> result<_, error>
+func soulshale:worlds/api/move-world func(name: string, to: string) -> result<_, error>
+func soulshale:worlds/api/create-with-generator-settings func(spec: world-create, spec-generator-settings: string) -> result<world-handle, error>
+func soulshale:worlds/api/open-with-generator-settings func(spec: world-create, spec-generator-settings: string) -> result<world-handle, error>
+func soulshale:blocks/api/set-box-as func(world: world-handle, area: block-box, states: list<u32>, mode: u32, source: edit-source) -> result<u64, error>
+func soulshale:chunks/api/write-as func(world: world-handle, data: chunk-data, source: edit-source) -> result<chunk-data, error>
+func soulshale:chunks/api/write-as-queued func(world: world-handle, data: chunk-data, source: edit-source) -> result<chunk-data, error>
+func soulshale:chunks/api/capture-share func(capture: u64) -> result<u64, error>
+func soulshale:chunks/api/save-mark func(world: world-handle) -> result<u64, error>
+func soulshale:chunks/api/on-disk-since func(world: world-handle, mark: u64, chunks: list<s64>, out: u32) -> result<list<bool>, error>
+func soulshale:chunks/api/save-from-first-change func(world: world-handle, x: s32, z: s32) -> result<bool, error>
+record soulshale:recipes/recipe-with-incomplete recipe: recipe, incomplete: bool
+func soulshale:recipes/api/info-with-incomplete func(key: string) -> result<list<recipe-with-incomplete>, error>
+func soulshale:recipes/api/add-with-incomplete func(recipe: recipe, recipe-incomplete: bool) -> result<bool, error>
+record soulshale:worldgen/area-feature-record flags: u32, feature: string, origin: block-pos, seed: s64, block-entities-out: u32, entities-out: u32
+record soulshale:worldgen/area-progress done: u32, total: u32
+record soulshale:worldgen/area-spec x: s32, z: s32, width: u32, depth: u32, flags: u32, seed: s64
+record soulshale:worldgen/area-update kind: u32, pos: block-pos
+func soulshale:worldgen/api/area-open func(world: world-handle, spec: area-spec) -> result<u64, error>
+func soulshale:worldgen/api/area-generate func(area: u64, max-ms: u32) -> result<area-progress, error>
+func soulshale:worldgen/api/area-read func(area: u64, data: chunk-data) -> result<chunk-data, error>
+func soulshale:worldgen/api/area-updates func(area: u64, x: s32, z: s32) -> result<list<area-update>, error>
+func soulshale:worldgen/api/area-entities func(area: u64, x: s32, z: s32) -> result<list<u8>, error>
+func soulshale:worldgen/api/area-release func(area: u64) -> result<_, error>
+func soulshale:worldgen/api/area-copy func(world: world-handle, spec: area-spec) -> result<u64, error>
+func soulshale:worldgen/api/area-feature func(area: u64, spec: area-feature-record) -> result<list<feature-block>, error>
+record soulshale:translations/found-pattern pattern: string, locale: string
+func soulshale:translations/api/vanilla func(key: string) -> result<string, error>
+func soulshale:translations/api/plain func(text: text) -> result<string, error>
+func soulshale:translations/api/find func(key: string, locale: string) -> result<list<found-pattern>, error>

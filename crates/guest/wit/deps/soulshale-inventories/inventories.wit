@@ -140,9 +140,12 @@ interface api {
     slot: func(holder: uuid, slot: string) -> result<u64, error>;
 
     /// Puts a copy of a stack into a slot of an entity (`item_stack::EMPTY` clears it).
+    /// What a dead player gets into its inventory is gone after the respawn, as with `give`.
     set-slot: func(holder: uuid, slot: string, stack: u64) -> result<_, error>;
 
-    /// Gives a player a copy of a stack as `/give` does (what does not fit drops).
+    /// Gives a player a copy of a stack as `/give` does (what does not fit drops). What a
+    /// dead player gets is gone after the respawn, unless it keeps its inventory: check the
+    /// health first, or wait for `PLAYER_RESPAWN`.
     give: func(player: uuid, stack: u64) -> result<_, error>;
 
     /// Opens a plugin menu for a player (its old menu closes) and writes the container id.
@@ -348,7 +351,7 @@ interface api {
     /// Since 1.15. `set_slot` with the stack that lies there, only changed
     /// (Bukkit's `ItemStack.setAmount` of a stack in an inventory): an item use that runs
     /// eats, shoots with or wears the changed stack. `set_slot` puts another stack there,
-    /// which such a use leaves alone.
+    /// which such a use leaves alone. For a dead player as `set_slot`.
     change-slot: func(holder: uuid, slot: string, stack: u64) -> result<_, error>;
 
     /// `open-menu` with fields the server added to `spec` later:

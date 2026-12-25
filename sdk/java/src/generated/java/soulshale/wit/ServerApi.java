@@ -61,6 +61,36 @@ public final class ServerApi {
     }
 
     /**
+     * Since 1.16. What `planned_restart` reports.
+     */
+    public static final class PlannedRestartRecord {
+        /**
+         * The seconds left, rounded up; 0 when it is due with the next tick or `running`.
+         */
+        public int seconds;
+        /**
+         * The countdown is over and the server stops for the restart: nothing cancels it
+         * any more.
+         */
+        public boolean running;
+        /**
+         * The reason; empty for none.
+         */
+        public String reason;
+
+        /** A record of zero values. */
+        public PlannedRestartRecord() {
+        }
+
+        /** A record of these values. */
+        public PlannedRestartRecord(int seconds, boolean running, String reason) {
+            this.seconds = seconds;
+            this.running = running;
+            this.reason = reason;
+        }
+    }
+
+    /**
      * Since 1.12. What `resources` reports: the memory and CPU use of the server process.
      * -1 in a field: not available (the platform does not tell, or no reading yet).
      */
@@ -263,7 +293,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.15.0", name = "stats")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "stats")
     private static native void stats$(int p0);
 
     /**
@@ -302,7 +332,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.15.0", name = "set-motd")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "set-motd")
     private static native void setMotd$(int p0, int p1, int p2, int p3);
 
     /**
@@ -332,7 +362,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.15.0", name = "broadcast")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "broadcast")
     private static native void broadcast$(int p0, int p1, int p2, int p3);
 
     /**
@@ -359,7 +389,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.15.0", name = "access-set")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "access-set")
     private static native void accessSet$(int p0, long p1, long p2, int p3, int p4, int p5, int p6, int p7, int p8);
 
     /**
@@ -390,11 +420,12 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.15.0", name = "access-get")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "access-get")
     private static native void accessGet$(int p0, long p1, long p2, int p3, int p4, int p5);
 
     /**
-     * Whether a player (or address) is on an access list (0 or 1).
+     * Whether a player (or address) is on an access list (0 or 1). Since 1.17 a ban that is
+     * over does not count.
      */
     public static boolean accessGet(int list, soulshale.wit.CoreTypes.Uuid player, String name) {
         long m = soulshale.internal.Canon.mark();
@@ -419,11 +450,12 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.15.0", name = "access-list")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "access-list")
     private static native void accessList$(int p0, int p1);
 
     /**
-     * The players on an access list (not `IP_BAN` and `WHITELIST_ON`).
+     * The players on an access list (not `IP_BAN` and `WHITELIST_ON`), since 1.17 without
+     * bans that are over.
      */
     public static java.util.List<soulshale.wit.CoreTypes.Uuid> accessList(int list) {
         long m = soulshale.internal.Canon.mark();
@@ -457,7 +489,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.15.0", name = "tick-state")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "tick-state")
     private static native void tickState$(int p0);
 
     /**
@@ -484,7 +516,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.15.0", name = "set-pause-allowed")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "set-pause-allowed")
     private static native void setPauseAllowed$(int p0, int p1);
 
     /**
@@ -511,7 +543,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.15.0", name = "save-players")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "save-players")
     private static native void savePlayers$(int p0);
 
     /**
@@ -537,7 +569,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.15.0", name = "whitelist-enforced")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "whitelist-enforced")
     private static native void whitelistEnforced$(int p0);
 
     /**
@@ -565,7 +597,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.15.0", name = "set-whitelist-enforced")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "set-whitelist-enforced")
     private static native void setWhitelistEnforced$(int p0, int p1);
 
     /**
@@ -591,7 +623,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.15.0", name = "spawn-protection")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "spawn-protection")
     private static native void spawnProtection$(int p0);
 
     /**
@@ -618,7 +650,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.15.0", name = "set-spawn-protection")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "set-spawn-protection")
     private static native void setSpawnProtection$(int p0, int p1);
 
     /**
@@ -644,7 +676,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.15.0", name = "respawn-world")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "respawn-world")
     private static native void respawnWorld$(int p0);
 
     /**
@@ -677,7 +709,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.15.0", name = "maintenance")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "maintenance")
     private static native void maintenance$(int p0);
 
     /**
@@ -705,7 +737,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.15.0", name = "set-maintenance")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "set-maintenance")
     private static native void setMaintenance$(int p0, int p1, int p2, int p3);
 
     /**
@@ -733,7 +765,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.15.0", name = "schedule-restart")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "schedule-restart")
     private static native void scheduleRestart$(int p0, int p1, int p2, int p3);
 
     /**
@@ -763,7 +795,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.15.0", name = "cancel-restart")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "cancel-restart")
     private static native void cancelRestart$(int p0);
 
     /**
@@ -790,7 +822,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.15.0", name = "start-backup")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "start-backup")
     private static native void startBackup$(int p0);
 
     /**
@@ -817,7 +849,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.15.0", name = "start-pregen")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "start-pregen")
     private static native void startPregen$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -846,7 +878,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.15.0", name = "cancel-pregen")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "cancel-pregen")
     private static native void cancelPregen$(int p0, int p1, int p2);
 
     /**
@@ -873,7 +905,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.15.0", name = "tick-times")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "tick-times")
     private static native void tickTimes$(int p0);
 
     /**
@@ -909,7 +941,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.15.0", name = "set-max-players")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "set-max-players")
     private static native void setMaxPlayers$(int p0, int p1);
 
     /**
@@ -936,7 +968,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.15.0", name = "set-pause-when-empty")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "set-pause-when-empty")
     private static native void setPauseWhenEmpty$(int p0, int p1);
 
     /**
@@ -962,7 +994,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.15.0", name = "set-respawn-world")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "set-respawn-world")
     private static native void setRespawnWorld$(int p0, int p1, int p2);
 
     /**
@@ -988,7 +1020,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.15.0", name = "update-resources")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "update-resources")
     private static native void updateResources$(int p0);
 
     /**
@@ -1014,7 +1046,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.15.0", name = "next-entity-id")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "next-entity-id")
     private static native void nextEntityId$(int p0);
 
     /**
@@ -1042,7 +1074,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.15.0", name = "frozen-ticks-to-run")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "frozen-ticks-to-run")
     private static native void frozenTicksToRun$(int p0);
 
     /**
@@ -1070,7 +1102,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.15.0", name = "ban-entries")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "ban-entries")
     private static native void banEntries$(int p0, int p1);
 
     /**
@@ -1104,7 +1136,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.15.0", name = "idle-timeout")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "idle-timeout")
     private static native void idleTimeout$(int p0);
 
     /**
@@ -1131,7 +1163,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.15.0", name = "default-game-mode")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "default-game-mode")
     private static native void defaultGameMode$(int p0);
 
     /**
@@ -1158,7 +1190,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.15.0", name = "request-sprint")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "request-sprint")
     private static native void requestSprint$(int p0, int p1);
 
     /**
@@ -1185,7 +1217,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.15.0", name = "save-players-now")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "save-players-now")
     private static native void savePlayersNow$(int p0);
 
     /**
@@ -1211,7 +1243,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.15.0", name = "tick-window")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "tick-window")
     private static native void tickWindow$(int p0, double p1, int p2);
 
     /**
@@ -1256,7 +1288,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.15.0", name = "version")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "version")
     private static native void version$(int p0);
 
     /**
@@ -1300,7 +1332,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.15.0", name = "motd")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "motd")
     private static native void motd$(int p0);
 
     /**
@@ -1330,7 +1362,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.15.0", name = "resources")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "resources")
     private static native void resources$(int p0);
 
     /**
@@ -1369,7 +1401,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.15.0", name = "set-setting")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "set-setting")
     private static native void setSetting$(int p0, int p1, int p2);
 
     /**
@@ -1398,7 +1430,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.15.0", name = "access-write")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "access-write")
     private static native void accessWrite$(int p0, long p1, long p2, int p3, int p4, int p5, int p6, int p7, int p8);
 
     /**
@@ -1429,7 +1461,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.15.0", name = "reload-whitelist")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "reload-whitelist")
     private static native void reloadWhitelist$(int p0);
 
     /**
@@ -1455,7 +1487,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.15.0", name = "utc-offset")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "utc-offset")
     private static native void utcOffset$(long p0, int p1);
 
     /**
@@ -1486,7 +1518,7 @@ public final class ServerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:server/api@2.15.0", name = "uptime")
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "uptime")
     private static native void uptime$(int p0);
 
     /**
@@ -1510,6 +1542,330 @@ public final class ServerApi {
             }
             int t8 = t1 + 8;
             return org.teavm.interop.Address.fromInt(t8).getLong();
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "pause-when-empty")
+    private static native void pauseWhenEmpty$(int p0);
+
+    /**
+     * Since 1.16. The seconds without players after which the server pauses, as they hold
+     * now: what `Server::set_pause_when_empty` set last, at once, else
+     * `pause-when-empty-seconds`; 0 or less: never. A plugin that forbids the pause
+     * (`Server::set_pause_allowed`) does not change the number.
+     */
+    public static int pauseWhenEmpty() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            pauseWhenEmpty$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return org.teavm.interop.Address.fromInt(t8).getInt();
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "planned-restart")
+    private static native void plannedRestart$(int p0);
+
+    /**
+     * Since 1.16. The restart that is planned (one element), by whomever: a plugin, a
+     * command, `restart.schedule` or a scheduled task. None: no restart is planned, also
+     * after it was cancelled. One stays there with `running` while the server stops for it.
+     * What `Server::schedule_restart` and `Server::cancel_restart` ask for shows once
+     * it applies, with the next tick.
+     */
+    public static java.util.List<soulshale.wit.ServerApi.PlannedRestartRecord> plannedRestart() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            plannedRestart$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            int t9 = org.teavm.interop.Address.fromInt(t8).getInt();
+            int t10 = soulshale.internal.Canon.count(org.teavm.interop.Address.fromInt(t8 + 4).getInt());
+            java.util.ArrayList<soulshale.wit.ServerApi.PlannedRestartRecord> t11 = new java.util.ArrayList<>(t10);
+            for (int t12 = 0; t12 < t10; t12++) {
+                int t13 = t9 + t12 * 16;
+                int t14 = t13 + 0;
+                int t15 = org.teavm.interop.Address.fromInt(t14).getInt();
+                int t16 = t13 + 4;
+                boolean t17 = (org.teavm.interop.Address.fromInt(t16).getByte() != 0);
+                int t18 = t13 + 8;
+                String t19 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t18).getInt(), org.teavm.interop.Address.fromInt(t18 + 4).getInt());
+                t11.add(new soulshale.wit.ServerApi.PlannedRestartRecord(t15, t17, t19));
+            }
+            return t11;
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "access-set-with-expires")
+    private static native void accessSetWithExpires$(int p0, long p1, long p2, int p3, int p4, int p5, int p6, int p7, long p8, int p9);
+
+    /**
+     * `access-set` with fields the server added to `entry` later:
+     *
+     * `entry-expires`:
+     * Since 1.17 (a smaller record has none). When a ban ends, in milliseconds since the
+     * Unix epoch, rounded up to a whole second; 0: never. The player or address may join
+     * again from then on without anybody lifting the ban. A ban that is over already is
+     * written, but kicks nobody. `status::INVALID_ARGUMENT` when negative or after
+     * the year 9999.
+     */
+    public static void accessSetWithExpires(soulshale.wit.ServerApi.AccessEntry entry, boolean add, long entryExpires) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.string(entry.name);
+            int t2 = soulshale.internal.Canon.length;
+            int t3 = soulshale.internal.Canon.string(entry.reason);
+            int t4 = soulshale.internal.Canon.length;
+            int t5 = soulshale.internal.Canon.alloc(16, 4);
+            accessSetWithExpires$(entry.list, entry.player.hi, entry.player.lo, t1, t2, t3, t4, (add ? 1 : 0), entryExpires, t5);
+            if (org.teavm.interop.Address.fromInt(t5).getByte() != 0) {
+                int t6 = t5 + 4;
+                int t7 = t6 + 0;
+                int t8 = org.teavm.interop.Address.fromInt(t7).getInt();
+                int t9 = t6 + 4;
+                String t10 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t9).getInt(), org.teavm.interop.Address.fromInt(t9 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t11 = new soulshale.wit.CoreTypes.Error(t8, t10);
+                throw new soulshale.SoulshaleException(t11.code, t11.message);
+            }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "access-set-with-source")
+    private static native void accessSetWithSource$(int p0, long p1, long p2, int p3, int p4, int p5, int p6, int p7, long p8, int p9, int p10, int p11);
+
+    /**
+     * `access-set` with fields the server added to `entry` later:
+     *
+     * `entry-expires`:
+     * Since 1.17 (a smaller record has none). When a ban ends, in milliseconds since the
+     * Unix epoch, rounded up to a whole second; 0: never. The player or address may join
+     * again from then on without anybody lifting the ban. A ban that is over already is
+     * written, but kicks nobody. `status::INVALID_ARGUMENT` when negative or after
+     * the year 9999.
+     *
+     * `entry-source`:
+     * Since 1.17 (a smaller record has none). Who banned, as `/banlist` shows it; empty:
+     * `Server`.
+     */
+    public static void accessSetWithSource(soulshale.wit.ServerApi.AccessEntry entry, boolean add, long entryExpires, String entrySource) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.string(entry.name);
+            int t2 = soulshale.internal.Canon.length;
+            int t3 = soulshale.internal.Canon.string(entry.reason);
+            int t4 = soulshale.internal.Canon.length;
+            int t5 = soulshale.internal.Canon.string(entrySource);
+            int t6 = soulshale.internal.Canon.length;
+            int t7 = soulshale.internal.Canon.alloc(16, 4);
+            accessSetWithSource$(entry.list, entry.player.hi, entry.player.lo, t1, t2, t3, t4, (add ? 1 : 0), entryExpires, t5, t6, t7);
+            if (org.teavm.interop.Address.fromInt(t7).getByte() != 0) {
+                int t8 = t7 + 4;
+                int t9 = t8 + 0;
+                int t10 = org.teavm.interop.Address.fromInt(t9).getInt();
+                int t11 = t8 + 4;
+                String t12 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t11).getInt(), org.teavm.interop.Address.fromInt(t11 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t13 = new soulshale.wit.CoreTypes.Error(t10, t12);
+                throw new soulshale.SoulshaleException(t13.code, t13.message);
+            }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "access-set-with-created")
+    private static native void accessSetWithCreated$(int p0, long p1, long p2, int p3, int p4, int p5, int p6, int p7, long p8, int p9, int p10, long p11, int p12);
+
+    /**
+     * `access-set` with fields the server added to `entry` later:
+     *
+     * `entry-expires`:
+     * Since 1.17 (a smaller record has none). When a ban ends, in milliseconds since the
+     * Unix epoch, rounded up to a whole second; 0: never. The player or address may join
+     * again from then on without anybody lifting the ban. A ban that is over already is
+     * written, but kicks nobody. `status::INVALID_ARGUMENT` when negative or after
+     * the year 9999.
+     *
+     * `entry-source`:
+     * Since 1.17 (a smaller record has none). Who banned, as `/banlist` shows it; empty:
+     * `Server`.
+     *
+     * `entry-created`:
+     * Since 1.18 (a smaller record has none). When the ban was made, in milliseconds since
+     * the Unix epoch and with the limits of `expires`; 0: now. For a changed ban that
+     * keeps its date.
+     */
+    public static void accessSetWithCreated(soulshale.wit.ServerApi.AccessEntry entry, boolean add, long entryExpires, String entrySource, long entryCreated) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.string(entry.name);
+            int t2 = soulshale.internal.Canon.length;
+            int t3 = soulshale.internal.Canon.string(entry.reason);
+            int t4 = soulshale.internal.Canon.length;
+            int t5 = soulshale.internal.Canon.string(entrySource);
+            int t6 = soulshale.internal.Canon.length;
+            int t7 = soulshale.internal.Canon.alloc(16, 4);
+            accessSetWithCreated$(entry.list, entry.player.hi, entry.player.lo, t1, t2, t3, t4, (add ? 1 : 0), entryExpires, t5, t6, entryCreated, t7);
+            if (org.teavm.interop.Address.fromInt(t7).getByte() != 0) {
+                int t8 = t7 + 4;
+                int t9 = t8 + 0;
+                int t10 = org.teavm.interop.Address.fromInt(t9).getInt();
+                int t11 = t8 + 4;
+                String t12 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t11).getInt(), org.teavm.interop.Address.fromInt(t11 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t13 = new soulshale.wit.CoreTypes.Error(t10, t12);
+                throw new soulshale.SoulshaleException(t13.code, t13.message);
+            }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "access-write-with-expires")
+    private static native void accessWriteWithExpires$(int p0, long p1, long p2, int p3, int p4, int p5, int p6, int p7, long p8, int p9);
+
+    /**
+     * `access-write` with fields the server added to `entry` later:
+     *
+     * `entry-expires`:
+     * Since 1.17 (a smaller record has none). When a ban ends, in milliseconds since the
+     * Unix epoch, rounded up to a whole second; 0: never. The player or address may join
+     * again from then on without anybody lifting the ban. A ban that is over already is
+     * written, but kicks nobody. `status::INVALID_ARGUMENT` when negative or after
+     * the year 9999.
+     */
+    public static void accessWriteWithExpires(soulshale.wit.ServerApi.AccessEntry entry, boolean add, long entryExpires) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.string(entry.name);
+            int t2 = soulshale.internal.Canon.length;
+            int t3 = soulshale.internal.Canon.string(entry.reason);
+            int t4 = soulshale.internal.Canon.length;
+            int t5 = soulshale.internal.Canon.alloc(16, 4);
+            accessWriteWithExpires$(entry.list, entry.player.hi, entry.player.lo, t1, t2, t3, t4, (add ? 1 : 0), entryExpires, t5);
+            if (org.teavm.interop.Address.fromInt(t5).getByte() != 0) {
+                int t6 = t5 + 4;
+                int t7 = t6 + 0;
+                int t8 = org.teavm.interop.Address.fromInt(t7).getInt();
+                int t9 = t6 + 4;
+                String t10 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t9).getInt(), org.teavm.interop.Address.fromInt(t9 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t11 = new soulshale.wit.CoreTypes.Error(t8, t10);
+                throw new soulshale.SoulshaleException(t11.code, t11.message);
+            }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "access-write-with-source")
+    private static native void accessWriteWithSource$(int p0, long p1, long p2, int p3, int p4, int p5, int p6, int p7, long p8, int p9, int p10, int p11);
+
+    /**
+     * `access-write` with fields the server added to `entry` later:
+     *
+     * `entry-expires`:
+     * Since 1.17 (a smaller record has none). When a ban ends, in milliseconds since the
+     * Unix epoch, rounded up to a whole second; 0: never. The player or address may join
+     * again from then on without anybody lifting the ban. A ban that is over already is
+     * written, but kicks nobody. `status::INVALID_ARGUMENT` when negative or after
+     * the year 9999.
+     *
+     * `entry-source`:
+     * Since 1.17 (a smaller record has none). Who banned, as `/banlist` shows it; empty:
+     * `Server`.
+     */
+    public static void accessWriteWithSource(soulshale.wit.ServerApi.AccessEntry entry, boolean add, long entryExpires, String entrySource) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.string(entry.name);
+            int t2 = soulshale.internal.Canon.length;
+            int t3 = soulshale.internal.Canon.string(entry.reason);
+            int t4 = soulshale.internal.Canon.length;
+            int t5 = soulshale.internal.Canon.string(entrySource);
+            int t6 = soulshale.internal.Canon.length;
+            int t7 = soulshale.internal.Canon.alloc(16, 4);
+            accessWriteWithSource$(entry.list, entry.player.hi, entry.player.lo, t1, t2, t3, t4, (add ? 1 : 0), entryExpires, t5, t6, t7);
+            if (org.teavm.interop.Address.fromInt(t7).getByte() != 0) {
+                int t8 = t7 + 4;
+                int t9 = t8 + 0;
+                int t10 = org.teavm.interop.Address.fromInt(t9).getInt();
+                int t11 = t8 + 4;
+                String t12 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t11).getInt(), org.teavm.interop.Address.fromInt(t11 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t13 = new soulshale.wit.CoreTypes.Error(t10, t12);
+                throw new soulshale.SoulshaleException(t13.code, t13.message);
+            }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:server/api@2.18.0", name = "access-write-with-created")
+    private static native void accessWriteWithCreated$(int p0, long p1, long p2, int p3, int p4, int p5, int p6, int p7, long p8, int p9, int p10, long p11, int p12);
+
+    /**
+     * `access-write` with fields the server added to `entry` later:
+     *
+     * `entry-expires`:
+     * Since 1.17 (a smaller record has none). When a ban ends, in milliseconds since the
+     * Unix epoch, rounded up to a whole second; 0: never. The player or address may join
+     * again from then on without anybody lifting the ban. A ban that is over already is
+     * written, but kicks nobody. `status::INVALID_ARGUMENT` when negative or after
+     * the year 9999.
+     *
+     * `entry-source`:
+     * Since 1.17 (a smaller record has none). Who banned, as `/banlist` shows it; empty:
+     * `Server`.
+     *
+     * `entry-created`:
+     * Since 1.18 (a smaller record has none). When the ban was made, in milliseconds since
+     * the Unix epoch and with the limits of `expires`; 0: now. For a changed ban that
+     * keeps its date.
+     */
+    public static void accessWriteWithCreated(soulshale.wit.ServerApi.AccessEntry entry, boolean add, long entryExpires, String entrySource, long entryCreated) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.string(entry.name);
+            int t2 = soulshale.internal.Canon.length;
+            int t3 = soulshale.internal.Canon.string(entry.reason);
+            int t4 = soulshale.internal.Canon.length;
+            int t5 = soulshale.internal.Canon.string(entrySource);
+            int t6 = soulshale.internal.Canon.length;
+            int t7 = soulshale.internal.Canon.alloc(16, 4);
+            accessWriteWithCreated$(entry.list, entry.player.hi, entry.player.lo, t1, t2, t3, t4, (add ? 1 : 0), entryExpires, t5, t6, entryCreated, t7);
+            if (org.teavm.interop.Address.fromInt(t7).getByte() != 0) {
+                int t8 = t7 + 4;
+                int t9 = t8 + 0;
+                int t10 = org.teavm.interop.Address.fromInt(t9).getInt();
+                int t11 = t8 + 4;
+                String t12 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t11).getInt(), org.teavm.interop.Address.fromInt(t11 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t13 = new soulshale.wit.CoreTypes.Error(t10, t12);
+                throw new soulshale.SoulshaleException(t13.code, t13.message);
+            }
         } finally {
             soulshale.internal.Canon.release(m);
         }

@@ -379,6 +379,7 @@ public final class InventoriesApi {
 
     /**
      * Puts a copy of a stack into a slot of an entity (`item_stack::EMPTY` clears it).
+     * What a dead player gets into its inventory is gone after the respawn, as with `give`.
      */
     public static void setSlot(soulshale.wit.CoreTypes.Uuid holder, String slot, long stack) {
         long m = soulshale.internal.Canon.mark();
@@ -405,7 +406,9 @@ public final class InventoriesApi {
     private static native void give$(long p0, long p1, long p2, int p3);
 
     /**
-     * Gives a player a copy of a stack as `/give` does (what does not fit drops).
+     * Gives a player a copy of a stack as `/give` does (what does not fit drops). What a
+     * dead player gets is gone after the respawn, unless it keeps its inventory: check the
+     * health first, or wait for `PLAYER_RESPAWN`.
      */
     public static void give(soulshale.wit.CoreTypes.Uuid player, long stack) {
         long m = soulshale.internal.Canon.mark();
@@ -1691,7 +1694,7 @@ public final class InventoriesApi {
      * Since 1.15. `set_slot` with the stack that lies there, only changed
      * (Bukkit's `ItemStack.setAmount` of a stack in an inventory): an item use that runs
      * eats, shoots with or wears the changed stack. `set_slot` puts another stack there,
-     * which such a use leaves alone.
+     * which such a use leaves alone. For a dead player as `set_slot`.
      */
     public static void changeSlot(soulshale.wit.CoreTypes.Uuid holder, String slot, long stack) {
         long m = soulshale.internal.Canon.mark();

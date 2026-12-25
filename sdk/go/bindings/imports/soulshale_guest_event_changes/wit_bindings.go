@@ -6,36 +6,37 @@
 //     soulshale:ai@2.3.0
 //     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:blocks@2.19.0
+//     soulshale:events@2.92.0
+//     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
-//     soulshale:chunks@2.13.0
-//     soulshale:players@2.33.0
+//     soulshale:chunks@2.16.0
+//     soulshale:players@2.35.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.15.0
+//     soulshale:commands@2.16.0
 //     soulshale:data@2.13.0
-//     soulshale:entities@2.35.0
-//     soulshale:events@2.87.0
+//     soulshale:entities@2.38.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:interop@2.2.0
 //     soulshale:network@2.7.0
 //     soulshale:services@2.3.0
-//     soulshale:slots@2.16.0
-//     soulshale:lifecycle@2.2.0
+//     soulshale:slots@2.18.0
+//     soulshale:lifecycle@2.3.0
 //     soulshale:scoreboard@2.1.0
-//     soulshale:server@2.15.0
-//     soulshale:worlds@2.25.0
+//     soulshale:server@2.18.0
+//     soulshale:worlds@2.28.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.15.0
 //     soulshale:menu-targets@2.2.0
 //     soulshale:menu-storage@2.1.0
-//     soulshale:recipes@2.4.0
+//     soulshale:recipes@2.5.0
 //     soulshale:scheduler@2.3.0
 //     soulshale:loot@2.0.0
 //     soulshale:raids@2.0.0
 //     soulshale:maps@2.0.0
+//     soulshale:worldgen@2.2.0
 //     soulshale:structures@2.1.0
 //     soulshale:trim@2.2.0
-//     soulshale:translations@2.0.0
+//     soulshale:translations@2.2.0
 //     soulshale:guest
 
 package soulshale_guest_event_changes
@@ -85,6 +86,7 @@ type BlockDropEvent = soulshale_events_api.BlockDropEvent
 type BlockExpEvent = soulshale_events_api.BlockExpEvent
 type BlockGameEvent = soulshale_events_api.BlockGameEvent
 type BlockItemEvent = soulshale_events_api.BlockItemEvent
+type BlocksEditedEvent = soulshale_events_api.BlocksEditedEvent
 type BorderEvent = soulshale_events_api.BorderEvent
 type BreakProgressEvent = soulshale_events_api.BreakProgressEvent
 type BreedEvent = soulshale_events_api.BreedEvent
@@ -264,6 +266,7 @@ type WhitelistToggleEvent = soulshale_events_api.WhitelistToggleEvent
 type WorldEvent = soulshale_events_api.WorldEvent
 type WorldFailedEvent = soulshale_events_api.WorldFailedEvent
 type WorldLoadEvent = soulshale_events_api.WorldLoadEvent
+type WorldSnapshotEvent = soulshale_events_api.WorldSnapshotEvent
 type CallReply = soulshale_interop_api.CallReply
 type FunctionCall = soulshale_interop_api.FunctionCall
 type HttpEvent = soulshale_network_api.HttpEvent
@@ -3532,5 +3535,77 @@ func ChangedWorldFailedEvent(event soulshale_events_api.WorldFailedEvent) {
 	utf80 := unsafe.Pointer(unsafe.StringData((event).Reason))
 	pinner.Pin(utf80)
 	wasm_import_changed_world_failed_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), uintptr(utf8), uint32(len((event).Dimension)), uintptr(utf80), uint32(len((event).Reason)))
+
+}
+
+//go:wasmimport soulshale:guest/event-changes changed-blocks-edited-event
+func wasm_import_changed_blocks_edited_event(arg0 uintptr)
+
+func ChangedBlocksEditedEvent(event soulshale_events_api.BlocksEditedEvent) {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (80 + 6*4), 8))
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 0)) = int32(((event).Header).Kind)
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)) = int32(((event).Header).Cancelled)
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 8)) = int32(((event).World).Index)
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 12)) = int32(((event).World).Generation)
+	*(*int64)(unsafe.Add(unsafe.Pointer(returnArea), 16)) = int64((event).Number)
+	utf8 := unsafe.Pointer(unsafe.StringData((event).Plugin))
+	pinner.Pin(utf8)
+	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (24 + 1*4))) = uint32(uint32(len((event).Plugin)))
+	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 24)) = uint32(uintptr(uintptr(utf8)))
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), (24 + 2*4))) = int32((event).Cause)
+	*(*int64)(unsafe.Add(unsafe.Pointer(returnArea), (32 + 2*4))) = int64(((event).Edit).Hi)
+	*(*int64)(unsafe.Add(unsafe.Pointer(returnArea), (40 + 2*4))) = int64(((event).Edit).Lo)
+	*(*int64)(unsafe.Add(unsafe.Pointer(returnArea), (48 + 2*4))) = int64(((event).ClaimedPlayer).Hi)
+	*(*int64)(unsafe.Add(unsafe.Pointer(returnArea), (56 + 2*4))) = int64(((event).ClaimedPlayer).Lo)
+	*(*int64)(unsafe.Add(unsafe.Pointer(returnArea), (64 + 2*4))) = int64(((event).Of).Hi)
+	*(*int64)(unsafe.Add(unsafe.Pointer(returnArea), (72 + 2*4))) = int64(((event).Of).Lo)
+	utf80 := unsafe.Pointer(unsafe.StringData((event).Label))
+	pinner.Pin(utf80)
+	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (80 + 3*4))) = uint32(uint32(len((event).Label)))
+	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (80 + 2*4))) = uint32(uintptr(uintptr(utf80)))
+	slice := (event).Chunks
+	length := uint32(len(slice))
+	result := witRuntime.Allocate(pinner, uintptr(length*(16+2*4)), 8)
+	for index, element := range slice {
+		base := unsafe.Add(result, index*(16+2*4))
+		*(*int32)(unsafe.Add(unsafe.Pointer(base), 0)) = (element).X
+		*(*int32)(unsafe.Add(unsafe.Pointer(base), 4)) = (element).Z
+		data := unsafe.Pointer(unsafe.SliceData((element).Sections))
+		pinner.Pin(data)
+		*(*uint32)(unsafe.Add(unsafe.Pointer(base), (8 + 1*4))) = uint32(uint32(len((element).Sections)))
+		*(*uint32)(unsafe.Add(unsafe.Pointer(base), 8)) = uint32(uintptr(uintptr(data)))
+		*(*int64)(unsafe.Add(unsafe.Pointer(base), (8 + 2*4))) = int64((element).Before)
+
+	}
+
+	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (80 + 5*4))) = uint32(length)
+	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (80 + 4*4))) = uint32(uintptr(uintptr(result)))
+	wasm_import_changed_blocks_edited_event(returnArea)
+
+}
+
+//go:wasmimport soulshale:guest/event-changes changed-world-snapshot-event
+func wasm_import_changed_world_snapshot_event(arg0 int32, arg1 int32, arg2 uintptr, arg3 uint32, arg4 uintptr, arg5 uint32, arg6 int32, arg7 uintptr, arg8 uint32)
+
+func ChangedWorldSnapshotEvent(event soulshale_events_api.WorldSnapshotEvent) {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	utf8 := unsafe.Pointer(unsafe.StringData((event).Dimension))
+	pinner.Pin(utf8)
+	utf80 := unsafe.Pointer(unsafe.StringData((event).Name))
+	pinner.Pin(utf80)
+	var result int32
+	if (event).Ok {
+		result = 1
+	} else {
+		result = 0
+	}
+	utf81 := unsafe.Pointer(unsafe.StringData((event).Reason))
+	pinner.Pin(utf81)
+	wasm_import_changed_world_snapshot_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), uintptr(utf8), uint32(len((event).Dimension)), uintptr(utf80), uint32(len((event).Name)), result, uintptr(utf81), uint32(len((event).Reason)))
 
 }

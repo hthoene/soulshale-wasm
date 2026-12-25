@@ -6,36 +6,37 @@
 //     soulshale:ai@2.3.0
 //     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:blocks@2.19.0
+//     soulshale:events@2.92.0
+//     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
-//     soulshale:chunks@2.13.0
-//     soulshale:players@2.33.0
+//     soulshale:chunks@2.16.0
+//     soulshale:players@2.35.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.15.0
+//     soulshale:commands@2.16.0
 //     soulshale:data@2.13.0
-//     soulshale:entities@2.35.0
-//     soulshale:events@2.87.0
+//     soulshale:entities@2.38.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:interop@2.2.0
 //     soulshale:network@2.7.0
 //     soulshale:services@2.3.0
-//     soulshale:slots@2.16.0
-//     soulshale:lifecycle@2.2.0
+//     soulshale:slots@2.18.0
+//     soulshale:lifecycle@2.3.0
 //     soulshale:scoreboard@2.1.0
-//     soulshale:server@2.15.0
-//     soulshale:worlds@2.25.0
+//     soulshale:server@2.18.0
+//     soulshale:worlds@2.28.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.15.0
 //     soulshale:menu-targets@2.2.0
 //     soulshale:menu-storage@2.1.0
-//     soulshale:recipes@2.4.0
+//     soulshale:recipes@2.5.0
 //     soulshale:scheduler@2.3.0
 //     soulshale:loot@2.0.0
 //     soulshale:raids@2.0.0
 //     soulshale:maps@2.0.0
+//     soulshale:worldgen@2.2.0
 //     soulshale:structures@2.1.0
 //     soulshale:trim@2.2.0
-//     soulshale:translations@2.0.0
+//     soulshale:translations@2.2.0
 //     soulshale:guest
 
 package soulshale_guest_callbacks
@@ -82,6 +83,7 @@ type BlockDropEvent = soulshale_events_api.BlockDropEvent
 type BlockExpEvent = soulshale_events_api.BlockExpEvent
 type BlockGameEvent = soulshale_events_api.BlockGameEvent
 type BlockItemEvent = soulshale_events_api.BlockItemEvent
+type BlocksEditedEvent = soulshale_events_api.BlocksEditedEvent
 type BorderEvent = soulshale_events_api.BorderEvent
 type BreakProgressEvent = soulshale_events_api.BreakProgressEvent
 type BreedEvent = soulshale_events_api.BreedEvent
@@ -261,6 +263,7 @@ type WhitelistToggleEvent = soulshale_events_api.WhitelistToggleEvent
 type WorldEvent = soulshale_events_api.WorldEvent
 type WorldFailedEvent = soulshale_events_api.WorldFailedEvent
 type WorldLoadEvent = soulshale_events_api.WorldLoadEvent
+type WorldSnapshotEvent = soulshale_events_api.WorldSnapshotEvent
 type CallReply = soulshale_interop_api.CallReply
 type FunctionCall = soulshale_interop_api.FunctionCall
 type HttpEvent = soulshale_network_api.HttpEvent

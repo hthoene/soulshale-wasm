@@ -84,7 +84,8 @@ plugin:
 | `server.settings` | The player limit, the maintenance mode, the spawn protection and the highest values of attributes (`set_attribute_max`), for the whole server until it stops |
 | `server.jobs` | Starting or refusing backups and chunk pregeneration |
 | `services.provide` | Answering as the economy, the groups or the protection other plugins ask |
-| `worlds.manage` | Creating, loading and unloading worlds |
+| `worlds.manage` | Creating, loading, unloading, copying and renaming worlds |
+| `worldgen.areas` | Generating chunks apart from a world and copying loaded ones to try features on them. One call can take up to a second, and the chunks lie in the server's memory |
 | `worlds.delete` | Deleting worlds with everything in them, for good |
 | `trim.manage` | Removing chunks from a world and putting them back |
 | `trim.delete` | Removing chosen chunks from a world whatever they hold, also what players built. The plugin can put them back with `trim.manage` until their backup is deleted |
@@ -97,6 +98,7 @@ plugin:
 | `players.offline` | Reading and changing the saved data of players who are offline |
 | `players.storage` | Storing the player data in place of the server |
 | `players.fake` | Placing players without a client |
+| `plugins.list` | Reading the list of all plugins, also of those that do not run, with their files and why they failed |
 | `plugins.call.<plugin>` | Calling the restricted functions of that one plugin, such as giving money in an economy ([below](#functions-of-other-plugins)) |
 | `plugins.call.<plugin>:<name>` | Calling only those of its API with that name, such as `plugins.call.shop:read` |
 | `files.read.<folder>` | Reading every file in the folder of one other plugin, with its passwords and keys ([below](#folders-of-other-plugins)) |
@@ -297,7 +299,7 @@ its task returns:
 | Events every tick (`TICK_START`, `TICK_END`, `PLAYERS_MOVED`, `PLAYERS_CARRIED`, `VEHICLE_MOVE`, ...) | The plugin misses them |
 | Tasks that repeat less often | One run comes later, however many were due |
 | Events that only tell something (a player sneaks, answers a form, changes the language), and those in `late-events` | They come later, in their order |
-| A player joins | Only that player waits, on the loading screen and for 10 seconds at most; then the server waits until the task returns. This needs a server with `soulshale.hosting` 1.8, older ones wait at once |
+| A player joins (`PLAYER_JOIN`, and `ENTITY_WORLD_CHANGE` for the arrival in the world) | Only that player waits, on the loading screen and for 10 seconds at most; then the server waits until the task returns. This needs a server with `soulshale.hosting` 1.8, older ones wait at once |
 | Everything else: a player leaves, respawns or changes the world, a mob dies, and whatever decides about items or a life (`ENTITY_DROPS`, `PLAYER_DEATH`, `BLOCK_DROP`, `ENTITY_SPAWN`) | The server waits until the task returns, so nothing is lost or doubled |
 
 "A moment" is 250 ms in any 5 seconds, for all of them together, and never because of a task that has
@@ -895,7 +897,7 @@ cancel-on-crash = ["BLOCK_BREAK", "GAMEPLAY_ACTION.HANGING_BREAK", "GAMEPLAY_ACT
 
 - The plugin needs a handler for the event. Only events it handles stay cancelled.
 - A name the layer does not know stops the plugin from loading, and the console says which one. A
-  layer up to 0.1.4 knows no single actions and says the same.
+  layer up to 0.1.5 knows no single actions and says the same.
 - Some actions come as an event of their own, such as `ENTITY_MOVE`. Name that event; the console
   tells you if you name the action.
 
@@ -944,7 +946,7 @@ fn may(capability: &str) -> bool {
 - Ask in `load`: a grant reloads the plugin. Only `plugins.call.<plugin>` changes while it runs.
 - Without asking, the call answers `DENIED`, or the handler is not called, and the console names the
   missing capability once.
-- A layer up to 0.1.4 does not load a plugin that asks; its log names `granted`. It ignores
+- A layer up to 0.1.5 does not load a plugin that asks; its log names `granted`. It ignores
   `optional-permissions`.
 
 `soulshale-wasm inspect my-plugin.wasm` shows the manifest and the imports of a component.
@@ -975,7 +977,7 @@ let config = std::fs::read_to_string(format!("{folder}/config.yml"))?;
   that appears later is there after `/wasm reload <id>`.
 - Writing, renaming and deleting there fail, and so does a link that leads out of the folder. Copy what
   you want to change into `/data`.
-- A layer up to 0.1.4 does not know the capability and does not load the plugin; its log names it.
+- A layer up to 0.1.5 does not know the capability and does not load the plugin; its log names it.
 
 ### Translations
 

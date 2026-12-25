@@ -434,6 +434,35 @@ final class Packing {
             || a.z != b.z;
     }
 
+    static soulshale.wit.EventsApi.BlocksEditedEvent unpackBlocksEditedEvent(Reader r) {
+        soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
+        soulshale.wit.CoreTypes.WorldHandle f1 = unpackWorldHandle(r);
+        long f2 = r.u64();
+        String f3 = r.str();
+        int f4 = r.s32();
+        soulshale.wit.CoreTypes.Uuid f5 = unpackUuid(r);
+        soulshale.wit.CoreTypes.Uuid f6 = unpackUuid(r);
+        soulshale.wit.CoreTypes.Uuid f7 = unpackUuid(r);
+        String f8 = r.str();
+        int nf9 = r.count();
+        java.util.ArrayList<soulshale.wit.EventsApi.EditedChunk> f9 = new java.util.ArrayList<>(nf9);
+        for (int i = 0; i < nf9; i++) {
+            f9.add(unpackEditedChunk(r));
+        }
+        return new soulshale.wit.EventsApi.BlocksEditedEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8, f9);
+    }
+
+    static boolean changedBlocksEditedEvent(soulshale.wit.EventsApi.BlocksEditedEvent a, soulshale.wit.EventsApi.BlocksEditedEvent b) {
+        return changedEventHeader(a.header, b.header)
+            || changedWorldHandle(a.world, b.world)
+            || a.number != b.number
+            || a.cause != b.cause
+            || changedUuid(a.edit, b.edit)
+            || changedUuid(a.claimedPlayer, b.claimedPlayer)
+            || changedUuid(a.of, b.of)
+            || EventSupport.changedList(a.chunks, b.chunks, (x, y) -> changedEditedChunk(x, y));
+    }
+
     static soulshale.wit.EventsApi.BorderEvent unpackBorderEvent(Reader r) {
         soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
         soulshale.wit.CoreTypes.WorldHandle f1 = unpackWorldHandle(r);
@@ -1079,6 +1108,24 @@ final class Packing {
             || a.book != b.book
             || a.signing != b.signing
             || a.bookOut != b.bookOut;
+    }
+
+    static soulshale.wit.EventsApi.EditedChunk unpackEditedChunk(Reader r) {
+        int f0 = r.s32();
+        int f1 = r.s32();
+        int[] f2 = new int[r.count()];
+        for (int i = 0; i < f2.length; i++) {
+            f2[i] = r.s32();
+        }
+        long f3 = r.u64();
+        return new soulshale.wit.EventsApi.EditedChunk(f0, f1, f2, f3);
+    }
+
+    static boolean changedEditedChunk(soulshale.wit.EventsApi.EditedChunk a, soulshale.wit.EventsApi.EditedChunk b) {
+        return a.x != b.x
+            || a.z != b.z
+            || !java.util.Arrays.equals(a.sections, b.sections)
+            || a.before != b.before;
     }
 
     static soulshale.wit.EventsApi.EggThrowEvent unpackEggThrowEvent(Reader r) {
@@ -3885,5 +3932,19 @@ final class Packing {
         return changedEventHeader(a.header, b.header)
             || changedWorldHandle(a.world, b.world)
             || a.save != b.save;
+    }
+
+    static soulshale.wit.EventsApi.WorldSnapshotEvent unpackWorldSnapshotEvent(Reader r) {
+        soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
+        String f1 = r.str();
+        String f2 = r.str();
+        boolean f3 = r.bool();
+        String f4 = r.str();
+        return new soulshale.wit.EventsApi.WorldSnapshotEvent(f0, f1, f2, f3, f4);
+    }
+
+    static boolean changedWorldSnapshotEvent(soulshale.wit.EventsApi.WorldSnapshotEvent a, soulshale.wit.EventsApi.WorldSnapshotEvent b) {
+        return changedEventHeader(a.header, b.header)
+            || a.ok != b.ok;
     }
 }

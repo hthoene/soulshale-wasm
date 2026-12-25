@@ -21,7 +21,7 @@ bool soulshale_wasm_granted(const uint8_t *capability, size_t length);
 /*
  * Whether the owner of the server granted the plugin a capability, such as "commands.watch": one of
  * `optional-permissions` in its manifest may be missing. Always true in a native plugin. A layer up
- * to 0.1.4 does not load a plugin that calls this.
+ * to 0.1.5 does not load a plugin that calls this.
  */
 static inline bool soul_granted(const char *capability) {
 #ifdef __wasm__

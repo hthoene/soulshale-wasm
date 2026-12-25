@@ -51,7 +51,7 @@ public final class CoreHost {
 
     /**
      * Whether the plugin has a capability (`commands.watch`), such as one its manifest names in
-     * `optional-permissions`. Needs no capability itself. A layer up to 0.1.4 does not load a
+     * `optional-permissions`. Needs no capability itself. A layer up to 0.1.5 does not load a
      * plugin that imports this.
      */
     public static boolean granted(String capability) {

@@ -243,7 +243,9 @@ pub fn of_input<'a>(model: &'a Model, f: &'a Function) -> Vec<LaterInput<'a>> {
         && param.pointer
         && record.sized
         && !f.registers
-        && fields.iter().all(|f| f.ty.is_plain(model))
+        && fields
+            .iter()
+            .all(|f| f.ty == Ty::Str || f.ty.is_plain(model))
         && of_result(model, f).is_empty();
     if !fits {
         return Vec::new();
@@ -502,7 +504,12 @@ pub fn guest_input(g: &Gen<'_>, out: &mut String, l: &LaterInput<'_>) -> Vec<Str
             g.native_ty(&f.ty),
             g.from_native(&f.ty, &format!("&{v}.{name}"))
         );
-        args.push(a);
+        // `wit-bindgen` borrows texts.
+        args.push(if f.ty.is_copy(g.model) {
+            a
+        } else {
+            format!("&{a}")
+        });
     }
     args
 }

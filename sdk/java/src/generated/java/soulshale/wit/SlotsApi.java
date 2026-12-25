@@ -22,6 +22,8 @@ package soulshale.wit;
  * - `player_record::ADVANCEMENTS = 3`
  * - `generator_flag::REPLACE = 1`
  * - `generator_flag::BLOCK_ENTITIES = 2`
+ * - `generator_flag::AREAS = 4`
+ * - `generator_flag::STANDALONE_CHUNKS = 8`
  * - `density_axis::X = 1`
  * - `density_axis::Y = 2`
  * - `density_axis::Z = 4`
@@ -401,7 +403,7 @@ public final class SlotsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:slots/api@2.16.0", name = "player-data")
+    @org.teavm.interop.Import(module = "soulshale:slots/api@2.18.0", name = "player-data")
     private static native void playerData$(long p0, int p1, int p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -429,7 +431,7 @@ public final class SlotsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:slots/api@2.16.0", name = "mark-post-processing")
+    @org.teavm.interop.Import(module = "soulshale:slots/api@2.18.0", name = "mark-post-processing")
     private static native void markPostProcessing$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11, int p12, int p13);
 
     /**
@@ -520,7 +522,7 @@ public final class SlotsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:slots/api@2.16.0", name = "density-function")
+    @org.teavm.interop.Import(module = "soulshale:slots/api@2.18.0", name = "density-function")
     private static native void densityFunction$(int p0, int p1, long p2, int p3, int p4, int p5, int p6);
 
     /**

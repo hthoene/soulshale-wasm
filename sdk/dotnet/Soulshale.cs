@@ -48,7 +48,7 @@ namespace Soulshale
 
         /// <summary>Whether the owner of the server granted the plugin a capability, such as
         /// <c>commands.watch</c>: one of <c>optional-permissions</c> in its manifest may be missing.
-        /// Needs no capability itself. A layer up to 0.1.4 does not load a plugin that calls
+        /// Needs no capability itself. A layer up to 0.1.5 does not load a plugin that calls
         /// this.</summary>
         public static bool Granted(string capability) => CoreHost.Granted(capability);
 

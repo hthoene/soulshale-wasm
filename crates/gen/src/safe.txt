@@ -155,3 +155,12 @@ later: TntPrimeEvent.cube TntPrimeEvent.direct TntPrimeEvent.fuse
 later: TransformEvent.lightning TransformEvent.thrower
 later: PlayerBlockEvent.spawn_cleared PlayerDeathEvent.screen_message SignChangeEvent.lines_json
 later: VehicleDamageEvent.direct VehicleSteerEvent.placed VehicleSteerEvent.teleport WorldInfo.uid
+soulshale.blocks: set_box_as
+soulshale.chunks: capture_share on_disk_since save_from_first_change save_mark
+soulshale.commands: sender_name
+soulshale.entities: close_unloaded move_to open_unloaded
+soulshale.players: clear_respawn_point locale respawn_point set_respawn_point
+soulshale.server: pause_when_empty planned_restart
+soulshale.translations: find plain vanilla
+later: AccessEntry.created AccessEntry.expires AccessEntry.source BackupEvent.reason
+later: DifficultyEvent.program GameRuleEvent.program Recipe.incomplete WorldCreate.generator_settings

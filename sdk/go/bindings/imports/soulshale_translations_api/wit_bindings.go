@@ -6,36 +6,37 @@
 //     soulshale:ai@2.3.0
 //     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:blocks@2.19.0
+//     soulshale:events@2.92.0
+//     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
-//     soulshale:chunks@2.13.0
-//     soulshale:players@2.33.0
+//     soulshale:chunks@2.16.0
+//     soulshale:players@2.35.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.15.0
+//     soulshale:commands@2.16.0
 //     soulshale:data@2.13.0
-//     soulshale:entities@2.35.0
-//     soulshale:events@2.87.0
+//     soulshale:entities@2.38.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:interop@2.2.0
 //     soulshale:network@2.7.0
 //     soulshale:services@2.3.0
-//     soulshale:slots@2.16.0
-//     soulshale:lifecycle@2.2.0
+//     soulshale:slots@2.18.0
+//     soulshale:lifecycle@2.3.0
 //     soulshale:scoreboard@2.1.0
-//     soulshale:server@2.15.0
-//     soulshale:worlds@2.25.0
+//     soulshale:server@2.18.0
+//     soulshale:worlds@2.28.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.15.0
 //     soulshale:menu-targets@2.2.0
 //     soulshale:menu-storage@2.1.0
-//     soulshale:recipes@2.4.0
+//     soulshale:recipes@2.5.0
 //     soulshale:scheduler@2.3.0
 //     soulshale:loot@2.0.0
 //     soulshale:raids@2.0.0
 //     soulshale:maps@2.0.0
+//     soulshale:worldgen@2.2.0
 //     soulshale:structures@2.1.0
 //     soulshale:trim@2.2.0
-//     soulshale:translations@2.0.0
+//     soulshale:translations@2.2.0
 //     soulshale:guest
 
 package soulshale_translations_api
@@ -49,8 +50,19 @@ import (
 )
 
 type Error = soulshale_core_types.Error
+type Text = soulshale_core_types.Text
 
-//go:wasmimport soulshale:translations/api@2.0.0 add
+// Since 1.2. A pattern and where it is from (`Translations::find`). Its texts are
+// valid for the call.
+type FoundPattern struct {
+	// The pattern, with its placeholders.
+	Pattern string
+	// The locale it is registered for: the asked one, or the one the search fell back
+	// to (`de` or `en_us` for `de_at`).
+	Locale string
+}
+
+//go:wasmimport soulshale:translations/api@2.2.0 add
 func wasm_import_add(arg0 uintptr, arg1 uint32, arg2 uintptr, arg3 uint32, arg4 uintptr)
 
 func Add(locale string, json []uint8) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -80,7 +92,7 @@ func Add(locale string, json []uint8) witTypes.Result[witTypes.Unit, soulshale_c
 
 }
 
-//go:wasmimport soulshale:translations/api@2.0.0 set-default-locale
+//go:wasmimport soulshale:translations/api@2.2.0 set-default-locale
 func wasm_import_set_default_locale(arg0 uintptr, arg1 uint32, arg2 uintptr)
 
 func SetDefaultLocale(locale string) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -108,7 +120,7 @@ func SetDefaultLocale(locale string) witTypes.Result[witTypes.Unit, soulshale_co
 
 }
 
-//go:wasmimport soulshale:translations/api@2.0.0 clear
+//go:wasmimport soulshale:translations/api@2.2.0 clear
 func wasm_import_clear(arg0 uintptr)
 
 func Clear() witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -134,7 +146,7 @@ func Clear() witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:translations/api@2.0.0 pattern
+//go:wasmimport soulshale:translations/api@2.2.0 pattern
 func wasm_import_pattern(arg0 uintptr, arg1 uint32, arg2 uintptr, arg3 uint32, arg4 uintptr)
 
 func Pattern(key string, locale string) witTypes.Result[string, soulshale_core_types.Error] {
@@ -162,5 +174,101 @@ func Pattern(key string, locale string) witTypes.Result[string, soulshale_core_t
 	}
 	result2 := result
 	return result2
+
+}
+
+//go:wasmimport soulshale:translations/api@2.2.0 vanilla
+func wasm_import_vanilla(arg0 uintptr, arg1 uint32, arg2 uintptr)
+
+func Vanilla(key string) witTypes.Result[string, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	utf8 := unsafe.Pointer(unsafe.StringData(key))
+	pinner.Pin(utf8)
+	wasm_import_vanilla(uintptr(utf8), uint32(len(key)), returnArea)
+	var result witTypes.Result[string, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+		value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 4))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4))))
+
+		result = witTypes.Ok[string, soulshale_core_types.Error](value)
+	case 1:
+		value0 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result = witTypes.Err[string, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value0})
+	default:
+		panic("unreachable")
+	}
+	result1 := result
+	return result1
+
+}
+
+//go:wasmimport soulshale:translations/api@2.2.0 plain
+func wasm_import_plain(arg0 uintptr, arg1 uint32, arg2 int32, arg3 uintptr)
+
+func Plain(text soulshale_core_types.Text) witTypes.Result[string, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	utf8 := unsafe.Pointer(unsafe.StringData((text).Text))
+	pinner.Pin(utf8)
+	wasm_import_plain(uintptr(utf8), uint32(len((text).Text)), int32((text).Format), returnArea)
+	var result witTypes.Result[string, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+		value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 4))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4))))
+
+		result = witTypes.Ok[string, soulshale_core_types.Error](value)
+	case 1:
+		value0 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result = witTypes.Err[string, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value0})
+	default:
+		panic("unreachable")
+	}
+	result1 := result
+	return result1
+
+}
+
+//go:wasmimport soulshale:translations/api@2.2.0 find
+func wasm_import_find(arg0 uintptr, arg1 uint32, arg2 uintptr, arg3 uint32, arg4 uintptr)
+
+func Find(key string, locale string) witTypes.Result[[]FoundPattern, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	utf8 := unsafe.Pointer(unsafe.StringData(key))
+	pinner.Pin(utf8)
+	utf80 := unsafe.Pointer(unsafe.StringData(locale))
+	pinner.Pin(utf80)
+	wasm_import_find(uintptr(utf8), uint32(len(key)), uintptr(utf80), uint32(len(locale)), returnArea)
+	var result3 witTypes.Result[[]FoundPattern, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+		result := make([]FoundPattern, 0, *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4))))
+		for index := 0; index < int(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))); index++ {
+			base := unsafe.Add(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 4)))), index*(4*4))
+			value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), 0))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), 4)))
+			value1 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (3 * 4))))
+
+			result = append(result, FoundPattern{Pattern: value, Locale: value1})
+		}
+
+		result3 = witTypes.Ok[[]FoundPattern, soulshale_core_types.Error](result)
+	case 1:
+		value2 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result3 = witTypes.Err[[]FoundPattern, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value2})
+	default:
+		panic("unreachable")
+	}
+	result4 := result3
+	return result4
 
 }

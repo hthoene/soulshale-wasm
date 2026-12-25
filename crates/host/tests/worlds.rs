@@ -125,11 +125,12 @@ nothing!(Step<'_>: AdvancementsRead AiRead AiWrite BossBarsRead BossBarsWrite Ch
     ChunksWrite CommandsWrite EntitiesRead EntitiesWrite InventoriesRead InventoriesWrite
     MenuTargetsRead MenuTargetsWrite MenuStorageWrite LootRead PlayersRead PlayersWrite RaidsRead
     RaidsWrite FakePlayersWorld RecipesRead RecipesWrite StructuresRead StructuresWrite WorldsRead
-    WorldsWrite);
+    WorldgenRead WorldsWrite);
 nothing!(Server: AdvancementsGlobal AiGlobal BedrockGlobal BlocksGlobal BossBarsGlobal ChunksGlobal
     ClientGlobal DataGlobal HostingGlobal InventoriesGlobal MenuStorageGlobal
     ItemsGlobal MapsGlobal NetworkGlobal PlayersGlobal RecipesGlobal SchedulerGlobal
-    ScoreboardGlobal ServerGlobal EntitiesGlobal StructuresGlobal TrimGlobal);
+    ScoreboardGlobal ServerGlobal EntitiesGlobal StructuresGlobal TranslationsGlobal
+    TrimGlobal);
 
 impl api::CommandsGlobal for Server {
     fn grant(

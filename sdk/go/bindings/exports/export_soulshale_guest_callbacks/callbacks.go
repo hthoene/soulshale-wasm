@@ -1272,3 +1272,13 @@ func OnWhitelistChangeEvent(callback uint32, _ uint64, p0 []uint8) int32 {
 func OnWorldFailedEvent(callback uint32, _ uint64, p0 []uint8) int32 {
 	return get(callback).(func([]uint8) int32)(p0)
 }
+
+// OnBlocksEditedEvent is `on-blocks-edited-event`.
+func OnBlocksEditedEvent(callback uint32, _ uint64, p0 []uint8) int32 {
+	return get(callback).(func([]uint8) int32)(p0)
+}
+
+// OnWorldSnapshotEvent is `on-world-snapshot-event`.
+func OnWorldSnapshotEvent(callback uint32, _ uint64, p0 []uint8) int32 {
+	return get(callback).(func([]uint8) int32)(p0)
+}

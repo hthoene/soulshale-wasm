@@ -6,36 +6,37 @@
 //     soulshale:ai@2.3.0
 //     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:blocks@2.19.0
+//     soulshale:events@2.92.0
+//     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
-//     soulshale:chunks@2.13.0
-//     soulshale:players@2.33.0
+//     soulshale:chunks@2.16.0
+//     soulshale:players@2.35.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.15.0
+//     soulshale:commands@2.16.0
 //     soulshale:data@2.13.0
-//     soulshale:entities@2.35.0
-//     soulshale:events@2.87.0
+//     soulshale:entities@2.38.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:interop@2.2.0
 //     soulshale:network@2.7.0
 //     soulshale:services@2.3.0
-//     soulshale:slots@2.16.0
-//     soulshale:lifecycle@2.2.0
+//     soulshale:slots@2.18.0
+//     soulshale:lifecycle@2.3.0
 //     soulshale:scoreboard@2.1.0
-//     soulshale:server@2.15.0
-//     soulshale:worlds@2.25.0
+//     soulshale:server@2.18.0
+//     soulshale:worlds@2.28.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.15.0
 //     soulshale:menu-targets@2.2.0
 //     soulshale:menu-storage@2.1.0
-//     soulshale:recipes@2.4.0
+//     soulshale:recipes@2.5.0
 //     soulshale:scheduler@2.3.0
 //     soulshale:loot@2.0.0
 //     soulshale:raids@2.0.0
 //     soulshale:maps@2.0.0
+//     soulshale:worldgen@2.2.0
 //     soulshale:structures@2.1.0
 //     soulshale:trim@2.2.0
-//     soulshale:translations@2.0.0
+//     soulshale:translations@2.2.0
 //     soulshale:guest
 
 package soulshale_lifecycle_api
@@ -58,7 +59,32 @@ type PluginEntry struct {
 	Version string
 }
 
-//go:wasmimport soulshale:lifecycle/api@2.2.0 data-dir
+// Since 1.3. A plugin, whether it runs or not (`all_plugins`).
+type PluginStatus struct {
+	// One of `plugin_kind`.
+	Kind uint32
+	// One of `plugin_state`.
+	State uint32
+	// Its id; the name of a hosted plugin.
+	Id string
+	// Names it for `set_plugin_enabled` also when another kind has a plugin of the same
+	// id: `native:<id>`, `wasm:<id>` or `java:<name>`.
+	Key string
+	// Its name.
+	Name string
+	// Its version.
+	Version string
+	// The section `/plugins` lists it under (`WASM`, `Bukkit`, `Paper`); empty for a
+	// native plugin.
+	Group string
+	// Why it does not run, or what of a running one failed (its world generator); empty
+	// when nothing is known.
+	Reason string
+	// Its file or folder, as a path in the plugins folder; empty when it is not known.
+	File string
+}
+
+//go:wasmimport soulshale:lifecycle/api@2.3.0 data-dir
 func wasm_import_data_dir(arg0 uintptr)
 
 func DataDir() witTypes.Result[string, soulshale_core_types.Error] {
@@ -85,7 +111,7 @@ func DataDir() witTypes.Result[string, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:lifecycle/api@2.2.0 plugins
+//go:wasmimport soulshale:lifecycle/api@2.3.0 plugins
 func wasm_import_plugins(arg0 uintptr)
 
 func Plugins() witTypes.Result[[]PluginEntry, soulshale_core_types.Error] {
@@ -119,7 +145,7 @@ func Plugins() witTypes.Result[[]PluginEntry, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:lifecycle/api@2.2.0 keep-awake
+//go:wasmimport soulshale:lifecycle/api@2.3.0 keep-awake
 func wasm_import_keep_awake(arg0 int32, arg1 uintptr)
 
 func KeepAwake(awake bool) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -151,7 +177,7 @@ func KeepAwake(awake bool) witTypes.Result[witTypes.Unit, soulshale_core_types.E
 
 }
 
-//go:wasmimport soulshale:lifecycle/api@2.2.0 plugin-id
+//go:wasmimport soulshale:lifecycle/api@2.3.0 plugin-id
 func wasm_import_plugin_id(arg0 uintptr)
 
 func PluginId() witTypes.Result[string, soulshale_core_types.Error] {
@@ -175,5 +201,44 @@ func PluginId() witTypes.Result[string, soulshale_core_types.Error] {
 	}
 	result1 := result
 	return result1
+
+}
+
+//go:wasmimport soulshale:lifecycle/api@2.3.0 all-plugins
+func wasm_import_all_plugins(arg0 uintptr)
+
+func AllPlugins() witTypes.Result[[]PluginStatus, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	wasm_import_all_plugins(returnArea)
+	var result7 witTypes.Result[[]PluginStatus, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+		result := make([]PluginStatus, 0, *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4))))
+		for index := 0; index < int(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))); index++ {
+			base := unsafe.Add(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 4)))), index*(8+14*4))
+			value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), 8))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (8 + 1*4))))
+			value0 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (8 + 2*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (8 + 3*4))))
+			value1 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (8 + 4*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (8 + 5*4))))
+			value2 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (8 + 6*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (8 + 7*4))))
+			value3 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (8 + 8*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (8 + 9*4))))
+			value4 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (8 + 10*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (8 + 11*4))))
+			value5 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (8 + 12*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (8 + 13*4))))
+
+			result = append(result, PluginStatus{Kind: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), 0))), State: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), 4))), Id: value, Key: value0, Name: value1, Version: value2, Group: value3, Reason: value4, File: value5})
+		}
+
+		result7 = witTypes.Ok[[]PluginStatus, soulshale_core_types.Error](result)
+	case 1:
+		value6 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result7 = witTypes.Err[[]PluginStatus, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value6})
+	default:
+		panic("unreachable")
+	}
+	result8 := result7
+	return result8
 
 }

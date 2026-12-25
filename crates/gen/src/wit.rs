@@ -379,7 +379,7 @@ pub fn core(model: &Model) -> String {
     );
     let _ = writeln!(
         out,
-        "    /// Whether the plugin has a capability (`commands.watch`), such as one its manifest names in\n    /// `optional-permissions`. Needs no capability itself. A layer up to 0.1.4 does not load a\n    /// plugin that imports this.\n    granted: func(capability: string) -> bool;\n"
+        "    /// Whether the plugin has a capability (`commands.watch`), such as one its manifest names in\n    /// `optional-permissions`. Needs no capability itself. A layer up to 0.1.5 does not load a\n    /// plugin that imports this.\n    granted: func(capability: string) -> bool;\n"
     );
     for o in model.outs.values() {
         for f in &o.fns {

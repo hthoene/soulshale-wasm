@@ -53,7 +53,7 @@ public abstract class Plugin {
     /**
      * Whether the owner of the server granted the plugin a capability, such as
      * {@code commands.watch}: one of {@code optional-permissions} in its manifest may be missing.
-     * Needs no capability itself. A layer up to 0.1.4 does not load a plugin that calls this.
+     * Needs no capability itself. A layer up to 0.1.5 does not load a plugin that calls this.
      */
     public static boolean granted(String capability) {
         return CoreHost.granted(capability);

@@ -22,6 +22,8 @@ pub const DANGEROUS: &[(&str, &str, &str)] = &[
     ("soulshale.commands", "run_console", "commands.console"),
     ("soulshale.commands", "run", COMMANDS_RUN),
     ("soulshale.commands", "set_storage", "commands.storage"),
+    // Also those that do not run, with their files and why they failed.
+    ("soulshale.lifecycle", "all_plugins", "plugins.list"),
     ("soulshale.network", "subscribe", "network.packets"),
     ("soulshale.network", "send", "network.packets"),
     ("soulshale.network", "receive", "network.packets"),
@@ -88,6 +90,17 @@ pub const DANGEROUS: &[(&str, &str, &str)] = &[
     ("soulshale.worlds", "unload_now", "worlds.manage"),
     // The world's folder, with everything players built.
     ("soulshale.worlds", "delete_world", "worlds.delete"),
+    ("soulshale.worlds", "snapshot", "worlds.manage"),
+    ("soulshale.worlds", "move_world", "worlds.manage"),
+    // Up to a second in one call that cannot be stopped, and thousands of chunks in the memory.
+    ("soulshale.worldgen", "area_open", AREAS),
+    ("soulshale.worldgen", "area_generate", AREAS),
+    ("soulshale.worldgen", "area_read", AREAS),
+    ("soulshale.worldgen", "area_updates", AREAS),
+    ("soulshale.worldgen", "area_entities", AREAS),
+    ("soulshale.worldgen", "area_release", AREAS),
+    ("soulshale.worldgen", "area_copy", AREAS),
+    ("soulshale.worldgen", "area_feature", AREAS),
     ("soulshale.trim", "run_create", "trim.manage"),
     ("soulshale.trim", "run_write", "trim.manage"),
     ("soulshale.trim", "run_remove", "trim.manage"),
@@ -112,6 +125,7 @@ const ITEMS: &str = "soulshale.items";
 const STRUCTURES: &str = "soulshale.structures";
 const PROVIDE: &str = "services.provide";
 const COOKIES: &str = "players.cookies";
+const AREAS: &str = "worldgen.areas";
 
 /// A function that needs one more capability for some arguments.
 #[derive(Clone, Copy)]
@@ -205,6 +219,18 @@ pub const GUARDED: &[Guarded] = &[
     data(
         CHUNKS,
         "write_queued",
+        &["data.block_entities_in"],
+        "nbt_command",
+    ),
+    data(
+        CHUNKS,
+        "write_as",
+        &["data.block_entities_in"],
+        "nbt_command",
+    ),
+    data(
+        CHUNKS,
+        "write_as_queued",
         &["data.block_entities_in"],
         "nbt_command",
     ),

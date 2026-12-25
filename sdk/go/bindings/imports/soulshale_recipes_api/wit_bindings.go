@@ -6,36 +6,37 @@
 //     soulshale:ai@2.3.0
 //     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:blocks@2.19.0
+//     soulshale:events@2.92.0
+//     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
-//     soulshale:chunks@2.13.0
-//     soulshale:players@2.33.0
+//     soulshale:chunks@2.16.0
+//     soulshale:players@2.35.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.15.0
+//     soulshale:commands@2.16.0
 //     soulshale:data@2.13.0
-//     soulshale:entities@2.35.0
-//     soulshale:events@2.87.0
+//     soulshale:entities@2.38.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:interop@2.2.0
 //     soulshale:network@2.7.0
 //     soulshale:services@2.3.0
-//     soulshale:slots@2.16.0
-//     soulshale:lifecycle@2.2.0
+//     soulshale:slots@2.18.0
+//     soulshale:lifecycle@2.3.0
 //     soulshale:scoreboard@2.1.0
-//     soulshale:server@2.15.0
-//     soulshale:worlds@2.25.0
+//     soulshale:server@2.18.0
+//     soulshale:worlds@2.28.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.15.0
 //     soulshale:menu-targets@2.2.0
 //     soulshale:menu-storage@2.1.0
-//     soulshale:recipes@2.4.0
+//     soulshale:recipes@2.5.0
 //     soulshale:scheduler@2.3.0
 //     soulshale:loot@2.0.0
 //     soulshale:raids@2.0.0
 //     soulshale:maps@2.0.0
+//     soulshale:worldgen@2.2.0
 //     soulshale:structures@2.1.0
 //     soulshale:trim@2.2.0
-//     soulshale:translations@2.0.0
+//     soulshale:translations@2.2.0
 //     soulshale:guest
 
 package soulshale_recipes_api
@@ -102,7 +103,18 @@ type Recipe struct {
 	TrimPattern string
 }
 
-//go:wasmimport soulshale:recipes/api@2.4.0 list
+// `recipe` with fields the server added after its release.
+type RecipeWithIncomplete struct {
+	// The record as released.
+	Recipe Recipe
+	// Since 1.5. Set by `info` when the recipe has something this record does not hold,
+	// so that `add` would make another one: a transmute recipe with a material count or
+	// with components of its result, or one that keeps the input's item, and a smithing
+	// slot whose item tag is empty. `add` does not read it.
+	Incomplete bool
+}
+
+//go:wasmimport soulshale:recipes/api@2.5.0 list
 func wasm_import_list(arg0 uintptr)
 
 func List() witTypes.Result[[]string, soulshale_core_types.Error] {
@@ -135,7 +147,7 @@ func List() witTypes.Result[[]string, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:recipes/api@2.4.0 info
+//go:wasmimport soulshale:recipes/api@2.5.0 info
 func wasm_import_info(arg0 uintptr, arg1 uint32, arg2 uintptr)
 
 func Info(key string) witTypes.Result[[]Recipe, soulshale_core_types.Error] {
@@ -208,7 +220,7 @@ func Info(key string) witTypes.Result[[]Recipe, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:recipes/api@2.4.0 add
+//go:wasmimport soulshale:recipes/api@2.5.0 add
 func wasm_import_add(arg0 uintptr, arg1 uintptr)
 
 func Add(recipe Recipe) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -323,7 +335,7 @@ func Add(recipe Recipe) witTypes.Result[bool, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:recipes/api@2.4.0 remove
+//go:wasmimport soulshale:recipes/api@2.5.0 remove
 func wasm_import_remove(arg0 uintptr, arg1 uint32, arg2 uintptr)
 
 func Remove(key string) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -351,7 +363,7 @@ func Remove(key string) witTypes.Result[bool, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:recipes/api@2.4.0 discover
+//go:wasmimport soulshale:recipes/api@2.5.0 discover
 func wasm_import_discover(arg0 int64, arg1 int64, arg2 uintptr, arg3 uint32, arg4 int32, arg5 uintptr)
 
 func Discover(player soulshale_core_types.Uuid, key string, discovered bool) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -385,7 +397,7 @@ func Discover(player soulshale_core_types.Uuid, key string, discovered bool) wit
 
 }
 
-//go:wasmimport soulshale:recipes/api@2.4.0 discovered
+//go:wasmimport soulshale:recipes/api@2.5.0 discovered
 func wasm_import_discovered(arg0 int64, arg1 int64, arg2 uintptr)
 
 func Discovered(player soulshale_core_types.Uuid) witTypes.Result[[]string, soulshale_core_types.Error] {
@@ -418,7 +430,7 @@ func Discovered(player soulshale_core_types.Uuid) witTypes.Result[[]string, soul
 
 }
 
-//go:wasmimport soulshale:recipes/api@2.4.0 clear
+//go:wasmimport soulshale:recipes/api@2.5.0 clear
 func wasm_import_clear(arg0 uintptr)
 
 func Clear() witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -444,7 +456,7 @@ func Clear() witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:recipes/api@2.4.0 craft
+//go:wasmimport soulshale:recipes/api@2.5.0 craft
 func wasm_import_craft(arg0 int32, arg1 int32, arg2 uintptr, arg3 uint32, arg4 uintptr)
 
 func Craft(world soulshale_core_types.WorldHandle, grid []uint64) witTypes.Result[[]uint64, soulshale_core_types.Error] {
@@ -473,7 +485,7 @@ func Craft(world soulshale_core_types.WorldHandle, grid []uint64) witTypes.Resul
 
 }
 
-//go:wasmimport soulshale:recipes/api@2.4.0 craft-recipe
+//go:wasmimport soulshale:recipes/api@2.5.0 craft-recipe
 func wasm_import_craft_recipe(arg0 int32, arg1 int32, arg2 uintptr, arg3 uint32, arg4 uintptr)
 
 func CraftRecipe(world soulshale_core_types.WorldHandle, grid []uint64) witTypes.Result[string, soulshale_core_types.Error] {
@@ -499,5 +511,200 @@ func CraftRecipe(world soulshale_core_types.WorldHandle, grid []uint64) witTypes
 	}
 	result1 := result
 	return result1
+
+}
+
+//go:wasmimport soulshale:recipes/api@2.5.0 info-with-incomplete
+func wasm_import_info_with_incomplete(arg0 uintptr, arg1 uint32, arg2 uintptr)
+
+func InfoWithIncomplete(key string) witTypes.Result[[]RecipeWithIncomplete, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	utf8 := unsafe.Pointer(unsafe.StringData(key))
+	pinner.Pin(utf8)
+	wasm_import_info_with_incomplete(uintptr(utf8), uint32(len(key)), returnArea)
+	var result11 witTypes.Result[[]RecipeWithIncomplete, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+		result9 := make([]RecipeWithIncomplete, 0, *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4))))
+		for index := 0; index < int(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))); index++ {
+			base := unsafe.Add(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 4)))), index*(40+12*4))
+			value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), 0))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), 4)))
+			value0 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (8 + 2*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (8 + 3*4))))
+			result := make([]string, 0, *(*uint32)(unsafe.Add(unsafe.Pointer(base), (16 + 5*4))))
+			for index := 0; index < int(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (16 + 5*4)))); index++ {
+				base := unsafe.Add(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (16 + 4*4))))), index*(2*4))
+				value1 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), 0))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), 4)))
+
+				result = append(result, value1)
+			}
+
+			result4 := make([]PatternKey, 0, *(*uint32)(unsafe.Add(unsafe.Pointer(base), (16 + 7*4))))
+			for index := 0; index < int(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (16 + 7*4)))); index++ {
+				base := unsafe.Add(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (16 + 6*4))))), index*(3*4))
+				result3 := make([]RecipeChoice, 0, *(*uint32)(unsafe.Add(unsafe.Pointer(base), (2 * 4))))
+				for index := 0; index < int(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (2 * 4)))); index++ {
+					base := unsafe.Add(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), 4)))), index*(3*4))
+					value2 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), 4))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (2 * 4))))
+
+					result3 = append(result3, RecipeChoice{Kind: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), 0))), Key: value2})
+				}
+
+				result4 = append(result4, PatternKey{Symbol: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), 0))), Ingredient: RecipeIngredient{Choices: result3}})
+			}
+
+			result7 := make([]RecipeIngredient, 0, *(*uint32)(unsafe.Add(unsafe.Pointer(base), (16 + 9*4))))
+			for index := 0; index < int(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (16 + 9*4)))); index++ {
+				base := unsafe.Add(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (16 + 8*4))))), index*(2*4))
+				result6 := make([]RecipeChoice, 0, *(*uint32)(unsafe.Add(unsafe.Pointer(base), 4)))
+				for index := 0; index < int(*(*uint32)(unsafe.Add(unsafe.Pointer(base), 4))); index++ {
+					base := unsafe.Add(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), 0)))), index*(3*4))
+					value5 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), 4))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (2 * 4))))
+
+					result6 = append(result6, RecipeChoice{Kind: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), 0))), Key: value5})
+				}
+
+				result7 = append(result7, RecipeIngredient{Choices: result6})
+			}
+
+			value8 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (24 + 11*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (24 + 12*4))))
+
+			result9 = append(result9, RecipeWithIncomplete{Recipe: Recipe{Key: value, RecipeType: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), (2 * 4)))), Category: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), (4 + 2*4)))), Group: value0, Result: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(base), (8 + 4*4)))), Pattern: result, Keys: result4, Ingredients: result7, Experience: *(*float32)(unsafe.Add(unsafe.Pointer(base), (16 + 10*4))), CookingTime: *(*int32)(unsafe.Add(unsafe.Pointer(base), (20 + 10*4))), ShowNotification: (uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (24 + 10*4)))) != 0), TrimPattern: value8}, Incomplete: (uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (32 + 12*4)))) != 0)})
+		}
+
+		result11 = witTypes.Ok[[]RecipeWithIncomplete, soulshale_core_types.Error](result9)
+	case 1:
+		value10 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result11 = witTypes.Err[[]RecipeWithIncomplete, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value10})
+	default:
+		panic("unreachable")
+	}
+	result12 := result11
+	return result12
+
+}
+
+//go:wasmimport soulshale:recipes/api@2.5.0 add-with-incomplete
+func wasm_import_add_with_incomplete(arg0 uintptr, arg1 uintptr)
+
+func AddWithIncomplete(recipe Recipe, recipeIncomplete bool) witTypes.Result[bool, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (40 + 12*4), 8))
+	utf8 := unsafe.Pointer(unsafe.StringData((recipe).Key))
+	pinner.Pin(utf8)
+	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 4)) = uint32(uint32(len((recipe).Key)))
+	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0)) = uint32(uintptr(uintptr(utf8)))
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4))) = int32((recipe).RecipeType)
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), (4 + 2*4))) = int32((recipe).Category)
+	utf80 := unsafe.Pointer(unsafe.StringData((recipe).Group))
+	pinner.Pin(utf80)
+	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (8 + 3*4))) = uint32(uint32(len((recipe).Group)))
+	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (8 + 2*4))) = uint32(uintptr(uintptr(utf80)))
+	*(*int64)(unsafe.Add(unsafe.Pointer(returnArea), (8 + 4*4))) = int64((recipe).Result)
+	slice := (recipe).Pattern
+	length := uint32(len(slice))
+	result := witRuntime.Allocate(pinner, uintptr(length*(2*4)), 4)
+	for index, element := range slice {
+		base := unsafe.Add(result, index*(2*4))
+		utf81 := unsafe.Pointer(unsafe.StringData(element))
+		pinner.Pin(utf81)
+		*(*uint32)(unsafe.Add(unsafe.Pointer(base), 4)) = uint32(uint32(len(element)))
+		*(*uint32)(unsafe.Add(unsafe.Pointer(base), 0)) = uint32(uintptr(uintptr(utf81)))
+
+	}
+
+	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (16 + 5*4))) = uint32(length)
+	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (16 + 4*4))) = uint32(uintptr(uintptr(result)))
+	slice6 := (recipe).Keys
+	length8 := uint32(len(slice6))
+	result7 := witRuntime.Allocate(pinner, uintptr(length8*(3*4)), 4)
+	for index, element := range slice6 {
+		base := unsafe.Add(result7, index*(3*4))
+		*(*int32)(unsafe.Add(unsafe.Pointer(base), 0)) = int32((element).Symbol)
+		slice3 := ((element).Ingredient).Choices
+		length5 := uint32(len(slice3))
+		result4 := witRuntime.Allocate(pinner, uintptr(length5*(3*4)), 4)
+		for index, element := range slice3 {
+			base := unsafe.Add(result4, index*(3*4))
+			*(*int32)(unsafe.Add(unsafe.Pointer(base), 0)) = int32((element).Kind)
+			utf82 := unsafe.Pointer(unsafe.StringData((element).Key))
+			pinner.Pin(utf82)
+			*(*uint32)(unsafe.Add(unsafe.Pointer(base), (2 * 4))) = uint32(uint32(len((element).Key)))
+			*(*uint32)(unsafe.Add(unsafe.Pointer(base), 4)) = uint32(uintptr(uintptr(utf82)))
+
+		}
+
+		*(*uint32)(unsafe.Add(unsafe.Pointer(base), (2 * 4))) = uint32(length5)
+		*(*uint32)(unsafe.Add(unsafe.Pointer(base), 4)) = uint32(uintptr(uintptr(result4)))
+
+	}
+
+	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (16 + 7*4))) = uint32(length8)
+	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (16 + 6*4))) = uint32(uintptr(uintptr(result7)))
+	slice13 := (recipe).Ingredients
+	length15 := uint32(len(slice13))
+	result14 := witRuntime.Allocate(pinner, uintptr(length15*(2*4)), 4)
+	for index, element := range slice13 {
+		base := unsafe.Add(result14, index*(2*4))
+		slice10 := (element).Choices
+		length12 := uint32(len(slice10))
+		result11 := witRuntime.Allocate(pinner, uintptr(length12*(3*4)), 4)
+		for index, element := range slice10 {
+			base := unsafe.Add(result11, index*(3*4))
+			*(*int32)(unsafe.Add(unsafe.Pointer(base), 0)) = int32((element).Kind)
+			utf89 := unsafe.Pointer(unsafe.StringData((element).Key))
+			pinner.Pin(utf89)
+			*(*uint32)(unsafe.Add(unsafe.Pointer(base), (2 * 4))) = uint32(uint32(len((element).Key)))
+			*(*uint32)(unsafe.Add(unsafe.Pointer(base), 4)) = uint32(uintptr(uintptr(utf89)))
+
+		}
+
+		*(*uint32)(unsafe.Add(unsafe.Pointer(base), 4)) = uint32(length12)
+		*(*uint32)(unsafe.Add(unsafe.Pointer(base), 0)) = uint32(uintptr(uintptr(result11)))
+
+	}
+
+	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (16 + 9*4))) = uint32(length15)
+	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (16 + 8*4))) = uint32(uintptr(uintptr(result14)))
+	*(*float32)(unsafe.Add(unsafe.Pointer(returnArea), (16 + 10*4))) = (recipe).Experience
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), (20 + 10*4))) = (recipe).CookingTime
+	var result16 int32
+	if (recipe).ShowNotification {
+		result16 = 1
+	} else {
+		result16 = 0
+	}
+	*(*int8)(unsafe.Add(unsafe.Pointer(returnArea), (24 + 10*4))) = int8(result16)
+	utf817 := unsafe.Pointer(unsafe.StringData((recipe).TrimPattern))
+	pinner.Pin(utf817)
+	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (24 + 12*4))) = uint32(uint32(len((recipe).TrimPattern)))
+	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (24 + 11*4))) = uint32(uintptr(uintptr(utf817)))
+	var result18 int32
+	if recipeIncomplete {
+		result18 = 1
+	} else {
+		result18 = 0
+	}
+	*(*int8)(unsafe.Add(unsafe.Pointer(returnArea), (32 + 12*4))) = int8(result18)
+	wasm_import_add_with_incomplete(returnArea, returnArea)
+	var result19 witTypes.Result[bool, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+
+		result19 = witTypes.Ok[bool, soulshale_core_types.Error]((uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 4))) != 0))
+	case 1:
+		value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result19 = witTypes.Err[bool, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value})
+	default:
+		panic("unreachable")
+	}
+	result20 := result19
+	return result20
 
 }

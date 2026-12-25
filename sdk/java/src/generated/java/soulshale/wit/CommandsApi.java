@@ -59,6 +59,7 @@ package soulshale.wit;
  * - `sender::PLAYER = 1`
  * - `sender::COMMAND_BLOCK = 2`
  * - `sender::ENTITY = 3`
+ * - `sender::PROGRAM = 4`
  * - `permission::DENY = 0`
  * - `permission::ALLOW = 1`
  * - `permission::UNDEFINED = 2`
@@ -66,6 +67,14 @@ package soulshale.wit;
  * - `permission::DENY_BY_DEFAULT = 4`
  * - `permission_flag::WITHOUT_OWN_GRANTS = 1`
  * - `command_flag::ASYNC_SUGGEST = 1`
+ * - `command_flag::PROGRAMS = 2`
+ * - `program_output::MESSAGE = 0`
+ * - `program_output::DONE = 1`
+ * - `program_output::CLOSED = 2`
+ * - `program_flag::TRUNCATED = 1`
+ * - `program_flag::LATE = 2`
+ * - `program_flag::UNFINISHED = 4`
+ * - `program_flag::NOT_RUN = 8`
  * - `permission_default::FALSE = 0`
  * - `permission_default::TRUE = 1`
  * - `permission_default::OP = 2`
@@ -512,7 +521,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.15.0", name = "add")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.16.0", name = "add")
     private static native void add$(int p0, int p1, int p2, int p3, long p4, int p5, int p6, int p7, int p8);
 
     /**
@@ -592,7 +601,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.15.0", name = "run-console")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.16.0", name = "run-console")
     private static native void runConsole$(int p0, int p1, int p2);
 
     /**
@@ -619,7 +628,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.15.0", name = "update")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.16.0", name = "update")
     private static native void update$(long p0, long p1, int p2);
 
     /**
@@ -645,7 +654,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.15.0", name = "register-permission")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.16.0", name = "register-permission")
     private static native void registerPermission$(int p0, int p1, int p2, int p3);
 
     /**
@@ -673,7 +682,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.15.0", name = "has-permission")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.16.0", name = "has-permission")
     private static native void hasPermission$(long p0, long p1, int p2, int p3, int p4);
 
     /**
@@ -703,7 +712,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.15.0", name = "run")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.16.0", name = "run")
     private static native void run$(int p0, int p1, int p2, long p3, long p4, int p5, int p6, double p7, double p8, double p9, int p10, int p11, int p12);
 
     /**
@@ -727,6 +736,15 @@ public final class CommandsApi {
      * parse tells the sender at once and never runs. `status::WRONG_OWNER` when the context
      * does not reach `world`; `status::NOT_FOUND` for a player or entity sender that is not
      * in `world`.
+     *
+     * Since 1.16 as a `sender::PROGRAM`, `Sender::answer` its id: at the world spawn with the
+     * program's own rights. Each call that answers `status::OK` gives the program one `DONE`,
+     * perhaps before it returns, also when the line did not parse; it waits for held answers
+     * and for what goes on in other worlds, at most 5 seconds. Until it is delivered the next call of
+     * the plugin that opened the sender answers `status::LIMIT`. Another plugin may run
+     * lines for the program while a line of it runs, as part of that line: they have no `DONE`
+     * of their own. `status::NOT_FOUND` for a closed sender and, for another plugin, when no line
+     * runs. The log names the plugin, the program and the line.
      */
     public static soulshale.wit.CommandsApi.CommandResult run(soulshale.wit.CoreTypes.WorldHandle world, soulshale.wit.CommandsApi.Sender sender, String line) {
         long m = soulshale.internal.Canon.mark();
@@ -759,7 +777,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.15.0", name = "server-commands")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.16.0", name = "server-commands")
     private static native void serverCommands$(int p0);
 
     /**
@@ -803,7 +821,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.15.0", name = "grant")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.16.0", name = "grant")
     private static native void grant$(long p0, long p1, int p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -838,7 +856,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.15.0", name = "revoke")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.16.0", name = "revoke")
     private static native void revoke$(long p0, int p1);
 
     /**
@@ -865,7 +883,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.15.0", name = "remove")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.16.0", name = "remove")
     private static native void remove$(int p0, int p1, int p2);
 
     /**
@@ -896,7 +914,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.15.0", name = "storage")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.16.0", name = "storage")
     private static native void storage$(int p0, int p1, int p2);
 
     /**
@@ -927,7 +945,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.15.0", name = "set-storage")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.16.0", name = "set-storage")
     private static native void setStorage$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -959,7 +977,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.15.0", name = "storage-keys")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.16.0", name = "storage-keys")
     private static native void storageKeys$(int p0);
 
     /**
@@ -994,7 +1012,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.15.0", name = "permission-state")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.16.0", name = "permission-state")
     private static native void permissionState$(long p0, long p1, int p2, int p3, int p4);
 
     /**
@@ -1032,7 +1050,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.15.0", name = "taken-commands")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.16.0", name = "taken-commands")
     private static native void takenCommands$(int p0);
 
     /**
@@ -1076,7 +1094,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.15.0", name = "permissions-changed")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.16.0", name = "permissions-changed")
     private static native void permissionsChanged$(int p0, long p1, long p2, int p3, int p4);
 
     /**
@@ -1115,7 +1133,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.15.0", name = "grant-many")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.16.0", name = "grant-many")
     private static native void grantMany$(long p0, long p1, int p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -1165,7 +1183,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.15.0", name = "permission-states")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.16.0", name = "permission-states")
     private static native void permissionStates$(long p0, long p1, int p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -1222,7 +1240,35 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.15.0", name = "server-commands-with-owner")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.16.0", name = "sender-name")
+    private static native void senderName$(long p0, int p1);
+
+    /**
+     * Since 1.16. A program's name. Other plugins than the one that opened the sender may
+     * ask while a line of it runs, else `status::NOT_FOUND`.
+     */
+    public static String senderName(long sender) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            senderName$(sender, t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t8).getInt(), org.teavm.interop.Address.fromInt(t8 + 4).getInt());
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.16.0", name = "server-commands-with-owner")
     private static native void serverCommandsWithOwner$(int p0);
 
     /**

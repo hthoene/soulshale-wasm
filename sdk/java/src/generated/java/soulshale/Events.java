@@ -1789,6 +1789,16 @@ public final class Events {
         return EventSupport.subscribe(Abi.Event.GROWTH_BLOCKS, EventSupport.packed(Packing::unpackGrowthBlocksEvent, Packing::changedGrowthBlocksEvent, soulshale.wit.GuestEventChanges::changedGrowthBlocksEvent, handler), priority, flags);
     }
 
+    /** Subscribes {@code handler} to {@code event::BLOCKS_EDITED} at the normal priority. */
+    public static long onBlocksEdited(Handler<soulshale.wit.EventsApi.BlocksEditedEvent> handler) {
+        return onBlocksEdited(handler, Abi.Priority.NORMAL, 0);
+    }
+
+    /** Subscribes {@code handler} to {@code event::BLOCKS_EDITED} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
+    public static long onBlocksEdited(Handler<soulshale.wit.EventsApi.BlocksEditedEvent> handler, int priority, int flags) {
+        return EventSupport.subscribe(Abi.Event.BLOCKS_EDITED, EventSupport.packed(Packing::unpackBlocksEditedEvent, Packing::changedBlocksEditedEvent, soulshale.wit.GuestEventChanges::changedBlocksEditedEvent, handler), priority, flags);
+    }
+
     /** Subscribes {@code handler} to {@code event::INVENTORY_OPEN} at the normal priority. */
     public static long onInventoryOpen(Handler<soulshale.wit.EventsApi.MenuEvent> handler) {
         return onInventoryOpen(handler, Abi.Priority.NORMAL, 0);
@@ -2457,6 +2467,16 @@ public final class Events {
     /** Subscribes {@code handler} to {@code event::WORLD_UNLOAD_FAILED} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
     public static long onWorldUnloadFailed(Handler<soulshale.wit.EventsApi.WorldFailedEvent> handler, int priority, int flags) {
         return EventSupport.subscribe(Abi.Event.WORLD_UNLOAD_FAILED, EventSupport.packed(Packing::unpackWorldFailedEvent, Packing::changedWorldFailedEvent, soulshale.wit.GuestEventChanges::changedWorldFailedEvent, handler), priority, flags);
+    }
+
+    /** Subscribes {@code handler} to {@code event::WORLD_SNAPSHOT_FINISH} at the normal priority. */
+    public static long onWorldSnapshotFinish(Handler<soulshale.wit.EventsApi.WorldSnapshotEvent> handler) {
+        return onWorldSnapshotFinish(handler, Abi.Priority.NORMAL, 0);
+    }
+
+    /** Subscribes {@code handler} to {@code event::WORLD_SNAPSHOT_FINISH} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
+    public static long onWorldSnapshotFinish(Handler<soulshale.wit.EventsApi.WorldSnapshotEvent> handler, int priority, int flags) {
+        return EventSupport.subscribe(Abi.Event.WORLD_SNAPSHOT_FINISH, EventSupport.packed(Packing::unpackWorldSnapshotEvent, Packing::changedWorldSnapshotEvent, soulshale.wit.GuestEventChanges::changedWorldSnapshotEvent, handler), priority, flags);
     }
 
     /** Subscribes {@code handler} to {@code event::RAID_TRIGGER} at the normal priority. */

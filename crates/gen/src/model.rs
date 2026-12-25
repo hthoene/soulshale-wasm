@@ -16,6 +16,21 @@ use soulshale_abi::{self as abi, meta};
 pub const EXCLUDED: &[(&str, &str, &str)] = &[
     (
         "soulshale.commands",
+        "open_sender",
+        "the server refuses a plugin in a sandbox programs that run commands",
+    ),
+    (
+        "soulshale.commands",
+        "close_sender",
+        "the server refuses a plugin in a sandbox programs that run commands",
+    ),
+    (
+        "soulshale.commands",
+        "sender_has_permission",
+        "no command of a guest is run by a program",
+    ),
+    (
+        "soulshale.commands",
         "answer",
         "the sender a guest gets does not name the answer",
     ),
@@ -28,6 +43,16 @@ pub const EXCLUDED: &[(&str, &str, &str)] = &[
         "soulshale.commands",
         "release_answer",
         "the sender a guest gets does not name the answer",
+    ),
+    (
+        "soulshale.lifecycle",
+        "set_plugin_enabled",
+        "the server refuses it a plugin in a sandbox",
+    ),
+    (
+        "soulshale.lifecycle",
+        "load_plugin",
+        "the server refuses it a plugin in a sandbox",
     ),
     (
         "soulshale.lifecycle",
