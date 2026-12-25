@@ -1283,10 +1283,11 @@ static NETWORK: soulshale_abi::network::Network = soulshale_abi::network::Networ
     ..fake::f_network::TABLE
 };
 
-/// Shows a client's packet to the packet listeners of a plugin: what it is replaced with.
+/// Shows a client's packet of `state` to the packet listeners of a plugin: what it is replaced
+/// with.
 #[allow(dead_code, reason = "not every test binary uses it")]
-pub fn packet(plugin: PluginId, body: &[u8]) -> Option<Vec<u8>> {
-    use soulshale_abi::network::{PacketEvent, PacketOut, packet_direction, packet_state};
+pub fn packet(plugin: PluginId, state: u32, body: &[u8]) -> Option<Vec<u8>> {
+    use soulshale_abi::network::{PacketEvent, PacketOut, packet_direction};
     unsafe extern "C" fn set(state: *mut c_void, body: Bytes) -> Status {
         // SAFETY: `state` is the option below; the bytes are valid for the call.
         unsafe { *state.cast::<Option<Vec<u8>>>() = Some(body.as_slice().to_vec()) };
@@ -1309,7 +1310,7 @@ pub fn packet(plugin: PluginId, body: &[u8]) -> Option<Vec<u8>> {
     let mut event = PacketEvent {
         size: soulshale_abi::size_of::<PacketEvent>(),
         direction: packet_direction::SERVERBOUND,
-        state: packet_state::PLAY,
+        state,
         id: i32::from(body[0]),
         cancelled: 0,
         flags: 0,
@@ -1323,7 +1324,7 @@ pub fn packet(plugin: PluginId, body: &[u8]) -> Option<Vec<u8>> {
     let specs = LISTENERS.lock().unwrap();
     let specs: Vec<_> = specs
         .iter()
-        .filter(|(p, _)| *p == plugin)
+        .filter(|(p, s)| *p == plugin && s.0.state == state)
         .map(|(_, s)| s.0)
         .collect();
     for spec in specs {

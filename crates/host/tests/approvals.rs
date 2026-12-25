@@ -18,11 +18,11 @@ use common::{
     run_until, server_command, sign_change,
 };
 use soulshale_abi::events::event::{PLAYER_LOGIN, PLAYER_PRE_LOGIN};
-use soulshale_abi::{hosting::child_state, status};
+use soulshale_abi::{hosting::child_state, network::packet_state, status};
 
 /// A packet with a command needs the capability for that, a packet without one does not.
 fn packets_with_commands(dir: &std::path::Path) {
-    let ids = ["packets", "packets-run"];
+    let ids = ["packets", "packets-run", "packets-watch"];
     for id in ids {
         let r = results(dir, id);
         for (what, command) in [
@@ -34,7 +34,7 @@ fn packets_with_commands(dir: &std::path::Path) {
             ("item command", true),
             ("block plain", true),
         ] {
-            let refused = command && id == "packets";
+            let refused = command && id != "packets-run";
             // What the layer lets through ends at the (fake) server.
             let code = if refused {
                 status::DENIED
@@ -47,14 +47,37 @@ fn packets_with_commands(dir: &std::path::Path) {
             }
         }
     }
-    let [without, with] = ids.map(|id| child(id).unwrap().id);
-    // A chat line becomes a command, a command an item, and a command block stays the client's.
-    assert_eq!(packet(without, b"\0x"), None);
-    assert_eq!(packet(with, b"\0x").as_deref(), Some(&b"\x01x"[..]));
-    assert_eq!(packet(without, b"\x01x").as_deref(), Some(&b"\x02x"[..]));
-    assert_eq!(packet(without, b"\x03x").as_deref(), Some(&b"\x03x"[..]));
-    let line = "/wasm grant packets commands.run";
-    assert!(logged(line), "the console names the capability");
+    let [without, run, watch] = ids.map(|id| child(id).unwrap().id);
+    let play = |plugin, body: &[u8]| packet(plugin, packet_state::PLAY, body);
+    // A chat line becomes a command.
+    assert_eq!(play(without, b"\0x"), None);
+    assert_eq!(play(run, b"\0x").as_deref(), Some(&b"\x01x"[..]));
+    // An item becomes a command block.
+    assert_eq!(play(run, b"\x02x").as_deref(), Some(&b"\x03x"[..]));
+    // Only who may watch commands gets a command, which becomes an item, and a command block,
+    // which stays the client's.
+    for plugin in [without, run] {
+        assert_eq!(play(plugin, b"\x01\x04help"), None);
+        assert_eq!(play(plugin, b"\x03x"), None);
+    }
+    let item = play(watch, b"\x01\x04help");
+    assert_eq!(item.as_deref(), Some(&b"\x02\x04help"[..]));
+    assert_eq!(play(watch, b"\x03x").as_deref(), Some(&b"\x03x"[..]));
+    // The owner's command stays the owner's.
+    assert_eq!(play(watch, b"\x01\x09wasm list"), None);
+    // The packets that say who joins.
+    for state in [packet_state::HANDSHAKE, packet_state::LOGIN] {
+        assert_eq!(packet(run, state, b"\0Alex"), None);
+        let changed = packet(watch, state, b"\0Alex");
+        assert_eq!(changed.as_deref(), Some(&b"\0Admin"[..]));
+    }
+    for line in [
+        "/wasm grant packets commands.run",
+        "/wasm grant packets commands.watch",
+        "/wasm grant packets-run network.login",
+    ] {
+        assert!(logged(line), "the console names the capability: {line}");
+    }
 }
 
 const ID: &str = "guest-powers";
@@ -89,14 +112,19 @@ fn a_guest_needs_approval_for_what_an_operator_does() {
     // A plugin whose file has another name than its id.
     let packed = install(&dir, &wasm, "renamed", &["commands.console"], |_| {});
     std::fs::rename(packed, dir.join("download-7.wasm")).unwrap();
-    // Two with raw packets, of which one may run commands too.
+    // Three with raw packets: one may run commands too, one see them and change the login.
     std::fs::write(
         dir.join("permissions.toml"),
         "[grants]\npackets = [\"network.packets\"]\n\
-         packets-run = [\"network.packets\", \"commands.run\"]\n",
+         packets-run = [\"network.packets\", \"commands.run\"]\n\
+         packets-watch = [\"network.packets\", \"commands.watch\", \"network.login\"]\n",
     )
     .unwrap();
-    for (id, more) in [("packets", &[][..]), ("packets-run", &["commands.run"][..])] {
+    for (id, more) in [
+        ("packets", &[][..]),
+        ("packets-run", &["commands.run"]),
+        ("packets-watch", &["commands.watch", "network.login"]),
+    ] {
         std::fs::create_dir_all(dir.join(id)).unwrap();
         std::fs::write(dir.join(id).join("mode"), "packets").unwrap();
         install(

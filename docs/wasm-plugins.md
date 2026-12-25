@@ -70,11 +70,11 @@ plugin:
 |---|---|
 | `commands.console` | Running console commands |
 | `commands.run` | Running commands as the console, a player, an entity or a command block, changing a command somebody else runs, and writing commands into blocks, entities, items and structures (command blocks and their minecarts, signs that run a command) or advancements that run a function |
-| `commands.watch` | Seeing the command lines that players, the console and command blocks run, and refusing them |
+| `commands.watch` | Seeing the command lines that players, the console and command blocks run, and refusing them, in events and in raw packets |
 | `commands.storage` | Writing the command storage (`/data ... storage`), which all data packs and plugins share |
 | `commands.permissions` | Giving players, or everyone, permission nodes that are not the plugin's own |
-| `network.packets` | Raw packets. Sending a player's packet that runs a command or gives the server one to run (a command line, its suggestions, a command block, an item with a command), or changing a packet to one, needs `commands.run` too |
-| `network.login` | The login: holding it, changing the player's profile, letting in players the server refused |
+| `network.packets` | Raw packets. Sending a player's packet that runs a command or gives the server one to run (a command line, its suggestions, a command block, an item with a command), or changing a packet to one, needs `commands.run` too. Packets with somebody else's command (a command line, its suggestions, a command block) arrive only with `commands.watch`, and lines of `/wasm` never. Changing a packet of the login, or sending one, needs `network.login` |
+| `network.login` | The login: holding it, changing the player's profile or, with `network.packets`, the packets of the login, letting in players the server refused |
 | `network.http` | Answering HTTP requests on the game port |
 | `network.proxy` | Messages to a BungeeCord or Velocity proxy |
 | `server.restart` | Restarting the server and refusing a planned restart |
@@ -119,6 +119,14 @@ complete its own commands: `Command::suggests` and
 [`SuggestRequest::set_start`](https://github.com/hthoene/soulshale/blob/dev/docs/plugins-commands.md#suggestions)
 do that, also for the last word of a line. `/wasm` stays yours: no plugin sees, refuses or changes it, whatever its
 capabilities.
+
+What a plugin leaves behind keeps its limits, with every capability: the commands in blocks, items,
+structures, signs and advancements it made cannot do more later than the plugin itself, whoever
+uses them. When it runs a command of a native or Java plugin, that plugin's own threads count as
+limited too until it is loaded again, because the server cannot tell what they work on. All Java
+plugins count as one here. Limited threads cannot change the settings under `[plugins]`, manage
+WebAssembly plugins or schedule tasks that run a command. Nothing else changes for them, and
+nothing at all for what you type.
 
 When a plugin asks for a dangerous capability you have not granted, it does not load. The
 console shows the exact command, `/wasm grant my-plugin commands.console` (the plugin reloads),
