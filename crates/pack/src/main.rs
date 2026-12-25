@@ -135,7 +135,8 @@ fn seal(
         .permissions
         .iter()
         .chain(m.optional_permissions.keys())
-        .find_map(|c| manifest::no_folder(c)) {
+        .find_map(|c| manifest::no_folder(c))
+    {
         return Err(why);
     }
     let component = manifest::read(bytes)?;

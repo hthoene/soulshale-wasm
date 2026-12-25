@@ -737,7 +737,7 @@ pub mod text {
                     functions
                 }
             );
-            if has {
+            if has(cap) {
                 granted.push((cap, hover));
             } else {
                 missing.push((cap, hover));
@@ -782,7 +782,7 @@ pub mod text {
                 let command = format!("/wasm grant {id} {cap}");
                 let why = soulshale_wasm_manifest::warning(cap).unwrap_or_default();
                 msg.fill(cap, &command)
-                    .hover(&format!("{why}\nFills in {command}").trim_start())
+                    .hover(format!("{why}\nFills in {command}").trim_start())
                     .dot()
                     .text("not granted")
             };
@@ -937,8 +937,6 @@ pub mod text {
                 unknown.contains(r##""text":"/wasm list","color":"#e6b04a""##),
                 "{unknown}"
             );
-=======
-    }
         }
     }
 }

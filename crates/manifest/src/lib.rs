@@ -258,7 +258,7 @@ pub fn check_id(id: &str) -> Result<(), String> {
 }
 
 /// The keys of a manifest.
-pub const KEYS: [&str; 14] = [
+pub const KEYS: [&str; 15] = [
     "id",
     "name",
     "version",
@@ -589,9 +589,7 @@ pub fn capability(interface: &str, function: &str) -> Option<&'static str> {
 /// Whether a capability is dangerous (never granted automatically).
 pub fn dangerous(capability: &str) -> bool {
     let listed = |(_, _, cap, d): &(&str, &str, &str, bool)| *d && *cap == capability;
-    called(capability).is_some()
-        || capability.starts_with(READ)
-        || CAPABILITIES.iter().any(listed)
+    called(capability).is_some() || capability.starts_with(READ) || CAPABILITIES.iter().any(listed)
 }
 
 /// Whether a capability exists.

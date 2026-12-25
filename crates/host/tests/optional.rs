@@ -14,6 +14,13 @@ use soulshale_abi::hosting::child_state;
 
 const ID: &str = "optional";
 
+/// The text of a message as a player sees it, without what appears on hovering.
+fn shown(json: &str) -> String {
+    let parts = json.replace("\"value\":{\"text\":", "");
+    let texts = parts.split("{\"text\":\"").skip(1);
+    texts.filter_map(|p| p.split('"').next()).collect()
+}
+
 #[test]
 fn a_plugin_runs_without_its_optional_capabilities() {
     let wasm = common::build_guests(&["soulshale-wasm-test-hostile"]).remove(0);
@@ -50,7 +57,7 @@ fn a_plugin_runs_without_its_optional_capabilities() {
     let info = || {
         host().messages.clear();
         assert_eq!(common::wasm_command(2, &[("plugin", ID)]), 1);
-        host().messages.join("")
+        shown(&host().messages.join(""))
     };
     let said = info();
     for part in [
