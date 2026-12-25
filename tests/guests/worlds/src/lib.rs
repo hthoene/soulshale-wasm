@@ -61,6 +61,7 @@ impl Plugin for Worlds {
         let config = load.config("event = \"ignite\"\n")?;
         match config.string_or("event", "ignite").as_str() {
             "burn" => listen!(load, event::BlockBurn),
+            "portal" => listen!(load, event::PortalCreate),
             "fertilize" => listen!(load, event::BlockFertilize),
             _ => listen!(load, event::BlockIgnite),
         };

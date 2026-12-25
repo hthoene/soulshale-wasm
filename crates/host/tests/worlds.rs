@@ -19,7 +19,7 @@ use std::sync::mpsc::channel;
 use std::sync::{Arc, Barrier, Mutex, PoisonError};
 use std::time::Duration;
 
-use soulshale_abi::events::event;
+use soulshale_abi::events::{event, portal_kind};
 use soulshale_abi::{BlockPos, BlockState, WorldHandle};
 use soulshale_handover::Slot;
 use soulshale_plugin_host::api::{self, Caller, Owned, Result, Subject, World};
@@ -207,8 +207,20 @@ impl ServerHost for Server {
 
 /// Fires the event `kind` of the block `at` in `world`; whether it was cancelled.
 fn fire(host: &PluginHost, world: &mut dyn World, kind: u32, at: [i32; 3]) -> bool {
+    fire_with(host, world, kind, 0, at)
+}
+
+/// [`fire`] of an event with a `cause`.
+fn fire_with(
+    host: &PluginHost,
+    world: &mut dyn World,
+    kind: u32,
+    cause: u32,
+    at: [i32; 3],
+) -> bool {
     let mut event = GameEvent {
         kind,
+        cause,
         world: world.handle().index,
         pos: at,
         ..GameEvent::default()
@@ -218,7 +230,8 @@ fn fire(host: &PluginHost, world: &mut dyn World, kind: u32, at: [i32; 3]) -> bo
 }
 
 /// The plugins `one` and `two` in the layer and a native, serialized one, on a server whose
-/// block writes do `hooks`.
+/// block writes do `hooks`. In the layer also two that listen to `PORTAL_CREATE`: `portal` and
+/// `old-portal`, which is built for `soulshale.events` 76.
 struct Running {
     host: Arc<PluginHost>,
     server: Arc<Server>,
@@ -261,6 +274,13 @@ fn start(name: &str, threads: usize, hooks: Hooks) -> Running {
         common::install(&wasm, guest, id, &[], |_| {});
         config(wasm.join(id), event);
     }
+    for (id, minor) in [("portal", None), ("old-portal", Some(76))] {
+        common::install(&wasm, guest, id, &[], |m| {
+            let events = m.api.get_mut("soulshale.events").expect("it listens");
+            *events = minor.unwrap_or(*events);
+        });
+        config(wasm.join(id), "portal");
+    }
     let manifest = "id = \"native\"\nname = \"Native\"\nversion = \"1.0.0\"\napi = \"1.0\"\n\
                     library = \"soulshale_wasm_test_worlds\"\nthreading = \"serialized\"\n";
     common::install_native(&plugins.join("native-plugin"), manifest, package);
@@ -281,7 +301,7 @@ fn start(name: &str, threads: usize, hooks: Hooks) -> Running {
     host.set_server(Arc::clone(&server) as Arc<dyn ServerHost>);
     host.enable_all(&mut NoWorlds);
     let loaded = host.plugins();
-    for id in ["one", "two", "native"] {
+    for id in ["one", "two", "portal", "old-portal", "native"] {
         assert!(loaded.iter().any(|p| p == id), "{id} runs: {loaded:?}");
     }
     Running {
@@ -479,4 +499,29 @@ fn a_background_task_calls_a_plugin_while_a_tick_waits_for_its_own() {
     ]);
     assert!(decided.load(Ordering::SeqCst), "the event was let through");
     assert!(!refused(), "both handlers ran");
+}
+
+/// The End's exit portal (`soulshale.events` 1.77) is told to a plugin built for it, which can
+/// keep it away, and not to an older one, which would take it for a nether portal.
+#[test]
+fn only_a_plugin_built_for_the_exit_portal_hears_of_it() {
+    let _one = HOSTS.lock().unwrap_or_else(PoisonError::into_inner);
+    let heard = Arc::new(AtomicUsize::new(0));
+    let count = Arc::clone(&heard);
+    let hooks: Hooks = Box::new(move |_| {
+        let hook: Hook = Box::new(move |_| {
+            count.fetch_add(1, Ordering::SeqCst);
+        });
+        HashMap::from([(1, hook)])
+    });
+    let running = start("portal", 1, hooks);
+    running.run(vec![Box::new(move |me| {
+        me.tick(FIRST, |host, world| {
+            for (kind, hear) in [(portal_kind::END, 1), (portal_kind::NETHER, 2)] {
+                let cancelled = fire_with(host, world, event::PORTAL_CREATE, kind, [1, 1, 0]);
+                assert!(cancelled, "a portal of kind {kind}");
+                assert_eq!(heard.swap(0, Ordering::SeqCst), hear, "of kind {kind}");
+            }
+        });
+    })]);
 }

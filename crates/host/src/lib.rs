@@ -22,6 +22,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, PoisonError, RwLock, Weak};
 use std::time::{Duration, Instant};
 
+use soulshale_abi::events::Events;
 use soulshale_abi::hosting::{ChildPlugin, ChildRights, Hosting, child_flag, child_state};
 use soulshale_abi::scheduler::{Scheduler, TaskFn, TaskSpec};
 use soulshale_abi::{
@@ -560,7 +561,7 @@ impl Layer {
         glue::link(&mut linker, &self.tables, &allow).map_err(|e| format!("{e:#}"))?;
         let pre = linker
             .instantiate_pre(&compiled)
-            .map_err(|e| format!("{e:#}"))?;
+            .map_err(|e| newer(&imported).unwrap_or_else(|| format!("{e:#}")))?;
         engine::guest_added()?;
         let guest = Arc::new(Guest::new(
             manifest,
@@ -636,6 +637,7 @@ impl Layer {
             });
         }
         guest.set_child(child);
+        self.tell_events_minor(guest);
         self.tell_rights(guest);
         self.translations(guest);
         guest.load().map_err(|f| {
@@ -652,6 +654,19 @@ impl Layer {
             self.enable_guest(guest, ctx)?;
         }
         Ok(())
+    }
+
+    /// Asks for `soulshale.events` in the name of a guest, with the minor it was built for: the
+    /// server keeps events from a plugin that is too old to know what they mean (`PORTAL_CREATE`
+    /// of the End's exit portal). The layer's own request counts for the layer only.
+    fn tell_events_minor(&self, guest: &Guest) {
+        const NAME: &str = Events::NAME;
+        let Some(&built_for) = guest.manifest.api.get(NAME) else {
+            return;
+        };
+        let minor = built_for.min(layer_minor(NAME).unwrap_or(0));
+        // SAFETY: the host's root table; the layer has the table already.
+        let _ = unsafe { native::interface::<Events>(self.root, guest.child(), NAME, minor) };
     }
 
     /// Tells the server the dangerous capabilities of a guest: it decides by them which functions
@@ -1077,6 +1092,25 @@ mod crashes {
     pub fn clear(dir: &Path, id: &str) {
         let _ = std::fs::remove_file(file(dir, id));
     }
+}
+
+/// The minor of `interface` this layer offers its guests.
+fn layer_minor(interface: &str) -> Option<u16> {
+    soulshale_wasm_manifest::INTERFACES
+        .iter()
+        .find(|(name, _, _)| *name == interface)
+        .map(|(_, _, minor)| *minor)
+}
+
+/// Why a guest does not fit when it imports an interface newer than this layer's.
+fn newer(imported: &BTreeMap<String, u16>) -> Option<String> {
+    imported.iter().find_map(|(name, minor)| {
+        let has = layer_minor(name).filter(|has| has < minor)?;
+        Some(format!(
+            "it needs {name} 2.{minor} or newer, and this WebAssembly layer has 2.{has} (update \
+             the layer)"
+        ))
+    })
 }
 
 impl Layer {
