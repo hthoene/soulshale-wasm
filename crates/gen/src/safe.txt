@@ -39,7 +39,7 @@ soulshale.commands: storage_keys taken_commands update
 soulshale.data: attribute block_state_facts block_state_info block_type config_bool config_float config_int
 soulshale.data: config_load config_save config_set config_string config_toml data_pack_dir
 soulshale.data: data_packs entity_type game item_type key key_name registry_entries registry_entry
-soulshale.data: registry_tags server_rule set_attribute_max tag_entries upgrade_biome upgrade_nbt
+soulshale.data: registry_tags server_rule tag_entries upgrade_biome upgrade_nbt
 soulshale.entities: add_effect add_modifier add_prepared_modifier add_transient_modifier all_into
 soulshale.entities: attribute by_network_id damage data data_keys
 soulshale.entities: discard_prepared dismount effects get get_many in_box in_box_into is_unloaded kind
@@ -53,7 +53,7 @@ soulshale.entities: teleport teleport_with touch_attribute vehicle velocity view
 soulshale.events: fire fire_voice fired_kinds has_handlers kind_of publish set_armed subscribe
 soulshale.events: take_stages unsubscribe
 soulshale.lifecycle: plugin_id
-soulshale.interop: answer apis call call_later find offer withdraw
+soulshale.interop: answer apis call call_later find must_not_wait offer withdraw
 soulshale.inventories: anvil anvil_text broadcast_changes change_slot close_menu container_slot
 soulshale.inventories: container_version create_container give give_outcome holder_max_stack holder_size
 soulshale.inventories: menu_cursor menu_data menu_offers menu_recipe menu_slot merchant move_slot
@@ -132,8 +132,7 @@ events: EnchantEvent.enchantments_out PlayerDeathEvent.drops_out PlayerDeathEven
 later: DispenseEvent.velocity CraftEvent.menu_type CraftPrepareEvent.menu_type PermissionsEvent.nodes
 later: PlayerBlockEvent.spawn PlayerBlockEvent.spawn_cause PlayerBlockEvent.spawn_forced
 later: PlayerBlockEvent.spawn_notify PortalEvent.creation_radius PortalEvent.may_create
-later: PortalEvent.search_radius PlayerBlockEvent.spawn_cleared PlayerDeathEvent.screen_message
-later: SignChangeEvent.lines_json VehicleSteerEvent.placed VehicleSteerEvent.teleport
+later: PortalEvent.search_radius
 later: BlockChangeEvent.source BlockDropEvent.add BlockDropEvent.entities ClickEvent.action ClientInfo.handshake_host
 later: CompostEvent.levels CraftEvent.action CraftPrepareEvent.flags DensityInstance.key
 later: EntityDamageEvent.has_source EntityDamageEvent.source EntityDamageEvent.source_state
@@ -154,4 +153,5 @@ later: ProtectionQuery.entity_type ProtectionQuery.state
 later: SpawnLocationEvent.not_loaded SpawnLocationEvent.saved_dimension SuggestRequest.show_all
 later: TntPrimeEvent.cube TntPrimeEvent.direct TntPrimeEvent.fuse
 later: TransformEvent.lightning TransformEvent.thrower
-later: VehicleDamageEvent.direct WorldInfo.uid
+later: PlayerBlockEvent.spawn_cleared PlayerDeathEvent.screen_message SignChangeEvent.lines_json
+later: VehicleDamageEvent.direct VehicleSteerEvent.placed VehicleSteerEvent.teleport WorldInfo.uid

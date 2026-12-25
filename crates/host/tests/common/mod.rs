@@ -14,6 +14,7 @@
 )]
 
 use core::ffi::c_void;
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::{Mutex, MutexGuard, PoisonError};
@@ -132,8 +133,6 @@ pub struct Host {
     pub calls: Vec<&'static str>,
     pub children: Vec<Child>,
     pub tasks: Vec<Task>,
-    /// The background tasks and chat handlers that run now, by id ([`ran`]).
-    pub running: Vec<u64>,
     pub subs: Vec<Sub>,
     pub commands: Vec<Cmd>,
     pub messages: Vec<String>,
@@ -282,6 +281,10 @@ unsafe extern "C" fn root_interface(
             core::ptr::from_ref(&SLOTS).cast(),
             fake::f_slots::TABLE.minor,
         ),
+        "soulshale.network" => (
+            core::ptr::from_ref(&NETWORK).cast(),
+            fake::f_network::TABLE.minor,
+        ),
         "soulshale.items" => (
             core::ptr::from_ref(&ITEMS).cast(),
             fake::f_items::TABLE.minor,
@@ -413,6 +416,57 @@ unsafe extern "C" fn add_child(
     status::OK
 }
 
+/// The user data that calls on other threads ([`chat_to`], [`run_background`]) use: how many do,
+/// and its drop function once its child is removed. As in the server it lives until they end.
+static IN_CALLS: Mutex<BTreeMap<usize, InCalls>> = Mutex::new(BTreeMap::new());
+
+#[derive(Default)]
+struct InCalls {
+    calls: usize,
+    drop: Option<DropFn>,
+}
+
+/// A call that uses some user data, from before its registration can go.
+struct InCall(usize);
+
+impl InCall {
+    /// Call it with the host locked, which still has the registration.
+    fn new(user: *mut c_void) -> InCall {
+        IN_CALLS
+            .lock()
+            .unwrap()
+            .entry(user.addr())
+            .or_default()
+            .calls += 1;
+        InCall(user.addr())
+    }
+}
+
+impl Drop for InCall {
+    fn drop(&mut self) {
+        let last = {
+            let mut all = IN_CALLS.lock().unwrap();
+            let of = all.get_mut(&self.0).unwrap();
+            of.calls -= 1;
+            (of.calls == 0).then(|| all.remove(&self.0).unwrap().drop)
+        };
+        if let Some(Some(drop)) = last {
+            // SAFETY: the registration's own drop function and data; no call uses it any more.
+            unsafe { drop(self.0 as *mut c_void) };
+        }
+    }
+}
+
+/// Drops the user data of a removed registration, now or with the last call that uses it.
+fn drop_unused(user: *mut c_void, drop: DropFn) {
+    if let Some(of) = IN_CALLS.lock().unwrap().get_mut(&user.addr()) {
+        of.drop = Some(drop);
+        return;
+    }
+    // SAFETY: the registration's own drop function and data.
+    unsafe { drop(user) };
+}
+
 unsafe extern "C" fn remove_child(_plugin: PluginId, child: PluginId) -> Status {
     let (tasks, subs) = {
         let mut h = host();
@@ -424,14 +478,14 @@ unsafe extern "C" fn remove_child(_plugin: PluginId, child: PluginId) -> Status 
         let tasks: Vec<Task> = h
             .tasks
             .iter()
-            .filter(|t| t.plugin == child && !h.running.contains(&t.id))
+            .filter(|t| t.plugin == child)
             .copied()
             .collect();
         h.tasks.retain(|t| t.plugin != child);
         let subs: Vec<Sub> = h
             .subs
             .iter()
-            .filter(|s| s.plugin == child && !h.running.contains(&s.id))
+            .filter(|s| s.plugin == child)
             .copied()
             .collect();
         h.subs.retain(|s| s.plugin != child);
@@ -454,14 +508,12 @@ unsafe extern "C" fn remove_child(_plugin: PluginId, child: PluginId) -> Status 
     // As at an unload: queued tasks never run; their data and the handlers' are dropped.
     for t in tasks {
         if let Some(d) = t.spec.drop {
-            // SAFETY: the task's own drop function and data.
-            unsafe { d(t.spec.user) };
+            drop_unused(t.spec.user, d);
         }
     }
     for s in subs {
         if let Some(d) = s.spec.drop {
-            // SAFETY: as above.
-            unsafe { d(s.spec.user) };
+            drop_unused(s.spec.user, d);
         }
     }
     status::OK
@@ -584,36 +636,17 @@ pub static SCHEDULER: Scheduler = Scheduler {
 
 /// Runs the background task of `plugin` once, on another thread.
 pub fn run_background(plugin: PluginId) -> std::thread::JoinHandle<()> {
-    let task = {
-        let mut h = host();
-        let background = |t: &&Task| t.plugin == plugin && t.spec.owner.kind == owner::BACKGROUND;
-        let task = h.tasks.iter().find(background).copied();
-        let task = task.expect("it has a background task");
-        h.running.push(task.id);
-        task
-    };
+    let h = host();
+    let mut of = h.tasks.iter().filter(|t| t.plugin == plugin);
+    let task = *of
+        .find(|t| t.spec.owner.kind == owner::BACKGROUND)
+        .expect("it has a background task");
+    let in_call = InCall::new(task.spec.user);
     std::thread::spawn(move || {
-        let task = task;
-        // SAFETY: the task's own function and data, which `remove_child` leaves alone meanwhile.
+        let (task, _in_call) = (task, in_call);
+        // SAFETY: the task's own function and data, which lives until the call ends.
         let _ = unsafe { (task.spec.run)(task.spec.user, background()) };
-        ran(task.id, task.spec.drop, task.spec.user);
     })
-}
-
-/// A call of the task or handler `id` is over; the last one of a plugin that went meanwhile drops
-/// its data, as in the server.
-fn ran(id: u64, dropped_by: Option<DropFn>, user: *mut c_void) {
-    let mut h = host();
-    let at = h.running.iter().position(|r| *r == id).unwrap();
-    h.running.swap_remove(at);
-    let still = h.running.contains(&id)
-        || h.tasks.iter().any(|t| t.id == id)
-        || h.subs.iter().any(|s| s.id == id);
-    drop(h);
-    if let Some(d) = dropped_by.filter(|_| !still) {
-        // SAFETY: the registration's own drop function and data, which nobody uses any more.
-        unsafe { d(user) };
-    }
 }
 
 /// Runs every due task once (in `ctx`); tasks with a delay stay queued, and so do background
@@ -744,10 +777,9 @@ pub fn chat(ctx: Ctx, message: &str) -> Vec<(PluginId, bool)> {
 
 /// [`chat`] for the handlers of the plugin `only` alone.
 pub fn chat_to(only: Option<PluginId>, ctx: Ctx, message: &str) -> Vec<(PluginId, bool)> {
-    let subs: Vec<Sub> = {
-        let mut h = host();
-        let subs: Vec<Sub> = h
-            .subs
+    let subs: Vec<(Sub, InCall)> = {
+        let h = host();
+        h.subs
             .iter()
             .filter(|s| s.spec.kind == event::PLAYER_CHAT)
             .filter(|s| only.is_none_or(|plugin| s.plugin == plugin))
@@ -756,10 +788,8 @@ pub fn chat_to(only: Option<PluginId>, ctx: Ctx, message: &str) -> Vec<(PluginId
                     .iter()
                     .any(|c| c.id == s.plugin && !c.removed && c.state != 2)
             })
-            .copied()
-            .collect();
-        h.running.extend(subs.iter().map(|s| s.id));
-        subs
+            .map(|s| (*s, InCall::new(s.spec.user)))
+            .collect()
     };
     let mut e = PlayerTextEvent {
         header: EventHeader {
@@ -779,11 +809,9 @@ pub fn chat_to(only: Option<PluginId>, ctx: Ctx, message: &str) -> Vec<(PluginId
         renderer_out: core::ptr::null(),
     };
     let mut after = Vec::new();
-    for s in subs {
-        // SAFETY: the handler's own function and data, which `remove_child` leaves alone
-        // meanwhile; the record lives for the call.
+    for (s, _in_call) in subs {
+        // SAFETY: the handler's own function and data; the record lives for the call.
         let _ = unsafe { (s.spec.run)(s.spec.user, ctx, &raw mut e.header) };
-        ran(s.id, s.spec.drop, s.spec.user);
         let size = soulshale_abi::size_of::<PlayerTextEvent>();
         assert_eq!(
             e.header.size, size,
@@ -899,8 +927,8 @@ pub fn sign_change() -> Option<String> {
         pos: soulshale_abi::BlockPos { x: 0, y: 64, z: 0 },
         front: 1,
         lines: Items::EMPTY,
-        lines_json: Items::EMPTY,
         lines_out: &raw const out,
+        lines_json: Items::EMPTY,
     };
     fire(&raw mut e.header);
     new
@@ -1315,6 +1343,122 @@ pub fn growth_blocks() -> ([u32; 3], [u32; 3]) {
 
 unsafe extern "C" fn to_snbt(_plugin: PluginId, stack: u64, out: *mut StrBuf) -> Status {
     write_str(out, &format!("{{id:\"minecraft:stone\",count:{stack}}}"))
+}
+
+/// The serverbound packets, by id.
+const PACKETS: [&str; 4] = [
+    "minecraft:chat",
+    "minecraft:chat_command",
+    "minecraft:set_creative_mode_slot",
+    "minecraft:set_command_block",
+];
+
+unsafe extern "C" fn packet_name(
+    _plugin: PluginId,
+    _state: u32,
+    _direction: u32,
+    id: i32,
+    out: *mut StrBuf,
+) -> Status {
+    match usize::try_from(id).ok().and_then(|id| PACKETS.get(id)) {
+        Some(name) => write_str(out, name),
+        None => status::NOT_FOUND,
+    }
+}
+
+/// The value of a packet is what follows its id.
+unsafe extern "C" fn decode_packet(
+    _plugin: PluginId,
+    _state: u32,
+    _direction: u32,
+    body: Bytes,
+    _flags: u32,
+    out: *const soulshale_abi::ByteSink,
+) -> Status {
+    // SAFETY: the caller's bytes and sink, valid for the call.
+    unsafe {
+        let value = body.as_slice().get(1..).unwrap_or_default();
+        ((*out).write)((*out).state, Bytes::new(value));
+    }
+    status::OK
+}
+
+unsafe extern "C" fn listen_packets(
+    plugin: PluginId,
+    spec: *const soulshale_abi::network::PacketSpec,
+    out: *mut u64,
+) -> Status {
+    // SAFETY: the caller's record and place.
+    unsafe {
+        LISTENERS.lock().unwrap().push((plugin, Listener(*spec)));
+        *out = 1;
+    }
+    status::OK
+}
+
+struct Listener(soulshale_abi::network::PacketSpec);
+// SAFETY: the layer's functions and data, which any thread may use.
+unsafe impl Send for Listener {}
+
+static LISTENERS: Mutex<Vec<(PluginId, Listener)>> = Mutex::new(Vec::new());
+
+static NETWORK: soulshale_abi::network::Network = soulshale_abi::network::Network {
+    packet_name,
+    decode: decode_packet,
+    subscribe: listen_packets,
+    ..fake::f_network::TABLE
+};
+
+/// Shows a client's packet of `state` to the packet listeners of a plugin: what it is replaced
+/// with.
+#[allow(dead_code, reason = "not every test binary uses it")]
+pub fn packet(plugin: PluginId, state: u32, body: &[u8]) -> Option<Vec<u8>> {
+    use soulshale_abi::network::{PacketEvent, PacketOut, packet_direction};
+    unsafe extern "C" fn set(state: *mut c_void, body: Bytes) -> Status {
+        // SAFETY: `state` is the option below; the bytes are valid for the call.
+        unsafe { *state.cast::<Option<Vec<u8>>>() = Some(body.as_slice().to_vec()) };
+        status::OK
+    }
+    unsafe extern "C" fn insert(_: *mut c_void, _: u32, _: Bytes) -> Status {
+        status::WRONG_PHASE
+    }
+    unsafe extern "C" fn transaction(_: *mut c_void, _: u32, _: *mut i32) -> Status {
+        status::WRONG_PHASE
+    }
+    let mut replaced = None;
+    let out = PacketOut {
+        size: soulshale_abi::size_of::<PacketOut>(),
+        state: (&raw mut replaced).cast(),
+        set,
+        insert,
+        transaction,
+    };
+    let mut event = PacketEvent {
+        size: soulshale_abi::size_of::<PacketEvent>(),
+        direction: packet_direction::SERVERBOUND,
+        state,
+        id: i32::from(body[0]),
+        cancelled: 0,
+        flags: 0,
+        protocol: 0,
+        connection: 1,
+        player: Uuid::from_u128(7),
+        body: Bytes::new(body),
+        out: &raw const out,
+        address: Str::EMPTY,
+    };
+    let specs = LISTENERS.lock().unwrap();
+    let specs: Vec<_> = specs
+        .iter()
+        .filter(|(p, s)| *p == plugin && s.0.state == state)
+        .map(|(_, s)| s.0)
+        .collect();
+    for spec in specs {
+        // SAFETY: the layer's listener and its data; the event is valid for the call.
+        let code = unsafe { (spec.run)(spec.user, world(0), &raw mut event) };
+        assert_eq!(code, status::OK);
+    }
+    replaced
 }
 
 static ITEMS: soulshale_abi::items::Items = soulshale_abi::items::Items {

@@ -24,6 +24,9 @@ into the plugin's repository. For WebAssembly in particular:
   call that ended with `UNCLEAR`: it may have run. A call back into a WebAssembly plugin that is in a
   call always ends with `BUSY`: send the data along or use a later call.
   See [Offer and call functions](docs/wasm-plugins.md#offer-and-call-functions).
+- Offer what an owner may want to use or change as tools for AI agents, in an API `<plugin id>:tools`.
+  The owner need not approve it; a `permissions` list of the plugin's own must name `interop`.
+  See [Functions for AI agents](docs/wasm-plugins.md#functions-for-ai-agents).
 - Use `threading = "per-owner"` for frequent events; each world then has its own instance.
 - Let a background task return instead of sleeping in it: while it runs, the plugin's own events are
   cancelled, come later or make the server wait (`docs/wasm-plugins.md#while-a-background-task-runs`).

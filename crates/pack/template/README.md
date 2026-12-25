@@ -50,6 +50,15 @@ On GitHub, `.github/workflows/build.yml` builds the same two files on every push
 
 More: [Functions other plugins call](https://github.com/hthoene/soulshale/blob/dev/docs/plugins-calls.md)
 
+## Functions for AI agents
+
+Does your plugin have something the owner of a server may want to use or change? Offer it as an API
+`{{id}}:tools` too. A plugin that connects AI agents then finds it by itself. What changes something is
+**restricted**. Never offer passwords, keys, addresses or free console lines. The
+owner does not have to approve the offer, and your plugin works the same when nobody uses it.
+
+More: [Functions for AI agents](https://github.com/hthoene/soulshale/blob/dev/docs/plugins-calls.md#functions-for-ai-agents)
+
 ## How to go on
 
 [Plugin development](https://github.com/hthoene/soulshale/blob/dev/docs/plugins.md)

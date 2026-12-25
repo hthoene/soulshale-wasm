@@ -14,11 +14,71 @@
 mod common;
 
 use common::{
-    child, global, host, install, logged, login, player_command, results, run_tasks, run_until,
-    server_command, sign_change,
+    child, global, host, install, logged, login, packet, player_command, results, run_tasks,
+    run_until, server_command, sign_change,
 };
 use soulshale_abi::events::event::{PLAYER_LOGIN, PLAYER_PRE_LOGIN};
-use soulshale_abi::{hosting::child_state, status};
+use soulshale_abi::{hosting::child_state, network::packet_state, status};
+
+/// A packet with a command needs the capability for that, a packet without one does not.
+fn packets_with_commands(dir: &std::path::Path) {
+    let ids = ["packets", "packets-run", "packets-watch"];
+    for id in ids {
+        let r = results(dir, id);
+        for (what, command) in [
+            ("chat plain", false),
+            ("chat command", false),
+            ("command plain", true),
+            ("command command", true),
+            ("item plain", false),
+            ("item command", true),
+            ("block plain", true),
+        ] {
+            let refused = command && id != "packets-run";
+            // What the layer lets through ends at the (fake) server.
+            let code = if refused {
+                status::DENIED
+            } else {
+                status::NOT_FOUND
+            };
+            for call in ["receive", "connection"] {
+                let line = format!("{call} {what} {code}");
+                assert!(r.contains(&line), "{id}: {line}: {r:?}");
+            }
+        }
+    }
+    let [without, run, watch] = ids.map(|id| child(id).unwrap().id);
+    let play = |plugin, body: &[u8]| packet(plugin, packet_state::PLAY, body);
+    // A chat line becomes a command.
+    assert_eq!(play(without, b"\0x"), None);
+    assert_eq!(play(run, b"\0x").as_deref(), Some(&b"\x01x"[..]));
+    // An item becomes a command block.
+    assert_eq!(play(run, b"\x02x").as_deref(), Some(&b"\x03x"[..]));
+    // Only who may watch commands gets a command, which becomes an item, and a command block,
+    // which stays the client's.
+    for plugin in [without, run] {
+        assert_eq!(play(plugin, b"\x01\x04help"), None);
+        assert_eq!(play(plugin, b"\x03x"), None);
+    }
+    let item = play(watch, b"\x01\x04help");
+    assert_eq!(item.as_deref(), Some(&b"\x02\x04help"[..]));
+    assert_eq!(play(watch, b"\x03x").as_deref(), Some(&b"\x03x"[..]));
+    // The owner's command stays the owner's.
+    assert_eq!(play(watch, b"\x01\x09wasm list"), None);
+    // The packets that say who joins.
+    for state in [packet_state::HANDSHAKE, packet_state::LOGIN] {
+        assert_eq!(packet(run, state, b"\0Alex"), None);
+        let changed = packet(watch, state, b"\0Alex");
+        assert_eq!(changed.as_deref(), Some(&b"\0Admin"[..]));
+    }
+    for line in [
+        "/wasm grant packets commands.run",
+        "/wasm grant packets commands.watch",
+        "/wasm grant packets-run network.login",
+    ] {
+        assert!(logged(line), "the console names the capability: {line}");
+    }
+}
 
 const ID: &str = "guest-powers";
 const APPROVALS: [&str; 10] = [
@@ -52,7 +112,31 @@ fn a_guest_needs_approval_for_what_an_operator_does() {
     // A plugin whose file has another name than its id.
     let packed = install(&dir, &wasm, "renamed", &["commands.console"], |_| {});
     std::fs::rename(packed, dir.join("download-7.wasm")).unwrap();
+    // Three with raw packets: one may run commands too, one see them and change the login.
+    std::fs::write(
+        dir.join("permissions.toml"),
+        "[grants]\npackets = [\"network.packets\"]\n\
+         packets-run = [\"network.packets\", \"commands.run\"]\n\
+         packets-watch = [\"network.packets\", \"commands.watch\", \"network.login\"]\n",
+    )
+    .unwrap();
+    for (id, more) in [
+        ("packets", &[][..]),
+        ("packets-run", &["commands.run"]),
+        ("packets-watch", &["commands.watch", "network.login"]),
+    ] {
+        std::fs::create_dir_all(dir.join(id)).unwrap();
+        std::fs::write(dir.join(id).join("mode"), "packets").unwrap();
+        install(
+            &dir,
+            &wasm,
+            id,
+            &[&["network.packets"], more].concat(),
+            |_| {},
+        );
+    }
     common::start();
+    packets_with_commands(&dir);
 
     for id in reserved.iter().copied() {
         assert!(child(id).is_none(), "{id} does not load");
@@ -75,6 +159,7 @@ fn a_guest_needs_approval_for_what_an_operator_does() {
         format!("grant-many own {}", status::NOT_FOUND),
         format!("grant-many foreign {denied}"),
         format!("upgrade-chunk {denied}"),
+        format!("attribute-max {denied}"),
         format!("message bungeecord:main {denied}"),
         format!("message BungeeCord {denied}"),
         format!("message powers:sync {}", status::NOT_FOUND),
@@ -135,7 +220,12 @@ fn a_guest_needs_approval_for_what_an_operator_does() {
     run_tasks(global());
     let r = results(&dir, ID);
     assert!(!r.is_empty() && !r.iter().any(|l| l.ends_with(&format!(" {denied}"))));
-    for what in ["run", "grant-many foreign", "upgrade-chunk"] {
+    for what in [
+        "run",
+        "grant-many foreign",
+        "upgrade-chunk",
+        "attribute-max",
+    ] {
         let line = format!("{what} {}", status::NOT_FOUND);
         assert!(r.contains(&line), "{line}: {r:?}");
     }

@@ -16,15 +16,15 @@ mod common;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
 use std::sync::mpsc::channel;
-use std::sync::{Arc, Barrier, Mutex, PoisonError};
+use std::sync::{Arc, Barrier, Mutex, PoisonError, Weak};
 use std::time::Duration;
 
 use soulshale_abi::events::{event, portal_kind};
-use soulshale_abi::{BlockPos, BlockState, WorldHandle};
+use soulshale_abi::{BlockPos, BlockState, Uuid, WorldHandle};
 use soulshale_handover::Slot;
 use soulshale_plugin_host::api::{self, Caller, Owned, Result, Subject, World};
 use soulshale_plugin_host::{
-    ChunkRequest, GameEvent, Handover, NoWorlds, PluginHost, ServerHost, Settings, WorldTask,
+    ChunkRequest, GameEvent, Handover, NoWorlds, Nodes, PluginHost, ServerHost, Settings, WorldTask,
 };
 
 /// The worlds, each ticked by a thread of its own.
@@ -78,6 +78,8 @@ struct Server {
     slots: [(u32, Slot<Views>); 2],
     hooks: HashMap<i32, Hook>,
     reads: AtomicU32,
+    /// The host, which owns this server.
+    host: Weak<PluginHost>,
 }
 
 /// A world in its step.
@@ -125,9 +127,23 @@ nothing!(Step<'_>: AdvancementsRead AiRead AiWrite BossBarsRead BossBarsWrite Ch
     RaidsWrite FakePlayersWorld RecipesRead RecipesWrite StructuresRead StructuresWrite WorldsRead
     WorldsWrite);
 nothing!(Server: AdvancementsGlobal AiGlobal BedrockGlobal BlocksGlobal BossBarsGlobal ChunksGlobal
-    ClientGlobal CommandsGlobal DataGlobal HostingGlobal InventoriesGlobal MenuStorageGlobal
+    ClientGlobal DataGlobal HostingGlobal InventoriesGlobal MenuStorageGlobal
     ItemsGlobal MapsGlobal NetworkGlobal PlayersGlobal RecipesGlobal SchedulerGlobal
     ScoreboardGlobal ServerGlobal EntitiesGlobal StructuresGlobal TrimGlobal);
+
+impl api::CommandsGlobal for Server {
+    fn grant(
+        &self,
+        caller: &Caller<'_>,
+        player: Uuid,
+        node: &str,
+        value: bool,
+        _: u32,
+    ) -> Result<u64> {
+        let host = self.host.upgrade().expect("the host runs");
+        host.grant_permissions(caller, player.to_u128(), Nodes::new(&[node])?, value, None)
+    }
+}
 
 impl api::WorldsGlobal for Server {
     fn list(&self, _: &Caller<'_>, out: &mut dyn FnMut(&WorldHandle)) -> Result<()> {
@@ -296,6 +312,7 @@ fn start(name: &str, threads: usize, hooks: Hooks) -> Running {
     let server = Arc::new(Server {
         slots: [FIRST, SECOND].map(|w| (w, Slot::new("world"))),
         hooks: hooks(Arc::clone(&host)),
+        host: Arc::downgrade(&host),
         reads: AtomicU32::new(0),
     });
     host.set_server(Arc::clone(&server) as Arc<dyn ServerHost>);
@@ -522,6 +539,21 @@ fn only_a_plugin_built_for_the_exit_portal_hears_of_it() {
                 assert!(cancelled, "a portal of kind {kind}");
                 assert_eq!(heard.swap(0, Ordering::SeqCst), hear, "of kind {kind}");
             }
+        });
+    })]);
+}
+
+/// A plugin's own grants are left out of a list of permissions on request, those of another plugin
+/// in the layer are not.
+#[test]
+fn a_plugin_asks_for_permissions_without_its_own_grants() {
+    let _one = HOSTS.lock().unwrap_or_else(PoisonError::into_inner);
+    let running = start("permissions", 1, Box::new(|_| HashMap::new()));
+    running.run(vec![Box::new(|me| {
+        me.tick(FIRST, |host, world| {
+            // For itself its only grant is its own.
+            assert!(!fire(host, world, TWO, [5, 0, 0]));
+            assert!(fire(host, world, ONE, [5, 0, 0]), "the lists are right");
         });
     })]);
 }

@@ -612,4 +612,33 @@ public final class InteropApi {
             soulshale.internal.Canon.release(m);
         }
     }
+
+    @org.teavm.interop.Import(module = "soulshale:interop/api@2.2.0", name = "must-not-wait")
+    private static native void mustNotWait$(int p0);
+
+    /**
+     * Since 1.2. Whether another thread may be waiting for this one: it is in a `no_wait` or
+     * in a call with `call_flag::NO_WAIT`. Then a provider must not wait for a task, a
+     * world or another thread. It answers `interop_status::BUSY` before it did anything.
+     */
+    public static boolean mustNotWait() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            mustNotWait$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return (org.teavm.interop.Address.fromInt(t8).getByte() != 0);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
 }

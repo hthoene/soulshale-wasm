@@ -45,6 +45,11 @@ pub const EXCLUDED: &[(&str, &str, &str)] = &[
         "services pass native tables (Ptr), which mean nothing inside a sandbox",
     ),
     (
+        "soulshale.interop",
+        "no_wait",
+        "for a plugin's own thread that a callback of it waits for: guests have no threads of their own",
+    ),
+    (
         "soulshale.slots",
         "generator",
         "world generation providers pass instances and chunk buffers of the native heap",
@@ -78,16 +83,6 @@ pub const EXCLUDED: &[(&str, &str, &str)] = &[
         "soulshale.data",
         "defer_data_pack",
         "for a layer that writes packs into the world's folder: guests register theirs with `data_pack_dir`",
-    ),
-    (
-        "soulshale.interop",
-        "no_wait",
-        "for a plugin's own thread that a callback waits for: guests have no threads of their own",
-    ),
-    (
-        "soulshale.interop",
-        "must_not_wait",
-        "for providers that wait for other threads: the layer refuses such a call itself",
     ),
     (
         "soulshale.hosting",

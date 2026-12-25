@@ -70,17 +70,17 @@ plugin:
 |---|---|
 | `commands.console` | Running console commands |
 | `commands.run` | Running commands as the console, a player, an entity or a command block, changing a command somebody else runs, and writing commands into blocks, entities, items and structures (command blocks and their minecarts, signs that run a command) or advancements that run a function |
-| `commands.watch` | Seeing the command lines that players, the console and command blocks run, and refusing them |
+| `commands.watch` | Seeing the command lines that players, the console and command blocks run, and refusing them, in events and in raw packets |
 | `commands.storage` | Writing the command storage (`/data ... storage`), which all data packs and plugins share |
 | `commands.permissions` | Giving players, or everyone, permission nodes that are not the plugin's own |
-| `network.packets` | Raw packets |
-| `network.login` | The login: holding it, changing the player's profile, letting in players the server refused |
+| `network.packets` | Raw packets. Sending a player's packet that runs a command or gives the server one to run (a command line, its suggestions, a command block, an item with a command), or changing a packet to one, needs `commands.run` too. Packets with somebody else's command (a command line, its suggestions, a command block) arrive only with `commands.watch`, and lines of `/wasm` never. Changing a packet of the login, or sending one, needs `network.login`. Packets that kick or transfer a player, use cookies, go to the proxy or carry private messages need [more](#packets-that-need-more) |
+| `network.login` | The login: holding it, changing the player's profile or, with `network.packets`, the packets of the login, letting in players the server refused |
 | `network.http` | Answering HTTP requests on the game port |
 | `network.proxy` | Messages to a BungeeCord or Velocity proxy |
 | `server.restart` | Restarting the server and refusing a planned restart |
 | `server.access` | Changing the whitelist, bans and operators, refusing a change of the whitelist, and the settings of `set_setting` (the whitelist, the idle timeout, the player limit, the default game mode) |
 | `server.lists` | Reading the ban lists, the operators and the whitelist |
-| `server.settings` | The player limit, the maintenance mode and the spawn protection |
+| `server.settings` | The player limit, the maintenance mode, the spawn protection and the highest values of attributes (`set_attribute_max`), for the whole server until it stops |
 | `server.jobs` | Starting or refusing backups and chunk pregeneration |
 | `services.provide` | Answering as the economy, the groups or the protection other plugins ask |
 | `worlds.manage` | Creating, loading and unloading worlds |
@@ -119,6 +119,34 @@ complete its own commands: `Command::suggests` and
 [`SuggestRequest::set_start`](https://github.com/hthoene/soulshale/blob/dev/docs/plugins-commands.md#suggestions)
 do that, also for the last word of a line. `/wasm` stays yours: no plugin sees, refuses or changes it, whatever its
 capabilities.
+
+#### Packets that need more
+
+Some packets do the same as a function with a capability of its own. For these a plugin needs that
+capability besides `network.packets` (from Soulshale 0.1.0-beta.40 on):
+
+| Packets | Capability |
+|---|---|
+| Seeing private messages (`/msg`, `/teammsg`) | `commands.watch` |
+| Kicking a player | `players.kick` |
+| Sending a player to another server | `players.transfer` |
+| Asking for, storing and seeing cookies | `players.cookies` |
+| Messages to a BungeeCord or Velocity proxy | `network.proxy` |
+| Ending the login, starting or ending the configuration | `network.login` |
+
+Without it the plugin does not get the packet, or sending it answers `DENIED`, and the console
+names the `/wasm grant` command once. The server cannot tell every private text from other
+messages: `/tellraw` and the private messages of plugins with commands of their own arrive as system
+messages, which a plugin sees with `network.packets` alone. Such a plugin can also make a client
+disconnect with a broken packet. So give `network.packets` only to plugins you trust.
+
+What a plugin leaves behind keeps its limits, with every capability: the commands in blocks, items,
+structures, signs and advancements it made cannot do more later than the plugin itself, whoever
+uses them. When it runs a command of a native or Java plugin, that plugin's own threads count as
+limited too until it is loaded again, because the server cannot tell what they work on. All Java
+plugins count as one here. Limited threads cannot change the settings under `[plugins]`, manage
+WebAssembly plugins or schedule tasks that run a command. Nothing else changes for them, and
+nothing at all for what you type.
 
 When a plugin asks for a dangerous capability you have not granted, it does not load. The
 console shows the exact command, `/wasm grant my-plugin commands.console` (the plugin reloads),
@@ -719,6 +747,25 @@ You can call other plugins from `enable` on. On a server before `soulshale.hosti
 The events plugins send each other are in the Rust SDK only. In the other SDKs `EventsApi` has them
 as bytes ([the format](https://github.com/hthoene/soulshale/blob/dev/docs/plugins-calls.md#what-you-can-send)).
 
+#### Functions for AI agents
+
+A server owner may let an AI agent help on the server. A plugin that connects AI agents finds the
+functions of yours by itself when you offer them as an API named `<your plugin id>:tools`: an open
+function `describe` lists the others and says what each one is for. If an owner may want to use or change
+something in your plugin, offer it this way.
+
+- What only reads is open, or restricted when not everybody may know the answer. What changes something
+  is **restricted**.
+- Never offer passwords, keys, addresses, free console lines, SQL or file paths.
+- The owner does not have to approve that you offer tools. Only if your manifest has a `permissions` list
+  of its own, it needs the safe capability `interop`.
+- Your plugin works the same when nobody reads them.
+
+It works in every language, with the offer shown above. The fields and an example:
+[Functions for AI agents](https://github.com/hthoene/soulshale/blob/dev/docs/plugins-calls.md#functions-for-ai-agents).
+How to choose good tools:
+[Tools for AI agents](https://github.com/hthoene/soulshale/blob/dev/docs/plugins-agents.md#tools-for-ai-agents).
+
 ### The manifest
 
 Rust plugins built with `soulshale-wasm build` need no `wasm-plugin.toml`: id, name, version,
@@ -820,8 +867,9 @@ gives the pattern for them. The `hello` example answers `/hello` this way.
 - **Threads:** a plugin has no threads of its own. Its calls run one at a time, in every world. When
   several threads want to call it, the ticks go first; a background task waits at most about half a
   second longer for that. A background task that waits holds up only its own plugin
-  ([more](#while-a-background-task-runs)). `run_concurrent` of native plugins does not exist here: a
-  task cannot run beside the plugin's other calls, since they share one memory. With `threading = "per-owner"`, it gets one instance per world (and one
+  ([more](#while-a-background-task-runs)). `run_concurrent` runs a task as `run_async` does here: it
+  cannot run beside the plugin's other calls, since they share one memory. `no_wait` of
+  `soulshale.interop` is for threads of a plugin's own and answers `UNSUPPORTED`; `must_not_wait` works. With `threading = "per-owner"`, it gets one instance per world (and one
   for the server), which run in parallel. Each instance runs `load` and `enable` once. Registrations
   are made by the first; the others see the same results. Keep state that worlds share outside the
   plugin (files, the server's data). Register commands in `load`: one that `ctx.command` adds later

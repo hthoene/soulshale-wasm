@@ -3,10 +3,12 @@
 //! guest that lacks one: `DENIED`, with one line in the console that says how to give it.
 
 use core::ffi::c_void;
+use core::sync::atomic::{AtomicU8, Ordering};
 
 use soulshale_abi::events::event::{self, BEDROCK_FORM_RESPONSE};
 use soulshale_abi::events::{FormResponseEvent, subscribe_flag};
-use soulshale_abi::{EventHeader, Str, status};
+use soulshale_abi::network::{PacketEvent, packet_direction, packet_state};
+use soulshale_abi::{Bytes, EventHeader, PluginId, Str, status};
 
 use crate::glue::{
     self, CANCELLABLE, COMMAND_LINES, CommandSpec, EVENT_NAMES, Error, GUARDED_CANCELS,
@@ -147,6 +149,187 @@ pub fn sign_command(lines: &str) -> bool {
 /// [`snbt_command`] of a villager's new trade.
 pub fn trade_command(snbt: &str) -> bool {
     scan::snbt(snbt)
+}
+
+/// The packets of a player that run a command, ask for its suggestions or give the server one to
+/// run: what a guest needs the capability to run commands for.
+const COMMAND_PACKETS: &[&str] = &[
+    "chat_command",
+    "chat_command_signed",
+    "command_suggestion",
+    "jigsaw_generate",
+    "set_command_block",
+    "set_command_minecart",
+    "set_jigsaw_block",
+    "set_structure_block",
+    "set_test_block",
+    "test_instance_block_action",
+];
+
+/// The packet that puts an item into the inventory, whose data can hold a command.
+const ITEM_PACKET: &str = "set_creative_mode_slot";
+
+/// The capability to run commands.
+const COMMANDS_RUN: &str = "commands.run";
+
+/// Whether a serverbound play packet runs a command, or gives the server one to run. What does
+/// not read as such a packet does nothing; what this layer cannot read counts as one.
+pub fn command_packet(cx: &Cx<'_>, body: &[u8]) -> bool {
+    let Some(table) = crate::layer().and_then(|l| l.tables.network) else {
+        return true;
+    };
+    let (play, serverbound) = (packet_state::PLAY, packet_direction::SERVERBOUND);
+    let Some(id) = packet_id(body) else {
+        return false;
+    };
+    let name = crate::native::read_string(|out| {
+        // SAFETY: the host's table; the buffer lives during the call.
+        unsafe { (table.packet_name)(cx.plugin(), play, serverbound, id, out) }
+    });
+    let name = match &name {
+        Ok(name) => name.strip_prefix("minecraft:").unwrap_or(name),
+        Err(code) => return *code != status::NOT_FOUND,
+    };
+    if name != ITEM_PACKET && !COMMAND_PACKETS.contains(&name) {
+        return false;
+    }
+    let value = crate::native::read_bytes(|sink| {
+        // SAFETY: the host's table; the bytes and the sink live during the call.
+        unsafe { (table.decode)(cx.plugin(), play, serverbound, Bytes::new(body), 0, sink) }
+    });
+    match value {
+        Ok(value) => name != ITEM_PACKET || scan::nbt(&value),
+        Err(code) => code != status::INVALID_ARGUMENT,
+    }
+}
+
+/// The `VarInt` a packet body starts with.
+fn packet_id(body: &[u8]) -> Option<i32> {
+    varint(body).map(|(id, _)| id)
+}
+
+/// The `VarInt` at the start of `bytes`, and what follows it.
+fn varint(bytes: &[u8]) -> Option<(i32, &[u8])> {
+    let mut value = 0u32;
+    for (i, byte) in bytes.iter().take(5).enumerate() {
+        value |= u32::from(byte & 0x7f) << (7 * i);
+        if byte & 0x80 == 0 {
+            return Some((value.cast_signed(), &bytes[i + 1..]));
+        }
+    }
+    None
+}
+
+/// The capability to see the commands of others.
+const COMMANDS_WATCH: &str = "commands.watch";
+
+/// What a serverbound play packet shows of a command.
+#[derive(Clone, Copy, PartialEq)]
+#[repr(u8)]
+enum Shows {
+    /// Not looked up yet.
+    Unknown,
+    /// No command.
+    Nothing,
+    /// The start of a line somebody types, or the command of a command block.
+    Command,
+    /// The line a player runs, as its first field.
+    Line,
+}
+
+/// What the serverbound play packets show, by id: they stay the same while the server runs.
+static SHOWS: [AtomicU8; 256] = [const { AtomicU8::new(Shows::Unknown as u8) }; 256];
+
+/// What the serverbound play packet `id` shows of a command. What has no name shows nothing: the
+/// server does not read it either.
+fn shows(plugin: PluginId, id: i32) -> Shows {
+    let kept = usize::try_from(id).ok().and_then(|id| SHOWS.get(id));
+    let known = kept.map_or(0, |k| k.load(Ordering::Relaxed));
+    if let Some(known) = [Shows::Nothing, Shows::Command, Shows::Line]
+        .into_iter()
+        .find(|s| *s as u8 == known)
+    {
+        return known;
+    }
+    let Some(table) = crate::layer().and_then(|l| l.tables.network) else {
+        return Shows::Command;
+    };
+    let (play, serverbound) = (packet_state::PLAY, packet_direction::SERVERBOUND);
+    let name = crate::native::read_string(|out| {
+        // SAFETY: the host's table; the buffer lives during the call.
+        unsafe { (table.packet_name)(plugin, play, serverbound, id, out) }
+    });
+    let shows = match &name {
+        Ok(name) => match name.strip_prefix("minecraft:").unwrap_or(name) {
+            "chat_command" | "chat_command_signed" => Shows::Line,
+            "command_suggestion" | "set_command_block" | "set_command_minecart" => Shows::Command,
+            _ => Shows::Nothing,
+        },
+        Err(code) if *code == status::NOT_FOUND => Shows::Nothing,
+        Err(_) => return Shows::Command,
+    };
+    if let Some(kept) = kept {
+        kept.store(shows as u8, Ordering::Relaxed);
+    }
+    shows
+}
+
+/// Whether the packet listener of a guest is called with a packet: one with somebody's command
+/// needs the capability to see those, and no guest sees a line of the layer's own command, as with
+/// the events ([`delivered`]).
+pub fn packet_delivered(state: &State, packet: *const PacketEvent) -> bool {
+    // SAFETY: null or the packet the host shows its listener, valid for the callback.
+    let Some(packet) = (unsafe { packet.as_ref() }) else {
+        return true;
+    };
+    if packet.direction != packet_direction::SERVERBOUND || packet.state != packet_state::PLAY {
+        return true;
+    }
+    // SAFETY: as above, with its body.
+    let Some((id, fields)) = varint(unsafe { packet.body.as_slice() }) else {
+        return true;
+    };
+    let shows = shows(state.child, id);
+    if shows == Shows::Nothing {
+        return true;
+    }
+    let own = shows == Shows::Line
+        && varint(fields).is_some_and(|(length, text)| {
+            let length = usize::try_from(length).unwrap_or(0).min(text.len());
+            own_command(&String::from_utf8_lossy(&text[..length]))
+        });
+    !own && require(state, COMMANDS_WATCH, "getting packets with a command").is_ok()
+}
+
+/// Checks a guest whose packet listener replaces the packet it sees with `body`.
+pub fn packet_set(cx: &Cx<'_>, body: &[u8]) -> Result<(), Fail> {
+    let packet = cx.state.frames.last().map(|f| f.packet.0);
+    // SAFETY: null or the packet of the running listener, valid for the callback.
+    let packet = packet.and_then(|p| unsafe { p.cast::<PacketEvent>().as_ref() });
+    let login = packet.is_some_and(|p| {
+        p.direction == packet_direction::SERVERBOUND
+            && [packet_state::HANDSHAKE, packet_state::LOGIN].contains(&p.state)
+            // SAFETY: as above, with its body.
+            && body != unsafe { p.body.as_slice() }
+    });
+    if login {
+        // They say who the player is.
+        require(cx.state, "network.login", "changing a packet of the login")?;
+    }
+    let command = packet.is_none_or(|p| {
+        p.direction == packet_direction::SERVERBOUND
+            && p.state == packet_state::PLAY
+            // SAFETY: as above, with its body.
+            && body != unsafe { p.body.as_slice() }
+    }) && command_packet(cx, body);
+    if command {
+        require(
+            cx.state,
+            COMMANDS_RUN,
+            "changing a packet to one with a command",
+        )?;
+    }
+    Ok(())
 }
 
 /// Checks a guest that writes `text` into the out record `out` of the running event.

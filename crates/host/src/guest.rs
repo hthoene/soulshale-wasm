@@ -273,6 +273,13 @@ impl Entry<'_> {
         }
     }
 
+    /// Names the packet the running callback sees (null: none).
+    pub fn set_packet(&mut self, packet: Raw) {
+        if let Some(frame) = self.store.data_mut().frames.last_mut() {
+            frame.packet = packet;
+        }
+    }
+
     /// The records of the running callback that got fields after their release.
     pub fn set_params(&mut self, params: [(Raw, u32); 2]) {
         if let Some(frame) = self.store.data_mut().frames.last_mut() {
@@ -1112,6 +1119,7 @@ impl Guest {
                 outs: s.outs.len(),
                 event: crate::rt::NO_RECORD,
                 params: [crate::rt::NO_RECORD; 2],
+                packet: Raw(core::ptr::null()),
             });
             s.handles.push_frame();
             s.deadline = Deadline {
