@@ -27,6 +27,9 @@ const OVERRIDES: &[(&str, &str, &str)] = &[(
 /// The callback that runs a function other plugins call.
 const FUNCTION: &str = "FunctionFn";
 
+/// The callback that sees packets and can replace them.
+const PACKET: &str = "PacketFn";
+
 /// The callbacks that only tell the guest something: skipping one is no failure. Every other one
 /// answers its caller, who must not take a skipped call for an answer.
 const TOLD: &[&str] = &[
@@ -441,6 +444,10 @@ fn callbacks(g: &Gen<'_>, out: &mut String) -> Result<(), String> {
             Some(records) => writeln!(
                 out,
                 "        e.set_params({records});\n        let r = e.call(&f, args);\n        e.set_params([rt::NO_RECORD; 2]);\n        let r = r?;"
+            ),
+            None if c.name == PACKET => writeln!(
+                out,
+                "        e.set_packet(crate::state::Raw(p_event.cast_const().cast()));\n        let r = e.call(&f, args);\n        e.set_packet(crate::state::Raw(core::ptr::null()));\n        let r = r?;"
             ),
             None => writeln!(out, "        let r = e.call(&f, args)?;"),
         };
@@ -1222,6 +1229,9 @@ fn out_fn(g: &Gen<'_>, out: &mut String, index: usize, o: &OutRecord, f: &OutFn)
         names.join(", "),
         types.join(", ")
     );
+    if o.name == "PacketOut" && f.field == "set" {
+        let _ = writeln!(out, "            guard::packet_set(cx, &w_body)?;");
+    }
     let mut args = vec!["o.state".to_owned()];
     // Callbacks the guest passes: kept by the layer until the guest stops (the host keeps
     // them without dropping them), passed with that as their data.

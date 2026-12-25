@@ -129,6 +129,41 @@ fn powers(load: &mut Load<Hostile>) -> Result<()> {
     Ok(())
 }
 
+/// The packets of the tests' server, by id: a chat line, a command, an item, a command block.
+const PACKETS: [&str; 4] = ["chat", "command", "item", "block"];
+
+/// Sends packets as a player, and replaces those it sees.
+fn packets() -> Result<()> {
+    use soulshale_plugin::abi::network::{packet_id::ANY, packet_state::PLAY};
+    use soulshale_plugin::network;
+    let player = Uuid::from_u128(7);
+    // Named compounds: `{Lock: "op"}` and `{Command: "op"}`.
+    let plain = b"\x0a\0\0\x08\0\x04Lock\0\x02op\0";
+    let command = b"\x0a\0\0\x08\0\x07Command\0\x02op\0";
+    for (id, name) in (0u8..).zip(PACKETS) {
+        for (data, nbt) in [("plain", &plain[..]), ("command", &command[..])] {
+            let body = [&[id][..], nbt].concat();
+            let sent = network::receive(player, &body, 0);
+            report(&format!("receive {name} {data} {}", status(sent)));
+            let sent = raw::network::receive_connection(1, &body, 0);
+            report(&format!("connection {name} {data} {}", status(sent)));
+        }
+    }
+    // Every packet it sees gets the next id; one of the last kind stays as it is.
+    network::listen(false, PLAY, ANY).handle(|packet| {
+        let mut body = packet.body().to_vec();
+        body[0] = (body[0] + 1).min(3);
+        let set = packet.set_body(&body);
+        report(&format!(
+            "set {} {}",
+            PACKETS[usize::from(body[0])],
+            status(set)
+        ));
+        Ok(())
+    })?;
+    Ok(())
+}
+
 /// A command added while the plugin runs, whose suggestions replace the last word.
 fn late_command(name: &str) -> Command<Hostile> {
     Command::literal(name).executes(|_, _, _| Ok(1)).then(
@@ -461,6 +496,7 @@ impl Plugin for Hostile {
                 report(&format!("through {}", std::fs::read("/data/out").is_ok()));
             }
             "powers" => powers(load)?,
+            "packets" => packets()?,
             "later" => later(load)?,
             "answers" => answers(load)?,
             "busy" => load.command(busy("busy", false))?,
