@@ -414,7 +414,8 @@ public final class ServicesApi {
          */
         public soulshale.wit.CoreTypes.BlockPos pos;
         /**
-         * The entity a `protection_action::DAMAGE` hits; all zero otherwise.
+         * The entity a `protection_action::DAMAGE` hits. Since 1.3 also the one a
+         * `protection_action::INTERACT` uses, when the caller names it. All zero otherwise.
          */
         public soulshale.wit.CoreTypes.Uuid target;
 
@@ -510,7 +511,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.2.0", name = "placeholder-register")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "placeholder-register")
     private static native void placeholderRegister$(int p0, int p1, int p2, long p3, int p4, int p5, int p6);
 
     /**
@@ -537,7 +538,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.2.0", name = "placeholder-unregister")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "placeholder-unregister")
     private static native void placeholderUnregister$(int p0, int p1, int p2);
 
     /**
@@ -564,7 +565,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.2.0", name = "placeholder-resolve")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "placeholder-resolve")
     private static native void placeholderResolve$(int p0, long p1, long p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -602,7 +603,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.2.0", name = "placeholder-value")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "placeholder-value")
     private static native void placeholderValue$(int p0, int p1, int p2, int p3, int p4, long p5, long p6, int p7);
 
     /**
@@ -640,7 +641,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.2.0", name = "economy-register")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "economy-register")
     private static native void economyRegister$(int p0, int p1, long p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9);
 
     /**
@@ -665,7 +666,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.2.0", name = "economy-unregister")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "economy-unregister")
     private static native void economyUnregister$(int p0);
 
     /**
@@ -690,7 +691,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.2.0", name = "economy-has-account")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "economy-has-account")
     private static native void economyHasAccount$(long p0, long p1, int p2);
 
     /**
@@ -718,7 +719,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.2.0", name = "economy-create-account")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "economy-create-account")
     private static native void economyCreateAccount$(long p0, long p1, int p2);
 
     /**
@@ -743,7 +744,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.2.0", name = "economy-balance")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "economy-balance")
     private static native void economyBalance$(long p0, long p1, int p2, int p3, int p4);
 
     /**
@@ -772,7 +773,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.2.0", name = "economy-change")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "economy-change")
     private static native void economyChange$(int p0, long p1, long p2, long p3, long p4, int p5, int p6, double p7, int p8);
 
     /**
@@ -808,7 +809,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.2.0", name = "economy-text")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "economy-text")
     private static native void economyText$(int p0, int p1, int p2, double p3, int p4);
 
     /**
@@ -837,7 +838,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.2.0", name = "economy-digits")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "economy-digits")
     private static native void economyDigits$(int p0);
 
     /**
@@ -864,7 +865,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.2.0", name = "groups-register")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "groups-register")
     private static native void groupsRegister$(int p0, long p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -889,7 +890,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.2.0", name = "groups-unregister")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "groups-unregister")
     private static native void groupsUnregister$(int p0);
 
     /**
@@ -914,7 +915,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.2.0", name = "groups-list")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "groups-list")
     private static native void groupsList$(int p0, long p1, long p2, int p3, int p4, int p5);
 
     /**
@@ -958,7 +959,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.2.0", name = "groups-value")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "groups-value")
     private static native void groupsValue$(int p0, long p1, long p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10);
 
     /**
@@ -998,7 +999,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.2.0", name = "groups-listen")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "groups-listen")
     private static native void groupsListen$(long p0, int p1, int p2, int p3);
 
     /**
@@ -1023,7 +1024,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.2.0", name = "groups-changed")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "groups-changed")
     private static native void groupsChanged$(int p0, long p1, long p2, int p3, int p4, int p5);
 
     /**
@@ -1059,7 +1060,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.2.0", name = "protection-register")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "protection-register")
     private static native void protectionRegister$(int p0, long p1, int p2, int p3, int p4);
 
     /**
@@ -1084,7 +1085,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.2.0", name = "protection-unregister")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "protection-unregister")
     private static native void protectionUnregister$(int p0);
 
     /**
@@ -1109,13 +1110,21 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.2.0", name = "may")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "may")
     private static native void may$(int p0, long p1, long p2, int p3, int p4, int p5, int p6, int p7, long p8, long p9, int p10);
 
     /**
      * Whether the query's action is allowed: the providers are asked by priority until one
      * allows or denies; allowed when none decides (also without providers). A provider
      * that fails denies.
+     *
+     * Since 1.3 the query can name the block and the type of the entity it is about. The
+     * host fills in neither, it only hands on what the caller names. Each provider gets a
+     * full record, also when the caller's is the shorter one of 1.0.
+     *
+     * A question reserves nothing: several may be allowed before the first of them is
+     * acted on. A provider that limits a number (hoppers per chunk) still counts when the
+     * block is placed.
      */
     public static boolean may(soulshale.wit.ServicesApi.ProtectionQuery query) {
         long m = soulshale.internal.Canon.mark();
@@ -1138,7 +1147,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.2.0", name = "providers")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "providers")
     private static native void providers$(int p0, int p1);
 
     /**
@@ -1180,7 +1189,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.2.0", name = "protection-area-register")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "protection-area-register")
     private static native void protectionAreaRegister$(long p0, int p1, int p2, int p3);
 
     /**
@@ -1189,7 +1198,10 @@ public final class ServicesApi {
      * per-block check, at the provider's priority, for `protection_action::PLACE` and
      * `protection_action::BREAK`, from any thread and several at once. They may be
      * stricter than the per-block check (see `may_area`), never more lenient: they deny
-     * every block it denies and allow only blocks it allows. They go away with the
+     * every block it denies and allow only blocks it allows. One exception: for a player
+     * who holds a permission the administrator gives for editing tools they may abstain
+     * where the per-block check denies, never allow, so that the providers after it still
+     * count. They go away with the
      * provider, also when `protection_register` replaces it. `status::DENIED` without a
      * provider of the plugin.
      */
@@ -1212,7 +1224,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.2.0", name = "may-area")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "may-area")
     private static native void mayArea$(int p0, long p1, long p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11, int p12);
 
     /**
@@ -1225,7 +1237,9 @@ public final class ServicesApi {
      *
      * The question comes from tools that change many blocks at once for a player (a world
      * editor), and a provider may be stricter here than in `may`: it can let a player
-     * build by hand and still refuse editing tools.
+     * build by hand and still refuse editing tools. With a permission for such tools it
+     * may also be more lenient (see `protection_area_register`), so a tool that asks here
+     * does not ask `may` for the same blocks as well.
      *
      * `denied` is empty, or a mask of one bit per block (rounded up to whole words) that
      * gets the denied blocks, ordered like `ProtectionAreaAnswer::allow`:
@@ -1268,6 +1282,75 @@ public final class ServicesApi {
             int t16 = t8 + 8;
             Integer t17 = org.teavm.interop.Address.fromInt(t16).getInt();
             return new soulshale.Tuple2<long[], Integer>(t15, t17);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "may-with-state")
+    private static native void mayWithState$(int p0, long p1, long p2, int p3, int p4, int p5, int p6, int p7, long p8, long p9, int p10, int p11);
+
+    /**
+     * `may` with fields the server added to `query` later:
+     *
+     * `query-state`:
+     * Since 1.3. The block that is used or broken, or the one to be placed, as the
+     * caller names it. `block_state::NONE` when it does not: the kind is unknown.
+     * Callers may also leave 0 (air) for that; providers always get `NONE`.
+     */
+    public static boolean mayWithState(soulshale.wit.ServicesApi.ProtectionQuery query, int queryState) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            mayWithState$(query.action, query.player.hi, query.player.lo, query.world.index, query.world.generation, query.pos.x, query.pos.y, query.pos.z, query.target.hi, query.target.lo, queryState, t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return (org.teavm.interop.Address.fromInt(t8).getByte() != 0);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "may-with-entity-type")
+    private static native void mayWithEntityType$(int p0, long p1, long p2, int p3, int p4, int p5, int p6, int p7, long p8, long p9, int p10, int p11, int p12);
+
+    /**
+     * `may` with fields the server added to `query` later:
+     *
+     * `query-state`:
+     * Since 1.3. The block that is used or broken, or the one to be placed, as the
+     * caller names it. `block_state::NONE` when it does not: the kind is unknown.
+     * Callers may also leave 0 (air) for that; providers always get `NONE`.
+     *
+     * `query-entity-type`:
+     * Since 1.3. The type of the entity that is hit or used (in `target`, when the
+     * caller knows which one it is); 0 when the caller does not name it: the kind is
+     * unknown.
+     */
+    public static boolean mayWithEntityType(soulshale.wit.ServicesApi.ProtectionQuery query, int queryState, int queryEntityType) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            mayWithEntityType$(query.action, query.player.hi, query.player.lo, query.world.index, query.world.generation, query.pos.x, query.pos.y, query.pos.z, query.target.hi, query.target.lo, queryState, queryEntityType, t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return (org.teavm.interop.Address.fromInt(t8).getByte() != 0);
         } finally {
             soulshale.internal.Canon.release(m);
         }

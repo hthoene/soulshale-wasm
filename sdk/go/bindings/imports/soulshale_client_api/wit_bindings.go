@@ -18,7 +18,7 @@
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:interop@2.1.0
 //     soulshale:network@2.7.0
-//     soulshale:services@2.2.0
+//     soulshale:services@2.3.0
 //     soulshale:slots@2.16.0
 //     soulshale:lifecycle@2.1.0
 //     soulshale:scoreboard@2.1.0

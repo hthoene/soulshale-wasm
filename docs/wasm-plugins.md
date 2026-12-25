@@ -96,6 +96,7 @@ plugin:
 | `players.storage` | Storing the player data in place of the server |
 | `players.fake` | Placing players without a client |
 | `plugins.call.<plugin>` | Calling the restricted functions of that one plugin, such as giving money in an economy ([below](#functions-of-other-plugins)) |
+| `plugins.call.<plugin>:<name>` | Calling only those of its API with that name, such as `plugins.call.shop:read` |
 
 Every other function is safe: somebody looked at each one before it got there, and a function
 that is new counts as dangerous until somebody has.
@@ -148,7 +149,14 @@ author of each function says who may call it.
   ```
 
 This lets `my-menu` call the restricted functions of `shop`, and of no other plugin. It works at
-once, without a reload, and stays after a restart. Ask yourself first:
+once, without a reload, and stays after a restart.
+
+Some plugins divide their functions into several APIs, such as `shop:read` and `shop:delete`. Then
+the console names the right for the one that is needed, `plugins.call.shop:read`, and the others stay
+closed. `plugins.call.shop` opens all of them. Rights for a single API need a server with
+`soulshale.hosting` 1.6; an older one knows only `plugins.call.shop`.
+
+Ask yourself first:
 
 - **Do you know why it needs this?** A shop menu that wants to use your shop makes sense. A plugin
   for colourful chat that wants to use your economy does not.
@@ -239,7 +247,7 @@ these restarts, only operators can join
 | `/wasm reload [<id>]` | Loads a plugin again from its file (keeping its state if it supports that); without an id: every plugin and every new file |
 | `/wasm disable <id>` | Pauses a plugin until the next start: its handlers, tasks and commands are skipped |
 | `/wasm enable <id>` | Resumes it, also one that was turned off with `/soulshale plugins disable` |
-| `/wasm grant <id> <capability>` | Grants a capability and reloads the plugin; its commands work at once. For `plugins.call.<plugin>` no reload is needed |
+| `/wasm grant <id> <capability>` | Grants a capability and reloads the plugin; its commands work at once. For the rights that start with `plugins.call.` no reload is needed |
 | `/wasm approve <file>` | Gives a waiting file the id it asks for, with the grants and the folder of that id |
 
 The commands need permission level 3.
@@ -640,6 +648,15 @@ The code of a failed call says whether the function ran:
 | `ERROR` | Yes | The function failed; the text says why |
 
 `BUSY` and `UNCLEAR` are in the group `InteropStatus`, the others in `Status`.
+
+**Calling back ends with `BUSY`.** Your plugin does one thing at a time. While it waits for the answer
+of `shop`, nobody can call it, not even `shop`: a call back gets `BUSY`. That is intended, and trying
+again in the same call does not help. Send what the other plugin needs along in your request, or let
+it ask with `CallLater`, which runs after your call is done
+([more](https://github.com/hthoene/soulshale/blob/dev/docs/plugins-calls.md#calling-back-busy)).
+
+You can call other plugins from `enable` on. On a server before `soulshale.hosting` 1.6 a call in
+`enable` itself still ends with `WRONG_PHASE`; make it in a task there.
 
 The events plugins send each other are in the Rust SDK only. In the other SDKs `EventsApi` has them
 as bytes ([the format](https://github.com/hthoene/soulshale/blob/dev/docs/plugins-calls.md#what-you-can-send)).

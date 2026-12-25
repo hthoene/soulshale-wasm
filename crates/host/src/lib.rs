@@ -133,6 +133,8 @@ pub struct Layer {
     pub(crate) locks: Option<&'static Hosting>,
     /// `soulshale.hosting` with the rights of children; none on a server before 1.5.
     rights: Option<&'static Hosting>,
+    /// The server knows rights for a single API; not before `soulshale.hosting` 1.6.
+    api_rights: bool,
     scheduler: &'static Scheduler,
     /// `plugins/wasm/`.
     pub dir: PathBuf,
@@ -630,7 +632,16 @@ impl Layer {
             let perms = self.perms.lock().unwrap_or_else(PoisonError::into_inner);
             perms.rights(&guest.id, &guest.granted)
         };
-        let rights: Vec<Str> = rights.iter().map(|r| Str::new(r)).collect();
+        // An older server opens nothing for a right with an API's name and may refuse them all for
+        // a long one.
+        let rights: Vec<Str> = rights
+            .iter()
+            .filter(|r| {
+                self.api_rights
+                    || !soulshale_wasm_manifest::called(r).is_some_and(|to| to.contains(':'))
+            })
+            .map(|r| Str::new(r))
+            .collect();
         let record = ChildRights {
             size: soulshale_abi::size_of::<ChildRights>(),
             rights: Items::new(&rights),
@@ -672,6 +683,9 @@ impl Layer {
     }
 
     fn enable_guest(&self, guest: &Arc<Guest>, ctx: Ctx) -> Result<(), String> {
+        // From now on it may call other plugins. A server before `soulshale.hosting` 1.6 refuses
+        // the state and such calls (`WRONG_PHASE`), as during `load`.
+        self.child_state(guest.child(), child_state::ENABLING);
         guest.enable(ctx).map_err(|f| {
             if f.code == status::PANICKED {
                 crashes::crashed(&self.dir, &guest.id);
@@ -1075,6 +1089,8 @@ fn init(root: &'static HostRoot, plugin: PluginId) -> Result<&'static Layer, Str
     // SAFETY: as above.
     let rights = unsafe { native::interface::<Hosting>(root, plugin, "soulshale.hosting", 5) };
     // SAFETY: as above.
+    let newest = unsafe { native::interface::<Hosting>(root, plugin, "soulshale.hosting", 6) };
+    // SAFETY: as above.
     let scheduler =
         unsafe { native::interface::<Scheduler>(root, plugin, "soulshale.scheduler", 0) }
             .ok_or("the server lacks soulshale.scheduler")?;
@@ -1097,6 +1113,7 @@ fn init(root: &'static HostRoot, plugin: PluginId) -> Result<&'static Layer, Str
         hosting,
         locks,
         rights,
+        api_rights: newest.is_some(),
         scheduler,
         dir,
         domains: Domains::default(),

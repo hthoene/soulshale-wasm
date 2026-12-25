@@ -34,12 +34,36 @@ pub const MAX_LANG_BYTES: usize = 4 << 20;
 pub const STORAGE: &str = "storage";
 
 /// The start of the capabilities to call restricted functions of another plugin, whose id follows
-/// (`plugins.call.shop`).
+/// (`plugins.call.shop`), or the name of one of its APIs (`plugins.call.shop:orders`).
 pub const CALL: &str = "plugins.call.";
 
-/// The plugin whose restricted functions a capability allows to call.
-pub fn called_plugin(capability: &str) -> Option<&str> {
-    capability.strip_prefix(CALL).filter(|id| valid_id(id))
+/// The plugin (`shop`) or the API (`shop:orders`) whose restricted functions a capability allows to
+/// call.
+pub fn called(capability: &str) -> Option<&str> {
+    let name = |n: &str| {
+        (1..=64).contains(&n.len())
+            && n.bytes()
+                .all(|b| matches!(b, b'a'..=b'z' | b'0'..=b'9' | b'_' | b'-' | b'.'))
+    };
+    capability
+        .strip_prefix(CALL)
+        .filter(|to| match to.split_once(':') {
+            Some((id, api)) => valid_id(id) && name(api),
+            None => valid_id(to),
+        })
+}
+
+/// Whether the capability `has` includes `capability`: itself, and that for a plugin those for its
+/// APIs.
+pub fn includes(has: &str, capability: &str) -> bool {
+    let of = |c| {
+        called(c).map(|to: &str| {
+            to.split_once(':')
+                .map_or((to, None), |(id, api)| (id, Some(api)))
+        })
+    };
+    has == capability
+        || matches!((of(has), of(capability)), (Some((a, None)), Some((b, Some(_)))) if a == b)
 }
 
 /// How a guest's instances are kept.
@@ -461,13 +485,13 @@ pub fn capability(interface: &str, function: &str) -> Option<&'static str> {
 /// Whether a capability is dangerous (never granted automatically).
 pub fn dangerous(capability: &str) -> bool {
     let listed = |(_, _, cap, d): &(&str, &str, &str, bool)| *d && *cap == capability;
-    called_plugin(capability).is_some() || CAPABILITIES.iter().any(listed)
+    called(capability).is_some() || CAPABILITIES.iter().any(listed)
 }
 
 /// Whether a capability exists.
 pub fn known(capability: &str) -> bool {
     capability == STORAGE
-        || called_plugin(capability).is_some()
+        || called(capability).is_some()
         || CAPABILITIES.iter().any(|(_, _, cap, _)| *cap == capability)
 }
 

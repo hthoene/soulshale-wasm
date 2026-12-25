@@ -93,6 +93,11 @@ fn guests_call_each_other() {
     );
     host.enable_all(&mut NoWorlds);
     assert_eq!(lines("/wasm grant"), 0, "nothing asks for a grant yet");
+    // The shop calls the menu in its own `enable`.
+    assert_eq!(lines("0 ping: Fields"), 1);
+    // The menu's task answers in one tick, the reply comes in a later one.
+    tick(&host, 0..4);
+    assert_eq!(lines("0 later ping: Fields"), 1);
 
     run(&host, "ask price");
     assert_eq!(lines("1 price: "), 1);
@@ -102,33 +107,41 @@ fn guests_call_each_other() {
     assert_eq!(lines("Text(\"Busy\")"), 1);
 
     // Restricted: the console names the command once, and it works at once, without a reload.
+    // The right for one API opens only that one.
+    run(&host, "ask till");
+    assert_eq!(lines("3 till: Denied"), 1);
+    assert_eq!(lines("/wasm grant menu plugins.call.shop:till"), 1);
+    run(&host, "wasm grant menu plugins.call.shop:till");
+    run(&host, "ask till");
+    assert_eq!(lines("Int(7)"), 1);
     run(&host, "ask give");
     run(&host, "ask give");
-    assert_eq!(lines("3 give: Denied") + lines("4 give: Denied"), 2);
-    assert_eq!(lines("/wasm grant menu plugins.call.shop"), 1);
+    assert_eq!(lines("5 give: Denied") + lines("6 give: Denied"), 2);
+    let asks = |l: &&String| l.ends_with("/wasm grant menu plugins.call.shop");
+    assert_eq!(LOG.0.lock().unwrap().iter().filter(asks).count(), 1);
     run(&host, "wasm grant menu plugins.call.shop");
-    tick(&host, 1..3);
+    tick(&host, 4..6);
     run(&host, "ask give");
-    assert_eq!(lines("5 give: "), 1, "the menu went on running");
+    assert_eq!(lines("7 give: "), 1, "the menu went on running");
     assert_eq!(lines("Int(5)"), 1, "it ran once");
 
     run(&host, "later slow");
-    assert_eq!(lines("6 slow: "), 0, "the answer comes later");
-    tick(&host, 3..10);
-    assert_eq!(lines("6 slow: "), 1);
+    assert_eq!(lines("8 slow: "), 0, "the answer comes later");
+    tick(&host, 6..13);
+    assert_eq!(lines("8 slow: "), 1);
 
     // It fails in the middle: what it did is not known, and it does not run again.
     run(&host, "ask crash");
-    assert_eq!(lines("7 crash: Unclear"), 1);
+    assert_eq!(lines("9 crash: Unclear"), 1);
     assert_eq!(lines("shop crashed and is disabled"), 1);
-    tick(&host, 10..12);
+    tick(&host, 13..15);
     run(&host, "ask price");
-    assert_eq!(lines("8 price: NotFound") + lines("8 price: Disabled"), 1);
+    assert_eq!(lines("10 price: NotFound") + lines("10 price: Disabled"), 1);
 
     // Loaded again, it answers again; the crashed build's child is not asked for.
     let enabled = lines("shop 1.0.0 is enabled");
     run(&host, "wasm reload shop");
-    let mut now = 12;
+    let mut now = 15;
     while lines("shop 1.0.0 is enabled") == enabled {
         assert!(now < 1000, "the shop did not come back");
         tick(&host, now..now + 1);

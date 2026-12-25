@@ -10,7 +10,7 @@ use soulshale_abi::commands::{
 };
 use soulshale_abi::{Ctx, Items, ListSink, Status, Str, Text, Uuid, status};
 
-use soulshale_wasm_manifest::called_plugin;
+use soulshale_wasm_manifest::called;
 
 use crate::guest::{Guest, Status as GuestStatus};
 use crate::rt::Fail;
@@ -241,7 +241,7 @@ fn run(layer: &Layer, command: u32, id: &str, capability: &str, reply: Reply) ->
             match granted {
                 // The server decides at each call: no need to stop the plugin.
                 Ok(())
-                    if let Some(other) = called_plugin(capability)
+                    if let Some(other) = called(capability)
                         && let Some(guest) =
                             layer.guest(id).filter(|g| g.status() != GuestStatus::Red) =>
                 {
@@ -381,7 +381,7 @@ pub mod text {
     use std::sync::atomic::Ordering;
 
     use super::{Layer, loaded};
-    use soulshale_wasm_manifest::called_plugin;
+    use soulshale_wasm_manifest::called;
 
     use crate::guest::{Guest, Status as GuestStatus};
 
@@ -664,7 +664,7 @@ pub mod text {
             if i > 0 {
                 msg = msg.t(" ", "gray");
             }
-            let calls = called_plugin(cap);
+            let calls = called(cap);
             let granted = match g {
                 Some(g) if calls.is_none() => g.granted.contains(cap),
                 _ => perms.granted(id, cap),
@@ -680,7 +680,7 @@ pub mod text {
                     ""
                 },
                 if let Some(other) = calls {
-                    format!("Every function of the plugin {other}")
+                    format!("Every function of {other}")
                 } else if functions.is_empty() {
                     "Its own folder /data".to_owned()
                 } else {

@@ -10,6 +10,7 @@ use soulshale_plugin::{data, info, scheduler};
 use soulshale_wasm_guest as _;
 
 static SHOP: PluginApi = PluginApi::new("shop", (1, 0));
+static TILL: PluginApi = PluginApi::new("shop:till", (1, 0));
 static MENU: PluginApi = PluginApi::new("menu", (1, 0));
 
 struct Calls {
@@ -37,6 +38,9 @@ fn shop(load: &mut Load<Calls>) -> Result<()> {
             })?;
             Ok(())
         })
+        .register()?;
+    load.offer("shop:till", (1, 0))
+        .restricted("till", |_, _, _| Ok(data!({ "till": 7 })))
         .register()?;
     Ok(())
 }
@@ -66,7 +70,8 @@ fn menu(load: &mut Load<Calls>) -> Result<()> {
                         Ok(())
                     })?;
                 } else {
-                    told(&function, asked, SHOP.call(ctx, &function, request));
+                    let api = if function == "till" { &TILL } else { &SHOP };
+                    told(&function, asked, api.call(ctx, &function, request));
                 }
                 Ok(1)
             }),
@@ -82,6 +87,18 @@ impl Plugin for Calls {
             _ => menu(load)?,
         }
         Ok(Calls { given: 0, asked: 0 })
+    }
+
+    fn enable(&mut self, ctx: &Ctx<'_>) -> Result<()> {
+        // The menu is enabled before the shop.
+        if MENU.has("ping") {
+            told("ping", 0, MENU.call(ctx, "ping", data!({})));
+            MENU.call_later(Owner::Global, "ping", data!({}), |_, answer| {
+                told("later ping", 0, answer);
+                Ok(())
+            })?;
+        }
+        Ok(())
     }
 }
 
