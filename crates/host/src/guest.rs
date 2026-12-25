@@ -19,6 +19,7 @@ use crate::enter;
 use crate::folder::Folder;
 use crate::freed::Freed;
 use crate::glue::{Error, Exports};
+use crate::guard::Closed;
 use crate::logpipe::GuestLog;
 use crate::patience::{Late, Patience};
 use crate::quota;
@@ -140,8 +141,8 @@ pub struct Access {
     pub granted: Vec<String>,
     /// Its limits.
     pub limits: Limits,
-    /// The kinds of events that are cancelled while it is crashed.
-    pub closed: Vec<u32>,
+    /// The events that are cancelled while it is crashed.
+    pub closed: Vec<Closed>,
 }
 
 /// What a guest reports about itself (`lifecycle.info`).
@@ -346,8 +347,8 @@ pub struct Guest {
     pub callbacks: AtomicUsize,
     /// The data of callbacks the host freed.
     pub freed: Freed,
-    /// The kinds of events that are cancelled while it is crashed.
-    pub closed: Vec<u32>,
+    /// The events that are cancelled while it is crashed.
+    pub closed: Vec<Closed>,
     /// The ids of the forms it sent last.
     pub forms: Mutex<VecDeque<u32>>,
     log: Arc<GuestLog>,

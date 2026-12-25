@@ -761,6 +761,17 @@ pub fn click(refused: u64) -> u64 {
     e.refused
 }
 
+/// Fires `GAMEPLAY_ACTION` with an action: whether a handler left it cancelled.
+pub fn gameplay_action(action: u32) -> bool {
+    // SAFETY: a record of numbers and handles, for which zero is a value.
+    let mut e: soulshale_abi::events::ActionEvent = unsafe { core::mem::zeroed() };
+    e.header.size = soulshale_abi::size_of::<soulshale_abi::events::ActionEvent>();
+    e.header.kind = event::GAMEPLAY_ACTION;
+    e.action = action;
+    fire((&raw mut e).cast());
+    e.header.cancelled != 0
+}
+
 /// Calls every handler of the event's kind with it.
 fn fire(e: *mut EventHeader) {
     // SAFETY: the caller's record.

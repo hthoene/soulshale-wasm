@@ -13,7 +13,28 @@ mod common;
 use std::path::Path;
 
 use common::{chat, child, global, host, install, logged, results, wasm_command, world};
+use soulshale_abi::events::gameplay_action::{HANGING_BREAK, HANGING_PLACE};
 use soulshale_abi::hosting::{child_flag, child_state};
+
+/// Plugins whose `cancel-on-crash` names no event: their id, the name and what the console says.
+const NO_EVENTS: [(&str, &str, &str); 4] = [
+    ("typo", "PLAYER_CHATS", "the unknown event PLAYER_CHATS"),
+    (
+        "typo-action",
+        "GAMEPLAY_ACTION.HANGING_BRAKE",
+        "the unknown action GAMEPLAY_ACTION.HANGING_BRAKE",
+    ),
+    (
+        "other-kind",
+        "GAMEPLAY_ACTION.ENTITY_MOVE",
+        "which comes as the event ENTITY_MOVE",
+    ),
+    (
+        "no-actions",
+        "PLAYER_CHAT.HANGING_BREAK",
+        "the unknown event PLAYER_CHAT.HANGING_BREAK",
+    ),
+];
 
 fn mode(dir: &Path, id: &str, mode: &str) {
     std::fs::create_dir_all(dir.join(id)).unwrap();
@@ -37,11 +58,14 @@ fn guests_stay_within_their_limits() {
     install(&dir, &wasm, "a-fail", &[], |_| {});
     mode(&dir, "b-guard", "event-trap");
     install(&dir, &wasm, "b-guard", &[], |m| {
-        m.cancel_on_crash = vec!["PLAYER_CHAT".to_owned()];
+        let names = ["PLAYER_CHAT", "GAMEPLAY_ACTION.HANGING_BREAK"];
+        m.cancel_on_crash = names.map(str::to_owned).to_vec();
     });
-    install(&dir, &wasm, "typo", &[], |m| {
-        m.cancel_on_crash = vec!["PLAYER_CHATS".to_owned()];
-    });
+    for (id, name, _) in NO_EVENTS {
+        install(&dir, &wasm, id, &[], |m| {
+            m.cancel_on_crash = vec![name.to_owned()];
+        });
+    }
     mode(&dir, "shop", "shop");
     install(&dir, &wasm, "shop", &[], |m| m.separate_values = true);
     common::start();
@@ -127,6 +151,9 @@ fn folder_and_log(dir: &Path) {
 }
 
 fn failed_and_crashed(dir: &Path) {
+    let actions = || [HANGING_BREAK, HANGING_PLACE].map(common::gameplay_action);
+    assert_eq!(actions(), [false, false], "it runs");
+
     // A handler that cancels and then fails: the event stays cancelled.
     let fail = child("a-fail").unwrap();
     assert_eq!(chat(world(0), "hi").first(), Some(&(fail.id, true)));
@@ -134,13 +161,17 @@ fn failed_and_crashed(dir: &Path) {
     assert_eq!(wasm_command(6, &[("plugin", "a-fail")]), 1);
 
     // A crash: the events the manifest names stay cancelled, now and until it runs again.
-    assert!(child("typo").is_none(), "an unknown event refuses the load");
+    for (id, name, why) in NO_EVENTS {
+        assert!(child(id).is_none(), "{name} refuses the load");
+        assert!(logged(why), "{name}");
+    }
     let guard = child("b-guard").unwrap();
     for _ in 0..3 {
         assert_eq!(chat(world(0), "hi"), [(guard.id, true)]);
         common::run_tasks(global());
     }
     assert!(logged("b-guard crashed"));
+    assert_eq!(actions(), [true, false], "only the action it names");
     let crashed = child("b-guard").unwrap();
     assert!(!crashed.removed);
     assert_eq!(crashed.state, 3, "called, but not running for the server");
