@@ -45,6 +45,11 @@ pub const EXCLUDED: &[(&str, &str, &str)] = &[
         "services pass native tables (Ptr), which mean nothing inside a sandbox",
     ),
     (
+        "soulshale.interop",
+        "no_wait",
+        "for a plugin's own thread that a callback of it waits for: guests have no threads of their own",
+    ),
+    (
         "soulshale.slots",
         "generator",
         "world generation providers pass instances and chunk buffers of the native heap",

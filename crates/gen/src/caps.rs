@@ -77,6 +77,8 @@ pub const DANGEROUS: &[(&str, &str, &str)] = &[
     ("soulshale.data", "modify_registry", "data.registries"),
     // Up to 10 seconds and 350 MiB of the server's memory in one call, which cannot be stopped.
     ("soulshale.data", "upgrade_chunk", "data.upgrade"),
+    // For the whole server until it stops, also after the plugin is gone.
+    ("soulshale.data", "set_attribute_max", "server.settings"),
     ("soulshale.players", "kick", "players.kick"),
     ("soulshale.players", "transfer", "players.transfer"),
     ("soulshale.players", "set_profile", "players.profile"),

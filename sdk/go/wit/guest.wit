@@ -9,10 +9,10 @@ package soulshale:guest;
 interface callbacks {
     use soulshale:ai/api@2.3.0.{goal-action, goal-mob};
     use soulshale:audio/api@2.0.0.{audio-category-spec, audio-channel-spec, audio-voice-state};
-    use soulshale:commands/api@2.14.0.{command-invocation, suggest-request};
+    use soulshale:commands/api@2.15.0.{command-invocation, suggest-request};
     use soulshale:core/types@2.3.0.{event-header, uuid};
-    use soulshale:events/api@2.85.0.{action-event, advancement-criterion-event, advancement-event, anvil-damage-event, anvil-prepare-event, arm-swing-event, attribute-change-event, backup-event, beacon-apply-event, beacon-effect-event, bell-resonate-event, bell-ring-event, block-break-block-event, block-change-event, block-command-event, block-damage-event, block-destroy-event, block-drop-event, block-exp-event, block-game-event, block-item-event, border-event, break-progress-event, breed-event, brew-event, brew-fuel-event, bucket-event, bundle-select-event, can-build-event, cauldron-event, change-block-event, chat-render-request, chunk-entities-event, chunk-event, chunks-saved-event, click-event, client-loaded-event, client-options-event, combust-event, command-message-event, compost-event, connection-close-event, container-pickup-event, cook-start-event, cookie-event, craft-event, craft-prepare-event, crafter-craft-event, creative-slot-event, custom-click-event, custom-event, difficulty-event, dispense-entity-event, dispense-event, drag-event, edit-book-event, egg-throw-event, enchant-event, enchant-prepare-event, entity-block-form-event, entity-damage-event, entity-death-event, entity-drop-item-event, entity-drops-event, entity-dying-event, entity-event, entity-item-event, entity-spawn-event, entity-target-event, entity-toggle-event, equipment-change-event, exhaustion-event, exp-change-event, explode-event, explosion-blocks-event, fish-event, fluid-flow-event, food-level-event, form-response-event, fuel-burn-event, furnace-extract-event, game-mode-event, game-rule-event, game-signal-event, growth-blocks-event, handlers-event, harvest-block-event, hopper-search-event, ignite-event, input-event, interact-entity-event, interact-event, item-damage-event, item-frame-change-event, item-held-event, item-mend-event, item-move-event, kick-event, launch-projectile-event, lectern-event, level-change-event, lightning-event, load-crossbow-event, locale-change-event, login-event, loot-event, maintenance-event, menu-event, menu-lock-event, menu-select-event, merge-event, note-play-event, overload-event, permissions-event, physics-batch-event, physics-event, pick-item-event, pickup-arrow-event, pickup-attempt-event, pickup-event, piston-event, player-block-change-event, player-block-event, player-configure-event, player-death-event, player-item-event, player-join-event, player-move-event, player-teleport-event, player-text-event, player-toggle-event, player-trade-event, player-world-event, players-carried-event, players-moved-event, plugin-api-event, plugin-message-event, plugin-state-event, portal-create-event, portal-event, potion-effect-event, potion-splash-event, pre-dispense-event, pre-spawn-event, pregen-event, projectile-hit-event, projectile-launch-event, raid-event, recipe-book-click-event, recipe-book-settings-event, recipe-discover-event, redstone-event, regain-health-event, reload-event, resource-pack-event, respawn-location-event, restart-event, result-prepare-event, sculk-bloom-event, server-command-event, server-list-ping-event, shear-block-event, sheep-dye-event, shoot-bow-event, sign-change-event, slot-change-event, smelt-event, spawn-change-event, spawn-location-event, sponge-absorb-event, statistic-event, structure-generate-event, structure-grow-event, structures-locate-event, swap-hands-event, tab-complete-event, tame-event, target-hit-event, tick-event, time-skip-event, tnt-prime-event, track-entity-event, trade-event, trade-select-event, transform-event, unknown-command-event, unknown-entity-event, vehicle-block-event, vehicle-collision-event, vehicle-damage-event, vehicle-event, vehicle-move-event, vehicle-steer-event, voice-event, weather-change-event, whitelist-change-event, whitelist-toggle-event, world-event, world-failed-event, world-load-event};
-    use soulshale:interop/api@2.1.0.{call-reply, function-call};
+    use soulshale:events/api@2.87.0.{action-event, advancement-criterion-event, advancement-event, anvil-damage-event, anvil-prepare-event, arm-swing-event, attribute-change-event, backup-event, beacon-apply-event, beacon-effect-event, bell-resonate-event, bell-ring-event, block-break-block-event, block-change-event, block-command-event, block-damage-event, block-destroy-event, block-drop-event, block-exp-event, block-game-event, block-item-event, border-event, break-progress-event, breed-event, brew-event, brew-fuel-event, bucket-event, bundle-select-event, can-build-event, cauldron-event, change-block-event, chat-render-request, chunk-entities-event, chunk-event, chunks-saved-event, click-event, client-loaded-event, client-options-event, combust-event, command-message-event, compost-event, connection-close-event, container-pickup-event, cook-start-event, cookie-event, craft-event, craft-prepare-event, crafter-craft-event, creative-slot-event, custom-click-event, custom-event, difficulty-event, dispense-entity-event, dispense-event, drag-event, edit-book-event, egg-throw-event, enchant-event, enchant-prepare-event, entity-block-form-event, entity-damage-event, entity-death-event, entity-drop-item-event, entity-drops-event, entity-dying-event, entity-event, entity-item-event, entity-spawn-event, entity-target-event, entity-toggle-event, equipment-change-event, exhaustion-event, exp-change-event, explode-event, explosion-blocks-event, fish-event, fluid-flow-event, food-level-event, form-response-event, fuel-burn-event, furnace-extract-event, game-mode-event, game-rule-event, game-signal-event, growth-blocks-event, handlers-event, harvest-block-event, hopper-search-event, ignite-event, input-event, interact-entity-event, interact-event, item-damage-event, item-frame-change-event, item-held-event, item-mend-event, item-move-event, kick-event, launch-projectile-event, lectern-event, level-change-event, lightning-event, load-crossbow-event, locale-change-event, login-event, loot-event, maintenance-event, menu-event, menu-lock-event, menu-select-event, merge-event, note-play-event, overload-event, permissions-event, physics-batch-event, physics-event, pick-item-event, pickup-arrow-event, pickup-attempt-event, pickup-event, piston-event, player-block-change-event, player-block-event, player-configure-event, player-death-event, player-item-event, player-join-event, player-move-event, player-teleport-event, player-text-event, player-toggle-event, player-trade-event, player-world-event, players-carried-event, players-moved-event, plugin-api-event, plugin-message-event, plugin-state-event, portal-create-event, portal-event, potion-effect-event, potion-splash-event, pre-dispense-event, pre-spawn-event, pregen-event, projectile-hit-event, projectile-launch-event, raid-event, recipe-book-click-event, recipe-book-settings-event, recipe-discover-event, redstone-event, regain-health-event, reload-event, resource-pack-event, respawn-location-event, restart-event, result-prepare-event, sculk-bloom-event, server-command-event, server-list-ping-event, shear-block-event, sheep-dye-event, shoot-bow-event, sign-change-event, slot-change-event, smelt-event, spawn-change-event, spawn-location-event, sponge-absorb-event, statistic-event, structure-generate-event, structure-grow-event, structures-locate-event, swap-hands-event, tab-complete-event, tame-event, target-hit-event, tick-event, time-skip-event, tnt-prime-event, track-entity-event, trade-event, trade-select-event, transform-event, unknown-command-event, unknown-entity-event, vehicle-block-event, vehicle-collision-event, vehicle-damage-event, vehicle-event, vehicle-move-event, vehicle-steer-event, voice-event, weather-change-event, whitelist-change-event, whitelist-toggle-event, world-event, world-failed-event, world-load-event};
+    use soulshale:interop/api@2.2.0.{call-reply, function-call};
     use soulshale:network/api@2.7.0.{http-event, packet-event, transaction-event};
     use soulshale:services/api@2.3.0.{economy-result, protection-area-answer, protection-area-query, protection-query};
     use soulshale:slots/api@2.16.0.{density-grid, density-instance, gen-world, player-data-world};
@@ -1018,10 +1018,10 @@ interface callbacks {
 interface event-changes {
     use soulshale:ai/api@2.3.0.{goal-action, goal-mob};
     use soulshale:audio/api@2.0.0.{audio-category-spec, audio-channel-spec, audio-voice-state};
-    use soulshale:commands/api@2.14.0.{command-invocation, suggest-request};
+    use soulshale:commands/api@2.15.0.{command-invocation, suggest-request};
     use soulshale:core/types@2.3.0.{event-header, uuid};
-    use soulshale:events/api@2.85.0.{action-event, advancement-criterion-event, advancement-event, anvil-damage-event, anvil-prepare-event, arm-swing-event, attribute-change-event, backup-event, beacon-apply-event, beacon-effect-event, bell-resonate-event, bell-ring-event, block-break-block-event, block-change-event, block-command-event, block-damage-event, block-destroy-event, block-drop-event, block-exp-event, block-game-event, block-item-event, border-event, break-progress-event, breed-event, brew-event, brew-fuel-event, bucket-event, bundle-select-event, can-build-event, cauldron-event, change-block-event, chat-render-request, chunk-entities-event, chunk-event, chunks-saved-event, click-event, client-loaded-event, client-options-event, combust-event, command-message-event, compost-event, connection-close-event, container-pickup-event, cook-start-event, cookie-event, craft-event, craft-prepare-event, crafter-craft-event, creative-slot-event, custom-click-event, custom-event, difficulty-event, dispense-entity-event, dispense-event, drag-event, edit-book-event, egg-throw-event, enchant-event, enchant-prepare-event, entity-block-form-event, entity-damage-event, entity-death-event, entity-drop-item-event, entity-drops-event, entity-dying-event, entity-event, entity-item-event, entity-spawn-event, entity-target-event, entity-toggle-event, equipment-change-event, exhaustion-event, exp-change-event, explode-event, explosion-blocks-event, fish-event, fluid-flow-event, food-level-event, form-response-event, fuel-burn-event, furnace-extract-event, game-mode-event, game-rule-event, game-signal-event, growth-blocks-event, handlers-event, harvest-block-event, hopper-search-event, ignite-event, input-event, interact-entity-event, interact-event, item-damage-event, item-frame-change-event, item-held-event, item-mend-event, item-move-event, kick-event, launch-projectile-event, lectern-event, level-change-event, lightning-event, load-crossbow-event, locale-change-event, login-event, loot-event, maintenance-event, menu-event, menu-lock-event, menu-select-event, merge-event, note-play-event, overload-event, permissions-event, physics-batch-event, physics-event, pick-item-event, pickup-arrow-event, pickup-attempt-event, pickup-event, piston-event, player-block-change-event, player-block-event, player-configure-event, player-death-event, player-item-event, player-join-event, player-move-event, player-teleport-event, player-text-event, player-toggle-event, player-trade-event, player-world-event, players-carried-event, players-moved-event, plugin-api-event, plugin-message-event, plugin-state-event, portal-create-event, portal-event, potion-effect-event, potion-splash-event, pre-dispense-event, pre-spawn-event, pregen-event, projectile-hit-event, projectile-launch-event, raid-event, recipe-book-click-event, recipe-book-settings-event, recipe-discover-event, redstone-event, regain-health-event, reload-event, resource-pack-event, respawn-location-event, restart-event, result-prepare-event, sculk-bloom-event, server-command-event, server-list-ping-event, shear-block-event, sheep-dye-event, shoot-bow-event, sign-change-event, slot-change-event, smelt-event, spawn-change-event, spawn-location-event, sponge-absorb-event, statistic-event, structure-generate-event, structure-grow-event, structures-locate-event, swap-hands-event, tab-complete-event, tame-event, target-hit-event, tick-event, time-skip-event, tnt-prime-event, track-entity-event, trade-event, trade-select-event, transform-event, unknown-command-event, unknown-entity-event, vehicle-block-event, vehicle-collision-event, vehicle-damage-event, vehicle-event, vehicle-move-event, vehicle-steer-event, voice-event, weather-change-event, whitelist-change-event, whitelist-toggle-event, world-event, world-failed-event, world-load-event};
-    use soulshale:interop/api@2.1.0.{call-reply, function-call};
+    use soulshale:events/api@2.87.0.{action-event, advancement-criterion-event, advancement-event, anvil-damage-event, anvil-prepare-event, arm-swing-event, attribute-change-event, backup-event, beacon-apply-event, beacon-effect-event, bell-resonate-event, bell-ring-event, block-break-block-event, block-change-event, block-command-event, block-damage-event, block-destroy-event, block-drop-event, block-exp-event, block-game-event, block-item-event, border-event, break-progress-event, breed-event, brew-event, brew-fuel-event, bucket-event, bundle-select-event, can-build-event, cauldron-event, change-block-event, chat-render-request, chunk-entities-event, chunk-event, chunks-saved-event, click-event, client-loaded-event, client-options-event, combust-event, command-message-event, compost-event, connection-close-event, container-pickup-event, cook-start-event, cookie-event, craft-event, craft-prepare-event, crafter-craft-event, creative-slot-event, custom-click-event, custom-event, difficulty-event, dispense-entity-event, dispense-event, drag-event, edit-book-event, egg-throw-event, enchant-event, enchant-prepare-event, entity-block-form-event, entity-damage-event, entity-death-event, entity-drop-item-event, entity-drops-event, entity-dying-event, entity-event, entity-item-event, entity-spawn-event, entity-target-event, entity-toggle-event, equipment-change-event, exhaustion-event, exp-change-event, explode-event, explosion-blocks-event, fish-event, fluid-flow-event, food-level-event, form-response-event, fuel-burn-event, furnace-extract-event, game-mode-event, game-rule-event, game-signal-event, growth-blocks-event, handlers-event, harvest-block-event, hopper-search-event, ignite-event, input-event, interact-entity-event, interact-event, item-damage-event, item-frame-change-event, item-held-event, item-mend-event, item-move-event, kick-event, launch-projectile-event, lectern-event, level-change-event, lightning-event, load-crossbow-event, locale-change-event, login-event, loot-event, maintenance-event, menu-event, menu-lock-event, menu-select-event, merge-event, note-play-event, overload-event, permissions-event, physics-batch-event, physics-event, pick-item-event, pickup-arrow-event, pickup-attempt-event, pickup-event, piston-event, player-block-change-event, player-block-event, player-configure-event, player-death-event, player-item-event, player-join-event, player-move-event, player-teleport-event, player-text-event, player-toggle-event, player-trade-event, player-world-event, players-carried-event, players-moved-event, plugin-api-event, plugin-message-event, plugin-state-event, portal-create-event, portal-event, potion-effect-event, potion-splash-event, pre-dispense-event, pre-spawn-event, pregen-event, projectile-hit-event, projectile-launch-event, raid-event, recipe-book-click-event, recipe-book-settings-event, recipe-discover-event, redstone-event, regain-health-event, reload-event, resource-pack-event, respawn-location-event, restart-event, result-prepare-event, sculk-bloom-event, server-command-event, server-list-ping-event, shear-block-event, sheep-dye-event, shoot-bow-event, sign-change-event, slot-change-event, smelt-event, spawn-change-event, spawn-location-event, sponge-absorb-event, statistic-event, structure-generate-event, structure-grow-event, structures-locate-event, swap-hands-event, tab-complete-event, tame-event, target-hit-event, tick-event, time-skip-event, tnt-prime-event, track-entity-event, trade-event, trade-select-event, transform-event, unknown-command-event, unknown-entity-event, vehicle-block-event, vehicle-collision-event, vehicle-damage-event, vehicle-event, vehicle-move-event, vehicle-steer-event, voice-event, weather-change-event, whitelist-change-event, whitelist-toggle-event, world-event, world-failed-event, world-load-event};
+    use soulshale:interop/api@2.2.0.{call-reply, function-call};
     use soulshale:network/api@2.7.0.{http-event, packet-event, transaction-event};
     use soulshale:services/api@2.3.0.{economy-result, protection-area-answer, protection-area-query, protection-query};
     use soulshale:slots/api@2.16.0.{density-grid, density-instance, gen-world, player-data-world};
@@ -1705,6 +1705,14 @@ interface later-fields {
     /// the other kinds.
     player-block-event-spawn-message-out: func() -> result<u32, error>;
 
+    /// `spawn_cleared` of the running event, a `player-block-event`.
+    /// Since 1.87. `PLAYER_SPAWN_CHANGE`: the point is cleared and `spawn` is the old one;
+    /// changeable. A handler that sets a point instead sets it to 0.
+    player-block-event-spawn-cleared: func() -> result<bool, error>;
+
+    /// Changes `spawn_cleared` of the running event, where its description says that a handler may.
+    set-player-block-event-spawn-cleared: func(value: bool) -> result<_, error>;
+
     /// `level_fate` of the running event, a `player-death-event`.
     /// Since 1.50. One of `level_fate`; changeable.
     player-death-event-level-fate: func() -> result<u32, error>;
@@ -1804,6 +1812,11 @@ interface later-fields {
     /// Since 1.50. Replaces the text of the death screen, which is the death message
     /// otherwise.
     player-death-event-screen-message-out: func() -> result<u32, error>;
+
+    /// `screen_message` of the running event, a `player-death-event`.
+    /// Since 1.86. The text an earlier handler set for the death screen, as a JSON text
+    /// component; empty when none did: the screen shows `full_message` then.
+    player-death-event-screen-message: func() -> result<string, error>;
 
     /// `saved_dimension` of the running event, a `spawn-location-event`.
     /// Since 1.79. The dimension key of the world the player was last in, empty for a new
@@ -1991,6 +2004,11 @@ interface later-fields {
     /// Changes `source` of the running event, where its description says that a handler may.
     set-ignite-event-source: func(value: block-pos) -> result<_, error>;
 
+    /// `lines_json` of the running event, a `sign-change-event`.
+    /// Since 1.87. The four lines as JSON text components with the formatting they get.
+    /// Later handlers read what earlier ones set.
+    sign-change-event-lines-json: func() -> result<list<string>, error>;
+
     /// `velocity` of the running event, a `dispense-event`.
     /// Since 1.67. The movement of an item that drops, the direction of a projectile, the
     /// place where TNT, a boat or a minecart appears, else the block it acts on;
@@ -2177,6 +2195,23 @@ interface later-fields {
     /// (`LoginEvent::handshake_host`).
     server-list-ping-event-handshake-host: func() -> result<string, error>;
 
+    /// `teleport` of the running event, a `vehicle-steer-event`.
+    /// Since 1.87. The number of the last teleport the server sent the player, as in its
+    /// packet: another one than at the last step tells that the player got on or was
+    /// teleported since.
+    vehicle-steer-event-teleport: func() -> result<s32, error>;
+
+    /// Changes `teleport` of the running event, where its description says that a handler may.
+    set-vehicle-steer-event-teleport: func(value: s32) -> result<_, error>;
+
+    /// `placed` of the running event, a `vehicle-steer-event`.
+    /// Since 1.87. Where that teleport put the player and how it looked then: its seat
+    /// after getting on.
+    vehicle-steer-event-placed: func() -> result<location-record, error>;
+
+    /// Changes `placed` of the running event, where its description says that a handler may.
+    set-vehicle-steer-event-placed: func(value: location-record) -> result<_, error>;
+
     /// `uid` of `world` in the running `density-create-fn`.
     /// Since 1.15, present when `size` covers it. The UUID of the world
     /// (`WorldInfo::uid`); nil where `name` is empty.
@@ -2262,25 +2297,25 @@ interface lifecycle {
 world plugin {
     import soulshale:core/host@2.3.0;
     import soulshale:lifecycle/api@2.2.0;
-    import soulshale:data/api@2.11.0;
-    import soulshale:events/api@2.85.0;
-    import soulshale:commands/api@2.14.0;
-    import soulshale:players/api@2.32.0;
+    import soulshale:data/api@2.13.0;
+    import soulshale:events/api@2.87.0;
+    import soulshale:commands/api@2.15.0;
+    import soulshale:players/api@2.33.0;
     import soulshale:scoreboard/api@2.1.0;
     import soulshale:bossbars/api@2.1.0;
-    import soulshale:server/api@2.13.0;
-    import soulshale:entities/api@2.34.0;
+    import soulshale:server/api@2.15.0;
+    import soulshale:entities/api@2.35.0;
     import soulshale:ai/api@2.3.0;
-    import soulshale:worlds/api@2.24.0;
+    import soulshale:worlds/api@2.25.0;
     import soulshale:blocks/api@2.19.0;
-    import soulshale:chunks/api@2.12.0;
+    import soulshale:chunks/api@2.13.0;
     import soulshale:items/api@2.3.0;
     import soulshale:inventories/api@2.15.0;
     import soulshale:menu-targets/api@2.2.0;
     import soulshale:menu-storage/api@2.1.0;
     import soulshale:recipes/api@2.4.0;
     import soulshale:advancements/api@2.2.0;
-    import soulshale:scheduler/api@2.2.0;
+    import soulshale:scheduler/api@2.3.0;
     import soulshale:network/api@2.7.0;
     import soulshale:slots/api@2.16.0;
     import soulshale:bedrock/api@2.0.0;
@@ -2294,7 +2329,7 @@ world plugin {
     import soulshale:audio/api@2.0.0;
     import soulshale:fakeplayers/api@2.1.0;
     import soulshale:translations/api@2.0.0;
-    import soulshale:interop/api@2.1.0;
+    import soulshale:interop/api@2.2.0;
     import event-changes;
     import later-fields;
     export callbacks;

@@ -8,28 +8,28 @@
 //     soulshale:bedrock@2.0.0
 //     soulshale:blocks@2.19.0
 //     soulshale:bossbars@2.1.0
-//     soulshale:chunks@2.12.0
-//     soulshale:players@2.32.0
+//     soulshale:chunks@2.13.0
+//     soulshale:players@2.33.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.14.0
-//     soulshale:data@2.11.0
-//     soulshale:entities@2.34.0
-//     soulshale:events@2.85.0
+//     soulshale:commands@2.15.0
+//     soulshale:data@2.13.0
+//     soulshale:entities@2.35.0
+//     soulshale:events@2.87.0
 //     soulshale:fakeplayers@2.1.0
-//     soulshale:interop@2.1.0
+//     soulshale:interop@2.2.0
 //     soulshale:network@2.7.0
 //     soulshale:services@2.3.0
 //     soulshale:slots@2.16.0
 //     soulshale:lifecycle@2.2.0
 //     soulshale:scoreboard@2.1.0
-//     soulshale:server@2.13.0
-//     soulshale:worlds@2.24.0
+//     soulshale:server@2.15.0
+//     soulshale:worlds@2.25.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.15.0
 //     soulshale:menu-targets@2.2.0
 //     soulshale:menu-storage@2.1.0
 //     soulshale:recipes@2.4.0
-//     soulshale:scheduler@2.2.0
+//     soulshale:scheduler@2.3.0
 //     soulshale:loot@2.0.0
 //     soulshale:raids@2.0.0
 //     soulshale:maps@2.0.0
@@ -2812,7 +2812,10 @@ type ServerCommandEvent struct {
 	Address string
 }
 
-// `SERVER_LIST_PING`. Since 1.30.
+// `SERVER_LIST_PING`. Since 1.30. Clients read at most 32,767 characters (UTF-16
+// units) of the whole answer as JSON: when it gets longer, the longest replaced texts
+// are dropped until it fits (the message of the day, icon and version go back to the
+// server's own, the players shown to none), with one warning in the log.
 type ServerListPingEvent struct {
 	// Header; cancellable: the client gets no answer (the server looks offline).
 	Header soulshale_core_types.EventHeader
@@ -3454,7 +3457,7 @@ type WorldLoadEvent struct {
 	Save bool
 }
 
-//go:wasmimport soulshale:events/api@2.85.0 subscribe
+//go:wasmimport soulshale:events/api@2.87.0 subscribe
 func wasm_import_subscribe(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 int64, arg6 uintptr)
 
 func Subscribe(spec SubscribeSpec) witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -3480,7 +3483,7 @@ func Subscribe(spec SubscribeSpec) witTypes.Result[uint64, soulshale_core_types.
 
 }
 
-//go:wasmimport soulshale:events/api@2.85.0 unsubscribe
+//go:wasmimport soulshale:events/api@2.87.0 unsubscribe
 func wasm_import_unsubscribe(arg0 int64, arg1 uintptr)
 
 func Unsubscribe(handler uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -3506,7 +3509,7 @@ func Unsubscribe(handler uint64) witTypes.Result[witTypes.Unit, soulshale_core_t
 
 }
 
-//go:wasmimport soulshale:events/api@2.85.0 kind-of
+//go:wasmimport soulshale:events/api@2.87.0 kind-of
 func wasm_import_kind_of(arg0 uintptr, arg1 uint32, arg2 uintptr)
 
 func KindOf(name string) witTypes.Result[uint32, soulshale_core_types.Error] {
@@ -3534,7 +3537,7 @@ func KindOf(name string) witTypes.Result[uint32, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:events/api@2.85.0 fire
+//go:wasmimport soulshale:events/api@2.87.0 fire
 func wasm_import_fire(arg0 int32, arg1 int32, arg2 uintptr, arg3 uint32, arg4 uintptr)
 
 func Fire(ctx bool, kind uint32, data []uint8) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -3568,7 +3571,7 @@ func Fire(ctx bool, kind uint32, data []uint8) witTypes.Result[bool, soulshale_c
 
 }
 
-//go:wasmimport soulshale:events/api@2.85.0 fired-kinds
+//go:wasmimport soulshale:events/api@2.87.0 fired-kinds
 func wasm_import_fired_kinds(arg0 uintptr)
 
 func FiredKinds() witTypes.Result[[]uint32, soulshale_core_types.Error] {
@@ -3595,7 +3598,7 @@ func FiredKinds() witTypes.Result[[]uint32, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:events/api@2.85.0 take-stages
+//go:wasmimport soulshale:events/api@2.87.0 take-stages
 func wasm_import_take_stages(arg0 int32, arg1 uintptr)
 
 func TakeStages(ctx bool) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -3627,7 +3630,7 @@ func TakeStages(ctx bool) witTypes.Result[bool, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:events/api@2.85.0 fire-voice
+//go:wasmimport soulshale:events/api@2.87.0 fire-voice
 func wasm_import_fire_voice(arg0 int32, arg1 int64, arg2 int64, arg3 int32, arg4 uintptr)
 
 func FireVoice(kind uint32, player soulshale_core_types.Uuid, whispering bool) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -3659,7 +3662,7 @@ func FireVoice(kind uint32, player soulshale_core_types.Uuid, whispering bool) w
 
 }
 
-//go:wasmimport soulshale:events/api@2.85.0 set-armed
+//go:wasmimport soulshale:events/api@2.87.0 set-armed
 func wasm_import_set_armed(arg0 int64, arg1 int32, arg2 uintptr)
 
 func SetArmed(handler uint64, armed bool) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -3691,7 +3694,7 @@ func SetArmed(handler uint64, armed bool) witTypes.Result[witTypes.Unit, soulsha
 
 }
 
-//go:wasmimport soulshale:events/api@2.85.0 publish
+//go:wasmimport soulshale:events/api@2.87.0 publish
 func wasm_import_publish(arg0 int32, arg1 int32, arg2 int32, arg3 uintptr, arg4 uint32, arg5 uintptr)
 
 func Publish(ctx bool, identity uint32, kind uint32, data []uint8) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -3725,7 +3728,7 @@ func Publish(ctx bool, identity uint32, kind uint32, data []uint8) witTypes.Resu
 
 }
 
-//go:wasmimport soulshale:events/api@2.85.0 has-handlers
+//go:wasmimport soulshale:events/api@2.87.0 has-handlers
 func wasm_import_has_handlers(arg0 int32, arg1 uintptr)
 
 func HasHandlers(kind uint32) witTypes.Result[bool, soulshale_core_types.Error] {

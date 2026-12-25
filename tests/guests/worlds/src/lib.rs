@@ -2,11 +2,15 @@
 //! that x into the event's world (the test's world then does what it stands for), `z` reads a
 //! block of the world with that index, and `y` 1 cancels the event. `event` in its config is the
 //! event it listens to, so a test chooses the plugin by the event it fires. The x [`TASK`] starts
-//! a background task that writes the block with the x 9 into the world 3.
+//! a background task that writes the block with the x 9 into the world 3. The x [`GRANT`] grants a
+//! node of its own and cancels the event when the lists of permissions with and without its own
+//! grants ([`only_others_count`]) are right.
 
 #![forbid(unsafe_code)]
 
+use soulshale_plugin::abi::commands::permission_flag::WITHOUT_OWN_GRANTS;
 use soulshale_plugin::prelude::*;
+use soulshale_plugin::slots::Permission;
 use soulshale_plugin::{raw, scheduler};
 // Only the WebAssembly plugin needs this: the plugin API inside the component.
 #[cfg(target_arch = "wasm32")]
@@ -14,12 +18,29 @@ use soulshale_wasm_guest as _;
 
 /// The x that starts the background task.
 const TASK: i32 = 4;
+/// The x that grants a node of its own.
+const GRANT: i32 = 5;
 
 struct Worlds;
+
+/// Grants the player `<its id>.use`; whether it then has that and `two.use`, and without the
+/// plugin's own grants only `two.use`.
+fn only_others_count() -> Result<bool> {
+    let player = Player::new(Uuid::from_u128(7));
+    let own = format!("{}.use", soulshale_plugin::plugin_id()?);
+    raw::commands::grant(player.uuid(), &own, true, 0)?;
+    let nodes = [own.as_str(), "two.use"];
+    let all = player.permission_states(&nodes, 0)?;
+    let others = player.permission_states(&nodes, WITHOUT_OWN_GRANTS)?;
+    Ok(all == [Permission::Allow; 2] && others == [Permission::Undefined, Permission::Allow])
+}
 
 /// Does what `at` says; whether the event is cancelled.
 fn act(ctx: &Ctx<'_>, world: WorldHandle, at: BlockPos) -> bool {
     let block = BlockPos { y: 0, z: 0, ..at };
+    if at.x == GRANT {
+        return only_others_count().unwrap_or(false);
+    }
     if at.x == TASK {
         let _ = scheduler::run_on(Owner::Background, 0, |ctx| {
             let (world, at) = (
