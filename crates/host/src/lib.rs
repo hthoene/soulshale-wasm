@@ -2,7 +2,7 @@
 //!
 //! A native plugin (id `wasm`) that runs plugins built as WebAssembly components, each in a
 //! sandbox of its own: it can call only the functions of the plugin ABI it was granted, it
-//! reaches only its own folder, a runaway loop or a crash stops only it, and the server keeps
+//! reaches only its own folder and those the operator lets it read, a runaway loop or a crash stops only it, and the server keeps
 //! running. Each guest is a child plugin of the layer (`soulshale.hosting` 2.1), so the host
 //! attributes its time, registrations and crashes to it as to a native plugin.
 //!
@@ -46,6 +46,7 @@ mod guest;
 mod handles;
 mod logpipe;
 mod native;
+mod others;
 mod patience;
 mod perms;
 mod quota;
@@ -567,6 +568,7 @@ impl Layer {
         wasmtime_wasi::p2::add_to_linker_sync(&mut linker).map_err(|e| format!("{e:#}"))?;
         wait::link(&mut linker).map_err(|e| format!("{e:#}"))?;
         folder::link(&mut linker).map_err(|e| format!("{e:#}"))?;
+        others::link(&mut linker).map_err(|e| format!("{e:#}"))?;
         let allow = |i: &str, f: &str| {
             soulshale_wasm_manifest::capability(i, f)
                 .is_some_and(|c| granted.iter().any(|g| g == c))

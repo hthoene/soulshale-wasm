@@ -10,7 +10,7 @@ use soulshale_abi::commands::{
 };
 use soulshale_abi::{Ctx, Items, ListSink, Status, Str, Text, Uuid, status};
 
-use soulshale_wasm_manifest::called;
+use soulshale_wasm_manifest::{READ, called};
 
 use crate::guest::{Guest, Status as GuestStatus};
 use crate::rt::Fail;
@@ -346,6 +346,11 @@ unsafe extern "C" fn suggest(
                 .collect();
             let calls = crate::function::callable(layer).into_iter();
             caps.extend(calls.filter(|cap| !perms.granted(&id, cap)));
+            // Only for who looks for them: there are as many as plugins.
+            if typed.starts_with(READ) || (!typed.is_empty() && READ.starts_with(&typed)) {
+                let folders = crate::others::readable(&layer.dir).into_iter();
+                caps.extend(folders.filter(|cap| !perms.granted(&id, cap)));
+            }
             caps.sort();
             caps.dedup();
             caps
@@ -724,6 +729,8 @@ pub mod text {
                 },
                 if let Some(other) = calls {
                     format!("Every function of {other}")
+                } else if let Some(folder) = soulshale_wasm_manifest::read_folder(cap) {
+                    format!("Every file in plugins/{folder}, also passwords and keys in it")
                 } else if functions.is_empty() {
                     "Its own folder /data".to_owned()
                 } else {
@@ -772,7 +779,10 @@ pub mod text {
             msg = if has(cap) {
                 msg.value(cap).dot().text("granted")
             } else {
-                msg.fill(cap, &format!("/wasm grant {id} {cap}"))
+                let command = format!("/wasm grant {id} {cap}");
+                let why = soulshale_wasm_manifest::warning(cap).unwrap_or_default();
+                msg.fill(cap, &command)
+                    .hover(&format!("{why}\nFills in {command}").trim_start())
                     .dot()
                     .text("not granted")
             };
@@ -898,11 +908,15 @@ pub mod text {
 
     /// The answer to a grant.
     pub fn granted(id: &str, cap: &str) -> Msg {
-        note("Granted ")
+        let msg = note("Granted ")
             .value(cap)
             .text(" to ")
             .value(id)
-            .text(", it is reloaded.")
+            .text(", it is reloaded.");
+        match soulshale_wasm_manifest::warning(cap) {
+            Some(why) => msg.line().text(&format!("{why}.")),
+            None => msg,
+        }
     }
 
     #[cfg(test)]
@@ -923,6 +937,8 @@ pub mod text {
                 unknown.contains(r##""text":"/wasm list","color":"#e6b04a""##),
                 "{unknown}"
             );
+=======
+    }
         }
     }
 }

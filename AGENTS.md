@@ -15,8 +15,9 @@ into the plugin's repository. For WebAssembly in particular:
 - Request only the capabilities the plugin uses (`permissions` in `wasm-plugin.toml`); a
   dangerous one needs the operator's grant. `soulshale-wasm inspect` shows what a component
   requests.
-- A plugin has no threads, no network and only its own folder (`/data`); callbacks on a world
-  thread warn after 5 ms and stop the plugin after 50 ms. Keep handlers short.
+- A plugin has no threads, no network and only its own folder (`/data`), besides those of other
+  plugins it may read with `files.read.<folder>`; callbacks on a world thread warn after 5 ms and
+  stop the plugin after 50 ms. Keep handlers short.
 - Offering a function to other plugins: decide for each one whether it is open (gives the caller no
   power, such as asking for a price) or restricted (everything else, such as giving money; when in
   doubt, this one). A WebAssembly plugin calls a restricted one only after the owner ran `/wasm grant

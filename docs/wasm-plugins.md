@@ -3,7 +3,8 @@
 Soulshale runs plugins built as **WebAssembly components** next to native ones. The
 `wasm` layer runs each of them in a sandbox of its own:
 
-- it reaches only the plugin functions its capabilities grant, and only its own folder;
+- it reaches only the plugin functions its capabilities grant, and only its own folder
+  (and the folder of another plugin when you allow it);
 - a crash, an endless loop or a memory bomb stops only that plugin, never the server;
 - the server lists it in `/plugins`, measures its time and removes what it registered when it
   is removed, as for a native plugin;
@@ -98,6 +99,7 @@ plugin:
 | `players.fake` | Placing players without a client |
 | `plugins.call.<plugin>` | Calling the restricted functions of that one plugin, such as giving money in an economy ([below](#functions-of-other-plugins)) |
 | `plugins.call.<plugin>:<name>` | Calling only those of its API with that name, such as `plugins.call.shop:read` |
+| `files.read.<folder>` | Reading every file in the folder of one other plugin, with its passwords and keys ([below](#folders-of-other-plugins)) |
 
 Every other function is safe: somebody looked at each one before it got there, and a function
 that is new counts as dangerous until somebody has.
@@ -206,6 +208,27 @@ under `[grants]` in `permissions.toml` and run `/wasm reload my-menu`.
 A WebAssembly plugin cannot get around you through another one: when the plugin it calls has a
 dangerous capability or right that it lacks itself, the open functions of that plugin need your
 approval too.
+
+#### Folders of other plugins
+
+A WebAssembly plugin sees only its own folder. One that takes over from another plugin may ask to read
+that plugin's files, for example to import your regions:
+
+```
+/wasm grant my-guard files.read.WorldGuard
+```
+
+This lets `my-guard` read everything in `plugins/WorldGuard`, and no other folder. It can change nothing
+there. **Look into the folder first:** plugins often keep passwords there, such as the one of a database.
+
+- To take the right back, for example after the import, remove it from the plugin's line under
+  `[grants]` in `permissions.toml` and run `/wasm reload my-guard`. A plugin that asks for it under
+  `permissions` in its manifest does not load without it.
+- The name is the folder's exact name, with the same capital letters. It may have letters, digits and
+  `_`, `-`, `+`, `.`; a folder with a space in its name has to be renamed or copied.
+- `plugins/wasm` is never allowed: it holds what you granted and the files of all WebAssembly plugins.
+  Neither is `plugins/openbukkit`, the folder of the Java layer.
+- Links are not followed: not in place of the folder, and not from inside it to somewhere else.
 
 ### Limits
 
@@ -879,6 +902,34 @@ fn may(capability: &str) -> bool {
 
 `soulshale-wasm inspect my-plugin.wasm` shows the manifest and the imports of a component.
 
+### Reading another plugin's folder
+
+A plugin that imports the files of another one asks for that plugin's folder, by its exact name in
+`plugins/`:
+
+```toml
+permissions = ["events", "storage", "files.read.WorldGuard"]
+```
+
+The folder is then at `/plugins/WorldGuard`, for reading only:
+
+```rust
+let folder = if cfg!(target_arch = "wasm32") { "/plugins/WorldGuard" } else { "plugins/WorldGuard" };
+let config = std::fs::read_to_string(format!("{folder}/config.yml"))?;
+```
+
+- The capability is dangerous: the owner has to grant it, and the plugin does not load before that. Name
+  one capability for each folder; there is none for all of `plugins/`.
+- Does the plugin need the folder only once, for an import? Then name the capability under
+  `[optional-permissions]` instead ([above](#capabilities-the-plugin-can-do-without)): the plugin also runs
+  without it, `granted("files.read.<folder>")` says whether it may read, and the owner can take it back
+  after the import.
+- If there is no such folder, the plugin loads and opening the files fails with "not found". A folder
+  that appears later is there after `/wasm reload <id>`.
+- Writing, renaming and deleting there fail, and so does a link that leads out of the folder. Copy what
+  you want to change into `/data`.
+- A layer up to 0.1.4 does not know the capability and does not load the plugin; its log names it.
+
 ### Translations
 
 A plugin's own text keys are translated by the server for each player, as for a native plugin
@@ -907,7 +958,8 @@ gives the pattern for them. The `hello` example answers `/hello` this way.
   many or large chunks in `load` (60 seconds in all), or one at a time with pauses. The chunk and the result (up to 35 MiB)
   must fit into the plugin's memory.
 - **Files:** the plugin sees only its own folder, as `/data`. `lifecycle.data_dir` answers
-  `/data`. There is no network.
+  `/data`. With the capability `files.read.<folder>` it also reads the folder of one other plugin
+  ([Reading another plugin's folder](#reading-another-plugins-folder)). There is no network.
 - **Contexts** are valid only in the callback that received them; using one later answers
   `WRONG_PHASE`.
 - **Handles** (item stacks, containers, chunk captures) are numbers of this plugin: a handle
