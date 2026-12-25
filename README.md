@@ -60,7 +60,7 @@ you join, and `/hello` answers.
 | Path | What it is |
 |---|---|
 | `crates/gen` | `soulshale-wasm-gen`: generates the WIT, the host glue, the guest adapter, the capability table, the tests' fake host and the Go, C# and Java SDKs' generated code from the plugin ABI's definition (`soulshale-abi`) |
-| `wit/` | The generated WIT packages guests build against (checked in; `--check` in CI) |
+| `crates/guest/wit/` | The generated WIT packages guests build against (checked in; `--check` in CI) |
 | `crates/host` | `soulshale-wasm`: the layer (wasmtime, permissions, deadlines, domains, `/wasm`) |
 | `crates/guest` | `soulshale-wasm-guest`: the guest adapter, the plugin ABI's host inside a component |
 | `crates/manifest` | The manifest in the component and the capabilities |
@@ -74,8 +74,9 @@ you join, and `/hello` answers.
 | `package/` | The layer's `plugin.toml` |
 
 Everything generated comes from one model of the ABI, so the WIT, the glue, the adapter and
-the SDKs' generated code cannot disagree. A new ABI minor: update the `soulshale-abi` pin, run
-`cargo run -p soulshale-wasm-gen -- wit` and `sdk/go/bindings.sh`, build.
+the SDKs' generated code cannot disagree. A new ABI minor: set the commit and the version of the
+server crates in `Cargo.toml`, run
+`cargo run -p soulshale-wasm-gen` and `sdk/go/bindings.sh`, build.
 
 ### Building
 

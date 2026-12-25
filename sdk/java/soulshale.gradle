@@ -10,7 +10,7 @@
 // from PATH, or the one the Gradle property `soulshaleWasm` names.
 
 def sdk = buildscript.sourceFile.parentFile
-def wit = new File(sdk, '../../wit').canonicalFile
+def wit = new File(sdk, '../../crates/guest/wit').canonicalFile
 def tool = project.findProperty('soulshaleWasm') ?: 'soulshale-wasm'
 
 sourceSets.main.java.srcDirs += [new File(sdk, 'src/main/java'), new File(sdk, 'src/generated/java')]

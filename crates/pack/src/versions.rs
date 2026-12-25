@@ -1,9 +1,12 @@
 //! The SDK and the guest adapter that belong together.
 //!
-//! A server release names the release of the WebAssembly layer it installs, and that release pins
-//! the commit of the SDK it was built with. A plugin built with exactly this pair runs on that
-//! server and on newer ones, natively and as WebAssembly. An SDK newer than the adapter asks for
-//! interfaces the adapter does not have, and the plugin does not load.
+//! A server release names the release of the WebAssembly layer it installs. Its SDK and the guest
+//! adapter of that layer are on crates.io, both on the same version of the ABI. A plugin built with
+//! exactly this pair runs on that server and on newer ones, natively and as WebAssembly. An SDK newer
+//! than the adapter asks for interfaces the adapter does not have, and the plugin does not load.
+//!
+//! The adapters of older layers are not on crates.io: there both come from git, the SDK from the
+//! commit the layer was built with.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -25,14 +28,14 @@ pub struct Pair {
     pub sdk: String,
     /// The value of the guest adapter's dependency.
     pub guest: String,
-    /// The release of the layer; none for the checkout.
-    pub layer: Option<String>,
+    /// The release of a layer from before crates.io, which may lack calls between plugins.
+    pub old_layer: Option<String>,
 }
 
 impl Pair {
     /// Whether plugins can offer functions to each other with this pair.
     pub fn has_calls(&self) -> Result<bool, String> {
-        self.layer.as_ref().map_or(Ok(true), |layer| {
+        self.old_layer.as_ref().map_or(Ok(true), |layer| {
             Ok(file_of(LAYER, layer, "wit/guest.wit")?.contains("soulshale:interop"))
         })
     }
@@ -127,6 +130,27 @@ fn sdk_at(commit: &str) -> String {
     format!("{{ git = \"{SERVER}\", rev = \"{commit}\" }}")
 }
 
+/// The value of the dependency on exactly `version` from crates.io. Exactly, as only the two of one
+/// release fit; a library that asks for `soulshale-plugin = "2"` shares the plugin's SDK.
+fn on_crates_io(version: &str) -> String {
+    format!("\"={version}\"")
+}
+
+/// Whether the package with this `Cargo.toml` is on crates.io.
+fn is_published(manifest: &str) -> bool {
+    manifest.parse::<toml::Table>().is_ok_and(|t| {
+        t.get("package")
+            .is_some_and(|p| p.get("publish").and_then(toml::Value::as_bool) != Some(false))
+    })
+}
+
+/// The version in a package's `Cargo.toml`.
+fn package_version(manifest: &str) -> Option<String> {
+    let table: toml::Table = manifest.parse().ok()?;
+    let version = table.get("package")?.get("version")?;
+    version.as_str().map(str::to_owned)
+}
+
 /// The pair of a server release (`tag`; the newest without one).
 pub fn released(tag: Option<&str>) -> Result<Pair, String> {
     let tag = match tag {
@@ -143,14 +167,29 @@ pub fn released(tag: Option<&str>) -> Result<Pair, String> {
         .lines()
         .find_map(|l| l.strip_prefix("version "))
         .ok_or_else(|| format!("Soulshale {tag} installs no release of the WebAssembly layer"))?;
-    let layer = format!("v{}", layer.trim());
+    let version = layer.trim();
+    let layer = format!("v{version}");
+    if is_published(&file_of(LAYER, &layer, "crates/guest/Cargo.toml")?) {
+        let sdk = package_version(&file_of(
+            SERVER,
+            &tag,
+            "crates/soulshale-plugin/Cargo.toml",
+        )?)
+        .ok_or_else(|| format!("Soulshale {tag} names no version of the SDK"))?;
+        return Ok(Pair {
+            from: format!("Soulshale {tag}"),
+            sdk: on_crates_io(&sdk),
+            guest: on_crates_io(version),
+            old_layer: None,
+        });
+    }
     let commit = sdk_commit(&file_of(LAYER, &layer, "Cargo.toml")?)
         .ok_or_else(|| format!("the WebAssembly layer {layer} names no commit of the SDK"))?;
     Ok(Pair {
         from: format!("Soulshale {tag}"),
         sdk: sdk_at(&commit),
         guest: format!("{{ git = \"{LAYER}\", tag = \"{layer}\" }}"),
-        layer: Some(layer),
+        old_layer: Some(layer),
     })
 }
 
@@ -168,7 +207,7 @@ pub fn checkout(dir: &Path) -> Result<Pair, String> {
         from: format!("the checkout {}", dir.display()),
         sdk: sdk_at(&commit),
         guest: format!("{{ path = {guest} }}"),
-        layer: None,
+        old_layer: None,
     })
 }
 
@@ -288,6 +327,17 @@ mod tests {
         assert_eq!(newest(tags), Some("v0.1.0-beta.37+mc26.4.1"));
         let stable = format!("{tags}f\trefs/tags/v0.1.0+mc26.4.1\n");
         assert_eq!(newest(&stable), Some("v0.1.0+mc26.4.1"));
+    }
+
+    #[test]
+    fn an_adapter_with_publish_false_is_not_on_crates_io() {
+        let package = "[package]\nname = \"soulshale-wasm-guest\"\nversion = \"0.1.4\"\n";
+        assert!(is_published(package));
+        assert!(!is_published(&format!("{package}publish = false\n")));
+        assert_eq!(
+            package_version(package).map(|v| on_crates_io(&v)),
+            Some("\"=0.1.4\"".to_owned())
+        );
     }
 
     #[test]

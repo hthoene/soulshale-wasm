@@ -1,13 +1,20 @@
-//! `soulshale-wasm-gen [--check] [DIR]`: writes the WIT packages into `DIR` (default `wit`) and
-//! the generated code of the Go, C# and Java SDKs into `sdk/` next to it, or with `--check` fails
-//! when a file differs from what the ABI gives.
+//! `soulshale-wasm-gen [--check] [DIR]`: writes the WIT packages (`crates/guest/wit`) and the
+//! generated code of the Go, C# and Java SDKs (`sdk/`) into the checkout of soulshale-wasm in `DIR`
+//! (default: the current folder), or with `--check` fails when a file differs from what the ABI gives.
 //! `soulshale-wasm-gen --emit host|guest|fake FILE` writes the host glue, the guest adapter or the tests' fake host (the
 //! crates generate them in their build scripts; this is for reading them).
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-fn run(dir: &Path, check: bool) -> Result<(), String> {
+fn run(root: &Path, check: bool) -> Result<(), String> {
+    if !root.join("crates/guest").is_dir() {
+        return Err(format!(
+            "{} is no checkout of soulshale-wasm",
+            root.display()
+        ));
+    }
+    let dir = &root.join("crates/guest/wit");
     let model = soulshale_wasm_gen::model::Model::build()?;
     soulshale_wasm_gen::caps::check(&model)?;
     let files = soulshale_wasm_gen::wit::files(&model);
@@ -25,8 +32,6 @@ fn run(dir: &Path, check: bool) -> Result<(), String> {
         .collect();
     sync(&wit, check, "the WIT")?;
     soulshale_wasm_gen::validate(dir)?;
-    // The SDKs of other languages live next to the WIT folder.
-    let root = dir.parent().unwrap_or(Path::new("."));
     let list = root.join("crates/gen/src/released.txt");
     sync(&[(list, released)], check, "the list of released shapes")?;
     let w = soulshale_wasm_gen::sdk::Wit::load(dir)?;
@@ -145,15 +150,15 @@ fn main() -> ExitCode {
         };
     }
     let mut check = false;
-    let mut dir = PathBuf::from("wit");
+    let mut root = PathBuf::from(".");
     for arg in std::env::args().skip(1) {
         if arg == "--check" {
             check = true;
         } else {
-            dir = PathBuf::from(arg);
+            root = PathBuf::from(arg);
         }
     }
-    match run(&dir, check) {
+    match run(&root, check) {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
             eprintln!("error: {e}");

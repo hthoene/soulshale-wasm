@@ -327,11 +327,13 @@ glibc (2.28), so its `.soul` runs on older distributions too.
 
    ```toml
    [dependencies]
-   soulshale-plugin = { git = "https://github.com/hthoene/soulshale", rev = "…" }
+   soulshale-plugin = "=2.1.0"
 
    [target.'cfg(target_arch = "wasm32")'.dependencies]
-   soulshale-wasm-guest = { git = "https://github.com/hthoene/soulshale-wasm", tag = "…" }
+   soulshale-wasm-guest = "=0.1.5"
    ```
+
+   These numbers are an example: take the ones the tool prints.
 
 3. Add this to `src/lib.rs`. Only the WebAssembly build uses it; the native plugin stays as it is:
 
@@ -385,9 +387,15 @@ A plugin runs on the Soulshale release it was built for and on newer ones, not o
 `new` and `versions` therefore take the newest release. For an older one name its tag:
 `soulshale-wasm new my-plugin --server <tag>`.
 
-The SDK line is a commit and not the release's tag on purpose: it is the SDK that release's
-WebAssembly layer was built with. The SDK of the tag itself can be newer than the layer, and the
-`.wasm` would not load.
+The two versions are exact (`=`) on purpose: only the SDK and the guest adapter of one release fit
+together, and `cargo update` leaves them alone. Change both at once, with the lines `versions` prints.
+
+A library for plugins, such as the types of another plugin's functions, should ask for
+`soulshale-plugin = "2"`. Then your plugin and the library share one SDK. With an SDK from git in one
+of them there would be two, and Rust treats their types as different.
+
+Both packages are on [crates.io](https://crates.io/crates/soulshale-wasm-guest) since
+Soulshale 0.1.0-beta.40. For older releases `new` and `versions` name commits on GitHub instead.
 
 #### Without the tool
 
@@ -798,7 +806,7 @@ plugin and its log names what is missing.
 
 ### Writing an SDK for another language
 
-Guests build against the WIT in `wit/`; the Go, C# and Java SDKs show how. Four things are not plain
+Guests build against the WIT in `crates/guest/wit/`; the Go, C# and Java SDKs show how. Four things are not plain
 WIT:
 
 - A callback answers a status code (`s32`, 0 for OK); on a failure the layer calls

@@ -87,6 +87,7 @@ jobs:
           if [[ "$old" != "$version" ]]; then
             sed -i "s/^version = \"$old\"$/version = \"$version\"/" package/plugin.toml
             sed -i "0,/^version = \"$old\"$/s//version = \"$version\"/" Cargo.toml
+            sed -i "/^soulshale-wasm-gen = /s/\"=$old\"/\"=$version\"/" Cargo.toml
             cargo update --workspace
             [[ -z "$(git status --porcelain -- . ':!Cargo.toml' ':!Cargo.lock' ':!package/plugin.toml')" ]]
             git config user.name "github-actions[bot]"

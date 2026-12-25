@@ -33,7 +33,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Wit Include="$(SoulshaleSdk)../../wit" World="plugin" />
+    <Wit Include="$(SoulshaleSdk)../../crates/guest/wit" World="plugin" />
     <Compile Include="$(SoulshaleSdk)Soulshale.cs;$(SoulshaleSdk)Generated.cs;$(SoulshaleSdk)Data.cs;$(SoulshaleSdk)Calls.cs" Visible="false" />
   </ItemGroup>
 </Project>

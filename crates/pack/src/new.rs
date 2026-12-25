@@ -161,7 +161,7 @@ mod tests {
             from: String::new(),
             sdk: "\"1\"".to_owned(),
             guest: "\"1\"".to_owned(),
-            layer: None,
+            old_layer: None,
         };
         for (name, text) in files("my-shop", &pair, true) {
             let left = [
