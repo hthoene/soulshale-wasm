@@ -82,7 +82,7 @@ fn a_guest_is_turned_off_and_on_by_the_server() {
     // Off: gone at once, nothing of it stays, and a reload does not bring it back.
     host().off.push("first".to_owned());
     ask(DISABLE, "first");
-    run_until(|| logged("first is disabled. It stays off"));
+    run_until(|| logged("first is disabled and stays off"));
     let first = child("first").unwrap();
     assert!(first.removed);
     assert!(host().subs.iter().all(|s| s.plugin != first.id));
