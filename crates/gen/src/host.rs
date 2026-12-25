@@ -39,6 +39,23 @@ const TOLD: &[&str] = &[
     "TransactionFn",
 ];
 
+/// The callbacks that fail when a tick waits for too long until the guest is free: their callers
+/// go on without an answer. Every other one waits (the data of players, what is told once).
+const MAY_FAIL: &[&str] = &[
+    "CommandFn",
+    "EconomyBalanceFn",
+    "EconomyChangeFn",
+    "EconomyCreateFn",
+    "EconomyHasFn",
+    "EconomyTextFn",
+    "GroupsListFn",
+    "GroupsValueFn",
+    "PlaceholderFn",
+    "ProtectionAreaFn",
+    "ProtectionFn",
+    "SuggestFn",
+];
+
 /// What the layer checks and counts of a guest besides the call: `(interface, function, before, after)`.
 /// The server's memory a guest causes has a limit like its own (`rt::Cx::room`).
 const COUNTED: &[(&str, &str, &str, &str)] = &[
@@ -52,6 +69,12 @@ const COUNTED: &[(&str, &str, &str, &str)] = &[
         "soulshale.commands",
         "add",
         "guard::own_names(&w_spec)?;",
+        "",
+    ),
+    (
+        "soulshale.scheduler",
+        "schedule",
+        "cx.period = w_spec.period_ticks;",
         "",
     ),
     (
@@ -155,6 +178,7 @@ pub fn generate(model: &Model) -> Result<String, String> {
     outs(&g, &mut out);
     guarded_outs(model, &mut out)?;
     guarded_cancels(model, &mut out)?;
+    cancellable(model, &mut out);
     guarded_events(model, &mut out)?;
     release(model, &mut out)?;
     Ok(out)
@@ -528,7 +552,8 @@ fn trampolines(g: &Gen<'_>, out: &mut String) -> Result<(), String> {
                 .callbacks
                 .get(name)
                 .ok_or_else(|| format!("{}.{}: unknown callback {name}", r.name, f.name))?;
-            trampoline(g, out, &raw_ident(&f.name), i, c);
+            let task = r.name == "TaskSpec" && f.name == "run";
+            trampoline(g, out, (&raw_ident(&f.name), task), i, c);
         }
         let _ = writeln!(out, "}}\n");
     }
@@ -572,7 +597,7 @@ fn out_trampolines(g: &Gen<'_>, out: &mut String) -> Result<(), String> {
                         o.name, f.field, p.name
                     )
                 })?;
-                trampoline(g, out, &format!("{}_{}", f.field, p.name), i, c);
+                trampoline(g, out, (&format!("{}_{}", f.field, p.name), false), i, c);
             }
         }
         let _ = writeln!(out, "}}\n");
@@ -580,8 +605,15 @@ fn out_trampolines(g: &Gen<'_>, out: &mut String) -> Result<(), String> {
     Ok(())
 }
 
-/// A trampoline the native host calls for the guest function `i` of a callback's data.
-fn trampoline(g: &Gen<'_>, out: &mut String, fn_name: &str, i: usize, c: &Callback) {
+/// A trampoline the native host calls for the guest function `i` of a callback's data; `task`: it
+/// runs a scheduled task.
+fn trampoline(
+    g: &Gen<'_>,
+    out: &mut String,
+    (fn_name, task): (&str, bool),
+    i: usize,
+    c: &Callback,
+) {
     let params: Vec<String> = c
         .params
         .iter()
@@ -600,17 +632,31 @@ fn trampoline(g: &Gen<'_>, out: &mut String, fn_name: &str, i: usize, c: &Callba
         .filter(|p| p.kind != CbKind::Ctx)
         .map(|p| format!(", p_{}", p.name))
         .collect();
+    let event = c.params.iter().find(|p| p.kind == CbKind::Event);
+    let late = match event {
+        Some(e) => format!("guard::late(p_{})", e.name),
+        None if MAY_FAIL.contains(&c.name.as_str()) => "Late::Fails".to_owned(),
+        None => "Late::Waits".to_owned(),
+    };
     let call = format!(
-        "rt::callback(user, {i}, {ctx}, |e, index, user| call::{}(e, index, user{args}))",
+        "rt::callback(user, {i}, ({ctx}, {late}), |e, index, user| call::{}(e, index, user{args}))",
         rust_snake(&kebab(&c.name))
     );
-    let event = c.params.iter().find(|p| p.kind == CbKind::Event);
     let body = match c.ret {
         // Its caller learns whether it ran.
+        _ if task => format!(
+            "rt::status({})",
+            call.replacen("rt::callback(user, 0, ", "rt::task(user, ", 1)
+                .replacen(
+                    &format!("({ctx}, {late})"),
+                    &format!("{ctx}, (run, retired)"),
+                    1
+                )
+        ),
         _ if c.name == FUNCTION => call
             .replacen("rt::callback(", "function::called(", 1)
             .replacen(
-                &format!(", {ctx}, "),
+                &format!(", ({ctx}, {late}), "),
                 &format!(", {ctx}, (p_call, p_answer), "),
                 1,
             ),
@@ -1085,6 +1131,21 @@ fn guarded_cancels(model: &Model, out: &mut String) -> Result<(), String> {
     }
     let _ = writeln!(out, "];\n");
     Ok(())
+}
+
+/// `CANCELLABLE`: the events a handler can cancel.
+fn cancellable(model: &Model, out: &mut String) {
+    let kinds: Vec<String> = model
+        .events
+        .iter()
+        .filter(|k| k.cancellable)
+        .map(|k| k.kind.to_string())
+        .collect();
+    let _ = writeln!(
+        out,
+        "/// The kinds of events a handler can cancel.\npub const CANCELLABLE: &[u32] = &[{}];\n",
+        kinds.join(", ")
+    );
 }
 
 /// `GUARDED_EVENTS`: the events that need a capability; `COMMAND_LINES`: those with a command

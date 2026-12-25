@@ -575,6 +575,8 @@ pub struct EventKind {
     pub record: String,
     /// Why guests cannot subscribe to it.
     pub excluded: Option<&'static str>,
+    /// Whether its documentation says that it is cancellable.
+    pub cancellable: bool,
 }
 
 /// Everything guests reach.
@@ -1159,12 +1161,14 @@ impl Model {
         let mut events = Vec::new();
         let mut event_records: Vec<String> = Vec::new();
         for r in meta::EVENT_RECORDS {
-            let name = abi::events::LAYOUT
+            let constant = abi::events::LAYOUT
                 .consts
                 .iter()
-                .find(|c| c.name.starts_with("event::") && c.value == i64::from(r.kind))
+                .find(|c| c.name.starts_with("event::") && c.value == i64::from(r.kind));
+            let name = constant
                 .map(|c| c.name.trim_start_matches("event::").to_owned())
                 .unwrap_or_default();
+            let docs = constant.map_or(String::new(), |c| c.docs.join(" ").to_lowercase());
             b.record(r.record);
             if !event_records.iter().any(|e| e == r.record) {
                 event_records.push(r.record.to_owned());
@@ -1177,6 +1181,7 @@ impl Model {
                     .iter()
                     .find(|(k, _)| *k == r.kind)
                     .map(|(_, why)| *why),
+                cancellable: docs.contains("cancellable") && !docs.contains("not cancellable"),
             });
         }
         b.record("CustomEvent");

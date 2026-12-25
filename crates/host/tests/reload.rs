@@ -27,7 +27,11 @@ fn memory() -> Option<usize> {
 fn reload() -> u32 {
     let old = child(ID).unwrap().id;
     assert_eq!(wasm_command(4, &[("plugin", ID)]), 1);
-    run_until(|| child(ID).unwrap().id != old);
+    // It looks again some ticks later while one of the guest's calls runs.
+    run_until(|| {
+        common::skip_delays();
+        child(ID).unwrap().id != old
+    });
     old
 }
 

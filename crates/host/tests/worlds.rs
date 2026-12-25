@@ -176,7 +176,9 @@ impl Handover for Server {
 }
 
 impl ServerHost for Server {
-    fn spawn_background(&self, _: Box<dyn FnOnce() + Send>) {}
+    fn spawn_background(&self, f: Box<dyn FnOnce() + Send>) {
+        std::thread::spawn(f);
+    }
 
     fn shutdown(&self, _: &str) {}
 
@@ -439,4 +441,42 @@ fn a_borrowed_world_calls_a_plugin_while_its_owner_is_in_one() {
         assert_eq!(running.server.reads.load(Ordering::Relaxed), 1);
         assert_eq!(!refused(), decides, "{name}");
     }
+}
+
+/// The background task of a plugin changes the first world, where another plugin gets an event
+/// from that. Meanwhile a tick waits for the plugin of the task: it does not keep the other one,
+/// so both events are decided.
+#[test]
+fn a_background_task_calls_a_plugin_while_a_tick_waits_for_its_own() {
+    let _one = HOSTS.lock().unwrap_or_else(PoisonError::into_inner);
+    let decided = Arc::new(AtomicBool::new(false));
+    let inside = Arc::new(Barrier::new(2));
+    let (saw, meet) = (Arc::clone(&decided), Arc::clone(&inside));
+    let hooks: Hooks = Box::new(move |host| {
+        let host = Arc::downgrade(&host);
+        let hook: Hook = Box::new(move |world| {
+            meet.wait();
+            // The tick of the second world waits for the plugin by now.
+            std::thread::sleep(Duration::from_millis(50));
+            let host = host.upgrade().unwrap();
+            saw.store(fire(&host, world, TWO, [0, 1, 0]), Ordering::SeqCst);
+        });
+        HashMap::from([(9, hook)])
+    });
+    let running = start("task", 2, hooks);
+    running.run(vec![
+        Box::new(|me| {
+            // It serves the task.
+            me.tick(FIRST, |_, _| {});
+        }),
+        Box::new(move |me| {
+            me.tick(SECOND, |host, world| {
+                fire(host, world, ONE, [4, 0, 0]);
+                inside.wait();
+                assert!(fire(host, world, ONE, [0, 1, 0]), "its handler ran");
+            });
+        }),
+    ]);
+    assert!(decided.load(Ordering::SeqCst), "the event was let through");
+    assert!(!refused(), "both handlers ran");
 }

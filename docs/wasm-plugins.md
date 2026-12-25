@@ -222,6 +222,28 @@ limit that takes milliseconds; with a limit like `max-memory = 1024` a plugin th
 heap nearly full can pause its thread for several hundred milliseconds before it is stopped.
 Give large limits only to plugins you trust.
 
+### While a background task runs
+
+A plugin's background task (`run_async`, `Owner::Background`) may take up to 10 seconds, and 30 with
+the server's work for it. Meanwhile the worlds, the players and **all other plugins** go on, also
+when the task sleeps or waits for the server. The plugin itself does one thing at a time, so until
+its task returns:
+
+| What the plugin would get | What happens |
+|---|---|
+| Events that can be cancelled | The server waits a moment, then cancels the event: a plugin that protects something never lets it pass |
+| Commands, functions for other plugins, placeholders, economy, groups and protection | They fail (`BUSY`) after the same moment. The plugin did nothing, so the caller may try again |
+| Tasks in a world or on the server | One that runs once runs later. One that repeats at least once a second misses the run |
+| Events every tick (`TICK_START`, `TICK_END`, `PLAYERS_MOVED`, `PLAYERS_CARRIED`, `VEHICLE_MOVE`, ...) | The plugin misses them |
+| Everything else: events that cannot be cancelled (a player joins or leaves), those where cancelling would lose something (`BLOCK_DROP`, `ENTITY_SPAWN`, `PLAYER_DEATH`), tasks that repeat less often | The server waits until the task returns, so nothing is lost |
+
+"A moment" is 250 ms in any 5 seconds, for all of them together, and never because of a task that has
+run for less than 50 ms. The console names the plugin once. **Authors: let a task return instead of
+sleeping in it,** and schedule the next one with a delay. With `threading = "per-owner"` the plugin's
+events in the worlds run beside its tasks; only what runs outside of a world waits for them.
+
+`/wasm reload` and turning a plugin off let its task end first, while the server goes on.
+
 ### When a plugin crashes
 
 A crash (a panic, an endless loop past its deadline, running out of memory, a stack overflow)
@@ -731,7 +753,8 @@ gives the pattern for them. The `hello` example answers `/hello` this way.
 ### What differs from a native plugin
 
 - **`upgrade_chunk`** needs the capability `data.upgrade`. While it runs, no other callback of the plugin
-  runs, and the server's ticks may wait for it, also when a background task calls it. So convert
+  runs; in a background task it holds up nobody else
+  ([more](#while-a-background-task-runs)), elsewhere the server's ticks wait for it. So convert
   many or large chunks in `load` (60 seconds in all), or one at a time with pauses. The chunk and the result (up to 35 MiB)
   must fit into the plugin's memory.
 - **Files:** the plugin sees only its own folder, as `/data`. `lifecycle.data_dir` answers
@@ -768,7 +791,9 @@ gives the pattern for them. The `hello` example answers `/hello` this way.
   `/wasm info` counts them as "refused".
 - **Threads:** a plugin has no threads of its own. Its calls run one at a time, in every world. When
   several threads want to call it, the ticks go first; a background task waits at most about half a
-  second longer for that. With `threading = "per-owner"`, it gets one instance per world (and one
+  second longer for that. A background task that waits holds up only its own plugin
+  ([more](#while-a-background-task-runs)). `run_concurrent` of native plugins does not exist here: a
+  task cannot run beside the plugin's other calls, since they share one memory. With `threading = "per-owner"`, it gets one instance per world (and one
   for the server), which run in parallel. Each instance runs `load` and `enable` once. Registrations
   are made by the first; the others see the same results. Keep state that worlds share outside the
   plugin (files, the server's data). Register commands in `load`: one that `ctx.command` adds later

@@ -70,6 +70,11 @@ pub fn world(w: u32) -> Ctx {
     (100 + w as usize) as Ctx
 }
 
+/// A context outside of any owner.
+pub fn background() -> Ctx {
+    2usize as Ctx
+}
+
 /// A child plugin.
 #[derive(Debug, Clone)]
 pub struct Child {
@@ -490,6 +495,8 @@ unsafe extern "C" fn current(ctx: Ctx, out: *mut Owner) -> Status {
     let v = ctx as usize;
     let (kind, index) = if v >= 100 {
         (owner::WORLD, (v - 100) as u32)
+    } else if ctx == background() {
+        (owner::BACKGROUND, 0)
     } else {
         (owner::GLOBAL, 0)
     };
@@ -516,12 +523,27 @@ pub static SCHEDULER: Scheduler = Scheduler {
     ..fake::f_scheduler::TABLE
 };
 
-/// Runs every due task once (in `ctx`); tasks with a delay stay queued. Returns how many ran.
+/// Runs the background task of `plugin` once, on another thread.
+pub fn run_background(plugin: PluginId) -> std::thread::JoinHandle<()> {
+    let tasks = &host().tasks;
+    let mut of = tasks.iter().filter(|t| t.plugin == plugin);
+    let task = *of
+        .find(|t| t.spec.owner.kind == owner::BACKGROUND)
+        .expect("it has a background task");
+    std::thread::spawn(move || {
+        let task = task;
+        // SAFETY: the task's own function and data; the tests keep it queued until it ended.
+        let _ = unsafe { (task.spec.run)(task.spec.user, background()) };
+    })
+}
+
+/// Runs every due task once (in `ctx`); tasks with a delay stay queued, and so do background
+/// tasks ([`run_background`]). Returns how many ran.
 pub fn run_tasks(ctx: Ctx) -> usize {
     let due: Vec<Task> = host()
         .tasks
         .iter()
-        .filter(|t| t.spec.delay_ticks == 0)
+        .filter(|t| t.spec.delay_ticks == 0 && t.spec.owner.kind != owner::BACKGROUND)
         .copied()
         .collect();
     for t in &due {
@@ -615,11 +637,17 @@ static EVENTS: soulshale_abi::events::Events = soulshale_abi::events::Events {
 /// Fires a chat message to every chat handler (of plugins that are not removed or
 /// disabled); answers, after each handler, its plugin and whether the event was cancelled.
 pub fn chat(ctx: Ctx, message: &str) -> Vec<(PluginId, bool)> {
+    chat_to(None, ctx, message)
+}
+
+/// [`chat`] for the handlers of the plugin `only` alone.
+pub fn chat_to(only: Option<PluginId>, ctx: Ctx, message: &str) -> Vec<(PluginId, bool)> {
     let subs: Vec<Sub> = {
         let h = host();
         h.subs
             .iter()
             .filter(|s| s.spec.kind == event::PLAYER_CHAT)
+            .filter(|s| only.is_none_or(|plugin| s.plugin == plugin))
             .filter(|s| {
                 h.children
                     .iter()
