@@ -1,12 +1,13 @@
 //! `soulshale-wasm new`: a project that builds as a native plugin and as a WebAssembly plugin.
 //!
 //! The plugin is `examples/hello` with another id, so what a new project starts with is built
-//! and loaded by the tests.
+//! and loaded by the tests. A [`template`] takes its place on request.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use soulshale_wasm_manifest as manifest;
 
+use crate::template;
 use crate::versions::Pair;
 
 const CODE: &str = include_str!("../../../examples/hello/src/lib.rs");
@@ -36,6 +37,32 @@ const KEPT: [&str; 14] = [
     "wasm",
 ];
 
+/// A file of a new project.
+pub struct File {
+    /// In the project's folder.
+    pub path: PathBuf,
+    pub bytes: Vec<u8>,
+    /// Whether it can be run, as a script.
+    pub program: bool,
+}
+
+impl File {
+    fn write(&self, folder: &Path) -> std::io::Result<()> {
+        use std::io::Write;
+        let path = folder.join(&self.path);
+        path.parent().map_or(Ok(()), std::fs::create_dir_all)?;
+        let mut file = std::fs::File::create_new(path)?;
+        file.write_all(&self.bytes)?;
+        #[cfg(unix)]
+        if self.program {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = file.metadata()?.permissions().mode();
+            file.set_permissions(PermissionsExt::from_mode(mode | 0o111))?;
+        }
+        Ok(())
+    }
+}
+
 /// Whether the plugin's crate may have the id as its name.
 fn check_id(id: &str) -> Result<(), String> {
     manifest::check_id(id)?;
@@ -53,7 +80,7 @@ fn check_id(id: &str) -> Result<(), String> {
 }
 
 /// The words of an id: `my-plugin` is `My`, `Plugin`.
-fn words(id: &str) -> Vec<String> {
+pub fn words(id: &str) -> Vec<String> {
     id.split(['-', '_'])
         .filter(|w| !w.is_empty())
         .map(|w| w[..1].to_ascii_uppercase() + &w[1..])
@@ -115,10 +142,12 @@ fn files(id: &str, pair: &Pair, calls: bool) -> Vec<(&'static str, String)> {
     ]
 }
 
-/// Creates the project in `folder`, which must be new or empty.
+/// Creates the project in `folder`, which must be new or empty, from `template` or else from the
+/// example.
 pub fn new(
     folder: &Path,
     id: Option<&str>,
+    template: Option<&str>,
     pair: impl FnOnce() -> Result<Pair, String>,
 ) -> Result<(), String> {
     let id = match id {
@@ -133,19 +162,44 @@ pub fn new(
     if std::fs::read_dir(folder).is_ok_and(|mut f| f.next().is_some()) {
         return Err(format!("{} is not empty", folder.display()));
     }
-    let pair = pair()?;
-    let calls = pair.has_calls()?;
-    for (name, text) in files(&id, &pair, calls) {
-        let file = folder.join(name);
-        file.parent()
-            .map_or(Ok(()), std::fs::create_dir_all)
-            .and_then(|()| std::fs::write(&file, text))
-            .map_err(|e| format!("{}: {e}", file.display()))?;
+    let (files, from) = match template {
+        Some(template) => {
+            let mut files = template::read(template)?;
+            let filled = template::fill(&mut files, &id, pair)?;
+            if !filled.id {
+                eprintln!(
+                    "warning: the template has no `__plugin_id__`: put the plugin's id into the \
+                     files yourself"
+                );
+            }
+            for placeholder in &filled.unknown {
+                eprintln!("warning: unknown placeholder, left as it is: {placeholder}");
+            }
+            let from = filled.from.unwrap_or_else(|| {
+                "the versions of the SDK and the guest adapter the template names".to_owned()
+            });
+            (files, from)
+        }
+        None => {
+            let pair = pair()?;
+            let calls = pair.has_calls()?;
+            let files = files(&id, &pair, calls)
+                .into_iter()
+                .map(|(path, text)| File {
+                    path: path.into(),
+                    bytes: text.into_bytes(),
+                    program: false,
+                });
+            (files.collect(), pair.from)
+        }
+    };
+    for file in &files {
+        file.write(folder)
+            .map_err(|e| format!("{}: {e}", folder.join(&file.path).display()))?;
     }
     println!(
-        "Created the plugin {id} in {} for {}.\n\nNext:\n  cd {}\n  soulshale-wasm build",
+        "Created the plugin {id} in {} for {from}.\n\nNext:\n  cd {}\n  soulshale-wasm build",
         folder.display(),
-        pair.from,
         folder.display()
     );
     Ok(())
