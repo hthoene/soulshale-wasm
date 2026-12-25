@@ -832,7 +832,8 @@ public final class WorldsApi {
     private static native void list$(int p0);
 
     /**
-     * The worlds, loaded or not, in index order.
+     * The worlds, loaded or not, in index order: the `flags` of `WorldInfo` (`info`) have
+     * `world_flag::LOADED` for the loaded ones.
      */
     public static java.util.List<soulshale.wit.CoreTypes.WorldHandle> list() {
         long m = soulshale.internal.Canon.mark();

@@ -930,7 +930,8 @@ public final class ChunksApi {
      * Loads a chunk without waiting, from any thread (1.1): the world loads it, or
      * generates it with `chunk_request_flag::GENERATE`, in its parallel chunk pipeline
      * like the chunks of its players, and `spec.run` runs on the chunk's owner once the
-     * request ended. Writes the request's id. `status::INVALID_ARGUMENT` outside the
+     * request ended. When the world unloads first, the request ends without the chunk and
+     * `spec.run` runs on the global owner. Writes the request's id. `status::INVALID_ARGUMENT` outside the
      * world's coordinate limits, `status::LIMIT` for a hold beyond
      * `chunk_limits::MAX_HOLDS`; when refused, `spec.drop` does not run. A chunk that is
      * requested again before the world let it go was never unloaded: its entities are still

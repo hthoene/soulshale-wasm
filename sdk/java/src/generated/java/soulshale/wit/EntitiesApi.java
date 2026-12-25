@@ -656,7 +656,8 @@ public final class EntitiesApi {
          */
         public float pitch;
         /**
-         * Data as `/summon` takes it (SNBT); empty for none.
+         * Data as `/summon` takes it (SNBT); empty for none. A `Motion` above 10 is kept
+         * as `set_velocity` takes it.
          */
         public String nbt;
 
@@ -805,7 +806,7 @@ public final class EntitiesApi {
     private static native void setVelocity$(long p0, long p1, double p2, double p3, double p4, int p5);
 
     /**
-     * Sets the entity's motion in blocks per tick (at most 10 per axis).
+     * Sets the entity's motion in blocks per tick; above 1024 per axis it counts as 1024.
      */
     public static void setVelocity(soulshale.wit.CoreTypes.Uuid entity, soulshale.wit.CoreTypes.Vec3 velocity) {
         long m = soulshale.internal.Canon.mark();

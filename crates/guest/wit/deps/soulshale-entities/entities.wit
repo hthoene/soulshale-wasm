@@ -455,7 +455,8 @@ interface api {
         yaw: f32,
         /// Pitch in degrees.
         pitch: f32,
-        /// Data as `/summon` takes it (SNBT); empty for none.
+        /// Data as `/summon` takes it (SNBT); empty for none. A `Motion` above 10 is kept
+        /// as `set_velocity` takes it.
         nbt: string,
     }
 
@@ -479,7 +480,7 @@ interface api {
     /// world, other entities only within theirs (`move_now` takes them to another).
     teleport: func(entity: uuid, to: location-record) -> result<_, error>;
 
-    /// Sets the entity's motion in blocks per tick (at most 10 per axis).
+    /// Sets the entity's motion in blocks per tick; above 1024 per axis it counts as 1024.
     set-velocity: func(entity: uuid, velocity: vec3) -> result<_, error>;
 
     /// Spawns an entity as `/summon` does; writes its UUID.

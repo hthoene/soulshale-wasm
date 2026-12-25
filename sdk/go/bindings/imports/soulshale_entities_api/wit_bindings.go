@@ -157,7 +157,8 @@ type SpawnSpec struct {
 	Yaw float32
 	// Pitch in degrees.
 	Pitch float32
-	// Data as `/summon` takes it (SNBT); empty for none.
+	// Data as `/summon` takes it (SNBT); empty for none. A `Motion` above 10 is kept
+	// as `set_velocity` takes it.
 	Nbt string
 }
 
