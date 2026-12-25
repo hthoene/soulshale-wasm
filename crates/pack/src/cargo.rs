@@ -1,6 +1,6 @@
 //! Running Cargo for a plugin's project: its packages, and builds whose failing crate is known.
 
-use std::collections::{BTreeMap, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::io::{BufRead, BufReader, IsTerminal};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -54,12 +54,38 @@ pub struct Package {
     pub name: String,
     /// Its version.
     pub version: String,
+    /// Where Cargo takes it from; none for a folder.
+    pub source: Option<String>,
     /// The folder of its `Cargo.toml`.
     pub dir: PathBuf,
     /// The root file of its library.
     pub library: Option<PathBuf>,
     /// The ids of the packages it depends on, without development dependencies.
     pub needs: Vec<String>,
+    /// Those of them that become part of the plugin: no build dependencies and no macros.
+    pub links: Vec<String>,
+}
+
+impl Package {
+    /// Its version and where it comes from.
+    pub fn origin(&self) -> String {
+        let from = match self.source.as_deref() {
+            None => self.dir.display().to_string(),
+            Some(s) if s.starts_with("registry+https://github.com/rust-lang/crates.io-index") => {
+                "crates.io".to_owned()
+            }
+            Some(source) => {
+                let source = source.split_once('+').map_or(source, |(_, url)| url);
+                let (url, commit) = source.split_once('#').unwrap_or((source, ""));
+                let url = url.split('?').next().unwrap_or(url);
+                match commit.get(..12) {
+                    Some(commit) => format!("{url}, commit {commit}"),
+                    None => url.to_owned(),
+                }
+            }
+        };
+        format!("{} ({from})", self.version)
+    }
 }
 
 /// The plugin's package and what it is built from for [`WASM`].
@@ -109,7 +135,11 @@ impl Packages {
             );
         }
         let mut all = BTreeMap::new();
+        let mut macros = BTreeSet::new();
         for p in list(&metadata, "packages") {
+            if list(p, "targets").any(|t| list(t, "kind").any(|k| k == "proc-macro")) {
+                macros.insert(text(p, "id"));
+            }
             let manifest = Path::new(text(p, "manifest_path"));
             let library = list(p, "targets").find(|t| {
                 list(t, "kind").any(|k| {
@@ -124,9 +154,11 @@ impl Packages {
                 Package {
                     name: text(p, "name").to_owned(),
                     version: text(p, "version").to_owned(),
+                    source: p.get("source").and_then(Value::as_str).map(str::to_owned),
                     dir: manifest.parent().unwrap_or(manifest).to_owned(),
                     library: library.map(|t| PathBuf::from(text(t, "src_path"))),
                     needs: Vec::new(),
+                    links: Vec::new(),
                 },
             );
         }
@@ -134,10 +166,15 @@ impl Packages {
             let Some(package) = all.get_mut(text(node, "id")) else {
                 continue;
             };
-            package.needs = list(node, "deps")
-                .filter(|d| list(d, "dep_kinds").any(|k| text(k, "kind") != "dev"))
-                .map(|d| text(d, "pkg").to_owned())
-                .collect();
+            let needs = |without: &[&str]| {
+                list(node, "deps")
+                    .filter(|d| list(d, "dep_kinds").any(|k| !without.contains(&text(k, "kind"))))
+                    .map(|d| text(d, "pkg").to_owned())
+                    .collect::<Vec<_>>()
+            };
+            package.needs = needs(&["dev"]);
+            package.links = needs(&["dev", "build"]);
+            package.links.retain(|id| !macros.contains(id.as_str()));
         }
         Ok(Packages { root, all })
     }
@@ -149,10 +186,22 @@ impl Packages {
 
     /// The names from the plugin to the nearest package `name`: who needs it.
     pub fn path_to(&self, name: &str) -> Option<Vec<&Package>> {
+        self.paths(name, |p| &p.needs).into_iter().next()
+    }
+
+    /// The same for every package `name` that becomes part of the plugin, the nearest first.
+    pub fn linked(&self, name: &str) -> Vec<Vec<&Package>> {
+        self.paths(name, |p| &p.links)
+    }
+
+    fn paths(&self, name: &str, needs: impl Fn(&Package) -> &[String]) -> Vec<Vec<&Package>> {
+        let mut paths = Vec::new();
         let mut from: BTreeMap<&str, &str> = BTreeMap::new();
         let mut queue = VecDeque::from([self.root.as_str()]);
         while let Some(id) = queue.pop_front() {
-            let package = self.all.get(id)?;
+            let Some(package) = self.all.get(id) else {
+                continue;
+            };
             if package.name == name {
                 let mut path = vec![package];
                 let mut at = id;
@@ -161,16 +210,16 @@ impl Packages {
                     path.extend(self.all.get(at));
                 }
                 path.reverse();
-                return Some(path);
+                paths.push(path);
             }
-            for next in &package.needs {
+            for next in needs(package) {
                 if next != &self.root && !from.contains_key(next.as_str()) {
                     from.insert(next, id);
                     queue.push_back(next);
                 }
             }
         }
-        None
+        paths
     }
 }
 

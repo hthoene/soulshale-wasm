@@ -260,7 +260,12 @@ fn run_versions(args: &[String]) -> Result<(), String> {
         [flag, dir] if flag == "--layer" => pair(None, Some(dir))?,
         _ => return Err(unknown(&args.join(" "))),
     };
-    println!("# {}\n{}", pair.from, pair.lines());
+    println!(
+        "# {}\n# Does a library of yours, such as SoulKit, bring these two already? Then leave the lines \
+         out, or name\n# exactly the library's versions: a plugin works with one SDK only.\n{}",
+        pair.from,
+        pair.lines()
+    );
     Ok(())
 }
 

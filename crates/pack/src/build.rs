@@ -273,10 +273,16 @@ fn build_wasm(
     let bytes = std::fs::read(&component).map_err(|e| format!("{}: {e}", component.display()))?;
     let read = manifest::read(&bytes)?;
     if !read.imports.iter().any(|i| i.starts_with("soulshale:")) {
-        return Err(
-            "the guest adapter is not in it: add this to src/lib.rs:\n\n#[cfg(target_arch = \"wasm32\")]\nuse soulshale_wasm_guest as _;"
-                .to_owned(),
-        );
+        let file = match packages.linked("soulshale-wasm-guest").first() {
+            Some(path) if path.len() > 2 => format!(
+                "src/lib.rs of the crate {}, which brings the adapter",
+                path[path.len() - 2].name
+            ),
+            _ => "src/lib.rs".to_owned(),
+        };
+        return Err(format!(
+            "the guest adapter is not in it: add this to {file}:\n\n#[cfg(target_arch = \"wasm32\")]\nuse soulshale_wasm_guest as _;"
+        ));
     }
     let (packed, manifest) = seal(&bytes, manifest, &lang_files(&project.join("lang"))?)?;
     let file = output.join(format!("{}.wasm", manifest.id));

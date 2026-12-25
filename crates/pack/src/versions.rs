@@ -264,53 +264,105 @@ fn lacking(
         .collect()
 }
 
-/// Checks that the project has the guest adapter and that it fits the SDK.
+/// The crates through which a package comes in; none when the plugin itself depends on it.
+fn through(path: &[&Package]) -> Option<String> {
+    let between = path.get(1..path.len().saturating_sub(1))?;
+    let names: Vec<&str> = between.iter().map(|p| p.name.as_str()).collect();
+    (!names.is_empty()).then(|| names.join(" -> "))
+}
+
+/// The way to the only package `name` in the plugin, or none; an error when there are several.
+fn only<'a>(packages: &'a Packages, name: &str) -> Result<Option<Vec<&'a Package>>, String> {
+    let mut found = packages.linked(name);
+    if found.len() < 2 {
+        return Ok(found.pop());
+    }
+    let each: Vec<String> = found
+        .iter()
+        .map(|path| {
+            let origin = path.last().map(|p| p.origin()).unwrap_or_default();
+            let by = through(path).map_or("your Cargo.toml".to_owned(), |t| format!("through {t}"));
+            format!("{origin}: {by}")
+        })
+        .collect();
+    Err(format!(
+        "the plugin gets {} different {name}, and only one can work:\n  {}\nAll have to ask for the \
+         same one. If your Cargo.toml and a library ask for it, name the library's version in \
+         Cargo.toml, or remove the line if the plugin does not use the crate itself. If two \
+         libraries ask for it, use versions of them that ask for the same one.",
+        found.len(),
+        each.join("\n  ")
+    ))
+}
+
+/// Checks that the plugin has the guest adapter, itself or through a library, and that it fits the
+/// SDK.
 pub fn check(packages: &Packages) -> Result<(), String> {
-    let direct = |name: &str| {
-        let plugin = packages.plugin()?;
-        plugin
-            .needs
-            .iter()
-            .filter_map(|id| packages.all.get(id))
-            .find(|p| p.name == name)
+    let sdk = only(packages, "soulshale-plugin")?;
+    let guest = only(packages, "soulshale-wasm-guest")?;
+    let Some(guest_path) = guest else {
+        let library = sdk
+            .as_deref()
+            .and_then(|path| Some((through(path)?, path.last()?.origin())));
+        let lines = match library {
+            Some((library, sdk)) => format!(
+                "The SDK comes through {library}: put only the soulshale-wasm-guest line that \
+                 belongs to its version, {sdk}, into Cargo.toml (`soulshale-wasm versions \
+                 --server <release>` prints it)"
+            ),
+            None => "Run `soulshale-wasm versions` and put the lines it prints into Cargo.toml"
+                .to_owned(),
+        };
+        return Err(format!(
+            "the project does not depend on soulshale-wasm-guest, which makes a WebAssembly plugin \
+             of it. {lines}, and add this to src/lib.rs:\n\n#[cfg(target_arch = \"wasm32\")]\nuse \
+             soulshale_wasm_guest as _;"
+        ));
     };
-    let guest = direct("soulshale-wasm-guest").ok_or(
-        "the project does not depend on soulshale-wasm-guest, which makes a WebAssembly plugin of \
-         it. Run `soulshale-wasm versions` and put the lines it prints into Cargo.toml, and add \
-         this to src/lib.rs:\n\n#[cfg(target_arch = \"wasm32\")]\nuse soulshale_wasm_guest as _;",
-    )?;
-    let sdk = direct("soulshale-plugin")
-        .ok_or("the project does not depend on soulshale-plugin, the SDK")?;
+    let sdk_path = sdk.ok_or("the project does not depend on soulshale-plugin, the SDK")?;
+    let (Some(sdk), Some(guest)) = (sdk_path.last(), guest_path.last()) else {
+        return Ok(());
+    };
     let abi = |of: &Package| {
-        of.needs
+        of.links
             .iter()
-            .find(|id| {
-                packages
-                    .all
-                    .get(*id)
-                    .is_some_and(|p| p.name == "soulshale-abi")
-            })
-            .cloned()
+            .filter_map(|id| packages.all.get_key_value(id))
+            .find(|(_, p)| p.name == "soulshale-abi")
     };
     let (of_sdk, of_guest) = (abi(sdk), abi(guest));
-    if of_sdk == of_guest {
+    if of_sdk.map(|(id, _)| id) == of_guest.map(|(id, _)| id) {
         return Ok(());
     }
-    let read = |id: Option<String>| {
-        id.and_then(|id| packages.all.get(&id))
-            .map(|p| versions(&p.dir.join("src")))
+    let read = |abi: Option<(&String, &Package)>| {
+        abi.map(|(_, p)| versions(&p.dir.join("src")))
             .unwrap_or_default()
     };
     let lacking = lacking(&read(of_sdk), &read(of_guest));
     if lacking.is_empty() {
         return Ok(());
     }
+    let ways = [
+        ("SDK", through(&sdk_path)),
+        ("adapter", through(&guest_path)),
+    ];
+    let ways: Vec<String> = ways
+        .into_iter()
+        .filter_map(|(what, way)| Some(format!("The {what} comes through {}.", way?)))
+        .collect();
+    let advice = if ways.is_empty() {
+        "Run `soulshale-wasm versions` and put the lines it prints into Cargo.toml.".to_owned()
+    } else {
+        format!(
+            "{} Use a version of the library whose SDK and adapter belong together, and the same \
+             ones in Cargo.toml if it names them too.",
+            ways.join(" ")
+        )
+    };
     Err(format!(
-        "soulshale-plugin {} and soulshale-wasm-guest {} in Cargo.toml do not match, the plugin \
-         would not load:\n  {}\nRun `soulshale-wasm versions` and put the lines it prints into \
-         Cargo.toml.",
-        sdk.version,
-        guest.version,
+        "soulshale-plugin {} and soulshale-wasm-guest {} do not match, the plugin would not \
+         load:\n  {}\n{advice}",
+        sdk.origin(),
+        guest.origin(),
         lacking.join("\n  ")
     ))
 }
@@ -355,6 +407,156 @@ mod tests {
         assert_eq!(
             lacking(&abi(15), &abi(14)),
             ["soulshale.blocks: the SDK needs 1.15, the adapter has 1.14"]
+        );
+    }
+
+    /// A plugin `shop` and the crates it is built from, as folders.
+    struct Project(PathBuf);
+
+    impl Project {
+        /// Crates as `(folder, name and version, dependencies, source)`.
+        fn new(test: &str, crates: &[(&str, &str, &str, &str)]) -> Project {
+            let dir = std::env::temp_dir().join(format!("soulshale-{test}-{}", std::process::id()));
+            let _ = std::fs::remove_dir_all(&dir);
+            let project = Project(dir);
+            for (folder, package, dependencies, source) in crates {
+                let (name, version) = package.split_once(' ').unwrap_or((package, "1.0.0"));
+                let folder = project.0.join(folder);
+                let write = |file: &str, text: &str| {
+                    std::fs::write(folder.join(file), text).unwrap_or_else(|e| panic!("{e}"));
+                };
+                std::fs::create_dir_all(folder.join("src")).unwrap_or_else(|e| panic!("{e}"));
+                write(
+                    "Cargo.toml",
+                    &format!(
+                        "[package]\nname = \"{name}\"\nversion = \"{version}\"\nedition = \"2024\"\n\
+                         {dependencies}\n[workspace]\n"
+                    ),
+                );
+                write("src/lib.rs", source);
+            }
+            project
+        }
+
+        fn check(&self) -> Result<(), String> {
+            check(&Packages::read(&self.0.join("shop"))?)
+        }
+    }
+
+    impl Drop for Project {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    const BLOCKS_14: &str = "pub interface Blocks = \"soulshale.blocks\" (1, 14), x\n";
+    const BLOCKS_15: &str = "pub interface Blocks = \"soulshale.blocks\" (1, 15), x\n";
+    const ABI: &str = "[dependencies]\nsoulshale-abi = { path = \"../abi\" }";
+    const BOTH: &str = "[dependencies]\nsoulshale-plugin = { path = \"../sdk\" }\n\
+                        [target.'cfg(target_arch = \"wasm32\")'.dependencies]\n\
+                        soulshale-wasm-guest = { path = \"../guest\" }";
+    const LIBRARY: &str = "[dependencies]\nkit = { path = \"../kit\" }";
+
+    #[test]
+    fn the_sdk_and_the_adapter_may_come_directly_or_through_a_library() {
+        let pair = [
+            ("abi", "soulshale-abi", "", BLOCKS_14),
+            ("sdk", "soulshale-plugin", ABI, ""),
+            ("guest", "soulshale-wasm-guest", ABI, ""),
+        ];
+        let mut direct = pair.to_vec();
+        direct.push(("shop", "shop", BOTH, ""));
+        assert_eq!(Project::new("direct", &direct).check(), Ok(()));
+        let mut library = pair.to_vec();
+        library.extend([("kit", "kit", BOTH, ""), ("shop", "shop", LIBRARY, "")]);
+        assert_eq!(Project::new("library", &library).check(), Ok(()));
+    }
+
+    #[test]
+    fn an_adapter_of_a_library_that_is_too_old_is_refused() {
+        let new = "[dependencies]\nsoulshale-abi = { path = \"../new\" }";
+        let error = Project::new(
+            "old-adapter",
+            &[
+                ("abi", "soulshale-abi", "", BLOCKS_14),
+                ("new", "soulshale-abi 1.1.0", "", BLOCKS_15),
+                ("sdk", "soulshale-plugin", new, ""),
+                ("guest", "soulshale-wasm-guest", ABI, ""),
+                ("kit", "kit", BOTH, ""),
+                ("shop", "shop", LIBRARY, ""),
+            ],
+        )
+        .check()
+        .err()
+        .unwrap_or_default();
+        assert!(
+            error.contains("the SDK needs 1.15, the adapter has 1.14"),
+            "{error}"
+        );
+        assert!(error.contains("The adapter comes through kit."), "{error}");
+        assert!(!error.contains("soulshale-wasm versions"), "{error}");
+    }
+
+    #[test]
+    fn two_sdks_are_refused_unless_one_is_only_for_building() {
+        let project = |test: &str, second: &str| {
+            Project::new(
+                test,
+                &[
+                    ("abi", "soulshale-abi", "", BLOCKS_14),
+                    ("sdk", "soulshale-plugin 2.0.0", ABI, ""),
+                    ("sdk-new", "soulshale-plugin 2.1.0", ABI, ""),
+                    ("guest", "soulshale-wasm-guest", ABI, ""),
+                    ("kit", "kit", BOTH, ""),
+                    ("shop", "shop", &format!("{LIBRARY}\n{second}"), ""),
+                ],
+            )
+            .check()
+        };
+        let new = "soulshale-plugin = { path = \"../sdk-new\" }";
+        let error = project("two", new).err().unwrap_or_default();
+        assert!(
+            error.contains("gets 2 different soulshale-plugin"),
+            "{error}"
+        );
+        assert!(error.contains("sdk-new): your Cargo.toml"), "{error}");
+        assert!(error.contains("\n  2.0.0 ("), "{error}");
+        assert!(error.contains("sdk): through kit"), "{error}");
+        for only in [
+            "build-dependencies",
+            "dev-dependencies",
+            "target.'cfg(not(target_arch = \"wasm32\"))'.dependencies",
+        ] {
+            assert_eq!(
+                project("other-use", &format!("[{only}]\n{new}")),
+                Ok(()),
+                "{only}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_project_without_the_adapter_hears_which_lines_it_needs() {
+        let error = Project::new("none", &[("shop", "shop", "", "")]).check();
+        let error = error.err().unwrap_or_default();
+        assert!(
+            error.contains("put the lines it prints into Cargo.toml"),
+            "{error}"
+        );
+        let sdk = "[dependencies]\nsoulshale-plugin = { path = \"../sdk\" }";
+        let error = Project::new(
+            "sdk-only",
+            &[
+                ("sdk", "soulshale-plugin", "", ""),
+                ("kit", "kit", sdk, ""),
+                ("shop", "shop", LIBRARY, ""),
+            ],
+        )
+        .check();
+        let error = error.err().unwrap_or_default();
+        assert!(
+            error.contains("The SDK comes through kit: put only"),
+            "{error}"
         );
     }
 }
