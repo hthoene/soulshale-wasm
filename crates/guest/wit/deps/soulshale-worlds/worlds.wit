@@ -354,7 +354,8 @@ interface api {
         uid: uuid,
     }
 
-    /// The worlds, loaded or not, in index order.
+    /// The worlds, loaded or not, in index order: the `flags` of `WorldInfo` (`info`) have
+    /// `world_flag::LOADED` for the loaded ones.
     %list: func() -> result<list<world-handle>, error>;
 
     /// What a world is (one element).
