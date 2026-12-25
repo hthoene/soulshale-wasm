@@ -132,6 +132,7 @@ pub fn generate(model: &Model) -> Result<String, String> {
     trampolines(&g, &mut out)?;
     out_trampolines(&g, &mut out)?;
     events(&g, &mut out);
+    actions(model, &mut out)?;
     let _ = writeln!(
         out,
         "/// Links every interface the host offers: granted functions call the native table, the\n/// others answer `DENIED`.\npub fn link(linker: &mut Linker<State>, tables: &Tables, allow: &dyn Fn(&str, &str) -> bool) -> wasmtime::Result<()> {{"
@@ -712,6 +713,79 @@ fn events(g: &Gen<'_>, out: &mut String) {
         "/// The event kinds guests can subscribe to, by name.\npub const EVENT_NAMES: &[(&str, u32)] = &[{}];\n",
         names.join(", ")
     );
+}
+
+/// The actions of the event kinds that share the record `ActionEvent` with `GAMEPLAY_ACTION`:
+/// they never come as that kind.
+const OWN_KIND_ACTIONS: &[(&str, &[&str])] = &[
+    ("ENTITY_AIR_CHANGE", &["AIR_CHANGE"]),
+    (
+        "ENTITY_WORLD_CHANGE",
+        &["ADD_TO_WORLD", "REMOVE_FROM_WORLD"],
+    ),
+    ("CLIENT_TICK_END", &["CLIENT_TICK_END"]),
+    ("ENTITY_MOVE", &["ENTITY_MOVE"]),
+    (
+        "PLAYER_CHUNK_SEND",
+        &["PLAYER_CHUNK_LOAD", "PLAYER_CHUNK_UNLOAD"],
+    ),
+    ("ENTITY_COLLIDE", &["ENTITY_COLLIDE"]),
+    ("ENTITY_EFFECT_TICK", &["EFFECT_TICK"]),
+    ("ENTITY_JUMP", &["ENTITY_JUMP"]),
+    ("ENTITY_PATHFIND", &["ENTITY_PATHFIND"]),
+    ("ENDERMAN_ATTACK_PLAYER", &["ENDERMAN_ATTACK_PLAYER"]),
+    ("ENTITY_INSIDE_BLOCK", &["INSIDE_BLOCK"]),
+    (
+        "SLIME_PATHFIND",
+        &[
+            "SLIME_SWIM",
+            "SLIME_TARGET",
+            "SLIME_WANDER",
+            "SLIME_CHANGE_DIRECTION",
+        ],
+    ),
+    ("PLAYER_NATURAL_SPAWN", &["PLAYER_NATURAL_SPAWN"]),
+];
+
+/// `ACTION_NAMES` and `OWN_KIND_ACTIONS`: the actions of `GAMEPLAY_ACTION`, and those that come
+/// as another kind.
+fn actions(model: &Model, out: &mut String) -> Result<(), String> {
+    const KIND: &str = "GAMEPLAY_ACTION";
+    let shares = |k: &&crate::model::EventKind| k.record == "ActionEvent" && k.name != KIND;
+    for k in model.events.iter().filter(shares) {
+        if !OWN_KIND_ACTIONS.iter().any(|(name, _)| *name == k.name) {
+            return Err(format!(
+                "OWN_KIND_ACTIONS: name the actions that come as {} and not as {KIND}",
+                k.name
+            ));
+        }
+    }
+    let constants = crate::sdk::constants(model)?;
+    let mut all: Vec<(String, i64)> = constants
+        .into_iter()
+        .filter(|(group, ..)| group == "gameplay_action")
+        .map(|(_, name, _, value)| (name, value))
+        .collect();
+    let mut own = Vec::new();
+    for (kind, names) in OWN_KIND_ACTIONS {
+        for name in *names {
+            let place = all.iter().position(|(n, _)| n == name);
+            let place = place.ok_or_else(|| format!("OWN_KIND_ACTIONS: no action {name}"))?;
+            all.remove(place);
+            own.push(format!("(\"{name}\", \"{kind}\")"));
+        }
+    }
+    let names: Vec<String> = all
+        .iter()
+        .map(|(name, value)| format!("(\"{name}\", {value})"))
+        .collect();
+    let _ = writeln!(
+        out,
+        "/// The actions that come as `{KIND}`, by name.\npub const ACTION_NAMES: &[(&str, u32)] = &[{}];\n\n/// The other actions, each with the event kind it comes as.\npub const OWN_KIND_ACTIONS: &[(&str, &str)] = &[{}];\n",
+        names.join(", "),
+        own.join(", ")
+    );
+    Ok(())
 }
 
 /// The WIT parameter types of a function (as the linker closure receives them).

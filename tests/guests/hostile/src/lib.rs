@@ -508,6 +508,10 @@ impl Plugin for Hostile {
                 Ok(())
             })?;
         }
+        if mode == "event-trap" {
+            load.on::<event::GameplayAction>()
+                .handle(|_, _, _| Ok(()))?;
+        }
         if mode == "event" || mode == "event-trap" || mode == "slow" {
             load.on::<event::PlayerChat>().handle(|this, _ctx, e| {
                 if this.mode == "event" {

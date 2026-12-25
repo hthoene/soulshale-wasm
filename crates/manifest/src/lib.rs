@@ -78,8 +78,9 @@ pub struct Manifest {
     pub deadline_ms: Option<u32>,
     /// How its instances are kept.
     pub threading: Threading,
-    /// The events (by name, `BLOCK_BREAK`) that are cancelled while it is crashed: what a
-    /// plugin that protects something wants until it runs again.
+    /// The events (by name, `BLOCK_BREAK`) and single actions (`GAMEPLAY_ACTION.HANGING_BREAK`)
+    /// that are cancelled while it is crashed: what a plugin that protects something wants until
+    /// it runs again.
     pub cancel_on_crash: Vec<String>,
 }
 

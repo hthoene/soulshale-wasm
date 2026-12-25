@@ -224,7 +224,7 @@ without a crash starts the count anew.
 starts is skipped once.
 
 A plugin that protects something can name the events that stay cancelled until it runs again, with
-`cancel-on-crash = ["BLOCK_BREAK"]` in its manifest. If your server must not run without a plugin at
+`cancel-on-crash = ["BLOCK_BREAK"]` in its manifest ([more](#events-that-stay-cancelled)). If your server must not run without a plugin at
 all, add it to `required` under `[plugins]` in `soulshale.toml`: until it runs again, also between
 these restarts, only operators can join
 ([Required plugins](https://github.com/hthoene/soulshale/blob/dev/docs/plugins.md#required-plugins)).
@@ -666,8 +666,28 @@ permissions = ["players.read", "players.write", "events", "storage"]
 memory = 128              # MiB it needs (optional)
 deadline = 100            # ms, the hard deadline of its tick callbacks (optional)
 threading = "per-owner"   # optional, see below
-cancel-on-crash = ["PLAYER_CHAT"]   # events that stay cancelled while it is crashed (optional)
+cancel-on-crash = ["PLAYER_CHAT"]   # events that stay cancelled while it is crashed (optional, see below)
 ```
+
+#### Events that stay cancelled
+
+`cancel-on-crash` names the events a crashed plugin would have decided, for a plugin that protects
+something. They stay cancelled until it runs again, on the whole server. Two kinds of names work:
+
+- **An event**, such as `BLOCK_BREAK`: every event of this kind.
+- **A single action** of `GAMEPLAY_ACTION`, such as `GAMEPLAY_ACTION.HANGING_BREAK`: only this one.
+  `GAMEPLAY_ACTION` alone stands for all its actions, from a charged creeper to a boat somebody
+  places.
+
+```toml
+cancel-on-crash = ["BLOCK_BREAK", "GAMEPLAY_ACTION.HANGING_BREAK", "GAMEPLAY_ACTION.HANGING_PLACE"]
+```
+
+- The plugin needs a handler for the event. Only events it handles stay cancelled.
+- A name the layer does not know stops the plugin from loading, and the console says which one. A
+  layer up to 0.1.4 knows no single actions and says the same.
+- Some actions come as an event of their own, such as `ENTITY_MOVE`. Name that event; the console
+  tells you if you name the action.
 
 `pack` and `build` warn about a key that is none of these and not `api`, such as a misspelled one;
 it does nothing.

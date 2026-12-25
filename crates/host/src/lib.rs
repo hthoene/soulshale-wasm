@@ -504,7 +504,7 @@ impl Layer {
         if self.guest(&manifest.id).is_some() {
             return Err(format!("the id `{}` is loaded already", manifest.id).into());
         }
-        let closed = guard::closed_kinds(&manifest.cancel_on_crash)?;
+        let closed = guard::closed(&manifest.cancel_on_crash)?;
         let sha256 = sha256_hex(&bytes);
         let ask = {
             let perms = self.perms.lock().unwrap_or_else(PoisonError::into_inner);
