@@ -73,7 +73,7 @@ plugin:
 | `commands.watch` | Seeing the command lines that players, the console and command blocks run, and refusing them, in events and in raw packets |
 | `commands.storage` | Writing the command storage (`/data ... storage`), which all data packs and plugins share |
 | `commands.permissions` | Giving players, or everyone, permission nodes that are not the plugin's own |
-| `network.packets` | Raw packets. Sending a player's packet that runs a command or gives the server one to run (a command line, its suggestions, a command block, an item with a command), or changing a packet to one, needs `commands.run` too. Packets with somebody else's command (a command line, its suggestions, a command block) arrive only with `commands.watch`, and lines of `/wasm` never. Changing a packet of the login, or sending one, needs `network.login` |
+| `network.packets` | Raw packets. Sending a player's packet that runs a command or gives the server one to run (a command line, its suggestions, a command block, an item with a command), or changing a packet to one, needs `commands.run` too. Packets with somebody else's command (a command line, its suggestions, a command block) arrive only with `commands.watch`, and lines of `/wasm` never. Changing a packet of the login, or sending one, needs `network.login`. Packets that kick or transfer a player, use cookies, go to the proxy or carry private messages need [more](#packets-that-need-more) |
 | `network.login` | The login: holding it, changing the player's profile or, with `network.packets`, the packets of the login, letting in players the server refused |
 | `network.http` | Answering HTTP requests on the game port |
 | `network.proxy` | Messages to a BungeeCord or Velocity proxy |
@@ -119,6 +119,26 @@ complete its own commands: `Command::suggests` and
 [`SuggestRequest::set_start`](https://github.com/hthoene/soulshale/blob/dev/docs/plugins-commands.md#suggestions)
 do that, also for the last word of a line. `/wasm` stays yours: no plugin sees, refuses or changes it, whatever its
 capabilities.
+
+#### Packets that need more
+
+Some packets do the same as a function with a capability of its own. For these a plugin needs that
+capability besides `network.packets` (from Soulshale 0.1.0-beta.40 on):
+
+| Packets | Capability |
+|---|---|
+| Seeing private messages (`/msg`, `/teammsg`) | `commands.watch` |
+| Kicking a player | `players.kick` |
+| Sending a player to another server | `players.transfer` |
+| Asking for, storing and seeing cookies | `players.cookies` |
+| Messages to a BungeeCord or Velocity proxy | `network.proxy` |
+| Ending the login, starting or ending the configuration | `network.login` |
+
+Without it the plugin does not get the packet, or sending it answers `DENIED`, and the console
+names the `/wasm grant` command once. The server cannot tell every private text from other
+messages: `/tellraw` and the private messages of plugins with commands of their own arrive as system
+messages, which a plugin sees with `network.packets` alone. Such a plugin can also make a client
+disconnect with a broken packet. So give `network.packets` only to plugins you trust.
 
 What a plugin leaves behind keeps its limits, with every capability: the commands in blocks, items,
 structures, signs and advancements it made cannot do more later than the plugin itself, whoever
