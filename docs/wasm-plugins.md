@@ -265,7 +265,7 @@ these restarts, only operators can join
 
 | Command | What it does |
 |---|---|
-| `/wasm` or `/wasm list` | The plugins, coloured by state; click one for details |
+| `/wasm` or `/wasm list` | The plugins with version and state; click one for details |
 | `/wasm info <id>` | Its state, memory, deadlines, calls, time and capabilities |
 | `/wasm reload [<id>]` | Loads a plugin again from its file (keeping its state if it supports that); without an id: every plugin and every new file |
 | `/wasm disable <id>` | Pauses a plugin until the next start: its handlers, tasks and commands are skipped |

@@ -171,14 +171,14 @@ impl Layer {
                 self.child_state(g.child(), child_state::DISABLED);
             }
             (s, _) => {
-                reply.send(&text::Msg::new().t(&format!("{id} is {} already", s.name()), "yellow"));
+                reply.send(&text::already(id, s));
                 return false;
             }
         }
         reply.send(&if on {
             text::paused(id)
         } else {
-            text::Msg::new().t(&format!("{id} is enabled"), "green")
+            text::resumed(id)
         });
         true
     }
