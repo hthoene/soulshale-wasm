@@ -46,6 +46,12 @@ namespace Soulshale
         /// <summary>Writes a line to the server's log (<c>Abi.LogLevel.Info</c>, …).</summary>
         public static void Log(uint level, string message) => CoreHost.Log(level, message);
 
+        /// <summary>Whether the owner of the server granted the plugin a capability, such as
+        /// <c>commands.watch</c>: one of <c>optional-permissions</c> in its manifest may be missing.
+        /// Needs no capability itself. A layer up to 0.1.4 does not load a plugin that calls
+        /// this.</summary>
+        public static bool Granted(string capability) => CoreHost.Granted(capability);
+
         /// <summary>A text without formatting.</summary>
         public static CoreTypes.Text Plain(string text) => new(text, Abi.TextFormat.Plain);
 

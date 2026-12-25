@@ -3,8 +3,8 @@
 package soulshale.wit;
 
 /**
- * What the layer itself offers: the log, and the out slots handlers write results
- * through (valid during the callback that passed the slot).
+ * What the layer itself offers: the log, the plugin's capabilities, and the out slots handlers
+ * write results through (valid during the callback that passed the slot).
  */
 public final class CoreHost {
     private CoreHost() {
@@ -41,6 +41,26 @@ public final class CoreHost {
             takeBytes$(slot, t1);
             int t2 = t1;
             return soulshale.internal.Canon.liftBytes(org.teavm.interop.Address.fromInt(t2).getInt(), org.teavm.interop.Address.fromInt(t2 + 4).getInt());
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:core/host@2.3.0", name = "granted")
+    private static native int granted$(int p0, int p1);
+
+    /**
+     * Whether the plugin has a capability (`commands.watch`), such as one its manifest names in
+     * `optional-permissions`. Needs no capability itself. A layer up to 0.1.4 does not load a
+     * plugin that imports this.
+     */
+    public static boolean granted(String capability) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.string(capability);
+            int t2 = soulshale.internal.Canon.length;
+            int t3 = granted$(t1, t2);
+            return (t3 != 0);
         } finally {
             soulshale.internal.Canon.release(m);
         }

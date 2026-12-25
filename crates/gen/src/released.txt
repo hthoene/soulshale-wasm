@@ -1791,3 +1791,4 @@ func soulshale:entities/api/add-transient-modifier func(entity: uuid, attribute:
 func soulshale:entities/api/prepared-modifiers func(draft: u64, attribute: u32) -> result<list<attribute-modifier>, error>
 func soulshale:entities/api/add-prepared-modifier func(draft: u64, attribute: u32, modifier: attribute-modifier, saved: bool) -> result<_, error>
 func soulshale:entities/api/remove-prepared-modifier func(draft: u64, attribute: u32, id: string) -> result<_, error>
+func soulshale:core/host/granted func(capability: string) -> bool

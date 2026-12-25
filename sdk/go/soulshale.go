@@ -136,6 +136,13 @@ func Log(level uint32, message string) {
 	soulshale_core_host.Log(level, message)
 }
 
+// Granted answers whether the owner of the server granted the plugin a capability, such as
+// "commands.watch": one of optional-permissions in its manifest may be missing. It needs no
+// capability itself. A layer up to 0.1.4 does not load a plugin that calls it.
+func Granted(capability string) bool {
+	return soulshale_core_host.Granted(capability)
+}
+
 // Plain is a text without formatting.
 func Plain(text string) soulshale_core_types.Text {
 	return soulshale_core_types.Text{Text: text, Format: TextFormatPlain}

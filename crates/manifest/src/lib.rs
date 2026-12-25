@@ -72,6 +72,8 @@ pub struct Manifest {
     pub api: BTreeMap<String, u16>,
     /// The capabilities it requests.
     pub permissions: Vec<String>,
+    /// The capabilities it runs without, each with what it needs it for.
+    pub optional_permissions: BTreeMap<String, String>,
     /// Linear memory it may grow to, in MiB (the operator caps it).
     pub memory_mib: Option<u32>,
     /// The hard deadline of tick callbacks in milliseconds (the operator caps it).
@@ -102,6 +104,21 @@ fn strings(table: &toml::Table, key: &str) -> Vec<String> {
                 .collect()
         })
         .unwrap_or_default()
+}
+
+/// `optional-permissions`: capabilities and their reasons.
+fn optional(table: &toml::Table) -> Result<BTreeMap<String, String>, String> {
+    let Some(value) = table.get("optional-permissions") else {
+        return Ok(BTreeMap::new());
+    };
+    let wrong = "`optional-permissions` must be a table of capabilities, each with the reason as \
+                 text: \"commands.watch\" = \"Refuses commands in a region\"";
+    let entries = value.as_table().ok_or(wrong)?;
+    let entry = |(capability, reason): (&String, &toml::Value)| {
+        let reason = reason.as_str().map(str::trim).filter(|r| !r.is_empty());
+        Ok((capability.clone(), reason.ok_or(wrong)?.to_owned()))
+    };
+    entries.iter().map(entry).collect()
 }
 
 fn number(table: &toml::Table, key: &str) -> Result<Option<u32>, String> {
@@ -156,7 +173,7 @@ pub fn check_id(id: &str) -> Result<(), String> {
 }
 
 /// The keys of a manifest.
-pub const KEYS: [&str; 12] = [
+pub const KEYS: [&str; 13] = [
     "id",
     "name",
     "version",
@@ -165,6 +182,7 @@ pub const KEYS: [&str; 12] = [
     "website",
     "api",
     "permissions",
+    "optional-permissions",
     "memory",
     "deadline",
     "threading",
@@ -209,6 +227,7 @@ impl Manifest {
             website: string(&table, "website"),
             api,
             permissions: strings(&table, "permissions"),
+            optional_permissions: optional(&table)?,
             memory_mib: number(&table, "memory")?,
             deadline_ms: number(&table, "deadline")?,
             threading,
@@ -258,6 +277,12 @@ impl Manifest {
         }
         if !self.cancel_on_crash.is_empty() {
             let _ = writeln!(out, "cancel-on-crash = {}", list(&self.cancel_on_crash));
+        }
+        if !self.optional_permissions.is_empty() {
+            let _ = writeln!(out, "\n[optional-permissions]");
+            for (capability, reason) in &self.optional_permissions {
+                let _ = writeln!(out, "{} = {}", quote(capability), quote(reason));
+            }
         }
         let _ = writeln!(out, "\n[api]");
         for (name, minor) in &self.api {
@@ -344,7 +369,9 @@ pub fn read(bytes: &[u8]) -> Result<Component, String> {
                 component.sections.push(section_range(reader.range()));
                 let text = String::from_utf8_lossy(reader.data()).into_owned();
                 component.manifest = Some(Manifest::parse(&text).map(|mut m| {
-                    m.permissions.retain(|c| !RETIRED.contains(&c.as_str()));
+                    let retired = |c: &String| RETIRED.contains(&c.as_str());
+                    m.permissions.retain(|c| !retired(c));
+                    m.optional_permissions.retain(|c, _| !retired(c));
                     m
                 }));
             }

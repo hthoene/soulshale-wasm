@@ -381,7 +381,7 @@ pub mod text {
     use std::sync::atomic::Ordering;
 
     use super::{Layer, loaded};
-    use soulshale_wasm_manifest::called_plugin;
+    use soulshale_wasm_manifest::{Manifest, called_plugin};
 
     use crate::guest::{Guest, Status as GuestStatus};
 
@@ -648,27 +648,28 @@ pub mod text {
             "white",
         );
         msg = row(msg, "Handles", &g.handles().to_string(), "white");
-        caps(msg, layer, &g.id, &m.permissions, Some(&g))
+        caps(msg, layer, &g.id, m, Some(&g))
     }
 
-    fn caps(mut msg: Msg, layer: &Layer, id: &str, requested: &[String], g: Option<&Guest>) -> Msg {
+    fn caps(mut msg: Msg, layer: &Layer, id: &str, m: &Manifest, g: Option<&Guest>) -> Msg {
         // What the operator grants besides is not in the manifest.
-        let mut requested = requested.to_vec();
+        let mut requested = m.permissions.clone();
         requested.extend(g.into_iter().flat_map(|g| g.granted.clone()));
         let perms = layer.perms.lock().unwrap_or_else(PoisonError::into_inner);
         requested.extend(perms.rights(id, &[]));
         requested.sort();
         requested.dedup();
+        let has = |cap: &String| match g {
+            Some(g) if called_plugin(cap).is_none() => g.granted.contains(cap),
+            _ => perms.granted(id, cap),
+        };
         msg = msg.t("\n  Capabilities: ", "gray");
         for (i, cap) in requested.iter().enumerate() {
             if i > 0 {
                 msg = msg.t(" ", "gray");
             }
             let calls = called_plugin(cap);
-            let granted = match g {
-                Some(g) if calls.is_none() => g.granted.contains(cap),
-                _ => perms.granted(id, cap),
-            };
+            let granted = has(cap);
             let dangerous = soulshale_wasm_manifest::dangerous(cap);
             let functions = soulshale_wasm_manifest::functions_of(cap).join(", ");
             let hover = format!(
@@ -697,6 +698,25 @@ pub mod text {
                 msg = msg.suggest(&format!("/wasm grant {id} {cap}"));
             }
         }
+        let optional = m.optional_permissions.iter();
+        let mut optional = optional
+            .filter(|(cap, _)| soulshale_wasm_manifest::known(cap))
+            .peekable();
+        if optional.peek().is_some() {
+            msg = msg
+                .t("\n  Optional, in the author's words:", "gray")
+                .hover("The plugin runs without them. Grant one only if you want what it is for");
+        }
+        for (cap, reason) in optional {
+            msg = msg.t("\n    ", "gray");
+            msg = if has(cap) {
+                msg.t(&format!("{cap} (granted)"), "green")
+            } else {
+                msg.t(&format!("{cap} (not granted)"), "yellow")
+                    .suggest(&format!("/wasm grant {id} {cap}"))
+            };
+            msg = msg.t(&format!(": {reason}"), "white");
+        }
         msg
     }
 
@@ -721,7 +741,7 @@ pub mod text {
         };
         msg = row(msg, "File", &path.display().to_string(), "white");
         match manifest {
-            Ok(m) => caps(msg, layer, &id, &m.permissions, None),
+            Ok(m) => caps(msg, layer, &id, &crate::tidy(m), None),
             Err(e) => row(msg, "Manifest", &e, "red"),
         }
     }
