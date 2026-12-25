@@ -3228,6 +3228,15 @@ public final class Abi {
         public static final int NOT_OP = 3;
     }
 
+    /** The constants {@code permission_flag::…}. */
+    public static final class PermissionFlag {
+        private PermissionFlag() {
+        }
+
+        /** {@code permission_flag::WITHOUT_OWN_GRANTS} */
+        public static final int WITHOUT_OWN_GRANTS = 1;
+    }
+
     /** The constants {@code pickup_animation::…}. */
     public static final class PickupAnimation {
         private PickupAnimation() {
@@ -4471,6 +4480,8 @@ public final class Abi {
         public static final int RESPAWN_ANCHOR = 2;
         /** {@code spawn_change_cause::COMMAND} */
         public static final int COMMAND = 3;
+        /** {@code spawn_change_cause::RESPAWN} */
+        public static final int RESPAWN = 4;
     }
 
     /** The constants {@code spawn_flag::…}. */
@@ -4686,6 +4697,8 @@ public final class Abi {
 
         /** {@code task_flag::BETWEEN_TICKS} */
         public static final int BETWEEN_TICKS = 1;
+        /** {@code task_flag::CONCURRENT} */
+        public static final int CONCURRENT = 2;
     }
 
     /** The constants {@code team_flag::…}. */
@@ -5100,6 +5113,8 @@ public final class Abi {
         public static final int AMPLIFIED_BASE = 32;
         /** {@code world_create_flag::LARGE_BIOMES_BASE} */
         public static final int LARGE_BIOMES_BASE = 64;
+        /** {@code world_create_flag::BONUS_CHEST} */
+        public static final int BONUS_CHEST = 128;
     }
 
     /** The constants {@code world_flag::…}. */

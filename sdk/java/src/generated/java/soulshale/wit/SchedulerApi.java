@@ -7,6 +7,7 @@ package soulshale.wit;
  *
  * Constants (the native ABI's, by group):
  * - `task_flag::BETWEEN_TICKS = 1`
+ * - `task_flag::CONCURRENT = 2`
  */
 public final class SchedulerApi {
     private SchedulerApi() {
@@ -70,15 +71,14 @@ public final class SchedulerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:scheduler/api@2.2.0", name = "schedule")
+    @org.teavm.interop.Import(module = "soulshale:scheduler/api@2.3.0", name = "schedule")
     private static native void schedule$(int p0, int p1, int p2, int p3, int p4, int p5, long p6, long p7, long p8, long p9, int p10, int p11, long p12, int p13, int p14, int p15);
 
     /**
      * Schedules a task; writes its id. From any thread. An `owner::ENTITY` task runs in
      * the world its entity is in when it is due, for every kind of entity; the owner's
      * `world` may be `WorldHandle::NONE`. `status::INVALID_ARGUMENT` for
-     * an unknown owner kind or flag, or `task_flag::BETWEEN_TICKS` on a task it does not
-     * allow.
+     * an unknown owner kind or flag, or a flag on a task it does not allow.
      */
     public static long schedule(soulshale.wit.SchedulerApi.TaskSpec spec) {
         long m = soulshale.internal.Canon.mark();
@@ -101,7 +101,7 @@ public final class SchedulerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:scheduler/api@2.2.0", name = "cancel")
+    @org.teavm.interop.Import(module = "soulshale:scheduler/api@2.3.0", name = "cancel")
     private static native void cancel$(long p0, int p1);
 
     /**
@@ -126,7 +126,7 @@ public final class SchedulerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:scheduler/api@2.2.0", name = "current")
+    @org.teavm.interop.Import(module = "soulshale:scheduler/api@2.3.0", name = "current")
     private static native void current$(int p0);
 
     /**
@@ -175,7 +175,7 @@ public final class SchedulerApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:scheduler/api@2.2.0", name = "of-entity")
+    @org.teavm.interop.Import(module = "soulshale:scheduler/api@2.3.0", name = "of-entity")
     private static native void ofEntity$(long p0, long p1, int p2);
 
     /**

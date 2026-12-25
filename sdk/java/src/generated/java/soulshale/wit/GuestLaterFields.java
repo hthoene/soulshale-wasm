@@ -473,6 +473,60 @@ public final class GuestLaterFields {
         }
     }
 
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "player-block-event-spawn-cleared")
+    private static native void playerBlockEventSpawnCleared$(int p0);
+
+    /**
+     * `spawn_cleared` of the running event, a `player-block-event`.
+     * Since 1.87. `PLAYER_SPAWN_CHANGE`: the point is cleared and `spawn` is the old one;
+     * changeable. A handler that sets a point instead sets it to 0.
+     */
+    public static boolean playerBlockEventSpawnCleared() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            playerBlockEventSpawnCleared$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return (org.teavm.interop.Address.fromInt(t8).getByte() != 0);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "set-player-block-event-spawn-cleared")
+    private static native void setPlayerBlockEventSpawnCleared$(int p0, int p1);
+
+    /**
+     * Changes `spawn_cleared` of the running event, where its description says that a handler may.
+     */
+    public static void setPlayerBlockEventSpawnCleared(boolean value) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            setPlayerBlockEventSpawnCleared$((value ? 1 : 0), t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
     @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "player-death-event-level-fate")
     private static native void playerDeathEventLevelFate$(int p0);
 
@@ -1177,6 +1231,35 @@ public final class GuestLaterFields {
             }
             int t8 = t1 + 4;
             return org.teavm.interop.Address.fromInt(t8).getInt();
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "player-death-event-screen-message")
+    private static native void playerDeathEventScreenMessage$(int p0);
+
+    /**
+     * `screen_message` of the running event, a `player-death-event`.
+     * Since 1.86. The text an earlier handler set for the death screen, as a JSON text
+     * component; empty when none did: the screen shows `full_message` then.
+     */
+    public static String playerDeathEventScreenMessage() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            playerDeathEventScreenMessage$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t8).getInt(), org.teavm.interop.Address.fromInt(t8 + 4).getInt());
         } finally {
             soulshale.internal.Canon.release(m);
         }
@@ -2498,6 +2581,42 @@ public final class GuestLaterFields {
         }
     }
 
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "sign-change-event-lines-json")
+    private static native void signChangeEventLinesJson$(int p0);
+
+    /**
+     * `lines_json` of the running event, a `sign-change-event`.
+     * Since 1.87. The four lines as JSON text components with the formatting they get.
+     * Later handlers read what earlier ones set.
+     */
+    public static java.util.List<String> signChangeEventLinesJson() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            signChangeEventLinesJson$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            int t9 = org.teavm.interop.Address.fromInt(t8).getInt();
+            int t10 = soulshale.internal.Canon.count(org.teavm.interop.Address.fromInt(t8 + 4).getInt());
+            java.util.ArrayList<String> t11 = new java.util.ArrayList<>(t10);
+            for (int t12 = 0; t12 < t10; t12++) {
+                int t13 = t9 + t12 * 8;
+                t11.add(soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t13).getInt(), org.teavm.interop.Address.fromInt(t13 + 4).getInt()));
+            }
+            return t11;
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
     @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "dispense-event-velocity")
     private static native void dispenseEventVelocity$(int p0);
 
@@ -3747,6 +3866,133 @@ public final class GuestLaterFields {
             }
             int t8 = t1 + 4;
             return soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t8).getInt(), org.teavm.interop.Address.fromInt(t8 + 4).getInt());
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "vehicle-steer-event-teleport")
+    private static native void vehicleSteerEventTeleport$(int p0);
+
+    /**
+     * `teleport` of the running event, a `vehicle-steer-event`.
+     * Since 1.87. The number of the last teleport the server sent the player, as in its
+     * packet: another one than at the last step tells that the player got on or was
+     * teleported since.
+     */
+    public static int vehicleSteerEventTeleport() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            vehicleSteerEventTeleport$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return org.teavm.interop.Address.fromInt(t8).getInt();
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "set-vehicle-steer-event-teleport")
+    private static native void setVehicleSteerEventTeleport$(int p0, int p1);
+
+    /**
+     * Changes `teleport` of the running event, where its description says that a handler may.
+     */
+    public static void setVehicleSteerEventTeleport(int value) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            setVehicleSteerEventTeleport$(value, t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "vehicle-steer-event-placed")
+    private static native void vehicleSteerEventPlaced$(int p0);
+
+    /**
+     * `placed` of the running event, a `vehicle-steer-event`.
+     * Since 1.87. Where that teleport put the player and how it looked then: its seat
+     * after getting on.
+     */
+    public static soulshale.wit.CoreTypes.LocationRecord vehicleSteerEventPlaced() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(48, 8);
+            vehicleSteerEventPlaced$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 8;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 8;
+            int t9 = t8 + 0;
+            int t10 = t9 + 0;
+            int t11 = org.teavm.interop.Address.fromInt(t10).getInt();
+            int t12 = t9 + 4;
+            int t13 = org.teavm.interop.Address.fromInt(t12).getInt();
+            soulshale.wit.CoreTypes.WorldHandle t14 = new soulshale.wit.CoreTypes.WorldHandle(t11, t13);
+            int t15 = t8 + 8;
+            int t16 = t15 + 0;
+            double t17 = org.teavm.interop.Address.fromInt(t16).getDouble();
+            int t18 = t15 + 8;
+            double t19 = org.teavm.interop.Address.fromInt(t18).getDouble();
+            int t20 = t15 + 16;
+            double t21 = org.teavm.interop.Address.fromInt(t20).getDouble();
+            soulshale.wit.CoreTypes.Vec3 t22 = new soulshale.wit.CoreTypes.Vec3(t17, t19, t21);
+            int t23 = t8 + 32;
+            float t24 = org.teavm.interop.Address.fromInt(t23).getFloat();
+            int t25 = t8 + 36;
+            float t26 = org.teavm.interop.Address.fromInt(t25).getFloat();
+            return new soulshale.wit.CoreTypes.LocationRecord(t14, t22, t24, t26);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "set-vehicle-steer-event-placed")
+    private static native void setVehicleSteerEventPlaced$(int p0, int p1, double p2, double p3, double p4, float p5, float p6, int p7);
+
+    /**
+     * Changes `placed` of the running event, where its description says that a handler may.
+     */
+    public static void setVehicleSteerEventPlaced(soulshale.wit.CoreTypes.LocationRecord value) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            setVehicleSteerEventPlaced$(value.world.index, value.world.generation, value.pos.x, value.pos.y, value.pos.z, value.yaw, value.pitch, t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
         } finally {
             soulshale.internal.Canon.release(m);
         }

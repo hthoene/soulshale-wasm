@@ -8,28 +8,28 @@
 //     soulshale:bedrock@2.0.0
 //     soulshale:blocks@2.19.0
 //     soulshale:bossbars@2.1.0
-//     soulshale:chunks@2.12.0
-//     soulshale:players@2.32.0
+//     soulshale:chunks@2.13.0
+//     soulshale:players@2.33.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.14.0
-//     soulshale:data@2.11.0
-//     soulshale:entities@2.34.0
-//     soulshale:events@2.85.0
+//     soulshale:commands@2.15.0
+//     soulshale:data@2.13.0
+//     soulshale:entities@2.35.0
+//     soulshale:events@2.87.0
 //     soulshale:fakeplayers@2.1.0
-//     soulshale:interop@2.1.0
+//     soulshale:interop@2.2.0
 //     soulshale:network@2.7.0
 //     soulshale:services@2.3.0
 //     soulshale:slots@2.16.0
 //     soulshale:lifecycle@2.2.0
 //     soulshale:scoreboard@2.1.0
-//     soulshale:server@2.13.0
-//     soulshale:worlds@2.24.0
+//     soulshale:server@2.15.0
+//     soulshale:worlds@2.25.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.15.0
 //     soulshale:menu-targets@2.2.0
 //     soulshale:menu-storage@2.1.0
 //     soulshale:recipes@2.4.0
-//     soulshale:scheduler@2.2.0
+//     soulshale:scheduler@2.3.0
 //     soulshale:loot@2.0.0
 //     soulshale:raids@2.0.0
 //     soulshale:maps@2.0.0
@@ -216,7 +216,7 @@ type ServerCommandWithOwner struct {
 	Owner string
 }
 
-//go:wasmimport soulshale:commands/api@2.14.0 add
+//go:wasmimport soulshale:commands/api@2.15.0 add
 func wasm_import_add(arg0 uintptr, arg1 uint32, arg2 int32, arg3 int32, arg4 int64, arg5 int32, arg6 uintptr, arg7 uint32, arg8 uintptr)
 
 func Add(spec CommandSpec) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -292,7 +292,7 @@ func Add(spec CommandSpec) witTypes.Result[witTypes.Unit, soulshale_core_types.E
 
 }
 
-//go:wasmimport soulshale:commands/api@2.14.0 run-console
+//go:wasmimport soulshale:commands/api@2.15.0 run-console
 func wasm_import_run_console(arg0 uintptr, arg1 uint32, arg2 uintptr)
 
 func RunConsole(line string) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -320,7 +320,7 @@ func RunConsole(line string) witTypes.Result[witTypes.Unit, soulshale_core_types
 
 }
 
-//go:wasmimport soulshale:commands/api@2.14.0 update
+//go:wasmimport soulshale:commands/api@2.15.0 update
 func wasm_import_update(arg0 int64, arg1 int64, arg2 uintptr)
 
 func Update(player soulshale_core_types.Uuid) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -346,7 +346,7 @@ func Update(player soulshale_core_types.Uuid) witTypes.Result[witTypes.Unit, sou
 
 }
 
-//go:wasmimport soulshale:commands/api@2.14.0 register-permission
+//go:wasmimport soulshale:commands/api@2.15.0 register-permission
 func wasm_import_register_permission(arg0 uintptr, arg1 uint32, arg2 int32, arg3 uintptr)
 
 func RegisterPermission(node string, fallback uint32) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -374,7 +374,7 @@ func RegisterPermission(node string, fallback uint32) witTypes.Result[witTypes.U
 
 }
 
-//go:wasmimport soulshale:commands/api@2.14.0 has-permission
+//go:wasmimport soulshale:commands/api@2.15.0 has-permission
 func wasm_import_has_permission(arg0 int64, arg1 int64, arg2 uintptr, arg3 uint32, arg4 uintptr)
 
 func HasPermission(player soulshale_core_types.Uuid, node string) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -402,7 +402,7 @@ func HasPermission(player soulshale_core_types.Uuid, node string) witTypes.Resul
 
 }
 
-//go:wasmimport soulshale:commands/api@2.14.0 run
+//go:wasmimport soulshale:commands/api@2.15.0 run
 func wasm_import_run(arg0 int32, arg1 int32, arg2 int32, arg3 int64, arg4 int64, arg5 int32, arg6 int32, arg7 float64, arg8 float64, arg9 float64, arg10 uintptr, arg11 uint32, arg12 uintptr)
 
 func Run(world soulshale_core_types.WorldHandle, sender Sender, line string) witTypes.Result[CommandResult, soulshale_core_types.Error] {
@@ -430,7 +430,7 @@ func Run(world soulshale_core_types.WorldHandle, sender Sender, line string) wit
 
 }
 
-//go:wasmimport soulshale:commands/api@2.14.0 server-commands
+//go:wasmimport soulshale:commands/api@2.15.0 server-commands
 func wasm_import_server_commands(arg0 uintptr)
 
 func ServerCommands() witTypes.Result[[]ServerCommand, soulshale_core_types.Error] {
@@ -464,7 +464,7 @@ func ServerCommands() witTypes.Result[[]ServerCommand, soulshale_core_types.Erro
 
 }
 
-//go:wasmimport soulshale:commands/api@2.14.0 grant
+//go:wasmimport soulshale:commands/api@2.15.0 grant
 func wasm_import_grant(arg0 int64, arg1 int64, arg2 uintptr, arg3 uint32, arg4 int32, arg5 int32, arg6 uintptr)
 
 func Grant(player soulshale_core_types.Uuid, node string, value bool, ticks uint32) witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -498,7 +498,7 @@ func Grant(player soulshale_core_types.Uuid, node string, value bool, ticks uint
 
 }
 
-//go:wasmimport soulshale:commands/api@2.14.0 revoke
+//go:wasmimport soulshale:commands/api@2.15.0 revoke
 func wasm_import_revoke(arg0 int64, arg1 uintptr)
 
 func Revoke(grant uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -524,7 +524,7 @@ func Revoke(grant uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Er
 
 }
 
-//go:wasmimport soulshale:commands/api@2.14.0 remove
+//go:wasmimport soulshale:commands/api@2.15.0 remove
 func wasm_import_remove(arg0 uintptr, arg1 uint32, arg2 uintptr)
 
 func Remove(name string) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -552,7 +552,7 @@ func Remove(name string) witTypes.Result[bool, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:commands/api@2.14.0 storage
+//go:wasmimport soulshale:commands/api@2.15.0 storage
 func wasm_import_storage(arg0 uintptr, arg1 uint32, arg2 uintptr)
 
 func Storage(id string) witTypes.Result[[]uint8, soulshale_core_types.Error] {
@@ -581,7 +581,7 @@ func Storage(id string) witTypes.Result[[]uint8, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:commands/api@2.14.0 set-storage
+//go:wasmimport soulshale:commands/api@2.15.0 set-storage
 func wasm_import_set_storage(arg0 uintptr, arg1 uint32, arg2 uintptr, arg3 uint32, arg4 uintptr)
 
 func SetStorage(id string, nbt []uint8) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -611,7 +611,7 @@ func SetStorage(id string, nbt []uint8) witTypes.Result[witTypes.Unit, soulshale
 
 }
 
-//go:wasmimport soulshale:commands/api@2.14.0 storage-keys
+//go:wasmimport soulshale:commands/api@2.15.0 storage-keys
 func wasm_import_storage_keys(arg0 uintptr)
 
 func StorageKeys() witTypes.Result[[]string, soulshale_core_types.Error] {
@@ -644,7 +644,7 @@ func StorageKeys() witTypes.Result[[]string, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:commands/api@2.14.0 permission-state
+//go:wasmimport soulshale:commands/api@2.15.0 permission-state
 func wasm_import_permission_state(arg0 int64, arg1 int64, arg2 uintptr, arg3 uint32, arg4 uintptr)
 
 func PermissionState(player soulshale_core_types.Uuid, node string) witTypes.Result[uint32, soulshale_core_types.Error] {
@@ -672,7 +672,7 @@ func PermissionState(player soulshale_core_types.Uuid, node string) witTypes.Res
 
 }
 
-//go:wasmimport soulshale:commands/api@2.14.0 taken-commands
+//go:wasmimport soulshale:commands/api@2.15.0 taken-commands
 func wasm_import_taken_commands(arg0 uintptr)
 
 func TakenCommands() witTypes.Result[[]TakenCommand, soulshale_core_types.Error] {
@@ -707,7 +707,7 @@ func TakenCommands() witTypes.Result[[]TakenCommand, soulshale_core_types.Error]
 
 }
 
-//go:wasmimport soulshale:commands/api@2.14.0 permissions-changed
+//go:wasmimport soulshale:commands/api@2.15.0 permissions-changed
 func wasm_import_permissions_changed(arg0 int32, arg1 int64, arg2 int64, arg3 int32, arg4 uintptr)
 
 func PermissionsChanged(player witTypes.Option[soulshale_core_types.Uuid], commands bool) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -757,7 +757,7 @@ func PermissionsChanged(player witTypes.Option[soulshale_core_types.Uuid], comma
 
 }
 
-//go:wasmimport soulshale:commands/api@2.14.0 grant-many
+//go:wasmimport soulshale:commands/api@2.15.0 grant-many
 func wasm_import_grant_many(arg0 int64, arg1 int64, arg2 uintptr, arg3 uint32, arg4 int32, arg5 int32, arg6 uintptr)
 
 func GrantMany(player soulshale_core_types.Uuid, nodes []string, value bool, ticks uint32) witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -801,7 +801,46 @@ func GrantMany(player soulshale_core_types.Uuid, nodes []string, value bool, tic
 
 }
 
-//go:wasmimport soulshale:commands/api@2.14.0 server-commands-with-owner
+//go:wasmimport soulshale:commands/api@2.15.0 permission-states
+func wasm_import_permission_states(arg0 int64, arg1 int64, arg2 uintptr, arg3 uint32, arg4 int32, arg5 int32, arg6 uintptr)
+
+func PermissionStates(player soulshale_core_types.Uuid, nodes []string, flags uint32, out uint32) witTypes.Result[[]uint32, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	slice := nodes
+	length := uint32(len(slice))
+	result := witRuntime.Allocate(pinner, uintptr(length*(2*4)), 4)
+	for index, element := range slice {
+		base := unsafe.Add(result, index*(2*4))
+		utf8 := unsafe.Pointer(unsafe.StringData(element))
+		pinner.Pin(utf8)
+		*(*uint32)(unsafe.Add(unsafe.Pointer(base), 4)) = uint32(uint32(len(element)))
+		*(*uint32)(unsafe.Add(unsafe.Pointer(base), 0)) = uint32(uintptr(uintptr(utf8)))
+
+	}
+
+	wasm_import_permission_states(int64((player).Hi), int64((player).Lo), uintptr(result), length, int32(flags), int32(out), returnArea)
+	var result1 witTypes.Result[[]uint32, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+		value := unsafe.Slice((*uint32)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 4))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4))))
+
+		result1 = witTypes.Ok[[]uint32, soulshale_core_types.Error](value)
+	case 1:
+		value0 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result1 = witTypes.Err[[]uint32, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value0})
+	default:
+		panic("unreachable")
+	}
+	result2 := result1
+	return result2
+
+}
+
+//go:wasmimport soulshale:commands/api@2.15.0 server-commands-with-owner
 func wasm_import_server_commands_with_owner(arg0 uintptr)
 
 func ServerCommandsWithOwner() witTypes.Result[[]ServerCommandWithOwner, soulshale_core_types.Error] {

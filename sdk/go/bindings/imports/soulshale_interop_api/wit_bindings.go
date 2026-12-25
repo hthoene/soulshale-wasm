@@ -8,28 +8,28 @@
 //     soulshale:bedrock@2.0.0
 //     soulshale:blocks@2.19.0
 //     soulshale:bossbars@2.1.0
-//     soulshale:chunks@2.12.0
-//     soulshale:players@2.32.0
+//     soulshale:chunks@2.13.0
+//     soulshale:players@2.33.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.14.0
-//     soulshale:data@2.11.0
-//     soulshale:entities@2.34.0
-//     soulshale:events@2.85.0
+//     soulshale:commands@2.15.0
+//     soulshale:data@2.13.0
+//     soulshale:entities@2.35.0
+//     soulshale:events@2.87.0
 //     soulshale:fakeplayers@2.1.0
-//     soulshale:interop@2.1.0
+//     soulshale:interop@2.2.0
 //     soulshale:network@2.7.0
 //     soulshale:services@2.3.0
 //     soulshale:slots@2.16.0
 //     soulshale:lifecycle@2.2.0
 //     soulshale:scoreboard@2.1.0
-//     soulshale:server@2.13.0
-//     soulshale:worlds@2.24.0
+//     soulshale:server@2.15.0
+//     soulshale:worlds@2.25.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.15.0
 //     soulshale:menu-targets@2.2.0
 //     soulshale:menu-storage@2.1.0
 //     soulshale:recipes@2.4.0
-//     soulshale:scheduler@2.2.0
+//     soulshale:scheduler@2.3.0
 //     soulshale:loot@2.0.0
 //     soulshale:raids@2.0.0
 //     soulshale:maps@2.0.0
@@ -163,7 +163,7 @@ type ReplySpec struct {
 	User uint64
 }
 
-//go:wasmimport soulshale:interop/api@2.1.0 offer
+//go:wasmimport soulshale:interop/api@2.2.0 offer
 func wasm_import_offer(arg0 int32, arg1 uintptr, arg2 uint32, arg3 int32, arg4 int32, arg5 int32, arg6 uintptr, arg7 uint32, arg8 int32, arg9 int32, arg10 int64, arg11 uintptr)
 
 func Offer(spec ApiSpec) witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -205,7 +205,7 @@ func Offer(spec ApiSpec) witTypes.Result[uint64, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:interop/api@2.1.0 withdraw
+//go:wasmimport soulshale:interop/api@2.2.0 withdraw
 func wasm_import_withdraw(arg0 int64, arg1 uintptr)
 
 func Withdraw(api uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -231,7 +231,7 @@ func Withdraw(api uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Er
 
 }
 
-//go:wasmimport soulshale:interop/api@2.1.0 find
+//go:wasmimport soulshale:interop/api@2.2.0 find
 func wasm_import_find(arg0 uintptr, arg1 uint32, arg2 int32, arg3 int32, arg4 uintptr, arg5 uint32, arg6 uintptr)
 
 func Find(api string, major uint32, minor uint32, function string) witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -261,7 +261,7 @@ func Find(api string, major uint32, minor uint32, function string) witTypes.Resu
 
 }
 
-//go:wasmimport soulshale:interop/api@2.1.0 call
+//go:wasmimport soulshale:interop/api@2.2.0 call
 func wasm_import_call(arg0 int32, arg1 int32, arg2 int64, arg3 uintptr, arg4 uint32, arg5 uintptr)
 
 func Call(ctx bool, request CallRequest) witTypes.Result[[]uint8, soulshale_core_types.Error] {
@@ -296,7 +296,7 @@ func Call(ctx bool, request CallRequest) witTypes.Result[[]uint8, soulshale_core
 
 }
 
-//go:wasmimport soulshale:interop/api@2.1.0 call-later
+//go:wasmimport soulshale:interop/api@2.2.0 call-later
 func wasm_import_call_later(arg0 int32, arg1 int64, arg2 uintptr, arg3 uint32, arg4 int32, arg5 int32, arg6 int32, arg7 int32, arg8 int32, arg9 int32, arg10 int64, arg11 int64, arg12 int32, arg13 int32, arg14 int64, arg15 uintptr)
 
 func CallLater(request CallRequest, reply ReplySpec) witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -324,7 +324,7 @@ func CallLater(request CallRequest, reply ReplySpec) witTypes.Result[uint64, sou
 
 }
 
-//go:wasmimport soulshale:interop/api@2.1.0 answer
+//go:wasmimport soulshale:interop/api@2.2.0 answer
 func wasm_import_answer(arg0 int64, arg1 int32, arg2 uintptr, arg3 uint32, arg4 uintptr)
 
 func Answer(call uint64, result int32, data []uint8) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -352,7 +352,7 @@ func Answer(call uint64, result int32, data []uint8) witTypes.Result[witTypes.Un
 
 }
 
-//go:wasmimport soulshale:interop/api@2.1.0 apis
+//go:wasmimport soulshale:interop/api@2.2.0 apis
 func wasm_import_apis(arg0 uintptr)
 
 func Apis() witTypes.Result[[]ApiInfo, soulshale_core_types.Error] {
@@ -390,5 +390,31 @@ func Apis() witTypes.Result[[]ApiInfo, soulshale_core_types.Error] {
 	}
 	result5 := result4
 	return result5
+
+}
+
+//go:wasmimport soulshale:interop/api@2.2.0 must-not-wait
+func wasm_import_must_not_wait(arg0 uintptr)
+
+func MustNotWait() witTypes.Result[bool, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	wasm_import_must_not_wait(returnArea)
+	var result witTypes.Result[bool, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+
+		result = witTypes.Ok[bool, soulshale_core_types.Error]((uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 4))) != 0))
+	case 1:
+		value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result = witTypes.Err[bool, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value})
+	default:
+		panic("unreachable")
+	}
+	result0 := result
+	return result0
 
 }

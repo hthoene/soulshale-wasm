@@ -343,7 +343,7 @@ public final class InteropApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:interop/api@2.1.0", name = "offer")
+    @org.teavm.interop.Import(module = "soulshale:interop/api@2.2.0", name = "offer")
     private static native void offer$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, long p10, int p11);
 
     /**
@@ -391,7 +391,7 @@ public final class InteropApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:interop/api@2.1.0", name = "withdraw")
+    @org.teavm.interop.Import(module = "soulshale:interop/api@2.2.0", name = "withdraw")
     private static native void withdraw$(long p0, int p1);
 
     /**
@@ -419,7 +419,7 @@ public final class InteropApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:interop/api@2.1.0", name = "find")
+    @org.teavm.interop.Import(module = "soulshale:interop/api@2.2.0", name = "find")
     private static native void find$(int p0, int p1, int p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -454,7 +454,7 @@ public final class InteropApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:interop/api@2.1.0", name = "call")
+    @org.teavm.interop.Import(module = "soulshale:interop/api@2.2.0", name = "call")
     private static native void call$(int p0, int p1, long p2, int p3, int p4, int p5);
 
     /**
@@ -488,7 +488,7 @@ public final class InteropApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:interop/api@2.1.0", name = "call-later")
+    @org.teavm.interop.Import(module = "soulshale:interop/api@2.2.0", name = "call-later")
     private static native void callLater$(int p0, long p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, long p10, long p11, int p12, int p13, long p14, int p15);
 
     /**
@@ -523,7 +523,7 @@ public final class InteropApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:interop/api@2.1.0", name = "answer")
+    @org.teavm.interop.Import(module = "soulshale:interop/api@2.2.0", name = "answer")
     private static native void answer$(long p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -553,7 +553,7 @@ public final class InteropApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:interop/api@2.1.0", name = "apis")
+    @org.teavm.interop.Import(module = "soulshale:interop/api@2.2.0", name = "apis")
     private static native void apis$(int p0);
 
     /**
@@ -608,6 +608,35 @@ public final class InteropApi {
                 t11.add(new soulshale.wit.InteropApi.ApiInfo(t15, t17, t19, t21, t23, t36));
             }
             return t11;
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:interop/api@2.2.0", name = "must-not-wait")
+    private static native void mustNotWait$(int p0);
+
+    /**
+     * Since 1.2. Whether another thread may be waiting for this one: it is in a `no_wait` or
+     * in a call with `call_flag::NO_WAIT`. Then a provider must not wait for a task, a
+     * world or another thread. It answers `interop_status::BUSY` before it did anything.
+     */
+    public static boolean mustNotWait() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            mustNotWait$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return (org.teavm.interop.Address.fromInt(t8).getByte() != 0);
         } finally {
             soulshale.internal.Canon.release(m);
         }

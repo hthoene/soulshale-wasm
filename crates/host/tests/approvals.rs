@@ -159,6 +159,7 @@ fn a_guest_needs_approval_for_what_an_operator_does() {
         format!("grant-many own {}", status::NOT_FOUND),
         format!("grant-many foreign {denied}"),
         format!("upgrade-chunk {denied}"),
+        format!("attribute-max {denied}"),
         format!("message bungeecord:main {denied}"),
         format!("message BungeeCord {denied}"),
         format!("message powers:sync {}", status::NOT_FOUND),
@@ -219,7 +220,12 @@ fn a_guest_needs_approval_for_what_an_operator_does() {
     run_tasks(global());
     let r = results(&dir, ID);
     assert!(!r.is_empty() && !r.iter().any(|l| l.ends_with(&format!(" {denied}"))));
-    for what in ["run", "grant-many foreign", "upgrade-chunk"] {
+    for what in [
+        "run",
+        "grant-many foreign",
+        "upgrade-chunk",
+        "attribute-max",
+    ] {
         let line = format!("{what} {}", status::NOT_FOUND);
         assert!(r.contains(&line), "{line}: {r:?}");
     }

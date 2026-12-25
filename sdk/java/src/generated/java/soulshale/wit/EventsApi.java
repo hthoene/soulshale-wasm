@@ -313,6 +313,7 @@ package soulshale.wit;
  * - `spawn_change_cause::BED = 1`
  * - `spawn_change_cause::RESPAWN_ANCHOR = 2`
  * - `spawn_change_cause::COMMAND = 3`
+ * - `spawn_change_cause::RESPAWN = 4`
  * - `item_frame_action::PLACE = 0`
  * - `item_frame_action::REMOVE = 1`
  * - `item_frame_action::ROTATE = 2`
@@ -8032,7 +8033,10 @@ public final class EventsApi {
     }
 
     /**
-     * `SERVER_LIST_PING`. Since 1.30.
+     * `SERVER_LIST_PING`. Since 1.30. Clients read at most 32,767 characters (UTF-16
+     * units) of the whole answer as JSON: when it gets longer, the longest replaced texts
+     * are dropped until it fits (the message of the day, icon and version go back to the
+     * server's own, the players shown to none), with one warning in the log.
      */
     public static final class ServerListPingEvent {
         /**
@@ -9759,7 +9763,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.85.0", name = "subscribe")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.87.0", name = "subscribe")
     private static native void subscribe$(int p0, int p1, int p2, int p3, int p4, long p5, int p6);
 
     /**
@@ -9790,7 +9794,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.85.0", name = "unsubscribe")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.87.0", name = "unsubscribe")
     private static native void unsubscribe$(long p0, int p1);
 
     /**
@@ -9815,7 +9819,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.85.0", name = "kind-of")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.87.0", name = "kind-of")
     private static native void kindOf$(int p0, int p1, int p2);
 
     /**
@@ -9845,7 +9849,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.85.0", name = "fire")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.87.0", name = "fire")
     private static native void fire$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -9881,7 +9885,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.85.0", name = "fired-kinds")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.87.0", name = "fired-kinds")
     private static native void firedKinds$(int p0);
 
     /**
@@ -9916,7 +9920,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.85.0", name = "take-stages")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.87.0", name = "take-stages")
     private static native void takeStages$(int p0, int p1);
 
     /**
@@ -9950,7 +9954,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.85.0", name = "fire-voice")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.87.0", name = "fire-voice")
     private static native void fireVoice$(int p0, long p1, long p2, int p3, int p4);
 
     /**
@@ -9982,7 +9986,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.85.0", name = "set-armed")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.87.0", name = "set-armed")
     private static native void setArmed$(long p0, int p1, int p2);
 
     /**
@@ -10013,7 +10017,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.85.0", name = "publish")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.87.0", name = "publish")
     private static native void publish$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -10052,7 +10056,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.85.0", name = "has-handlers")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.87.0", name = "has-handlers")
     private static native void hasHandlers$(int p0, int p1);
 
     /**

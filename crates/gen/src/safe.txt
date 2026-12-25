@@ -22,7 +22,7 @@ soulshale.blocks: set_box set_data set_prop signal state_outline state_shape sta
 soulshale.blocks: stop_jukebox tick_block transform_states update_neighbors upgrade_state
 soulshale.bossbars: create entity_bar get info list remove set set_entity_bar set_entity_bar_name
 soulshale.bossbars: set_name show show_entity_bar
-soulshale.chunks: capture capture_nbt capture_read capture_queued entities_loaded force_loaded is_force_loaded light load
+soulshale.chunks: capture capture_nbt capture_read capture_queued entities_loaded force_loaded is_force_loaded keep_loaded light load
 soulshale.chunks: loaded on_disk packet_data read read_queued refresh release release_capture request
 soulshale.chunks: set_force_loaded
 soulshale.chunks: set_inhabited_time set_persistent set_ticket state structures unload update_blocks
@@ -34,7 +34,7 @@ soulshale.client: fake_move fake_remove fake_show fake_spawn hide_effect level_e
 soulshale.client: map_update server_links set_border show_block_entity show_effect
 soulshale.client: show_experience show_health show_op_level show_screen tab_entry
 soulshale.client: tab_listed tab_remove
-soulshale.commands: add has_permission permission_state permissions_changed remove revoke server_commands storage
+soulshale.commands: add has_permission permission_state permission_states permissions_changed remove revoke server_commands storage
 soulshale.commands: storage_keys taken_commands update
 soulshale.data: attribute block_state_facts block_state_info block_type config_bool config_float config_int
 soulshale.data: config_load config_save config_set config_string config_toml data_pack_dir
@@ -42,18 +42,18 @@ soulshale.data: data_packs entity_type game item_type key key_name registry_entr
 soulshale.data: registry_tags server_rule tag_entries upgrade_biome upgrade_nbt
 soulshale.entities: add_effect add_modifier add_prepared_modifier add_transient_modifier all_into
 soulshale.entities: attribute by_network_id damage data data_keys
-soulshale.entities: discard_prepared dismount effects get get_many in_box in_box_into kind
+soulshale.entities: discard_prepared dismount effects get get_many in_box in_box_into is_unloaded kind
 soulshale.entities: location modifiers mount move_now name nbt nbt_bytes
 soulshale.entities: near passengers prepare_mob prepared_attribute prepared_data prepared_modifiers
 soulshale.entities: prepared_property remove_prepared_modifier
 soulshale.entities: prepared_slot read_box register_attribute remove remove_data remove_effect
-soulshale.entities: remove_list remove_modifier set set_attribute_base set_data set_name set_prepared_base
+soulshale.entities: remove_list remove_modifier remove_unloaded set set_attribute_base set_data set_name set_prepared_base
 soulshale.entities: set_prepared_property set_prepared_slot set_velocity
 soulshale.entities: teleport teleport_with touch_attribute vehicle velocity viewers watch_removal
 soulshale.events: fire fire_voice fired_kinds has_handlers kind_of publish set_armed subscribe
 soulshale.events: take_stages unsubscribe
 soulshale.lifecycle: plugin_id
-soulshale.interop: answer apis call call_later find offer withdraw
+soulshale.interop: answer apis call call_later find must_not_wait offer withdraw
 soulshale.inventories: anvil anvil_text broadcast_changes change_slot close_menu container_slot
 soulshale.inventories: container_version create_container give give_outcome holder_max_stack holder_size
 soulshale.inventories: menu_cursor menu_data menu_offers menu_recipe menu_slot merchant move_slot
@@ -73,7 +73,7 @@ soulshale.menu_targets: close_remote close_target identity open_remote open_targ
 soulshale.menu_targets: unlocks
 soulshale.network: connection_mods decode encode http_close http_write packet_id packet_name protocol_version
 soulshale.network: register_channel unsubscribe unsubscribe_http unsubscribe_transactions
-soulshale.players: advancement_done can_see chat clear_dialog click_callback client client_mods cooldown
+soulshale.players: advancement_done can_see chat clear_dialog clear_entity_hidden click_callback client client_mods cooldown
 soulshale.players: compass_target delete_chat display_name find find_known hidden_by_default hidden_from info
 soulshale.players: item_use_hand known list_name load_data lookup_profile move_now move_to name
 soulshale.players: online open_book open_merchant open_sign play_sound play_times
@@ -95,7 +95,7 @@ soulshale.server: frozen_ticks_to_run idle_timeout maintenance motd next_entity_
 soulshale.server: resources respawn_world save_players save_players_now
 soulshale.server: set_motd set_pause_allowed set_pause_when_empty set_respawn_world
 soulshale.server: spawn_protection stats tick_state tick_times tick_window
-soulshale.server: update_resources version whitelist_enforced
+soulshale.server: update_resources uptime utc_offset version whitelist_enforced
 soulshale.services: economy_balance economy_change economy_create_account economy_digits
 soulshale.services: economy_has_account economy_text economy_unregister
 soulshale.services: groups_changed groups_list groups_listen groups_unregister
@@ -153,4 +153,5 @@ later: ProtectionQuery.entity_type ProtectionQuery.state
 later: SpawnLocationEvent.not_loaded SpawnLocationEvent.saved_dimension SuggestRequest.show_all
 later: TntPrimeEvent.cube TntPrimeEvent.direct TntPrimeEvent.fuse
 later: TransformEvent.lightning TransformEvent.thrower
-later: VehicleDamageEvent.direct WorldInfo.uid
+later: PlayerBlockEvent.spawn_cleared PlayerDeathEvent.screen_message SignChangeEvent.lines_json
+later: VehicleDamageEvent.direct VehicleSteerEvent.placed VehicleSteerEvent.teleport WorldInfo.uid

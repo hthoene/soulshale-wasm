@@ -82,6 +82,10 @@ fn powers(load: &mut Load<Hostile>) -> Result<()> {
         "upgrade-chunk {}",
         status(raw::data::upgrade_chunk("minecraft:overworld", 0, b"x"))
     ));
+    report(&format!(
+        "attribute-max {}",
+        status(raw::data::set_attribute_max(1, 2048.0))
+    ));
     for channel in ["bungeecord:main", "BungeeCord", "powers:sync"] {
         report(&format!(
             "message {channel} {}",

@@ -80,7 +80,7 @@ plugin:
 | `server.restart` | Restarting the server and refusing a planned restart |
 | `server.access` | Changing the whitelist, bans and operators, refusing a change of the whitelist, and the settings of `set_setting` (the whitelist, the idle timeout, the player limit, the default game mode) |
 | `server.lists` | Reading the ban lists, the operators and the whitelist |
-| `server.settings` | The player limit, the maintenance mode and the spawn protection |
+| `server.settings` | The player limit, the maintenance mode, the spawn protection and the highest values of attributes (`set_attribute_max`), for the whole server until it stops |
 | `server.jobs` | Starting or refusing backups and chunk pregeneration |
 | `services.provide` | Answering as the economy, the groups or the protection other plugins ask |
 | `worlds.manage` | Creating, loading and unloading worlds |
@@ -840,8 +840,9 @@ gives the pattern for them. The `hello` example answers `/hello` this way.
 - **Threads:** a plugin has no threads of its own. Its calls run one at a time, in every world. When
   several threads want to call it, the ticks go first; a background task waits at most about half a
   second longer for that. A background task that waits holds up only its own plugin
-  ([more](#while-a-background-task-runs)). `run_concurrent` of native plugins does not exist here: a
-  task cannot run beside the plugin's other calls, since they share one memory. With `threading = "per-owner"`, it gets one instance per world (and one
+  ([more](#while-a-background-task-runs)). `run_concurrent` runs a task as `run_async` does here: it
+  cannot run beside the plugin's other calls, since they share one memory. `no_wait` of
+  `soulshale.interop` is for threads of a plugin's own and answers `UNSUPPORTED`; `must_not_wait` works. With `threading = "per-owner"`, it gets one instance per world (and one
   for the server), which run in parallel. Each instance runs `load` and `enable` once. Registrations
   are made by the first; the others see the same results. Keep state that worlds share outside the
   plugin (files, the server's data). Register commands in `load`: one that `ctx.command` adds later
