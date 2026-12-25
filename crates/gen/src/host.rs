@@ -406,6 +406,12 @@ fn callbacks(g: &Gen<'_>, out: &mut String) -> Result<(), String> {
             );
             continue;
         }
+        if c.name == PACKET {
+            let _ = writeln!(
+                out,
+                "        if !guard::packet_delivered(e.state(), p_event.cast_const()) {{ return Ok(()); }}"
+            );
+        }
         let args: Vec<&CbParam> = c
             .params
             .iter()

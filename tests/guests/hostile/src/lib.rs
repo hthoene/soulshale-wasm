@@ -134,7 +134,10 @@ const PACKETS: [&str; 4] = ["chat", "command", "item", "block"];
 
 /// Sends packets as a player, and replaces those it sees.
 fn packets() -> Result<()> {
-    use soulshale_plugin::abi::network::{packet_id::ANY, packet_state::PLAY};
+    use soulshale_plugin::abi::network::{
+        packet_id::ANY,
+        packet_state::{HANDSHAKE, LOGIN, PLAY},
+    };
     use soulshale_plugin::network;
     let player = Uuid::from_u128(7);
     // Named compounds: `{Lock: "op"}` and `{Command: "op"}`.
@@ -161,6 +164,13 @@ fn packets() -> Result<()> {
         ));
         Ok(())
     })?;
+    for state in [HANDSHAKE, LOGIN] {
+        network::listen(false, state, ANY).handle(|packet| {
+            let set = packet.set_body(b"\0Admin");
+            report(&format!("set login {}", status(set)));
+            Ok(())
+        })?;
+    }
     Ok(())
 }
 
