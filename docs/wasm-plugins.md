@@ -81,6 +81,7 @@ plugin:
 | `server.restart` | Restarting the server and refusing a planned restart |
 | `server.access` | Changing the whitelist, bans and operators, refusing a change of the whitelist, and the settings of `set_setting` (the whitelist, the idle timeout, the player limit, the default game mode) |
 | `server.lists` | Reading the ban lists, the operators and the whitelist |
+| `server.log` | Reading the lines of the console while they are written (`SERVER_LOG`), with whatever the server and other plugins print. Lines about issued commands need `commands.watch` too, lines with an IP address `players.addresses`; without them they are left out ([more](#the-lines-of-the-console)) |
 | `server.settings` | The player limit, the maintenance mode, the spawn protection and the highest values of attributes (`set_attribute_max`), for the whole server until it stops |
 | `server.jobs` | Starting or refusing backups and chunk pregeneration |
 | `services.provide` | Answering as the economy, the groups or the protection other plugins ask |
@@ -118,7 +119,7 @@ nothing is written.
 A plugin always gets the commands it adds itself. Without `commands.watch` it may add handlers
 for the command events (`PLAYER_COMMAND`, `SERVER_COMMAND`, `BLOCK_COMMAND`, `UNKNOWN_COMMAND`,
 `TAB_COMPLETE`, and `COMMAND_MESSAGE`, which also has private messages), but they are not called;
-the same goes for `COOKIE_RESPONSE` without `players.cookies`. A plugin needs no capability to
+the same goes for `COOKIE_RESPONSE` without `players.cookies` and `SERVER_LOG` without `server.log`. A plugin needs no capability to
 complete its own commands: `Command::suggests` and
 [`SuggestRequest::set_start`](https://github.com/hthoene/soulshale/blob/dev/docs/plugins-commands.md#suggestions)
 do that, also for the last word of a line. `/wasm` stays yours: no plugin sees, refuses or changes it, whatever its
@@ -1051,6 +1052,44 @@ gives the pattern for them. The `hello` example answers `/hello` this way.
   plugin (files, the server's data). Register commands in `load`: one that `ctx.command` adds later
   belongs to the instance that added it and does nothing in the other worlds. A function of another
   plugin you call in `enable` runs once for each instance: do not give money there.
+
+### The lines of the console
+
+`event::ServerLog` (`SERVER_LOG`) brings what the console shows, in batches, as for
+[native plugins](https://github.com/hthoene/soulshale/blob/dev/docs/plugins-events.md#the-consoles-lines).
+It needs `server.log`, which you must approve. Two kinds of lines need one more capability. Without it
+the layer leaves them out, and the console says once what is missing:
+
+| Lines | Capability |
+| --- | --- |
+| The server's lines about issued commands, which may hold passwords players typed | `commands.watch` |
+| Lines with an IP address | `players.addresses` |
+
+- Lines about `/wasm` never come, whatever the plugin may do.
+- A line that is left out is a gap in `seq` and does not count in `dropped`.
+- Other lines may hold private data too: every plugin prints what it likes.
+- While the plugin runs a background task, the lines wait, also those for other plugins. The server
+  counts what does not fit meanwhile.
+
+### Commands typed at the console
+
+RCON, scheduled tasks, functions and other plugins run commands as the console too. A command that
+only somebody at the server console may use asks whether the line was typed there. No capability is
+needed:
+
+| SDK | In the command |
+| --- | --- |
+| Rust | `inv.attended() == Some(true)` |
+| Go | `inv.TypedAtConsole()` |
+| C# | `invocation.TypedAtConsole` |
+| Java | `invocation.typedAtConsole()` |
+| C and C++ | `invocation->sender->typed == SOUL_TYPED_YES` |
+
+In Rust `attended()` is `None` on a server that does not tell yet; the others say no then. The event
+of a console command (`SERVER_COMMAND`, with `commands.watch`) has the same field:
+`e.attended()` in Rust, the function `server-command-event-typed` in the other SDKs. What counts as
+typed stands in
+[Only from the console](https://github.com/hthoene/soulshale/blob/dev/docs/plugins-commands.md#only-from-the-console).
 
 ### Fields added later
 

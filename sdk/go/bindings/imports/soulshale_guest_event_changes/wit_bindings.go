@@ -6,13 +6,13 @@
 //     soulshale:ai@2.3.0
 //     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:events@2.94.0
+//     soulshale:events@2.96.0
 //     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.16.0
 //     soulshale:players@2.35.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.16.0
+//     soulshale:commands@2.17.0
 //     soulshale:data@2.13.0
 //     soulshale:entities@2.38.0
 //     soulshale:fakeplayers@2.1.0
@@ -228,6 +228,7 @@ type ResultPrepareEvent = soulshale_events_api.ResultPrepareEvent
 type SculkBloomEvent = soulshale_events_api.SculkBloomEvent
 type ServerCommandEvent = soulshale_events_api.ServerCommandEvent
 type ServerListPingEvent = soulshale_events_api.ServerListPingEvent
+type ServerLogEvent = soulshale_events_api.ServerLogEvent
 type ShearBlockEvent = soulshale_events_api.ShearBlockEvent
 type SheepDyeEvent = soulshale_events_api.SheepDyeEvent
 type ShootBowEvent = soulshale_events_api.ShootBowEvent
@@ -3617,5 +3618,36 @@ func wasm_import_changed_block_shape_event(arg0 int32, arg1 int32, arg2 int32, a
 func ChangedBlockShapeEvent(event soulshale_events_api.BlockShapeEvent) {
 
 	wasm_import_changed_block_shape_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int32(((event).World).Index), int32(((event).World).Generation), ((event).Pos).X, ((event).Pos).Y, ((event).Pos).Z, int32((event).State), int32((event).NewState), ((event).Source).X, ((event).Source).Y, ((event).Source).Z, int32((event).SourceState))
+
+}
+
+//go:wasmimport soulshale:guest/event-changes changed-server-log-event
+func wasm_import_changed_server_log_event(arg0 int32, arg1 int32, arg2 uintptr, arg3 uint32, arg4 int32)
+
+func ChangedServerLogEvent(event soulshale_events_api.ServerLogEvent) {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	slice := (event).Lines
+	length := uint32(len(slice))
+	result := witRuntime.Allocate(pinner, uintptr(length*(24+4*4)), 8)
+	for index, element := range slice {
+		base := unsafe.Add(result, index*(24+4*4))
+		*(*int32)(unsafe.Add(unsafe.Pointer(base), 0)) = int32((element).Level)
+		*(*int32)(unsafe.Add(unsafe.Pointer(base), 4)) = int32((element).Flags)
+		*(*int64)(unsafe.Add(unsafe.Pointer(base), 8)) = (element).Time
+		*(*int64)(unsafe.Add(unsafe.Pointer(base), 16)) = int64((element).Seq)
+		utf8 := unsafe.Pointer(unsafe.StringData((element).Plugin))
+		pinner.Pin(utf8)
+		*(*uint32)(unsafe.Add(unsafe.Pointer(base), (24 + 1*4))) = uint32(uint32(len((element).Plugin)))
+		*(*uint32)(unsafe.Add(unsafe.Pointer(base), 24)) = uint32(uintptr(uintptr(utf8)))
+		utf80 := unsafe.Pointer(unsafe.StringData((element).Text))
+		pinner.Pin(utf80)
+		*(*uint32)(unsafe.Add(unsafe.Pointer(base), (24 + 3*4))) = uint32(uint32(len((element).Text)))
+		*(*uint32)(unsafe.Add(unsafe.Pointer(base), (24 + 2*4))) = uint32(uintptr(uintptr(utf80)))
+
+	}
+
+	wasm_import_changed_server_log_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), uintptr(result), length, int32((event).Dropped))
 
 }

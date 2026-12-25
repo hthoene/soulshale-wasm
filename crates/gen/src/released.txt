@@ -1987,3 +1987,11 @@ func soulshale:guest/later-fields/set-player-text-event-timestamp func(value: s6
 func soulshale:guest/later-fields/player-text-event-salt func() -> result<s64, error>
 func soulshale:guest/later-fields/set-player-text-event-salt func(value: s64) -> result<_, error>
 record soulshale:events/block-shape-event header: event-header, world: world-handle, pos: block-pos, state: u32, new-state: u32, source: block-pos, source-state: u32
+event server-log-event
+func soulshale:guest/callbacks/on-server-log-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/event-changes/changed-server-log-event func(event: server-log-event)
+func soulshale:guest/later-fields/server-command-event-typed func() -> result<u32, error>
+func soulshale:guest/later-fields/command-fn-invocation-sender-typed func() -> result<u32, error>
+func soulshale:guest/later-fields/suggest-fn-request-sender-typed func() -> result<u32, error>
+record soulshale:events/log-line level: u32, flags: u32, time: s64, seq: u64, plugin: string, text: string
+record soulshale:events/server-log-event header: event-header, lines: list<log-line>, dropped: u32

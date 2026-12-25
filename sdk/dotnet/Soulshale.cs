@@ -134,6 +134,24 @@ namespace Soulshale
 
         /// <summary>Sends a text to who runs the command: a player gets a chat message, the
         /// console a log line.</summary>
+        /// <summary>Whether the line was typed at the server console: false for everything else that
+        /// runs as the console, such as RCON, scheduled tasks, functions and other plugins, and on a
+        /// server that does not tell. Only while the command runs.</summary>
+        public bool TypedAtConsole
+        {
+            get
+            {
+                try
+                {
+                    return Plugin.Call(() => GuestLaterFields.CommandFnInvocationSenderTyped()) == Abi.Typed.Yes;
+                }
+                catch (SoulshaleException)
+                {
+                    return false;
+                }
+            }
+        }
+
         public void Reply(CoreTypes.Text text)
         {
             if (Player is { } player)

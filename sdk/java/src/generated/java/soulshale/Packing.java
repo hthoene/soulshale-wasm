@@ -2151,6 +2151,23 @@ final class Packing {
             || a.pitch != b.pitch;
     }
 
+    static soulshale.wit.EventsApi.LogLine unpackLogLine(Reader r) {
+        int f0 = r.s32();
+        int f1 = r.s32();
+        long f2 = r.s64();
+        long f3 = r.u64();
+        String f4 = r.str();
+        String f5 = r.str();
+        return new soulshale.wit.EventsApi.LogLine(f0, f1, f2, f3, f4, f5);
+    }
+
+    static boolean changedLogLine(soulshale.wit.EventsApi.LogLine a, soulshale.wit.EventsApi.LogLine b) {
+        return a.level != b.level
+            || a.flags != b.flags
+            || a.time != b.time
+            || a.seq != b.seq;
+    }
+
     static soulshale.wit.EventsApi.LoginEvent unpackLoginEvent(Reader r) {
         soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
         soulshale.wit.CoreTypes.Uuid f1 = unpackUuid(r);
@@ -3257,6 +3274,23 @@ final class Packing {
             || a.faviconOut != b.faviconOut
             || a.versionOut != b.versionOut
             || a.protocol != b.protocol;
+    }
+
+    static soulshale.wit.EventsApi.ServerLogEvent unpackServerLogEvent(Reader r) {
+        soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
+        int nf1 = r.count();
+        java.util.ArrayList<soulshale.wit.EventsApi.LogLine> f1 = new java.util.ArrayList<>(nf1);
+        for (int i = 0; i < nf1; i++) {
+            f1.add(unpackLogLine(r));
+        }
+        int f2 = r.s32();
+        return new soulshale.wit.EventsApi.ServerLogEvent(f0, f1, f2);
+    }
+
+    static boolean changedServerLogEvent(soulshale.wit.EventsApi.ServerLogEvent a, soulshale.wit.EventsApi.ServerLogEvent b) {
+        return changedEventHeader(a.header, b.header)
+            || EventSupport.changedList(a.lines, b.lines, (x, y) -> changedLogLine(x, y))
+            || a.dropped != b.dropped;
     }
 
     static soulshale.wit.EventsApi.ShearBlockEvent unpackShearBlockEvent(Reader r) {

@@ -2049,6 +2049,8 @@ public final class Abi {
         public static final int WHITELIST_TOGGLE = 2575;
         /** {@code event::WHITELIST_CHANGE} */
         public static final int WHITELIST_CHANGE = 2576;
+        /** {@code event::SERVER_LOG} */
+        public static final int SERVER_LOG = 2577;
         /** {@code event::FIRST_CUSTOM} */
         public static final int FIRST_CUSTOM = 65536;
     }
@@ -2799,6 +2801,32 @@ public final class Abi {
         public static final int SPAM = 8;
         /** {@code kick_cause::FLYING_VEHICLE} */
         public static final int FLYING_VEHICLE = 9;
+        /** {@code kick_cause::TIMEOUT} */
+        public static final int TIMEOUT = 10;
+        /** {@code kick_cause::RESOURCE_PACK} */
+        public static final int RESOURCE_PACK = 11;
+        /** {@code kick_cause::DUPLICATE_LOGIN} */
+        public static final int DUPLICATE_LOGIN = 12;
+        /** {@code kick_cause::INVALID_PLAYER_MOVEMENT} */
+        public static final int INVALID_PLAYER_MOVEMENT = 13;
+        /** {@code kick_cause::INVALID_VEHICLE_MOVEMENT} */
+        public static final int INVALID_VEHICLE_MOVEMENT = 14;
+        /** {@code kick_cause::ILLEGAL_ACTION} */
+        public static final int ILLEGAL_ACTION = 15;
+        /** {@code kick_cause::ILLEGAL_CHARACTERS} */
+        public static final int ILLEGAL_CHARACTERS = 16;
+        /** {@code kick_cause::CHAT_VALIDATION} */
+        public static final int CHAT_VALIDATION = 17;
+        /** {@code kick_cause::EXPIRED_PUBLIC_KEY} */
+        public static final int EXPIRED_PUBLIC_KEY = 18;
+        /** {@code kick_cause::INVALID_PUBLIC_KEY} */
+        public static final int INVALID_PUBLIC_KEY = 19;
+        /** {@code kick_cause::INVALID_COOKIE} */
+        public static final int INVALID_COOKIE = 20;
+        /** {@code kick_cause::INVALID_PAYLOAD} */
+        public static final int INVALID_PAYLOAD = 21;
+        /** {@code kick_cause::TOO_MANY_PENDING_CHATS} */
+        public static final int TOO_MANY_PENDING_CHATS = 22;
     }
 
     /** The constants {@code knockback_cause::…}. */
@@ -2881,6 +2909,19 @@ public final class Abi {
         public static final int MAX_CALL_DEPTH = 8;
         /** {@code limits::MAX_SNBT} */
         public static final int MAX_SNBT = 2097152;
+    }
+
+    /** The constants {@code log_flag::…}. */
+    public static final class LogFlag {
+        private LogFlag() {
+        }
+
+        /** {@code log_flag::COMMAND} */
+        public static final int COMMAND = 1;
+        /** {@code log_flag::ADDRESS} */
+        public static final int ADDRESS = 2;
+        /** {@code log_flag::CUT} */
+        public static final int CUT = 4;
     }
 
     /** The constants {@code log_level::…}. */
@@ -5154,6 +5195,19 @@ public final class Abi {
         public static final int CHANGED = 10;
         /** {@code trim_keep::MISSING} */
         public static final int MISSING = 11;
+    }
+
+    /** The constants {@code typed::…}. */
+    public static final class Typed {
+        private Typed() {
+        }
+
+        /** {@code typed::UNKNOWN} */
+        public static final int UNKNOWN = 0;
+        /** {@code typed::YES} */
+        public static final int YES = 1;
+        /** {@code typed::NO} */
+        public static final int NO = 2;
     }
 
     /** The constants {@code unleash_reason::…}. */

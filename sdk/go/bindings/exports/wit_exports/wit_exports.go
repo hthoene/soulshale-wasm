@@ -6,13 +6,13 @@
 //     soulshale:ai@2.3.0
 //     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:events@2.94.0
+//     soulshale:events@2.96.0
 //     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.16.0
 //     soulshale:players@2.35.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.16.0
+//     soulshale:commands@2.17.0
 //     soulshale:data@2.13.0
 //     soulshale:entities@2.38.0
 //     soulshale:fakeplayers@2.1.0
@@ -3022,6 +3022,16 @@ func wasm_export_soulshale_guest_callbacks_on_world_snapshot_event(arg0 int32, a
 func wasm_export_soulshale_guest_callbacks_on_block_shape_event(arg0 int32, arg1 int64, arg2 int32, arg3 int32, arg4 int32, arg5 int32, arg6 int32, arg7 int32, arg8 int32, arg9 int32, arg10 int32, arg11 int32, arg12 int32, arg13 int32, arg14 int32) int32 {
 
 	result := export_soulshale_guest_callbacks.OnBlockShapeEvent(uint32(arg0), uint64(arg1), soulshale_events_api.BlockShapeEvent{Header: soulshale_core_types.EventHeader{Kind: uint32(arg2), Cancelled: uint32(arg3)}, World: soulshale_core_types.WorldHandle{Index: uint32(arg4), Generation: uint32(arg5)}, Pos: soulshale_core_types.BlockPos{X: arg6, Y: arg7, Z: arg8}, State: uint32(arg9), NewState: uint32(arg10), Source: soulshale_core_types.BlockPos{X: arg11, Y: arg12, Z: arg13}, SourceState: uint32(arg14)})
+	return result
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#on-server-log-event
+func wasm_export_soulshale_guest_callbacks_on_server_log_event(arg0 int32, arg1 int64, arg2 uintptr, arg3 uint32) int32 {
+
+	value := unsafe.Slice((*uint8)(unsafe.Pointer(arg2)), arg3)
+	witRuntime.Unpin()
+	result := export_soulshale_guest_callbacks.OnServerLogEvent(uint32(arg0), uint64(arg1), value)
 	return result
 
 }

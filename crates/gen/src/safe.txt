@@ -165,3 +165,4 @@ soulshale.translations: find plain vanilla
 later: AccessEntry.created AccessEntry.expires AccessEntry.source BackupEvent.reason
 later: DifficultyEvent.program GameRuleEvent.program Recipe.incomplete WorldCreate.generator_settings
 later: PlayerTextEvent.salt PlayerTextEvent.signature PlayerTextEvent.timestamp
+later: Sender.typed ServerCommandEvent.typed

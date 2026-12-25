@@ -31,12 +31,20 @@ impl Reply {
     /// # Safety
     /// `sender` is null or valid during the call.
     pub unsafe fn of(sender: *const Sender) -> Reply {
-        // SAFETY: the caller's promise.
-        match unsafe { sender.as_ref() } {
-            Some(s) if s.size as usize >= size_of::<Sender>() && s.kind == sender::PLAYER => {
-                Reply::Player(s.entity)
+        // The record grows at its end: an older server's has the kind and the player too.
+        const NEEDED: usize = core::mem::offset_of!(Sender, entity) + size_of::<Uuid>();
+        if sender.is_null() {
+            return Reply::Console;
+        }
+        // SAFETY: the caller's promise; the record opens with its size, and what is read lies in it.
+        unsafe {
+            if (&raw const (*sender).size).read() as usize >= NEEDED
+                && (&raw const (*sender).kind).read() == sender::PLAYER
+            {
+                Reply::Player((&raw const (*sender).entity).read())
+            } else {
+                Reply::Console
             }
-            _ => Reply::Console,
         }
     }
 

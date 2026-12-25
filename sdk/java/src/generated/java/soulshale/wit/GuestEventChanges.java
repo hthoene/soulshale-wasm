@@ -4662,4 +4662,44 @@ public final class GuestEventChanges {
             soulshale.internal.Canon.release(m);
         }
     }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/event-changes", name = "changed-server-log-event")
+    private static native void changedServerLogEvent$(int p0, int p1, int p2, int p3, int p4);
+
+    /**
+     * The changed `server-log-event` of the running event.
+     */
+    public static void changedServerLogEvent(soulshale.wit.EventsApi.ServerLogEvent event) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            java.util.List<soulshale.wit.EventsApi.LogLine> t2 = event.lines;
+            int t3 = t2 == null ? 0 : t2.size();
+            int t1 = soulshale.internal.Canon.alloc(t3 * 40, 8);
+            for (int t4 = 0; t4 < t3; t4++) {
+                soulshale.wit.EventsApi.LogLine t5 = t2.get(t4);
+                int t6 = t1 + t4 * 40;
+                int t7 = t6 + 0;
+                org.teavm.interop.Address.fromInt(t7).putInt(t5.level);
+                int t8 = t6 + 4;
+                org.teavm.interop.Address.fromInt(t8).putInt(t5.flags);
+                int t9 = t6 + 8;
+                org.teavm.interop.Address.fromInt(t9).putLong(t5.time);
+                int t10 = t6 + 16;
+                org.teavm.interop.Address.fromInt(t10).putLong(t5.seq);
+                int t11 = t6 + 24;
+                int t12 = soulshale.internal.Canon.string(t5.plugin);
+                org.teavm.interop.Address.fromInt(t11).putInt(t12);
+                org.teavm.interop.Address.fromInt(t11 + 4).putInt(soulshale.internal.Canon.length);
+                int t13 = t6 + 32;
+                int t14 = soulshale.internal.Canon.string(t5.text);
+                org.teavm.interop.Address.fromInt(t13).putInt(t14);
+                org.teavm.interop.Address.fromInt(t13 + 4).putInt(soulshale.internal.Canon.length);
+            }
+            soulshale.internal.Canon.length = t3;
+            int t15 = soulshale.internal.Canon.length;
+            changedServerLogEvent$(event.header.kind, event.header.cancelled, t1, t15, event.dropped);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
 }

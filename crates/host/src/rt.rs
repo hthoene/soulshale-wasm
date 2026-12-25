@@ -959,6 +959,22 @@ pub fn param_record<N>(cx: &Cx<'_>, param: u32) -> Result<*mut N, Fail> {
     Ok(record.0.cast_mut().cast())
 }
 
+/// The record behind a pointer in the record a callback got, when it is as long as `N`: a record
+/// that grows opens with its size.
+///
+/// # Safety
+/// `p` is null or points to a record of the host, valid during the callback.
+pub unsafe fn pointed<N>(p: *const N) -> Result<*const N, Fail> {
+    if p.is_null() {
+        return Err(Fail::invalid("a null pointer"));
+    }
+    // SAFETY: the caller's promise.
+    if unsafe { *p.cast::<u32>() } < soulshale_abi::size_of::<N>() {
+        return Err(Fail::unsupported("a field this server does not have"));
+    }
+    Ok(p)
+}
+
 /// Writes back a record a handler changed (`event-changes`): only into the running event,
 /// and only a record of its type.
 pub fn changed<W: Convert>(cx: &mut Cx<'_>, record: u32, w: &W) -> Result<(), Fail> {

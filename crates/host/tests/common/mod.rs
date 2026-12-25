@@ -908,6 +908,34 @@ pub fn player_command(line: &str) -> Option<String> {
     new
 }
 
+/// The console got `lines` (flags and text) and `dropped` more that did not fit.
+#[allow(dead_code, reason = "not every test binary uses it")]
+pub fn console_lines(lines: &[(u32, &str)], dropped: u32) {
+    use soulshale_abi::events::{LogLine, ServerLogEvent};
+    let lines: Vec<LogLine> = (1..)
+        .zip(lines)
+        .map(|(seq, (flags, text))| LogLine {
+            size: soulshale_abi::size_of::<LogLine>(),
+            level: soulshale_abi::log_level::INFO,
+            flags: *flags,
+            time: 0,
+            seq,
+            plugin: Str::EMPTY,
+            text: Str::new(text),
+        })
+        .collect();
+    let mut e = ServerLogEvent {
+        header: EventHeader {
+            size: soulshale_abi::size_of::<ServerLogEvent>(),
+            kind: event::SERVER_LOG,
+            cancelled: 0,
+        },
+        lines: Items::new(&lines),
+        dropped,
+    };
+    fire(&raw mut e.header);
+}
+
 /// Somebody types the command `line` in the console: whether a handler cancelled it.
 pub fn server_command(line: &str) -> bool {
     let mut new = None;
@@ -923,6 +951,7 @@ pub fn server_command(line: &str) -> bool {
         sender: 0,
         address: Str::EMPTY,
         answer: 0,
+        typed: soulshale_abi::commands::typed::YES,
     };
     fire(&raw mut e.header);
     e.header.cancelled != 0
@@ -1555,6 +1584,20 @@ pub fn wasm_command(command: u32, args: &[(&str, &str)]) -> i32 {
 /// Runs the command numbered `command` of the first command tree `plugin` added, as a player
 /// (its replies land in `messages`), and answers its result.
 pub fn run_command(plugin: PluginId, command: u32, line: &str, args: &[(&str, &str)]) -> i32 {
+    let size = soulshale_abi::size_of::<Sender>();
+    let player = soulshale_abi::commands::sender::PLAYER;
+    let no = soulshale_abi::commands::typed::NO;
+    run_command_as((size, player, no), plugin, command, line, args)
+}
+
+/// [`run_command`] for a sender's record with this size, kind and `typed`.
+pub fn run_command_as(
+    (size, kind, typed): (u32, u32, u32),
+    plugin: PluginId,
+    command: u32,
+    line: &str,
+    args: &[(&str, &str)],
+) -> i32 {
     let cmd = host()
         .commands
         .iter()
@@ -1562,8 +1605,8 @@ pub fn run_command(plugin: PluginId, command: u32, line: &str, args: &[(&str, &s
         .cloned()
         .expect("the plugin added a command");
     let sender = Sender {
-        size: soulshale_abi::size_of::<Sender>(),
-        kind: soulshale_abi::commands::sender::PLAYER,
+        size,
+        kind,
         entity: Uuid::from_u128(7),
         world: WorldHandle {
             index: 0,
@@ -1575,6 +1618,7 @@ pub fn run_command(plugin: PluginId, command: u32, line: &str, args: &[(&str, &s
             z: 0.0,
         },
         answer: 0,
+        typed,
     };
     execute(&cmd, global(), &raw const sender, command, line, args).1
 }
@@ -1648,6 +1692,7 @@ pub fn ask_suggestions(cmd: &Cmd, provider: u32, typed: &str) -> (Status, u32, b
             z: 0.0,
         },
         answer: 0,
+        typed: soulshale_abi::commands::typed::NO,
     };
     let (mut start, mut show_all) = (0u32, 0u32);
     let request = soulshale_abi::commands::SuggestRequest {

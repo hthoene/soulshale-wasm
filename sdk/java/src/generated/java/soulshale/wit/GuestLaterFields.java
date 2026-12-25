@@ -1488,6 +1488,36 @@ public final class GuestLaterFields {
         }
     }
 
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "server-command-event-typed")
+    private static native void serverCommandEventTyped$(int p0);
+
+    /**
+     * `typed` of the running event, a `server-command-event`.
+     * Since 1.95. Whether the line was typed at the server console, one of
+     * `typed`; read it only when the header's size covers it.
+     * Once a handler set a line, the later handlers and the command get `NO`.
+     */
+    public static int serverCommandEventTyped() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            serverCommandEventTyped$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return org.teavm.interop.Address.fromInt(t8).getInt();
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
     @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "entity-damage-event-last-hurt")
     private static native void entityDamageEventLastHurt$(int p0);
 
@@ -4279,6 +4309,37 @@ public final class GuestLaterFields {
         }
     }
 
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "command-fn-invocation-sender-typed")
+    private static native void commandFnInvocationSenderTyped$(int p0);
+
+    /**
+     * `typed` of the `sender` of `invocation` in the running `command-fn`.
+     * Since 1.17 (a smaller record has none). Whether the line was typed at the server
+     * console, one of `typed`. `Commands::run` ignores it: a plugin's line is never
+     * typed. It holds against operators and against plugins that use this interface; a
+     * native plugin runs in the server's process and can get around it.
+     */
+    public static int commandFnInvocationSenderTyped() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            commandFnInvocationSenderTyped$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return org.teavm.interop.Address.fromInt(t8).getInt();
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
     @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "density-create-fn-world-uid")
     private static native void densityCreateFnWorldUid$(int p0);
 
@@ -4483,6 +4544,37 @@ public final class GuestLaterFields {
                 soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
                 throw new soulshale.SoulshaleException(t7.code, t7.message);
             }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "suggest-fn-request-sender-typed")
+    private static native void suggestFnRequestSenderTyped$(int p0);
+
+    /**
+     * `typed` of the `sender` of `request` in the running `suggest-fn`.
+     * Since 1.17 (a smaller record has none). Whether the line was typed at the server
+     * console, one of `typed`. `Commands::run` ignores it: a plugin's line is never
+     * typed. It holds against operators and against plugins that use this interface; a
+     * native plugin runs in the server's process and can get around it.
+     */
+    public static int suggestFnRequestSenderTyped() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            suggestFnRequestSenderTyped$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return org.teavm.interop.Address.fromInt(t8).getInt();
         } finally {
             soulshale.internal.Canon.release(m);
         }

@@ -289,6 +289,7 @@ package soulshale.wit;
  * - `event::HANDLERS_CHANGED = 2574`
  * - `event::WHITELIST_TOGGLE = 2575`
  * - `event::WHITELIST_CHANGE = 2576`
+ * - `event::SERVER_LOG = 2577`
  * - `event::FIRST_CUSTOM = 65536`
  * - `subscribe_flag::IGNORE_CANCELLED = 1`
  * - `subscribe_flag::NESTED = 2`
@@ -312,6 +313,19 @@ package soulshale.wit;
  * - `kick_cause::FLYING = 7`
  * - `kick_cause::SPAM = 8`
  * - `kick_cause::FLYING_VEHICLE = 9`
+ * - `kick_cause::TIMEOUT = 10`
+ * - `kick_cause::RESOURCE_PACK = 11`
+ * - `kick_cause::DUPLICATE_LOGIN = 12`
+ * - `kick_cause::INVALID_PLAYER_MOVEMENT = 13`
+ * - `kick_cause::INVALID_VEHICLE_MOVEMENT = 14`
+ * - `kick_cause::ILLEGAL_ACTION = 15`
+ * - `kick_cause::ILLEGAL_CHARACTERS = 16`
+ * - `kick_cause::CHAT_VALIDATION = 17`
+ * - `kick_cause::EXPIRED_PUBLIC_KEY = 18`
+ * - `kick_cause::INVALID_PUBLIC_KEY = 19`
+ * - `kick_cause::INVALID_COOKIE = 20`
+ * - `kick_cause::INVALID_PAYLOAD = 21`
+ * - `kick_cause::TOO_MANY_PENDING_CHATS = 22`
  * - `spawn_change_cause::OTHER = 0`
  * - `spawn_change_cause::BED = 1`
  * - `spawn_change_cause::RESPAWN_ANCHOR = 2`
@@ -704,6 +718,9 @@ package soulshale.wit;
  * - `command_sender::RCON = 1`
  * - `reload_cause::COMMAND = 0`
  * - `reload_cause::PLUGIN = 1`
+ * - `log_flag::COMMAND = 1`
+ * - `log_flag::ADDRESS = 2`
+ * - `log_flag::CUT = 4`
  */
 public final class EventsApi {
     private EventsApi() {
@@ -5470,7 +5487,7 @@ public final class EventsApi {
      */
     public static final class KickEvent {
         /**
-         * Header; cancellable.
+         * Header; cancellable, except where `kick_cause` says otherwise.
          */
         public soulshale.wit.CoreTypes.EventHeader header;
         /**
@@ -5723,6 +5740,53 @@ public final class EventsApi {
             this.header = header;
             this.player = player;
             this.locale = locale;
+        }
+    }
+
+    /**
+     * A console line of `ServerLogEvent::lines`. Since 1.96.
+     */
+    public static final class LogLine {
+        /**
+         * One of `log_level`.
+         */
+        public int level;
+        /**
+         * Bits of `log_flag`.
+         */
+        public int flags;
+        /**
+         * When it was logged, in milliseconds since 1970 (UTC).
+         */
+        public long time;
+        /**
+         * Counts the lines while a handler is armed. A gap means lines this plugin does not
+         * get: they did not fit, or are its own.
+         */
+        public long seq;
+        /**
+         * The id of the plugin that logged it, empty for the server. The lines of Java
+         * plugins come from `openbukkit`, with `[Name]` in the text.
+         */
+        public String plugin;
+        /**
+         * The text as the console shows it, without time, thread, level, `[id]` and colours;
+         * may hold line breaks.
+         */
+        public String text;
+
+        /** A record of zero values. */
+        public LogLine() {
+        }
+
+        /** A record of these values. */
+        public LogLine(int level, int flags, long time, long seq, String plugin, String text) {
+            this.level = level;
+            this.flags = flags;
+            this.time = time;
+            this.seq = seq;
+            this.plugin = plugin;
+            this.text = text;
         }
     }
 
@@ -8347,6 +8411,36 @@ public final class EventsApi {
     }
 
     /**
+     * `SERVER_LOG`. Since 1.96.
+     */
+    public static final class ServerLogEvent {
+        /**
+         * Header (not cancellable).
+         */
+        public soulshale.wit.CoreTypes.EventHeader header;
+        /**
+         * The lines since the last batch, the oldest first, `size` bytes apart. A line may
+         * arrive before it is in `logs/latest.log`.
+         */
+        public java.util.List<soulshale.wit.EventsApi.LogLine> lines;
+        /**
+         * How many lines for this plugin did not fit since its last batch.
+         */
+        public int dropped;
+
+        /** A record of zero values. */
+        public ServerLogEvent() {
+        }
+
+        /** A record of these values. */
+        public ServerLogEvent(soulshale.wit.CoreTypes.EventHeader header, java.util.List<soulshale.wit.EventsApi.LogLine> lines, int dropped) {
+            this.header = header;
+            this.lines = lines;
+            this.dropped = dropped;
+        }
+    }
+
+    /**
      * `PLAYER_SHEAR_BLOCK`.
      */
     public static final class ShearBlockEvent {
@@ -10016,7 +10110,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.94.0", name = "subscribe")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.96.0", name = "subscribe")
     private static native void subscribe$(int p0, int p1, int p2, int p3, int p4, long p5, int p6);
 
     /**
@@ -10047,7 +10141,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.94.0", name = "unsubscribe")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.96.0", name = "unsubscribe")
     private static native void unsubscribe$(long p0, int p1);
 
     /**
@@ -10072,7 +10166,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.94.0", name = "kind-of")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.96.0", name = "kind-of")
     private static native void kindOf$(int p0, int p1, int p2);
 
     /**
@@ -10102,7 +10196,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.94.0", name = "fire")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.96.0", name = "fire")
     private static native void fire$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -10138,7 +10232,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.94.0", name = "fired-kinds")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.96.0", name = "fired-kinds")
     private static native void firedKinds$(int p0);
 
     /**
@@ -10173,7 +10267,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.94.0", name = "take-stages")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.96.0", name = "take-stages")
     private static native void takeStages$(int p0, int p1);
 
     /**
@@ -10207,7 +10301,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.94.0", name = "fire-voice")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.96.0", name = "fire-voice")
     private static native void fireVoice$(int p0, long p1, long p2, int p3, int p4);
 
     /**
@@ -10239,7 +10333,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.94.0", name = "set-armed")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.96.0", name = "set-armed")
     private static native void setArmed$(long p0, int p1, int p2);
 
     /**
@@ -10270,7 +10364,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.94.0", name = "publish")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.96.0", name = "publish")
     private static native void publish$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -10309,7 +10403,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.94.0", name = "has-handlers")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.96.0", name = "has-handlers")
     private static native void hasHandlers$(int p0, int p1);
 
     /**

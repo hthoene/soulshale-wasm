@@ -428,6 +428,7 @@ const EventPluginApiRemoved uint32 = 2573
 const EventHandlersChanged uint32 = 2574
 const EventWhitelistToggle uint32 = 2575
 const EventWhitelistChange uint32 = 2576
+const EventServerLog uint32 = 2577
 const EventFirstCustom uint32 = 65536
 const SubscribeFlagIgnoreCancelled uint32 = 1
 const SubscribeFlagNested uint32 = 2
@@ -451,6 +452,19 @@ const KickCauseIdling uint32 = 6
 const KickCauseFlying uint32 = 7
 const KickCauseSpam uint32 = 8
 const KickCauseFlyingVehicle uint32 = 9
+const KickCauseTimeout uint32 = 10
+const KickCauseResourcePack uint32 = 11
+const KickCauseDuplicateLogin uint32 = 12
+const KickCauseInvalidPlayerMovement uint32 = 13
+const KickCauseInvalidVehicleMovement uint32 = 14
+const KickCauseIllegalAction uint32 = 15
+const KickCauseIllegalCharacters uint32 = 16
+const KickCauseChatValidation uint32 = 17
+const KickCauseExpiredPublicKey uint32 = 18
+const KickCauseInvalidPublicKey uint32 = 19
+const KickCauseInvalidCookie uint32 = 20
+const KickCauseInvalidPayload uint32 = 21
+const KickCauseTooManyPendingChats uint32 = 22
 const SpawnChangeCauseOther uint32 = 0
 const SpawnChangeCauseBed uint32 = 1
 const SpawnChangeCauseRespawnAnchor uint32 = 2
@@ -843,6 +857,9 @@ const CommandSenderConsole uint32 = 0
 const CommandSenderRcon uint32 = 1
 const ReloadCauseCommand uint32 = 0
 const ReloadCausePlugin uint32 = 1
+const LogFlagCommand uint32 = 1
+const LogFlagAddress uint32 = 2
+const LogFlagCut uint32 = 4
 const NodeLiteral uint32 = 0
 const NodeArgument uint32 = 1
 const NodeIndexRoot uint32 = 4294967295
@@ -897,6 +914,9 @@ const SenderPlayer uint32 = 1
 const SenderCommandBlock uint32 = 2
 const SenderEntity uint32 = 3
 const SenderProgram uint32 = 4
+const TypedUnknown uint32 = 0
+const TypedYes uint32 = 1
+const TypedNo uint32 = 2
 const PermissionDeny uint32 = 0
 const PermissionAllow uint32 = 1
 const PermissionUndefined uint32 = 2
@@ -3197,6 +3217,11 @@ func OnWhitelistChange(h func(e *soulshale_events_api.WhitelistChangeEvent) erro
 	return subscribe(EventWhitelistChange, packed(unpackWhitelistChangeEvent, changedWhitelistChangeEvent, soulshale_guest_event_changes.ChangedWhitelistChangeEvent, h), opts)
 }
 
+// OnServerLog subscribes h to the events of `event::SERVER_LOG`.
+func OnServerLog(h func(e *soulshale_events_api.ServerLogEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventServerLog, packed(unpackServerLogEvent, changedServerLogEvent, soulshale_guest_event_changes.ChangedServerLogEvent, h), opts)
+}
+
 // OnResourcesReloaded subscribes h to the events of `event::RESOURCES_RELOADED`.
 func OnResourcesReloaded(h func(e *soulshale_events_api.ReloadEvent) error, opts ...SubscribeOption) (uint64, error) {
 	return subscribe(EventResourcesReloaded, plain(changedReloadEvent, soulshale_guest_event_changes.ChangedReloadEvent, h), opts)
@@ -5347,6 +5372,23 @@ func changedLocationRecord(a, b *soulshale_core_types.LocationRecord) bool {
 		a.Pitch != b.Pitch
 }
 
+func unpackLogLine(r *reader) (v soulshale_events_api.LogLine) {
+	v.Level = r.u32()
+	v.Flags = r.u32()
+	v.Time = r.i64()
+	v.Seq = r.u64()
+	v.Plugin = r.str()
+	v.Text = r.str()
+	return
+}
+
+func changedLogLine(a, b *soulshale_events_api.LogLine) bool {
+	return a.Level != b.Level ||
+		a.Flags != b.Flags ||
+		a.Time != b.Time ||
+		a.Seq != b.Seq
+}
+
 func unpackLoginEvent(r *reader) (v soulshale_events_api.LoginEvent) {
 	v.Header = unpackEventHeader(r)
 	v.Player = unpackUuid(r)
@@ -6444,6 +6486,22 @@ func changedServerListPingEvent(a, b *soulshale_events_api.ServerListPingEvent) 
 		a.FaviconOut != b.FaviconOut ||
 		a.VersionOut != b.VersionOut ||
 		a.Protocol != b.Protocol
+}
+
+func unpackServerLogEvent(r *reader) (v soulshale_events_api.ServerLogEvent) {
+	v.Header = unpackEventHeader(r)
+	v.Lines = make([]soulshale_events_api.LogLine, r.count())
+	for i1 := range v.Lines {
+		v.Lines[i1] = unpackLogLine(r)
+	}
+	v.Dropped = r.u32()
+	return
+}
+
+func changedServerLogEvent(a, b *soulshale_events_api.ServerLogEvent) bool {
+	return changedEventHeader(&a.Header, &b.Header) ||
+		changedList(len(a.Lines), len(b.Lines), func(i int) bool { return changedLogLine(&a.Lines[i], &b.Lines[i]) }) ||
+		a.Dropped != b.Dropped
 }
 
 func unpackShearBlockEvent(r *reader) (v soulshale_events_api.ShearBlockEvent) {

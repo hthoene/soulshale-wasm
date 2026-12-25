@@ -7,9 +7,11 @@ use core::sync::atomic::{AtomicU8, Ordering};
 use std::sync::PoisonError;
 
 use soulshale_abi::events::event::{self, BEDROCK_FORM_RESPONSE, GAMEPLAY_ACTION};
-use soulshale_abi::events::{ActionEvent, FormResponseEvent, subscribe_flag};
+use soulshale_abi::events::{
+    ActionEvent, FormResponseEvent, LogLine, ServerLogEvent, log_flag, subscribe_flag,
+};
 use soulshale_abi::network::{PacketEvent, packet_direction, packet_state};
-use soulshale_abi::{Bytes, EventHeader, PluginId, Str, status};
+use soulshale_abi::{Bytes, EventHeader, Items, PluginId, Str, status};
 use soulshale_wasm_manifest::called;
 
 use crate::glue::{
@@ -410,6 +412,85 @@ pub fn delivered(state: &State, kind: u32, event: *const EventHeader) -> bool {
     let answer = unsafe { event.cast::<FormResponseEvent>().as_ref() };
     let guest = state.guest.upgrade();
     answer.is_some_and(|a| guest.is_some_and(|g| g.has_form(a.form)))
+}
+
+/// Whether a console line is about the layer's own command, which no guest sees ([`own_line`]).
+fn names_own_command(line: &LogLine) -> bool {
+    if line.flags & log_flag::COMMAND == 0 {
+        return false;
+    }
+    // SAFETY: the host's string, valid for the callback.
+    let text = String::from_utf8_lossy(unsafe { line.text.as_bytes() });
+    text.split_once(" issued server command: /")
+        .is_some_and(|(_, command)| own_command(command))
+}
+
+/// The console lines of an event that the guest may read.
+pub enum OpenLines {
+    /// All of them, or the event has none.
+    All,
+    /// Some: the event with only those.
+    Some(Box<SomeLines>),
+    /// None of them, and none is counted as missing: the handler is not called.
+    Nothing,
+}
+
+/// A `SERVER_LOG` with only some of its lines.
+pub struct SomeLines {
+    event: ServerLogEvent,
+    lines: Vec<LogLine>,
+}
+
+impl SomeLines {
+    /// The event, valid while this lives and stays in its place.
+    pub fn event(&mut self) -> *mut EventHeader {
+        self.event.lines = Items::new(&self.lines);
+        (&raw mut self.event).cast()
+    }
+}
+
+/// Leaves out what the guest may not read of a `SERVER_LOG`: lines about issued commands without
+/// `commands.watch`, lines with an IP address without `players.addresses`.
+pub fn open_lines(state: &State, kind: u32, event: *const EventHeader) -> OpenLines {
+    if kind != event::SERVER_LOG {
+        return OpenLines::All;
+    }
+    // SAFETY: the record of the running event, of the kind its header names; the header says how
+    // long it is.
+    let record = unsafe {
+        if ((*event).size as usize) < size_of::<ServerLogEvent>() {
+            // The dispatch refuses it.
+            return OpenLines::All;
+        }
+        *event.cast::<ServerLogEvent>()
+    };
+    // SAFETY: the host's lines, valid for the callback.
+    let lines = || unsafe { crate::rt::records(record.lines.ptr, record.lines.len) };
+    let closed = |flag: u32, capability, what: &str| {
+        let some = lines().any(|l| l.flags & flag != 0);
+        if some && require(state, capability, what).is_err() {
+            flag
+        } else {
+            0
+        }
+    };
+    let commands = "getting the console's lines about commands";
+    let addresses = "getting the console's lines with an address";
+    let hidden = closed(log_flag::COMMAND, COMMANDS_WATCH, commands)
+        | closed(log_flag::ADDRESS, "players.addresses", addresses);
+    let open = |l: &&LogLine| l.flags & hidden == 0 && !names_own_command(l);
+    if lines().all(|l| open(&l)) {
+        return OpenLines::All;
+    }
+    let size = soulshale_abi::size_of::<LogLine>();
+    let open = lines().filter(open);
+    let lines: Vec<LogLine> = open.map(|l| LogLine { size, ..*l }).collect();
+    if lines.is_empty() && record.dropped == 0 {
+        return OpenLines::Nothing;
+    }
+    let mut event = record;
+    event.header.size = soulshale_abi::size_of::<ServerLogEvent>();
+    OpenLines::Some(Box::new(SomeLines { event, lines }))
 }
 
 /// Notes a form the guest sent.

@@ -1287,3 +1287,8 @@ func OnWorldSnapshotEvent(callback uint32, _ uint64, p0 []uint8) int32 {
 func OnBlockShapeEvent(callback uint32, _ uint64, p0 soulshale_events_api.BlockShapeEvent) int32 {
 	return get(callback).(func(soulshale_events_api.BlockShapeEvent) int32)(p0)
 }
+
+// OnServerLogEvent is `on-server-log-event`.
+func OnServerLogEvent(callback uint32, _ uint64, p0 []uint8) int32 {
+	return get(callback).(func([]uint8) int32)(p0)
+}

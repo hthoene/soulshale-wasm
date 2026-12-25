@@ -722,7 +722,7 @@ fn event_changes(g: &Gen<'_>, out: &mut String) {
 fn events(g: &Gen<'_>, out: &mut String) {
     let _ = writeln!(
         out,
-        "/// Calls the guest's handler of the event's record.\nfn dispatch_event(e: &mut Entry<'_>, index: u32, user: u64, event: *mut soulshale_abi::EventHeader) -> Result<(), Fail> {{\n    let kind = unsafe {{ rt::deref(event) }}?.kind;\n    if !guard::delivered(e.state(), kind, event) {{ return Ok(()); }}\n    match kind {{"
+        "/// Calls the guest's handler of the event's record.\nfn dispatch_event(e: &mut Entry<'_>, index: u32, user: u64, event: *mut soulshale_abi::EventHeader) -> Result<(), Fail> {{\n    let kind = unsafe {{ rt::deref(event) }}?.kind;\n    if !guard::delivered(e.state(), kind, event) {{ return Ok(()); }}\n    let mut lines = guard::open_lines(e.state(), kind, event);\n    let event = match &mut lines {{\n        guard::OpenLines::All => event,\n        guard::OpenLines::Some(lines) => lines.event(),\n        guard::OpenLines::Nothing => return Ok(()),\n    }};\n    match kind {{"
     );
     for (record, r) in g.model.event_records.iter().enumerate() {
         let kinds: Vec<String> = g

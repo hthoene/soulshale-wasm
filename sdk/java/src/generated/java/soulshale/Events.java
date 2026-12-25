@@ -2799,6 +2799,16 @@ public final class Events {
         return EventSupport.subscribe(Abi.Event.WHITELIST_CHANGE, EventSupport.packed(Packing::unpackWhitelistChangeEvent, Packing::changedWhitelistChangeEvent, soulshale.wit.GuestEventChanges::changedWhitelistChangeEvent, handler), priority, flags);
     }
 
+    /** Subscribes {@code handler} to {@code event::SERVER_LOG} at the normal priority. */
+    public static long onServerLog(Handler<soulshale.wit.EventsApi.ServerLogEvent> handler) {
+        return onServerLog(handler, Abi.Priority.NORMAL, 0);
+    }
+
+    /** Subscribes {@code handler} to {@code event::SERVER_LOG} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
+    public static long onServerLog(Handler<soulshale.wit.EventsApi.ServerLogEvent> handler, int priority, int flags) {
+        return EventSupport.subscribe(Abi.Event.SERVER_LOG, EventSupport.packed(Packing::unpackServerLogEvent, Packing::changedServerLogEvent, soulshale.wit.GuestEventChanges::changedServerLogEvent, handler), priority, flags);
+    }
+
     /** Subscribes {@code handler} to {@code event::RESOURCES_RELOADED} at the normal priority. */
     public static long onResourcesReloaded(Handler<soulshale.wit.EventsApi.ReloadEvent> handler) {
         return onResourcesReloaded(handler, Abi.Priority.NORMAL, 0);

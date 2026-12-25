@@ -344,6 +344,23 @@ fn optional(load: &mut Load<Hostile>) -> Result<()> {
     }))
 }
 
+/// Reports what it gets of the console: its lines, and whether a command was typed there.
+fn console(load: &mut Load<Hostile>) -> Result<()> {
+    load.on::<event::ServerLog>().handle(|_, _, e| {
+        let texts: Vec<&str> = e.lines().map(|l| l.text()).collect();
+        report(&format!("lines {texts:?} dropped {}", e.dropped()));
+        Ok(())
+    })?;
+    load.on::<event::ServerCommand>().handle(|_, _, e| {
+        report(&format!("event {:?}", e.attended()));
+        Ok(())
+    })?;
+    load.command(Command::literal("who").executes(|_, _, inv| {
+        report(&format!("command {:?}", inv.attended()));
+        Ok(1)
+    }))
+}
+
 /// Uses fields the server added to its records after their release, as a native plugin does and
 /// through their own functions.
 fn later(load: &mut Load<Hostile>) -> Result<()> {
@@ -624,6 +641,7 @@ impl Plugin for Hostile {
             "powers" => powers(load)?,
             "packets" => packets()?,
             "optional" => optional(load)?,
+            "console" => console(load)?,
             "later" => later(load)?,
             "answers" => answers(load)?,
             "busy" => load.command(busy("busy", false))?,

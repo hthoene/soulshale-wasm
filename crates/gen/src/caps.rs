@@ -281,6 +281,9 @@ pub const GUARDED_EVENTS: &[(&str, &str)] = &[
     ("COMMAND_MESSAGE", COMMANDS_WATCH),
     ("TAB_COMPLETE", COMMANDS_WATCH),
     ("COOKIE_RESPONSE", COOKIES),
+    // What plugins and the server write may hold anything: names, places, errors with paths.
+    // Without the capabilities for commands and addresses the layer leaves such lines out.
+    ("SERVER_LOG", "server.log"),
 ];
 
 /// The events with a command line, and its field: no plugin gets those of the layer's own

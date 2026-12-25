@@ -5,6 +5,8 @@
 //! - In an event record: `login-event-handshake-host` in `soulshale:guest/later-fields` answers
 //!   the field of the running event, and `set-…` writes one a handler may change.
 //! - In a record a callback gets: `density-create-fn-world-uid`, likewise.
+//! - In a record that one points to: `command-fn-invocation-sender-typed`, only to read, and
+//!   `UNSUPPORTED` on a server whose record ends before it.
 //! - In the records a function lists: `info-with-uid` beside `info` lists the same records, each
 //!   with the fields added up to that one, all from one call of the server.
 //! - In the record a function takes: `open-menu-with-placeless` beside `open-menu` takes them as
@@ -24,6 +26,30 @@ use crate::wit;
 /// The most parameters of one callback whose records have later fields (`state::Frame::params`).
 const MAX_PARAMS: usize = 2;
 
+/// Later fields of event records a handler does not change, although it could in the server's
+/// record: what they say comes from the server alone.
+const READ_ONLY: &[(&str, &str)] = &[("ServerCommandEvent", "typed")];
+
+/// Later fields a function that takes the record ignores: it gets no variant with them.
+const IGNORED: &[(&str, &str)] = &[("Sender", "typed")];
+
+fn listed(list: &[(&str, &str)], record: &str, f: &Field) -> bool {
+    list.contains(&(record, f.name.as_str()))
+}
+
+/// The later fields a function that takes the record reads.
+fn taken(r: &Record) -> impl Iterator<Item = &Field> {
+    r.later().filter(|f| !listed(IGNORED, &r.name, f))
+}
+
+/// The records a record points to that have later fields, by the field that points there.
+fn pointed<'a>(model: &'a Model, r: &'a Record) -> impl Iterator<Item = (&'a Field, &'a Record)> {
+    r.fields.iter().filter_map(|f| match &f.ty {
+        Ty::Ptr(to) => Some((f, model.records.get(to)?)).filter(|(_, r)| r.later().count() != 0),
+        _ => None,
+    })
+}
+
 /// A later field of the record a running callback got.
 pub struct Later<'a> {
     /// The function that answers it.
@@ -40,6 +66,9 @@ pub struct Later<'a> {
     source: &'static str,
     /// The record's number there.
     number: usize,
+    /// The record it finds and its field that points to `record`, when that is not itself the
+    /// one.
+    via: Option<(&'a Record, &'a Field)>,
 }
 
 /// Whether a callback that may change the record may change a field of this type (as
@@ -61,20 +90,22 @@ pub fn of_event<'a>(model: &'a Model, record: &str) -> Vec<Later<'a>> {
         .map(|f| {
             let name = format!("{}-{}", kebab(&r.name), kebab(&f.name));
             Later {
-                set: writable(model, &f.ty).then(|| format!("set-{name}")),
+                set: (writable(model, &f.ty) && !listed(READ_ONLY, record, f))
+                    .then(|| format!("set-{name}")),
                 name,
                 record: r,
                 field: f,
                 what: "the running event".to_owned(),
                 source: "event_record",
                 number,
+                via: None,
             }
         })
         .collect()
 }
 
-/// The parameters of callbacks whose records have later fields: (callback, parameter), numbered
-/// by their place.
+/// The parameters of callbacks whose records, or those they point to, have later fields:
+/// (callback, parameter), numbered by their place.
 pub fn params(model: &Model) -> Vec<(&str, &str)> {
     let mut out = Vec::new();
     for c in model.callbacks.values() {
@@ -83,7 +114,7 @@ pub fn params(model: &Model) -> Vec<(&str, &str)> {
                 && model
                     .records
                     .get(r)
-                    .is_some_and(|r| r.later().next().is_some())
+                    .is_some_and(|r| r.later().count() + pointed(model, r).count() != 0)
             {
                 out.push((c.name.as_str(), p.name.as_str()));
             }
@@ -110,9 +141,12 @@ pub fn of_param<'a>(model: &'a Model, callback: &str, param: &str) -> Vec<Later<
     let Some(r) = model.records.get(name) else {
         return Vec::new();
     };
-    r.later()
+    let what = format!("`{param}` in the running `{}`", kebab(callback));
+    let base = format!("{}-{}", kebab(callback), kebab(param));
+    let mut out: Vec<Later<'a>> = r
+        .later()
         .map(|f| {
-            let name = format!("{}-{}-{}", kebab(callback), kebab(param), kebab(&f.name));
+            let name = format!("{base}-{}", kebab(&f.name));
             // What a slot points to is the callback's to change.
             let set =
                 matches!(f.ty, Ty::Slot(_)) || p.kind == CbKind::InOut && writable(model, &f.ty);
@@ -121,12 +155,26 @@ pub fn of_param<'a>(model: &'a Model, callback: &str, param: &str) -> Vec<Later<
                 name,
                 record: r,
                 field: f,
-                what: format!("`{param}` in the running `{}`", kebab(callback)),
+                what: what.clone(),
                 source: "param_record",
                 number,
+                via: None,
             }
         })
-        .collect()
+        .collect();
+    for (to, record) in pointed(model, r) {
+        out.extend(record.later().map(|f| Later {
+            name: format!("{base}-{}-{}", kebab(&to.name), kebab(&f.name)),
+            set: None,
+            record,
+            field: f,
+            what: format!("the `{}` of {what}", kebab(&to.name)),
+            source: "param_record",
+            number,
+            via: Some((r, to)),
+        }));
+    }
+    out
 }
 
 /// Every later field of the records callbacks get.
@@ -226,7 +274,7 @@ pub fn inputs<'a>(model: &'a Model, i: &'a Interface) -> Vec<LaterInput<'a>> {
 
 /// [`inputs`] of one function; the last one takes every later field.
 pub fn of_input<'a>(model: &'a Model, f: &'a Function) -> Vec<LaterInput<'a>> {
-    let grown = |p: &&Param| matches!(&p.ty, Ty::Record(r) if model.records.get(r).is_some_and(|r| r.later().next().is_some()));
+    let grown = |p: &&Param| matches!(&p.ty, Ty::Record(r) if model.records.get(r).is_some_and(|r| taken(r).next().is_some()));
     let mut params = f.params.iter().filter(grown);
     let (Some(param), None) = (params.next(), params.next()) else {
         return Vec::new();
@@ -237,7 +285,7 @@ pub fn of_input<'a>(model: &'a Model, f: &'a Function) -> Vec<LaterInput<'a>> {
     let Some(record) = model.records.get(name) else {
         return Vec::new();
     };
-    let fields: Vec<&Field> = record.later().collect();
+    let fields: Vec<&Field> = taken(record).collect();
     // One variant of a function: not one for its records and one for its list.
     let fits = param.kind == ParamKind::Value
         && param.pointer
@@ -265,7 +313,8 @@ pub fn of_input<'a>(model: &'a Model, f: &'a Function) -> Vec<LaterInput<'a>> {
 /// # Errors
 /// A later field without a function, or two functions of one name.
 pub fn check(model: &Model) -> Result<(), String> {
-    let grown = |t: &Ty| -> Option<String> {
+    // `skip`: later fields that do not count.
+    let grown_but = |t: &Ty, skip: &[(&str, &str)]| -> Option<String> {
         let mut names = Vec::new();
         t.records(&mut names);
         let mut seen = BTreeSet::new();
@@ -273,7 +322,7 @@ pub fn check(model: &Model) -> Result<(), String> {
             let Some(r) = model.records.get(&n).filter(|_| seen.insert(n)) else {
                 continue;
             };
-            if let Some(f) = r.later().next() {
+            if let Some(f) = r.later().find(|f| !listed(skip, &r.name, f)) {
                 return Some(format!("{}.{}", r.name, f.name));
             }
             for f in &r.fields {
@@ -282,11 +331,22 @@ pub fn check(model: &Model) -> Result<(), String> {
         }
         None
     };
+    let grown = |t: &Ty| grown_but(t, &[]);
     // What a record holds besides its own later fields.
     let inside = |t: &Ty| -> Option<String> {
         let Ty::Record(r) = t else { return grown(t) };
         let r = model.records.get(r)?;
         r.fields.iter().chain(&r.late).find_map(|f| grown(&f.ty))
+    };
+    // What a record a callback gets holds besides its own later fields and those of the records
+    // it points to.
+    let beyond = |t: &Ty| -> Option<String> {
+        let Ty::Record(r) = t else { return grown(t) };
+        let r = model.records.get(r)?;
+        r.fields.iter().chain(&r.late).find_map(|f| match &f.ty {
+            Ty::Ptr(to) => inside(&Ty::Record(to.clone())),
+            t => grown(t),
+        })
     };
     let lost = |field: String, at: &str| {
         Err(format!(
@@ -308,7 +368,7 @@ pub fn check(model: &Model) -> Result<(), String> {
     for c in model.callbacks.values() {
         for p in c.params.iter().filter(|p| p.kind != CbKind::Event) {
             let found = match p.kind {
-                CbKind::In | CbKind::InOut => inside(&p.ty),
+                CbKind::In | CbKind::InOut => beyond(&p.ty),
                 _ => grown(&p.ty),
             };
             if let Some(f) = found {
@@ -333,7 +393,7 @@ pub fn check(model: &Model) -> Result<(), String> {
             let input = of_input(model, f).pop().map(|l| l.param.name.as_str());
             let lacks = |p: &Param| match input {
                 Some(name) if name == p.name => inside(&p.ty),
-                _ => grown(&p.ty),
+                _ => grown_but(&p.ty, IGNORED),
             };
             if let Some(field) = f.params.iter().find_map(lacks) {
                 return lost(field, &at);
@@ -578,7 +638,13 @@ pub fn host(g: &Gen<'_>, out: &mut String) {
     );
     for f in all(g.model) {
         let ty = g.wit_ty(&f.field.ty);
-        let find = format!("rt::{}::<{}>(cx, {})?", f.source, f.record.native, f.number);
+        let got = f.via.map_or(f.record, |(r, _)| r);
+        let mut find = format!("rt::{}::<{}>(cx, {})?", f.source, got.native, f.number);
+        if let Some((_, to)) = f.via {
+            let to = raw_ident(&to.name);
+            // In the `unsafe` of the read below: such a field has no `set`.
+            find = format!("{{ let n = {find}; rt::pointed((*n).{to})? }}");
+        }
         let _ = writeln!(
             out,
             "    inst.func_wrap(\"{}\", |mut store: StoreContextMut<'_, State>, (): ()| -> wasmtime::Result<(Result<{ty}, Error>,)> {{\n        Ok((rt::later_call(&mut store, |cx| {{\n            let n = unsafe {{ &*{find} }};\n            Ok({})\n        }}),))\n    }})?;",
@@ -636,6 +702,18 @@ pub fn guest_fill(g: &Gen<'_>, out: &mut String, later: &[Later<'_>], n: &str) {
     for f in later {
         // The server changes what a slot of an event points to during the call; a copy would not.
         if matches!(f.field.ty, Ty::Slot(_)) && f.set.is_none() {
+            continue;
+        }
+        // The record it points to is kept for the call, so a changed copy takes its place.
+        if let Some((_, to)) = f.via {
+            let _ = writeln!(
+                out,
+                "            if let Ok(v) = w::guest::later_fields::{}() {{ let v = unsafe {{ &*cx.keep_out(v) }}; let mut r = unsafe {{ *{n}.{to} }}; r.{} = {}; {n}.{to} = cx.keep_out(r); }}",
+                rust_snake(&f.name),
+                raw_ident(&f.field.name),
+                g.to_native(&f.field.ty, "v"),
+                to = raw_ident(&to.name),
+            );
             continue;
         }
         let _ = writeln!(
