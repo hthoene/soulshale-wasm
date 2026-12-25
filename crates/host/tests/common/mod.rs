@@ -640,6 +640,29 @@ static EVENTS: soulshale_abi::events::Events = soulshale_abi::events::Events {
     ..fake::f_events::TABLE
 };
 
+/// Fires the event `record` starts to the handlers of `plugin`, as the server does.
+pub fn fire_to<E>(plugin: PluginId, ctx: Ctx, record: &mut E) {
+    let header: *mut EventHeader = core::ptr::from_mut(record).cast();
+    // SAFETY: every event record starts with its header.
+    let kind = unsafe { (*header).kind };
+    let of = |s: &&Sub| s.plugin == plugin && s.spec.kind == kind;
+    let subs: Vec<Sub> = host().subs.iter().filter(of).copied().collect();
+    for s in subs {
+        // SAFETY: the handler's own function and data; the record lives for the call.
+        let _ = unsafe { (s.spec.run)(s.spec.user, ctx, header) };
+    }
+}
+
+/// Removes the handlers `plugin` has for events of `kind`, as when the plugin removes them.
+pub fn remove_handlers(plugin: PluginId, kind: u32) {
+    let of = |s: &&Sub| s.plugin == plugin && s.spec.kind == kind;
+    let subs: Vec<u64> = host().subs.iter().filter(of).map(|s| s.id).collect();
+    for id in subs {
+        // SAFETY: a handler of this plugin.
+        let _ = unsafe { unsubscribe(plugin, id) };
+    }
+}
+
 /// Fires a chat message to every chat handler (of plugins that are not removed or
 /// disabled); answers, after each handler, its plugin and whether the event was cancelled.
 pub fn chat(ctx: Ctx, message: &str) -> Vec<(PluginId, bool)> {

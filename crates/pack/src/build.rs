@@ -347,13 +347,14 @@ mod tests {
             deadline_ms: Some(20),
             threading: soulshale_wasm_manifest::Threading::PerOwner,
             cancel_on_crash: vec!["PLAYER_CHAT".to_owned()],
+            late_events: vec!["PLAYER_JOIN".to_owned()],
             separate_values: true,
             ..Manifest::default()
         };
         assert!(Manifest::unknown_keys(&all.to_toml()).is_empty());
         assert_eq!(
-            Manifest::parse(&all.to_toml()).map(|m| m.separate_values),
-            Ok(true)
+            Manifest::parse(&all.to_toml()).map(|m| (m.separate_values, m.late_events)),
+            Ok((true, all.late_events))
         );
         let wrong = Manifest::parse("id = \"shop\"\nseparate-values = \"yes\"\n");
         assert!(wrong.is_err_and(|e| e.contains("`separate-values`")));

@@ -17,6 +17,18 @@ use crate::patience::{self, Late};
 use crate::rt::{Callback, Fail};
 use crate::server_wait::{NoLock, Wait};
 
+/// Whether a callback comes after what waits for the guest ([`crate::backlog`]).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Order {
+    /// It does, unless another guest call is around it: tasks and commands.
+    Keeps,
+    /// It does in one of the server's ticks: events, which also come on other threads.
+    InTicks,
+    /// It runs when it comes: callbacks on threads of their own (logins, the voice, generators) and
+    /// those that answer the server or another plugin.
+    Any,
+}
+
 impl Guest {
     /// Runs a callback of a registration: in the instance it belongs to, on the domains of
     /// its owner, with its deadline.
@@ -24,10 +36,10 @@ impl Guest {
         self: &Arc<Self>,
         cb: &Callback,
         field: usize,
-        (ctx, late): (Ctx, Late),
+        (ctx, late, order): (Ctx, Late, Order),
         f: impl FnOnce(&mut Entry<'_>, u32, u64) -> Result<R, Fail>,
     ) -> Result<R, Fail> {
-        self.enter_for(Pays::Itself, cb, field, (ctx, late), f)
+        self.enter_for(Pays::Itself, cb, field, (ctx, late, order), f)
     }
 
     /// [`Guest::enter`] with the time counted for the guest that `pays`.
@@ -36,7 +48,7 @@ impl Guest {
         pays: Pays<'_>,
         cb: &Callback,
         field: usize,
-        (ctx, late): (Ctx, Late),
+        (ctx, late, order): (Ctx, Late, Order),
         f: impl FnOnce(&mut Entry<'_>, u32, u64) -> Result<R, Fail>,
     ) -> Result<R, Fail> {
         if !self.runs() {
@@ -52,6 +64,13 @@ impl Guest {
             field,
             ctx,
             late,
+            // Only the outermost call: one inside another call of a guest is part of that.
+            delivers: domain::current().is_none()
+                && match order {
+                    Order::Keeps => true,
+                    Order::InTicks => hold != Hold::Apart,
+                    Order::Any => false,
+                },
             hold,
             f: Some(f),
             result: None,
@@ -75,6 +94,8 @@ struct Call<'a, F, R> {
     field: usize,
     ctx: Ctx,
     late: Late,
+    /// Whether what waits for the guest is delivered first.
+    delivers: bool,
     hold: Hold,
     /// The call; taken by the thread that makes it.
     f: Option<F>,
@@ -98,6 +119,9 @@ where
         );
         match held {
             Ok(held) => {
+                if self.delivers && guest.key(hold) == OwnerKey::Global {
+                    guest.deliver(layer, (ctx, hold), None);
+                }
                 if let Some(f) = self.f.take() {
                     let r = guest.call(layer, self.cb, self.field, (ctx, hold, self.pays), f);
                     self.result = Some(r);
@@ -124,6 +148,8 @@ where
         if here && guest.is_running(key) {
             return false;
         }
+        // Inside the call that thread is in.
+        self.delivers = false;
         domain::on_behalf(self.hold, || self.run());
         true
     }
@@ -285,7 +311,7 @@ fn own(
 ) -> Result<Named, NoLock> {
     let ticks = wait.ticks();
     let who = (payer, ticks);
-    if !(ticks || wait.ctx().is_null()) || !late.may_fail() {
+    if !(ticks || wait.ctx().is_null()) || !late.may_fail(guest) {
         return Named::take(layer, &guest.main, who, wait);
     }
     patience::limited(&guest.main, &guest.patience, |limit| {

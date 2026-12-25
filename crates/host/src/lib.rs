@@ -31,6 +31,7 @@ use soulshale_abi::{
 };
 use wasmtime::component::Linker;
 
+mod backlog;
 mod cache;
 mod clean;
 mod command;
@@ -68,10 +69,11 @@ mod wait;
     reason = "generated from the ABI's definition"
 )]
 mod glue {
+    use crate::enter::Order;
     use crate::patience::Late;
     use crate::rt::{self, Convert, Cx, Entry, Fail};
     use crate::state::State;
-    use crate::{command, function, guard};
+    use crate::{backlog, command, function, guard};
     use wasmtime::component::{
         ComponentType, Instance, Lift, Linker, LinkerInstance, Lower, TypedFunc,
     };
@@ -532,6 +534,7 @@ impl Layer {
             return Err(format!("the id `{}` is loaded already", manifest.id).into());
         }
         let closed = guard::closed_kinds(&manifest.cancel_on_crash)?;
+        let kept = guard::kept_kinds(&manifest.late_events)?;
         let sha256 = sha256_hex(&bytes);
         let ask = {
             let perms = self.perms.lock().unwrap_or_else(PoisonError::into_inner);
@@ -572,6 +575,7 @@ impl Layer {
                 granted,
                 limits,
                 closed,
+                kept,
             },
             &self.dir,
             pre,
@@ -759,6 +763,8 @@ impl Layer {
         if !guest.mark_stopped() {
             return None;
         }
+        // What it has still to hear comes before its last calls.
+        guest.end_backlog(self, ctx);
         let was = guest.status();
         let mut state = None;
         if matches!(

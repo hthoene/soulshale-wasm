@@ -19,6 +19,8 @@ use wasmtime::component::{
     TypedFunc,
 };
 
+use crate::backlog::Keep;
+use crate::enter::Order;
 use crate::glue::{Error, Exports, HANDLE_NONE};
 use crate::guest::{Bound, Guest};
 use crate::patience::Late;
@@ -681,7 +683,7 @@ fn call_in<T>(
 pub fn callback<R>(
     user: *mut c_void,
     field: usize,
-    (ctx, late): (Ctx, Late),
+    (ctx, late, order): (Ctx, Late, Order),
     f: impl FnOnce(&mut Entry<'_>, u32, u64) -> Result<R, Fail>,
 ) -> Result<R, Fail> {
     // SAFETY: the host passes back the user data of a registration the glue made.
@@ -689,7 +691,7 @@ pub fn callback<R>(
         return Err(Fail::new(status::DISABLED, "the plugin was removed"));
     };
     std::panic::catch_unwind(AssertUnwindSafe(|| {
-        cb.guest.enter(&cb, field, (ctx, late), f)
+        cb.guest.enter(&cb, field, (ctx, late, order), f)
     }))
     .unwrap_or_else(|_| {
         Err(Fail::new(
@@ -699,11 +701,37 @@ pub fn callback<R>(
     })
 }
 
+/// Runs a guest's handler of an event from its trampoline. When the guest is busy for too long, or
+/// cannot run while the server waits for this event, one of its [`Guest::kept`] waits for it.
+pub fn heard(
+    user: *mut c_void,
+    (ctx, event): (Ctx, *mut EventHeader),
+    f: impl Fn(&mut Entry<'_>, u32, u64) -> Result<(), Fail>,
+) -> Result<(), Fail> {
+    let order = Order::InTicks;
+    let r = callback(user, 0, (ctx, crate::guard::late(event), order), &f);
+    let Err(fail) = &r else { return r };
+    if !fail.refused {
+        return r;
+    }
+    // SAFETY: the host passes back the user data of a registration the glue made.
+    let Some(cb) = (unsafe { crate::shared::find(user) }) else {
+        return r;
+    };
+    match cb.guest.keep_event(&cb, user, event, fail.late) {
+        Keep::Kept => Ok(()),
+        Keep::Full => callback(user, 0, (ctx, Late::Waits, order), f),
+        Keep::Gone => Err(cb.guest.disabled()),
+        Keep::No => r,
+    }
+}
+
 /// A repeating task whose runs are at most so many ticks apart may miss one.
 const OFTEN: u64 = 20;
 
 /// Runs a guest's task from its trampoline `run`. When the guest is busy for too long, a task that
-/// runs often misses this run, and one that runs once runs later ([`postpone`]); any other waits.
+/// runs often misses this run, one that runs seldom runs as soon as the guest is free
+/// ([`Guest::keep_task`]), and one that runs once runs later ([`postpone`]).
 pub fn task(
     user: *mut c_void,
     ctx: Ctx,
@@ -726,14 +754,18 @@ pub fn task(
     if !ticks && cb.guest.is_ending() {
         return Err(cb.guest.disabled());
     }
-    let late = if ticks && cb.period <= OFTEN {
-        Late::Fails
-    } else {
-        Late::Waits
-    };
-    let r = callback(user, 0, (ctx, late), f);
+    let late = if ticks { Late::Fails } else { Late::Waits };
+    let r = callback(user, 0, (ctx, late, Order::Keeps), f);
     if !matches!(&r, Err(fail) if fail.late) {
         return r;
+    }
+    if cb.period > OFTEN {
+        return match cb.guest.keep_task(&cb, user) {
+            Keep::Kept => Ok(()),
+            Keep::Full => callback(user, 0, (ctx, Late::Waits, Order::Keeps), f),
+            Keep::Gone => Err(cb.guest.disabled()),
+            Keep::No => r,
+        };
     }
     if cb.period > 0 {
         cb.guest.tell_late("a repeating task of it missed a run");
@@ -742,7 +774,7 @@ pub fn task(
     if postpone(&cb, ctx, (run, retired)) {
         return Ok(());
     }
-    callback(user, 0, (ctx, Late::Waits), f)
+    callback(user, 0, (ctx, Late::Waits, Order::Keeps), f)
 }
 
 /// Lets the task `cb` run once more on the owner of `ctx`, with the next tick. False when the
@@ -815,6 +847,7 @@ pub unsafe extern "C" fn drop_callback(user: *mut c_void) {
     });
     // SAFETY: made by `Cx::callback`; the host drops it once.
     let cb = unsafe { Box::from_raw(user.cast::<Callback>()) };
+    cb.guest.backlog.forget(b);
     // A registration the host refused while the guest is still in the call: the guest frees its
     // own data when the call fails.
     if !pending

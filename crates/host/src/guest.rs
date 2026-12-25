@@ -14,6 +14,7 @@ use wasmtime::component::{ComponentNamedList, ComponentType, InstancePre, Lift, 
 use wasmtime::{Store, UpdateDeadline};
 use wasmtime_wasi::{FsPerms, WasiCtxBuilder};
 
+use crate::backlog::Backlog;
 use crate::domain::{Domain, Hold, OwnerKey};
 use crate::enter;
 use crate::folder::Folder;
@@ -142,6 +143,8 @@ pub struct Access {
     pub limits: Limits,
     /// The kinds of events that are cancelled while it is crashed.
     pub closed: Vec<u32>,
+    /// The kinds of events that wait for it while it is busy, instead of the server.
+    pub kept: Vec<u32>,
 }
 
 /// What a guest reports about itself (`lifecycle.info`).
@@ -341,6 +344,10 @@ pub struct Guest {
     pub freed: Freed,
     /// The kinds of events that are cancelled while it is crashed.
     pub closed: Vec<u32>,
+    /// The kinds of events that wait for it in `backlog` while it is busy, instead of the server.
+    pub kept: Vec<u32>,
+    /// What it has still to hear.
+    pub(crate) backlog: Backlog,
     /// The ids of the forms it sent last.
     pub forms: Mutex<VecDeque<u32>>,
     log: Arc<GuestLog>,
@@ -392,6 +399,17 @@ pub enum Phase {
 }
 
 impl Phase {
+    /// The phase of a call into the instance of `key` that holds `hold`.
+    pub fn of(layer: &crate::Layer, (key, hold): (OwnerKey, Hold), ctx: Ctx) -> Phase {
+        if matches!(key, OwnerKey::World(_)) || matches!(hold, Hold::Owner(OwnerKey::World(_))) {
+            Phase::World
+        } else if layer.owns(ctx) {
+            Phase::Global
+        } else {
+            Phase::Background
+        }
+    }
+
     /// Whether the server's ticks wait for the entry.
     fn ticks(self) -> bool {
         matches!(self, Phase::World | Phase::Global)
@@ -501,6 +519,7 @@ impl Guest {
             granted,
             limits,
             closed,
+            kept,
         } = access;
         let id = manifest.id.clone();
         let child = Arc::new(AtomicU32::new(0));
@@ -515,6 +534,8 @@ impl Guest {
             lang,
             limits,
             closed,
+            kept,
+            backlog: Backlog::default(),
             forms: Mutex::default(),
             log: Arc::new(log),
             folder: Arc::new(folder),
@@ -1056,15 +1077,7 @@ impl Guest {
                 "this instance of the plugin did not register it",
             ));
         }
-        let phase = if matches!(key, OwnerKey::World(_))
-            || matches!(hold, Hold::Owner(OwnerKey::World(_)))
-        {
-            Phase::World
-        } else if layer.owns(ctx) {
-            Phase::Global
-        } else {
-            Phase::Background
-        };
+        let phase = Phase::of(layer, (key, hold), ctx);
         let r = self.run(&mut store, &slot, ctx, (phase, pays), |e| f(e, index, user));
         self.free_data(&mut store, &slot, key, phase);
         r
@@ -1298,6 +1311,7 @@ impl Guest {
     /// Waits for calls that run; `ctx` is the context of the removing callback.
     pub fn drop_instances(&self, ctx: Ctx) {
         self.end_freed();
+        self.drop_backlog();
         let slots =
             std::mem::take(&mut *self.slots.write().unwrap_or_else(PoisonError::into_inner));
         let Some(layer) = crate::layer() else {

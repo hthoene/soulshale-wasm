@@ -509,6 +509,26 @@ impl Plugin for Hostile {
                 Ok(())
             })?;
         }
+        if mode == "backlog" {
+            load.on::<event::PlayerChat>().handle(|_, _, e| {
+                report(&format!("chat {}", e.text()));
+                Ok(())
+            })?;
+            load.on::<event::PlayerJoin>().handle(|_, _, e| {
+                e.set_message(&soulshale_plugin::Text::plain("too late"));
+                report(&format!("join {}", e.name()));
+                Ok(())
+            })?;
+            load.on::<event::PlayerLevelChange>().handle(|_, _, e| {
+                report(&format!("level {}", e.new_level()));
+                assert!(e.new_level() != 13, "a handler that crashes");
+                Ok(())
+            })?;
+            load.on::<event::PermissionsChanged>().handle(|_, _, e| {
+                report(&format!("nodes {}", e.nodes().join(" ")));
+                Ok(())
+            })?;
+        }
         if mode == "ends" {
             load.on::<event::PlayerChat>().handle(|_, _, e| {
                 report(&format!("chat {}", e.text()));
@@ -659,6 +679,20 @@ impl Plugin for Hostile {
                 })?;
                 scheduler::every(Owner::Global, 0, 1, |_| {
                     report("tick");
+                    Ok(())
+                })?;
+            }
+            "backlog" => {
+                scheduler::every(Owner::Background, 0, 1, |_| {
+                    report("waits");
+                    while !std::path::Path::new("/data/go").exists() {
+                        std::thread::sleep(std::time::Duration::from_millis(5));
+                    }
+                    report("woke");
+                    Ok(())
+                })?;
+                scheduler::every(Owner::Global, 0, 40, |_| {
+                    report("seldom");
                     Ok(())
                 })?;
             }

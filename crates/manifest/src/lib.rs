@@ -105,6 +105,9 @@ pub struct Manifest {
     /// The events (by name, `BLOCK_BREAK`) that are cancelled while it is crashed: what a
     /// plugin that protects something wants until it runs again.
     pub cancel_on_crash: Vec<String>,
+    /// The events (by name, `PLAYER_JOIN`) that may come later while a background task keeps the
+    /// plugin busy, so that the server does not wait for it.
+    pub late_events: Vec<String>,
     /// It expects each world to have its own game rules, weather, time and difficulty (as
     /// `separate-values` of a native plugin); the server's owner has the last word.
     pub separate_values: bool,
@@ -183,7 +186,7 @@ pub fn check_id(id: &str) -> Result<(), String> {
 }
 
 /// The keys of a manifest.
-pub const KEYS: [&str; 13] = [
+pub const KEYS: [&str; 14] = [
     "id",
     "name",
     "version",
@@ -196,6 +199,7 @@ pub const KEYS: [&str; 13] = [
     "deadline",
     "threading",
     "cancel-on-crash",
+    "late-events",
     "separate-values",
 ];
 
@@ -247,6 +251,7 @@ impl Manifest {
             deadline_ms: number(&table, "deadline")?,
             threading,
             cancel_on_crash: strings(&table, "cancel-on-crash"),
+            late_events: strings(&table, "late-events"),
             separate_values,
         })
     }
@@ -293,6 +298,9 @@ impl Manifest {
         }
         if !self.cancel_on_crash.is_empty() {
             let _ = writeln!(out, "cancel-on-crash = {}", list(&self.cancel_on_crash));
+        }
+        if !self.late_events.is_empty() {
+            let _ = writeln!(out, "late-events = {}", list(&self.late_events));
         }
         if self.separate_values {
             let _ = writeln!(out, "separate-values = true");

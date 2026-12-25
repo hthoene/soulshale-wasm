@@ -1,14 +1,15 @@
 //! How long a tick waits for a guest that is busy outside the ticks (a background task that
 //! sleeps, or waits for the server). The guest cannot run meanwhile: it has one memory, which the
 //! task may have half changed. So the tick waits [`MOST`] in [`WINDOW`], and then what it wanted
-//! from the guest fails: an event is cancelled, a command says so, a task runs later. What must
-//! not fail ([`Late::Waits`]) waits until the guest is free.
+//! from the guest fails: an event is cancelled or waits in the guest's [`crate::backlog`], a command
+//! says so, a task runs later. What must not fail ([`Late::Waits`]) waits until the guest is free.
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use crate::domain::Domain;
 use crate::engine::epoch;
+use crate::guest::Guest;
 
 /// The most epochs (milliseconds) ticks wait for a guest in one [`WINDOW`].
 const MOST: u64 = 250;
@@ -28,12 +29,12 @@ pub enum Late {
 }
 
 impl Late {
-    /// Whether the callback may fail.
-    pub fn may_fail(self) -> bool {
+    /// Whether the callback of `guest` may fail.
+    pub fn may_fail(self, guest: &Guest) -> bool {
         match self {
             Late::Waits => false,
             Late::Fails => true,
-            Late::Event(kind) => crate::guard::may_miss(kind),
+            Late::Event(kind) => crate::guard::may_miss(kind) || guest.kept.contains(&kind),
         }
     }
 }

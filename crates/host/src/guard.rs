@@ -9,8 +9,8 @@ use soulshale_abi::events::{FormResponseEvent, subscribe_flag};
 use soulshale_abi::{EventHeader, Str, status};
 
 use crate::glue::{
-    CANCELLABLE, COMMAND_LINES, CommandSpec, EVENT_NAMES, Error, GUARDED_CANCELS, GUARDED_EVENTS,
-    GUARDED_OUTS, SubscribeSpec,
+    self, CANCELLABLE, COMMAND_LINES, CommandSpec, EVENT_NAMES, Error, GUARDED_CANCELS,
+    GUARDED_EVENTS, GUARDED_OUTS, SubscribeSpec,
 };
 use crate::patience::Late;
 use crate::rt::{Cx, Fail};
@@ -226,6 +226,33 @@ pub fn closed_kinds(names: &[String]) -> Result<Vec<u32>, String> {
         })
     };
     names.iter().map(kind).collect()
+}
+
+/// The kinds of events that wait for a guest while it is busy: those that do for every guest, and
+/// those its manifest names.
+pub fn kept_kinds(names: &[String]) -> Result<Vec<u32>, String> {
+    let mut kinds = glue::KEPT_BY_DEFAULT.to_vec();
+    for name in names {
+        let Some((_, kind)) = EVENT_NAMES.iter().find(|(n, _)| n == name) else {
+            return Err(format!(
+                "its `late-events` names the unknown event {name} (built for a newer layer?)"
+            ));
+        };
+        let never = if REPEATS.contains(kind) {
+            Some("it comes every tick")
+        } else {
+            glue::never_kept(*kind)
+        };
+        if let Some(why) = never {
+            return Err(format!(
+                "its `late-events` names {name}, which cannot come later: {why}"
+            ));
+        }
+        if !kinds.contains(kind) {
+            kinds.push(*kind);
+        }
+    }
+    Ok(kinds)
 }
 
 /// The result of a handler of an event: the event of a guest that crashed (now or before) is
