@@ -146,6 +146,19 @@ const fn data(
     }
 }
 
+/// A function that sends a packet to the server as a client: one with a command needs the
+/// capability to run commands, besides the function's own.
+const fn packet(function: &'static str) -> Guarded {
+    Guarded {
+        interface: "soulshale.network",
+        function,
+        params: &["body"],
+        guard: "command_packet",
+        what: "a packet with a command",
+        capability: COMMANDS_RUN,
+    }
+}
+
 /// Functions that need a dangerous capability for some arguments, checked at each call.
 pub const GUARDED: &[Guarded] = &[
     Guarded {
@@ -180,6 +193,8 @@ pub const GUARDED: &[Guarded] = &[
         what: "a channel of the proxy",
         capability: "network.proxy",
     },
+    packet("receive"),
+    packet("receive_connection"),
     data(BLOCKS, "merge_entity_nbt", &["snbt"], "snbt_command"),
     data(BLOCKS, "merge_entity_nbt_bytes", &["nbt"], "nbt_command"),
     data(BLOCKS, "update_state", &["spec.nbt"], "nbt_command"),
@@ -462,10 +477,13 @@ pub fn check(model: &Model) -> Result<(), String> {
 }
 
 /// Whether a function is safe to grant without asking: `safe.txt` names it, or it is safe but
-/// for some arguments.
+/// for some arguments. One that is dangerous whatever it gets stays so.
 fn is_safe(safe: &BTreeSet<String>, i: &Interface, f: &Function) -> bool {
     let guarded = |g: &Guarded| g.interface == i.name && g.function == f.name;
-    safe.contains(&format!("{}.{}", i.name, f.name)) || GUARDED.iter().any(guarded)
+    let dangerous =
+        |(name, function, _): &(&str, &str, &str)| *name == i.name && *function == f.name;
+    safe.contains(&format!("{}.{}", i.name, f.name))
+        || (GUARDED.iter().any(guarded) && !DANGEROUS.iter().any(dangerous))
 }
 
 /// The table of every function's capability as Rust source: `CAPABILITIES` with

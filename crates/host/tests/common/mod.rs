@@ -262,6 +262,10 @@ unsafe extern "C" fn root_interface(
             core::ptr::from_ref(&SLOTS).cast(),
             fake::f_slots::TABLE.minor,
         ),
+        "soulshale.network" => (
+            core::ptr::from_ref(&NETWORK).cast(),
+            fake::f_network::TABLE.minor,
+        ),
         "soulshale.items" => (
             core::ptr::from_ref(&ITEMS).cast(),
             fake::f_items::TABLE.minor,
@@ -1213,6 +1217,121 @@ pub fn growth_blocks() -> ([u32; 3], [u32; 3]) {
 
 unsafe extern "C" fn to_snbt(_plugin: PluginId, stack: u64, out: *mut StrBuf) -> Status {
     write_str(out, &format!("{{id:\"minecraft:stone\",count:{stack}}}"))
+}
+
+/// The serverbound packets, by id.
+const PACKETS: [&str; 4] = [
+    "minecraft:chat",
+    "minecraft:chat_command",
+    "minecraft:set_creative_mode_slot",
+    "minecraft:set_command_block",
+];
+
+unsafe extern "C" fn packet_name(
+    _plugin: PluginId,
+    _state: u32,
+    _direction: u32,
+    id: i32,
+    out: *mut StrBuf,
+) -> Status {
+    match usize::try_from(id).ok().and_then(|id| PACKETS.get(id)) {
+        Some(name) => write_str(out, name),
+        None => status::NOT_FOUND,
+    }
+}
+
+/// The value of a packet is what follows its id.
+unsafe extern "C" fn decode_packet(
+    _plugin: PluginId,
+    _state: u32,
+    _direction: u32,
+    body: Bytes,
+    _flags: u32,
+    out: *const soulshale_abi::ByteSink,
+) -> Status {
+    // SAFETY: the caller's bytes and sink, valid for the call.
+    unsafe {
+        let value = body.as_slice().get(1..).unwrap_or_default();
+        ((*out).write)((*out).state, Bytes::new(value));
+    }
+    status::OK
+}
+
+unsafe extern "C" fn listen_packets(
+    plugin: PluginId,
+    spec: *const soulshale_abi::network::PacketSpec,
+    out: *mut u64,
+) -> Status {
+    // SAFETY: the caller's record and place.
+    unsafe {
+        LISTENERS.lock().unwrap().push((plugin, Listener(*spec)));
+        *out = 1;
+    }
+    status::OK
+}
+
+struct Listener(soulshale_abi::network::PacketSpec);
+// SAFETY: the layer's functions and data, which any thread may use.
+unsafe impl Send for Listener {}
+
+static LISTENERS: Mutex<Vec<(PluginId, Listener)>> = Mutex::new(Vec::new());
+
+static NETWORK: soulshale_abi::network::Network = soulshale_abi::network::Network {
+    packet_name,
+    decode: decode_packet,
+    subscribe: listen_packets,
+    ..fake::f_network::TABLE
+};
+
+/// Shows a client's packet to the packet listeners of a plugin: what it is replaced with.
+#[allow(dead_code, reason = "not every test binary uses it")]
+pub fn packet(plugin: PluginId, body: &[u8]) -> Option<Vec<u8>> {
+    use soulshale_abi::network::{PacketEvent, PacketOut, packet_direction, packet_state};
+    unsafe extern "C" fn set(state: *mut c_void, body: Bytes) -> Status {
+        // SAFETY: `state` is the option below; the bytes are valid for the call.
+        unsafe { *state.cast::<Option<Vec<u8>>>() = Some(body.as_slice().to_vec()) };
+        status::OK
+    }
+    unsafe extern "C" fn insert(_: *mut c_void, _: u32, _: Bytes) -> Status {
+        status::WRONG_PHASE
+    }
+    unsafe extern "C" fn transaction(_: *mut c_void, _: u32, _: *mut i32) -> Status {
+        status::WRONG_PHASE
+    }
+    let mut replaced = None;
+    let out = PacketOut {
+        size: soulshale_abi::size_of::<PacketOut>(),
+        state: (&raw mut replaced).cast(),
+        set,
+        insert,
+        transaction,
+    };
+    let mut event = PacketEvent {
+        size: soulshale_abi::size_of::<PacketEvent>(),
+        direction: packet_direction::SERVERBOUND,
+        state: packet_state::PLAY,
+        id: i32::from(body[0]),
+        cancelled: 0,
+        flags: 0,
+        protocol: 0,
+        connection: 1,
+        player: Uuid::from_u128(7),
+        body: Bytes::new(body),
+        out: &raw const out,
+        address: Str::EMPTY,
+    };
+    let specs = LISTENERS.lock().unwrap();
+    let specs: Vec<_> = specs
+        .iter()
+        .filter(|(p, _)| *p == plugin)
+        .map(|(_, s)| s.0)
+        .collect();
+    for spec in specs {
+        // SAFETY: the layer's listener and its data; the event is valid for the call.
+        let code = unsafe { (spec.run)(spec.user, world(0), &raw mut event) };
+        assert_eq!(code, status::OK);
+    }
+    replaced
 }
 
 static ITEMS: soulshale_abi::items::Items = soulshale_abi::items::Items {

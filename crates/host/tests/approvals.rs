@@ -14,11 +14,48 @@
 mod common;
 
 use common::{
-    child, global, host, install, logged, login, player_command, results, run_tasks, run_until,
-    server_command, sign_change,
+    child, global, host, install, logged, login, packet, player_command, results, run_tasks,
+    run_until, server_command, sign_change,
 };
 use soulshale_abi::events::event::{PLAYER_LOGIN, PLAYER_PRE_LOGIN};
 use soulshale_abi::{hosting::child_state, status};
+
+/// A packet with a command needs the capability for that, a packet without one does not.
+fn packets_with_commands(dir: &std::path::Path) {
+    let ids = ["packets", "packets-run"];
+    for id in ids {
+        let r = results(dir, id);
+        for (what, command) in [
+            ("chat plain", false),
+            ("chat command", false),
+            ("command plain", true),
+            ("command command", true),
+            ("item plain", false),
+            ("item command", true),
+            ("block plain", true),
+        ] {
+            let refused = command && id == "packets";
+            // What the layer lets through ends at the (fake) server.
+            let code = if refused {
+                status::DENIED
+            } else {
+                status::NOT_FOUND
+            };
+            for call in ["receive", "connection"] {
+                let line = format!("{call} {what} {code}");
+                assert!(r.contains(&line), "{id}: {line}: {r:?}");
+            }
+        }
+    }
+    let [without, with] = ids.map(|id| child(id).unwrap().id);
+    // A chat line becomes a command, a command an item, and a command block stays the client's.
+    assert_eq!(packet(without, b"\0x"), None);
+    assert_eq!(packet(with, b"\0x").as_deref(), Some(&b"\x01x"[..]));
+    assert_eq!(packet(without, b"\x01x").as_deref(), Some(&b"\x02x"[..]));
+    assert_eq!(packet(without, b"\x03x").as_deref(), Some(&b"\x03x"[..]));
+    let line = "/wasm grant packets commands.run";
+    assert!(logged(line), "the console names the capability");
+}
 
 const ID: &str = "guest-powers";
 const APPROVALS: [&str; 10] = [
@@ -52,7 +89,26 @@ fn a_guest_needs_approval_for_what_an_operator_does() {
     // A plugin whose file has another name than its id.
     let packed = install(&dir, &wasm, "renamed", &["commands.console"], |_| {});
     std::fs::rename(packed, dir.join("download-7.wasm")).unwrap();
+    // Two with raw packets, of which one may run commands too.
+    std::fs::write(
+        dir.join("permissions.toml"),
+        "[grants]\npackets = [\"network.packets\"]\n\
+         packets-run = [\"network.packets\", \"commands.run\"]\n",
+    )
+    .unwrap();
+    for (id, more) in [("packets", &[][..]), ("packets-run", &["commands.run"][..])] {
+        std::fs::create_dir_all(dir.join(id)).unwrap();
+        std::fs::write(dir.join(id).join("mode"), "packets").unwrap();
+        install(
+            &dir,
+            &wasm,
+            id,
+            &[&["network.packets"], more].concat(),
+            |_| {},
+        );
+    }
     common::start();
+    packets_with_commands(&dir);
 
     for id in reserved.iter().copied() {
         assert!(child(id).is_none(), "{id} does not load");

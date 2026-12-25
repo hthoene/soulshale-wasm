@@ -73,7 +73,7 @@ plugin:
 | `commands.watch` | Seeing the command lines that players, the console and command blocks run, and refusing them |
 | `commands.storage` | Writing the command storage (`/data ... storage`), which all data packs and plugins share |
 | `commands.permissions` | Giving players, or everyone, permission nodes that are not the plugin's own |
-| `network.packets` | Raw packets |
+| `network.packets` | Raw packets. Sending a player's packet that runs a command or gives the server one to run (a command line, its suggestions, a command block, an item with a command), or changing a packet to one, needs `commands.run` too |
 | `network.login` | The login: holding it, changing the player's profile, letting in players the server refused |
 | `network.http` | Answering HTTP requests on the game port |
 | `network.proxy` | Messages to a BungeeCord or Velocity proxy |

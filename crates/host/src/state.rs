@@ -33,6 +33,8 @@ pub struct Frame {
     /// The records it passes that got fields after their release, with their number in the
     /// generated `later-fields` ([`crate::rt::NO_RECORD`] for none).
     pub params: [(Raw, u32); 2],
+    /// The packet a packet listener sees (null for other callbacks).
+    pub packet: Raw,
 }
 
 /// The deadline of the running entry, in epochs.
