@@ -49,7 +49,7 @@ impl Reply {
             Reply::Console => native::info(&msg.plain()),
             Reply::Player(uuid) => {
                 if let Some(players) = layer.tables.players {
-                    let json = msg.json();
+                    let json = msg.said();
                     // SAFETY: the host's table; the text lives during the call.
                     let _ = unsafe { (players.send_message)(layer.id, *uuid, Text::json(&json)) };
                 }
@@ -196,7 +196,7 @@ unsafe extern "C" fn execute(
     let ok = match r {
         Ok(ok) => ok,
         Err(_) => {
-            reply.send(&text::Msg::new().t("The command failed (see the log).", "red"));
+            reply.send(&text::error("The command failed, the log says why."));
             false
         }
     };
@@ -212,7 +212,7 @@ fn run(layer: &Layer, command: u32, id: &str, capability: &str, reply: Reply) ->
         cmd::LIST => reply.send(&text::list(layer)),
         cmd::INFO => reply.send(&text::info(layer, id)),
         cmd::RELOAD_ALL => {
-            reply.send(&text::Msg::new().t("Reloading every WebAssembly plugin…", "gray"));
+            reply.send(&text::note("Reloading every WebAssembly plugin."));
             layer.defer(Action::Reload(None, reply));
         }
         cmd::RELOAD => {
@@ -220,7 +220,7 @@ fn run(layer: &Layer, command: u32, id: &str, capability: &str, reply: Reply) ->
                 reply.send(&text::unknown(id));
                 return false;
             }
-            reply.send(&text::Msg::new().t(&format!("Reloading {id}…"), "gray"));
+            reply.send(&text::note("Reloading ").value(id).text("."));
             layer.defer(Action::Reload(Some(id.to_owned()), reply));
         }
         cmd::ENABLE if layer.guest(id).is_none() && layer.switches.is_off(id) => {
@@ -253,14 +253,14 @@ fn run(layer: &Layer, command: u32, id: &str, capability: &str, reply: Reply) ->
                     layer.defer(Action::Reload(Some(id.to_owned()), reply));
                 }
                 Err(e) => {
-                    reply.send(&text::Msg::new().t(&e, "red"));
+                    reply.send(&text::error(&format!("{e}.")));
                     return false;
                 }
             }
         }
         cmd::APPROVE => {
             if let Err(e) = approve(layer, id, reply) {
-                reply.send(&text::Msg::new().t(&e, "red"));
+                reply.send(&text::error(&format!("{e}.")));
                 return false;
             }
         }
@@ -281,7 +281,7 @@ fn approve(layer: &Layer, name: &str, reply: Reply) -> Result<(), String> {
         .ok_or_else(|| format!("No plugin file {name} waits for an approval"))?;
     if layer.guest(&found.id).is_some_and(|g| g.file != found.path) {
         return Err(format!(
-            "The id {id} is in use; remove its file and run /wasm reload {id} first",
+            "The id {id} is in use, remove its file and run /wasm reload {id} first",
             id = found.id
         ));
     }
@@ -289,7 +289,7 @@ fn approve(layer: &Layer, name: &str, reply: Reply) -> Result<(), String> {
     let bytes = layer.read_file(&found.path)?;
     if crate::sha256_hex(&bytes) != found.sha256 {
         return Err(format!(
-            "{name} changed since; run /wasm reload {name} and look again"
+            "{name} changed since, run /wasm reload {name} and look again"
         ));
     }
     files.approve(&found)?;
@@ -374,7 +374,9 @@ pub(crate) fn loaded(layer: &Layer) -> Vec<Arc<Guest>> {
         .clone()
 }
 
-/// The texts of `/wasm`.
+/// The texts of `/wasm`, in the look of everything Soulshale says in the chat: the layer's name
+/// in front (the console's log line names it already), text grey, values white, refusals red with
+/// the wrong word underlined, gold what can be clicked.
 pub mod text {
     use std::fmt::Write as _;
     use std::sync::PoisonError;
@@ -385,11 +387,22 @@ pub mod text {
 
     use crate::guest::{Guest, Status as GuestStatus};
 
+    /// The name in front of a message.
+    const NAME: &str = "WebAssembly";
+    /// The name, and what can be clicked or typed.
+    const ACCENT: &str = "#e6b04a";
+    /// `»` and `·`.
+    const MARKS: &str = "dark_gray";
+    const TEXT: &str = "gray";
+    const VALUE: &str = "white";
+    const ERROR: &str = "red";
+
     /// A part of a text.
     #[derive(Debug, Default)]
     struct Part {
         text: String,
         color: &'static str,
+        underlined: bool,
         hover: Option<String>,
         click: Option<(&'static str, String)>,
     }
@@ -416,14 +429,23 @@ pub mod text {
         out.push('"');
     }
 
-    impl Msg {
-        /// An empty text.
-        pub fn new() -> Msg {
-            Msg::default()
-        }
+    /// Grey text.
+    pub fn note(text: &str) -> Msg {
+        Msg::default().text(text)
+    }
 
-        /// Adds a part in a colour.
-        pub fn t(mut self, text: &str, color: &'static str) -> Msg {
+    /// A refusal or mistake.
+    pub fn error(text: &str) -> Msg {
+        Msg::default().error(text)
+    }
+
+    /// The title of an answer of several lines.
+    fn title(text: &str) -> Msg {
+        Msg::default().value(text)
+    }
+
+    impl Msg {
+        fn part(mut self, text: &str, color: &'static str) -> Msg {
             self.parts.push(Part {
                 text: text.to_owned(),
                 color,
@@ -432,28 +454,74 @@ pub mod text {
             self
         }
 
+        /// Adds grey text.
+        pub fn text(self, text: &str) -> Msg {
+            self.part(text, TEXT)
+        }
+
+        /// Adds a number, a name or a place.
+        pub fn value(self, text: &str) -> Msg {
+            self.part(text, VALUE)
+        }
+
+        /// Adds a value that is red when it is a problem.
+        fn measured(self, text: &str, problem: bool) -> Msg {
+            self.part(text, if problem { ERROR } else { VALUE })
+        }
+
+        /// Adds what went wrong.
+        pub fn error(self, text: &str) -> Msg {
+            self.part(text, ERROR)
+        }
+
+        /// Adds the wrong word of a mistake.
+        fn faulty(mut self, word: &str) -> Msg {
+            self = self.part(word, ERROR);
+            if let Some(p) = self.parts.last_mut() {
+                p.underlined = true;
+            }
+            self
+        }
+
+        /// Adds ` · ` between two parts of a line.
+        fn dot(self) -> Msg {
+            self.part(" · ", MARKS)
+        }
+
+        /// Starts a line below the first one.
+        fn line(self) -> Msg {
+            self.part("\n  ", TEXT)
+        }
+
         /// Gives the last part a hover text.
-        pub fn hover(mut self, hover: &str) -> Msg {
+        fn hover(mut self, hover: &str) -> Msg {
             if let Some(p) = self.parts.last_mut() {
                 p.hover = Some(hover.to_owned());
             }
             self
         }
 
-        /// Makes the last part run a command when clicked.
-        pub fn run(mut self, command: &str) -> Msg {
+        fn click(mut self, label: &str, action: &'static str, command: &str, what: &str) -> Msg {
+            self = self.part(label, ACCENT).hover(what);
             if let Some(p) = self.parts.last_mut() {
-                p.click = Some(("run_command", command.to_owned()));
+                p.click = Some((action, command.to_owned()));
             }
             self
         }
 
-        /// Makes the last part put a command into the chat when clicked.
-        pub fn suggest(mut self, command: &str) -> Msg {
-            if let Some(p) = self.parts.last_mut() {
-                p.click = Some(("suggest_command", command.to_owned()));
-            }
-            self
+        /// Adds a click that runs a command which only shows something.
+        fn run(self, label: &str, command: &str, what: &str) -> Msg {
+            self.click(label, "run_command", command, what)
+        }
+
+        /// Adds a click that puts a command into the chat field: for all that changes something.
+        fn fill(self, label: &str, command: &str) -> Msg {
+            self.click(
+                label,
+                "suggest_command",
+                command,
+                &format!("Fills in {command}"),
+            )
         }
 
         /// The text without colours.
@@ -461,20 +529,24 @@ pub mod text {
             self.parts.iter().map(|p| p.text.as_str()).collect()
         }
 
-        /// The text as a JSON text component.
-        pub fn json(&self) -> String {
+        /// The message to a player as a JSON text component: the name in front.
+        pub fn said(&self) -> String {
+            let front = Msg::default().part(NAME, ACCENT).part(" » ", MARKS);
             let mut out = String::from("{\"text\":\"\",\"extra\":[");
-            for (i, p) in self.parts.iter().enumerate() {
+            for (i, p) in front.parts.iter().chain(&self.parts).enumerate() {
                 if i > 0 {
                     out.push(',');
                 }
                 out.push_str("{\"text\":");
                 escape(&p.text, &mut out);
                 let _ = write!(out, ",\"color\":\"{}\"", p.color);
+                if p.underlined {
+                    out.push_str(",\"underlined\":true");
+                }
                 if let Some(h) = &p.hover {
-                    out.push_str(",\"hover_event\":{\"action\":\"show_text\",\"value\":");
+                    out.push_str(",\"hover_event\":{\"action\":\"show_text\",\"value\":{\"text\":");
                     escape(h, &mut out);
-                    out.push('}');
+                    let _ = write!(out, ",\"color\":\"{TEXT}\"}}}}");
                 }
                 if let Some((action, command)) = &p.click {
                     let _ = write!(
@@ -491,67 +563,57 @@ pub mod text {
         }
     }
 
-    fn color(s: GuestStatus) -> &'static str {
-        match s {
-            GuestStatus::Enabled => "green",
-            GuestStatus::Loading => "yellow",
-            GuestStatus::Disabled => "gray",
-            GuestStatus::Red | GuestStatus::Removed => "red",
-        }
+    fn problem(s: GuestStatus) -> bool {
+        matches!(s, GuestStatus::Red | GuestStatus::Removed)
     }
 
     /// `/wasm list`.
     pub fn list(layer: &Layer) -> Msg {
         let guests = loaded(layer);
-        let mut msg = Msg::new().t(&format!("WebAssembly plugins ({}): ", guests.len()), "gold");
-        let mut first = true;
+        let not_loaded = layer.not_loaded();
+        let mut msg = title(&format!("WebAssembly plugins: {}", guests.len()));
+        if guests.is_empty() && not_loaded.is_empty() {
+            return msg
+                .line()
+                .text("Put components into ")
+                .value(&layer.dir.display().to_string())
+                .text(".");
+        }
         for g in &guests {
-            if !first {
-                msg = msg.t(", ", "gray");
-            }
-            first = false;
             let s = g.status();
             msg = msg
-                .t(&g.id, color(s))
-                .hover(&format!(
-                    "{} {}\n{}\nClick for details",
-                    g.manifest.name,
-                    g.manifest.version,
-                    s.name()
-                ))
-                .run(&format!("/wasm info {}", g.id));
+                .line()
+                .run(
+                    &g.id,
+                    &format!("/wasm info {}", g.id),
+                    &format!("{}\nClick for details", g.manifest.name),
+                )
+                .dot()
+                .value(&g.manifest.version)
+                .dot()
+                .measured(s.name(), problem(s));
         }
-        for (id, path) in layer.not_loaded() {
-            if !first {
-                msg = msg.t(", ", "gray");
-            }
-            first = false;
-            if layer.switches.is_off(&id) {
-                msg = msg
-                    .t(&id, "dark_gray")
-                    .hover("Turned off\nClick to turn it on")
-                    .run(&format!("/wasm enable {id}"));
-                continue;
-            }
-            msg = msg
-                .t(&id, "dark_red")
-                .hover(&format!(
-                    "{}\nNot loaded (the log says why)\nClick to load it",
-                    path.file_name().unwrap_or_default().display()
-                ))
-                .run(&format!("/wasm reload {id}"));
-        }
-        if first {
-            msg = msg.t(
-                &format!("none (put components into {})", layer.dir.display()),
-                "gray",
-            );
+        for (id, path) in not_loaded {
+            msg = msg.line().value(&id).dot();
+            msg = if layer.switches.is_off(&id) {
+                msg.value("turned off")
+                    .dot()
+                    .fill("enable", &format!("/wasm enable {id}"))
+            } else {
+                msg.error("not loaded")
+                    .hover(&format!(
+                        "{}\nThe log says why",
+                        path.file_name().unwrap_or_default().display()
+                    ))
+                    .dot()
+                    .fill("load", &format!("/wasm reload {id}"))
+            };
         }
         msg
     }
 
-    fn row(msg: Msg, key: &str, value: &str, color: &'static str) -> Msg {
-        msg.t(&format!("\n  {key}: "), "gray").t(value, color)
+    fn row(msg: Msg, key: &str, value: &str) -> Msg {
+        msg.line().text(&format!("{key}: ")).value(value)
     }
 
     fn ms(ns: u64) -> String {
@@ -565,10 +627,9 @@ pub mod text {
         };
         let s = g.status();
         let m = &g.manifest;
-        let mut msg = Msg::new()
-            .t(&format!("{} {}", m.name, m.version), "gold")
-            .t(&format!(" ({})", g.id), "gray");
-        msg = row(msg, "State", s.name(), color(s));
+        let mut msg = title(&format!("{} {}", m.name, m.version));
+        msg = row(msg, "Id", &g.id);
+        msg = msg.line().text("State: ").measured(s.name(), problem(s));
         if let Some(c) = g
             .crash
             .lock()
@@ -576,78 +637,64 @@ pub mod text {
             .as_ref()
         {
             let first = c.lines().next().unwrap_or_default();
-            msg = row(msg, "Crash", first, "red").hover(c);
+            msg = msg.line().text("Crash: ").error(first).hover(c);
         }
         if !m.description.is_empty() {
-            msg = row(msg, "About", &m.description, "white");
+            msg = row(msg, "About", &m.description);
         }
-        msg = row(msg, "File", &g.file.display().to_string(), "white")
-            .hover(&format!("SHA-256 {}", g.sha256));
+        msg =
+            row(msg, "File", &g.file.display().to_string()).hover(&format!("SHA-256 {}", g.sha256));
         let (instances, memory) = g.memory();
-        let threading = if g.per_owner() {
-            "one instance per owner"
-        } else {
-            "shared"
-        };
-        msg = row(
-            msg,
-            "Instances",
-            &format!("{instances} ({threading})"),
-            "white",
-        );
+        msg = row(msg, "Instances", &instances.to_string())
+            .dot()
+            .text(if g.per_owner() {
+                "one per owner"
+            } else {
+                "shared"
+            });
         msg = row(
             msg,
             "Memory",
-            &format!(
-                "{:.1} of {} MiB",
-                memory as f64 / 1048576.0,
-                g.limits.memory >> 20
-            ),
-            "white",
-        );
-        msg = row(
-            msg,
-            "Deadlines",
-            &format!(
-                "{} ms warns, {} ms stops it",
-                g.limits.tick.0, g.limits.tick.1
-            ),
-            "white",
+            &format!("{:.1} MiB", memory as f64 / 1048576.0),
         )
-        .hover("Of callbacks on world threads; load, enable and global tasks get 1 s and 10 s");
+        .text(" of ")
+        .value(&format!("{} MiB", g.limits.memory >> 20));
+        msg = row(msg, "Deadlines", &format!("{} ms", g.limits.tick.0))
+            .hover("Of callbacks on world threads; load, enable and global tasks get 1 s and 10 s")
+            .text(" warns")
+            .dot()
+            .value(&format!("{} ms", g.limits.tick.1))
+            .text(" stops it");
         let st = &g.stats;
-        msg = row(
-            msg,
-            "Calls",
-            &format!(
-                "{} ({} in them), {} host calls",
-                st.calls.load(Ordering::Relaxed),
-                ms(st.time_ns.load(Ordering::Relaxed)),
-                st.host_calls.load(Ordering::Relaxed)
-            ),
-            "white",
-        );
-        msg = row(
-            msg,
-            "Skipped",
-            &format!(
-                "{} re-entries, {} refused, {} of other owners, {} soft deadlines",
-                st.reentry.load(Ordering::Relaxed),
-                st.refused.load(Ordering::Relaxed),
-                st.other_owner.load(Ordering::Relaxed),
-                st.soft.load(Ordering::Relaxed)
-            ),
-            "white",
-        )
-        .hover("Re-entries: a callback of the plugin while it runs on the same thread is skipped");
+        let count = |n: &std::sync::atomic::AtomicU64| n.load(Ordering::Relaxed).to_string();
+        msg = row(msg, "Calls", &count(&st.calls))
+            .dot()
+            .value(&ms(st.time_ns.load(Ordering::Relaxed)))
+            .text(" in them")
+            .dot()
+            .value(&count(&st.host_calls))
+            .text(" host calls");
+        msg = row(msg, "Skipped", &count(&st.reentry))
+            .hover(
+                "Re-entries: a callback of the plugin while it runs on the same thread is skipped",
+            )
+            .text(" re-entries")
+            .dot()
+            .value(&count(&st.refused))
+            .text(" refused")
+            .dot()
+            .value(&count(&st.other_owner))
+            .text(" of other owners")
+            .dot()
+            .value(&count(&st.soft))
+            .text(" soft deadlines");
         let (shared, owners) = layer.domains.waited();
-        msg = row(
-            msg,
-            "Lock wait (all plugins)",
-            &format!("{} shared, {} per owner", ms(shared), ms(owners)),
-            "white",
-        );
-        msg = row(msg, "Handles", &g.handles().to_string(), "white");
+        msg = row(msg, "Lock wait of all plugins", &ms(shared))
+            .text(" shared")
+            .dot()
+            .value(&ms(owners))
+            .text(" per owner");
+        msg = row(msg, "Handles", &g.handles().to_string());
         caps(msg, layer, &g.id, &m.permissions, Some(&g))
     }
 
@@ -659,23 +706,19 @@ pub mod text {
         requested.extend(perms.rights(id, &[]));
         requested.sort();
         requested.dedup();
-        msg = msg.t("\n  Capabilities: ", "gray");
-        for (i, cap) in requested.iter().enumerate() {
-            if i > 0 {
-                msg = msg.t(" ", "gray");
-            }
+        let (mut granted, mut missing) = (Vec::new(), Vec::new());
+        for cap in &requested {
             let calls = called(cap);
-            let granted = match g {
+            let has = match g {
                 Some(g) if calls.is_none() => g.granted.contains(cap),
                 _ => perms.granted(id, cap),
             };
-            let dangerous = soulshale_wasm_manifest::dangerous(cap);
             let functions = soulshale_wasm_manifest::functions_of(cap).join(", ");
+            let dangerous = soulshale_wasm_manifest::dangerous(cap);
             let hover = format!(
-                "{}{}\n{}",
-                if granted { "Granted" } else { "Not granted" },
+                "{}{}",
                 if dangerous {
-                    " (dangerous: granted only by the operator)"
+                    "Dangerous, granted only by the operator\n"
                 } else {
                     ""
                 },
@@ -687,14 +730,31 @@ pub mod text {
                     functions
                 }
             );
-            let c = match (granted, dangerous) {
-                (true, true) => "gold",
-                (true, false) => "green",
-                (false, _) => "red",
-            };
-            msg = msg.t(cap, c).hover(&hover);
-            if !granted {
-                msg = msg.suggest(&format!("/wasm grant {id} {cap}"));
+            if has {
+                granted.push((cap, hover));
+            } else {
+                missing.push((cap, hover));
+            }
+        }
+        if !granted.is_empty() {
+            msg = msg.line().text("Granted: ");
+            for (i, (cap, hover)) in granted.iter().enumerate() {
+                if i > 0 {
+                    msg = msg.dot();
+                }
+                msg = msg.value(cap).hover(hover);
+            }
+        }
+        if !missing.is_empty() {
+            msg = msg.line().text("Not granted: ");
+            for (i, (cap, hover)) in missing.iter().enumerate() {
+                if i > 0 {
+                    msg = msg.dot();
+                }
+                let command = format!("/wasm grant {id} {cap}");
+                msg = msg
+                    .fill(cap, &command)
+                    .hover(&format!("{hover}\nFills in {command}"));
             }
         }
         msg
@@ -709,109 +769,139 @@ pub mod text {
             .read_file(&path)
             .and_then(|b| soulshale_wasm_manifest::read(&b))
             .and_then(|c| c.manifest.unwrap_or_else(|| Err("not packed".to_owned())));
-        let msg = Msg::new().t(&id, "gold");
+        let msg = title(&id).line().text("State: ");
         let mut msg = if layer.switches.is_off(&id) {
-            msg.t(" is turned off", "gray")
-                .t(" [enable]", "aqua")
-                .run(&format!("/wasm enable {id}"))
+            msg.value("turned off")
+                .dot()
+                .fill("enable", &format!("/wasm enable {id}"))
         } else {
-            msg.t(" is not loaded", "red")
-                .t(" [load]", "aqua")
-                .run(&format!("/wasm reload {name}"))
+            msg.error("not loaded")
+                .dot()
+                .fill("load", &format!("/wasm reload {name}"))
         };
-        msg = row(msg, "File", &path.display().to_string(), "white");
+        msg = row(msg, "File", &path.display().to_string());
         match manifest {
             Ok(m) => caps(msg, layer, &id, &m.permissions, None),
-            Err(e) => row(msg, "Manifest", &e, "red"),
+            Err(e) => msg.line().text("Manifest: ").error(&e),
         }
     }
 
     /// An unknown id.
     pub fn unknown(id: &str) -> Msg {
-        Msg::new()
-            .t(&format!("There is no WebAssembly plugin {id}. "), "red")
-            .t("[list]", "aqua")
-            .run("/wasm list")
+        error("There is no WebAssembly plugin ")
+            .faulty(id)
+            .error(".")
+            .text(" ")
+            .run("/wasm list", "/wasm list", "Click to show the plugins")
+            .text(" shows them.")
     }
 
     /// A guest was loaded.
     pub fn started(g: &Guest) -> Msg {
-        Msg::new()
-            .t(
-                &format!("{} {} ", g.manifest.name, g.manifest.version),
-                "green",
-            )
-            .t(&format!("is {}", g.status().name()), "green")
-            .t(" [info]", "aqua")
-            .run(&format!("/wasm info {}", g.id))
+        note("")
+            .value(&format!("{} {}", g.manifest.name, g.manifest.version))
+            .text(&format!(" is {}", g.status().name()))
+            .dot()
+            .run("info", &format!("/wasm info {}", g.id), "Click for details")
+    }
+
+    /// A guest runs again.
+    pub fn resumed(id: &str) -> Msg {
+        note("").value(id).text(" is enabled.")
+    }
+
+    /// A guest has the state already that was asked for.
+    pub fn already(id: &str, state: GuestStatus) -> Msg {
+        error(&format!("{id} is {} already.", state.name()))
     }
 
     /// A guest is off until the next start.
     pub fn paused(id: &str) -> Msg {
-        Msg::new()
-            .t(&format!("{id} is disabled until the next start"), "gray")
-            .t(" [keep it off]", "aqua")
-            .hover("It stays off after a restart too")
-            .suggest(&format!("/soulshale plugins disable wasm:{id}"))
+        note("")
+            .value(id)
+            .text(" is disabled until the next start")
+            .dot()
+            .fill(
+                "keep it off",
+                &format!("/soulshale plugins disable wasm:{id}"),
+            )
     }
 
     /// A guest is off until somebody turns it on.
     pub fn turned_off(id: &str) -> Msg {
-        Msg::new()
-            .t(
-                &format!(
-                    "{id} is disabled. It stays off, also after a restart, until you enable it"
-                ),
-                "green",
-            )
-            .t(" [enable]", "aqua")
-            .suggest(&format!("/soulshale plugins enable wasm:{id}"))
+        note("")
+            .value(id)
+            .text(" is disabled and stays off, also after a restart, until you enable it")
+            .dot()
+            .fill("enable", &format!("/soulshale plugins enable wasm:{id}"))
     }
 
     /// A guest could not be loaded.
     pub fn failed(id: &str, why: &str) -> Msg {
-        Msg::new()
-            .t(&format!("{id} did not load: "), "red")
-            .t(why.lines().next().unwrap_or_default(), "white")
+        error(&format!("{id} did not load: "))
+            .error(why.lines().next().unwrap_or_default())
             .hover(why)
     }
 
     /// A guest's command could not run.
     pub fn not_run(id: &str, why: &str) -> Msg {
-        Msg::new().t(&format!("{id} did not run the command: {why}"), "red")
+        error(&format!("{id} did not run the command: {why}"))
     }
 
     /// A guest's file is gone.
     pub fn removed(id: &str, was_loaded: bool) -> Msg {
-        Msg::new().t(
-            &if was_loaded {
-                format!("{id} is removed (its file is gone)")
-            } else {
-                format!("There is no file for {id}")
-            },
-            "yellow",
-        )
+        if was_loaded {
+            note("").value(id).text(" is removed, its file is gone.")
+        } else {
+            error("There is no file for ").faulty(id).error(".")
+        }
     }
 
     /// An id was given to a file.
     pub fn approved(file: &str, id: &str) -> Msg {
-        Msg::new()
-            .t(&format!("{file} has the id {id} now"), "green")
-            .t("; loading it…", "gray")
+        note("")
+            .value(file)
+            .text(" has the id ")
+            .value(id)
+            .text(" now and is loaded.")
     }
 
     /// The answer to a grant of another plugin's functions.
     pub fn may_call(id: &str, other: &str) -> Msg {
-        Msg::new().t(
-            &format!("{id} may call every function of {other} now"),
-            "green",
-        )
+        note("")
+            .value(id)
+            .text(" may call every function of ")
+            .value(other)
+            .text(" now.")
     }
 
     /// The answer to a grant.
     pub fn granted(id: &str, cap: &str) -> Msg {
-        Msg::new()
-            .t(&format!("Granted {cap} to {id}"), "green")
-            .t("; reloading it…", "gray")
+        note("Granted ")
+            .value(cap)
+            .text(" to ")
+            .value(id)
+            .text(", it is reloaded.")
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+
+        #[test]
+        fn messages_have_the_name_once_and_mark_mistakes() {
+            let msg = title("Shop 1.0").line().text("State: ").value("enabled");
+            assert_eq!(msg.plain(), "Shop 1.0\n  State: enabled");
+            assert_eq!(msg.said().matches("WebAssembly").count(), 1);
+            let unknown = unknown("shpo").said();
+            assert!(
+                unknown.contains(r#""text":"shpo","color":"red","underlined":true"#),
+                "{unknown}"
+            );
+            assert!(
+                unknown.contains(r##""text":"/wasm list","color":"#e6b04a""##),
+                "{unknown}"
+            );
+        }
     }
 }
