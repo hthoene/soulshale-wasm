@@ -3,29 +3,29 @@
 // This code was generated from the following packages:
 //     soulshale:core@2.3.0
 //     soulshale:advancements@2.2.0
-//     soulshale:ai@2.1.0
+//     soulshale:ai@2.3.0
 //     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
 //     soulshale:blocks@2.18.0
 //     soulshale:bossbars@2.1.0
-//     soulshale:chunks@2.8.0
+//     soulshale:chunks@2.10.0
 //     soulshale:players@2.29.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.12.0
+//     soulshale:commands@2.13.0
 //     soulshale:data@2.10.0
-//     soulshale:entities@2.32.0
-//     soulshale:events@2.73.0
+//     soulshale:entities@2.33.0
+//     soulshale:events@2.80.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:interop@2.1.0
 //     soulshale:network@2.7.0
 //     soulshale:services@2.2.0
-//     soulshale:slots@2.15.0
+//     soulshale:slots@2.16.0
 //     soulshale:lifecycle@2.1.0
 //     soulshale:scoreboard@2.1.0
-//     soulshale:server@2.12.0
-//     soulshale:worlds@2.22.0
+//     soulshale:server@2.13.0
+//     soulshale:worlds@2.23.0
 //     soulshale:items@2.3.0
-//     soulshale:inventories@2.11.0
+//     soulshale:inventories@2.15.0
 //     soulshale:menu-targets@2.2.0
 //     soulshale:menu-storage@2.1.0
 //     soulshale:recipes@2.4.0
@@ -197,6 +197,7 @@ type PlayerTextEvent = soulshale_events_api.PlayerTextEvent
 type PlayerToggleEvent = soulshale_events_api.PlayerToggleEvent
 type PlayerTradeEvent = soulshale_events_api.PlayerTradeEvent
 type PlayerWorldEvent = soulshale_events_api.PlayerWorldEvent
+type PlayersCarriedEvent = soulshale_events_api.PlayersCarriedEvent
 type PlayersMovedEvent = soulshale_events_api.PlayersMovedEvent
 type PluginApiEvent = soulshale_events_api.PluginApiEvent
 type PluginMessageEvent = soulshale_events_api.PluginMessageEvent
@@ -255,9 +256,13 @@ type VehicleCollisionEvent = soulshale_events_api.VehicleCollisionEvent
 type VehicleDamageEvent = soulshale_events_api.VehicleDamageEvent
 type VehicleEvent = soulshale_events_api.VehicleEvent
 type VehicleMoveEvent = soulshale_events_api.VehicleMoveEvent
+type VehicleSteerEvent = soulshale_events_api.VehicleSteerEvent
 type VoiceEvent = soulshale_events_api.VoiceEvent
 type WeatherChangeEvent = soulshale_events_api.WeatherChangeEvent
+type WhitelistChangeEvent = soulshale_events_api.WhitelistChangeEvent
+type WhitelistToggleEvent = soulshale_events_api.WhitelistToggleEvent
 type WorldEvent = soulshale_events_api.WorldEvent
+type WorldFailedEvent = soulshale_events_api.WorldFailedEvent
 type WorldLoadEvent = soulshale_events_api.WorldLoadEvent
 type CallReply = soulshale_interop_api.CallReply
 type FunctionCall = soulshale_interop_api.FunctionCall
@@ -3414,5 +3419,118 @@ func ChangedExplosionBlocksEvent(event soulshale_events_api.ExplosionBlocksEvent
 	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (88 + 3*4))) = uint32(length3)
 	*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (88 + 2*4))) = uint32(uintptr(uintptr(result2)))
 	wasm_import_changed_explosion_blocks_event(returnArea)
+
+}
+
+//go:wasmimport soulshale:guest/event-changes changed-players-carried-event
+func wasm_import_changed_players_carried_event(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 uintptr, arg5 uint32)
+
+func ChangedPlayersCarriedEvent(event soulshale_events_api.PlayersCarriedEvent) {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	slice := (event).Moves
+	length := uint32(len(slice))
+	result := witRuntime.Allocate(pinner, uintptr(length*96), 8)
+	for index, element := range slice {
+		base := unsafe.Add(result, index*96)
+		*(*int64)(unsafe.Add(unsafe.Pointer(base), 0)) = int64(((element).Player).Hi)
+		*(*int64)(unsafe.Add(unsafe.Pointer(base), 8)) = int64(((element).Player).Lo)
+		*(*int64)(unsafe.Add(unsafe.Pointer(base), 16)) = int64(((element).Vehicle).Hi)
+		*(*int64)(unsafe.Add(unsafe.Pointer(base), 24)) = int64(((element).Vehicle).Lo)
+		*(*int64)(unsafe.Add(unsafe.Pointer(base), 32)) = int64(((element).Root).Hi)
+		*(*int64)(unsafe.Add(unsafe.Pointer(base), 40)) = int64(((element).Root).Lo)
+		*(*float64)(unsafe.Add(unsafe.Pointer(base), 48)) = ((element).From).X
+		*(*float64)(unsafe.Add(unsafe.Pointer(base), 56)) = ((element).From).Y
+		*(*float64)(unsafe.Add(unsafe.Pointer(base), 64)) = ((element).From).Z
+		*(*float64)(unsafe.Add(unsafe.Pointer(base), 72)) = ((element).To).X
+		*(*float64)(unsafe.Add(unsafe.Pointer(base), 80)) = ((element).To).Y
+		*(*float64)(unsafe.Add(unsafe.Pointer(base), 88)) = ((element).To).Z
+
+	}
+
+	wasm_import_changed_players_carried_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int32(((event).World).Index), int32(((event).World).Generation), uintptr(result), length)
+
+}
+
+//go:wasmimport soulshale:guest/event-changes changed-vehicle-steer-event
+func wasm_import_changed_vehicle_steer_event(arg0 uintptr)
+
+func ChangedVehicleSteerEvent(event soulshale_events_api.VehicleSteerEvent) {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, 128, 8))
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 0)) = int32(((event).Header).Kind)
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)) = int32(((event).Header).Cancelled)
+	*(*int64)(unsafe.Add(unsafe.Pointer(returnArea), 8)) = int64(((event).Player).Hi)
+	*(*int64)(unsafe.Add(unsafe.Pointer(returnArea), 16)) = int64(((event).Player).Lo)
+	*(*int64)(unsafe.Add(unsafe.Pointer(returnArea), 24)) = int64(((event).Vehicle).Hi)
+	*(*int64)(unsafe.Add(unsafe.Pointer(returnArea), 32)) = int64(((event).Vehicle).Lo)
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 40)) = int32((((event).From).World).Index)
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 44)) = int32((((event).From).World).Generation)
+	*(*float64)(unsafe.Add(unsafe.Pointer(returnArea), 48)) = (((event).From).Pos).X
+	*(*float64)(unsafe.Add(unsafe.Pointer(returnArea), 56)) = (((event).From).Pos).Y
+	*(*float64)(unsafe.Add(unsafe.Pointer(returnArea), 64)) = (((event).From).Pos).Z
+	*(*float32)(unsafe.Add(unsafe.Pointer(returnArea), 72)) = ((event).From).Yaw
+	*(*float32)(unsafe.Add(unsafe.Pointer(returnArea), 76)) = ((event).From).Pitch
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 80)) = int32((((event).To).World).Index)
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 84)) = int32((((event).To).World).Generation)
+	*(*float64)(unsafe.Add(unsafe.Pointer(returnArea), 88)) = (((event).To).Pos).X
+	*(*float64)(unsafe.Add(unsafe.Pointer(returnArea), 96)) = (((event).To).Pos).Y
+	*(*float64)(unsafe.Add(unsafe.Pointer(returnArea), 104)) = (((event).To).Pos).Z
+	*(*float32)(unsafe.Add(unsafe.Pointer(returnArea), 112)) = ((event).To).Yaw
+	*(*float32)(unsafe.Add(unsafe.Pointer(returnArea), 116)) = ((event).To).Pitch
+	*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 120)) = int32((event).Flags)
+	wasm_import_changed_vehicle_steer_event(returnArea)
+
+}
+
+//go:wasmimport soulshale:guest/event-changes changed-whitelist-toggle-event
+func wasm_import_changed_whitelist_toggle_event(arg0 int32, arg1 int32, arg2 int32)
+
+func ChangedWhitelistToggleEvent(event soulshale_events_api.WhitelistToggleEvent) {
+
+	var result int32
+	if (event).On {
+		result = 1
+	} else {
+		result = 0
+	}
+	wasm_import_changed_whitelist_toggle_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), result)
+
+}
+
+//go:wasmimport soulshale:guest/event-changes changed-whitelist-change-event
+func wasm_import_changed_whitelist_change_event(arg0 int32, arg1 int32, arg2 int64, arg3 int64, arg4 uintptr, arg5 uint32, arg6 int32)
+
+func ChangedWhitelistChangeEvent(event soulshale_events_api.WhitelistChangeEvent) {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	utf8 := unsafe.Pointer(unsafe.StringData((event).Name))
+	pinner.Pin(utf8)
+	var result int32
+	if (event).Add {
+		result = 1
+	} else {
+		result = 0
+	}
+	wasm_import_changed_whitelist_change_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int64(((event).Player).Hi), int64(((event).Player).Lo), uintptr(utf8), uint32(len((event).Name)), result)
+
+}
+
+//go:wasmimport soulshale:guest/event-changes changed-world-failed-event
+func wasm_import_changed_world_failed_event(arg0 int32, arg1 int32, arg2 uintptr, arg3 uint32, arg4 uintptr, arg5 uint32)
+
+func ChangedWorldFailedEvent(event soulshale_events_api.WorldFailedEvent) {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	utf8 := unsafe.Pointer(unsafe.StringData((event).Dimension))
+	pinner.Pin(utf8)
+	utf80 := unsafe.Pointer(unsafe.StringData((event).Reason))
+	pinner.Pin(utf80)
+	wasm_import_changed_world_failed_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), uintptr(utf8), uint32(len((event).Dimension)), uintptr(utf80), uint32(len((event).Reason)))
 
 }

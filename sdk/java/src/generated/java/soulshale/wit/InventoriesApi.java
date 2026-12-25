@@ -13,6 +13,9 @@ package soulshale.wit;
  * - `holder::BLOCK_ENTITY = 3`
  * - `holder::CONTAINER = 4`
  * - `holder::MENU = 5`
+ * - `holder::OWN_MENU = 6`
+ * - `give_effect::LEFT_OVER = 1`
+ * - `give_effect::ADVANCES = 2`
  */
 public final class InventoriesApi {
     private InventoriesApi() {
@@ -68,7 +71,7 @@ public final class InventoriesApi {
          */
         public int kind;
         /**
-         * The entity (`ENTITY`) or the player (`MENU`).
+         * The entity (`ENTITY`) or the player (`MENU`, `OWN_MENU`).
          */
         public soulshale.wit.CoreTypes.Uuid entity;
         /**
@@ -342,7 +345,7 @@ public final class InventoriesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.11.0", name = "slot")
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "slot")
     private static native void slot$(long p0, long p1, int p2, int p3, int p4);
 
     /**
@@ -371,7 +374,7 @@ public final class InventoriesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.11.0", name = "set-slot")
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "set-slot")
     private static native void setSlot$(long p0, long p1, int p2, int p3, long p4, int p5);
 
     /**
@@ -398,7 +401,7 @@ public final class InventoriesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.11.0", name = "give")
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "give")
     private static native void give$(long p0, long p1, long p2, int p3);
 
     /**
@@ -423,7 +426,7 @@ public final class InventoriesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.11.0", name = "open-menu")
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "open-menu")
     private static native void openMenu$(long p0, long p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, long p9, int p10, int p11, int p12, int p13, int p14, int p15, int p16);
 
     /**
@@ -471,7 +474,7 @@ public final class InventoriesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.11.0", name = "menu-slot")
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "menu-slot")
     private static native void menuSlot$(long p0, long p1, int p2, int p3);
 
     /**
@@ -498,7 +501,7 @@ public final class InventoriesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.11.0", name = "set-menu-slot")
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "set-menu-slot")
     private static native void setMenuSlot$(long p0, long p1, int p2, long p3, int p4);
 
     /**
@@ -523,7 +526,7 @@ public final class InventoriesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.11.0", name = "close-menu")
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "close-menu")
     private static native void closeMenu$(long p0, long p1, int p2);
 
     /**
@@ -548,7 +551,7 @@ public final class InventoriesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.11.0", name = "create-container")
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "create-container")
     private static native void createContainer$(int p0, int p1);
 
     /**
@@ -577,7 +580,7 @@ public final class InventoriesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.11.0", name = "release-container")
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "release-container")
     private static native void releaseContainer$(long p0, int p1);
 
     /**
@@ -602,7 +605,7 @@ public final class InventoriesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.11.0", name = "container-slot")
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "container-slot")
     private static native void containerSlot$(long p0, int p1, int p2);
 
     /**
@@ -629,7 +632,7 @@ public final class InventoriesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.11.0", name = "set-container-slot")
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "set-container-slot")
     private static native void setContainerSlot$(long p0, int p1, long p2, int p3);
 
     /**
@@ -656,7 +659,7 @@ public final class InventoriesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.11.0", name = "container-version")
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "container-version")
     private static native void containerVersion$(long p0, int p1);
 
     /**
@@ -684,7 +687,7 @@ public final class InventoriesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.11.0", name = "set-menu-title")
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "set-menu-title")
     private static native void setMenuTitle$(long p0, long p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -712,7 +715,7 @@ public final class InventoriesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.11.0", name = "menu-cursor")
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "menu-cursor")
     private static native void menuCursor$(long p0, long p1, int p2);
 
     /**
@@ -740,7 +743,7 @@ public final class InventoriesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.11.0", name = "set-menu-cursor")
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "set-menu-cursor")
     private static native void setMenuCursor$(long p0, long p1, long p2, int p3);
 
     /**
@@ -765,7 +768,7 @@ public final class InventoriesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.11.0", name = "menu-data")
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "menu-data")
     private static native void menuData$(long p0, long p1, int p2, int p3);
 
     /**
@@ -794,7 +797,7 @@ public final class InventoriesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.11.0", name = "set-menu-data")
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "set-menu-data")
     private static native void setMenuData$(long p0, long p1, int p2, int p3, int p4);
 
     /**
@@ -821,7 +824,7 @@ public final class InventoriesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.11.0", name = "anvil-text")
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "anvil-text")
     private static native void anvilText$(long p0, long p1, int p2);
 
     /**
@@ -848,7 +851,7 @@ public final class InventoriesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.11.0", name = "anvil")
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "anvil")
     private static native void anvil$(long p0, long p1, int p2);
 
     /**
@@ -881,7 +884,7 @@ public final class InventoriesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.11.0", name = "set-anvil")
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "set-anvil")
     private static native void setAnvil$(long p0, long p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -907,7 +910,7 @@ public final class InventoriesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.11.0", name = "menu-recipe")
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "menu-recipe")
     private static native void menuRecipe$(long p0, long p1, int p2);
 
     /**
@@ -936,7 +939,7 @@ public final class InventoriesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.11.0", name = "merchant")
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "merchant")
     private static native void merchant$(long p0, long p1, int p2);
 
     /**
@@ -971,7 +974,7 @@ public final class InventoriesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.11.0", name = "menu-offers")
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "menu-offers")
     private static native void menuOffers$(long p0, long p1, int p2);
 
     /**
@@ -999,7 +1002,7 @@ public final class InventoriesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.11.0", name = "broadcast-changes")
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "broadcast-changes")
     private static native void broadcastChanges$(long p0, long p1, int p2);
 
     /**
@@ -1028,7 +1031,7 @@ public final class InventoriesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.11.0", name = "move-slot")
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "move-slot")
     private static native void moveSlot$(long p0, long p1, int p2, int p3, int p4, int p5, int p6, int p7);
 
     /**
@@ -1064,7 +1067,7 @@ public final class InventoriesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.11.0", name = "swap-slots")
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "swap-slots")
     private static native void swapSlots$(long p0, long p1, int p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -1093,7 +1096,7 @@ public final class InventoriesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.11.0", name = "take-into")
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "take-into")
     private static native void takeInto$(long p0, long p1, int p2, int p3, long p4, int p5, int p6, int p7);
 
     /**
@@ -1125,7 +1128,7 @@ public final class InventoriesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.11.0", name = "holder-size")
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "holder-size")
     private static native void holderSize$(int p0, long p1, long p2, int p3, int p4, int p5, int p6, int p7, long p8, int p9);
 
     /**
@@ -1153,7 +1156,7 @@ public final class InventoriesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.11.0", name = "slots")
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "slots")
     private static native void slots$(int p0, long p1, long p2, int p3, int p4, int p5, int p6, int p7, long p8, int p9, int p10, int p11);
 
     /**
@@ -1192,7 +1195,7 @@ public final class InventoriesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.11.0", name = "set-slots")
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "set-slots")
     private static native void setSlots$(int p0, long p1, long p2, int p3, int p4, int p5, int p6, int p7, long p8, int p9, int p10, int p11, int p12);
 
     /**
@@ -1233,7 +1236,7 @@ public final class InventoriesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.11.0", name = "offers")
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "offers")
     private static native void offers$(int p0, long p1, long p2, int p3, int p4, int p5, int p6, int p7, long p8, int p9);
 
     /**
@@ -1290,7 +1293,7 @@ public final class InventoriesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.11.0", name = "set-offers")
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "set-offers")
     private static native void setOffers$(int p0, long p1, long p2, int p3, int p4, int p5, int p6, int p7, long p8, int p9, int p10, int p11);
 
     /**
@@ -1347,7 +1350,7 @@ public final class InventoriesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.11.0", name = "holder-max-stack")
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "holder-max-stack")
     private static native void holderMaxStack$(int p0, long p1, long p2, int p3, int p4, int p5, int p6, int p7, long p8, int p9);
 
     /**
@@ -1379,7 +1382,7 @@ public final class InventoriesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.11.0", name = "set-holder-max-stack")
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "set-holder-max-stack")
     private static native void setHolderMaxStack$(int p0, long p1, long p2, int p3, int p4, int p5, int p6, int p7, long p8, int p9, int p10);
 
     /**
@@ -1409,7 +1412,7 @@ public final class InventoriesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.11.0", name = "slot-contents")
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "slot-contents")
     private static native void slotContents$(int p0, long p1, long p2, int p3, int p4, int p5, int p6, int p7, long p8, int p9, int p10, int p11);
 
     /**
@@ -1453,7 +1456,7 @@ public final class InventoriesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.11.0", name = "set-slot-contents")
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "set-slot-contents")
     private static native void setSlotContents$(int p0, long p1, long p2, int p3, int p4, int p5, int p6, int p7, long p8, int p9, int p10, int p11, int p12);
 
     /**
@@ -1494,7 +1497,7 @@ public final class InventoriesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.11.0", name = "player-stamps")
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "player-stamps")
     private static native void playerStamps$(long p0, long p1, int p2, int p3);
 
     /**
@@ -1536,7 +1539,7 @@ public final class InventoriesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.11.0", name = "rolled-slot-contents")
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "rolled-slot-contents")
     private static native void rolledSlotContents$(int p0, long p1, long p2, int p3, int p4, int p5, int p6, int p7, long p8, int p9, int p10, int p11);
 
     /**
@@ -1581,7 +1584,7 @@ public final class InventoriesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.11.0", name = "roll-loot")
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "roll-loot")
     private static native void rollLoot$(int p0, long p1, long p2, int p3, int p4, int p5, int p6, int p7, long p8, int p9, int p10, int p11);
 
     /**
@@ -1611,7 +1614,7 @@ public final class InventoriesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.11.0", name = "set-container-max-stack")
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "set-container-max-stack")
     private static native void setContainerMaxStack$(long p0, int p1, int p2);
 
     /**
@@ -1636,6 +1639,161 @@ public final class InventoriesApi {
                 soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
                 throw new soulshale.SoulshaleException(t7.code, t7.message);
             }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "give-outcome")
+    private static native void giveOutcome$(long p0, long p1, int p2, int p3, int p4);
+
+    /**
+     * Since 1.13. What `/give` of `stacks` to a player would do besides filling its
+     * inventory, without doing it: bits of `give_effect`. A queued write to the inventory
+     * does not count yet. An event that lends the player's inventory alone does not tell
+     * `ADVANCES`.
+     */
+    public static int giveOutcome(soulshale.wit.CoreTypes.Uuid player, long[] stacks) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            long[] t2 = stacks;
+            int t3 = t2 == null ? 0 : t2.length;
+            int t1 = soulshale.internal.Canon.alloc(t3 * 8, 8);
+            for (int t4 = 0; t4 < t3; t4++) {
+                long t5 = t2[t4];
+                int t6 = t1 + t4 * 8;
+                org.teavm.interop.Address.fromInt(t6).putLong(t5);
+            }
+            soulshale.internal.Canon.length = t3;
+            int t7 = soulshale.internal.Canon.length;
+            int t8 = soulshale.internal.Canon.alloc(16, 4);
+            giveOutcome$(player.hi, player.lo, t1, t7, t8);
+            if (org.teavm.interop.Address.fromInt(t8).getByte() != 0) {
+                int t9 = t8 + 4;
+                int t10 = t9 + 0;
+                int t11 = org.teavm.interop.Address.fromInt(t10).getInt();
+                int t12 = t9 + 4;
+                String t13 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t12).getInt(), org.teavm.interop.Address.fromInt(t12 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t14 = new soulshale.wit.CoreTypes.Error(t11, t13);
+                throw new soulshale.SoulshaleException(t14.code, t14.message);
+            }
+            int t15 = t8 + 4;
+            return org.teavm.interop.Address.fromInt(t15).getInt();
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "change-slot")
+    private static native void changeSlot$(long p0, long p1, int p2, int p3, long p4, int p5);
+
+    /**
+     * Since 1.15. `set_slot` with the stack that lies there, only changed
+     * (Bukkit's `ItemStack.setAmount` of a stack in an inventory): an item use that runs
+     * eats, shoots with or wears the changed stack. `set_slot` puts another stack there,
+     * which such a use leaves alone.
+     */
+    public static void changeSlot(soulshale.wit.CoreTypes.Uuid holder, String slot, long stack) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.string(slot);
+            int t2 = soulshale.internal.Canon.length;
+            int t3 = soulshale.internal.Canon.alloc(16, 4);
+            changeSlot$(holder.hi, holder.lo, t1, t2, stack, t3);
+            if (org.teavm.interop.Address.fromInt(t3).getByte() != 0) {
+                int t4 = t3 + 4;
+                int t5 = t4 + 0;
+                int t6 = org.teavm.interop.Address.fromInt(t5).getInt();
+                int t7 = t4 + 4;
+                String t8 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t7).getInt(), org.teavm.interop.Address.fromInt(t7 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t9 = new soulshale.wit.CoreTypes.Error(t6, t8);
+                throw new soulshale.SoulshaleException(t9.code, t9.message);
+            }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:inventories/api@2.15.0", name = "open-menu-with-placeless")
+    private static native void openMenuWithPlaceless$(int p0, int p1);
+
+    /**
+     * `open-menu` with fields the server added to `spec` later:
+     *
+     * `spec-placeless`:
+     * Since 1.12. With `menu_type` `minecraft:grindstone` or `minecraft:loom` and
+     * neither `container` nor `bound`: the menu works out results without a place
+     * (Bukkit's `Server.createInventory`): a result taken gives no experience and
+     * makes no sound, and the loom's patterns cannot be picked, so only a pattern item
+     * with a single pattern makes a result. Its inputs go back to the player when it
+     * closes. Records before 1.12 end before it.
+     */
+    public static int openMenuWithPlaceless(soulshale.wit.CoreTypes.Uuid player, soulshale.wit.InventoriesApi.MenuSpec spec, boolean specPlaceless) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(88, 8);
+            int t2 = t1 + 0;
+            int t3 = t2 + 0;
+            org.teavm.interop.Address.fromInt(t3).putLong(player.hi);
+            int t4 = t2 + 8;
+            org.teavm.interop.Address.fromInt(t4).putLong(player.lo);
+            int t5 = t1 + 16;
+            int t6 = t5 + 0;
+            int t7 = soulshale.internal.Canon.string(spec.menuType);
+            org.teavm.interop.Address.fromInt(t6).putInt(t7);
+            org.teavm.interop.Address.fromInt(t6 + 4).putInt(soulshale.internal.Canon.length);
+            int t8 = t5 + 8;
+            int t9 = t8 + 0;
+            int t10 = soulshale.internal.Canon.string(spec.title.text);
+            org.teavm.interop.Address.fromInt(t9).putInt(t10);
+            org.teavm.interop.Address.fromInt(t9 + 4).putInt(soulshale.internal.Canon.length);
+            int t11 = t8 + 8;
+            org.teavm.interop.Address.fromInt(t11).putInt(spec.title.format);
+            int t12 = t5 + 20;
+            java.util.List<soulshale.wit.InventoriesApi.SlotItem> t14 = spec.items;
+            int t15 = t14 == null ? 0 : t14.size();
+            int t13 = soulshale.internal.Canon.alloc(t15 * 16, 8);
+            for (int t16 = 0; t16 < t15; t16++) {
+                soulshale.wit.InventoriesApi.SlotItem t17 = t14.get(t16);
+                int t18 = t13 + t16 * 16;
+                int t19 = t18 + 0;
+                org.teavm.interop.Address.fromInt(t19).putInt(t17.slot);
+                int t20 = t18 + 8;
+                org.teavm.interop.Address.fromInt(t20).putLong(t17.stack);
+            }
+            soulshale.internal.Canon.length = t15;
+            org.teavm.interop.Address.fromInt(t12).putInt(t13);
+            org.teavm.interop.Address.fromInt(t12 + 4).putInt(soulshale.internal.Canon.length);
+            int t21 = t5 + 32;
+            org.teavm.interop.Address.fromInt(t21).putLong(spec.container);
+            int t22 = t5 + 40;
+            org.teavm.interop.Address.fromInt(t22).putByte((byte) (spec.bound ? 1 : 0));
+            int t23 = t5 + 44;
+            int t24 = t23 + 0;
+            org.teavm.interop.Address.fromInt(t24).putInt(spec.block.x);
+            int t25 = t23 + 4;
+            org.teavm.interop.Address.fromInt(t25).putInt(spec.block.y);
+            int t26 = t23 + 8;
+            org.teavm.interop.Address.fromInt(t26).putInt(spec.block.z);
+            int t27 = t5 + 56;
+            int t28 = soulshale.internal.Canon.string(spec.offers);
+            org.teavm.interop.Address.fromInt(t27).putInt(t28);
+            org.teavm.interop.Address.fromInt(t27 + 4).putInt(soulshale.internal.Canon.length);
+            int t29 = t1 + 80;
+            org.teavm.interop.Address.fromInt(t29).putByte((byte) (specPlaceless ? 1 : 0));
+            int t30 = soulshale.internal.Canon.alloc(16, 4);
+            openMenuWithPlaceless$(t1, t30);
+            if (org.teavm.interop.Address.fromInt(t30).getByte() != 0) {
+                int t31 = t30 + 4;
+                int t32 = t31 + 0;
+                int t33 = org.teavm.interop.Address.fromInt(t32).getInt();
+                int t34 = t31 + 4;
+                String t35 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t34).getInt(), org.teavm.interop.Address.fromInt(t34 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t36 = new soulshale.wit.CoreTypes.Error(t33, t35);
+                throw new soulshale.SoulshaleException(t36.code, t36.message);
+            }
+            int t37 = t30 + 4;
+            return org.teavm.interop.Address.fromInt(t37).getInt();
         } finally {
             soulshale.internal.Canon.release(m);
         }

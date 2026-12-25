@@ -159,7 +159,7 @@ pub fn results(f: &Function) -> Vec<Ty> {
 }
 
 /// `result<…, error>` of a list of result types.
-fn result_of(model: &Model, types: &[Ty]) -> String {
+pub(crate) fn result_of(model: &Model, types: &[Ty]) -> String {
     result_with(model, types, "error")
 }
 
@@ -260,7 +260,9 @@ pub fn interface(model: &Model, i: &Interface) -> String {
         }
     }
     let later = crate::later::results(model, i);
-    for f in later.iter().flat_map(|l| &l.fields) {
+    let inputs = crate::later::inputs(model, i);
+    let lists = later.iter().flat_map(|l| &l.fields);
+    for f in lists.chain(inputs.iter().flat_map(|l| &l.fields)) {
         needs(&f.ty, &mut used);
     }
     uses(&mut out, model, i.area, &used);
@@ -277,6 +279,9 @@ pub fn interface(model: &Model, i: &Interface) -> String {
     }
     for l in &later {
         crate::later::list_function(&mut out, model, l);
+    }
+    for l in &inputs {
+        crate::later::input_function(&mut out, model, l);
     }
     let _ = writeln!(out, "}}");
     out

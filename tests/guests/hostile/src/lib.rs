@@ -121,6 +121,8 @@ fn late_command(name: &str) -> Command<Hostile> {
             request.set_start(typed.rfind(' ').map_or(0, |at| at + 1))?;
             if typed.starts_with('é') {
                 report(&format!("inside {}", request.set_start(1).is_err()));
+            } else {
+                request.show_all()?;
             }
             Ok(vec!["two".to_owned()])
         }),

@@ -1791,3 +1791,68 @@ func soulshale:entities/api/add-transient-modifier func(entity: uuid, attribute:
 func soulshale:entities/api/prepared-modifiers func(draft: u64, attribute: u32) -> result<list<attribute-modifier>, error>
 func soulshale:entities/api/add-prepared-modifier func(draft: u64, attribute: u32, modifier: attribute-modifier, saved: bool) -> result<_, error>
 func soulshale:entities/api/remove-prepared-modifier func(draft: u64, attribute: u32, id: string) -> result<_, error>
+event players-carried-event
+event vehicle-steer-event
+event whitelist-toggle-event
+event whitelist-change-event
+func soulshale:guest/callbacks/on-players-carried-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-vehicle-steer-event func(callback: u32, user: u64, event: vehicle-steer-event) -> s32
+func soulshale:guest/callbacks/on-whitelist-toggle-event func(callback: u32, user: u64, event: whitelist-toggle-event) -> s32
+func soulshale:guest/callbacks/on-whitelist-change-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/event-changes/changed-players-carried-event func(event: players-carried-event)
+func soulshale:guest/event-changes/changed-vehicle-steer-event func(event: vehicle-steer-event)
+func soulshale:guest/event-changes/changed-whitelist-toggle-event func(event: whitelist-toggle-event)
+func soulshale:guest/event-changes/changed-whitelist-change-event func(event: whitelist-change-event)
+func soulshale:guest/later-fields/interact-entity-event-will-attack func() -> result<bool, error>
+func soulshale:guest/later-fields/set-interact-entity-event-will-attack func(value: bool) -> result<_, error>
+func soulshale:guest/later-fields/kick-event-cause func() -> result<u32, error>
+func soulshale:guest/later-fields/set-kick-event-cause func(value: u32) -> result<_, error>
+func soulshale:guest/later-fields/spawn-location-event-saved-dimension func() -> result<string, error>
+func soulshale:guest/later-fields/spawn-location-event-not-loaded func() -> result<bool, error>
+func soulshale:guest/later-fields/set-spawn-location-event-not-loaded func(value: bool) -> result<_, error>
+func soulshale:guest/later-fields/transform-event-lightning func() -> result<uuid, error>
+func soulshale:guest/later-fields/set-transform-event-lightning func(value: uuid) -> result<_, error>
+func soulshale:guest/later-fields/transform-event-thrower func() -> result<uuid, error>
+func soulshale:guest/later-fields/set-transform-event-thrower func(value: uuid) -> result<_, error>
+func soulshale:guest/later-fields/tnt-prime-event-direct func() -> result<uuid, error>
+func soulshale:guest/later-fields/set-tnt-prime-event-direct func(value: uuid) -> result<_, error>
+func soulshale:guest/later-fields/tnt-prime-event-cube func() -> result<uuid, error>
+func soulshale:guest/later-fields/set-tnt-prime-event-cube func(value: uuid) -> result<_, error>
+func soulshale:guest/later-fields/tnt-prime-event-fuse func() -> result<s32, error>
+func soulshale:guest/later-fields/set-tnt-prime-event-fuse func(value: s32) -> result<_, error>
+func soulshale:guest/later-fields/item-move-event-entity func() -> result<uuid, error>
+func soulshale:guest/later-fields/set-item-move-event-entity func(value: uuid) -> result<_, error>
+func soulshale:guest/later-fields/item-move-event-from-entity func() -> result<uuid, error>
+func soulshale:guest/later-fields/set-item-move-event-from-entity func(value: uuid) -> result<_, error>
+func soulshale:guest/later-fields/item-move-event-to-entity func() -> result<uuid, error>
+func soulshale:guest/later-fields/set-item-move-event-to-entity func(value: uuid) -> result<_, error>
+func soulshale:guest/later-fields/portal-create-event-kind func() -> result<u32, error>
+func soulshale:guest/later-fields/set-portal-create-event-kind func(value: u32) -> result<_, error>
+func soulshale:guest/later-fields/suggest-fn-request-show-all func() -> result<u32, error>
+func soulshale:guest/later-fields/set-suggest-fn-request-show-all func(value: u32) -> result<_, error>
+record soulshale:events/carried-move player: uuid, vehicle: uuid, root: uuid, from: vec3, to: vec3
+record soulshale:events/players-carried-event header: event-header, world: world-handle, moves: list<carried-move>
+record soulshale:events/vehicle-steer-event header: event-header, player: uuid, vehicle: uuid, from: location-record, to: location-record, flags: u32
+record soulshale:events/whitelist-change-event header: event-header, player: uuid, name: string, add: bool
+record soulshale:events/whitelist-toggle-event header: event-header, on: bool
+func soulshale:server/api/set-setting func(setting: u32, value: s32) -> result<_, error>
+func soulshale:server/api/access-write func(entry: access-entry, add: bool) -> result<_, error>
+func soulshale:server/api/reload-whitelist func() -> result<_, error>
+record soulshale:ai/goal-info-with-number goal-info: goal-info, number: u32
+func soulshale:ai/api/remove-vanilla-goal func(mob: uuid, key: u32) -> result<_, error>
+func soulshale:ai/api/prepared-goals func(draft: u64) -> result<list<goal-info>, error>
+func soulshale:ai/api/take-vanilla-goal func(mob: uuid, number: u32) -> result<_, error>
+func soulshale:ai/api/add-vanilla-goal func(mob: uuid, number: u32, priority: s32) -> result<_, error>
+func soulshale:ai/api/goals-with-number func(mob: uuid) -> result<list<goal-info-with-number>, error>
+func soulshale:ai/api/prepared-goals-with-number func(draft: u64) -> result<list<goal-info-with-number>, error>
+func soulshale:worlds/api/delete-world func(name: string) -> result<_, error>
+record soulshale:chunks/section-mask y: s32, blocks: list<u64>
+func soulshale:chunks/api/update-blocks func(world: world-handle, x: s32, z: s32, sections: list<section-mask>, flags: u32) -> result<u64, error>
+func soulshale:inventories/api/give-outcome func(player: uuid, stacks: list<u64>) -> result<u32, error>
+func soulshale:inventories/api/change-slot func(holder: uuid, slot: string, stack: u64) -> result<_, error>
+func soulshale:inventories/api/open-menu-with-placeless func(player: uuid, spec: menu-spec, spec-placeless: bool) -> result<u32, error>
+event world-failed-event
+func soulshale:guest/callbacks/on-world-failed-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/event-changes/changed-world-failed-event func(event: world-failed-event)
+record soulshale:events/world-failed-event header: event-header, dimension: string, reason: string
+func soulshale:chunks/api/on-disk func(world: world-handle, chunks: list<s64>, out: u32) -> result<list<bool>, error>

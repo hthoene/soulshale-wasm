@@ -3,29 +3,29 @@
 // This code was generated from the following packages:
 //     soulshale:core@2.3.0
 //     soulshale:advancements@2.2.0
-//     soulshale:ai@2.1.0
+//     soulshale:ai@2.3.0
 //     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
 //     soulshale:blocks@2.18.0
 //     soulshale:bossbars@2.1.0
-//     soulshale:chunks@2.8.0
+//     soulshale:chunks@2.10.0
 //     soulshale:players@2.29.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.12.0
+//     soulshale:commands@2.13.0
 //     soulshale:data@2.10.0
-//     soulshale:entities@2.32.0
-//     soulshale:events@2.73.0
+//     soulshale:entities@2.33.0
+//     soulshale:events@2.80.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:interop@2.1.0
 //     soulshale:network@2.7.0
 //     soulshale:services@2.2.0
-//     soulshale:slots@2.15.0
+//     soulshale:slots@2.16.0
 //     soulshale:lifecycle@2.1.0
 //     soulshale:scoreboard@2.1.0
-//     soulshale:server@2.12.0
-//     soulshale:worlds@2.22.0
+//     soulshale:server@2.13.0
+//     soulshale:worlds@2.23.0
 //     soulshale:items@2.3.0
-//     soulshale:inventories@2.11.0
+//     soulshale:inventories@2.15.0
 //     soulshale:menu-targets@2.2.0
 //     soulshale:menu-storage@2.1.0
 //     soulshale:recipes@2.4.0
@@ -128,14 +128,16 @@ type GenChunk struct {
 	Height uint32
 	// Numeric block state ids, index `((y - min_y) * w + z) * w + x` with
 	// `w = 16 * (2 * radius + 1)` and `x`, `z` in `0..w` from the area's lowest corner;
-	// changed entries are kept, ids that name no block state are ignored. Empty in the
-	// biome step.
+	// changed entries are kept, ids that name no block state are ignored. A changed
+	// block with a block entity (a chest, a sign) gets a new, empty one unless the
+	// generator gives its data. Empty in the biome step.
 	Blocks []uint32
 	// Numeric biome ids (`GenWorld::biomes`) of the 4×4×4 cells, index
 	// `((qy * q) + qz) * q + qx` with `q = 4 * (2 * radius + 1)`,
 	// `qy = (y - min_y) / 4`. Changes are kept in the biome step, in terrain steps
-	// without a built-in terrain part and in the populate step. Empty when the call
-	// has none.
+	// without a built-in terrain part and in the populate step. Those of the biome step
+	// get Vanilla's uneven borders between the cells; a cell changed later sets its
+	// 4×4×4 blocks. Empty when the call has none.
 	Biomes []uint32
 	// Since 1.12. The boxes of the structure pieces that reach the area in the
 	// populate step: what the built-in features step places there, also in chunks of
@@ -194,7 +196,7 @@ type PlayerDataWorld struct {
 	Dir string
 }
 
-//go:wasmimport soulshale:slots/api@2.15.0 player-data
+//go:wasmimport soulshale:slots/api@2.16.0 player-data
 func wasm_import_player_data(arg0 int64, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 int32, arg6 uintptr)
 
 func PlayerData(spec PlayerDataSpec) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -220,7 +222,7 @@ func PlayerData(spec PlayerDataSpec) witTypes.Result[witTypes.Unit, soulshale_co
 
 }
 
-//go:wasmimport soulshale:slots/api@2.15.0 mark-post-processing
+//go:wasmimport soulshale:slots/api@2.16.0 mark-post-processing
 func wasm_import_mark_post_processing(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 uintptr, arg6 uint32, arg7 uintptr, arg8 uint32, arg9 uintptr, arg10 uint32, arg11 uintptr, arg12 uint32, arg13 uintptr)
 
 func MarkPostProcessing(chunk GenChunk, positions []soulshale_core_types.BlockPos) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -275,7 +277,7 @@ func MarkPostProcessing(chunk GenChunk, positions []soulshale_core_types.BlockPo
 
 }
 
-//go:wasmimport soulshale:slots/api@2.15.0 density-function
+//go:wasmimport soulshale:slots/api@2.16.0 density-function
 func wasm_import_density_function(arg0 uintptr, arg1 uint32, arg2 int64, arg3 int32, arg4 int32, arg5 int32, arg6 uintptr)
 
 func DensityFunction(spec DensityFunctionSpec) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {

@@ -147,9 +147,14 @@ fn function(g: &Gen<'_>, out: &mut String, i: &Interface, f: &Function) -> Resul
     // The list with every field the server added to its records since.
     let mut lists = crate::later::of_result(g.model, f);
     let later = lists.pop();
-    let import = later
+    let mut import = later
         .as_ref()
         .map_or_else(|| kebab(&f.name), |l| l.name.clone());
+    // Or the one that takes them.
+    if let Some(l) = crate::later::of_input(g.model, f).pop() {
+        args.extend(crate::later::guest_input(g, out, &l));
+        import.clone_from(&l.name);
+    }
     let _ = writeln!(
         out,
         "            let {bind} = {}::{}({}).map_err(Fail::from)?;",
@@ -619,7 +624,7 @@ fn callback(g: &Gen<'_>, out: &mut String, c: &Callback) {
     let mut values = Vec::new();
     for p in &c.params {
         let later = crate::later::of_param(g.model, &c.name, &p.name);
-        if p.kind == CbKind::InOut && !later.is_empty() {
+        if matches!(p.kind, CbKind::In | CbKind::InOut) && !later.is_empty() {
             let (n, before) = (format!("a_{}", p.name), format!("b_{}", p.name));
             crate::later::guest_give(g, out, &later, &n, &before);
         }

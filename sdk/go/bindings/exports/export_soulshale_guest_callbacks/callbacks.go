@@ -1247,3 +1247,28 @@ func OnGrowthBlocksEvent(callback uint32, _ uint64, p0 []uint8) int32 {
 func OnExplosionBlocksEvent(callback uint32, _ uint64, p0 []uint8) int32 {
 	return get(callback).(func([]uint8) int32)(p0)
 }
+
+// OnPlayersCarriedEvent is `on-players-carried-event`.
+func OnPlayersCarriedEvent(callback uint32, _ uint64, p0 []uint8) int32 {
+	return get(callback).(func([]uint8) int32)(p0)
+}
+
+// OnVehicleSteerEvent is `on-vehicle-steer-event`.
+func OnVehicleSteerEvent(callback uint32, _ uint64, p0 soulshale_events_api.VehicleSteerEvent) int32 {
+	return get(callback).(func(soulshale_events_api.VehicleSteerEvent) int32)(p0)
+}
+
+// OnWhitelistToggleEvent is `on-whitelist-toggle-event`.
+func OnWhitelistToggleEvent(callback uint32, _ uint64, p0 soulshale_events_api.WhitelistToggleEvent) int32 {
+	return get(callback).(func(soulshale_events_api.WhitelistToggleEvent) int32)(p0)
+}
+
+// OnWhitelistChangeEvent is `on-whitelist-change-event`.
+func OnWhitelistChangeEvent(callback uint32, _ uint64, p0 []uint8) int32 {
+	return get(callback).(func([]uint8) int32)(p0)
+}
+
+// OnWorldFailedEvent is `on-world-failed-event`.
+func OnWorldFailedEvent(callback uint32, _ uint64, p0 []uint8) int32 {
+	return get(callback).(func([]uint8) int32)(p0)
+}

@@ -227,16 +227,18 @@ public final class SlotsApi {
         /**
          * Numeric block state ids, index `((y - min_y) * w + z) * w + x` with
          * `w = 16 * (2 * radius + 1)` and `x`, `z` in `0..w` from the area's lowest corner;
-         * changed entries are kept, ids that name no block state are ignored. Empty in the
-         * biome step.
+         * changed entries are kept, ids that name no block state are ignored. A changed
+         * block with a block entity (a chest, a sign) gets a new, empty one unless the
+         * generator gives its data. Empty in the biome step.
          */
         public int[] blocks;
         /**
          * Numeric biome ids (`GenWorld::biomes`) of the 4×4×4 cells, index
          * `((qy * q) + qz) * q + qx` with `q = 4 * (2 * radius + 1)`,
          * `qy = (y - min_y) / 4`. Changes are kept in the biome step, in terrain steps
-         * without a built-in terrain part and in the populate step. Empty when the call
-         * has none.
+         * without a built-in terrain part and in the populate step. Those of the biome step
+         * get Vanilla's uneven borders between the cells; a cell changed later sets its
+         * 4×4×4 blocks. Empty when the call has none.
          */
         public int[] biomes;
         /**
@@ -399,7 +401,7 @@ public final class SlotsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:slots/api@2.15.0", name = "player-data")
+    @org.teavm.interop.Import(module = "soulshale:slots/api@2.16.0", name = "player-data")
     private static native void playerData$(long p0, int p1, int p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -427,7 +429,7 @@ public final class SlotsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:slots/api@2.15.0", name = "mark-post-processing")
+    @org.teavm.interop.Import(module = "soulshale:slots/api@2.16.0", name = "mark-post-processing")
     private static native void markPostProcessing$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11, int p12, int p13);
 
     /**
@@ -518,7 +520,7 @@ public final class SlotsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:slots/api@2.15.0", name = "density-function")
+    @org.teavm.interop.Import(module = "soulshale:slots/api@2.16.0", name = "density-function")
     private static native void densityFunction$(int p0, int p1, long p2, int p3, int p4, int p5, int p6);
 
     /**

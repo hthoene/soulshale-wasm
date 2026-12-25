@@ -124,7 +124,7 @@ nothing!(Step<'_>: AdvancementsRead AiRead AiWrite BossBarsRead BossBarsWrite Ch
     MenuTargetsRead MenuTargetsWrite MenuStorageWrite LootRead PlayersRead PlayersWrite RaidsRead
     RaidsWrite FakePlayersWorld RecipesRead RecipesWrite StructuresRead StructuresWrite WorldsRead
     WorldsWrite);
-nothing!(Server: AdvancementsGlobal BedrockGlobal BlocksGlobal BossBarsGlobal ChunksGlobal
+nothing!(Server: AdvancementsGlobal AiGlobal BedrockGlobal BlocksGlobal BossBarsGlobal ChunksGlobal
     ClientGlobal CommandsGlobal DataGlobal HostingGlobal InventoriesGlobal MenuStorageGlobal
     ItemsGlobal MapsGlobal NetworkGlobal PlayersGlobal RecipesGlobal SchedulerGlobal
     ScoreboardGlobal ServerGlobal EntitiesGlobal StructuresGlobal TrimGlobal);

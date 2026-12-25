@@ -78,12 +78,13 @@ plugin:
 | `network.http` | Answering HTTP requests on the game port |
 | `network.proxy` | Messages to a BungeeCord or Velocity proxy |
 | `server.restart` | Restarting the server and refusing a planned restart |
-| `server.access` | Changing the whitelist, bans and operators |
+| `server.access` | Changing the whitelist, bans and operators, refusing a change of the whitelist, and the settings of `set_setting` (the whitelist, the idle timeout, the player limit, the default game mode) |
 | `server.lists` | Reading the ban lists, the operators and the whitelist |
 | `server.settings` | The player limit, the maintenance mode and the spawn protection |
 | `server.jobs` | Starting or refusing backups and chunk pregeneration |
 | `services.provide` | Answering as the economy, the groups or the protection other plugins ask |
 | `worlds.manage` | Creating, loading and unloading worlds |
+| `worlds.delete` | Deleting worlds with everything in them, for good |
 | `trim.manage` | Removing chunks from a world and putting them back |
 | `trim.delete` | Removing chosen chunks from a world whatever they hold, also what players built. The plugin can put them back with `trim.manage` until their backup is deleted |
 | `data.registries` | Changing registries |
@@ -769,6 +770,8 @@ In the other SDKs, a function answers the field while the handler runs:
   `soulshale:worlds` lists the same worlds as `info`, each with its `uid`; there are also
   `client-with-handshake-host` of `soulshale:players` and `server-commands-with-owner` of
   `soulshale:commands`.
+- Functions that take records have such a variant too: `open-menu-with-placeless` of
+  `soulshale:inventories` is `open-menu` with the new field as one more parameter.
 - They need no approval beyond what the event or the list needs already.
 - The client chooses the host name it sends. Compare it, but do not take it as proof of who the
   player is.
@@ -786,7 +789,7 @@ WIT:
 - A handler that changed its event record passes the record to its `changed-…` function of
   `event-changes` before it returns.
 - Records never grow. A field the server adds later gets functions in `later-fields` (`x-y` and,
-  where a handler may change it, `set-x-y`), and a function that lists the record gets a variant
+  where a handler may change it, `set-x-y`), and a function that lists or takes the record gets a variant
   `…-with-<field>`.
 - Event records with strings, bytes or lists arrive **packed**, as one `list<u8>`: the fields
   in order, little-endian; numbers as their WIT type, `bool` as one byte, handles as `u64`,

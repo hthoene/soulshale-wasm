@@ -258,6 +258,7 @@ const EventVehicleMove uint32 = 1030
 const EventVehicleUpdate uint32 = 1031
 const EventVehicleBlockCollision uint32 = 1032
 const EventVehicleEntityCollision uint32 = 1033
+const EventVehicleSteer uint32 = 1034
 const EventBlockBreak uint32 = 1281
 const EventBlockPlace uint32 = 1282
 const EventBlockDrop uint32 = 1283
@@ -375,6 +376,8 @@ const EventChunksSaved uint32 = 1813
 const EventStructureGenerate uint32 = 1814
 const EventStructuresLocate uint32 = 1815
 const EventWorldInit uint32 = 1818
+const EventWorldLoadFailed uint32 = 1819
+const EventWorldUnloadFailed uint32 = 1820
 const EventRaidTrigger uint32 = 2049
 const EventRaidSpawnWave uint32 = 2050
 const EventRaidFinish uint32 = 2051
@@ -394,6 +397,7 @@ const EventPermissionsChanged uint32 = 317
 const EventPlayerPickBlock uint32 = 318
 const EventPlayerPickEntity uint32 = 319
 const EventPlayerPickupAttempt uint32 = 328
+const EventPlayersCarried uint32 = 329
 const EventEntitiesLoad uint32 = 1816
 const EventEntitiesUnload uint32 = 1817
 const EventServerListPing uint32 = 2566
@@ -405,6 +409,8 @@ const EventResourcesReloaded uint32 = 2571
 const EventPluginApiAdded uint32 = 2572
 const EventPluginApiRemoved uint32 = 2573
 const EventHandlersChanged uint32 = 2574
+const EventWhitelistToggle uint32 = 2575
+const EventWhitelistChange uint32 = 2576
 const EventFirstCustom uint32 = 65536
 const SubscribeFlagIgnoreCancelled uint32 = 1
 const SubscribeFlagNested uint32 = 2
@@ -417,6 +423,16 @@ const SubscribeFlagBatchStops uint32 = 128
 const SubscribeFlagGenuine uint32 = 256
 const SubscribeFlagRested uint32 = 512
 const SubscribeFlagBatchOwn uint32 = 1024
+const KickCauseOther uint32 = 0
+const KickCausePlugin uint32 = 1
+const KickCauseCommand uint32 = 2
+const KickCauseWhitelist uint32 = 3
+const KickCauseBanned uint32 = 4
+const KickCauseIpBanned uint32 = 5
+const KickCauseIdling uint32 = 6
+const KickCauseFlying uint32 = 7
+const KickCauseSpam uint32 = 8
+const KickCauseFlyingVehicle uint32 = 9
 const ItemFrameActionPlace uint32 = 0
 const ItemFrameActionRemove uint32 = 1
 const ItemFrameActionRotate uint32 = 2
@@ -641,6 +657,7 @@ const GameplayActionSlimeChangeDirection uint32 = 55
 const GameplayActionPlayerNaturalSpawn uint32 = 56
 const GameplayActionEntityInteract uint32 = 57
 const GameplayActionArrowBodyCount uint32 = 58
+const GameplayActionPiercingAttack uint32 = 59
 const HangingCauseDefault uint32 = 0
 const HangingCauseEntity uint32 = 1
 const HangingCauseExplosion uint32 = 2
@@ -704,6 +721,7 @@ const TntCauseExplosion uint32 = 3
 const TntCauseProjectile uint32 = 4
 const TntCauseBlockBreak uint32 = 5
 const TntCauseDispenser uint32 = 6
+const TntCausePlugin uint32 = 7
 const CauldronReasonUnknown uint32 = 0
 const CauldronReasonBucketFill uint32 = 1
 const CauldronReasonBucketEmpty uint32 = 2
@@ -755,6 +773,7 @@ const MenuFlagReplaced uint32 = 4
 const MenuFlagWorldLeft uint32 = 8
 const MenuFlagPlayerLeft uint32 = 16
 const MenuFlagUnusable uint32 = 32
+const MenuFlagChanges uint32 = 64
 const RecipeBookCrafting uint32 = 0
 const RecipeBookFurnace uint32 = 1
 const RecipeBookBlastFurnace uint32 = 2
@@ -948,6 +967,11 @@ const AccessListWhitelist uint32 = 1
 const AccessListBan uint32 = 2
 const AccessListIpBan uint32 = 3
 const AccessListWhitelistOn uint32 = 4
+const ServerSettingWhitelist uint32 = 0
+const ServerSettingWhitelistEnforced uint32 = 1
+const ServerSettingIdleTimeout uint32 = 2
+const ServerSettingMaxPlayers uint32 = 3
+const ServerSettingDefaultGameMode uint32 = 4
 const PropHealth uint32 = 1
 const PropMaxHealth uint32 = 2
 const PropAbsorption uint32 = 3
@@ -1192,6 +1216,7 @@ const PropVexLimitedLife uint32 = 294
 const PropVexLifeTicks uint32 = 295
 const PropVillagerCureTicks uint32 = 296
 const PropBulletTarget uint32 = 297
+const PropOwner uint32 = 298
 const XpOrbReasonUnknown uint32 = 0
 const XpOrbReasonPlayerDeath uint32 = 1
 const XpOrbReasonEntityDeath uint32 = 2
@@ -1360,6 +1385,7 @@ const WorldCreateFlagLargeBiomesBase uint32 = 64
 const WorldFlagLoaded uint32 = 1
 const WorldFlagExtra uint32 = 2
 const WorldFlagFlat uint32 = 4
+const WorldFlagConfigured uint32 = 8
 const ExplodeFlagBreakBlocks uint32 = 1
 const ExplodeFlagFire uint32 = 2
 const RaytraceFlagBlocks uint32 = 1
@@ -1444,6 +1470,10 @@ const BatchFlagUpdate uint32 = 2
 const BatchFlagReplaceBlockEntities uint32 = 4
 const ChunkLimitsMaxCaptureBatch uint32 = 4096
 const ChunkLimitsMaxHolds uint32 = 512
+const ChunkLimitsMaxUpdateBlocks uint32 = 65536
+const ChunkLimitsMaxOnDiskBatch uint32 = 1024
+const BlockUpdateFlagShapes uint32 = 1
+const BlockUpdateFlagNeighbors uint32 = 2
 const ChunkRequestFlagGenerate uint32 = 1
 const ChunkRequestFlagHold uint32 = 2
 const HolderEntity uint32 = 1
@@ -1451,6 +1481,9 @@ const HolderBlock uint32 = 2
 const HolderBlockEntity uint32 = 3
 const HolderContainer uint32 = 4
 const HolderMenu uint32 = 5
+const HolderOwnMenu uint32 = 6
+const GiveEffectLeftOver uint32 = 1
+const GiveEffectAdvances uint32 = 2
 const MenuOwnerBlock uint32 = 1
 const MenuOwnerDouble uint32 = 2
 const MenuOwnerPlayer uint32 = 3
@@ -1730,6 +1763,11 @@ func OnPlayerCommand(h func(e *soulshale_events_api.PlayerTextEvent) error, opts
 // OnPlayersMoved subscribes h to the events of `event::PLAYERS_MOVED`.
 func OnPlayersMoved(h func(e *soulshale_events_api.PlayersMovedEvent) error, opts ...SubscribeOption) (uint64, error) {
 	return subscribe(EventPlayersMoved, packed(unpackPlayersMovedEvent, changedPlayersMovedEvent, soulshale_guest_event_changes.ChangedPlayersMovedEvent, h), opts)
+}
+
+// OnPlayersCarried subscribes h to the events of `event::PLAYERS_CARRIED`.
+func OnPlayersCarried(h func(e *soulshale_events_api.PlayersCarriedEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventPlayersCarried, packed(unpackPlayersCarriedEvent, changedPlayersCarriedEvent, soulshale_guest_event_changes.ChangedPlayersCarriedEvent, h), opts)
 }
 
 // OnPlayerMove subscribes h to the events of `event::PLAYER_MOVE`.
@@ -2327,6 +2365,11 @@ func OnVehicleEntityCollision(h func(e *soulshale_events_api.VehicleCollisionEve
 	return subscribe(EventVehicleEntityCollision, plain(changedVehicleCollisionEvent, soulshale_guest_event_changes.ChangedVehicleCollisionEvent, h), opts)
 }
 
+// OnVehicleSteer subscribes h to the events of `event::VEHICLE_STEER`.
+func OnVehicleSteer(h func(e *soulshale_events_api.VehicleSteerEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventVehicleSteer, plain(changedVehicleSteerEvent, soulshale_guest_event_changes.ChangedVehicleSteerEvent, h), opts)
+}
+
 // OnBlockBreak subscribes h to the events of `event::BLOCK_BREAK`.
 func OnBlockBreak(h func(e *soulshale_events_api.PlayerBlockEvent) error, opts ...SubscribeOption) (uint64, error) {
 	return subscribe(EventBlockBreak, plain(changedPlayerBlockEvent, soulshale_guest_event_changes.ChangedPlayerBlockEvent, h), opts)
@@ -2907,6 +2950,16 @@ func OnWorldInit(h func(e *soulshale_events_api.WorldLoadEvent) error, opts ...S
 	return subscribe(EventWorldInit, packed(unpackWorldLoadEvent, changedWorldLoadEvent, soulshale_guest_event_changes.ChangedWorldLoadEvent, h), opts)
 }
 
+// OnWorldLoadFailed subscribes h to the events of `event::WORLD_LOAD_FAILED`.
+func OnWorldLoadFailed(h func(e *soulshale_events_api.WorldFailedEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventWorldLoadFailed, packed(unpackWorldFailedEvent, changedWorldFailedEvent, soulshale_guest_event_changes.ChangedWorldFailedEvent, h), opts)
+}
+
+// OnWorldUnloadFailed subscribes h to the events of `event::WORLD_UNLOAD_FAILED`.
+func OnWorldUnloadFailed(h func(e *soulshale_events_api.WorldFailedEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventWorldUnloadFailed, packed(unpackWorldFailedEvent, changedWorldFailedEvent, soulshale_guest_event_changes.ChangedWorldFailedEvent, h), opts)
+}
+
 // OnRaidTrigger subscribes h to the events of `event::RAID_TRIGGER`.
 func OnRaidTrigger(h func(e *soulshale_events_api.RaidEvent) error, opts ...SubscribeOption) (uint64, error) {
 	return subscribe(EventRaidTrigger, packed(unpackRaidEvent, changedRaidEvent, soulshale_guest_event_changes.ChangedRaidEvent, h), opts)
@@ -3050,6 +3103,16 @@ func OnPluginDisable(h func(e *soulshale_events_api.PluginStateEvent) error, opt
 // OnHandlersChanged subscribes h to the events of `event::HANDLERS_CHANGED`.
 func OnHandlersChanged(h func(e *soulshale_events_api.HandlersEvent) error, opts ...SubscribeOption) (uint64, error) {
 	return subscribe(EventHandlersChanged, packed(unpackHandlersEvent, changedHandlersEvent, soulshale_guest_event_changes.ChangedHandlersEvent, h), opts)
+}
+
+// OnWhitelistToggle subscribes h to the events of `event::WHITELIST_TOGGLE`.
+func OnWhitelistToggle(h func(e *soulshale_events_api.WhitelistToggleEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventWhitelistToggle, plain(changedWhitelistToggleEvent, soulshale_guest_event_changes.ChangedWhitelistToggleEvent, h), opts)
+}
+
+// OnWhitelistChange subscribes h to the events of `event::WHITELIST_CHANGE`.
+func OnWhitelistChange(h func(e *soulshale_events_api.WhitelistChangeEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventWhitelistChange, packed(unpackWhitelistChangeEvent, changedWhitelistChangeEvent, soulshale_guest_event_changes.ChangedWhitelistChangeEvent, h), opts)
 }
 
 // OnResourcesReloaded subscribes h to the events of `event::RESOURCES_RELOADED`.
@@ -3657,6 +3720,23 @@ func changedCanBuildEvent(a, b *soulshale_events_api.CanBuildEvent) bool {
 		a.State != b.State ||
 		a.Hand != b.Hand ||
 		a.Buildable != b.Buildable
+}
+
+func unpackCarriedMove(r *reader) (v soulshale_events_api.CarriedMove) {
+	v.Player = unpackUuid(r)
+	v.Vehicle = unpackUuid(r)
+	v.Root = unpackUuid(r)
+	v.From = unpackVec3(r)
+	v.To = unpackVec3(r)
+	return
+}
+
+func changedCarriedMove(a, b *soulshale_events_api.CarriedMove) bool {
+	return changedUuid(&a.Player, &b.Player) ||
+		changedUuid(&a.Vehicle, &b.Vehicle) ||
+		changedUuid(&a.Root, &b.Root) ||
+		changedVec3(&a.From, &b.From) ||
+		changedVec3(&a.To, &b.To)
 }
 
 func unpackCauldronEvent(r *reader) (v soulshale_events_api.CauldronEvent) {
@@ -5701,6 +5781,22 @@ func changedPlayerWorldEvent(a, b *soulshale_events_api.PlayerWorldEvent) bool {
 		changedLocationRecord(&a.To, &b.To)
 }
 
+func unpackPlayersCarriedEvent(r *reader) (v soulshale_events_api.PlayersCarriedEvent) {
+	v.Header = unpackEventHeader(r)
+	v.World = unpackWorldHandle(r)
+	v.Moves = make([]soulshale_events_api.CarriedMove, r.count())
+	for i1 := range v.Moves {
+		v.Moves[i1] = unpackCarriedMove(r)
+	}
+	return
+}
+
+func changedPlayersCarriedEvent(a, b *soulshale_events_api.PlayersCarriedEvent) bool {
+	return changedEventHeader(&a.Header, &b.Header) ||
+		changedWorldHandle(&a.World, &b.World) ||
+		changedList(len(a.Moves), len(b.Moves), func(i int) bool { return changedCarriedMove(&a.Moves[i], &b.Moves[i]) })
+}
+
 func unpackPlayersMovedEvent(r *reader) (v soulshale_events_api.PlayersMovedEvent) {
 	v.Header = unpackEventHeader(r)
 	v.World = unpackWorldHandle(r)
@@ -6770,6 +6866,25 @@ func changedVehicleMoveEvent(a, b *soulshale_events_api.VehicleMoveEvent) bool {
 		changedLocationRecord(&a.To, &b.To)
 }
 
+func unpackVehicleSteerEvent(r *reader) (v soulshale_events_api.VehicleSteerEvent) {
+	v.Header = unpackEventHeader(r)
+	v.Player = unpackUuid(r)
+	v.Vehicle = unpackUuid(r)
+	v.From = unpackLocationRecord(r)
+	v.To = unpackLocationRecord(r)
+	v.Flags = r.u32()
+	return
+}
+
+func changedVehicleSteerEvent(a, b *soulshale_events_api.VehicleSteerEvent) bool {
+	return changedEventHeader(&a.Header, &b.Header) ||
+		changedUuid(&a.Player, &b.Player) ||
+		changedUuid(&a.Vehicle, &b.Vehicle) ||
+		changedLocationRecord(&a.From, &b.From) ||
+		changedLocationRecord(&a.To, &b.To) ||
+		a.Flags != b.Flags
+}
+
 func unpackVoiceEvent(r *reader) (v soulshale_events_api.VoiceEvent) {
 	v.Header = unpackEventHeader(r)
 	v.Player = unpackUuid(r)
@@ -6802,6 +6917,31 @@ func changedWeatherChangeEvent(a, b *soulshale_events_api.WeatherChangeEvent) bo
 		a.Thunder != b.Thunder
 }
 
+func unpackWhitelistChangeEvent(r *reader) (v soulshale_events_api.WhitelistChangeEvent) {
+	v.Header = unpackEventHeader(r)
+	v.Player = unpackUuid(r)
+	v.Name = r.str()
+	v.Add = r.boolean()
+	return
+}
+
+func changedWhitelistChangeEvent(a, b *soulshale_events_api.WhitelistChangeEvent) bool {
+	return changedEventHeader(&a.Header, &b.Header) ||
+		changedUuid(&a.Player, &b.Player) ||
+		a.Add != b.Add
+}
+
+func unpackWhitelistToggleEvent(r *reader) (v soulshale_events_api.WhitelistToggleEvent) {
+	v.Header = unpackEventHeader(r)
+	v.On = r.boolean()
+	return
+}
+
+func changedWhitelistToggleEvent(a, b *soulshale_events_api.WhitelistToggleEvent) bool {
+	return changedEventHeader(&a.Header, &b.Header) ||
+		a.On != b.On
+}
+
 func unpackWorldEvent(r *reader) (v soulshale_events_api.WorldEvent) {
 	v.Header = unpackEventHeader(r)
 	v.World = unpackWorldHandle(r)
@@ -6811,6 +6951,17 @@ func unpackWorldEvent(r *reader) (v soulshale_events_api.WorldEvent) {
 func changedWorldEvent(a, b *soulshale_events_api.WorldEvent) bool {
 	return changedEventHeader(&a.Header, &b.Header) ||
 		changedWorldHandle(&a.World, &b.World)
+}
+
+func unpackWorldFailedEvent(r *reader) (v soulshale_events_api.WorldFailedEvent) {
+	v.Header = unpackEventHeader(r)
+	v.Dimension = r.str()
+	v.Reason = r.str()
+	return
+}
+
+func changedWorldFailedEvent(a, b *soulshale_events_api.WorldFailedEvent) bool {
+	return changedEventHeader(&a.Header, &b.Header)
 }
 
 func unpackWorldHandle(r *reader) (v soulshale_core_types.WorldHandle) {

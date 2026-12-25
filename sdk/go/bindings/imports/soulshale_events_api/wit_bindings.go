@@ -3,29 +3,29 @@
 // This code was generated from the following packages:
 //     soulshale:core@2.3.0
 //     soulshale:advancements@2.2.0
-//     soulshale:ai@2.1.0
+//     soulshale:ai@2.3.0
 //     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
 //     soulshale:blocks@2.18.0
 //     soulshale:bossbars@2.1.0
-//     soulshale:chunks@2.8.0
+//     soulshale:chunks@2.10.0
 //     soulshale:players@2.29.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.12.0
+//     soulshale:commands@2.13.0
 //     soulshale:data@2.10.0
-//     soulshale:entities@2.32.0
-//     soulshale:events@2.73.0
+//     soulshale:entities@2.33.0
+//     soulshale:events@2.80.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:interop@2.1.0
 //     soulshale:network@2.7.0
 //     soulshale:services@2.2.0
-//     soulshale:slots@2.15.0
+//     soulshale:slots@2.16.0
 //     soulshale:lifecycle@2.1.0
 //     soulshale:scoreboard@2.1.0
-//     soulshale:server@2.12.0
-//     soulshale:worlds@2.22.0
+//     soulshale:server@2.13.0
+//     soulshale:worlds@2.23.0
 //     soulshale:items@2.3.0
-//     soulshale:inventories@2.11.0
+//     soulshale:inventories@2.15.0
 //     soulshale:menu-targets@2.2.0
 //     soulshale:menu-storage@2.1.0
 //     soulshale:recipes@2.4.0
@@ -120,6 +120,7 @@ type AdvancementEvent struct {
 	Advancement string
 	// Since 1.18. `PLAYER_ADVANCEMENT_DONE`: the chat announcement as a JSON text
 	// component; empty when none is shown.
+	// Later handlers read what earlier ones set.
 	Message string
 	// Since 1.18. `PLAYER_ADVANCEMENT_DONE`: replaces the announcement; an empty text
 	// shows none (null for the other kinds).
@@ -272,6 +273,7 @@ type BlockBreakBlockEvent struct {
 	// The block that broke it.
 	Source soulshale_core_types.BlockPos
 	// The drops.
+	// Later handlers read what earlier ones set.
 	Drops []uint64
 	// Replaces the drops.
 	DropsOut uint32
@@ -289,7 +291,7 @@ type BlockChangeEvent struct {
 	// Its state now.
 	OldState uint32
 	// The state it gets (`block_state::NONE` for leaves that decay and burnt blocks:
-	// they become air).
+	// they become air; before 1.75 their old state).
 	NewState uint32
 }
 
@@ -298,6 +300,7 @@ type BlockCommandEvent struct {
 	// Header; cancellable: the command does not run.
 	Header soulshale_core_types.EventHeader
 	// The command line without `/`.
+	// Later handlers read what earlier ones set.
 	Command string
 	// Replaces the command line that runs (plain).
 	CommandOut uint32
@@ -357,9 +360,12 @@ type BlockDropEvent struct {
 	Pos soulshale_core_types.BlockPos
 	// The broken state.
 	State uint32
-	// The drops.
+	// What drops, as the handlers before left it: without those one of them took out
+	// of `add`, removed or left out of the list it set. At the start one per entry of
+	// `entities`.
 	Drops []uint64
-	// Replaces the drops.
+	// Replaces the drops: the item entities left in `add` get the stacks in order,
+	// those without one leave `add`.
 	DropsOut uint32
 	// The experience; changeable.
 	Experience int32
@@ -446,11 +452,12 @@ type BreakProgressEvent struct {
 	Progress float32
 }
 
-// `ENTITY_BREED`.
+// `ENTITY_BREED`. Since 1.75 also turtles, frogs and sniffers, whose mother gets an egg
+// instead of a child.
 type BreedEvent struct {
 	// Header; cancellable.
 	Header soulshale_core_types.EventHeader
-	// The child (not yet added).
+	// The child (not yet added); `Uuid::NIL` for turtles, frogs and sniffers.
 	Child soulshale_core_types.Uuid
 	// One parent.
 	Mother soulshale_core_types.Uuid
@@ -471,6 +478,7 @@ type BrewEvent struct {
 	// The brewing stand.
 	Pos soulshale_core_types.BlockPos
 	// The results.
+	// Later handlers read what earlier ones set.
 	Results []uint64
 	// Replaces the results.
 	ResultsOut uint32
@@ -551,6 +559,21 @@ type CanBuildEvent struct {
 	Buildable bool
 }
 
+// Since 1.78. One player of `PlayersCarriedEvent`.
+type CarriedMove struct {
+	// The player.
+	Player soulshale_core_types.Uuid
+	// What it rides now (`Uuid::NIL` if it got off in this tick).
+	Vehicle soulshale_core_types.Uuid
+	// The lowest vehicle below it, the one that moves by itself: `vehicle`, unless that
+	// rides something too (`Uuid::NIL` as above).
+	Root soulshale_core_types.Uuid
+	// Position after the tick's packets (the `to` of `PlayerMove`).
+	From soulshale_core_types.Vec3
+	// Position after the entities ticked.
+	To soulshale_core_types.Vec3
+}
+
 // `CAULDRON_LEVEL_CHANGE`.
 type CauldronEvent struct {
 	// Header; cancellable.
@@ -563,7 +586,8 @@ type CauldronEvent struct {
 	OldState uint32
 	// The state it gets; changeable.
 	NewState uint32
-	// The entity behind it (`Uuid::NIL` for none).
+	// The entity behind it (`Uuid::NIL` for none). Since 1.75 also the one whose fire
+	// goes out (`EXTINGUISH`).
 	Entity soulshale_core_types.Uuid
 	// One of `cauldron_reason`.
 	Reason uint32
@@ -575,9 +599,10 @@ type ChangeBlockEvent struct {
 	Header soulshale_core_types.EventHeader
 	// The world.
 	World soulshale_core_types.WorldHandle
-	// The entity.
+	// The entity. Since 1.75 `Uuid::NIL` for a dispenser that waxes the block with a
+	// honeycomb.
 	Entity soulshale_core_types.Uuid
-	// Its type.
+	// Its type (`key::NONE` for none).
 	Kind uint32
 	// The block.
 	Pos soulshale_core_types.BlockPos
@@ -724,6 +749,7 @@ type CommandMessageEvent struct {
 	// The player the command runs as; nil for anything else.
 	Player soulshale_core_types.Uuid
 	// The message with its selectors resolved, as a JSON text component.
+	// Later handlers read what earlier ones set.
 	Message string
 	// Replaces the message.
 	MessageOut uint32
@@ -917,6 +943,7 @@ type DispenseEntityEvent struct {
 	// The entity.
 	Entity soulshale_core_types.Uuid
 	// What shearing drops.
+	// Later handlers read what earlier ones set.
 	Drops []uint64
 	// Replaces the drops.
 	DropsOut uint32
@@ -966,6 +993,7 @@ type EditBookEvent struct {
 	// The book before.
 	Previous uint64
 	// The book as it will be (a written book when signing).
+	// Later handlers read what earlier ones set.
 	Book uint64
 	// Whether the player signs it; changeable (false: it stays a writable book with
 	// the new pages).
@@ -1010,6 +1038,7 @@ type EnchantEvent struct {
 	// Since 1.53 changeable; above the player's level nothing is enchanted.
 	Cost int32
 	// The enchantments as SNBT.
+	// Later handlers read what earlier ones set.
 	Enchantments string
 }
 
@@ -1141,6 +1170,7 @@ type EntityDropsEvent struct {
 	// The damage type.
 	DamageType uint32
 	// The drops (a player's: its inventory).
+	// Later handlers read what earlier ones set.
 	Drops []uint64
 	// Replaces the drops (none for no drops).
 	DropsOut uint32
@@ -1165,6 +1195,7 @@ type EntityDyingEvent struct {
 	// The damage type that kills it.
 	DamageType uint32
 	// What it drops.
+	// Later handlers read what earlier ones set.
 	Drops []uint64
 	// Replaces the drops (none for no drops).
 	DropsOut uint32
@@ -1221,7 +1252,8 @@ type EntitySpawnEvent struct {
 	Reason uint32
 	// Where.
 	At soulshale_core_types.LocationRecord
-	// The parent or spawner entity, `Uuid::NIL` for none.
+	// The parent or spawner entity, `Uuid::NIL` for none. Since 1.75 also the player who
+	// uses a spawn egg (`SPAWN_ITEM_USE`; for a baby from an egg used on a mob that mob).
 	Parent soulshale_core_types.Uuid
 }
 
@@ -1303,11 +1335,14 @@ type ExplodeEvent struct {
 	Header soulshale_core_types.EventHeader
 	// The world.
 	World soulshale_core_types.WorldHandle
-	// Its source entity, `Uuid::NIL` for a block.
+	// Its source entity, `Uuid::NIL` for none: a block exploded, or a plugin made an
+	// explosion without a source.
 	Source soulshale_core_types.Uuid
-	// The block that exploded (a bed or respawn anchor), when the source is no entity.
+	// Without a source entity the block that exploded (a bed or respawn anchor), else the
+	// block at the centre.
 	SourcePos soulshale_core_types.BlockPos
-	// That block's state, `block_state::NONE` for an entity source.
+	// The state of the bed or respawn anchor that exploded, else `block_state::NONE`:
+	// also for an explosion of a plugin without a source, where no block exploded.
 	SourceState uint32
 	// The centre.
 	Center soulshale_core_types.Vec3
@@ -1373,15 +1408,16 @@ type FishEvent struct {
 	Item uint64
 }
 
-// `BLOCK_FLUID_FLOW`.
+// `BLOCK_FLUID_FLOW`. Since 1.75 also a dragon egg that is about to teleport because it was
+// hit or used (as Bukkit's `BlockFromToEvent`): `new_state` is then the egg.
 type FluidFlowEvent struct {
 	// Header; cancellable.
 	Header soulshale_core_types.EventHeader
 	// The world.
 	World soulshale_core_types.WorldHandle
-	// The block the fluid flows from.
+	// The block the fluid flows from; the dragon egg's old place.
 	From soulshale_core_types.BlockPos
-	// The block it flows into.
+	// The block it flows into; the dragon egg's new place, for the egg changeable.
 	Pos soulshale_core_types.BlockPos
 	// That block's state now.
 	OldState uint32
@@ -1469,6 +1505,7 @@ type GameRuleEvent struct {
 	// The rule, e.g. `minecraft:keep_inventory`.
 	Rule string
 	// The new value as text.
+	// Later handlers read what earlier ones set.
 	Value string
 	// Replaces the value (plain text).
 	ValueOut uint32
@@ -1548,6 +1585,7 @@ type HarvestBlockEvent struct {
 	// The hand used, one of `hand`.
 	Hand uint32
 	// What the player harvests.
+	// Later handlers read what earlier ones set.
 	Drops []uint64
 	// Replaces what is harvested.
 	DropsOut uint32
@@ -1601,7 +1639,7 @@ type InteractEntityEvent struct {
 	Player soulshale_core_types.Uuid
 	// The entity.
 	Entity soulshale_core_types.Uuid
-	// One of `hand` (the main hand for attacks).
+	// One of `hand` (the main hand for attacks, but for a spear charged in the off hand).
 	Hand uint32
 	// The item in that hand.
 	Item uint64
@@ -1663,6 +1701,7 @@ type ItemFrameChangeEvent struct {
 	// One of `item_frame_action`.
 	Action uint32
 	// The item put in, taken out or turned.
+	// Later handlers read what earlier ones set.
 	Item uint64
 	// Replaces the item put in (`item_frame_action::PLACE`; one stack).
 	ItemOut uint32
@@ -1701,21 +1740,23 @@ type ItemMendEvent struct {
 // `INVENTORY_MOVE_ITEM`: a hopper, hopper minecart or dropper moves one item. Since 1.72
 // also a crafter that puts a stack it crafted (the result, then each remainder) into the
 // container in front: cancelled, the stack drops there; its ingredients are used up either
-// way.
+// way. Since 1.75 also a copper golem (`entity`) that takes a stack out of a chest or puts
+// it into one: cancelled, the items stay where they are and the golem looks for another
+// container.
 type ItemMoveEvent struct {
 	// Header; cancellable.
 	Header soulshale_core_types.EventHeader
 	// The world.
 	World soulshale_core_types.WorldHandle
-	// The source container's centre.
+	// The source container's centre; the golem's place when a copper golem puts items down.
 	From soulshale_core_types.Vec3
-	// The target container's centre.
+	// The target container's centre; the golem's place when a copper golem takes items.
 	To soulshale_core_types.Vec3
 	// The hopper minecart (`Uuid::NIL` for a hopper).
 	Minecart soulshale_core_types.Uuid
 	// The stack moved. Since 1.53 changeable: write another stack, which the host
 	// copies and puts into the target. A hopper gives one item for it; a dropper keeps
-	// its item then.
+	// its item then. Not changeable for a copper golem.
 	Item uint64
 }
 
@@ -1726,6 +1767,7 @@ type KickEvent struct {
 	// The player.
 	Player soulshale_core_types.Uuid
 	// The reason as a JSON text component.
+	// Later handlers read what earlier ones set.
 	Reason string
 	// Replaces the reason.
 	ReasonOut uint32
@@ -1826,6 +1868,7 @@ type LoginEvent struct {
 	// Why the server refused it, one of `login_reason` (`ALLOWED` when not).
 	Reason uint32
 	// The refusal message as a JSON text component; empty when not refused.
+	// Later handlers read what earlier ones set.
 	Message string
 	// Replaces the refusal message.
 	MessageOut uint32
@@ -1835,6 +1878,7 @@ type LoginEvent struct {
 	// Since 1.35. `PLAYER_PRE_LOGIN`: the properties of the profile the player logs in
 	// with (its skin and cape), as the session server's JSON array
 	// (`[{"name":…,"value":…,"signature":…}]`). Empty on `PLAYER_LOGIN`.
+	// Later handlers read what earlier ones set.
 	Properties string
 	// Since 1.35. `PLAYER_PRE_LOGIN` only (null on `PLAYER_LOGIN`): replaces the profile
 	// this connection logs in with, as the session server's JSON object
@@ -1860,6 +1904,7 @@ type LootEvent struct {
 	// The loot table, e.g. `minecraft:chests/simple_dungeon`.
 	LootTable string
 	// The loot.
+	// Later handlers read what earlier ones set.
 	Drops []uint64
 	// Replaces the loot.
 	DropsOut uint32
@@ -1924,6 +1969,7 @@ type MenuSelectEvent struct {
 	// The index selected.
 	Index int32
 	// The recipe or banner pattern selected.
+	// Later handlers read what earlier ones set.
 	Key string
 	// Replaces the selection with another recipe or pattern of the menu's list.
 	KeyOut uint32
@@ -2202,6 +2248,7 @@ type PlayerDeathEvent struct {
 	// The entity responsible (`Uuid::NIL` for none).
 	Killer soulshale_core_types.Uuid
 	// The death message as a JSON text component; empty when none is shown.
+	// Later handlers read what earlier ones set.
 	Message string
 	// Replaces the death message; an empty text shows none.
 	MessageOut uint32
@@ -2235,6 +2282,7 @@ type PlayerJoinEvent struct {
 	// Its world.
 	World soulshale_core_types.WorldHandle
 	// The join or leave message as a JSON text component (empty for none).
+	// Later handlers read what earlier ones set.
 	Message string
 	// Replaces the message; an empty text shows none.
 	MessageOut uint32
@@ -2288,6 +2336,7 @@ type PlayerTextEvent struct {
 	// Its name.
 	Name string
 	// The message, or the command line without `/`.
+	// Later handlers read what earlier ones set.
 	Text string
 	// Replaces the text: for chat what the players see (the message stays signed, the
 	// new text is sent as its unsigned content; `chat_format::CHAT_LINE` replaces the
@@ -2351,6 +2400,16 @@ type PlayerWorldEvent struct {
 	To soulshale_core_types.LocationRecord
 }
 
+// Since 1.78. `PLAYERS_CARRIED`: all riders of one world that moved in one tick.
+type PlayersCarriedEvent struct {
+	// Header (not cancellable).
+	Header soulshale_core_types.EventHeader
+	// The world.
+	World soulshale_core_types.WorldHandle
+	// The riders.
+	Moves []CarriedMove
+}
+
 // `PLAYERS_MOVED`: all moves of one world in one tick.
 type PlayersMovedEvent struct {
 	// Header (not cancellable).
@@ -2403,13 +2462,16 @@ type PortalCreateEvent struct {
 	Header soulshale_core_types.EventHeader
 	// The world.
 	World soulshale_core_types.WorldHandle
-	// The portal's lowest corner.
+	// The portal's lowest corner. For the exit portal of the End the lowest corner of the
+	// box around its frame: the centre of its portal blocks is 3, 1, 3 further.
 	Pos soulshale_core_types.BlockPos
-	// The entity whose travel created it (`Uuid::NIL` when fire lit it).
+	// The entity whose travel created it (`Uuid::NIL` when fire lit it). For the exit
+	// portal of the End the dragon whose death opens it, else `Uuid::NIL`.
 	Entity soulshale_core_types.Uuid
 	// Since 1.39. Every block the portal sets (a traveller's exit: its platform, frame
-	// and portal blocks; fire: the portal blocks), each once, in the order of its last
-	// change; read it only when the header's size covers it.
+	// and portal blocks; fire: the portal blocks; the exit portal of the End: the old
+	// frame a respawn clears, the podium, and the air around its pillar), each once, in
+	// the order of its last change; read it only when the header's size covers it.
 	Blocks []soulshale_core_types.BlockPos
 	// Since 1.39. The state each of `Self::blocks` gets.
 	States []uint32
@@ -2739,6 +2801,7 @@ type ServerCommandEvent struct {
 	// Who runs it, one of `command_sender`.
 	Sender uint32
 	// The command line without `/`.
+	// Later handlers read what earlier ones set.
 	Command string
 	// Replaces the command line that runs (plain).
 	CommandOut uint32
@@ -2758,6 +2821,7 @@ type ServerListPingEvent struct {
 	// The client's protocol version.
 	ClientProtocol int32
 	// The message of the day as a JSON text component.
+	// Later handlers read what earlier ones set.
 	Motd string
 	// Replaces the message of the day.
 	MotdOut uint32
@@ -2768,14 +2832,17 @@ type ServerListPingEvent struct {
 	// Whether the client sees no player numbers and names; changeable.
 	HidePlayers bool
 	// The players shown when hovering, as a JSON array of `{"name": ..., "id": ...}`.
+	// Later handlers read what earlier ones set.
 	Sample string
 	// Replaces the players shown (the same form).
 	SampleOut uint32
 	// The icon as a `data:image/png;base64,` URL; empty for none.
+	// Later handlers read what earlier ones set.
 	Favicon string
 	// Replaces the icon (an empty text: none).
 	FaviconOut uint32
 	// The version name shown.
+	// Later handlers read what earlier ones set.
 	Version string
 	// Replaces the version name.
 	VersionOut uint32
@@ -2800,6 +2867,7 @@ type ShearBlockEvent struct {
 	// The hand, one of `hand`.
 	Hand uint32
 	// The drops.
+	// Later handlers read what earlier ones set.
 	Drops []uint64
 	// Replaces the drops.
 	DropsOut uint32
@@ -2857,6 +2925,7 @@ type SignChangeEvent struct {
 	// Whether the front side changes (else the back).
 	Front bool
 	// The four lines as plain text.
+	// Later handlers read what earlier ones set.
 	Lines []string
 	// Replaces the lines: a JSON array of four texts (strings or components).
 	LinesOut uint32
@@ -2989,6 +3058,7 @@ type StructuresLocateEvent struct {
 	// Where the search starts.
 	Origin soulshale_core_types.BlockPos
 	// The structures searched, e.g. `minecraft:stronghold`.
+	// Later handlers read what earlier ones set.
 	Structures []uint32
 	// Replaces the structures searched: their names separated by spaces (plain text;
 	// names of no structure of the world are left out).
@@ -3049,6 +3119,7 @@ type TabCompleteEvent struct {
 	Start uint32
 	// The suggestions of the server's command tree (with those of the plugins'
 	// providers), as plain text.
+	// Later handlers read what earlier ones set.
 	Suggestions []string
 	// Replaces the suggestions: a JSON array of strings or of
 	// `{"text": ..., "tooltip": <text component>}`.
@@ -3116,11 +3187,14 @@ type TntPrimeEvent struct {
 	Pos soulshale_core_types.BlockPos
 	// One of `tnt_cause`.
 	Cause uint32
-	// The entity that primed it (`Uuid::NIL` for none).
+	// The entity that primed it (`Uuid::NIL` for none): the player, the shooter of the
+	// projectile or the one behind the explosion. Since 1.75 the same as `direct` when
+	// nobody is behind that.
 	Entity soulshale_core_types.Uuid
 	// Whether `source` is set.
 	HasSource bool
-	// The block that primed it: the fire, the redstone source or the dispenser.
+	// The block that primed it: the fire, the redstone source or the dispenser. Since
+	// 1.75 also the block at the centre of an explosion without an entity.
 	Source soulshale_core_types.BlockPos
 }
 
@@ -3154,6 +3228,7 @@ type TradeEvent struct {
 	// The trade's index (the next one for a new trade).
 	Index int32
 	// The trade as Vanilla's offer SNBT (`PlayerTradeEvent::trade`).
+	// Later handlers read what earlier ones set.
 	Trade string
 	// Replaces the trade (offer SNBT).
 	TradeOut uint32
@@ -3196,6 +3271,7 @@ type UnknownCommandEvent struct {
 	// The command line without `/`.
 	Command string
 	// The error message as a JSON text component.
+	// Later handlers read what earlier ones set.
 	Message string
 	// Replaces the error message; an empty text sends none.
 	MessageOut uint32
@@ -3279,6 +3355,23 @@ type VehicleMoveEvent struct {
 	To soulshale_core_types.LocationRecord
 }
 
+// Since 1.78. `VEHICLE_STEER`.
+type VehicleSteerEvent struct {
+	// Header; cancellable: the vehicle stays at `from`.
+	Header soulshale_core_types.EventHeader
+	// The player who steers.
+	Player soulshale_core_types.Uuid
+	// The vehicle.
+	Vehicle soulshale_core_types.Uuid
+	// Where it is.
+	From soulshale_core_types.LocationRecord
+	// Where the client puts it. Changes are ignored: to send it elsewhere, cancel and
+	// teleport it.
+	To soulshale_core_types.LocationRecord
+	// What the client's packet claims (`worlds::move_flag`: `ON_GROUND`).
+	Flags uint32
+}
+
 // `VOICE_CONNECTED`, `VOICE_DISCONNECTED` and `VOICE_SPEAK`. Since 1.13.
 type VoiceEvent struct {
 	// Header; cancellable for `VOICE_SPEAK` only.
@@ -3305,12 +3398,42 @@ type WeatherChangeEvent struct {
 	Thunder uint32
 }
 
+// `WHITELIST_CHANGE`. Since 1.78.
+type WhitelistChangeEvent struct {
+	// Header; cancellable.
+	Header soulshale_core_types.EventHeader
+	// The player.
+	Player soulshale_core_types.Uuid
+	// Its name, empty when unknown.
+	Name string
+	// Whether it is added (else removed).
+	Add bool
+}
+
+// `WHITELIST_TOGGLE`. Since 1.74.
+type WhitelistToggleEvent struct {
+	// Header (not cancellable).
+	Header soulshale_core_types.EventHeader
+	// Whether the whitelist turns on.
+	On bool
+}
+
 // `WORLD_SAVE`.
 type WorldEvent struct {
 	// Header (not cancellable).
 	Header soulshale_core_types.EventHeader
 	// The world.
 	World soulshale_core_types.WorldHandle
+}
+
+// Since 1.80. `WORLD_LOAD_FAILED` and `WORLD_UNLOAD_FAILED`.
+type WorldFailedEvent struct {
+	// Header (not cancellable).
+	Header soulshale_core_types.EventHeader
+	// The world's dimension key.
+	Dimension string
+	// Why it failed, in English, for a log or an administrator; the wording may change.
+	Reason string
 }
 
 // `WORLD_INIT`, `WORLD_LOAD` and `WORLD_UNLOAD`.
@@ -3327,7 +3450,7 @@ type WorldLoadEvent struct {
 	Save bool
 }
 
-//go:wasmimport soulshale:events/api@2.73.0 subscribe
+//go:wasmimport soulshale:events/api@2.80.0 subscribe
 func wasm_import_subscribe(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 int64, arg6 uintptr)
 
 func Subscribe(spec SubscribeSpec) witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -3353,7 +3476,7 @@ func Subscribe(spec SubscribeSpec) witTypes.Result[uint64, soulshale_core_types.
 
 }
 
-//go:wasmimport soulshale:events/api@2.73.0 unsubscribe
+//go:wasmimport soulshale:events/api@2.80.0 unsubscribe
 func wasm_import_unsubscribe(arg0 int64, arg1 uintptr)
 
 func Unsubscribe(handler uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -3379,7 +3502,7 @@ func Unsubscribe(handler uint64) witTypes.Result[witTypes.Unit, soulshale_core_t
 
 }
 
-//go:wasmimport soulshale:events/api@2.73.0 kind-of
+//go:wasmimport soulshale:events/api@2.80.0 kind-of
 func wasm_import_kind_of(arg0 uintptr, arg1 uint32, arg2 uintptr)
 
 func KindOf(name string) witTypes.Result[uint32, soulshale_core_types.Error] {
@@ -3407,7 +3530,7 @@ func KindOf(name string) witTypes.Result[uint32, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:events/api@2.73.0 fire
+//go:wasmimport soulshale:events/api@2.80.0 fire
 func wasm_import_fire(arg0 int32, arg1 int32, arg2 uintptr, arg3 uint32, arg4 uintptr)
 
 func Fire(ctx bool, kind uint32, data []uint8) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -3441,7 +3564,7 @@ func Fire(ctx bool, kind uint32, data []uint8) witTypes.Result[bool, soulshale_c
 
 }
 
-//go:wasmimport soulshale:events/api@2.73.0 fired-kinds
+//go:wasmimport soulshale:events/api@2.80.0 fired-kinds
 func wasm_import_fired_kinds(arg0 uintptr)
 
 func FiredKinds() witTypes.Result[[]uint32, soulshale_core_types.Error] {
@@ -3468,7 +3591,7 @@ func FiredKinds() witTypes.Result[[]uint32, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:events/api@2.73.0 take-stages
+//go:wasmimport soulshale:events/api@2.80.0 take-stages
 func wasm_import_take_stages(arg0 int32, arg1 uintptr)
 
 func TakeStages(ctx bool) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -3500,7 +3623,7 @@ func TakeStages(ctx bool) witTypes.Result[bool, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:events/api@2.73.0 fire-voice
+//go:wasmimport soulshale:events/api@2.80.0 fire-voice
 func wasm_import_fire_voice(arg0 int32, arg1 int64, arg2 int64, arg3 int32, arg4 uintptr)
 
 func FireVoice(kind uint32, player soulshale_core_types.Uuid, whispering bool) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -3532,7 +3655,7 @@ func FireVoice(kind uint32, player soulshale_core_types.Uuid, whispering bool) w
 
 }
 
-//go:wasmimport soulshale:events/api@2.73.0 set-armed
+//go:wasmimport soulshale:events/api@2.80.0 set-armed
 func wasm_import_set_armed(arg0 int64, arg1 int32, arg2 uintptr)
 
 func SetArmed(handler uint64, armed bool) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -3564,7 +3687,7 @@ func SetArmed(handler uint64, armed bool) witTypes.Result[witTypes.Unit, soulsha
 
 }
 
-//go:wasmimport soulshale:events/api@2.73.0 publish
+//go:wasmimport soulshale:events/api@2.80.0 publish
 func wasm_import_publish(arg0 int32, arg1 int32, arg2 int32, arg3 uintptr, arg4 uint32, arg5 uintptr)
 
 func Publish(ctx bool, identity uint32, kind uint32, data []uint8) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -3598,7 +3721,7 @@ func Publish(ctx bool, identity uint32, kind uint32, data []uint8) witTypes.Resu
 
 }
 
-//go:wasmimport soulshale:events/api@2.73.0 has-handlers
+//go:wasmimport soulshale:events/api@2.80.0 has-handlers
 func wasm_import_has_handlers(arg0 int32, arg1 uintptr)
 
 func HasHandlers(kind uint32) witTypes.Result[bool, soulshale_core_types.Error] {

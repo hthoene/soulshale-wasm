@@ -430,6 +430,17 @@ public final class Abi {
         public static final int INTERACTABLE = 2048;
     }
 
+    /** The constants {@code block_update_flag::…}. */
+    public static final class BlockUpdateFlag {
+        private BlockUpdateFlag() {
+        }
+
+        /** {@code block_update_flag::SHAPES} */
+        public static final int SHAPES = 1;
+        /** {@code block_update_flag::NEIGHBORS} */
+        public static final int NEIGHBORS = 2;
+    }
+
     /** The constants {@code bossbar_color::…}. */
     public static final class BossbarColor {
         private BossbarColor() {
@@ -585,6 +596,10 @@ public final class Abi {
         public static final int MAX_CAPTURE_BATCH = 4096;
         /** {@code chunk_limits::MAX_HOLDS} */
         public static final int MAX_HOLDS = 512;
+        /** {@code chunk_limits::MAX_UPDATE_BLOCKS} */
+        public static final int MAX_UPDATE_BLOCKS = 65536;
+        /** {@code chunk_limits::MAX_ON_DISK_BATCH} */
+        public static final int MAX_ON_DISK_BATCH = 1024;
     }
 
     /** The constants {@code chunk_request_flag::…}. */
@@ -1589,6 +1604,8 @@ public final class Abi {
         public static final int VEHICLE_BLOCK_COLLISION = 1032;
         /** {@code event::VEHICLE_ENTITY_COLLISION} */
         public static final int VEHICLE_ENTITY_COLLISION = 1033;
+        /** {@code event::VEHICLE_STEER} */
+        public static final int VEHICLE_STEER = 1034;
         /** {@code event::BLOCK_BREAK} */
         public static final int BLOCK_BREAK = 1281;
         /** {@code event::BLOCK_PLACE} */
@@ -1823,6 +1840,10 @@ public final class Abi {
         public static final int STRUCTURES_LOCATE = 1815;
         /** {@code event::WORLD_INIT} */
         public static final int WORLD_INIT = 1818;
+        /** {@code event::WORLD_LOAD_FAILED} */
+        public static final int WORLD_LOAD_FAILED = 1819;
+        /** {@code event::WORLD_UNLOAD_FAILED} */
+        public static final int WORLD_UNLOAD_FAILED = 1820;
         /** {@code event::RAID_TRIGGER} */
         public static final int RAID_TRIGGER = 2049;
         /** {@code event::RAID_SPAWN_WAVE} */
@@ -1861,6 +1882,8 @@ public final class Abi {
         public static final int PLAYER_PICK_ENTITY = 319;
         /** {@code event::PLAYER_PICKUP_ATTEMPT} */
         public static final int PLAYER_PICKUP_ATTEMPT = 328;
+        /** {@code event::PLAYERS_CARRIED} */
+        public static final int PLAYERS_CARRIED = 329;
         /** {@code event::ENTITIES_LOAD} */
         public static final int ENTITIES_LOAD = 1816;
         /** {@code event::ENTITIES_UNLOAD} */
@@ -1883,6 +1906,10 @@ public final class Abi {
         public static final int PLUGIN_API_REMOVED = 2573;
         /** {@code event::HANDLERS_CHANGED} */
         public static final int HANDLERS_CHANGED = 2574;
+        /** {@code event::WHITELIST_TOGGLE} */
+        public static final int WHITELIST_TOGGLE = 2575;
+        /** {@code event::WHITELIST_CHANGE} */
+        public static final int WHITELIST_CHANGE = 2576;
         /** {@code event::FIRST_CUSTOM} */
         public static final int FIRST_CUSTOM = 65536;
     }
@@ -2197,6 +2224,8 @@ public final class Abi {
         public static final int ENTITY_INTERACT = 57;
         /** {@code gameplay_action::ARROW_BODY_COUNT} */
         public static final int ARROW_BODY_COUNT = 58;
+        /** {@code gameplay_action::PIERCING_ATTACK} */
+        public static final int PIERCING_ATTACK = 59;
     }
 
     /** The constants {@code gen_stage::…}. */
@@ -2244,6 +2273,17 @@ public final class Abi {
         public static final int REPLACE = 1;
         /** {@code generator_flag::BLOCK_ENTITIES} */
         public static final int BLOCK_ENTITIES = 2;
+    }
+
+    /** The constants {@code give_effect::…}. */
+    public static final class GiveEffect {
+        private GiveEffect() {
+        }
+
+        /** {@code give_effect::LEFT_OVER} */
+        public static final int LEFT_OVER = 1;
+        /** {@code give_effect::ADVANCES} */
+        public static final int ADVANCES = 2;
     }
 
     /** The constants {@code goal_action::…}. */
@@ -2377,6 +2417,8 @@ public final class Abi {
         public static final int CONTAINER = 4;
         /** {@code holder::MENU} */
         public static final int MENU = 5;
+        /** {@code holder::OWN_MENU} */
+        public static final int OWN_MENU = 6;
     }
 
     /** The constants {@code hopper_search::…}. */
@@ -2589,6 +2631,33 @@ public final class Abi {
         public static final int NONE = 0;
     }
 
+    /** The constants {@code kick_cause::…}. */
+    public static final class KickCause {
+        private KickCause() {
+        }
+
+        /** {@code kick_cause::OTHER} */
+        public static final int OTHER = 0;
+        /** {@code kick_cause::PLUGIN} */
+        public static final int PLUGIN = 1;
+        /** {@code kick_cause::COMMAND} */
+        public static final int COMMAND = 2;
+        /** {@code kick_cause::WHITELIST} */
+        public static final int WHITELIST = 3;
+        /** {@code kick_cause::BANNED} */
+        public static final int BANNED = 4;
+        /** {@code kick_cause::IP_BANNED} */
+        public static final int IP_BANNED = 5;
+        /** {@code kick_cause::IDLING} */
+        public static final int IDLING = 6;
+        /** {@code kick_cause::FLYING} */
+        public static final int FLYING = 7;
+        /** {@code kick_cause::SPAM} */
+        public static final int SPAM = 8;
+        /** {@code kick_cause::FLYING_VEHICLE} */
+        public static final int FLYING_VEHICLE = 9;
+    }
+
     /** The constants {@code knockback_cause::…}. */
     public static final class KnockbackCause {
         private KnockbackCause() {
@@ -2794,6 +2863,8 @@ public final class Abi {
         public static final int PLAYER_LEFT = 16;
         /** {@code menu_flag::UNUSABLE} */
         public static final int UNUSABLE = 32;
+        /** {@code menu_flag::CHANGES} */
+        public static final int CHANGES = 64;
     }
 
     /** The constants {@code menu_owner::…}. */
@@ -3820,6 +3891,8 @@ public final class Abi {
         public static final int VILLAGER_CURE_TICKS = 296;
         /** {@code prop::BULLET_TARGET} */
         public static final int BULLET_TARGET = 297;
+        /** {@code prop::OWNER} */
+        public static final int OWNER = 298;
     }
 
     /** The constants {@code protection_action::…}. */
@@ -4221,6 +4294,23 @@ public final class Abi {
         public static final int ANNOUNCEMENTS = 9;
         /** {@code server_link::CUSTOM} */
         public static final int CUSTOM = (int) 4294967295L;
+    }
+
+    /** The constants {@code server_setting::…}. */
+    public static final class ServerSetting {
+        private ServerSetting() {
+        }
+
+        /** {@code server_setting::WHITELIST} */
+        public static final int WHITELIST = 0;
+        /** {@code server_setting::WHITELIST_ENFORCED} */
+        public static final int WHITELIST_ENFORCED = 1;
+        /** {@code server_setting::IDLE_TIMEOUT} */
+        public static final int IDLE_TIMEOUT = 2;
+        /** {@code server_setting::MAX_PLAYERS} */
+        public static final int MAX_PLAYERS = 3;
+        /** {@code server_setting::DEFAULT_GAME_MODE} */
+        public static final int DEFAULT_GAME_MODE = 4;
     }
 
     /** The constants {@code service_priority::…}. */
@@ -4716,6 +4806,8 @@ public final class Abi {
         public static final int BLOCK_BREAK = 5;
         /** {@code tnt_cause::DISPENSER} */
         public static final int DISPENSER = 6;
+        /** {@code tnt_cause::PLUGIN} */
+        public static final int PLUGIN = 7;
     }
 
     /** The constants {@code toggle_kind::…}. */
@@ -4971,6 +5063,8 @@ public final class Abi {
         public static final int EXTRA = 2;
         /** {@code world_flag::FLAT} */
         public static final int FLAT = 4;
+        /** {@code world_flag::CONFIGURED} */
+        public static final int CONFIGURED = 8;
     }
 
     /** The constants {@code world_prop::…}. */

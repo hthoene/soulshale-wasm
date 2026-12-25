@@ -836,7 +836,8 @@ public final class DataApi {
     private static native void registryTags$(int p0, int p1, int p2);
 
     /**
-     * The tag names of a registry loaded from the data packs.
+     * The tag names of a registry in the data packs, after a reload
+     * (`RESOURCES_RELOADED`) those of the new ones.
      */
     public static java.util.List<String> registryTags(String registry) {
         long m = soulshale.internal.Canon.mark();
@@ -872,8 +873,8 @@ public final class DataApi {
     private static native void tagEntries$(int p0, int p1, int p2, int p3, int p4);
 
     /**
-     * The entries of a tag of a registry (resolved); `status::NOT_FOUND` for an unknown
-     * registry or tag.
+     * The entries of a tag of a registry (resolved), after a reload those of the new data
+     * packs; `status::NOT_FOUND` for an unknown registry or tag.
      */
     public static java.util.List<String> tagEntries(String registry, String tag) {
         long m = soulshale.internal.Canon.mark();
