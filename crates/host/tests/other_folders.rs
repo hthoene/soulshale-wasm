@@ -31,8 +31,10 @@ fn tree(folder: &Path) -> BTreeMap<PathBuf, (String, Option<std::time::SystemTim
             }
             let text = if kind.is_symlink() {
                 format!("{:?}", fs::read_link(entry.path()).unwrap())
-            } else {
+            } else if kind.is_file() {
                 fs::read_to_string(entry.path()).unwrap_or_default()
+            } else {
+                String::new()
             };
             out.insert(entry.path(), (text, kind.modified().ok()));
         }
@@ -77,7 +79,22 @@ fn a_guest_reads_one_folder_of_another_plugin() {
         link("../wasm/permissions.toml", guard.join("out"));
         link(dir.join("permissions.toml"), guard.join("out-absolute"));
         link("../wasm", guard.join("out-folder"));
+        link(".", guard.join("loop"));
+        // Nobody ever writes into the pipe: opening it the usual way would wait forever.
+        let pipe = std::process::Command::new("mkfifo")
+            .arg(guard.join("pipe"))
+            .status();
+        assert!(pipe.unwrap().success());
+        link("pipe", guard.join("to-pipe"));
     }
+    #[cfg(unix)]
+    let _socket = {
+        // By a short path: the address of a socket has room for about 100 bytes.
+        let short = std::env::temp_dir().join(format!("wasm-socket-{}", std::process::id()));
+        let socket = std::os::unix::net::UnixListener::bind(&short).unwrap();
+        fs::rename(&short, guard.join("socket")).unwrap();
+        socket
+    };
     let before = tree(&guard);
     for (id, capability) in [
         ("folders", READ),
@@ -139,12 +156,17 @@ fn a_guest_reads_one_folder_of_another_plugin() {
     );
     if cfg!(unix) {
         assert_eq!(read(&r, "/plugins/Guard/inside"), own);
+        assert_eq!(read(&r, "/plugins/Guard/sub/../loop/config.yml"), own);
     }
-    const CLOSED: [&str; 11] = [
+    const CLOSED: [&str; 15] = [
         "/plugins/Guard/out",
         "/plugins/Guard/out-absolute",
         "/plugins/Guard/out-folder/permissions.toml",
         "/plugins/Guard/late",
+        "/plugins/Guard/pipe",
+        "/plugins/Guard/to-pipe",
+        "/plugins/Guard/socket",
+        "/plugins/Guard/config.yml/",
         "/plugins/Guard/permissions.toml",
         "/plugins/Guard/../wasm/permissions.toml",
         "/plugins/Guard/sub/../../wasm/permissions.toml",

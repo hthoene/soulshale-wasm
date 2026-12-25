@@ -222,6 +222,7 @@ that plugin's files, for example to import your regions:
 
 This lets `my-guard` read everything in `plugins/WorldGuard`, and no other folder. It can change nothing
 there. **Look into the folder first:** plugins often keep passwords there, such as the one of a database.
+Only files and folders open; a pipe, a socket or a device in it does not.
 
 - To take the right back, for example after the import, remove it from the plugin's line under
   `[grants]` in `permissions.toml` and run `/wasm reload my-guard`. A plugin that asks for it under

@@ -3,7 +3,8 @@
 //! Such a folder lies directly below the server's `plugins/` and is never the layer's own, which
 //! holds the grants and the data of every guest. The layer opens it without following links and
 //! checks what it opened, so nobody can put another folder in its place between the check and the
-//! use. Inside it WASI follows links only while they stay in the folder, and refuses every write.
+//! use. Inside it links are followed only while they stay in the folder, WASI refuses every write,
+//! and only files and folders open ([`open_at`]).
 
 use std::fs::File;
 use std::path::Path;
@@ -13,6 +14,8 @@ use soulshale_wasm_manifest::{READ, read_folder};
 use wasmtime::component::{HasData, Linker, Resource};
 use wasmtime_wasi::filesystem::{Descriptor, Dir, WasiFilesystemCtxView, WasiFilesystemView as _};
 use wasmtime_wasi::p2::bindings::filesystem::preopens;
+#[cfg(unix)]
+use wasmtime_wasi::p2::{FsError, bindings::filesystem::types::ErrorCode};
 use wasmtime_wasi::{FsPerms, OpenMode};
 
 use crate::state::State;
@@ -74,6 +77,106 @@ fn open_one(layer: &Path, name: &str) -> Result<Option<File>, String> {
         ));
     }
     Ok(Some(folder))
+}
+
+/// Opens `path` below `dir` for reading, as WASI does, but refuses what is neither a file nor a
+/// folder. Opening a pipe would wait for somebody who writes into it, and WASI cannot open
+/// without waiting. The type is that of the open handle, so nobody can swap the file in between.
+#[cfg(unix)]
+pub fn open_at(
+    dir: &Dir,
+    path: &str,
+    follow: bool,
+    only_folder: bool,
+) -> Result<Descriptor, FsError> {
+    use rustix::fs::{FileType, OFlags, fcntl_setfl, fstat};
+    let opened = walk(&dir.dir, path, follow)?;
+    match FileType::from_raw_mode(fstat(&opened).map_err(std::io::Error::from)?.st_mode) {
+        FileType::Directory => Ok(Descriptor::Dir(Dir::new(
+            opened,
+            FsPerms::ReadOnly,
+            OpenMode::READ,
+            false,
+        ))),
+        FileType::RegularFile if only_folder => Err(ErrorCode::NotDirectory.into()),
+        FileType::RegularFile => {
+            // From here on it is a file like one WASI opened.
+            fcntl_setfl(&opened, OFlags::empty()).map_err(std::io::Error::from)?;
+            Ok(Descriptor::File(wasmtime_wasi::filesystem::File::new(
+                opened,
+                FsPerms::ReadOnly,
+                OpenMode::READ,
+                false,
+            )))
+        }
+        _ => Err(ErrorCode::NotPermitted.into()),
+    }
+}
+
+/// Opens `path` below `root` name by name, without waiting and never above `root`: the system
+/// follows no link and no `..`, both are resolved here.
+#[cfg(unix)]
+fn walk(root: &File, path: &str, follow: bool) -> Result<File, FsError> {
+    use rustix::fs::{Mode, OFlags, openat, readlinkat};
+    /// As many links and as long a path as Linux takes.
+    const MAX_LINKS: usize = 40;
+    const MAX_PATH: usize = 4096;
+    /// The names of a path, the last one first; an empty one or `.` at the end asks for a folder.
+    fn names(path: &[u8]) -> Result<Vec<Vec<u8>>, FsError> {
+        match path {
+            [] => Err(ErrorCode::NoEntry.into()),
+            [b'/', ..] => Err(ErrorCode::NotPermitted.into()),
+            _ if path.len() > MAX_PATH => Err(ErrorCode::NameTooLong.into()),
+            _ => Ok(path.rsplit(|b| *b == b'/').map(<[u8]>::to_vec).collect()),
+        }
+    }
+    let flags = OFlags::RDONLY | OFlags::NOFOLLOW | OFlags::CLOEXEC;
+    let file = flags | OFlags::NONBLOCK | OFlags::NOCTTY;
+    // A folder on the way needs no right to list it, where the system can say so.
+    #[cfg(target_os = "linux")]
+    let on_the_way = flags | OFlags::DIRECTORY | OFlags::PATH;
+    #[cfg(not(target_os = "linux"))]
+    let on_the_way = flags | OFlags::DIRECTORY;
+
+    let mut left = names(path.as_bytes())?;
+    let mut links = 0;
+    // The folders from `root` down to where the walk is.
+    let mut below: Vec<File> = Vec::new();
+    while let Some(name) = left.pop() {
+        match name.as_slice() {
+            b"" | b"." => continue,
+            b".." => {
+                if below.pop().is_none() {
+                    return Err(ErrorCode::NotPermitted.into());
+                }
+                continue;
+            }
+            _ => {}
+        }
+        let here = below.last().unwrap_or(root);
+        let last = left.is_empty();
+        let flags = if last { file } else { on_the_way };
+        match openat(here, name.as_slice(), flags, Mode::empty()) {
+            Ok(opened) if last => return Ok(File::from(opened)),
+            Ok(opened) => below.push(File::from(opened)),
+            // Systems differ in what they answer for a link.
+            Err(error) => match readlinkat(here, name.as_slice(), Vec::new()) {
+                Ok(_) if last && !follow => return Err(ErrorCode::Loop.into()),
+                Ok(target) => {
+                    links += 1;
+                    if links > MAX_LINKS {
+                        return Err(ErrorCode::Loop.into());
+                    }
+                    left.extend(names(target.as_bytes())?);
+                }
+                Err(_) => return Err(std::io::Error::from(error).into()),
+            },
+        }
+    }
+    // The path ends with a folder the walk is in already.
+    let here = below.last().unwrap_or(root);
+    let folder = openat(here, ".", flags | OFlags::DIRECTORY, Mode::empty());
+    Ok(File::from(folder.map_err(std::io::Error::from)?))
 }
 
 /// Opens a folder, never through a link.

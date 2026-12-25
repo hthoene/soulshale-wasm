@@ -9,6 +9,8 @@ use std::time::{Duration, Instant};
 
 use bytes::Bytes;
 use wasmtime::component::{HasData, Linker, Resource};
+#[cfg(unix)]
+use wasmtime_wasi::filesystem::Descriptor;
 use wasmtime_wasi::filesystem::{WasiFilesystemCtxView, WasiFilesystemView as _};
 use wasmtime_wasi::p2::bindings::filesystem::types::ErrorCode;
 use wasmtime_wasi::p2::bindings::sync::filesystem::types as fs;
@@ -301,6 +303,23 @@ impl fs::HostDescriptor for Files<'_> {
         open: fs::OpenFlags,
         flags: fs::DescriptorFlags,
     ) -> FsResult<Fd> {
+        // The folder of another plugin; WASI refuses what asks to write there
+        // before it opens anything.
+        #[cfg(unix)]
+        if let Descriptor::Dir(dir) = self.fs.table.get(&fd)?
+            && dir.perms.write_not_permitted()
+            && !open.contains(fs::OpenFlags::CREATE)
+            && !open.contains(fs::OpenFlags::TRUNCATE)
+            && !flags.contains(fs::DescriptorFlags::WRITE)
+            && !flags.contains(fs::DescriptorFlags::FILE_INTEGRITY_SYNC)
+            && !flags.contains(fs::DescriptorFlags::DATA_INTEGRITY_SYNC)
+            && !flags.contains(fs::DescriptorFlags::REQUESTED_WRITE_SYNC)
+        {
+            let follow = path_flags.contains(fs::PathFlags::SYMLINK_FOLLOW);
+            let only_folder = open.contains(fs::OpenFlags::DIRECTORY);
+            let opened = crate::others::open_at(dir, &path, follow, only_folder)?;
+            return Ok(self.fs.table.push(opened)?);
+        }
         if open.contains(fs::OpenFlags::CREATE) && !self.folder.take(0, 1) {
             // A file that is there already needs no room.
             let dir = Resource::new_borrow(fd.rep());
