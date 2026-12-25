@@ -4,6 +4,7 @@
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
+use soulshale_abi::interop::interop_status;
 use soulshale_abi::{Ctx, PluginId, status};
 
 use crate::Layer;
@@ -122,13 +123,14 @@ where
     }
 }
 
-/// The failure of a call whose guest cannot run while the server waits for the call.
+/// The failure of a call whose guest cannot run while the server waits for the call, or which must
+/// not wait for it (`NO_WAIT` of `soulshale.interop`). `BUSY`: the guest did nothing.
 pub fn refused(guest: &Guest) -> Fail {
     guest.stats.refused.fetch_add(1, Ordering::Relaxed);
     Fail {
         refused: true,
         ..Fail::new(
-            status::ERROR,
+            interop_status::BUSY,
             "the plugin is running, and what it waits for waits for this call",
         )
     }
