@@ -125,6 +125,9 @@ fn seal(
     mut m: Manifest,
     files: &[(String, Vec<u8>)],
 ) -> Result<(Vec<u8>, Manifest), String> {
+    if let Some(why) = m.permissions.iter().find_map(|c| manifest::no_folder(c)) {
+        return Err(why);
+    }
     let component = manifest::read(bytes)?;
     m.api = manifest::api(&component.imports);
     if m.permissions.is_empty() {
@@ -172,7 +175,8 @@ fn show_dangerous(m: &Manifest) -> String {
         if out.is_empty() {
             out += "  dangerous capabilities (the operator must grant them in plugins/wasm/permissions.toml):\n";
         }
-        out += &format!("    {d}: {}\n", manifest::functions_of(d).join(", "));
+        let what = manifest::warning(d).unwrap_or_else(|| manifest::functions_of(d).join(", "));
+        out += &format!("    {d}: {what}\n");
     }
     out
 }

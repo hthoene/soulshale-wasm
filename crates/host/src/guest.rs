@@ -620,6 +620,15 @@ impl Guest {
             wasi.preopened_dir(&dir, "/data", FsPerms::ReadWrite)
                 .map_err(|e| Fail::new(status::ERROR, format!("{}: {e}", dir.display())))?;
         }
+        let others = crate::others::open(&layer.dir, &self.granted, |why| {
+            // Once, not for the instance of every world.
+            if key == OwnerKey::Global {
+                crate::native::warn(&format!(
+                    "{} runs without a folder it may read: {why}",
+                    self.id
+                ));
+            }
+        });
         // Open files, streams and what a guest waits for: each file is one of the process's.
         let mut table = wasmtime_wasi::ResourceTable::new();
         table.set_max_capacity(MAX_RESOURCES);
@@ -629,6 +638,7 @@ impl Guest {
             guest: Arc::downgrade(self),
             log: Arc::clone(&self.log),
             folder: Arc::clone(&self.folder),
+            others,
             owner: key,
             wasi: wasi.build(),
             table,

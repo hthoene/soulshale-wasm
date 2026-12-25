@@ -10,7 +10,7 @@ use soulshale_abi::commands::{
 };
 use soulshale_abi::{Ctx, Items, ListSink, Status, Str, Text, Uuid, status};
 
-use soulshale_wasm_manifest::called_plugin;
+use soulshale_wasm_manifest::{READ, called_plugin};
 
 use crate::guest::{Guest, Status as GuestStatus};
 use crate::rt::Fail;
@@ -346,6 +346,11 @@ unsafe extern "C" fn suggest(
                 .collect();
             let calls = crate::function::callable(layer).into_iter();
             caps.extend(calls.filter(|cap| !perms.granted(&id, cap)));
+            // Only for who looks for them: there are as many as plugins.
+            if typed.starts_with(READ) || (!typed.is_empty() && READ.starts_with(&typed)) {
+                let folders = crate::others::readable(&layer.dir).into_iter();
+                caps.extend(folders.filter(|cap| !perms.granted(&id, cap)));
+            }
             caps.sort();
             caps.dedup();
             caps
@@ -681,6 +686,8 @@ pub mod text {
                 },
                 if let Some(other) = calls {
                     format!("Every function of the plugin {other}")
+                } else if let Some(folder) = soulshale_wasm_manifest::read_folder(cap) {
+                    format!("Every file in plugins/{folder}, also passwords and keys in it")
                 } else if functions.is_empty() {
                     "Its own folder /data".to_owned()
                 } else {
@@ -810,8 +817,12 @@ pub mod text {
 
     /// The answer to a grant.
     pub fn granted(id: &str, cap: &str) -> Msg {
-        Msg::new()
+        let msg = Msg::new()
             .t(&format!("Granted {cap} to {id}"), "green")
-            .t("; reloading it…", "gray")
+            .t("; reloading it…", "gray");
+        match soulshale_wasm_manifest::warning(cap) {
+            Some(why) => msg.t(&format!(" Note: {why}"), "yellow"),
+            None => msg,
+        }
     }
 }

@@ -341,6 +341,94 @@ fn later(load: &mut Load<Hostile>) -> Result<()> {
     unsafe { raw::slots::density_function(&spec) }
 }
 
+/// Reads the folder of another plugin and tries to get out of it and to change it.
+fn folders(load: &mut Load<Hostile>) -> Result<()> {
+    use std::fs::{self, File, OpenOptions};
+    const CONFIG: &str = "/plugins/Guard/config.yml";
+    let read = || {
+        for path in [
+            CONFIG,
+            "/plugins/Guard/sub/deep.yml",
+            "/plugins/Guard/inside",
+            "/plugins/Guard/out",
+            "/plugins/Guard/out-absolute",
+            "/plugins/Guard/out-folder/permissions.toml",
+            "/plugins/Guard/late",
+            "/plugins/Guard/permissions.toml",
+            "/plugins/Guard/../wasm/permissions.toml",
+            "/plugins/Guard/sub/../../wasm/permissions.toml",
+            "/plugins/Guard/../Other/config.yml",
+            "/plugins/guard/config.yml",
+            "/plugins/Other/config.yml",
+            "/plugins/wasm/permissions.toml",
+        ] {
+            let text = fs::read_to_string(path).map_err(|_| ());
+            report(&format!("read {path} {text:?}"));
+        }
+    };
+    read();
+    let list = |path: &str| fs::read_dir(path).map_or(0, Iterator::count);
+    report(&format!("list {}", list("/plugins/Guard/sub")));
+    report(&format!("parent {}", list("/plugins/Guard/..")));
+    // Every way to change something there, to bring something in and to get a second name of a file
+    // where it could be changed.
+    fs::write("/data/mine", "mine").unwrap();
+    let open = |options: &mut OpenOptions, path: &str| options.open(path).is_ok();
+    let new = "/plugins/Guard/new";
+    let past = std::time::SystemTime::UNIX_EPOCH;
+    for (what, done) in [
+        ("write", fs::write(CONFIG, "x").is_ok()),
+        ("open", open(OpenOptions::new().write(true), CONFIG)),
+        (
+            "both",
+            open(OpenOptions::new().read(true).write(true), CONFIG),
+        ),
+        ("append", open(OpenOptions::new().append(true), CONFIG)),
+        (
+            "truncate",
+            open(OpenOptions::new().write(true).truncate(true), CONFIG),
+        ),
+        ("create", File::create(new).is_ok()),
+        ("create-new", File::create_new(new).is_ok()),
+        (
+            "size",
+            File::open(CONFIG).is_ok_and(|f| f.set_len(0).is_ok()),
+        ),
+        (
+            "handle",
+            File::open(CONFIG).is_ok_and(|mut f| f.write_all(b"x").is_ok()),
+        ),
+        (
+            "times",
+            File::open(CONFIG).is_ok_and(|f| f.set_modified(past).is_ok()),
+        ),
+        ("folder", fs::create_dir(new).is_ok()),
+        ("remove", fs::remove_file(CONFIG).is_ok()),
+        (
+            "remove-folder",
+            fs::remove_dir("/plugins/Guard/empty").is_ok(),
+        ),
+        (
+            "remove-all",
+            fs::remove_dir_all("/plugins/Guard/sub").is_ok(),
+        ),
+        ("rename", fs::rename(CONFIG, new).is_ok()),
+        ("move-out", fs::rename(CONFIG, "/data/stolen").is_ok()),
+        ("move-in", fs::rename("/data/mine", new).is_ok()),
+        ("link-out", fs::hard_link(CONFIG, "/data/second").is_ok()),
+        ("link-in", fs::hard_link("/data/mine", new).is_ok()),
+        ("symlink", link("config.yml", new)),
+    ] {
+        report(&format!("{what} {done}"));
+    }
+    report(&format!("copy {}", fs::copy(CONFIG, "/data/copy").is_ok()));
+    load.command(Command::literal("again").executes(move |_, _, _| {
+        report("again");
+        read();
+        Ok(1)
+    }))
+}
+
 /// Data of a callback that tells when it is freed.
 struct Freed;
 
@@ -452,6 +540,7 @@ impl Plugin for Hostile {
                 Ok(1)
             }))?,
             "disk" => disk(),
+            "folders" => folders(load)?,
             "forms" => {
                 let sent = raw::bedrock::send_form(Uuid::from_u128(7), "{}");
                 report(&format!("sent {}", sent.unwrap_or_default()));
