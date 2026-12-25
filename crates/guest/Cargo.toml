@@ -8,6 +8,10 @@ license.workspace = true
 repository.workspace = true
 publish = false
 
+[features]
+# The functions of `sdk/c/soulshale_wasm.h`.
+c = []
+
 [dependencies]
 soulshale-abi.workspace = true
 wit-bindgen.workspace = true

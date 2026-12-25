@@ -521,6 +521,15 @@ impl Layer {
         for note in notes {
             native::warn(&note);
         }
+        for c in manifest.optional_permissions.keys() {
+            if !soulshale_wasm_manifest::known(c) {
+                native::warn(&format!(
+                    "{}: it runs without the capability `{c}`, which this layer does not know \
+                     (built for a newer layer?)",
+                    manifest.id
+                ));
+            }
+        }
         let compiled = engine::compile(&bytes, &self.dir.join(".cache"))?;
         let engine = engine::engine()?;
         let mut linker = Linker::new(engine);
@@ -910,7 +919,7 @@ unsafe extern "C" fn drop_restart(user: *mut core::ffi::c_void) {
 }
 
 /// A manifest whose texts are plain lines: they show up in the console and in `/plugins`.
-fn tidy(mut m: soulshale_wasm_manifest::Manifest) -> soulshale_wasm_manifest::Manifest {
+pub(crate) fn tidy(mut m: soulshale_wasm_manifest::Manifest) -> soulshale_wasm_manifest::Manifest {
     for text in [
         &mut m.name,
         &mut m.version,
@@ -922,6 +931,13 @@ fn tidy(mut m: soulshale_wasm_manifest::Manifest) -> soulshale_wasm_manifest::Ma
     for author in &mut m.authors {
         *author = clean::line(clean::cut(author, 256));
     }
+    m.optional_permissions = std::mem::take(&mut m.optional_permissions)
+        .into_iter()
+        .map(|(capability, reason)| {
+            let line = |text: &str| clean::line(clean::cut(text, 256));
+            (line(&capability), line(&reason))
+        })
+        .collect();
     m
 }
 

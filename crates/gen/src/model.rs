@@ -1325,6 +1325,7 @@ impl Model {
         }
         for extra in [
             "log",
+            "granted",
             "info",
             "load",
             "enable",

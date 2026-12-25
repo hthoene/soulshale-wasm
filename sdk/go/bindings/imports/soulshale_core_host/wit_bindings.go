@@ -80,6 +80,20 @@ func TakeBytes(slot uint32) []uint8 {
 
 }
 
+//go:wasmimport soulshale:core/host@2.3.0 granted
+func wasm_import_granted(arg0 uintptr, arg1 uint32) int32
+
+func Granted(capability string) bool {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	utf8 := unsafe.Pointer(unsafe.StringData(capability))
+	pinner.Pin(utf8)
+	result := wasm_import_granted(uintptr(utf8), uint32(len(capability)))
+	return (result != 0)
+
+}
+
 //go:wasmimport soulshale:core/host@2.3.0 byte-sink-write
 func wasm_import_byte_sink_write(arg0 int32, arg1 uintptr, arg2 uint32, arg3 uintptr)
 
