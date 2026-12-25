@@ -731,7 +731,7 @@ pub fn task(
     } else {
         Late::Waits
     };
-    let r = callback(user, 0, (ctx, late), &f);
+    let r = callback(user, 0, (ctx, late), f);
     if !matches!(&r, Err(fail) if fail.late) {
         return r;
     }
