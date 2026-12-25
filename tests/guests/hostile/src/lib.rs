@@ -668,6 +668,10 @@ impl Plugin for Hostile {
                 Ok(())
             })?;
         }
+        if mode == "arrivals" {
+            load.on::<event::EntityWorldChange>()
+                .handle(|_, _, _| Ok(()))?;
+        }
         if mode == "backlog" {
             load.on::<event::PlayerChat>().handle(|_, _, e| {
                 report(&format!("chat {}", e.text()));
@@ -845,7 +849,7 @@ impl Plugin for Hostile {
                     Ok(())
                 })?;
             }
-            "backlog" => {
+            "backlog" | "arrivals" => {
                 scheduler::every(Owner::Background, 0, 1, |_| {
                     report("waits");
                     while !std::path::Path::new("/data/go").exists() {

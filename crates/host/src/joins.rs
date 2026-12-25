@@ -1,8 +1,9 @@
 //! The join gate of a guest (`soulshale.hosting` 1.8): while its background task keeps it busy, the
 //! server holds back the player who joins instead of waiting itself with the whole world.
 //!
-//! Only for a guest that hears of joins at that moment: not with `PLAYER_JOIN` in its `late-events`,
-//! and not with one instance per world, whose events run beside its tasks.
+//! Only for a guest that hears of joins at that moment, by `PLAYER_JOIN` or by `ENTITY_WORLD_CHANGE`,
+//! which tells that the player arrives in the world: not with the event in its `late-events`, and not
+//! with one instance per world, whose events run beside its tasks.
 //!
 //! The event comes a moment after the answer, so no task may begin in between: a task that starts
 //! notes that it holds the guest and then looks for a question, and a question is noted before it
@@ -28,6 +29,9 @@ const LONGEST: u64 = 10_000 / EPOCH_MS;
 /// How often a task that is held back looks again.
 const LOOK: Duration = Duration::from_millis(5);
 
+/// The events of a joining player that a world waits for.
+const JOIN_EVENTS: [u32; 2] = [event::PLAYER_JOIN, event::ENTITY_WORLD_CHANGE];
+
 /// What a guest knows of the server's questions.
 #[derive(Debug, Default)]
 pub struct Joins {
@@ -43,7 +47,7 @@ pub struct Start(u64);
 impl Guest {
     /// It listens to events of `kind` from now on.
     pub fn listens(self: &Arc<Self>, kind: u32) {
-        if kind != event::PLAYER_JOIN || self.per_owner() || self.kept.contains(&kind) {
+        if !JOIN_EVENTS.contains(&kind) || self.per_owner() || self.kept.contains(&kind) {
             return;
         }
         let Some(layer) = crate::layer() else { return };

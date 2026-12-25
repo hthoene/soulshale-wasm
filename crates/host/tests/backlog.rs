@@ -155,6 +155,9 @@ fn what_only_tells_something_comes_later() {
             }
         });
     }
+    std::fs::create_dir_all(dir.join("arrivals")).unwrap();
+    std::fs::write(dir.join("arrivals/mode"), "arrivals").unwrap();
+    install(&dir, &wasm, "arrivals", &[], |_| {});
     install(&dir, &wasm, "apart", &[], |m| {
         m.threading = soulshale_wasm_manifest::Threading::PerOwner;
     });
@@ -296,6 +299,12 @@ fn the_server_asks_before_a_player_joins(dir: &Path) {
     for id in ["order", "apart"] {
         assert!(common::lets_join(child(id).unwrap().id).is_none(), "{id}");
     }
+    // It hears only that a player arrives in a world, which comes before the join.
+    let id = child("arrivals").unwrap().id;
+    let task = busy(dir, "arrivals");
+    assert_eq!(common::lets_join(id), Some(false));
+    let _ = task.end();
+    assert_eq!(common::lets_join(id), Some(true));
     let id = child("asked").unwrap().id;
     let task = busy(dir, "asked");
     let start = Instant::now();
