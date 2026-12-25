@@ -1843,6 +1843,8 @@ public final class Abi {
         public static final int GROWTH_BLOCKS = 1331;
         /** {@code event::BLOCKS_EDITED} */
         public static final int BLOCKS_EDITED = 1332;
+        /** {@code event::BLOCK_SHAPE} */
+        public static final int BLOCK_SHAPE = 1333;
         /** {@code event::INVENTORY_OPEN} */
         public static final int INVENTORY_OPEN = 1537;
         /** {@code event::INVENTORY_CLICK} */

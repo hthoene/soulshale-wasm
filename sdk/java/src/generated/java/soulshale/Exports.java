@@ -9388,6 +9388,56 @@ final class Exports {
         }
     }
 
+    @org.teavm.interop.Export(name = "soulshale:guest/callbacks#on-block-shape-event")
+    public static int callbacks$onBlockShapeEvent(int p0, long p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11, int p12, int p13, int p14) {
+        soulshale.internal.Canon.enter();
+        try {
+            int t1 = p0;
+            long t2 = p1;
+            int t3 = p2;
+            int t4 = p3;
+            soulshale.wit.CoreTypes.EventHeader t5 = new soulshale.wit.CoreTypes.EventHeader(t3, t4);
+            int t6 = p4;
+            int t7 = p5;
+            soulshale.wit.CoreTypes.WorldHandle t8 = new soulshale.wit.CoreTypes.WorldHandle(t6, t7);
+            int t9 = p6;
+            int t10 = p7;
+            int t11 = p8;
+            soulshale.wit.CoreTypes.BlockPos t12 = new soulshale.wit.CoreTypes.BlockPos(t9, t10, t11);
+            int t13 = p9;
+            int t14 = p10;
+            int t15 = p11;
+            int t16 = p12;
+            int t17 = p13;
+            soulshale.wit.CoreTypes.BlockPos t18 = new soulshale.wit.CoreTypes.BlockPos(t15, t16, t17);
+            int t19 = p14;
+            soulshale.wit.EventsApi.BlockShapeEvent t20 = new soulshale.wit.EventsApi.BlockShapeEvent(t5, t8, t12, t13, t14, t18, t19);
+            int t21 = p2;
+            int t22 = p3;
+            soulshale.wit.CoreTypes.EventHeader t23 = new soulshale.wit.CoreTypes.EventHeader(t21, t22);
+            int t24 = p4;
+            int t25 = p5;
+            soulshale.wit.CoreTypes.WorldHandle t26 = new soulshale.wit.CoreTypes.WorldHandle(t24, t25);
+            int t27 = p6;
+            int t28 = p7;
+            int t29 = p8;
+            soulshale.wit.CoreTypes.BlockPos t30 = new soulshale.wit.CoreTypes.BlockPos(t27, t28, t29);
+            int t31 = p9;
+            int t32 = p10;
+            int t33 = p11;
+            int t34 = p12;
+            int t35 = p13;
+            soulshale.wit.CoreTypes.BlockPos t36 = new soulshale.wit.CoreTypes.BlockPos(t33, t34, t35);
+            int t37 = p14;
+            soulshale.wit.EventsApi.BlockShapeEvent t38 = new soulshale.wit.EventsApi.BlockShapeEvent(t23, t26, t30, t31, t32, t36, t37);
+            int t40;
+            t40 = soulshale.EventSupport.runPlain(t1, t20, t38);
+            return t40;
+        } finally {
+            soulshale.internal.Canon.exit();
+        }
+    }
+
     @org.teavm.interop.Export(name = "soulshale:guest/lifecycle#info")
     public static int lifecycle$info() {
         soulshale.internal.Canon.enter();

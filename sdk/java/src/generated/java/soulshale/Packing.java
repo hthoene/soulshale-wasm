@@ -434,6 +434,27 @@ final class Packing {
             || a.z != b.z;
     }
 
+    static soulshale.wit.EventsApi.BlockShapeEvent unpackBlockShapeEvent(Reader r) {
+        soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
+        soulshale.wit.CoreTypes.WorldHandle f1 = unpackWorldHandle(r);
+        soulshale.wit.CoreTypes.BlockPos f2 = unpackBlockPos(r);
+        int f3 = r.s32();
+        int f4 = r.s32();
+        soulshale.wit.CoreTypes.BlockPos f5 = unpackBlockPos(r);
+        int f6 = r.s32();
+        return new soulshale.wit.EventsApi.BlockShapeEvent(f0, f1, f2, f3, f4, f5, f6);
+    }
+
+    static boolean changedBlockShapeEvent(soulshale.wit.EventsApi.BlockShapeEvent a, soulshale.wit.EventsApi.BlockShapeEvent b) {
+        return changedEventHeader(a.header, b.header)
+            || changedWorldHandle(a.world, b.world)
+            || changedBlockPos(a.pos, b.pos)
+            || a.state != b.state
+            || a.newState != b.newState
+            || changedBlockPos(a.source, b.source)
+            || a.sourceState != b.sourceState;
+    }
+
     static soulshale.wit.EventsApi.BlocksEditedEvent unpackBlocksEditedEvent(Reader r) {
         soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
         soulshale.wit.CoreTypes.WorldHandle f1 = unpackWorldHandle(r);

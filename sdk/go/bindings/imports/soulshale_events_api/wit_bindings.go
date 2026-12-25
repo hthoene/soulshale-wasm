@@ -6,7 +6,7 @@
 //     soulshale:ai@2.3.0
 //     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:events@2.92.0
+//     soulshale:events@2.94.0
 //     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.16.0
@@ -23,7 +23,7 @@
 //     soulshale:lifecycle@2.3.0
 //     soulshale:scoreboard@2.1.0
 //     soulshale:server@2.18.0
-//     soulshale:worlds@2.28.0
+//     soulshale:worlds@2.29.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.15.0
 //     soulshale:menu-targets@2.2.0
@@ -414,6 +414,25 @@ type BlockItemEvent struct {
 	State uint32
 	// The item; changeable.
 	Item uint64
+}
+
+// `BLOCK_SHAPE`. Since 1.94.
+type BlockShapeEvent struct {
+	// Header; cancellable.
+	Header soulshale_core_types.EventHeader
+	// The world.
+	World soulshale_core_types.WorldHandle
+	// The block that follows its neighbour.
+	Pos soulshale_core_types.BlockPos
+	// Its state now.
+	State uint32
+	// The state it gets; air when it breaks.
+	NewState uint32
+	// The block it follows. It is `pos` when `chunks.update_blocks` fits the block to
+	// all its neighbours at once.
+	Source soulshale_core_types.BlockPos
+	// The state of the block at `source`; `state` when that is `pos`.
+	SourceState uint32
 }
 
 // `BORDER_SIZE_CHANGE`, `BORDER_SIZE_FINISH` and `BORDER_CENTER_CHANGE`.
@@ -3540,7 +3559,7 @@ type WorldSnapshotEvent struct {
 	Reason string
 }
 
-//go:wasmimport soulshale:events/api@2.92.0 subscribe
+//go:wasmimport soulshale:events/api@2.94.0 subscribe
 func wasm_import_subscribe(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 int64, arg6 uintptr)
 
 func Subscribe(spec SubscribeSpec) witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -3566,7 +3585,7 @@ func Subscribe(spec SubscribeSpec) witTypes.Result[uint64, soulshale_core_types.
 
 }
 
-//go:wasmimport soulshale:events/api@2.92.0 unsubscribe
+//go:wasmimport soulshale:events/api@2.94.0 unsubscribe
 func wasm_import_unsubscribe(arg0 int64, arg1 uintptr)
 
 func Unsubscribe(handler uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -3592,7 +3611,7 @@ func Unsubscribe(handler uint64) witTypes.Result[witTypes.Unit, soulshale_core_t
 
 }
 
-//go:wasmimport soulshale:events/api@2.92.0 kind-of
+//go:wasmimport soulshale:events/api@2.94.0 kind-of
 func wasm_import_kind_of(arg0 uintptr, arg1 uint32, arg2 uintptr)
 
 func KindOf(name string) witTypes.Result[uint32, soulshale_core_types.Error] {
@@ -3620,7 +3639,7 @@ func KindOf(name string) witTypes.Result[uint32, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:events/api@2.92.0 fire
+//go:wasmimport soulshale:events/api@2.94.0 fire
 func wasm_import_fire(arg0 int32, arg1 int32, arg2 uintptr, arg3 uint32, arg4 uintptr)
 
 func Fire(ctx bool, kind uint32, data []uint8) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -3654,7 +3673,7 @@ func Fire(ctx bool, kind uint32, data []uint8) witTypes.Result[bool, soulshale_c
 
 }
 
-//go:wasmimport soulshale:events/api@2.92.0 fired-kinds
+//go:wasmimport soulshale:events/api@2.94.0 fired-kinds
 func wasm_import_fired_kinds(arg0 uintptr)
 
 func FiredKinds() witTypes.Result[[]uint32, soulshale_core_types.Error] {
@@ -3681,7 +3700,7 @@ func FiredKinds() witTypes.Result[[]uint32, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:events/api@2.92.0 take-stages
+//go:wasmimport soulshale:events/api@2.94.0 take-stages
 func wasm_import_take_stages(arg0 int32, arg1 uintptr)
 
 func TakeStages(ctx bool) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -3713,7 +3732,7 @@ func TakeStages(ctx bool) witTypes.Result[bool, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:events/api@2.92.0 fire-voice
+//go:wasmimport soulshale:events/api@2.94.0 fire-voice
 func wasm_import_fire_voice(arg0 int32, arg1 int64, arg2 int64, arg3 int32, arg4 uintptr)
 
 func FireVoice(kind uint32, player soulshale_core_types.Uuid, whispering bool) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -3745,7 +3764,7 @@ func FireVoice(kind uint32, player soulshale_core_types.Uuid, whispering bool) w
 
 }
 
-//go:wasmimport soulshale:events/api@2.92.0 set-armed
+//go:wasmimport soulshale:events/api@2.94.0 set-armed
 func wasm_import_set_armed(arg0 int64, arg1 int32, arg2 uintptr)
 
 func SetArmed(handler uint64, armed bool) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -3777,7 +3796,7 @@ func SetArmed(handler uint64, armed bool) witTypes.Result[witTypes.Unit, soulsha
 
 }
 
-//go:wasmimport soulshale:events/api@2.92.0 publish
+//go:wasmimport soulshale:events/api@2.94.0 publish
 func wasm_import_publish(arg0 int32, arg1 int32, arg2 int32, arg3 uintptr, arg4 uint32, arg5 uintptr)
 
 func Publish(ctx bool, identity uint32, kind uint32, data []uint8) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -3811,7 +3830,7 @@ func Publish(ctx bool, identity uint32, kind uint32, data []uint8) witTypes.Resu
 
 }
 
-//go:wasmimport soulshale:events/api@2.92.0 has-handlers
+//go:wasmimport soulshale:events/api@2.94.0 has-handlers
 func wasm_import_has_handlers(arg0 int32, arg1 uintptr)
 
 func HasHandlers(kind uint32) witTypes.Result[bool, soulshale_core_types.Error] {

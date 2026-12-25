@@ -325,6 +325,7 @@ const EventCompostItem uint32 = 1329
 const EventBlockPhysicsBatch uint32 = 1330
 const EventGrowthBlocks uint32 = 1331
 const EventBlocksEdited uint32 = 1332
+const EventBlockShape uint32 = 1333
 const EventInventoryOpen uint32 = 1537
 const EventInventoryClick uint32 = 1538
 const EventInventoryDrag uint32 = 1539
@@ -2696,6 +2697,11 @@ func OnBlocksEdited(h func(e *soulshale_events_api.BlocksEditedEvent) error, opt
 	return subscribe(EventBlocksEdited, packed(unpackBlocksEditedEvent, changedBlocksEditedEvent, soulshale_guest_event_changes.ChangedBlocksEditedEvent, h), opts)
 }
 
+// OnBlockShape subscribes h to the events of `event::BLOCK_SHAPE`.
+func OnBlockShape(h func(e *soulshale_events_api.BlockShapeEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventBlockShape, plain(changedBlockShapeEvent, soulshale_guest_event_changes.ChangedBlockShapeEvent, h), opts)
+}
+
 // OnInventoryOpen subscribes h to the events of `event::INVENTORY_OPEN`.
 func OnInventoryOpen(h func(e *soulshale_events_api.MenuEvent) error, opts ...SubscribeOption) (uint64, error) {
 	return subscribe(EventInventoryOpen, packed(unpackMenuEvent, changedMenuEvent, soulshale_guest_event_changes.ChangedMenuEvent, h), opts)
@@ -3629,6 +3635,27 @@ func changedBlockPos(a, b *soulshale_core_types.BlockPos) bool {
 	return a.X != b.X ||
 		a.Y != b.Y ||
 		a.Z != b.Z
+}
+
+func unpackBlockShapeEvent(r *reader) (v soulshale_events_api.BlockShapeEvent) {
+	v.Header = unpackEventHeader(r)
+	v.World = unpackWorldHandle(r)
+	v.Pos = unpackBlockPos(r)
+	v.State = r.u32()
+	v.NewState = r.u32()
+	v.Source = unpackBlockPos(r)
+	v.SourceState = r.u32()
+	return
+}
+
+func changedBlockShapeEvent(a, b *soulshale_events_api.BlockShapeEvent) bool {
+	return changedEventHeader(&a.Header, &b.Header) ||
+		changedWorldHandle(&a.World, &b.World) ||
+		changedBlockPos(&a.Pos, &b.Pos) ||
+		a.State != b.State ||
+		a.NewState != b.NewState ||
+		changedBlockPos(&a.Source, &b.Source) ||
+		a.SourceState != b.SourceState
 }
 
 func unpackBlocksEditedEvent(r *reader) (v soulshale_events_api.BlocksEditedEvent) {

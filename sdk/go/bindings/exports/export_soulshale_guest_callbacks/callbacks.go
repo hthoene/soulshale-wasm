@@ -1282,3 +1282,8 @@ func OnBlocksEditedEvent(callback uint32, _ uint64, p0 []uint8) int32 {
 func OnWorldSnapshotEvent(callback uint32, _ uint64, p0 []uint8) int32 {
 	return get(callback).(func([]uint8) int32)(p0)
 }
+
+// OnBlockShapeEvent is `on-block-shape-event`.
+func OnBlockShapeEvent(callback uint32, _ uint64, p0 soulshale_events_api.BlockShapeEvent) int32 {
+	return get(callback).(func(soulshale_events_api.BlockShapeEvent) int32)(p0)
+}

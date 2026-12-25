@@ -46,6 +46,9 @@ fn record() -> PlayerTextEvent {
             len: 0,
         },
         renderer_out: core::ptr::null(),
+        signature: soulshale_abi::Bytes::EMPTY,
+        timestamp: 0,
+        salt: 0,
     }
 }
 

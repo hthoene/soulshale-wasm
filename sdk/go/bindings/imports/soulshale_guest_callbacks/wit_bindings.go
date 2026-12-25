@@ -6,7 +6,7 @@
 //     soulshale:ai@2.3.0
 //     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:events@2.92.0
+//     soulshale:events@2.94.0
 //     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.16.0
@@ -23,7 +23,7 @@
 //     soulshale:lifecycle@2.3.0
 //     soulshale:scoreboard@2.1.0
 //     soulshale:server@2.18.0
-//     soulshale:worlds@2.28.0
+//     soulshale:worlds@2.29.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.15.0
 //     soulshale:menu-targets@2.2.0
@@ -83,6 +83,7 @@ type BlockDropEvent = soulshale_events_api.BlockDropEvent
 type BlockExpEvent = soulshale_events_api.BlockExpEvent
 type BlockGameEvent = soulshale_events_api.BlockGameEvent
 type BlockItemEvent = soulshale_events_api.BlockItemEvent
+type BlockShapeEvent = soulshale_events_api.BlockShapeEvent
 type BlocksEditedEvent = soulshale_events_api.BlocksEditedEvent
 type BorderEvent = soulshale_events_api.BorderEvent
 type BreakProgressEvent = soulshale_events_api.BreakProgressEvent

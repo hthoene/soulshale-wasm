@@ -1799,6 +1799,16 @@ public final class Events {
         return EventSupport.subscribe(Abi.Event.BLOCKS_EDITED, EventSupport.packed(Packing::unpackBlocksEditedEvent, Packing::changedBlocksEditedEvent, soulshale.wit.GuestEventChanges::changedBlocksEditedEvent, handler), priority, flags);
     }
 
+    /** Subscribes {@code handler} to {@code event::BLOCK_SHAPE} at the normal priority. */
+    public static long onBlockShape(Handler<soulshale.wit.EventsApi.BlockShapeEvent> handler) {
+        return onBlockShape(handler, Abi.Priority.NORMAL, 0);
+    }
+
+    /** Subscribes {@code handler} to {@code event::BLOCK_SHAPE} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
+    public static long onBlockShape(Handler<soulshale.wit.EventsApi.BlockShapeEvent> handler, int priority, int flags) {
+        return EventSupport.subscribe(Abi.Event.BLOCK_SHAPE, EventSupport.plain(Packing::changedBlockShapeEvent, soulshale.wit.GuestEventChanges::changedBlockShapeEvent, handler), priority, flags);
+    }
+
     /** Subscribes {@code handler} to {@code event::INVENTORY_OPEN} at the normal priority. */
     public static long onInventoryOpen(Handler<soulshale.wit.EventsApi.MenuEvent> handler) {
         return onInventoryOpen(handler, Abi.Priority.NORMAL, 0);

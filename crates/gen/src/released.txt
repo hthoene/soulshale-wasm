@@ -1978,3 +1978,12 @@ record soulshale:translations/found-pattern pattern: string, locale: string
 func soulshale:translations/api/vanilla func(key: string) -> result<string, error>
 func soulshale:translations/api/plain func(text: text) -> result<string, error>
 func soulshale:translations/api/find func(key: string, locale: string) -> result<list<found-pattern>, error>
+event block-shape-event
+func soulshale:guest/callbacks/on-block-shape-event func(callback: u32, user: u64, event: block-shape-event) -> s32
+func soulshale:guest/event-changes/changed-block-shape-event func(event: block-shape-event)
+func soulshale:guest/later-fields/player-text-event-signature func() -> result<list<u8>, error>
+func soulshale:guest/later-fields/player-text-event-timestamp func() -> result<s64, error>
+func soulshale:guest/later-fields/set-player-text-event-timestamp func(value: s64) -> result<_, error>
+func soulshale:guest/later-fields/player-text-event-salt func() -> result<s64, error>
+func soulshale:guest/later-fields/set-player-text-event-salt func(value: s64) -> result<_, error>
+record soulshale:events/block-shape-event header: event-header, world: world-handle, pos: block-pos, state: u32, new-state: u32, source: block-pos, source-state: u32

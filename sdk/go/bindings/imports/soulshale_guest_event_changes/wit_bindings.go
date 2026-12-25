@@ -6,7 +6,7 @@
 //     soulshale:ai@2.3.0
 //     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:events@2.92.0
+//     soulshale:events@2.94.0
 //     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.16.0
@@ -23,7 +23,7 @@
 //     soulshale:lifecycle@2.3.0
 //     soulshale:scoreboard@2.1.0
 //     soulshale:server@2.18.0
-//     soulshale:worlds@2.28.0
+//     soulshale:worlds@2.29.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.15.0
 //     soulshale:menu-targets@2.2.0
@@ -86,6 +86,7 @@ type BlockDropEvent = soulshale_events_api.BlockDropEvent
 type BlockExpEvent = soulshale_events_api.BlockExpEvent
 type BlockGameEvent = soulshale_events_api.BlockGameEvent
 type BlockItemEvent = soulshale_events_api.BlockItemEvent
+type BlockShapeEvent = soulshale_events_api.BlockShapeEvent
 type BlocksEditedEvent = soulshale_events_api.BlocksEditedEvent
 type BorderEvent = soulshale_events_api.BorderEvent
 type BreakProgressEvent = soulshale_events_api.BreakProgressEvent
@@ -3607,5 +3608,14 @@ func ChangedWorldSnapshotEvent(event soulshale_events_api.WorldSnapshotEvent) {
 	utf81 := unsafe.Pointer(unsafe.StringData((event).Reason))
 	pinner.Pin(utf81)
 	wasm_import_changed_world_snapshot_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), uintptr(utf8), uint32(len((event).Dimension)), uintptr(utf80), uint32(len((event).Name)), result, uintptr(utf81), uint32(len((event).Reason)))
+
+}
+
+//go:wasmimport soulshale:guest/event-changes changed-block-shape-event
+func wasm_import_changed_block_shape_event(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 int32, arg6 int32, arg7 int32, arg8 int32, arg9 int32, arg10 int32, arg11 int32, arg12 int32)
+
+func ChangedBlockShapeEvent(event soulshale_events_api.BlockShapeEvent) {
+
+	wasm_import_changed_block_shape_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int32(((event).World).Index), int32(((event).World).Generation), ((event).Pos).X, ((event).Pos).Y, ((event).Pos).Z, int32((event).State), int32((event).NewState), ((event).Source).X, ((event).Source).Y, ((event).Source).Z, int32((event).SourceState))
 
 }

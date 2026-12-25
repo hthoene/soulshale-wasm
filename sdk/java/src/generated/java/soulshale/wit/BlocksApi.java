@@ -1568,7 +1568,12 @@ public final class BlocksApi {
 
     /**
      * Since 1.12. Commit state and block entity together before physics. False for
-     * a type or identity mismatch. A later physics change does not undo success.
+     * a type or identity mismatch and outside the world's height. A later physics change does not
+     * undo success. `id`, `x`, `y` and `z` in the data are ignored, so data that were read
+     * can be written back. `status::INVALID_ARGUMENT` with a message that names the entry,
+     * and nothing set, for data the block would not keep as given; what an entry leaves out
+     * gets its default (a sign with only its lines). Servers before `soulshale.events` 1.93
+     * answer false for both.
      */
     public static boolean updateState(soulshale.wit.CoreTypes.WorldHandle world, soulshale.wit.CoreTypes.BlockPos pos, soulshale.wit.BlocksApi.BlockUpdate spec) {
         long m = soulshale.internal.Canon.mark();

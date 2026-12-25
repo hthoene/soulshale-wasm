@@ -186,6 +186,7 @@ package soulshale.wit;
  * - `event::BLOCK_PHYSICS_BATCH = 1330`
  * - `event::GROWTH_BLOCKS = 1331`
  * - `event::BLOCKS_EDITED = 1332`
+ * - `event::BLOCK_SHAPE = 1333`
  * - `event::INVENTORY_OPEN = 1537`
  * - `event::INVENTORY_CLICK = 1538`
  * - `event::INVENTORY_DRAG = 1539`
@@ -1666,6 +1667,56 @@ public final class EventsApi {
             this.pos = pos;
             this.state = state;
             this.item = item;
+        }
+    }
+
+    /**
+     * `BLOCK_SHAPE`. Since 1.94.
+     */
+    public static final class BlockShapeEvent {
+        /**
+         * Header; cancellable.
+         */
+        public soulshale.wit.CoreTypes.EventHeader header;
+        /**
+         * The world.
+         */
+        public soulshale.wit.CoreTypes.WorldHandle world;
+        /**
+         * The block that follows its neighbour.
+         */
+        public soulshale.wit.CoreTypes.BlockPos pos;
+        /**
+         * Its state now.
+         */
+        public int state;
+        /**
+         * The state it gets; air when it breaks.
+         */
+        public int newState;
+        /**
+         * The block it follows. It is `pos` when `chunks.update_blocks` fits the block to
+         * all its neighbours at once.
+         */
+        public soulshale.wit.CoreTypes.BlockPos source;
+        /**
+         * The state of the block at `source`; `state` when that is `pos`.
+         */
+        public int sourceState;
+
+        /** A record of zero values. */
+        public BlockShapeEvent() {
+        }
+
+        /** A record of these values. */
+        public BlockShapeEvent(soulshale.wit.CoreTypes.EventHeader header, soulshale.wit.CoreTypes.WorldHandle world, soulshale.wit.CoreTypes.BlockPos pos, int state, int newState, soulshale.wit.CoreTypes.BlockPos source, int sourceState) {
+            this.header = header;
+            this.world = world;
+            this.pos = pos;
+            this.state = state;
+            this.newState = newState;
+            this.source = source;
+            this.sourceState = sourceState;
         }
     }
 
@@ -9965,7 +10016,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.92.0", name = "subscribe")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.94.0", name = "subscribe")
     private static native void subscribe$(int p0, int p1, int p2, int p3, int p4, long p5, int p6);
 
     /**
@@ -9996,7 +10047,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.92.0", name = "unsubscribe")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.94.0", name = "unsubscribe")
     private static native void unsubscribe$(long p0, int p1);
 
     /**
@@ -10021,7 +10072,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.92.0", name = "kind-of")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.94.0", name = "kind-of")
     private static native void kindOf$(int p0, int p1, int p2);
 
     /**
@@ -10051,7 +10102,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.92.0", name = "fire")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.94.0", name = "fire")
     private static native void fire$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -10087,7 +10138,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.92.0", name = "fired-kinds")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.94.0", name = "fired-kinds")
     private static native void firedKinds$(int p0);
 
     /**
@@ -10122,7 +10173,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.92.0", name = "take-stages")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.94.0", name = "take-stages")
     private static native void takeStages$(int p0, int p1);
 
     /**
@@ -10156,7 +10207,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.92.0", name = "fire-voice")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.94.0", name = "fire-voice")
     private static native void fireVoice$(int p0, long p1, long p2, int p3, int p4);
 
     /**
@@ -10188,7 +10239,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.92.0", name = "set-armed")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.94.0", name = "set-armed")
     private static native void setArmed$(long p0, int p1, int p2);
 
     /**
@@ -10219,7 +10270,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.92.0", name = "publish")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.94.0", name = "publish")
     private static native void publish$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -10258,7 +10309,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.92.0", name = "has-handlers")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.94.0", name = "has-handlers")
     private static native void hasHandlers$(int p0, int p1);
 
     /**

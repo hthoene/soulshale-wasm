@@ -4647,4 +4647,19 @@ public final class GuestEventChanges {
             soulshale.internal.Canon.release(m);
         }
     }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/event-changes", name = "changed-block-shape-event")
+    private static native void changedBlockShapeEvent$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11, int p12);
+
+    /**
+     * The changed `block-shape-event` of the running event.
+     */
+    public static void changedBlockShapeEvent(soulshale.wit.EventsApi.BlockShapeEvent event) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            changedBlockShapeEvent$(event.header.kind, event.header.cancelled, event.world.index, event.world.generation, event.pos.x, event.pos.y, event.pos.z, event.state, event.newState, event.source.x, event.source.y, event.source.z, event.sourceState);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
 }
