@@ -3,29 +3,29 @@
 // This code was generated from the following packages:
 //     soulshale:core@2.3.0
 //     soulshale:advancements@2.2.0
-//     soulshale:ai@2.1.0
+//     soulshale:ai@2.3.0
 //     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
 //     soulshale:blocks@2.18.0
 //     soulshale:bossbars@2.1.0
-//     soulshale:chunks@2.8.0
+//     soulshale:chunks@2.10.0
 //     soulshale:players@2.29.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.12.0
+//     soulshale:commands@2.13.0
 //     soulshale:data@2.10.0
-//     soulshale:entities@2.32.0
-//     soulshale:events@2.73.0
+//     soulshale:entities@2.33.0
+//     soulshale:events@2.80.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:interop@2.1.0
 //     soulshale:network@2.7.0
 //     soulshale:services@2.2.0
-//     soulshale:slots@2.15.0
+//     soulshale:slots@2.16.0
 //     soulshale:lifecycle@2.1.0
 //     soulshale:scoreboard@2.1.0
-//     soulshale:server@2.12.0
-//     soulshale:worlds@2.22.0
+//     soulshale:server@2.13.0
+//     soulshale:worlds@2.23.0
 //     soulshale:items@2.3.0
-//     soulshale:inventories@2.11.0
+//     soulshale:inventories@2.15.0
 //     soulshale:menu-targets@2.2.0
 //     soulshale:menu-storage@2.1.0
 //     soulshale:recipes@2.4.0
@@ -194,6 +194,7 @@ type PlayerTextEvent = soulshale_events_api.PlayerTextEvent
 type PlayerToggleEvent = soulshale_events_api.PlayerToggleEvent
 type PlayerTradeEvent = soulshale_events_api.PlayerTradeEvent
 type PlayerWorldEvent = soulshale_events_api.PlayerWorldEvent
+type PlayersCarriedEvent = soulshale_events_api.PlayersCarriedEvent
 type PlayersMovedEvent = soulshale_events_api.PlayersMovedEvent
 type PluginApiEvent = soulshale_events_api.PluginApiEvent
 type PluginMessageEvent = soulshale_events_api.PluginMessageEvent
@@ -252,9 +253,13 @@ type VehicleCollisionEvent = soulshale_events_api.VehicleCollisionEvent
 type VehicleDamageEvent = soulshale_events_api.VehicleDamageEvent
 type VehicleEvent = soulshale_events_api.VehicleEvent
 type VehicleMoveEvent = soulshale_events_api.VehicleMoveEvent
+type VehicleSteerEvent = soulshale_events_api.VehicleSteerEvent
 type VoiceEvent = soulshale_events_api.VoiceEvent
 type WeatherChangeEvent = soulshale_events_api.WeatherChangeEvent
+type WhitelistChangeEvent = soulshale_events_api.WhitelistChangeEvent
+type WhitelistToggleEvent = soulshale_events_api.WhitelistToggleEvent
 type WorldEvent = soulshale_events_api.WorldEvent
+type WorldFailedEvent = soulshale_events_api.WorldFailedEvent
 type WorldLoadEvent = soulshale_events_api.WorldLoadEvent
 type CallReply = soulshale_interop_api.CallReply
 type FunctionCall = soulshale_interop_api.FunctionCall

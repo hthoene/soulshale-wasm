@@ -52,6 +52,10 @@ pub const DANGEROUS: &[(&str, &str, &str)] = &[
         "set_whitelist_enforced",
         "server.access",
     ),
+    ("soulshale.server", "access_write", "server.access"),
+    ("soulshale.server", "reload_whitelist", "server.access"),
+    // The whitelist's switches among others.
+    ("soulshale.server", "set_setting", "server.access"),
     ("soulshale.server", "access_list", "server.lists"),
     ("soulshale.server", "ban_entries", "server.lists"),
     ("soulshale.server", "set_max_players", "server.settings"),
@@ -78,6 +82,8 @@ pub const DANGEROUS: &[(&str, &str, &str)] = &[
     ("soulshale.worlds", "open", "worlds.manage"),
     ("soulshale.worlds", "unload", "worlds.manage"),
     ("soulshale.worlds", "unload_now", "worlds.manage"),
+    // The world's folder, with everything players built.
+    ("soulshale.worlds", "delete_world", "worlds.delete"),
     ("soulshale.trim", "run_create", "trim.manage"),
     ("soulshale.trim", "run_write", "trim.manage"),
     ("soulshale.trim", "run_remove", "trim.manage"),
@@ -240,6 +246,7 @@ pub const GUARDED_CANCELS: &[(&str, bool, &str)] = &[
     ("SERVER_RESTART_SCHEDULE", false, "server.restart"),
     ("SERVER_BACKUP_START", false, "server.jobs"),
     ("WORLD_PREGEN_START", false, "server.jobs"),
+    ("WHITELIST_CHANGE", false, "server.access"),
 ];
 
 /// The capability to read players' IP addresses; without it the fields are empty.

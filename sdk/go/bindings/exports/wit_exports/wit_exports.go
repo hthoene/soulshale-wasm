@@ -3,29 +3,29 @@
 // This code was generated from the following packages:
 //     soulshale:core@2.3.0
 //     soulshale:advancements@2.2.0
-//     soulshale:ai@2.1.0
+//     soulshale:ai@2.3.0
 //     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
 //     soulshale:blocks@2.18.0
 //     soulshale:bossbars@2.1.0
-//     soulshale:chunks@2.8.0
+//     soulshale:chunks@2.10.0
 //     soulshale:players@2.29.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.12.0
+//     soulshale:commands@2.13.0
 //     soulshale:data@2.10.0
-//     soulshale:entities@2.32.0
-//     soulshale:events@2.73.0
+//     soulshale:entities@2.33.0
+//     soulshale:events@2.80.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:interop@2.1.0
 //     soulshale:network@2.7.0
 //     soulshale:services@2.2.0
-//     soulshale:slots@2.15.0
+//     soulshale:slots@2.16.0
 //     soulshale:lifecycle@2.1.0
 //     soulshale:scoreboard@2.1.0
-//     soulshale:server@2.12.0
-//     soulshale:worlds@2.22.0
+//     soulshale:server@2.13.0
+//     soulshale:worlds@2.23.0
 //     soulshale:items@2.3.0
-//     soulshale:inventories@2.11.0
+//     soulshale:inventories@2.15.0
 //     soulshale:menu-targets@2.2.0
 //     soulshale:menu-storage@2.1.0
 //     soulshale:recipes@2.4.0
@@ -2946,6 +2946,53 @@ func wasm_export_soulshale_guest_callbacks_on_explosion_blocks_event(arg0 int32,
 	value := unsafe.Slice((*uint8)(unsafe.Pointer(arg2)), arg3)
 	witRuntime.Unpin()
 	result := export_soulshale_guest_callbacks.OnExplosionBlocksEvent(uint32(arg0), uint64(arg1), value)
+	return result
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#on-players-carried-event
+func wasm_export_soulshale_guest_callbacks_on_players_carried_event(arg0 int32, arg1 int64, arg2 uintptr, arg3 uint32) int32 {
+
+	value := unsafe.Slice((*uint8)(unsafe.Pointer(arg2)), arg3)
+	witRuntime.Unpin()
+	result := export_soulshale_guest_callbacks.OnPlayersCarriedEvent(uint32(arg0), uint64(arg1), value)
+	return result
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#on-vehicle-steer-event
+func wasm_export_soulshale_guest_callbacks_on_vehicle_steer_event(arg0 uintptr) int32 {
+
+	witRuntime.Unpin()
+	result := export_soulshale_guest_callbacks.OnVehicleSteerEvent(uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 0))), uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), 8))), soulshale_events_api.VehicleSteerEvent{Header: soulshale_core_types.EventHeader{Kind: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 16))), Cancelled: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 20)))}, Player: soulshale_core_types.Uuid{Hi: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), 24))), Lo: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), 32)))}, Vehicle: soulshale_core_types.Uuid{Hi: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), 40))), Lo: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(arg0), 48)))}, From: soulshale_core_types.LocationRecord{World: soulshale_core_types.WorldHandle{Index: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 56))), Generation: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 60)))}, Pos: soulshale_core_types.Vec3{X: *(*float64)(unsafe.Add(unsafe.Pointer(arg0), 64)), Y: *(*float64)(unsafe.Add(unsafe.Pointer(arg0), 72)), Z: *(*float64)(unsafe.Add(unsafe.Pointer(arg0), 80))}, Yaw: *(*float32)(unsafe.Add(unsafe.Pointer(arg0), 88)), Pitch: *(*float32)(unsafe.Add(unsafe.Pointer(arg0), 92))}, To: soulshale_core_types.LocationRecord{World: soulshale_core_types.WorldHandle{Index: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 96))), Generation: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 100)))}, Pos: soulshale_core_types.Vec3{X: *(*float64)(unsafe.Add(unsafe.Pointer(arg0), 104)), Y: *(*float64)(unsafe.Add(unsafe.Pointer(arg0), 112)), Z: *(*float64)(unsafe.Add(unsafe.Pointer(arg0), 120))}, Yaw: *(*float32)(unsafe.Add(unsafe.Pointer(arg0), 128)), Pitch: *(*float32)(unsafe.Add(unsafe.Pointer(arg0), 132))}, Flags: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(arg0), 136)))})
+	return result
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#on-whitelist-toggle-event
+func wasm_export_soulshale_guest_callbacks_on_whitelist_toggle_event(arg0 int32, arg1 int64, arg2 int32, arg3 int32, arg4 int32) int32 {
+
+	result := export_soulshale_guest_callbacks.OnWhitelistToggleEvent(uint32(arg0), uint64(arg1), soulshale_events_api.WhitelistToggleEvent{Header: soulshale_core_types.EventHeader{Kind: uint32(arg2), Cancelled: uint32(arg3)}, On: (arg4 != 0)})
+	return result
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#on-whitelist-change-event
+func wasm_export_soulshale_guest_callbacks_on_whitelist_change_event(arg0 int32, arg1 int64, arg2 uintptr, arg3 uint32) int32 {
+
+	value := unsafe.Slice((*uint8)(unsafe.Pointer(arg2)), arg3)
+	witRuntime.Unpin()
+	result := export_soulshale_guest_callbacks.OnWhitelistChangeEvent(uint32(arg0), uint64(arg1), value)
+	return result
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#on-world-failed-event
+func wasm_export_soulshale_guest_callbacks_on_world_failed_event(arg0 int32, arg1 int64, arg2 uintptr, arg3 uint32) int32 {
+
+	value := unsafe.Slice((*uint8)(unsafe.Pointer(arg2)), arg3)
+	witRuntime.Unpin()
+	result := export_soulshale_guest_callbacks.OnWorldFailedEvent(uint32(arg0), uint64(arg1), value)
 	return result
 
 }

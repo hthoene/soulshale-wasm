@@ -7,9 +7,10 @@
 # events, and `later: Record.field` for the other fields added to a released record. A line may
 # repeat its group.
 soulshale.advancements: info list progress remove toast
-soulshale.ai: add_context_goal add_goal attack clear_goals find_path goals look_at move_to
-soulshale.ai: nav_flags navigate path remove_goal remove_vanilla_goals set_nav_flags
-soulshale.ai: set_npc_profile set_target spawn_npc target
+soulshale.ai: add_context_goal add_goal add_vanilla_goal attack clear_goals find_path goals look_at move_to
+soulshale.ai: nav_flags navigate path prepared_goals remove_goal remove_vanilla_goal
+soulshale.ai: remove_vanilla_goals set_nav_flags set_npc_profile set_target spawn_npc
+soulshale.ai: take_vanilla_goal target
 soulshale.audio: category category_remove close codec codec_open distance frame open
 soulshale.audio: provider_register provider_unregister target update voice_state
 soulshale.bedrock: player send_form
@@ -22,9 +23,9 @@ soulshale.blocks: stop_jukebox tick_block transform_states upgrade_state
 soulshale.bossbars: create entity_bar get info list remove set set_entity_bar set_entity_bar_name
 soulshale.bossbars: set_name show show_entity_bar
 soulshale.chunks: capture capture_nbt capture_read capture_queued force_loaded is_force_loaded light load
-soulshale.chunks: loaded packet_data read read_queued refresh release release_capture request
+soulshale.chunks: loaded on_disk packet_data read read_queued refresh release release_capture request
 soulshale.chunks: set_force_loaded
-soulshale.chunks: set_inhabited_time set_ticket state structures unload
+soulshale.chunks: set_inhabited_time set_ticket state structures unload update_blocks
 soulshale.client: animate bar_create bar_release bar_set bar_show block_damage board_create
 soulshale.client: board_display board_objective board_objective_remove board_release board_score
 soulshale.client: board_score_reset board_show board_team board_team_members board_team_remove
@@ -52,8 +53,8 @@ soulshale.entities: teleport teleport_with touch_attribute vehicle velocity view
 soulshale.events: fire fire_voice fired_kinds has_handlers kind_of publish set_armed subscribe
 soulshale.events: take_stages unsubscribe
 soulshale.interop: answer apis call call_later find offer withdraw
-soulshale.inventories: anvil anvil_text broadcast_changes close_menu container_slot
-soulshale.inventories: container_version create_container give holder_max_stack holder_size
+soulshale.inventories: anvil anvil_text broadcast_changes change_slot close_menu container_slot
+soulshale.inventories: container_version create_container give give_outcome holder_max_stack holder_size
 soulshale.inventories: menu_cursor menu_data menu_offers menu_recipe menu_slot merchant move_slot
 soulshale.inventories: offers player_stamps release_container roll_loot rolled_slot_contents set_anvil set_container_slot
 soulshale.inventories: set_container_max_stack set_holder_max_stack set_menu_cursor set_menu_data set_menu_slot
@@ -141,4 +142,9 @@ later: PlayerDeathEvent.revive_health PlayerDeathEvent.sound PlayerDeathEvent.so
 later: PlayerDeathEvent.sound_source PlayerDeathEvent.sound_volume PotionSplashEvent.face
 later: PotionSplashEvent.hit PotionSplashEvent.pos PotionSplashEvent.state PotionSplashEvent.water
 later: ServerCommand.owner ServerListPingEvent.handshake_host SmeltEvent.recipe
+later: GoalInfo.number InteractEntityEvent.will_attack ItemMoveEvent.entity ItemMoveEvent.from_entity
+later: ItemMoveEvent.to_entity KickEvent.cause MenuSpec.placeless PortalCreateEvent.kind
+later: SpawnLocationEvent.not_loaded SpawnLocationEvent.saved_dimension SuggestRequest.show_all
+later: TntPrimeEvent.cube TntPrimeEvent.direct TntPrimeEvent.fuse
+later: TransformEvent.lightning TransformEvent.thrower
 later: VehicleDamageEvent.direct WorldInfo.uid

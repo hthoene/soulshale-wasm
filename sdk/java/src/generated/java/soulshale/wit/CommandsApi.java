@@ -511,7 +511,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.12.0", name = "add")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.13.0", name = "add")
     private static native void add$(int p0, int p1, int p2, int p3, long p4, int p5, int p6, int p7, int p8);
 
     /**
@@ -591,7 +591,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.12.0", name = "run-console")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.13.0", name = "run-console")
     private static native void runConsole$(int p0, int p1, int p2);
 
     /**
@@ -618,7 +618,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.12.0", name = "update")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.13.0", name = "update")
     private static native void update$(long p0, long p1, int p2);
 
     /**
@@ -644,7 +644,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.12.0", name = "register-permission")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.13.0", name = "register-permission")
     private static native void registerPermission$(int p0, int p1, int p2, int p3);
 
     /**
@@ -672,7 +672,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.12.0", name = "has-permission")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.13.0", name = "has-permission")
     private static native void hasPermission$(long p0, long p1, int p2, int p3, int p4);
 
     /**
@@ -702,7 +702,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.12.0", name = "run")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.13.0", name = "run")
     private static native void run$(int p0, int p1, int p2, long p3, long p4, int p5, int p6, double p7, double p8, double p9, int p10, int p11, int p12);
 
     /**
@@ -715,10 +715,17 @@ public final class CommandsApi {
      * `ServerCommandEvent` fires. Commands plugins added during this tick exist already;
      * a command of the calling plugin the line runs (`execute as @a run <its command>`)
      * reaches it nested, with its own context. A command run from inside a running
-     * command nests at most 16 deep, then `status::ERROR`. `status::WRONG_OWNER` when the context
-     * does not own `world` (e.g. the read-only view of an event while the world ticks:
-     * queue the line for the world's owner with the same sender, never as the console);
-     * `status::NOT_FOUND` for a player or entity sender that is not in `world`.
+     * command nests at most 16 deep, then `status::ERROR`. Inside an event of `world` whose
+     * action can let go of its player and of the world (clicks, interactions, block breaks and
+     * places, damage, drops, joins) it runs at once like everywhere: its effect is there when
+     * the call returns, the acting player's slots, carried stack and position included. A menu
+     * of that player the line's own handlers open or close follows after the event. Inside the
+     * other events (a step in the middle of the world's tick, read-only views) the line waits
+     * for the world's next apply point in the same tick: the result tells only whether the
+     * command is known and parses (`successes` and `result` are 0), and a line that does not
+     * parse tells the sender at once and never runs. `status::WRONG_OWNER` when the context
+     * does not reach `world`; `status::NOT_FOUND` for a player or entity sender that is not
+     * in `world`.
      */
     public static soulshale.wit.CommandsApi.CommandResult run(soulshale.wit.CoreTypes.WorldHandle world, soulshale.wit.CommandsApi.Sender sender, String line) {
         long m = soulshale.internal.Canon.mark();
@@ -751,7 +758,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.12.0", name = "server-commands")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.13.0", name = "server-commands")
     private static native void serverCommands$(int p0);
 
     /**
@@ -795,7 +802,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.12.0", name = "grant")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.13.0", name = "grant")
     private static native void grant$(long p0, long p1, int p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -830,7 +837,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.12.0", name = "revoke")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.13.0", name = "revoke")
     private static native void revoke$(long p0, int p1);
 
     /**
@@ -856,7 +863,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.12.0", name = "remove")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.13.0", name = "remove")
     private static native void remove$(int p0, int p1, int p2);
 
     /**
@@ -887,7 +894,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.12.0", name = "storage")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.13.0", name = "storage")
     private static native void storage$(int p0, int p1, int p2);
 
     /**
@@ -918,7 +925,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.12.0", name = "set-storage")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.13.0", name = "set-storage")
     private static native void setStorage$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -950,7 +957,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.12.0", name = "storage-keys")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.13.0", name = "storage-keys")
     private static native void storageKeys$(int p0);
 
     /**
@@ -985,7 +992,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.12.0", name = "permission-state")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.13.0", name = "permission-state")
     private static native void permissionState$(long p0, long p1, int p2, int p3, int p4);
 
     /**
@@ -1023,7 +1030,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.12.0", name = "taken-commands")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.13.0", name = "taken-commands")
     private static native void takenCommands$(int p0);
 
     /**
@@ -1067,7 +1074,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.12.0", name = "permissions-changed")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.13.0", name = "permissions-changed")
     private static native void permissionsChanged$(int p0, long p1, long p2, int p3, int p4);
 
     /**
@@ -1106,7 +1113,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.12.0", name = "server-commands-with-owner")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.13.0", name = "server-commands-with-owner")
     private static native void serverCommandsWithOwner$(int p0);
 
     /**

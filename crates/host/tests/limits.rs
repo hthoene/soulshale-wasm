@@ -88,8 +88,10 @@ fn commands_come_and_go(dir: &Path) {
     assert_eq!(common::run_command(guest.id, first, "late", &[]), 1);
     let (_, provider) = late.numbers;
     let two = || vec!["two".to_owned()];
-    assert_eq!(common::suggest(late, provider, "one t"), (4, two()));
-    assert_eq!(common::suggest(late, provider, "é t"), (3, two()));
+    let asked = common::ask_suggestions(late, provider, "one t");
+    assert_eq!(asked, (0, 4, true, two()));
+    let asked = common::ask_suggestions(late, provider, "é t");
+    assert_eq!(asked, (0, 3, false, two()));
     let r = results(dir, "commands");
     assert!(r.iter().any(|l| l == "inside true"), "{r:?}");
 }

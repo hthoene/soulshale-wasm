@@ -8,7 +8,7 @@
 use std::fmt::Write as _;
 
 use crate::caps::{COMMAND_LINES, GUARDED, GUARDED_CANCELS, GUARDED_EVENTS, GUARDED_OUTS};
-use crate::later::LaterList;
+use crate::later::{LaterInput, LaterList};
 use crate::model::{
     Callback, CbKind, CbParam, CbRet, Function, Interface, Model, OutFn, OutRecord, Param,
     ParamKind, Ty,
@@ -755,25 +755,37 @@ fn interface(g: &Gen<'_>, out: &mut String, i: &Interface) -> Result<(), String>
         wit::version(i.minor)
     );
     for f in i.functions.iter().filter(|f| f.excluded.is_none()) {
-        function(g, out, i, f, None)?;
+        function(g, out, i, f, None, None)?;
         for l in crate::later::of_result(g.model, f) {
-            function(g, out, i, f, Some(&l))?;
+            function(g, out, i, f, Some(&l), None)?;
+        }
+        for l in crate::later::of_input(g.model, f) {
+            function(g, out, i, f, None, Some(&l))?;
         }
     }
     let _ = writeln!(out, "    Ok(())\n}}\n");
     Ok(())
 }
 
-/// The linker function of `f`, or of the list `later` that has more of its records' fields.
+/// The linker function of `f`, or of the list `later` that has more of its records' fields, or
+/// of `input` that takes more of them.
 fn function(
     g: &Gen<'_>,
     out: &mut String,
     i: &Interface,
     f: &Function,
     later: Option<&LaterList<'_>>,
+    input: Option<&LaterInput<'_>>,
 ) -> Result<(), String> {
-    let names: Vec<String> = f.params.iter().map(|p| format!("w_{}", p.name)).collect();
-    let types: Vec<String> = f.params.iter().map(|p| param_ty(g, p)).collect();
+    let mut names: Vec<String> = f.params.iter().map(|p| format!("w_{}", p.name)).collect();
+    let mut types: Vec<String> = f.params.iter().map(|p| param_ty(g, p)).collect();
+    for (l, field) in input
+        .iter()
+        .flat_map(|l| l.fields.iter().map(move |f| (l, f)))
+    {
+        names.push(format!("w_{}", l.arg(field)));
+        types.push(g.wit_ty(&field.ty));
+    }
     let pattern = format!(
         "({}{})",
         names.join(", "),
@@ -785,7 +797,8 @@ fn function(
         if types.len() == 1 { "," } else { "" }
     );
     let result = result_ty(g, f, later);
-    let wit_name = later.map_or_else(|| kebab(&f.name), |l| l.name.clone());
+    let name = later.map(|l| &l.name).or(input.map(|l| &l.name));
+    let wit_name = name.map_or_else(|| kebab(&f.name), Clone::clone);
     let _ = writeln!(
         out,
         "    if allow(\"{}\", \"{}\") {{\n        inst.func_wrap(\"{wit_name}\", move |mut store: StoreContextMut<'_, State>, {pattern}: {tuple}| -> wasmtime::Result<({result},)> {{\n            Ok((rt::host_call(&mut store, |cx| {{",
@@ -813,7 +826,7 @@ fn function(
                 c.what
             );
         }
-        call(g, out, i, f, later)?;
+        call(g, out, i, f, later, input)?;
     }
     let _ = writeln!(
         out,
@@ -830,6 +843,7 @@ fn call(
     i: &Interface,
     f: &Function,
     later: Option<&LaterList<'_>>,
+    input: Option<&LaterInput<'_>>,
 ) -> Result<(), String> {
     let counted = COUNTED
         .iter()
@@ -854,11 +868,24 @@ fn call(
         let a = format!("a_{}", p.name);
         match p.kind {
             ParamKind::Value => {
+                let more = input.filter(|l| l.param.name == p.name);
                 let _ = writeln!(
                     out,
-                    "                let {a} = {};",
+                    "                let {}{a} = {};",
+                    if more.is_some() { "mut " } else { "" },
                     g.to_native(&p.ty, &format!("&{w}"))
                 );
+                for (l, field) in more
+                    .iter()
+                    .flat_map(|l| l.fields.iter().map(move |f| (l, f)))
+                {
+                    let _ = writeln!(
+                        out,
+                        "                {a}.{} = {};",
+                        raw_ident(&field.name),
+                        g.to_native(&field.ty, &format!("&w_{}", l.arg(field)))
+                    );
+                }
                 args.push(if p.pointer { format!("&{a}") } else { a });
             }
             ParamKind::Opt => {

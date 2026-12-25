@@ -157,9 +157,9 @@ public final class AiApi {
      */
     public static final class GoalInfo {
         /**
-         * Its key: a Vanilla goal's class name in snake case without `Goal`
-         * (`minecraft:melee_attack`), a plugin goal's own key or `soulshale:plugin` for one
-         * without.
+         * Its key: a Vanilla goal's as Paper names it (`minecraft:melee_attack`,
+         * `minecraft:iron_golem_defend_village`), a plugin goal's own key or
+         * `soulshale:plugin` for one without.
          */
         public int key;
         /**
@@ -433,7 +433,33 @@ public final class AiApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:ai/api@2.1.0", name = "target")
+    /**
+     * `goal-info` with fields the server added after its release.
+     */
+    public static final class GoalInfoWithNumber {
+        /**
+         * The record as released.
+         */
+        public soulshale.wit.AiApi.GoalInfo goalInfo;
+        /**
+         * Since 1.3. A Vanilla goal's number on its mob, for `take_vanilla_goal` and
+         * `add_vanilla_goal`: it keeps it when it is removed and added back; 0 for a plugin
+         * goal.
+         */
+        public int number;
+
+        /** A record of zero values. */
+        public GoalInfoWithNumber() {
+        }
+
+        /** A record of these values. */
+        public GoalInfoWithNumber(soulshale.wit.AiApi.GoalInfo goalInfo, int number) {
+            this.goalInfo = goalInfo;
+            this.number = number;
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "target")
     private static native void target$(long p0, long p1, int p2);
 
     /**
@@ -464,7 +490,7 @@ public final class AiApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:ai/api@2.1.0", name = "set-target")
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "set-target")
     private static native void setTarget$(long p0, long p1, long p2, long p3, int p4);
 
     /**
@@ -489,7 +515,7 @@ public final class AiApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:ai/api@2.1.0", name = "navigate")
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "navigate")
     private static native void navigate$(long p0, long p1, double p2, double p3, double p4, double p5, int p6);
 
     /**
@@ -515,7 +541,7 @@ public final class AiApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:ai/api@2.1.0", name = "move-to")
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "move-to")
     private static native void moveTo$(long p0, long p1, double p2, double p3, double p4, double p5, int p6);
 
     /**
@@ -541,7 +567,7 @@ public final class AiApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:ai/api@2.1.0", name = "attack")
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "attack")
     private static native void attack$(long p0, long p1, long p2, long p3, int p4);
 
     /**
@@ -570,7 +596,7 @@ public final class AiApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:ai/api@2.1.0", name = "add-goal")
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "add-goal")
     private static native void addGoal$(long p0, long p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, long p11, int p12);
 
     /**
@@ -598,11 +624,12 @@ public final class AiApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:ai/api@2.1.0", name = "remove-goal")
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "remove-goal")
     private static native void removeGoal$(long p0, long p1, long p2, int p3);
 
     /**
-     * Removes a plugin goal; its `drop` runs.
+     * Removes a plugin goal; its `drop` runs. A running one is told with `stop` unless its
+     * own plugin removes it, which knows.
      */
     public static void removeGoal(soulshale.wit.CoreTypes.Uuid mob, long goal) {
         long m = soulshale.internal.Canon.mark();
@@ -623,11 +650,12 @@ public final class AiApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:ai/api@2.1.0", name = "clear-goals")
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "clear-goals")
     private static native void clearGoals$(long p0, long p1, int p2, int p3);
 
     /**
-     * Removes the mob's Vanilla goals (`goal_clear` bits).
+     * Removes the mob's Vanilla goals (`goal_clear` bits); a running one stops with its
+     * next AI tick, `goals` leaves them out from now on.
      */
     public static void clearGoals(soulshale.wit.CoreTypes.Uuid mob, int which) {
         long m = soulshale.internal.Canon.mark();
@@ -648,7 +676,7 @@ public final class AiApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:ai/api@2.1.0", name = "spawn-npc")
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "spawn-npc")
     private static native void spawnNpc$(int p0, int p1, int p2, double p3, double p4, double p5, float p6, float p7, long p8, long p9, int p10, int p11, int p12, int p13, int p14, int p15);
 
     /**
@@ -687,7 +715,7 @@ public final class AiApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:ai/api@2.1.0", name = "set-npc-profile")
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "set-npc-profile")
     private static native void setNpcProfile$(long p0, long p1, int p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -717,7 +745,7 @@ public final class AiApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:ai/api@2.1.0", name = "add-context-goal")
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "add-context-goal")
     private static native void addContextGoal$(long p0, long p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11, long p12, int p13);
 
     /**
@@ -745,14 +773,14 @@ public final class AiApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:ai/api@2.1.0", name = "goals")
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "goals")
     private static native void goals$(long p0, long p1, int p2);
 
     /**
      * Since 1.1. The mob's goals (`MobGoals.getAllGoals`): the goal selector's, then the
-     * target selector's, each with its Vanilla goals before its plugin goals.
-     * `status::UNSUPPORTED` for brain mobs (villagers, piglins, ...), which act through
-     * their brain.
+     * target selector's, each with its Vanilla goals before its plugin goals, without
+     * those a plugin removed. Brain mobs (villagers, piglins, ...) act through their brain:
+     * they list their plugin goals (before 1.2 `status::UNSUPPORTED`).
      */
     public static java.util.List<soulshale.wit.AiApi.GoalInfo> goals(soulshale.wit.CoreTypes.Uuid mob) {
         long m = soulshale.internal.Canon.mark();
@@ -794,12 +822,15 @@ public final class AiApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:ai/api@2.1.0", name = "remove-vanilla-goals")
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "remove-vanilla-goals")
     private static native void removeVanillaGoals$(long p0, long p1, int p2, int p3);
 
     /**
      * Since 1.1. Removes the mob's Vanilla goals with a key from both selectors
-     * (`MobGoals.removeGoal(mob, key)`), with its next AI tick (a running one stops then).
+     * (`MobGoals.removeGoal(mob, key)`); a running one stops with its next AI tick, `goals`
+     * leaves them out from now on.
+     * The key is the one `goals` gives; the class name in snake case without `Goal`
+     * (`minecraft:hurt_by_target`) works too.
      * `status::NOT_FOUND` when it has none with that key.
      */
     public static void removeVanillaGoals(soulshale.wit.CoreTypes.Uuid mob, int key) {
@@ -821,7 +852,7 @@ public final class AiApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:ai/api@2.1.0", name = "find-path")
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "find-path")
     private static native void findPath$(long p0, long p1, double p2, double p3, double p4, int p5, int p6);
 
     /**
@@ -868,7 +899,7 @@ public final class AiApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:ai/api@2.1.0", name = "path")
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "path")
     private static native void path$(long p0, long p1, int p2);
 
     /**
@@ -913,7 +944,7 @@ public final class AiApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:ai/api@2.1.0", name = "nav-flags")
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "nav-flags")
     private static native void navFlags$(long p0, long p1, int p2);
 
     /**
@@ -940,7 +971,7 @@ public final class AiApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:ai/api@2.1.0", name = "set-nav-flags")
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "set-nav-flags")
     private static native void setNavFlags$(long p0, long p1, int p2, int p3);
 
     /**
@@ -965,7 +996,7 @@ public final class AiApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:ai/api@2.1.0", name = "look-at")
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "look-at")
     private static native void lookAt$(long p0, long p1, double p2, double p3, double p4, float p5, float p6, int p7);
 
     /**
@@ -987,6 +1018,234 @@ public final class AiApi {
                 soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
                 throw new soulshale.SoulshaleException(t7.code, t7.message);
             }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "remove-vanilla-goal")
+    private static native void removeVanillaGoal$(long p0, long p1, int p2, int p3);
+
+    /**
+     * Since 1.2. Removes the first Vanilla goal with a key that `goals` lists
+     * (`MobGoals.removeGoal(mob, goal)`), otherwise as `remove_vanilla_goals`.
+     */
+    public static void removeVanillaGoal(soulshale.wit.CoreTypes.Uuid mob, int key) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            removeVanillaGoal$(mob.hi, mob.lo, key, t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "prepared-goals")
+    private static native void preparedGoals$(long p0, int p1);
+
+    /**
+     * Since 1.2. `goals` of a prepared mob (`entities.prepare_mob`): its Vanilla goals.
+     */
+    public static java.util.List<soulshale.wit.AiApi.GoalInfo> preparedGoals(long draft) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            preparedGoals$(draft, t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            int t9 = org.teavm.interop.Address.fromInt(t8).getInt();
+            int t10 = soulshale.internal.Canon.count(org.teavm.interop.Address.fromInt(t8 + 4).getInt());
+            java.util.ArrayList<soulshale.wit.AiApi.GoalInfo> t11 = new java.util.ArrayList<>(t10);
+            for (int t12 = 0; t12 < t10; t12++) {
+                int t13 = t9 + t12 * 32;
+                int t14 = t13 + 0;
+                int t15 = org.teavm.interop.Address.fromInt(t14).getInt();
+                int t16 = t13 + 8;
+                long t17 = org.teavm.interop.Address.fromInt(t16).getLong();
+                int t18 = t13 + 16;
+                int t19 = org.teavm.interop.Address.fromInt(t18).getInt();
+                int t20 = t13 + 20;
+                int t21 = org.teavm.interop.Address.fromInt(t20).getInt();
+                int t22 = t13 + 24;
+                boolean t23 = (org.teavm.interop.Address.fromInt(t22).getByte() != 0);
+                int t24 = t13 + 25;
+                boolean t25 = (org.teavm.interop.Address.fromInt(t24).getByte() != 0);
+                t11.add(new soulshale.wit.AiApi.GoalInfo(t15, t17, t19, t21, t23, t25));
+            }
+            return t11;
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "take-vanilla-goal")
+    private static native void takeVanillaGoal$(long p0, long p1, int p2, int p3);
+
+    /**
+     * Since 1.3. Removes one Vanilla goal by its `GoalInfo::number`
+     * (`MobGoals.removeGoal(mob, goal)`), otherwise as `remove_vanilla_goals`; nothing
+     * happens when it is removed already. `status::NOT_FOUND` when the mob does not know
+     * the number.
+     */
+    public static void takeVanillaGoal(soulshale.wit.CoreTypes.Uuid mob, int number) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            takeVanillaGoal$(mob.hi, mob.lo, number, t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "add-vanilla-goal")
+    private static native void addVanillaGoal$(long p0, long p1, int p2, int p3, int p4);
+
+    /**
+     * Since 1.3. Adds a removed Vanilla goal back with a priority
+     * (`MobGoals.addGoal(mob, priority, goal)`): the mob runs it again, after its other
+     * Vanilla goals of that priority, also once the plugin is gone. A goal the mob has keeps
+     * its priority. `status::NOT_FOUND` when the mob does not know the number.
+     */
+    public static void addVanillaGoal(soulshale.wit.CoreTypes.Uuid mob, int number, int priority) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            addVanillaGoal$(mob.hi, mob.lo, number, priority, t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "goals-with-number")
+    private static native void goalsWithNumber$(long p0, long p1, int p2);
+
+    /**
+     * `goals` with fields the server added to its records later.
+     */
+    public static java.util.List<soulshale.wit.AiApi.GoalInfoWithNumber> goalsWithNumber(soulshale.wit.CoreTypes.Uuid mob) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            goalsWithNumber$(mob.hi, mob.lo, t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            int t9 = org.teavm.interop.Address.fromInt(t8).getInt();
+            int t10 = soulshale.internal.Canon.count(org.teavm.interop.Address.fromInt(t8 + 4).getInt());
+            java.util.ArrayList<soulshale.wit.AiApi.GoalInfoWithNumber> t11 = new java.util.ArrayList<>(t10);
+            for (int t12 = 0; t12 < t10; t12++) {
+                int t13 = t9 + t12 * 40;
+                int t14 = t13 + 0;
+                int t15 = t14 + 0;
+                int t16 = org.teavm.interop.Address.fromInt(t15).getInt();
+                int t17 = t14 + 8;
+                long t18 = org.teavm.interop.Address.fromInt(t17).getLong();
+                int t19 = t14 + 16;
+                int t20 = org.teavm.interop.Address.fromInt(t19).getInt();
+                int t21 = t14 + 20;
+                int t22 = org.teavm.interop.Address.fromInt(t21).getInt();
+                int t23 = t14 + 24;
+                boolean t24 = (org.teavm.interop.Address.fromInt(t23).getByte() != 0);
+                int t25 = t14 + 25;
+                boolean t26 = (org.teavm.interop.Address.fromInt(t25).getByte() != 0);
+                soulshale.wit.AiApi.GoalInfo t27 = new soulshale.wit.AiApi.GoalInfo(t16, t18, t20, t22, t24, t26);
+                int t28 = t13 + 32;
+                int t29 = org.teavm.interop.Address.fromInt(t28).getInt();
+                t11.add(new soulshale.wit.AiApi.GoalInfoWithNumber(t27, t29));
+            }
+            return t11;
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "prepared-goals-with-number")
+    private static native void preparedGoalsWithNumber$(long p0, int p1);
+
+    /**
+     * `prepared-goals` with fields the server added to its records later.
+     */
+    public static java.util.List<soulshale.wit.AiApi.GoalInfoWithNumber> preparedGoalsWithNumber(long draft) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            preparedGoalsWithNumber$(draft, t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            int t9 = org.teavm.interop.Address.fromInt(t8).getInt();
+            int t10 = soulshale.internal.Canon.count(org.teavm.interop.Address.fromInt(t8 + 4).getInt());
+            java.util.ArrayList<soulshale.wit.AiApi.GoalInfoWithNumber> t11 = new java.util.ArrayList<>(t10);
+            for (int t12 = 0; t12 < t10; t12++) {
+                int t13 = t9 + t12 * 40;
+                int t14 = t13 + 0;
+                int t15 = t14 + 0;
+                int t16 = org.teavm.interop.Address.fromInt(t15).getInt();
+                int t17 = t14 + 8;
+                long t18 = org.teavm.interop.Address.fromInt(t17).getLong();
+                int t19 = t14 + 16;
+                int t20 = org.teavm.interop.Address.fromInt(t19).getInt();
+                int t21 = t14 + 20;
+                int t22 = org.teavm.interop.Address.fromInt(t21).getInt();
+                int t23 = t14 + 24;
+                boolean t24 = (org.teavm.interop.Address.fromInt(t23).getByte() != 0);
+                int t25 = t14 + 25;
+                boolean t26 = (org.teavm.interop.Address.fromInt(t25).getByte() != 0);
+                soulshale.wit.AiApi.GoalInfo t27 = new soulshale.wit.AiApi.GoalInfo(t16, t18, t20, t22, t24, t26);
+                int t28 = t13 + 32;
+                int t29 = org.teavm.interop.Address.fromInt(t28).getInt();
+                t11.add(new soulshale.wit.AiApi.GoalInfoWithNumber(t27, t29));
+            }
+            return t11;
         } finally {
             soulshale.internal.Canon.release(m);
         }

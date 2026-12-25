@@ -69,6 +69,16 @@ public final class Events {
         return EventSupport.subscribe(Abi.Event.PLAYERS_MOVED, EventSupport.packed(Packing::unpackPlayersMovedEvent, Packing::changedPlayersMovedEvent, soulshale.wit.GuestEventChanges::changedPlayersMovedEvent, handler), priority, flags);
     }
 
+    /** Subscribes {@code handler} to {@code event::PLAYERS_CARRIED} at the normal priority. */
+    public static long onPlayersCarried(Handler<soulshale.wit.EventsApi.PlayersCarriedEvent> handler) {
+        return onPlayersCarried(handler, Abi.Priority.NORMAL, 0);
+    }
+
+    /** Subscribes {@code handler} to {@code event::PLAYERS_CARRIED} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
+    public static long onPlayersCarried(Handler<soulshale.wit.EventsApi.PlayersCarriedEvent> handler, int priority, int flags) {
+        return EventSupport.subscribe(Abi.Event.PLAYERS_CARRIED, EventSupport.packed(Packing::unpackPlayersCarriedEvent, Packing::changedPlayersCarriedEvent, soulshale.wit.GuestEventChanges::changedPlayersCarriedEvent, handler), priority, flags);
+    }
+
     /** Subscribes {@code handler} to {@code event::PLAYER_MOVE} at the normal priority. */
     public static long onPlayerMove(Handler<soulshale.wit.EventsApi.PlayerMoveEvent> handler) {
         return onPlayerMove(handler, Abi.Priority.NORMAL, 0);
@@ -1259,6 +1269,16 @@ public final class Events {
         return EventSupport.subscribe(Abi.Event.VEHICLE_ENTITY_COLLISION, EventSupport.plain(Packing::changedVehicleCollisionEvent, soulshale.wit.GuestEventChanges::changedVehicleCollisionEvent, handler), priority, flags);
     }
 
+    /** Subscribes {@code handler} to {@code event::VEHICLE_STEER} at the normal priority. */
+    public static long onVehicleSteer(Handler<soulshale.wit.EventsApi.VehicleSteerEvent> handler) {
+        return onVehicleSteer(handler, Abi.Priority.NORMAL, 0);
+    }
+
+    /** Subscribes {@code handler} to {@code event::VEHICLE_STEER} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
+    public static long onVehicleSteer(Handler<soulshale.wit.EventsApi.VehicleSteerEvent> handler, int priority, int flags) {
+        return EventSupport.subscribe(Abi.Event.VEHICLE_STEER, EventSupport.plain(Packing::changedVehicleSteerEvent, soulshale.wit.GuestEventChanges::changedVehicleSteerEvent, handler), priority, flags);
+    }
+
     /** Subscribes {@code handler} to {@code event::BLOCK_BREAK} at the normal priority. */
     public static long onBlockBreak(Handler<soulshale.wit.EventsApi.PlayerBlockEvent> handler) {
         return onBlockBreak(handler, Abi.Priority.NORMAL, 0);
@@ -2419,6 +2439,26 @@ public final class Events {
         return EventSupport.subscribe(Abi.Event.WORLD_INIT, EventSupport.packed(Packing::unpackWorldLoadEvent, Packing::changedWorldLoadEvent, soulshale.wit.GuestEventChanges::changedWorldLoadEvent, handler), priority, flags);
     }
 
+    /** Subscribes {@code handler} to {@code event::WORLD_LOAD_FAILED} at the normal priority. */
+    public static long onWorldLoadFailed(Handler<soulshale.wit.EventsApi.WorldFailedEvent> handler) {
+        return onWorldLoadFailed(handler, Abi.Priority.NORMAL, 0);
+    }
+
+    /** Subscribes {@code handler} to {@code event::WORLD_LOAD_FAILED} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
+    public static long onWorldLoadFailed(Handler<soulshale.wit.EventsApi.WorldFailedEvent> handler, int priority, int flags) {
+        return EventSupport.subscribe(Abi.Event.WORLD_LOAD_FAILED, EventSupport.packed(Packing::unpackWorldFailedEvent, Packing::changedWorldFailedEvent, soulshale.wit.GuestEventChanges::changedWorldFailedEvent, handler), priority, flags);
+    }
+
+    /** Subscribes {@code handler} to {@code event::WORLD_UNLOAD_FAILED} at the normal priority. */
+    public static long onWorldUnloadFailed(Handler<soulshale.wit.EventsApi.WorldFailedEvent> handler) {
+        return onWorldUnloadFailed(handler, Abi.Priority.NORMAL, 0);
+    }
+
+    /** Subscribes {@code handler} to {@code event::WORLD_UNLOAD_FAILED} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
+    public static long onWorldUnloadFailed(Handler<soulshale.wit.EventsApi.WorldFailedEvent> handler, int priority, int flags) {
+        return EventSupport.subscribe(Abi.Event.WORLD_UNLOAD_FAILED, EventSupport.packed(Packing::unpackWorldFailedEvent, Packing::changedWorldFailedEvent, soulshale.wit.GuestEventChanges::changedWorldFailedEvent, handler), priority, flags);
+    }
+
     /** Subscribes {@code handler} to {@code event::RAID_TRIGGER} at the normal priority. */
     public static long onRaidTrigger(Handler<soulshale.wit.EventsApi.RaidEvent> handler) {
         return onRaidTrigger(handler, Abi.Priority.NORMAL, 0);
@@ -2707,6 +2747,26 @@ public final class Events {
     /** Subscribes {@code handler} to {@code event::HANDLERS_CHANGED} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
     public static long onHandlersChanged(Handler<soulshale.wit.EventsApi.HandlersEvent> handler, int priority, int flags) {
         return EventSupport.subscribe(Abi.Event.HANDLERS_CHANGED, EventSupport.packed(Packing::unpackHandlersEvent, Packing::changedHandlersEvent, soulshale.wit.GuestEventChanges::changedHandlersEvent, handler), priority, flags);
+    }
+
+    /** Subscribes {@code handler} to {@code event::WHITELIST_TOGGLE} at the normal priority. */
+    public static long onWhitelistToggle(Handler<soulshale.wit.EventsApi.WhitelistToggleEvent> handler) {
+        return onWhitelistToggle(handler, Abi.Priority.NORMAL, 0);
+    }
+
+    /** Subscribes {@code handler} to {@code event::WHITELIST_TOGGLE} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
+    public static long onWhitelistToggle(Handler<soulshale.wit.EventsApi.WhitelistToggleEvent> handler, int priority, int flags) {
+        return EventSupport.subscribe(Abi.Event.WHITELIST_TOGGLE, EventSupport.plain(Packing::changedWhitelistToggleEvent, soulshale.wit.GuestEventChanges::changedWhitelistToggleEvent, handler), priority, flags);
+    }
+
+    /** Subscribes {@code handler} to {@code event::WHITELIST_CHANGE} at the normal priority. */
+    public static long onWhitelistChange(Handler<soulshale.wit.EventsApi.WhitelistChangeEvent> handler) {
+        return onWhitelistChange(handler, Abi.Priority.NORMAL, 0);
+    }
+
+    /** Subscribes {@code handler} to {@code event::WHITELIST_CHANGE} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
+    public static long onWhitelistChange(Handler<soulshale.wit.EventsApi.WhitelistChangeEvent> handler, int priority, int flags) {
+        return EventSupport.subscribe(Abi.Event.WHITELIST_CHANGE, EventSupport.packed(Packing::unpackWhitelistChangeEvent, Packing::changedWhitelistChangeEvent, soulshale.wit.GuestEventChanges::changedWhitelistChangeEvent, handler), priority, flags);
     }
 
     /** Subscribes {@code handler} to {@code event::RESOURCES_RELOADED} at the normal priority. */

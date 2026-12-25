@@ -1327,13 +1327,13 @@ unsafe extern "C" fn push_text(state: *mut c_void, item: *const Str) {
 /// Asks suggestion provider `provider` of a command for `typed` in no world:
 /// where the suggestions begin, and the suggestions.
 pub fn suggest(cmd: &Cmd, provider: u32, typed: &str) -> (u32, Vec<String>) {
-    let (s, start, list) = ask_suggestions(cmd, provider, typed);
+    let (s, start, _, list) = ask_suggestions(cmd, provider, typed);
     assert_eq!(s, status::OK);
     (start, list)
 }
 
-/// [`suggest`] with the provider's status.
-pub fn ask_suggestions(cmd: &Cmd, provider: u32, typed: &str) -> (Status, u32, Vec<String>) {
+/// [`suggest`] with the provider's status and whether it wants all suggestions shown.
+pub fn ask_suggestions(cmd: &Cmd, provider: u32, typed: &str) -> (Status, u32, bool, Vec<String>) {
     let sender = Sender {
         size: soulshale_abi::size_of::<Sender>(),
         kind: soulshale_abi::commands::sender::PLAYER,
@@ -1349,7 +1349,7 @@ pub fn ask_suggestions(cmd: &Cmd, provider: u32, typed: &str) -> (Status, u32, V
         },
         answer: 0,
     };
-    let mut start = 0u32;
+    let (mut start, mut show_all) = (0u32, 0u32);
     let request = soulshale_abi::commands::SuggestRequest {
         size: soulshale_abi::size_of::<soulshale_abi::commands::SuggestRequest>(),
         provider,
@@ -1360,6 +1360,7 @@ pub fn ask_suggestions(cmd: &Cmd, provider: u32, typed: &str) -> (Status, u32, V
         yaw: 0.0,
         pitch: 0.0,
         start: &raw mut start,
+        show_all: &raw mut show_all,
     };
     let mut list: Vec<String> = Vec::new();
     let sink = soulshale_abi::ListSink::<Str> {
@@ -1377,7 +1378,7 @@ pub fn ask_suggestions(cmd: &Cmd, provider: u32, typed: &str) -> (Status, u32, V
             &raw const sink,
         )
     };
-    (s, start, list)
+    (s, start, show_all != 0, list)
 }
 
 // ---- the layer and the guests ----

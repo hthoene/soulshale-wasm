@@ -1229,6 +1229,15 @@ impl Model {
                 f.is_size() || fields.contains(&crate::names::kebab(&f.name).as_str())
             });
         }
+        // A callback returns the slots of the released record; it sets a later one itself.
+        for p in self.callbacks.values_mut().flat_map(|c| &mut c.params) {
+            if let Ty::Record(r) = &p.ty
+                && let Some(r) = self.records.get(r)
+            {
+                p.slots
+                    .retain(|(name, _)| r.fields.iter().any(|f| f.name == *name));
+            }
+        }
         // They are left zeroed, lists empty, out records and slots null (`Gen::late_fields`).
         for record in self.records.values() {
             if let Some(f) = record.late.iter().find(|f| {
@@ -1295,10 +1304,10 @@ impl Model {
                 }
                 add(&mut deps, i.area, f.result.as_ref());
             }
-            for f in crate::later::results(self, i) {
-                for field in f.fields {
-                    add(&mut deps, i.area, Some(&field.ty));
-                }
+            let lists = crate::later::results(self, i).into_iter().map(|l| l.fields);
+            let inputs = crate::later::inputs(self, i).into_iter().map(|l| l.fields);
+            for field in lists.chain(inputs).flatten() {
+                add(&mut deps, i.area, Some(&field.ty));
             }
         }
         deps

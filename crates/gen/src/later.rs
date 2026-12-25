@@ -7,6 +7,8 @@
 //! - In a record a callback gets: `density-create-fn-world-uid`, likewise.
 //! - In the records a function lists: `info-with-uid` beside `info` lists the same records, each
 //!   with the fields added up to that one, all from one call of the server.
+//! - In the record a function takes: `open-menu-with-placeless` beside `open-menu` takes them as
+//!   parameters of their own, likewise.
 //!
 //! The guest adapter calls them itself, so a plugin built with the Rust or C SDK finds the
 //! fields in its native records.
@@ -14,7 +16,7 @@
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 
-use crate::model::{CbKind, Field, Function, Interface, Model, ParamKind, Record, Ty};
+use crate::model::{CbKind, Field, Function, Interface, Model, Param, ParamKind, Record, Ty};
 use crate::names::{kebab, raw_ident, rust_camel, rust_snake, wit_ident};
 use crate::rust::{Gen, field};
 use crate::wit;
@@ -111,7 +113,9 @@ pub fn of_param<'a>(model: &'a Model, callback: &str, param: &str) -> Vec<Later<
     r.later()
         .map(|f| {
             let name = format!("{}-{}-{}", kebab(callback), kebab(param), kebab(&f.name));
-            let set = p.kind == CbKind::InOut && writable(model, &f.ty);
+            // What a slot points to is the callback's to change.
+            let set =
+                matches!(f.ty, Ty::Slot(_)) || p.kind == CbKind::InOut && writable(model, &f.ty);
             Later {
                 set: set.then(|| format!("set-{name}")),
                 name,
@@ -191,6 +195,69 @@ pub fn of_result<'a>(model: &'a Model, f: &'a Function) -> Vec<LaterList<'a>> {
         .collect()
 }
 
+/// A function that takes a record and its later fields.
+pub struct LaterInput<'a> {
+    /// Its name in WIT.
+    pub name: String,
+    /// The function that takes the record alone.
+    pub function: &'a Function,
+    /// The parameter with the record.
+    pub param: &'a Param,
+    /// The later fields it takes, in the ABI's order.
+    pub fields: Vec<&'a Field>,
+}
+
+impl LaterInput<'_> {
+    /// The name of a field's parameter in the generated code.
+    pub fn arg(&self, f: &Field) -> String {
+        format!("{}_{}", self.param.name, f.name)
+    }
+}
+
+/// The functions of `i` that take a record and its later fields: one for each such field, with
+/// those before it.
+pub fn inputs<'a>(model: &'a Model, i: &'a Interface) -> Vec<LaterInput<'a>> {
+    i.functions
+        .iter()
+        .filter(|f| f.excluded.is_none())
+        .flat_map(|f| of_input(model, f))
+        .collect()
+}
+
+/// [`inputs`] of one function; the last one takes every later field.
+pub fn of_input<'a>(model: &'a Model, f: &'a Function) -> Vec<LaterInput<'a>> {
+    let grown = |p: &&Param| matches!(&p.ty, Ty::Record(r) if model.records.get(r).is_some_and(|r| r.later().next().is_some()));
+    let mut params = f.params.iter().filter(grown);
+    let (Some(param), None) = (params.next(), params.next()) else {
+        return Vec::new();
+    };
+    let Ty::Record(name) = &param.ty else {
+        return Vec::new();
+    };
+    let Some(record) = model.records.get(name) else {
+        return Vec::new();
+    };
+    let fields: Vec<&Field> = record.later().collect();
+    // One variant of a function: not one for its records and one for its list.
+    let fits = param.kind == ParamKind::Value
+        && param.pointer
+        && record.sized
+        && !f.registers
+        && fields.iter().all(|f| f.ty.is_plain(model))
+        && of_result(model, f).is_empty();
+    if !fits {
+        return Vec::new();
+    }
+    (1..=fields.len())
+        .map(|n| LaterInput {
+            name: format!("{}-with-{}", kebab(&f.name), kebab(&fields[n - 1].name)),
+            function: f,
+            param,
+            fields: fields[..n].to_vec(),
+        })
+        .collect()
+}
+
 /// Checks that guests reach every later field wherever they meet its record.
 ///
 /// # Errors
@@ -261,7 +328,12 @@ pub fn check(model: &Model) -> Result<(), String> {
     for i in &model.interfaces {
         for f in i.functions.iter().filter(|f| f.excluded.is_none()) {
             let at = format!("{}.{}", i.name, f.name);
-            if let Some(field) = f.params.iter().find_map(|p| grown(&p.ty)) {
+            let input = of_input(model, f).pop().map(|l| l.param.name.as_str());
+            let lacks = |p: &Param| match input {
+                Some(name) if name == p.name => inside(&p.ty),
+                _ => grown(&p.ty),
+            };
+            if let Some(field) = f.params.iter().find_map(lacks) {
                 return lost(field, &at);
             }
             // A list beside nothing else: what `info-with-uid` answers.
@@ -280,9 +352,10 @@ pub fn check(model: &Model) -> Result<(), String> {
             }
         }
         let mut names: BTreeSet<String> = i.functions.iter().map(|f| kebab(&f.name)).collect();
-        for f in results(model, i) {
-            if !names.insert(f.name.clone()) {
-                return Err(format!("{} has two functions `{}`", i.name, f.name));
+        let lists = results(model, i).into_iter().map(|f| f.name);
+        for name in lists.chain(inputs(model, i).into_iter().map(|f| f.name)) {
+            if !names.insert(name.clone()) {
+                return Err(format!("{} has two functions `{name}`", i.name));
             }
         }
     }
@@ -386,6 +459,54 @@ pub fn list_function(out: &mut String, model: &Model, l: &LaterList<'_>) {
     );
 }
 
+/// The WIT function of a [`LaterInput`].
+pub fn input_function(out: &mut String, model: &Model, l: &LaterInput<'_>) {
+    let name = wit_ident(&kebab(&l.function.name));
+    let _ = writeln!(
+        out,
+        "    /// `{name}` with fields the server added to `{}` later:",
+        kebab(&l.param.name)
+    );
+    let mut params: Vec<String> = l
+        .function
+        .params
+        .iter()
+        .map(|p| wit::param(model, p))
+        .collect();
+    for f in &l.fields {
+        let param = wit_ident(&kebab(&l.arg(f)));
+        let _ = writeln!(out, "    ///\n    /// `{param}`:");
+        wit::docs(out, "    ", f.docs);
+        params.push(format!("{param}: {}", wit::ty(model, &f.ty)));
+    }
+    let _ = writeln!(
+        out,
+        "    {}: func({}) -> {};\n",
+        wit_ident(&l.name),
+        params.join(", "),
+        wit::result_of(model, &wit::results(l.function))
+    );
+}
+
+/// The guest's statements that read the later fields from the record `v_<param>`, which ends
+/// before them in a plugin with an older SDK, and the arguments they give.
+pub fn guest_input(g: &Gen<'_>, out: &mut String, l: &LaterInput<'_>) -> Vec<String> {
+    let v = format!("v_{}", l.param.name);
+    let n = g.native_ty(&l.param.ty);
+    let mut args = Vec::new();
+    for f in &l.fields {
+        let (a, name) = (format!("a_{}", l.arg(f)), raw_ident(&f.name));
+        let _ = writeln!(
+            out,
+            "            let {a} = if {v}.size as usize >= core::mem::offset_of!({n}, {name}) + core::mem::size_of::<{}>() {{ {} }} else {{ Default::default() }};",
+            g.native_ty(&f.ty),
+            g.from_native(&f.ty, &format!("&{v}.{name}"))
+        );
+        args.push(a);
+    }
+    args
+}
+
 /// The host's types of the records of [`results`].
 pub fn host_types(g: &Gen<'_>, out: &mut String) {
     let mut seen = BTreeSet::new();
@@ -468,6 +589,7 @@ pub fn host(g: &Gen<'_>, out: &mut String) {
         let Some(set) = &f.set else { continue };
         let name = raw_ident(&f.field.name);
         let write = match &f.field.ty {
+            Ty::Slot(_) => format!("unsafe {{ rt::set_slot((*n).{name}, w) }};"),
             Ty::ListMut(inner) => format!(
                 "for (d, s) in unsafe {{ rt::slice_mut((*n).{name}.ptr, (*n).{name}.len) }}.iter_mut().zip(w.iter()) {{ *d = {}; }}",
                 g.to_native(inner, "s")
@@ -505,8 +627,8 @@ pub fn host_params(model: &Model, callback: &str) -> Option<String> {
 /// The guest's statements that fill the later fields of the native record `n`.
 pub fn guest_fill(g: &Gen<'_>, out: &mut String, later: &[Later<'_>], n: &str) {
     for f in later {
-        // The server changes what a slot points to during the call; a copy would not.
-        if matches!(f.field.ty, Ty::Slot(_)) {
+        // The server changes what a slot of an event points to during the call; a copy would not.
+        if matches!(f.field.ty, Ty::Slot(_)) && f.set.is_none() {
             continue;
         }
         let _ = writeln!(
@@ -525,6 +647,14 @@ pub fn guest_give(g: &Gen<'_>, out: &mut String, later: &[Later<'_>], n: &str, b
     for f in later {
         let Some(set) = &f.set else { continue };
         let name = raw_ident(&f.field.name);
+        if matches!(f.field.ty, Ty::Slot(_)) {
+            let _ = writeln!(
+                out,
+                "            w::guest::later_fields::{}(unsafe {{ rt::slot({n}.{name}) }}).map_err(Fail::from)?;",
+                rust_snake(set)
+            );
+            continue;
+        }
         let (a, b) = (format!("{before}.{name}"), format!("{n}.{name}"));
         let changed = match &f.field.ty {
             // Changed in place: `before` shares its elements.
@@ -602,15 +732,23 @@ mod tests {
         ));
         assert!(has("set-player-join-event-added: func(value: u32)"));
         assert!(has("info-with-uid: func(") && has("info-with-added: func("));
+        // A function that takes the record gets one that takes the field too.
+        let mut m = model();
+        grow(&mut m, "MenuSpec");
+        assert_eq!(check(&m), Ok(()));
+        let wit = wit::files(&m);
+        assert!(wit.iter().any(|(_, text)| {
+            text.contains("spec: menu-spec, spec-placeless: bool, spec-added: u32) -> result")
+        }));
         // Somebody decides who may read it.
+        let mut m = model();
+        grow(&mut m, "PlayerJoinEvent");
         let error = crate::caps::check(&m).err().unwrap_or_default();
         assert!(error.contains("later: PlayerJoinEvent.added"), "{error}");
         // Where no function can give it, the build fails.
-        for record in ["CommandArg", "MenuSpec"] {
-            let mut m = model();
-            grow(&mut m, record);
-            let error = check(&m).err().unwrap_or_default();
-            assert!(error.contains(&format!("{record}.added")), "{error}");
-        }
+        let mut m = model();
+        grow(&mut m, "CommandArg");
+        let error = check(&m).err().unwrap_or_default();
+        assert!(error.contains("CommandArg.added"), "{error}");
     }
 }

@@ -55,7 +55,7 @@ fn a_reload_leaves_nothing_of_the_old_build() {
         assert_eq!(run_command(old, 1, ID, &[]), 0);
         let late = host().commands.iter().rfind(|c| c.plugin == old).cloned();
         let late = late.unwrap();
-        let (s, _, list) = common::ask_suggestions(&late, 1, "one t");
+        let (s, _, _, list) = common::ask_suggestions(&late, 1, "one t");
         assert_eq!((s, list.len()), (status::DISABLED, 0));
     }
     let stay = alive(&builds);

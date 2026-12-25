@@ -4371,4 +4371,176 @@ public final class GuestEventChanges {
             soulshale.internal.Canon.release(m);
         }
     }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/event-changes", name = "changed-players-carried-event")
+    private static native void changedPlayersCarriedEvent$(int p0, int p1, int p2, int p3, int p4, int p5);
+
+    /**
+     * The changed `players-carried-event` of the running event.
+     */
+    public static void changedPlayersCarriedEvent(soulshale.wit.EventsApi.PlayersCarriedEvent event) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            java.util.List<soulshale.wit.EventsApi.CarriedMove> t2 = event.moves;
+            int t3 = t2 == null ? 0 : t2.size();
+            int t1 = soulshale.internal.Canon.alloc(t3 * 96, 8);
+            for (int t4 = 0; t4 < t3; t4++) {
+                soulshale.wit.EventsApi.CarriedMove t5 = t2.get(t4);
+                int t6 = t1 + t4 * 96;
+                int t7 = t6 + 0;
+                int t8 = t7 + 0;
+                org.teavm.interop.Address.fromInt(t8).putLong(t5.player.hi);
+                int t9 = t7 + 8;
+                org.teavm.interop.Address.fromInt(t9).putLong(t5.player.lo);
+                int t10 = t6 + 16;
+                int t11 = t10 + 0;
+                org.teavm.interop.Address.fromInt(t11).putLong(t5.vehicle.hi);
+                int t12 = t10 + 8;
+                org.teavm.interop.Address.fromInt(t12).putLong(t5.vehicle.lo);
+                int t13 = t6 + 32;
+                int t14 = t13 + 0;
+                org.teavm.interop.Address.fromInt(t14).putLong(t5.root.hi);
+                int t15 = t13 + 8;
+                org.teavm.interop.Address.fromInt(t15).putLong(t5.root.lo);
+                int t16 = t6 + 48;
+                int t17 = t16 + 0;
+                org.teavm.interop.Address.fromInt(t17).putDouble(t5.from.x);
+                int t18 = t16 + 8;
+                org.teavm.interop.Address.fromInt(t18).putDouble(t5.from.y);
+                int t19 = t16 + 16;
+                org.teavm.interop.Address.fromInt(t19).putDouble(t5.from.z);
+                int t20 = t6 + 72;
+                int t21 = t20 + 0;
+                org.teavm.interop.Address.fromInt(t21).putDouble(t5.to.x);
+                int t22 = t20 + 8;
+                org.teavm.interop.Address.fromInt(t22).putDouble(t5.to.y);
+                int t23 = t20 + 16;
+                org.teavm.interop.Address.fromInt(t23).putDouble(t5.to.z);
+            }
+            soulshale.internal.Canon.length = t3;
+            int t24 = soulshale.internal.Canon.length;
+            changedPlayersCarriedEvent$(event.header.kind, event.header.cancelled, event.world.index, event.world.generation, t1, t24);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/event-changes", name = "changed-vehicle-steer-event")
+    private static native void changedVehicleSteerEvent$(int p0);
+
+    /**
+     * The changed `vehicle-steer-event` of the running event.
+     */
+    public static void changedVehicleSteerEvent(soulshale.wit.EventsApi.VehicleSteerEvent event) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(128, 8);
+            int t2 = t1 + 0;
+            int t3 = t2 + 0;
+            int t4 = t3 + 0;
+            org.teavm.interop.Address.fromInt(t4).putInt(event.header.kind);
+            int t5 = t3 + 4;
+            org.teavm.interop.Address.fromInt(t5).putInt(event.header.cancelled);
+            int t6 = t2 + 8;
+            int t7 = t6 + 0;
+            org.teavm.interop.Address.fromInt(t7).putLong(event.player.hi);
+            int t8 = t6 + 8;
+            org.teavm.interop.Address.fromInt(t8).putLong(event.player.lo);
+            int t9 = t2 + 24;
+            int t10 = t9 + 0;
+            org.teavm.interop.Address.fromInt(t10).putLong(event.vehicle.hi);
+            int t11 = t9 + 8;
+            org.teavm.interop.Address.fromInt(t11).putLong(event.vehicle.lo);
+            int t12 = t2 + 40;
+            int t13 = t12 + 0;
+            int t14 = t13 + 0;
+            org.teavm.interop.Address.fromInt(t14).putInt(event.from.world.index);
+            int t15 = t13 + 4;
+            org.teavm.interop.Address.fromInt(t15).putInt(event.from.world.generation);
+            int t16 = t12 + 8;
+            int t17 = t16 + 0;
+            org.teavm.interop.Address.fromInt(t17).putDouble(event.from.pos.x);
+            int t18 = t16 + 8;
+            org.teavm.interop.Address.fromInt(t18).putDouble(event.from.pos.y);
+            int t19 = t16 + 16;
+            org.teavm.interop.Address.fromInt(t19).putDouble(event.from.pos.z);
+            int t20 = t12 + 32;
+            org.teavm.interop.Address.fromInt(t20).putFloat(event.from.yaw);
+            int t21 = t12 + 36;
+            org.teavm.interop.Address.fromInt(t21).putFloat(event.from.pitch);
+            int t22 = t2 + 80;
+            int t23 = t22 + 0;
+            int t24 = t23 + 0;
+            org.teavm.interop.Address.fromInt(t24).putInt(event.to.world.index);
+            int t25 = t23 + 4;
+            org.teavm.interop.Address.fromInt(t25).putInt(event.to.world.generation);
+            int t26 = t22 + 8;
+            int t27 = t26 + 0;
+            org.teavm.interop.Address.fromInt(t27).putDouble(event.to.pos.x);
+            int t28 = t26 + 8;
+            org.teavm.interop.Address.fromInt(t28).putDouble(event.to.pos.y);
+            int t29 = t26 + 16;
+            org.teavm.interop.Address.fromInt(t29).putDouble(event.to.pos.z);
+            int t30 = t22 + 32;
+            org.teavm.interop.Address.fromInt(t30).putFloat(event.to.yaw);
+            int t31 = t22 + 36;
+            org.teavm.interop.Address.fromInt(t31).putFloat(event.to.pitch);
+            int t32 = t2 + 120;
+            org.teavm.interop.Address.fromInt(t32).putInt(event.flags);
+            changedVehicleSteerEvent$(t1);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/event-changes", name = "changed-whitelist-toggle-event")
+    private static native void changedWhitelistToggleEvent$(int p0, int p1, int p2);
+
+    /**
+     * The changed `whitelist-toggle-event` of the running event.
+     */
+    public static void changedWhitelistToggleEvent(soulshale.wit.EventsApi.WhitelistToggleEvent event) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            changedWhitelistToggleEvent$(event.header.kind, event.header.cancelled, (event.on ? 1 : 0));
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/event-changes", name = "changed-whitelist-change-event")
+    private static native void changedWhitelistChangeEvent$(int p0, int p1, long p2, long p3, int p4, int p5, int p6);
+
+    /**
+     * The changed `whitelist-change-event` of the running event.
+     */
+    public static void changedWhitelistChangeEvent(soulshale.wit.EventsApi.WhitelistChangeEvent event) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.string(event.name);
+            int t2 = soulshale.internal.Canon.length;
+            changedWhitelistChangeEvent$(event.header.kind, event.header.cancelled, event.player.hi, event.player.lo, t1, t2, (event.add ? 1 : 0));
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/event-changes", name = "changed-world-failed-event")
+    private static native void changedWorldFailedEvent$(int p0, int p1, int p2, int p3, int p4, int p5);
+
+    /**
+     * The changed `world-failed-event` of the running event.
+     */
+    public static void changedWorldFailedEvent(soulshale.wit.EventsApi.WorldFailedEvent event) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.string(event.dimension);
+            int t2 = soulshale.internal.Canon.length;
+            int t3 = soulshale.internal.Canon.string(event.reason);
+            int t4 = soulshale.internal.Canon.length;
+            changedWorldFailedEvent$(event.header.kind, event.header.cancelled, t1, t2, t3, t4);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
 }

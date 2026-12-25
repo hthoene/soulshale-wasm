@@ -601,6 +601,23 @@ final class Packing {
             || a.buildable != b.buildable;
     }
 
+    static soulshale.wit.EventsApi.CarriedMove unpackCarriedMove(Reader r) {
+        soulshale.wit.CoreTypes.Uuid f0 = unpackUuid(r);
+        soulshale.wit.CoreTypes.Uuid f1 = unpackUuid(r);
+        soulshale.wit.CoreTypes.Uuid f2 = unpackUuid(r);
+        soulshale.wit.CoreTypes.Vec3 f3 = unpackVec3(r);
+        soulshale.wit.CoreTypes.Vec3 f4 = unpackVec3(r);
+        return new soulshale.wit.EventsApi.CarriedMove(f0, f1, f2, f3, f4);
+    }
+
+    static boolean changedCarriedMove(soulshale.wit.EventsApi.CarriedMove a, soulshale.wit.EventsApi.CarriedMove b) {
+        return changedUuid(a.player, b.player)
+            || changedUuid(a.vehicle, b.vehicle)
+            || changedUuid(a.root, b.root)
+            || changedVec3(a.from, b.from)
+            || changedVec3(a.to, b.to);
+    }
+
     static soulshale.wit.EventsApi.CauldronEvent unpackCauldronEvent(Reader r) {
         soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
         soulshale.wit.CoreTypes.WorldHandle f1 = unpackWorldHandle(r);
@@ -2653,6 +2670,23 @@ final class Packing {
             || changedLocationRecord(a.to, b.to);
     }
 
+    static soulshale.wit.EventsApi.PlayersCarriedEvent unpackPlayersCarriedEvent(Reader r) {
+        soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
+        soulshale.wit.CoreTypes.WorldHandle f1 = unpackWorldHandle(r);
+        int nf2 = r.count();
+        java.util.ArrayList<soulshale.wit.EventsApi.CarriedMove> f2 = new java.util.ArrayList<>(nf2);
+        for (int i = 0; i < nf2; i++) {
+            f2.add(unpackCarriedMove(r));
+        }
+        return new soulshale.wit.EventsApi.PlayersCarriedEvent(f0, f1, f2);
+    }
+
+    static boolean changedPlayersCarriedEvent(soulshale.wit.EventsApi.PlayersCarriedEvent a, soulshale.wit.EventsApi.PlayersCarriedEvent b) {
+        return changedEventHeader(a.header, b.header)
+            || changedWorldHandle(a.world, b.world)
+            || EventSupport.changedList(a.moves, b.moves, (x, y) -> changedCarriedMove(x, y));
+    }
+
     static soulshale.wit.EventsApi.PlayersMovedEvent unpackPlayersMovedEvent(Reader r) {
         soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
         soulshale.wit.CoreTypes.WorldHandle f1 = unpackWorldHandle(r);
@@ -3729,6 +3763,25 @@ final class Packing {
             || changedLocationRecord(a.to, b.to);
     }
 
+    static soulshale.wit.EventsApi.VehicleSteerEvent unpackVehicleSteerEvent(Reader r) {
+        soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
+        soulshale.wit.CoreTypes.Uuid f1 = unpackUuid(r);
+        soulshale.wit.CoreTypes.Uuid f2 = unpackUuid(r);
+        soulshale.wit.CoreTypes.LocationRecord f3 = unpackLocationRecord(r);
+        soulshale.wit.CoreTypes.LocationRecord f4 = unpackLocationRecord(r);
+        int f5 = r.s32();
+        return new soulshale.wit.EventsApi.VehicleSteerEvent(f0, f1, f2, f3, f4, f5);
+    }
+
+    static boolean changedVehicleSteerEvent(soulshale.wit.EventsApi.VehicleSteerEvent a, soulshale.wit.EventsApi.VehicleSteerEvent b) {
+        return changedEventHeader(a.header, b.header)
+            || changedUuid(a.player, b.player)
+            || changedUuid(a.vehicle, b.vehicle)
+            || changedLocationRecord(a.from, b.from)
+            || changedLocationRecord(a.to, b.to)
+            || a.flags != b.flags;
+    }
+
     static soulshale.wit.EventsApi.VoiceEvent unpackVoiceEvent(Reader r) {
         soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
         soulshale.wit.CoreTypes.Uuid f1 = unpackUuid(r);
@@ -3761,6 +3814,31 @@ final class Packing {
             || a.thunder != b.thunder;
     }
 
+    static soulshale.wit.EventsApi.WhitelistChangeEvent unpackWhitelistChangeEvent(Reader r) {
+        soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
+        soulshale.wit.CoreTypes.Uuid f1 = unpackUuid(r);
+        String f2 = r.str();
+        boolean f3 = r.bool();
+        return new soulshale.wit.EventsApi.WhitelistChangeEvent(f0, f1, f2, f3);
+    }
+
+    static boolean changedWhitelistChangeEvent(soulshale.wit.EventsApi.WhitelistChangeEvent a, soulshale.wit.EventsApi.WhitelistChangeEvent b) {
+        return changedEventHeader(a.header, b.header)
+            || changedUuid(a.player, b.player)
+            || a.add != b.add;
+    }
+
+    static soulshale.wit.EventsApi.WhitelistToggleEvent unpackWhitelistToggleEvent(Reader r) {
+        soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
+        boolean f1 = r.bool();
+        return new soulshale.wit.EventsApi.WhitelistToggleEvent(f0, f1);
+    }
+
+    static boolean changedWhitelistToggleEvent(soulshale.wit.EventsApi.WhitelistToggleEvent a, soulshale.wit.EventsApi.WhitelistToggleEvent b) {
+        return changedEventHeader(a.header, b.header)
+            || a.on != b.on;
+    }
+
     static soulshale.wit.EventsApi.WorldEvent unpackWorldEvent(Reader r) {
         soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
         soulshale.wit.CoreTypes.WorldHandle f1 = unpackWorldHandle(r);
@@ -3770,6 +3848,17 @@ final class Packing {
     static boolean changedWorldEvent(soulshale.wit.EventsApi.WorldEvent a, soulshale.wit.EventsApi.WorldEvent b) {
         return changedEventHeader(a.header, b.header)
             || changedWorldHandle(a.world, b.world);
+    }
+
+    static soulshale.wit.EventsApi.WorldFailedEvent unpackWorldFailedEvent(Reader r) {
+        soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
+        String f1 = r.str();
+        String f2 = r.str();
+        return new soulshale.wit.EventsApi.WorldFailedEvent(f0, f1, f2);
+    }
+
+    static boolean changedWorldFailedEvent(soulshale.wit.EventsApi.WorldFailedEvent a, soulshale.wit.EventsApi.WorldFailedEvent b) {
+        return changedEventHeader(a.header, b.header);
     }
 
     static soulshale.wit.CoreTypes.WorldHandle unpackWorldHandle(Reader r) {

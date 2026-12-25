@@ -3,29 +3,29 @@
 // This code was generated from the following packages:
 //     soulshale:core@2.3.0
 //     soulshale:advancements@2.2.0
-//     soulshale:ai@2.1.0
+//     soulshale:ai@2.3.0
 //     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
 //     soulshale:blocks@2.18.0
 //     soulshale:bossbars@2.1.0
-//     soulshale:chunks@2.8.0
+//     soulshale:chunks@2.10.0
 //     soulshale:players@2.29.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.12.0
+//     soulshale:commands@2.13.0
 //     soulshale:data@2.10.0
-//     soulshale:entities@2.32.0
-//     soulshale:events@2.73.0
+//     soulshale:entities@2.33.0
+//     soulshale:events@2.80.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:interop@2.1.0
 //     soulshale:network@2.7.0
 //     soulshale:services@2.2.0
-//     soulshale:slots@2.15.0
+//     soulshale:slots@2.16.0
 //     soulshale:lifecycle@2.1.0
 //     soulshale:scoreboard@2.1.0
-//     soulshale:server@2.12.0
-//     soulshale:worlds@2.22.0
+//     soulshale:server@2.13.0
+//     soulshale:worlds@2.23.0
 //     soulshale:items@2.3.0
-//     soulshale:inventories@2.11.0
+//     soulshale:inventories@2.15.0
 //     soulshale:menu-targets@2.2.0
 //     soulshale:menu-storage@2.1.0
 //     soulshale:recipes@2.4.0
@@ -109,6 +109,15 @@ type ChunkData struct {
 	Changed uint32
 }
 
+// Since 1.9. The blocks of one section that `update_blocks` updates.
+type SectionMask struct {
+	// Section Y (block Y >> 4), inside the world's height.
+	Y int32
+	// 64 words, a bit per block: bit `i & 63` of word `i >> 6` for the block at
+	// `i = (y * 16 + z) * 16 + x` in section coordinates.
+	Blocks []uint64
+}
+
 // Since 1.3. A structure that reaches into a chunk (`structures`).
 type StructureRef struct {
 	// The structure (`minecraft:worldgen/structure`).
@@ -119,7 +128,7 @@ type StructureRef struct {
 	Max soulshale_core_types.BlockPos
 }
 
-//go:wasmimport soulshale:chunks/api@2.8.0 state
+//go:wasmimport soulshale:chunks/api@2.10.0 state
 func wasm_import_state(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 uintptr)
 
 func State(world soulshale_core_types.WorldHandle, x int32, z int32) witTypes.Result[uint32, soulshale_core_types.Error] {
@@ -145,7 +154,7 @@ func State(world soulshale_core_types.WorldHandle, x int32, z int32) witTypes.Re
 
 }
 
-//go:wasmimport soulshale:chunks/api@2.8.0 load
+//go:wasmimport soulshale:chunks/api@2.10.0 load
 func wasm_import_load(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 uintptr)
 
 func Load(world soulshale_core_types.WorldHandle, x int32, z int32) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -171,7 +180,7 @@ func Load(world soulshale_core_types.WorldHandle, x int32, z int32) witTypes.Res
 
 }
 
-//go:wasmimport soulshale:chunks/api@2.8.0 set-force-loaded
+//go:wasmimport soulshale:chunks/api@2.10.0 set-force-loaded
 func wasm_import_set_force_loaded(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 uintptr)
 
 func SetForceLoaded(world soulshale_core_types.WorldHandle, x int32, z int32, loaded bool) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -203,7 +212,7 @@ func SetForceLoaded(world soulshale_core_types.WorldHandle, x int32, z int32, lo
 
 }
 
-//go:wasmimport soulshale:chunks/api@2.8.0 set-ticket
+//go:wasmimport soulshale:chunks/api@2.10.0 set-ticket
 func wasm_import_set_ticket(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 uintptr)
 
 func SetTicket(world soulshale_core_types.WorldHandle, x int32, z int32, held bool) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -235,7 +244,7 @@ func SetTicket(world soulshale_core_types.WorldHandle, x int32, z int32, held bo
 
 }
 
-//go:wasmimport soulshale:chunks/api@2.8.0 capture
+//go:wasmimport soulshale:chunks/api@2.10.0 capture
 func wasm_import_capture(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 uintptr)
 
 func Capture(world soulshale_core_types.WorldHandle, x int32, z int32) witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -261,7 +270,7 @@ func Capture(world soulshale_core_types.WorldHandle, x int32, z int32) witTypes.
 
 }
 
-//go:wasmimport soulshale:chunks/api@2.8.0 capture-nbt
+//go:wasmimport soulshale:chunks/api@2.10.0 capture-nbt
 func wasm_import_capture_nbt(arg0 int64, arg1 uintptr)
 
 func CaptureNbt(capture uint64) witTypes.Result[[]uint8, soulshale_core_types.Error] {
@@ -288,7 +297,7 @@ func CaptureNbt(capture uint64) witTypes.Result[[]uint8, soulshale_core_types.Er
 
 }
 
-//go:wasmimport soulshale:chunks/api@2.8.0 read
+//go:wasmimport soulshale:chunks/api@2.10.0 read
 func wasm_import_read(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 uintptr, arg6 uint32, arg7 int32, arg8 uintptr, arg9 uint32, arg10 int32, arg11 uintptr)
 
 func Read(world soulshale_core_types.WorldHandle, data ChunkData) witTypes.Result[ChunkData, soulshale_core_types.Error] {
@@ -349,7 +358,7 @@ func Read(world soulshale_core_types.WorldHandle, data ChunkData) witTypes.Resul
 
 }
 
-//go:wasmimport soulshale:chunks/api@2.8.0 write
+//go:wasmimport soulshale:chunks/api@2.10.0 write
 func wasm_import_write(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 uintptr, arg6 uint32, arg7 int32, arg8 uintptr, arg9 uint32, arg10 int32, arg11 uintptr)
 
 func Write(world soulshale_core_types.WorldHandle, data ChunkData) witTypes.Result[ChunkData, soulshale_core_types.Error] {
@@ -410,7 +419,7 @@ func Write(world soulshale_core_types.WorldHandle, data ChunkData) witTypes.Resu
 
 }
 
-//go:wasmimport soulshale:chunks/api@2.8.0 read-queued
+//go:wasmimport soulshale:chunks/api@2.10.0 read-queued
 func wasm_import_read_queued(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 uintptr, arg6 uint32, arg7 int32, arg8 uintptr, arg9 uint32, arg10 int32, arg11 uintptr)
 
 func ReadQueued(world soulshale_core_types.WorldHandle, data ChunkData) witTypes.Result[ChunkData, soulshale_core_types.Error] {
@@ -471,7 +480,7 @@ func ReadQueued(world soulshale_core_types.WorldHandle, data ChunkData) witTypes
 
 }
 
-//go:wasmimport soulshale:chunks/api@2.8.0 write-queued
+//go:wasmimport soulshale:chunks/api@2.10.0 write-queued
 func wasm_import_write_queued(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 uintptr, arg6 uint32, arg7 int32, arg8 uintptr, arg9 uint32, arg10 int32, arg11 uintptr)
 
 func WriteQueued(world soulshale_core_types.WorldHandle, data ChunkData) witTypes.Result[ChunkData, soulshale_core_types.Error] {
@@ -532,7 +541,7 @@ func WriteQueued(world soulshale_core_types.WorldHandle, data ChunkData) witType
 
 }
 
-//go:wasmimport soulshale:chunks/api@2.8.0 request
+//go:wasmimport soulshale:chunks/api@2.10.0 request
 func wasm_import_request(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 int32, arg6 int32, arg7 int64, arg8 uintptr)
 
 func Request(world soulshale_core_types.WorldHandle, x int32, z int32, flags uint32, spec ChunkRequestSpec) witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -558,7 +567,7 @@ func Request(world soulshale_core_types.WorldHandle, x int32, z int32, flags uin
 
 }
 
-//go:wasmimport soulshale:chunks/api@2.8.0 unload
+//go:wasmimport soulshale:chunks/api@2.10.0 unload
 func wasm_import_unload(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 uintptr)
 
 func Unload(world soulshale_core_types.WorldHandle, x int32, z int32, save bool) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -590,7 +599,7 @@ func Unload(world soulshale_core_types.WorldHandle, x int32, z int32, save bool)
 
 }
 
-//go:wasmimport soulshale:chunks/api@2.8.0 is-force-loaded
+//go:wasmimport soulshale:chunks/api@2.10.0 is-force-loaded
 func wasm_import_is_force_loaded(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 uintptr)
 
 func IsForceLoaded(world soulshale_core_types.WorldHandle, x int32, z int32) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -616,7 +625,7 @@ func IsForceLoaded(world soulshale_core_types.WorldHandle, x int32, z int32) wit
 
 }
 
-//go:wasmimport soulshale:chunks/api@2.8.0 force-loaded
+//go:wasmimport soulshale:chunks/api@2.10.0 force-loaded
 func wasm_import_force_loaded(arg0 int32, arg1 int32, arg2 uintptr)
 
 func ForceLoaded(world soulshale_core_types.WorldHandle) witTypes.Result[[]int64, soulshale_core_types.Error] {
@@ -643,7 +652,7 @@ func ForceLoaded(world soulshale_core_types.WorldHandle) witTypes.Result[[]int64
 
 }
 
-//go:wasmimport soulshale:chunks/api@2.8.0 refresh
+//go:wasmimport soulshale:chunks/api@2.10.0 refresh
 func wasm_import_refresh(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 uintptr)
 
 func Refresh(world soulshale_core_types.WorldHandle, x int32, z int32) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -669,7 +678,7 @@ func Refresh(world soulshale_core_types.WorldHandle, x int32, z int32) witTypes.
 
 }
 
-//go:wasmimport soulshale:chunks/api@2.8.0 structures
+//go:wasmimport soulshale:chunks/api@2.10.0 structures
 func wasm_import_structures(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 uintptr)
 
 func Structures(world soulshale_core_types.WorldHandle, x int32, z int32) witTypes.Result[[]StructureRef, soulshale_core_types.Error] {
@@ -701,7 +710,7 @@ func Structures(world soulshale_core_types.WorldHandle, x int32, z int32) witTyp
 
 }
 
-//go:wasmimport soulshale:chunks/api@2.8.0 set-inhabited-time
+//go:wasmimport soulshale:chunks/api@2.10.0 set-inhabited-time
 func wasm_import_set_inhabited_time(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int64, arg5 uintptr)
 
 func SetInhabitedTime(world soulshale_core_types.WorldHandle, x int32, z int32, ticks int64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -727,7 +736,7 @@ func SetInhabitedTime(world soulshale_core_types.WorldHandle, x int32, z int32, 
 
 }
 
-//go:wasmimport soulshale:chunks/api@2.8.0 light
+//go:wasmimport soulshale:chunks/api@2.10.0 light
 func wasm_import_light(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 uintptr)
 
 func Light(world soulshale_core_types.WorldHandle, x int32, z int32) witTypes.Result[[]uint8, soulshale_core_types.Error] {
@@ -754,7 +763,7 @@ func Light(world soulshale_core_types.WorldHandle, x int32, z int32) witTypes.Re
 
 }
 
-//go:wasmimport soulshale:chunks/api@2.8.0 loaded
+//go:wasmimport soulshale:chunks/api@2.10.0 loaded
 func wasm_import_loaded(arg0 int32, arg1 int32, arg2 uintptr)
 
 func Loaded(world soulshale_core_types.WorldHandle) witTypes.Result[[]int64, soulshale_core_types.Error] {
@@ -781,7 +790,7 @@ func Loaded(world soulshale_core_types.WorldHandle) witTypes.Result[[]int64, sou
 
 }
 
-//go:wasmimport soulshale:chunks/api@2.8.0 capture-queued
+//go:wasmimport soulshale:chunks/api@2.10.0 capture-queued
 func wasm_import_capture_queued(arg0 int32, arg1 int32, arg2 uintptr, arg3 uint32, arg4 int32, arg5 uintptr)
 
 func CaptureQueued(world soulshale_core_types.WorldHandle, chunks []int64, out uint32) witTypes.Result[[]uint64, soulshale_core_types.Error] {
@@ -810,7 +819,7 @@ func CaptureQueued(world soulshale_core_types.WorldHandle, chunks []int64, out u
 
 }
 
-//go:wasmimport soulshale:chunks/api@2.8.0 release-capture
+//go:wasmimport soulshale:chunks/api@2.10.0 release-capture
 func wasm_import_release_capture(arg0 int64, arg1 uintptr)
 
 func ReleaseCapture(capture uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -836,7 +845,7 @@ func ReleaseCapture(capture uint64) witTypes.Result[witTypes.Unit, soulshale_cor
 
 }
 
-//go:wasmimport soulshale:chunks/api@2.8.0 packet-data
+//go:wasmimport soulshale:chunks/api@2.10.0 packet-data
 func wasm_import_packet_data(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 uintptr)
 
 func PacketData(world soulshale_core_types.WorldHandle, x int32, z int32) witTypes.Result[[]uint8, soulshale_core_types.Error] {
@@ -863,7 +872,7 @@ func PacketData(world soulshale_core_types.WorldHandle, x int32, z int32) witTyp
 
 }
 
-//go:wasmimport soulshale:chunks/api@2.8.0 capture-read
+//go:wasmimport soulshale:chunks/api@2.10.0 capture-read
 func wasm_import_capture_read(arg0 int64, arg1 int32, arg2 int32, arg3 int32, arg4 uintptr, arg5 uint32, arg6 int32, arg7 uintptr, arg8 uint32, arg9 int32, arg10 uintptr)
 
 func CaptureRead(capture uint64, data ChunkData) witTypes.Result[ChunkData, soulshale_core_types.Error] {
@@ -924,7 +933,7 @@ func CaptureRead(capture uint64, data ChunkData) witTypes.Result[ChunkData, soul
 
 }
 
-//go:wasmimport soulshale:chunks/api@2.8.0 release
+//go:wasmimport soulshale:chunks/api@2.10.0 release
 func wasm_import_release(arg0 int64, arg1 int32, arg2 uintptr)
 
 func Release(request uint64, unload bool) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -948,6 +957,79 @@ func Release(request uint64, unload bool) witTypes.Result[witTypes.Unit, soulsha
 		value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
 
 		result0 = witTypes.Err[witTypes.Unit, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value})
+	default:
+		panic("unreachable")
+	}
+	result1 := result0
+	return result1
+
+}
+
+//go:wasmimport soulshale:chunks/api@2.10.0 update-blocks
+func wasm_import_update_blocks(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 uintptr, arg5 uint32, arg6 int32, arg7 uintptr)
+
+func UpdateBlocks(world soulshale_core_types.WorldHandle, x int32, z int32, sections []SectionMask, flags uint32) witTypes.Result[uint64, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (16 + 2*4), 8))
+	slice := sections
+	length := uint32(len(slice))
+	result := witRuntime.Allocate(pinner, uintptr(length*(3*4)), 4)
+	for index, element := range slice {
+		base := unsafe.Add(result, index*(3*4))
+		*(*int32)(unsafe.Add(unsafe.Pointer(base), 0)) = (element).Y
+		data := unsafe.Pointer(unsafe.SliceData((element).Blocks))
+		pinner.Pin(data)
+		*(*uint32)(unsafe.Add(unsafe.Pointer(base), (2 * 4))) = uint32(uint32(len((element).Blocks)))
+		*(*uint32)(unsafe.Add(unsafe.Pointer(base), 4)) = uint32(uintptr(uintptr(data)))
+
+	}
+
+	wasm_import_update_blocks(int32((world).Index), int32((world).Generation), x, z, uintptr(result), length, int32(flags), returnArea)
+	var result0 witTypes.Result[uint64, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+
+		result0 = witTypes.Ok[uint64, soulshale_core_types.Error](uint64(*(*int64)(unsafe.Add(unsafe.Pointer(returnArea), 8))))
+	case 1:
+		value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (8 + 1*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (8 + 2*4))))
+
+		result0 = witTypes.Err[uint64, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 8)), Message: value})
+	default:
+		panic("unreachable")
+	}
+	result1 := result0
+	return result1
+
+}
+
+//go:wasmimport soulshale:chunks/api@2.10.0 on-disk
+func wasm_import_on_disk(arg0 int32, arg1 int32, arg2 uintptr, arg3 uint32, arg4 int32, arg5 uintptr)
+
+func OnDisk(world soulshale_core_types.WorldHandle, chunks []int64, out uint32) witTypes.Result[[]bool, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	data := unsafe.Pointer(unsafe.SliceData(chunks))
+	pinner.Pin(data)
+	wasm_import_on_disk(int32((world).Index), int32((world).Generation), uintptr(data), uint32(len(chunks)), int32(out), returnArea)
+	var result0 witTypes.Result[[]bool, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+		result := make([]bool, 0, *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4))))
+		for index := 0; index < int(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))); index++ {
+			base := unsafe.Add(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 4)))), index*1)
+
+			result = append(result, (uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(base), 0))) != 0))
+		}
+
+		result0 = witTypes.Ok[[]bool, soulshale_core_types.Error](result)
+	case 1:
+		value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result0 = witTypes.Err[[]bool, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value})
 	default:
 		panic("unreachable")
 	}
