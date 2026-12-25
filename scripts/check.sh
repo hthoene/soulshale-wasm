@@ -28,7 +28,7 @@ run_tests() {
 lint() {
     scripts/quick-check.sh
     # The checked-in WIT and the SDKs' generated code match the plugin ABI the build pins.
-    cargo run --locked --quiet -p soulshale-wasm-gen -- --check wit
+    cargo run --locked --quiet -p soulshale-wasm-gen -- --check
 }
 
 tests() {

@@ -23,7 +23,7 @@
 #[doc(hidden)]
 pub mod bindings {
     wit_bindgen::generate!({
-        path: "../../wit",
+        path: "wit",
         world: "soulshale:guest/plugin",
         generate_all,
     });
