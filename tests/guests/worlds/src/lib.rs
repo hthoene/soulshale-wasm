@@ -1,22 +1,38 @@
 //! A plugin whose handlers do what the position of their event says: `x` writes a block with
 //! that x into the event's world (the test's world then does what it stands for), `z` reads a
 //! block of the world with that index, and `y` 1 cancels the event. `event` in its config is the
-//! event it listens to, so a test chooses the plugin by the event it fires.
+//! event it listens to, so a test chooses the plugin by the event it fires. The x [`TASK`] starts
+//! a background task that writes the block with the x 9 into the world 3.
 
 #![forbid(unsafe_code)]
 
 use soulshale_plugin::prelude::*;
-use soulshale_plugin::raw;
+use soulshale_plugin::{raw, scheduler};
 // Only the WebAssembly plugin needs this: the plugin API inside the component.
 #[cfg(target_arch = "wasm32")]
 use soulshale_wasm_guest as _;
+
+/// The x that starts the background task.
+const TASK: i32 = 4;
 
 struct Worlds;
 
 /// Does what `at` says; whether the event is cancelled.
 fn act(ctx: &Ctx<'_>, world: WorldHandle, at: BlockPos) -> bool {
     let block = BlockPos { y: 0, z: 0, ..at };
-    if at.x != 0 {
+    if at.x == TASK {
+        let _ = scheduler::run_on(Owner::Background, 0, |ctx| {
+            let (world, at) = (
+                WorldHandle {
+                    index: 3,
+                    generation: 1,
+                },
+                BlockPos { x: 9, y: 0, z: 0 },
+            );
+            raw::blocks::set(ctx, world, at, 1, 0)?;
+            Ok(())
+        });
+    } else if at.x != 0 {
         let _ = raw::blocks::set(ctx, world, block, 1, 0);
     }
     if let Ok(index @ 1..) = u32::try_from(at.z) {

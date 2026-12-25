@@ -45,6 +45,7 @@ mod guest;
 mod handles;
 mod logpipe;
 mod native;
+mod patience;
 mod perms;
 mod quota;
 mod rt;
@@ -66,6 +67,7 @@ mod wait;
     reason = "generated from the ABI's definition"
 )]
 mod glue {
+    use crate::patience::Late;
     use crate::rt::{self, Convert, Cx, Entry, Fail};
     use crate::state::State;
     use crate::{command, function, guard};
@@ -117,6 +119,8 @@ type Stamp = (Option<std::time::SystemTime>, u64);
 /// How long after its first, second and third crash a guest starts again, in seconds; after
 /// the next one it stays off.
 const RESTARTS: [u64; 3] = [10, 60, 300];
+/// How many ticks pass until the layer looks again whether a guest's background task ended.
+const TASKS_END: u64 = 5;
 /// How long a guest runs until its crashes are forgotten.
 const FORGIVEN: Duration = Duration::from_secs(1800);
 
@@ -177,23 +181,25 @@ pub(crate) const CHILD_CRASHED: u32 = 3;
 const CHILD_FLAGS: u32 = plugin_flag::REGION_SAFE;
 
 impl Layer {
-    /// What an outermost entry with `ctx` holds: its owner's domain (or all of them).
+    /// What an outermost entry with `ctx` holds: its owner's domain (or all of them), none
+    /// outside the ticks.
     pub(crate) fn hold_of(&self, ctx: Ctx) -> Hold {
-        if ctx.is_null() {
-            return Hold::Owner(OwnerKey::Global);
-        }
-        let mut out = core::mem::MaybeUninit::<Owner>::uninit();
-        // SAFETY: the host's table; `ctx` is the context the host passed to the callback.
-        if unsafe { (self.scheduler.current)(ctx, out.as_mut_ptr()) } != status::OK {
-            return Hold::Owner(OwnerKey::Global);
-        }
-        // SAFETY: written by the host on OK.
-        let o = unsafe { out.assume_init() };
+        // A server that cannot wait for a domain knows no way out when two threads wait for each
+        // other: there one lock keeps them apart, for the tasks as well.
+        let apart = if self.locks.is_some() {
+            Hold::Apart
+        } else {
+            Hold::Owner(OwnerKey::Global)
+        };
+        let Some(o) = self.owner_of(ctx) else {
+            return apart;
+        };
         match o.kind {
             owner::WORLD | owner::REGION | owner::ENTITY => {
                 Hold::Owner(OwnerKey::World(o.world.index))
             }
             owner::EXCLUSIVE => Hold::Exclusive,
+            owner::BACKGROUND => apart,
             _ => Hold::Owner(OwnerKey::Global),
         }
     }
@@ -215,16 +221,22 @@ impl Layer {
 
     /// Whether `ctx` is of a thread that runs the server's ticks (it owns something).
     pub(crate) fn owns(&self, ctx: Ctx) -> bool {
+        self.owner_of(ctx)
+            .is_some_and(|o| o.kind != owner::BACKGROUND)
+    }
+
+    /// The owner of `ctx`; none without a context.
+    pub(crate) fn owner_of(&self, ctx: Ctx) -> Option<Owner> {
         if ctx.is_null() {
-            return false;
+            return None;
         }
         let mut out = core::mem::MaybeUninit::<Owner>::uninit();
         // SAFETY: the host's table; `ctx` is the context the host passed to the callback.
         if unsafe { (self.scheduler.current)(ctx, out.as_mut_ptr()) } != status::OK {
-            return false;
+            return None;
         }
         // SAFETY: written by the host on OK.
-        unsafe { out.assume_init() }.kind != owner::BACKGROUND
+        Some(unsafe { out.assume_init() })
     }
 
     /// Changes a child's state.
@@ -258,6 +270,11 @@ impl Layer {
 
     /// Does `action` in the next global phase.
     pub fn defer(&self, action: Action) {
+        self.defer_for(0, action);
+    }
+
+    /// Does `action` in a global phase after `ticks`.
+    fn defer_for(&self, ticks: u64, action: Action) {
         self.actions
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
@@ -265,7 +282,7 @@ impl Layer {
         if self.queued.swap(true, Ordering::AcqRel) {
             return;
         }
-        if !self.schedule(0, run_actions, core::ptr::null_mut(), None) {
+        if !self.schedule(ticks, run_actions, core::ptr::null_mut(), None) {
             self.queued.store(false, Ordering::Release);
             native::error("could not schedule the layer's work; it runs with the next command");
         }
@@ -295,9 +312,14 @@ impl Layer {
             retired: None,
             flags: 0,
         };
+        self.schedule_for(self.id, &spec)
+    }
+
+    /// Schedules a task of `plugin`; false when the server refused.
+    pub(crate) fn schedule_for(&self, plugin: PluginId, spec: &TaskSpec) -> bool {
         let mut id = 0u64;
         // SAFETY: the host's table; the record lives during the call.
-        let s = unsafe { (self.scheduler.schedule)(self.id, &raw const spec, &raw mut id) };
+        let s = unsafe { (self.scheduler.schedule)(plugin, spec, &raw mut id) };
         s == status::OK
     }
 
@@ -812,12 +834,22 @@ impl Layer {
         if self.compile_first(targets.iter().filter_map(|(_, path)| path.clone()), again) {
             return;
         }
-        for (id, path) in targets {
-            // Another file with the id of a running guest does not stop it: its load is refused.
-            let old = self.guest(&id).filter(|g| {
-                let other = path.as_ref().is_some_and(|p| *p != g.file);
+        // Another file with the id of a running guest does not stop it: its load is refused.
+        let stops = |id: &str, path: Option<&PathBuf>| {
+            self.guest(id).filter(|g| {
+                let other = path.is_some_and(|p| *p != g.file);
                 !(other && g.file.exists())
-            });
+            })
+        };
+        let old: Vec<_> = targets
+            .iter()
+            .filter_map(|(id, path)| stops(id, path.as_ref()))
+            .collect();
+        if self.wait_for_tasks(&old, || Action::Reload(id.map(str::to_owned), reply)) {
+            return;
+        }
+        for (id, path) in targets {
+            let old = stops(&id, path.as_ref());
             let state = old.as_ref().and_then(|g| {
                 let state = self.stop(g, ctx, true);
                 self.remove(g);
@@ -894,10 +926,30 @@ impl Layer {
         }
     }
 
+    /// Whether a guest that is going to be stopped still runs a background task: the server would
+    /// wait for it. No new one starts from then on, in none of them.
+    fn wait_for_tasks(&self, guests: &[Arc<Guest>], again: impl FnOnce() -> Action) -> bool {
+        let busy = guests.iter().filter(|g| g.end_tasks()).count();
+        if busy > 0 {
+            self.defer_for(TASKS_END, again());
+        }
+        busy > 0
+    }
+
     fn run_action(&self, action: Action, ctx: Ctx) {
         match action {
-            Action::Teardown(id) => self.teardown(&id, ctx),
-            Action::TurnOff(id, reply) => self.turn_off(&id, ctx, reply),
+            Action::Teardown(id) => {
+                let guest = self.guest(&id);
+                if !self.wait_for_tasks(guest.as_slice(), || Action::Teardown(id.clone())) {
+                    self.teardown(&id, ctx);
+                }
+            }
+            Action::TurnOff(id, reply) => {
+                let guest = self.guest(&id);
+                if !self.wait_for_tasks(guest.as_slice(), || Action::TurnOff(id.clone(), reply)) {
+                    self.turn_off(&id, ctx, reply);
+                }
+            }
             Action::TurnOn(id, reply) => self.turn_on(id, ctx, reply),
             Action::Reload(id, reply) => {
                 let id = id.map(|name| self.find(&name).map_or(name, |(id, _)| id));
@@ -969,9 +1021,17 @@ unsafe extern "C" fn run_actions(_user: *mut core::ffi::c_void, ctx: Ctx) -> Sta
     layer.queued.store(false, Ordering::Release);
     let actions =
         std::mem::take(&mut *layer.actions.lock().unwrap_or_else(PoisonError::into_inner));
-    for action in actions {
+    let mut actions = actions.into_iter();
+    while let Some(action) = actions.next() {
         if std::panic::catch_unwind(AssertUnwindSafe(|| layer.run_action(action, ctx))).is_err() {
             native::error("the layer panicked while it reloaded or removed a plugin");
+        }
+        // One that waits for a background task keeps its place: turning a plugin off and on again
+        // must not end the other way round.
+        if layer.queued.load(Ordering::Acquire) {
+            let mut later = layer.actions.lock().unwrap_or_else(PoisonError::into_inner);
+            later.extend(actions);
+            break;
         }
     }
     status::OK

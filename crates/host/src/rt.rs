@@ -6,10 +6,12 @@ use std::any::Any;
 use std::cell::RefCell;
 use std::panic::AssertUnwindSafe;
 use std::sync::Arc;
-use std::sync::atomic::Ordering;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use soulshale_abi::{
-    ByteSink, Bytes, Ctx, EventHeader, Items, ItemsMut, ListSink, PluginId, Status, StrBuf, status,
+    ByteSink, Bytes, Ctx, EventHeader, Items, ItemsMut, ListSink, PluginId, Status, StrBuf,
+    scheduler::{TaskFn, TaskSpec},
+    status,
 };
 use wasmtime::StoreContextMut;
 use wasmtime::component::{
@@ -19,6 +21,7 @@ use wasmtime::component::{
 
 use crate::glue::{Error, Exports, HANDLE_NONE};
 use crate::guest::{Bound, Guest};
+use crate::patience::Late;
 use crate::quota;
 use crate::shared::Kind;
 use crate::state::{Raw, State};
@@ -116,6 +119,8 @@ pub struct Fail {
     pub message: String,
     /// The guest could not run, so it decided nothing ([`crate::enter::refused`]).
     pub refused: bool,
+    /// It could not run since a background task kept it busy for too long ([`Late`]).
+    pub late: bool,
     /// The guest was not asked, and nothing is wrong with it ([`Fail::skipped`]).
     pub skipped: bool,
 }
@@ -127,6 +132,7 @@ impl Fail {
             code,
             message: message.into(),
             refused: false,
+            late: false,
             skipped: false,
         }
     }
@@ -197,6 +203,10 @@ pub struct Callback {
     pub drop: Option<usize>,
     /// Which instance it belongs to.
     pub bound: Bound,
+    /// The ticks between the runs of a task; 0 for one that runs once.
+    pub period: u64,
+    /// Another callback took over the guest's data ([`task`]): dropping this one frees nothing.
+    moved: AtomicBool,
 }
 
 impl Callback {
@@ -216,6 +226,8 @@ impl Callback {
             user,
             drop,
             bound,
+            period: 0,
+            moved: AtomicBool::new(false),
         };
         if before >= quota::MAX_CALLBACKS {
             return Err(quota::limit(format!(
@@ -244,6 +256,8 @@ pub struct Cx<'a> {
     /// Whether it asks for a part of the running callback's record: what it gets again keeps
     /// its number, so that asking again and again takes no room.
     again: bool,
+    /// [`Callback::period`] of the task it schedules.
+    pub(crate) period: u64,
     pending: Vec<usize>,
 }
 
@@ -255,6 +269,7 @@ impl<'a> Cx<'a> {
             keep: Vec::new(),
             owned,
             again: false,
+            period: 0,
             pending: Vec::new(),
         }
     }
@@ -397,7 +412,8 @@ impl<'a> Cx<'a> {
         if drop.is_none() {
             return guest.shared_callback(Kind::Lasting, fns, user, bound);
         }
-        let callback = Callback::new(guest, fns, user, drop, bound)?;
+        let mut callback = Callback::new(guest, fns, user, drop, bound)?;
+        callback.period = self.period;
         let b = Box::into_raw(Box::new(callback)) as usize;
         PENDING.with_borrow_mut(|p| p.push(b));
         self.pending.push(b);
@@ -661,24 +677,102 @@ fn call_in<T>(
 }
 
 /// Runs a guest callback from a trampoline: `user` stands for a [`Callback`], `field` the function's
-/// place in it.
+/// place in it, `late` what becomes of it when the guest is busy for too long.
 pub fn callback<R>(
     user: *mut c_void,
     field: usize,
-    ctx: Ctx,
+    (ctx, late): (Ctx, Late),
     f: impl FnOnce(&mut Entry<'_>, u32, u64) -> Result<R, Fail>,
 ) -> Result<R, Fail> {
     // SAFETY: the host passes back the user data of a registration the glue made.
     let Some(cb) = (unsafe { crate::shared::find(user) }) else {
         return Err(Fail::new(status::DISABLED, "the plugin was removed"));
     };
-    std::panic::catch_unwind(AssertUnwindSafe(|| cb.guest.enter(&cb, field, ctx, f)))
-        .unwrap_or_else(|_| {
-            Err(Fail::new(
-                status::PANICKED,
-                "the layer panicked in a callback",
-            ))
-        })
+    std::panic::catch_unwind(AssertUnwindSafe(|| {
+        cb.guest.enter(&cb, field, (ctx, late), f)
+    }))
+    .unwrap_or_else(|_| {
+        Err(Fail::new(
+            status::PANICKED,
+            "the layer panicked in a callback",
+        ))
+    })
+}
+
+/// A repeating task whose runs are at most so many ticks apart may miss one.
+const OFTEN: u64 = 20;
+
+/// Runs a guest's task from its trampoline `run`. When the guest is busy for too long, a task that
+/// runs often misses this run, and one that runs once runs later ([`postpone`]); any other waits.
+pub fn task(
+    user: *mut c_void,
+    ctx: Ctx,
+    (run, retired): (TaskFn, TaskFn),
+    f: impl Fn(&mut Entry<'_>, u32, u64) -> Result<(), Fail>,
+) -> Result<(), Fail> {
+    // SAFETY: the host passes back the user data of a registration the glue made.
+    let Some(cb) = (unsafe { crate::shared::find(user) }) else {
+        return Err(Fail::new(status::DISABLED, "the plugin was removed"));
+    };
+    let ticks = crate::layer().is_some_and(|l| l.owns(ctx));
+    // Its other tasks have to end before it is removed: this one goes with it.
+    if !ticks && cb.guest.is_ending() {
+        return Ok(());
+    }
+    let late = if ticks && cb.period <= OFTEN {
+        Late::Fails
+    } else {
+        Late::Waits
+    };
+    let r = callback(user, 0, (ctx, late), &f);
+    if !matches!(&r, Err(fail) if fail.late) {
+        return r;
+    }
+    if cb.period > 0 {
+        cb.guest.tell_late("a repeating task of it missed a run");
+        return Ok(());
+    }
+    if postpone(&cb, ctx, (run, retired)) {
+        return Ok(());
+    }
+    callback(user, 0, (ctx, Late::Waits), f)
+}
+
+/// Lets the task `cb` run once more on the owner of `ctx`, with the next tick. False when the
+/// server did not take it.
+fn postpone(cb: &Callback, ctx: Ctx, (run, retired): (TaskFn, TaskFn)) -> bool {
+    let Some(layer) = crate::layer() else {
+        return false;
+    };
+    let Some(owner) = layer.owner_of(ctx) else {
+        return false;
+    };
+    let guest = Arc::clone(&cb.guest);
+    let Ok(next) = Callback::new(guest, &cb.fns, cb.user, cb.drop, cb.bound) else {
+        return false;
+    };
+    let user = Box::into_raw(Box::new(next));
+    let spec = TaskSpec {
+        size: soulshale_abi::size_of::<TaskSpec>(),
+        owner,
+        delay_ticks: 1,
+        period_ticks: 0,
+        run,
+        drop: Some(drop_callback),
+        user: user.cast(),
+        // The place of `retired` among the functions.
+        retired: cb.fns.get(2).is_some_and(|f| *f != 0).then_some(retired),
+        flags: 0,
+    };
+    // The guest's data goes with the new one, which may run and end before this returns.
+    cb.moved.store(true, Ordering::Relaxed);
+    if layer.schedule_for(cb.guest.child(), &spec) {
+        return true;
+    }
+    cb.moved.store(false, Ordering::Relaxed);
+    // SAFETY: made above; the server refused the task and did not take it.
+    drop(unsafe { Box::from_raw(user) });
+    false
 }
 
 /// The status of a callback's result.
@@ -717,6 +811,7 @@ pub unsafe extern "C" fn drop_callback(user: *mut c_void) {
     // A registration the host refused while the guest is still in the call: the guest frees its
     // own data when the call fails.
     if !pending
+        && !cb.moved.load(Ordering::Relaxed)
         && let Some(index) = cb.drop.and_then(|i| cb.fns.get(i)).copied()
         && index != 0
     {

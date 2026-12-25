@@ -4,15 +4,15 @@
 
 use core::ffi::c_void;
 
-use soulshale_abi::events::FormResponseEvent;
-use soulshale_abi::events::event::BEDROCK_FORM_RESPONSE;
-use soulshale_abi::events::subscribe_flag;
+use soulshale_abi::events::event::{self, BEDROCK_FORM_RESPONSE};
+use soulshale_abi::events::{FormResponseEvent, subscribe_flag};
 use soulshale_abi::{EventHeader, Str, status};
 
 use crate::glue::{
-    COMMAND_LINES, CommandSpec, EVENT_NAMES, Error, GUARDED_CANCELS, GUARDED_EVENTS, GUARDED_OUTS,
-    SubscribeSpec,
+    CANCELLABLE, COMMAND_LINES, CommandSpec, EVENT_NAMES, Error, GUARDED_CANCELS, GUARDED_EVENTS,
+    GUARDED_OUTS, SubscribeSpec,
 };
+use crate::patience::Late;
 use crate::rt::{Cx, Fail};
 use crate::scan;
 use crate::state::State;
@@ -258,14 +258,81 @@ pub fn handled(
         && GUARDED_EVENTS
             .iter()
             .all(|(k, capability, _)| *k != kind || has(capability));
-    let wanted = fail.refused || guest.closed.contains(&kind);
+    let wanted = fail.refused && !REPEATS.contains(&kind) || guest.closed.contains(&kind);
     if wanted && may && !own_line(kind, event) {
         header.cancelled = 1;
     }
-    if fail.refused {
+    if fail.late {
+        let what = if REPEATS.contains(&kind) {
+            "it missed"
+        } else {
+            "the server cancelled"
+        };
+        guest.tell_late(&format!("{what} {}", event_name(kind)));
+    } else if fail.refused {
         guest.tell_refused(kind);
     }
     Ok(())
+}
+
+/// The name of an event kind.
+pub fn event_name(kind: u32) -> &'static str {
+    EVENT_NAMES
+        .iter()
+        .find(|(_, k)| *k == kind)
+        .map_or("an event", |(name, _)| name)
+}
+
+/// Events that say every tick again how things are: a handler may miss one.
+const REPEATS: &[u32] = &[
+    event::TICK_START,
+    event::TICK_END,
+    event::CLIENT_TICK_END,
+    event::PLAYERS_MOVED,
+    event::PLAYERS_CARRIED,
+    event::VEHICLE_MOVE,
+    event::VEHICLE_UPDATE,
+];
+
+/// The events that can be cancelled and still wait for a guest that is busy: cancelling them
+/// would lose items, a life or progress, or stop what the server or its owner does.
+const WAITED_FOR: &[u32] = &[
+    event::PLAYER_KICK,
+    event::SERVER_COMMAND,
+    event::SERVER_RESTART_CANCEL,
+    event::SERVER_LIST_PING,
+    event::WORLD_PREGEN_FINISH,
+    event::WORLD_UNLOAD,
+    event::ENTITY_SPAWN,
+    event::ENTITY_DROP_ITEM,
+    event::ENTITY_RESURRECT,
+    event::ENTITY_TRANSFORM,
+    event::ENTITY_SHOOT_BOW,
+    event::PLAYER_DEATH,
+    event::PLAYER_LAUNCH_PROJECTILE,
+    event::PROJECTILE_LAUNCH,
+    event::BLOCK_DROP,
+    event::BLOCK_DISPENSE_LOOT,
+    event::LOOT_GENERATE,
+    event::DRAGON_EGG_FORM,
+    event::PLAYER_ADVANCEMENT_CRITERION,
+    event::PLAYER_STATISTIC,
+    event::RECIPE_DISCOVER,
+];
+
+/// What becomes of a handler of `event` whose guest is busy for too long.
+pub fn late(event: *const EventHeader) -> Late {
+    // SAFETY: null or the host's record of the running event.
+    unsafe { event.as_ref() }.map_or(Late::Waits, |e| Late::Event(e.kind))
+}
+
+/// Whether an event may go on without a guest that is busy for too long: one of [`REPEATS`], or
+/// one that is cancelled then without harm.
+pub fn may_miss(kind: u32) -> bool {
+    REPEATS.contains(&kind)
+        || CANCELLABLE.contains(&kind)
+            && !WAITED_FOR.contains(&kind)
+            && !GUARDED_CANCELS.iter().any(|(k, ..)| *k == kind)
 }
 
 /// Whether a command's name is the layer's, with or without a namespace.
@@ -321,7 +388,39 @@ pub fn addresses(state: &State) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::own_command;
+    use super::{event, may_miss, own_command};
+
+    #[test]
+    fn only_events_that_can_do_without_the_plugin_miss_it() {
+        for kind in [
+            event::BLOCK_BREAK,
+            event::PLAYER_CHAT,
+            event::ENTITY_DAMAGE,
+            event::INVENTORY_CLICK,
+            event::PLAYER_DROP_ITEM,
+            event::TICK_END,
+        ] {
+            assert!(may_miss(kind), "{kind}");
+        }
+        for kind in [
+            // They cannot be cancelled, also where their record says so of another kind.
+            event::PLAYER_JOIN,
+            event::PLAYER_LEAVE,
+            event::ENTITY_DROPS,
+            event::INVENTORY_CLOSE,
+            event::WORLD_UNLOAD_FAILED,
+            event::ENTITY_PORTAL_EXIT,
+            // They would lose something, or are not the plugin's to refuse.
+            event::BLOCK_DROP,
+            event::ENTITY_SPAWN,
+            event::PLAYER_DEATH,
+            event::PLAYER_LOGIN,
+            event::SERVER_BACKUP_START,
+            event::FIRST_CUSTOM,
+        ] {
+            assert!(!may_miss(kind), "{kind}");
+        }
+    }
 
     #[test]
     fn the_layer_s_command_is_found_in_a_line() {

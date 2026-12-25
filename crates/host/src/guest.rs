@@ -14,12 +14,13 @@ use wasmtime::component::{ComponentNamedList, ComponentType, InstancePre, Lift, 
 use wasmtime::{Store, UpdateDeadline};
 use wasmtime_wasi::{FsPerms, WasiCtxBuilder};
 
-use crate::domain::{Hold, OwnerKey};
+use crate::domain::{Domain, Hold, OwnerKey};
 use crate::enter;
 use crate::folder::Folder;
 use crate::freed::Freed;
 use crate::glue::{Error, Exports};
 use crate::logpipe::GuestLog;
+use crate::patience::{Late, Patience};
 use crate::quota;
 use crate::rt::{Callback, Cx, Fail};
 use crate::server_wait::Wait;
@@ -327,6 +328,8 @@ pub struct Guest {
     warned: AtomicBool,
     /// [`Guest::tell_refused`] did.
     told_refused: AtomicBool,
+    /// [`Guest::tell_late`] did.
+    told_late: AtomicBool,
     stopped: AtomicBool,
     /// The capabilities the console already said it lacks.
     lacking: Mutex<Vec<&'static str>>,
@@ -343,6 +346,12 @@ pub struct Guest {
     log: Arc<GuestLog>,
     folder: Arc<Folder>,
     busy: Busy,
+    /// The domain of its main instance: a shared guest's only one, a per-owner guest's global one.
+    pub(crate) main: Arc<Domain>,
+    /// What the ticks waited for it while it was busy outside of them.
+    pub(crate) patience: Patience,
+    /// The epoch since which it waits for its tasks to end before it is removed; 0: it does not.
+    ending: AtomicU64,
     /// [`NO_PLAYER`] is among its flags.
     no_player: AtomicBool,
 }
@@ -401,6 +410,8 @@ impl Phase {
 /// How many milliseconds a guest may keep the server's ticks waiting beyond its share
 /// ([`Limits::load`]): without a pause it reaches that after 30 seconds at a share of 50 %.
 const BURST: f64 = 15_000.0;
+/// How many epochs a guest's removal waits for its background task: the longest one takes.
+const ENDING: u64 = 30_000 / crate::engine::EPOCH_MS;
 /// How long a tick waits for a callback on another thread until that counts, in milliseconds.
 pub const LONG_WAIT: u64 = 250;
 
@@ -508,6 +519,9 @@ impl Guest {
             log: Arc::new(log),
             folder: Arc::new(folder),
             busy: Busy::default(),
+            main: Domain::of_guest(),
+            patience: Patience::default(),
+            ending: AtomicU64::new(0),
             no_player: AtomicBool::new(false),
             child,
             status: AtomicU8::new(Status::Loading as u8),
@@ -520,6 +534,7 @@ impl Guest {
             results: Mutex::new(None),
             warned: AtomicBool::new(false),
             told_refused: AtomicBool::new(false),
+            told_late: AtomicBool::new(false),
             stopped: AtomicBool::new(false),
             lacking: Mutex::new(Vec::new()),
             shared: Mutex::default(),
@@ -867,8 +882,9 @@ impl Guest {
             .slot(OwnerKey::Global)
             .ok_or_else(|| Fail::new(status::DISABLED, "the plugin has no instance"))?;
         let hold = layer.hold_now(ctx);
-        let _held = enter::domains(layer, self, (hold, self.child()), &mut Wait::new(ctx))
-            .map_err(|_| enter::refused(self))?;
+        let who = (hold, self.child(), Late::Waits);
+        let _held = enter::domains(layer, self, who, &mut Wait::new(ctx))
+            .map_err(|why| enter::refused(self, why))?;
         let mut store = slot.store.lock().unwrap_or_else(PoisonError::into_inner);
         store.data_mut().template = template && self.per_owner();
         let r = self.run(
@@ -1135,13 +1151,46 @@ impl Guest {
         if self.told_refused.swap(true, Ordering::Relaxed) {
             return;
         }
-        let event = crate::glue::EVENT_NAMES.iter().find(|(_, k)| *k == kind);
         crate::native::warn(&format!(
             "{}: {} was cancelled: it was fired by what the plugin waits for in another event, so \
              the plugin could not decide it (said once)",
             self.id,
-            event.map_or("an event", |(name, _)| name)
+            crate::guard::event_name(kind)
         ));
+    }
+
+    /// Says once what it missed because a background task kept it busy for longer than ticks wait.
+    pub fn tell_late(&self, what: &str) {
+        if self.told_late.swap(true, Ordering::Relaxed) {
+            return;
+        }
+        crate::native::warn(&format!(
+            "{}: a background task keeps it busy, so {what}. While the task runs, nothing else in \
+             the plugin can; its author should let the task return instead of waiting in it (said \
+             once)",
+            self.id
+        ));
+    }
+
+    /// Lets it start no background task any more, since it is going to be removed; whether it
+    /// still runs outside the ticks. After the longest time such a call may take it no longer
+    /// counts.
+    pub fn end_tasks(&self) -> bool {
+        let now = crate::engine::epoch().max(1);
+        let since = match self
+            .ending
+            .compare_exchange(0, now, Ordering::AcqRel, Ordering::Acquire)
+        {
+            Ok(_) => now,
+            Err(since) => since,
+        };
+        self.main.is_others() && now.saturating_sub(since) <= ENDING
+    }
+
+    /// Whether [`Guest::end_tasks`] was called, not too long ago.
+    pub fn is_ending(&self) -> bool {
+        let since = self.ending.load(Ordering::Relaxed);
+        since != 0 && crate::engine::epoch().saturating_sub(since) <= ENDING
     }
 
     /// Counts `spent` epochs the server's ticks waited for it up to `now`; why it has to stop
@@ -1231,10 +1280,9 @@ impl Guest {
             return;
         };
         for (key, slot) in slots {
-            let domain = if self.per_owner() {
-                layer.domains.owner(key)
-            } else {
-                Arc::clone(&layer.domains.shared)
+            let domain = match key {
+                OwnerKey::World(_) => layer.domains.owner(key),
+                OwnerKey::Global => Arc::clone(&self.main),
             };
             let Ok(_held) = domain.lock(&mut Wait::new(ctx)) else {
                 // Its call waits for this thread; the instance goes when the call ends.
@@ -1263,12 +1311,14 @@ impl Guest {
         }
     }
 
-    /// How many handles the guest holds now.
+    /// How many handles the guest holds now; those of an instance that runs do not count.
     pub fn handles(&self) -> usize {
+        let main = self.main.try_lock();
         self.slots
             .read()
             .unwrap_or_else(PoisonError::into_inner)
             .iter()
+            .filter(|(key, _)| *key != OwnerKey::Global || main.is_some())
             .filter_map(|(_, s)| s.store.try_lock().ok().map(|st| st.data().handles.len()))
             .sum()
     }

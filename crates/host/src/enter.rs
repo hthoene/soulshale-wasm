@@ -1,5 +1,8 @@
 //! Entering a guest from a callback of the host: the domains the call needs, and the call on the
 //! thread that holds one of them when that thread waits for this one.
+//!
+//! A tick that waits for a guest which is busy outside the ticks does so before it takes the
+//! shared domain, so the other worlds' ticks go on into the other guests.
 
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
@@ -10,6 +13,7 @@ use soulshale_abi::{Ctx, PluginId, status};
 use crate::Layer;
 use crate::domain::{self, Domain, Guard, Held, Hold, OwnerKey};
 use crate::guest::{Entry, Guest, LONG_WAIT, Pays};
+use crate::patience::{self, Late};
 use crate::rt::{Callback, Fail};
 use crate::server_wait::{NoLock, Wait};
 
@@ -20,10 +24,10 @@ impl Guest {
         self: &Arc<Self>,
         cb: &Callback,
         field: usize,
-        ctx: Ctx,
+        (ctx, late): (Ctx, Late),
         f: impl FnOnce(&mut Entry<'_>, u32, u64) -> Result<R, Fail>,
     ) -> Result<R, Fail> {
-        self.enter_for(Pays::Itself, cb, field, ctx, f)
+        self.enter_for(Pays::Itself, cb, field, (ctx, late), f)
     }
 
     /// [`Guest::enter`] with the time counted for the guest that `pays`.
@@ -32,7 +36,7 @@ impl Guest {
         pays: Pays<'_>,
         cb: &Callback,
         field: usize,
-        ctx: Ctx,
+        (ctx, late): (Ctx, Late),
         f: impl FnOnce(&mut Entry<'_>, u32, u64) -> Result<R, Fail>,
     ) -> Result<R, Fail> {
         if !self.runs() {
@@ -44,6 +48,7 @@ impl Guest {
             });
         }
         let layer = crate::layer().ok_or_else(|| Fail::new(status::DISABLED, "no layer"))?;
+        let hold = layer.hold_now(ctx);
         let mut call = Call {
             layer,
             guest: self,
@@ -51,7 +56,8 @@ impl Guest {
             cb,
             field,
             ctx,
-            hold: layer.hold_now(ctx),
+            late,
+            hold,
             f: Some(f),
             result: None,
         };
@@ -73,6 +79,7 @@ struct Call<'a, F, R> {
     cb: &'a Callback,
     field: usize,
     ctx: Ctx,
+    late: Late,
     hold: Hold,
     /// The call; taken by the thread that makes it.
     f: Option<F>,
@@ -86,12 +93,12 @@ where
     /// Makes the call, on this thread or on the one that holds a domain it needs.
     fn run(&mut self) {
         let (layer, guest, ctx, hold) = (self.layer, self.guest, self.ctx, self.hold);
-        let payer = self.pays.child(guest);
+        let (payer, late) = (self.pays.child(guest), self.late);
         let mut there = || self.run_there();
         let held = domains(
             layer,
             guest,
-            (hold, payer),
+            (hold, payer, late),
             &mut Wait::for_call(ctx, &mut there),
         );
         match held {
@@ -105,7 +112,7 @@ where
                 guest.free_if_idle(guest.key(hold));
             }
             Err(NoLock::Ran) => {}
-            Err(NoLock::Refused) => self.result = Some(Err(refused(guest))),
+            Err(why) => self.result = Some(Err(refused(guest, why))),
         }
     }
 
@@ -113,9 +120,13 @@ where
     /// which is blocked meanwhile. False when the instance it needs runs there already.
     fn run_there(&mut self) -> bool {
         let guest = self.guest;
+        let key = guest.key(self.hold);
         // An instance runs only on the thread that holds its domain.
-        let here = guest.per_owner() || self.layer.domains.shared.is_mine();
-        if here && guest.is_running(guest.key(self.hold)) {
+        let here = match key {
+            OwnerKey::Global => guest.main.is_mine(),
+            OwnerKey::World(_) => self.layer.domains.owner(key).is_mine(),
+        };
+        if here && guest.is_running(key) {
             return false;
         }
         domain::on_behalf(self.hold, || self.run());
@@ -124,48 +135,55 @@ where
 }
 
 /// The failure of a call whose guest cannot run while the server waits for the call, or which must
-/// not wait for it (`NO_WAIT` of `soulshale.interop`). `BUSY`: the guest did nothing.
-pub fn refused(guest: &Guest) -> Fail {
+/// not wait for it (`NO_WAIT` of `soulshale.interop`), or which waited for too long
+/// ([`NoLock::Late`]). `BUSY`: the guest did nothing.
+pub fn refused(guest: &Guest, why: NoLock) -> Fail {
     guest.stats.refused.fetch_add(1, Ordering::Relaxed);
+    let late = why == NoLock::Late;
     Fail {
         refused: true,
+        late,
         ..Fail::new(
             interop_status::BUSY,
-            "the plugin is running, and what it waits for waits for this call",
+            if late {
+                "the plugin is busy with a background task"
+            } else {
+                "the plugin is running, and what it waits for waits for this call"
+            },
         )
     }
 }
 
 /// The domains of an entry, released on drop.
 pub struct Domains {
-    _shared: Option<Shared>,
+    _main: Option<Named>,
+    _shared: Option<Named>,
     _owner: Option<Held>,
 }
 
-/// The shared domain, held by one guest.
-struct Shared {
-    domain: Arc<Domain>,
+/// The shared domain or a guest's own, held for one guest.
+struct Named {
     /// The guest it is held for around this call (its child id).
     outer: u32,
-    _guard: Guard,
+    guard: Guard,
 }
 
-impl Drop for Shared {
+impl Drop for Named {
     fn drop(&mut self) {
-        self.domain.holder.store(self.outer, Ordering::Relaxed);
+        let holder = &self.guard.domain().holder;
+        holder.store(self.outer, Ordering::Relaxed);
     }
 }
 
-impl Shared {
-    /// Takes the shared domain for a call `payer` (a child id) answers for. The guest a tick
-    /// (`ticks`) waits for longer than [`LONG_WAIT`] has kept it waiting.
+impl Named {
+    /// Takes `domain` for a call `payer` (a child id) answers for. The guest a tick (`ticks`)
+    /// waits for longer than [`LONG_WAIT`] has kept it waiting.
     fn take(
         layer: &Layer,
-        payer: PluginId,
-        ticks: bool,
+        domain: &Arc<Domain>,
+        (payer, ticks): (PluginId, bool),
         wait: &mut Wait<'_>,
-    ) -> Result<Shared, NoLock> {
-        let domain = Arc::clone(&layer.domains.shared);
+    ) -> Result<Named, NoLock> {
         let before = crate::engine::epoch();
         let holder = domain.holder.load(Ordering::Relaxed);
         let guard = domain.lock(wait);
@@ -174,63 +192,111 @@ impl Shared {
         if ticks && waited * crate::engine::EPOCH_MS >= LONG_WAIT && holder != 0 {
             layer.kept_waiting(holder, waited, now);
         }
-        Ok(Shared::held(domain, guard?, payer))
+        Ok(Named::held(guard?, payer))
     }
 
-    fn held(domain: Arc<Domain>, guard: Guard, payer: PluginId) -> Shared {
-        let outer = domain.holder.swap(payer, Ordering::Relaxed);
-        Shared {
-            domain,
-            outer,
-            _guard: guard,
-        }
+    fn held(guard: Guard, payer: PluginId) -> Named {
+        let outer = guard.domain().holder.swap(payer, Ordering::Relaxed);
+        Named { outer, guard }
     }
 }
 
 /// The domains of an entry into the instance of `key`, if they are free now: this never waits.
 pub fn idle_domains(layer: &Layer, guest: &Guest, key: OwnerKey) -> Option<Domains> {
+    let main = key == OwnerKey::Global;
     let owner = match domain::current() {
         // The domain of another owner does not come after the ones this thread holds.
         Some(hold) if guest.per_owner() && guest.key(hold) != key => return None,
         Some(_) => None,
+        None if main => Some(Held::apart()),
         None => Some(layer.domains.try_enter(key)?),
     };
-    let shared = if guest.per_owner() {
-        None
+    let main = if main {
+        let guard = guest.main.try_lock()?;
+        Some(Named::held(guard, guest.child()))
     } else {
-        let domain = Arc::clone(&layer.domains.shared);
-        let guard = domain.try_lock()?;
-        Some(Shared::held(domain, guard, guest.child()))
+        None
     };
     Some(Domains {
-        _shared: shared,
+        _main: main,
+        _shared: None,
         _owner: owner,
     })
 }
 
+/// How often a tick lets go of the shared domain because a background thread was faster.
+const TRIES: u32 = 8;
+
 /// Takes the domains of an entry that holds `hold`: the owner's on the outermost entry of the
-/// thread, then the shared one for shared guests, held for the guest with the child id `payer`.
+/// thread, the shared one for shared guests in a tick, and the guest's own for its main instance,
+/// held for the guest with the child id `payer`. `late` says whether a wait for the guest ends.
 pub fn domains(
     layer: &Layer,
     guest: &Guest,
-    (hold, payer): (Hold, PluginId),
+    (hold, payer, late): (Hold, PluginId, Late),
     wait: &mut Wait<'_>,
 ) -> Result<Domains, NoLock> {
     if matches!(hold, Hold::Owner(OwnerKey::World(_))) {
         wait.in_tick();
     }
-    let owner = match domain::current() {
-        Some(_) => None,
-        None => Some(layer.domains.enter(hold, wait)?),
-    };
-    let shared = if guest.per_owner() {
-        None
+    let outermost = domain::current().is_none();
+    let owner = if outermost {
+        Some(layer.domains.enter(hold, wait)?)
     } else {
-        let ticks = wait.ticks();
-        Some(Shared::take(layer, payer, ticks, wait)?)
+        None
+    };
+    if guest.key(hold) != OwnerKey::Global {
+        // A world's instance runs under the world's domain alone.
+        return Ok(Domains {
+            _main: None,
+            _shared: None,
+            _owner: owner,
+        });
+    }
+    let shares = !guest.per_owner() && hold != Hold::Apart;
+    let mut tries = 0;
+    let (shared, main) = loop {
+        let shared = if shares {
+            let who = (payer, wait.ticks());
+            Some(Named::take(layer, &layer.domains.shared, who, wait)?)
+        } else {
+            None
+        };
+        if let Some(guard) = guest.main.try_lock() {
+            break (shared, Named::held(guard, payer));
+        }
+        tries += 1;
+        if shared.is_none() || !outermost || tries == TRIES {
+            break (shared, own(layer, guest, (payer, late), wait)?);
+        }
+        // Not with the shared domain: the other guests go on.
+        drop(shared);
+        drop(own(layer, guest, (payer, late), wait)?);
     };
     Ok(Domains {
+        _main: Some(main),
         _shared: shared,
         _owner: owner,
+    })
+}
+
+/// Waits for the domain of the guest's main instance. A tick waits only so long when the call may
+/// fail then; so does a call without a context, which may be a tick's.
+fn own(
+    layer: &Layer,
+    guest: &Guest,
+    (payer, late): (PluginId, Late),
+    wait: &mut Wait<'_>,
+) -> Result<Named, NoLock> {
+    let ticks = wait.ticks();
+    let who = (payer, ticks);
+    if !(ticks || wait.ctx().is_null()) || !late.may_fail() {
+        return Named::take(layer, &guest.main, who, wait);
+    }
+    patience::limited(&guest.main, &guest.patience, |limit| {
+        wait.limit = Some(limit);
+        let taken = Named::take(layer, &guest.main, who, wait);
+        wait.limit = None;
+        taken
     })
 }

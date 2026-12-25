@@ -12,6 +12,7 @@ use soulshale_wasm_manifest::CALL;
 
 use crate::glue::ApiSpec;
 use crate::guest::{Entry, Pays};
+use crate::patience::Late;
 use crate::rt::{self, Fail};
 
 /// Runs a guest's function from its trampoline: `user` stands for a [`rt::Callback`], `field` the
@@ -42,12 +43,13 @@ pub fn called(
     };
     let (mut ran, mut crashed) = (false, false);
     let ended = std::panic::catch_unwind(AssertUnwindSafe(|| {
-        cb.guest.enter_for(pays, &cb, field, ctx, |e, index, user| {
-            ran = true;
-            let ended = f(e, index, user);
-            crashed = e.crashed();
-            ended
-        })
+        cb.guest
+            .enter_for(pays, &cb, field, (ctx, Late::Fails), |e, index, user| {
+                ran = true;
+                let ended = f(e, index, user);
+                crashed = e.crashed();
+                ended
+            })
     }));
     let why = match ended {
         _ if crashed => return status::PANICKED,

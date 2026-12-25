@@ -499,6 +499,16 @@ impl Plugin for Hostile {
                 Ok(())
             })?;
         }
+        if mode == "waits" {
+            load.on::<event::PlayerChat>().handle(|_, _, e| {
+                report(&format!("chat {}", e.text()));
+                Ok(())
+            })?;
+            load.on::<event::PlayerJoin>().handle(|_, _, _| {
+                report("join");
+                Ok(())
+            })?;
+        }
         if mode == "corrupt" {
             // Points the record's name past its memory and cancels, so the record goes back:
             // reading the name traps this guest, and the event stays as it was.
@@ -625,6 +635,24 @@ impl Plugin for Hostile {
                     }
                     report("toggled 11000");
                     ctx.command(late_command("late"))
+                })?;
+            }
+            "waits" => {
+                scheduler::every(Owner::Background, 0, 1, |_| {
+                    report("waits");
+                    std::thread::sleep(std::time::Duration::from_millis(2500));
+                    report("woke");
+                    Ok(())
+                })?;
+                let data = Freed;
+                scheduler::run_on(Owner::Global, 0, move |_| {
+                    let _kept = &data;
+                    report("once");
+                    Ok(())
+                })?;
+                scheduler::every(Owner::Global, 0, 1, |_| {
+                    report("tick");
+                    Ok(())
                 })?;
             }
             "count" => {

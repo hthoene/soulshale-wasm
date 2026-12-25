@@ -1,8 +1,14 @@
-//! Domains: the locks guest calls run under (design §2.3). A shared guest runs in the shared
-//! domain `S`; a per-owner guest's instance runs in its owner's domain `O(w)`. A thread takes
-//! the domain of its callback's owner first (once, at its outermost guest call; nested calls
-//! reuse it, because host calls never cross owners), then `S`. With this one order there is no
-//! cycle between domains. Every domain is re-entrant on its thread. Debug builds check the order.
+//! Domains: the locks guest calls run under (design §2.3). Every guest has a domain `G` for its
+//! main instance (a shared guest's only one, a per-owner guest's global one); a per-owner guest's
+//! instance of a world runs in the world's domain `O(w)`. A tick takes the domain of its
+//! callback's owner first (once, at its outermost guest call; nested calls reuse it, because host
+//! calls never cross owners), then for shared guests the shared domain `S`, then `G`. `S` lets the
+//! ticks into shared guests one after another, so two of them never wait for each other's guest.
+//! Every domain is re-entrant on its thread. Debug builds check the order of `O` and `S`.
+//!
+//! A call outside the ticks ([`Hold::Apart`]: a background task) and all calls in it take only
+//! `G`, so a task that waits holds up nobody but its own guest. A tick that needs that guest waits
+//! only so long ([`crate::patience`]).
 //!
 //! A guest call holds its domains while it waits for the host: for another world, or for the lock
 //! of a serialized plugin. So a held domain is waited for through the server
@@ -37,6 +43,8 @@ pub enum Hold {
     Owner(OwnerKey),
     /// Every world's domain and the global one (an exclusive callback).
     Exclusive,
+    /// None: the call is outside the ticks (a background thread, a callback without a context).
+    Apart,
 }
 
 /// How long a background thread lets ticks go first.
@@ -107,9 +115,11 @@ pub struct Domain {
         not(debug_assertions),
         allow(dead_code, reason = "debug builds check the lock order")
     )]
-    rank: u64,
+    rank: Option<u64>,
     /// The thread that holds it (0: free).
     owner: AtomicU64,
+    /// The epoch its holder took it at.
+    since: AtomicU64,
     /// How often its holder took it; only the holder touches it.
     depth: AtomicU32,
     /// How many threads wait for it: the length of `queue`, read without its lock.
@@ -131,10 +141,11 @@ struct Queue {
 }
 
 impl Domain {
-    fn new(rank: u64) -> Domain {
+    fn new(rank: Option<u64>) -> Domain {
         Domain {
             rank,
             owner: AtomicU64::new(0),
+            since: AtomicU64::new(0),
             depth: AtomicU32::new(0),
             waiters: AtomicU32::new(0),
             queue: Mutex::default(),
@@ -142,6 +153,22 @@ impl Domain {
             holder: AtomicU32::new(0),
             waited: AtomicU64::new(0),
         }
+    }
+
+    /// The domain of a guest's main instance: it has no place in the lock order.
+    pub fn of_guest() -> Arc<Domain> {
+        Arc::new(Domain::new(None))
+    }
+
+    /// Whether another thread holds it now.
+    pub fn is_others(&self) -> bool {
+        let owner = self.owner.load(Ordering::Relaxed);
+        owner != 0 && owner != THREAD.with(|t| *t)
+    }
+
+    /// The epoch its holder took it at.
+    pub fn since(&self) -> u64 {
+        self.since.load(Ordering::Relaxed)
     }
 
     /// Whether this thread holds it.
@@ -203,7 +230,10 @@ impl Domain {
     /// The guard of this thread's first hold.
     fn taken(self: &Arc<Self>) -> Guard {
         #[cfg(debug_assertions)]
-        RANKS.with_borrow_mut(|r| r.push(self.rank));
+        if let Some(rank) = self.rank {
+            RANKS.with_borrow_mut(|r| r.push(rank));
+        }
+        self.since.store(crate::engine::epoch(), Ordering::Relaxed);
         self.depth.store(1, Ordering::Relaxed);
         Guard(Arc::clone(self))
     }
@@ -223,13 +253,14 @@ impl Domain {
             return Ok(Guard(Arc::clone(self)));
         }
         #[cfg(debug_assertions)]
-        RANKS.with_borrow(|r| {
-            assert!(
-                r.iter().all(|held| *held < self.rank),
-                "domain lock order violated: rank {} after {r:?}",
-                self.rank
-            );
-        });
+        if let Some(rank) = self.rank {
+            RANKS.with_borrow(|r| {
+                assert!(
+                    r.iter().all(|held| *held < rank),
+                    "domain lock order violated: rank {rank} after {r:?}"
+                );
+            });
+        }
         // Free and nobody waits: without a look at the clock or the context.
         let free = self.waiters.load(Ordering::SeqCst) == 0 && self.take_free(me);
         if !free {
@@ -268,26 +299,35 @@ impl Domain {
                 Try::Taken => return Ok(()),
                 // Outside the server's wait: only a release ends that one.
                 Try::NotYet => std::thread::sleep(LOOK),
+                Try::Held if wait.is_over(self) => return Err(NoLock::Late),
                 Try::Held => match server_wait::wait(self, me, wait) {
                     Some(Ok(true)) => return Ok(()),
                     Some(Ok(false)) => {}
                     Some(Err(e)) => return Err(e),
                     // A server before `soulshale.hosting` 1.4 cannot wait for it.
-                    None => self.sleep(),
+                    None => self.sleep(wait),
                 },
             }
         }
     }
 
-    /// Sleeps until the domain is free.
-    fn sleep(&self) {
+    /// Sleeps until the domain is free or the wait is over.
+    fn sleep(&self, wait: &Wait<'_>) {
         let mut queue = self.queue();
-        while self.owner.load(Ordering::SeqCst) != 0 {
+        while self.owner.load(Ordering::SeqCst) != 0 && !wait.is_over(self) {
             queue = self
                 .free
                 .wait(queue)
                 .unwrap_or_else(PoisonError::into_inner);
         }
+    }
+
+    /// Lets the threads that wait look again whether they wait for too long.
+    pub fn look(&self) {
+        // Its lock: a waiter that saw it held sleeps by now.
+        drop(self.queue());
+        self.free.notify_all();
+        server_wait::wake(self);
     }
 
     fn unlock(&self) {
@@ -296,10 +336,12 @@ impl Domain {
         }
         #[cfg(debug_assertions)]
         RANKS.with_borrow_mut(|r| {
-            if let Some(i) = r.iter().rposition(|x| *x == self.rank) {
+            if let Some(i) = r.iter().rposition(|x| Some(*x) == self.rank) {
                 r.remove(i);
             }
         });
+        // Until its next holder says so, nobody knows when it took it: a wait is not over then.
+        self.since.store(u64::MAX, Ordering::Relaxed);
         // Before it is free: a thread that finds it free must not find an old time.
         if self.waiters.load(Ordering::SeqCst) > 0 {
             self.queue().freed = Some(Instant::now());
@@ -323,6 +365,13 @@ pub struct Turn(Waiter);
 #[derive(Debug)]
 pub struct Guard(Arc<Domain>);
 
+impl Guard {
+    /// The domain it holds.
+    pub fn domain(&self) -> &Domain {
+        &self.0
+    }
+}
+
 impl Drop for Guard {
     fn drop(&mut self) {
         self.0.unlock();
@@ -333,8 +382,19 @@ impl Drop for Guard {
 /// drop.
 #[derive(Debug)]
 pub struct Held {
-    _first: Guard,
+    _first: Option<Guard>,
     _rest: Vec<Guard>,
+}
+
+impl Held {
+    /// None, for a call outside the ticks.
+    pub fn apart() -> Held {
+        CURRENT.with(|c| c.set(Some(Hold::Apart)));
+        Held {
+            _first: None,
+            _rest: Vec::new(),
+        }
+    }
 }
 
 impl Drop for Held {
@@ -356,8 +416,8 @@ impl Default for Domains {
     fn default() -> Self {
         Domains {
             worlds: RwLock::new(Vec::new()),
-            global: Arc::new(Domain::new(u64::MAX - 1)),
-            shared: Arc::new(Domain::new(u64::MAX)),
+            global: Arc::new(Domain::new(Some(u64::MAX - 1))),
+            shared: Arc::new(Domain::new(Some(u64::MAX))),
         }
     }
 }
@@ -380,7 +440,7 @@ impl Domains {
         let mut worlds = self.worlds.write().unwrap_or_else(PoisonError::into_inner);
         while worlds.len() <= i {
             let rank = worlds.len() as u64;
-            worlds.push(Arc::new(Domain::new(rank)));
+            worlds.push(Arc::new(Domain::new(Some(rank))));
         }
         Arc::clone(&worlds[i])
     }
@@ -388,8 +448,9 @@ impl Domains {
     /// Takes what an outermost call holds; a wait goes as `wait` says.
     pub fn enter(&self, hold: Hold, wait: &mut Wait<'_>) -> Result<Held, NoLock> {
         let held = match hold {
+            Hold::Apart => return Ok(Held::apart()),
             Hold::Owner(key) => Held {
-                _first: self.owner(key).lock(wait)?,
+                _first: Some(self.owner(key).lock(wait)?),
                 _rest: Vec::new(),
             },
             Hold::Exclusive => {
@@ -405,7 +466,7 @@ impl Domains {
                     .collect::<Result<_, _>>()?;
                 let global = self.global.lock(wait)?;
                 Held {
-                    _first: global,
+                    _first: Some(global),
                     _rest: rest,
                 }
             }
@@ -417,7 +478,7 @@ impl Domains {
     /// Takes an owner's domain as an outermost call does, if nobody holds it or waits for it.
     pub fn try_enter(&self, key: OwnerKey) -> Option<Held> {
         let held = Held {
-            _first: self.owner(key).try_lock()?,
+            _first: Some(self.owner(key).try_lock()?),
             _rest: Vec::new(),
         };
         CURRENT.with(|c| c.set(Some(Hold::Owner(key))));
@@ -463,7 +524,7 @@ mod tests {
 
     #[test]
     fn excludes_other_threads_and_reenters() {
-        let domain = Arc::new(Domain::new(0));
+        let domain = Domain::of_guest();
         // A read and a write that are not one atomic step: lost updates show a broken lock.
         let count = Arc::new(AtomicU64::new(0));
         let threads: Vec<_> = (0..4)
@@ -517,7 +578,7 @@ mod tests {
     #[test]
     fn a_tick_waits_for_the_running_turn_only() {
         const TURN: Duration = Duration::from_millis(4);
-        let domain = Arc::new(Domain::new(0));
+        let domain = Domain::of_guest();
         let (done, turns) = (Arc::new(AtomicU32::new(0)), Arc::new(AtomicU64::new(0)));
         let background: Vec<_> = (0..3)
             .map(|_| {
@@ -554,7 +615,7 @@ mod tests {
 
     #[test]
     fn ticks_do_not_starve_a_background_thread() {
-        let domain = Arc::new(Domain::new(0));
+        let domain = Domain::of_guest();
         let done = Arc::new(AtomicU32::new(0));
         let ticks: Vec<_> = (0..3)
             .map(|_| {
@@ -584,7 +645,7 @@ mod tests {
 
     #[test]
     fn a_waiter_that_does_not_take_its_turn_is_passed_over() {
-        let domain = Arc::new(Domain::new(0));
+        let domain = Domain::of_guest();
         let held = domain.try_lock().expect("it is free");
         // A tick that lends its world to somebody and does not look at the domain.
         domain.queue().waiting.push(waiter(true, Instant::now()));

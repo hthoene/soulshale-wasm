@@ -11,6 +11,7 @@ use soulshale_abi::hosting::{HostedLock, lock_wait};
 use soulshale_abi::{Bool, Ctx, status};
 
 use crate::domain::{Domain, Try, Turn};
+use crate::patience::Limit;
 
 /// How a thread waits for a domain.
 pub struct Wait<'a> {
@@ -21,6 +22,8 @@ pub struct Wait<'a> {
     /// Makes the call that needs the domain, on the thread that holds it. False when it cannot
     /// run there; then it did nothing.
     call: Option<&'a mut dyn FnMut() -> bool>,
+    /// How long it waits; none: until the domain is free.
+    pub limit: Option<Limit>,
 }
 
 impl<'a> Wait<'a> {
@@ -30,6 +33,7 @@ impl<'a> Wait<'a> {
             ctx,
             ticks: false,
             call: None,
+            limit: None,
         }
     }
 
@@ -39,6 +43,7 @@ impl<'a> Wait<'a> {
             ctx,
             ticks: false,
             call: Some(call),
+            limit: None,
         }
     }
 
@@ -50,6 +55,13 @@ impl<'a> Wait<'a> {
     /// Whether one of the server's ticks waits with it.
     pub fn ticks(&self) -> bool {
         self.ticks || crate::layer().is_some_and(|l| l.owns(self.ctx))
+    }
+
+    /// Whether it waited for `domain` for long enough.
+    pub fn is_over(&self, domain: &Domain) -> bool {
+        self.limit
+            .as_ref()
+            .is_some_and(|l| l.is_over(domain.since()))
     }
 
     /// The context of the callback.
@@ -65,6 +77,8 @@ pub enum NoLock {
     Ran,
     /// Its holder waits for this thread and cannot make the call.
     Refused,
+    /// The wait was over ([`Wait::limit`]).
+    Late,
 }
 
 /// The server's id of this thread; none on a server before 1.4.
@@ -90,8 +104,9 @@ unsafe extern "C" fn try_lock(user: *mut c_void) -> Bool {
     let user = unsafe { &mut *user.cast::<User<'_, '_>>() };
     let tried = user.domain.retry(user.turn);
     user.taken |= tried == Try::Taken;
-    // Free but another thread's turn ends the wait too: nobody would wake this one.
-    Bool::from(tried != Try::Held)
+    // Free but another thread's turn ends the wait too: nobody would wake this one. So does a
+    // wait that took too long, which `Domain::wait_as` finds out itself.
+    Bool::from(tried != Try::Held || user.wait.is_over(user.domain))
 }
 
 unsafe extern "C" fn call(user: *mut c_void) -> Bool {

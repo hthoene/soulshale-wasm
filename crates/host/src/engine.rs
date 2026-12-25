@@ -89,8 +89,9 @@ pub fn guest_added() -> Result<(), String> {
                         return;
                     }
                 }
-                EPOCH.fetch_add(1, Ordering::Relaxed);
+                let now = EPOCH.fetch_add(1, Ordering::Relaxed) + 1;
                 engine.increment_epoch();
+                crate::patience::tick(now);
             }
         });
     if let Err(e) = spawned {
