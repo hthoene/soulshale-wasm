@@ -33,7 +33,7 @@ public final class LifecycleApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:lifecycle/api@2.1.0", name = "data-dir")
+    @org.teavm.interop.Import(module = "soulshale:lifecycle/api@2.2.0", name = "data-dir")
     private static native void dataDir$(int p0);
 
     /**
@@ -60,7 +60,7 @@ public final class LifecycleApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:lifecycle/api@2.1.0", name = "plugins")
+    @org.teavm.interop.Import(module = "soulshale:lifecycle/api@2.2.0", name = "plugins")
     private static native void plugins$(int p0);
 
     /**
@@ -98,7 +98,7 @@ public final class LifecycleApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:lifecycle/api@2.1.0", name = "keep-awake")
+    @org.teavm.interop.Import(module = "soulshale:lifecycle/api@2.2.0", name = "keep-awake")
     private static native void keepAwake$(int p0, int p1);
 
     /**
@@ -120,6 +120,35 @@ public final class LifecycleApi {
                 soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
                 throw new soulshale.SoulshaleException(t7.code, t7.message);
             }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:lifecycle/api@2.2.0", name = "plugin-id")
+    private static native void pluginId$(int p0);
+
+    /**
+     * Since 1.2. The id of the plugin that calls, as its `plugin.toml` has it. For a library
+     * that names things after the plugin it is built into (`<plugin id>:<name>`). Stays the
+     * same while the server runs, and works in `load` too.
+     */
+    public static String pluginId() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            pluginId$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t8).getInt(), org.teavm.interop.Address.fromInt(t8 + 4).getInt());
         } finally {
             soulshale.internal.Canon.release(m);
         }

@@ -1860,3 +1860,38 @@ func soulshale:guest/later-fields/protection-fn-query-state func() -> result<u32
 func soulshale:guest/later-fields/protection-fn-query-entity-type func() -> result<u32, error>
 func soulshale:services/api/may-with-state func(query: protection-query, query-state: u32) -> result<bool, error>
 func soulshale:services/api/may-with-entity-type func(query: protection-query, query-state: u32, query-entity-type: u32) -> result<bool, error>
+func soulshale:guest/later-fields/player-block-event-spawn-cause func() -> result<u32, error>
+func soulshale:guest/later-fields/set-player-block-event-spawn-cause func(value: u32) -> result<_, error>
+func soulshale:guest/later-fields/player-block-event-spawn-forced func() -> result<bool, error>
+func soulshale:guest/later-fields/set-player-block-event-spawn-forced func(value: bool) -> result<_, error>
+func soulshale:guest/later-fields/player-block-event-spawn-notify func() -> result<bool, error>
+func soulshale:guest/later-fields/set-player-block-event-spawn-notify func(value: bool) -> result<_, error>
+func soulshale:guest/later-fields/player-block-event-spawn func() -> result<location-record, error>
+func soulshale:guest/later-fields/set-player-block-event-spawn func(value: location-record) -> result<_, error>
+func soulshale:guest/later-fields/player-block-event-spawn-message-out func() -> result<u32, error>
+func soulshale:guest/later-fields/portal-event-search-radius func() -> result<s32, error>
+func soulshale:guest/later-fields/set-portal-event-search-radius func(value: s32) -> result<_, error>
+func soulshale:guest/later-fields/portal-event-creation-radius func() -> result<s32, error>
+func soulshale:guest/later-fields/set-portal-event-creation-radius func(value: s32) -> result<_, error>
+func soulshale:guest/later-fields/portal-event-may-create func() -> result<bool, error>
+func soulshale:guest/later-fields/set-portal-event-may-create func(value: bool) -> result<_, error>
+func soulshale:guest/later-fields/craft-prepare-event-menu-type func() -> result<string, error>
+func soulshale:guest/later-fields/craft-event-menu-type func() -> result<string, error>
+func soulshale:guest/later-fields/item-move-event-item-out func() -> result<u32, error>
+func soulshale:guest/later-fields/crafter-craft-event-result-out func() -> result<u32, error>
+func soulshale:guest/later-fields/permissions-event-nodes func() -> result<list<string>, error>
+func soulshale:lifecycle/api/plugin-id func() -> result<string, error>
+record soulshale:data/block-state-facts-record first: u32, total: u32, light-opacity: list<u8>, map-rgb: list<u32>
+func soulshale:data/api/block-state-facts func(facts: block-state-facts-record) -> result<block-state-facts-record, error>
+func soulshale:data/api/upgrade-chunk func(dimension: string, generator: u32, nbt: list<u8>) -> result<list<u8>, error>
+func soulshale:commands/api/grant-many func(player: uuid, nodes: list<string>, value: bool, ticks: u32) -> result<u64, error>
+func soulshale:players/api/told-by-others func(viewer: uuid, entity: uuid) -> result<s32, error>
+func soulshale:players/api/compass-target func(player: uuid) -> result<location-record, error>
+func soulshale:players/api/set-compass-target func(player: uuid, to: location-record) -> result<_, error>
+func soulshale:players/api/reset-compass-target func(player: uuid) -> result<_, error>
+record soulshale:entities/active-effect effect: u32, duration-ticks: s32, amplifier: s32, flags: u32, hidden: u32
+func soulshale:entities/api/effects func(entity: uuid) -> result<list<active-effect>, error>
+func soulshale:blocks/api/update-neighbors func(world: world-handle, pos: block-pos, source: u32, skip: u32) -> result<_, error>
+func soulshale:blocks/api/neighbor-changed func(world: world-handle, pos: block-pos, source: u32, state: u32, moved: bool) -> result<_, error>
+func soulshale:chunks/api/set-persistent func(world: world-handle, x: s32, z: s32, persistent: bool) -> result<bool, error>
+func soulshale:chunks/api/entities-loaded func(world: world-handle, x: s32, z: s32) -> result<bool, error>

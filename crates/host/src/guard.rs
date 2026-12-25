@@ -78,6 +78,11 @@ pub fn foreign_node(cx: &Cx<'_>, node: &str) -> bool {
     namespace(first) != namespace(&cx.state.id)
 }
 
+/// Whether one of the nodes is a [`foreign_node`].
+pub fn foreign_nodes(cx: &Cx<'_>, nodes: &[String]) -> bool {
+    nodes.iter().any(|node| foreign_node(cx, node))
+}
+
 /// Whether a proxy in front of the server takes messages on `channel` as orders (send a player
 /// elsewhere, kick it).
 pub fn proxy_channel(_cx: &Cx<'_>, channel: &str) -> bool {

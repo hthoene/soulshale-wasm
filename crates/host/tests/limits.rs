@@ -13,7 +13,7 @@ mod common;
 use std::path::Path;
 
 use common::{chat, child, global, host, install, logged, results, wasm_command, world};
-use soulshale_abi::hosting::child_state;
+use soulshale_abi::hosting::{child_flag, child_state};
 
 fn mode(dir: &Path, id: &str, mode: &str) {
     std::fs::create_dir_all(dir.join(id)).unwrap();
@@ -43,8 +43,13 @@ fn guests_stay_within_their_limits() {
         m.cancel_on_crash = vec!["PLAYER_CHATS".to_owned()];
     });
     mode(&dir, "shop", "shop");
-    install(&dir, &wasm, "shop", &[], |_| {});
+    install(&dir, &wasm, "shop", &[], |m| m.separate_values = true);
     common::start();
+    // The wish for values per world reaches the server from the one that has it.
+    for (id, asks) in [("shop", true), ("disk", false)] {
+        let flags = child(id).unwrap().flags;
+        assert_eq!(flags & child_flag::SEPARATE_VALUES != 0, asks, "{id}");
+    }
 
     folder_and_log(&dir);
     failed_and_crashed(&dir);

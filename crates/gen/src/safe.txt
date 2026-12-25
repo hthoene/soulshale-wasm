@@ -16,16 +16,16 @@ soulshale.audio: provider_register provider_unregister target update voice_state
 soulshale.bedrock: player send_form
 soulshale.blocks: add_bee bell biome bone_meal can_survive data data_keys destroy
 soulshale.blocks: destroy_progress dispense drops entity_nbt entity_nbt_bytes face_sturdy get
-soulshale.blocks: get_box heights is_suffocating light
+soulshale.blocks: get_box heights is_suffocating light neighbor_changed
 soulshale.blocks: parse_state prop read_key release_bees remove_data ring_bell set set_biome
 soulshale.blocks: set_box set_data set_prop signal state_outline state_shape state_text state_type
-soulshale.blocks: stop_jukebox tick_block transform_states upgrade_state
+soulshale.blocks: stop_jukebox tick_block transform_states update_neighbors upgrade_state
 soulshale.bossbars: create entity_bar get info list remove set set_entity_bar set_entity_bar_name
 soulshale.bossbars: set_name show show_entity_bar
-soulshale.chunks: capture capture_nbt capture_read capture_queued force_loaded is_force_loaded light load
+soulshale.chunks: capture capture_nbt capture_read capture_queued entities_loaded force_loaded is_force_loaded light load
 soulshale.chunks: loaded on_disk packet_data read read_queued refresh release release_capture request
 soulshale.chunks: set_force_loaded
-soulshale.chunks: set_inhabited_time set_ticket state structures unload update_blocks
+soulshale.chunks: set_inhabited_time set_persistent set_ticket state structures unload update_blocks
 soulshale.client: animate bar_create bar_release bar_set bar_show block_damage board_create
 soulshale.client: board_display board_objective board_objective_remove board_release board_score
 soulshale.client: board_score_reset board_show board_team board_team_members board_team_remove
@@ -36,13 +36,13 @@ soulshale.client: show_experience show_health show_op_level show_screen tab_entr
 soulshale.client: tab_listed tab_remove
 soulshale.commands: add has_permission permission_state permissions_changed remove revoke server_commands storage
 soulshale.commands: storage_keys taken_commands update
-soulshale.data: attribute block_state_info block_type config_bool config_float config_int
+soulshale.data: attribute block_state_facts block_state_info block_type config_bool config_float config_int
 soulshale.data: config_load config_save config_set config_string config_toml data_pack_dir
 soulshale.data: data_packs entity_type game item_type key key_name registry_entries registry_entry
 soulshale.data: registry_tags server_rule tag_entries upgrade_biome upgrade_nbt
 soulshale.entities: add_effect add_modifier add_prepared_modifier add_transient_modifier all_into
 soulshale.entities: attribute by_network_id damage data data_keys
-soulshale.entities: discard_prepared dismount get get_many in_box in_box_into kind
+soulshale.entities: discard_prepared dismount effects get get_many in_box in_box_into kind
 soulshale.entities: location modifiers mount move_now name nbt nbt_bytes
 soulshale.entities: near passengers prepare_mob prepared_attribute prepared_data prepared_modifiers
 soulshale.entities: prepared_property remove_prepared_modifier
@@ -52,6 +52,7 @@ soulshale.entities: set_prepared_property set_prepared_slot set_velocity
 soulshale.entities: teleport teleport_with touch_attribute vehicle velocity viewers watch_removal
 soulshale.events: fire fire_voice fired_kinds has_handlers kind_of publish set_armed subscribe
 soulshale.events: take_stages unsubscribe
+soulshale.lifecycle: plugin_id
 soulshale.interop: answer apis call call_later find offer withdraw
 soulshale.inventories: anvil anvil_text broadcast_changes change_slot close_menu container_slot
 soulshale.inventories: container_version create_container give give_outcome holder_max_stack holder_size
@@ -73,15 +74,15 @@ soulshale.menu_targets: unlocks
 soulshale.network: connection_mods decode encode http_close http_write packet_id packet_name protocol_version
 soulshale.network: register_channel unsubscribe unsubscribe_http unsubscribe_transactions
 soulshale.players: advancement_done can_see chat clear_dialog click_callback client client_mods cooldown
-soulshale.players: delete_chat display_name find find_known hidden_by_default hidden_from info
+soulshale.players: compass_target delete_chat display_name find find_known hidden_by_default hidden_from info
 soulshale.players: item_use_hand known list_name load_data lookup_profile move_now move_to name
 soulshale.players: online open_book open_merchant open_sign play_sound play_times
 soulshale.players: pop_resource_pack position positions profile_properties push_resource_pack
-soulshale.players: records refresh request_respawn resend_inventory save_live send_action_bar
+soulshale.players: records refresh request_respawn reset_compass_target resend_inventory save_live send_action_bar
 soulshale.players: send_block_changes send_chat send_equipment send_message send_sign send_title
-soulshale.players: sent_chunks set_advancement set_cooldown set_display_name set_entity_hidden
+soulshale.players: sent_chunks set_advancement set_compass_target set_cooldown set_display_name set_entity_hidden
 soulshale.players: set_list_name set_list_order set_statistic set_tab_list show_dialog
-soulshale.players: spawn_particle spectator_target state statistic stop_sound
+soulshale.players: spawn_particle spectator_target state statistic stop_sound told_by_others
 soulshale.raids: heroes list raiders set_bad_omen
 soulshale.recipes: add clear craft craft_recipe discover discovered info list remove
 soulshale.scheduler: cancel current of_entity schedule
@@ -119,6 +120,7 @@ events: AdvancementEvent.message_out BlockBreakBlockEvent.drops_out BlockDropEve
 events: BrewEvent.results_out CommandMessageEvent.message_out DispenseEntityEvent.drops_out EditBookEvent.book_out
 events: EntityDropsEvent.drops_out EntityDyingEvent.drops_out GameRuleEvent.value_out
 events: HarvestBlockEvent.drops_out
+events: CrafterCraftEvent.result_out ItemMoveEvent.item_out PlayerBlockEvent.spawn_message_out
 events: ItemFrameChangeEvent.item_out KickEvent.reason_out LoginEvent.message_out
 events: LootEvent.drops_out MenuSelectEvent.key_out PlayerConfigureEvent.packs_out
 events: PlayerDeathEvent.message_out PlayerJoinEvent.message_out PlayerTextEvent.renderer_out
@@ -127,7 +129,10 @@ events: ServerListPingEvent.sample_out ServerListPingEvent.version_out ShearBloc
 events: StructuresLocateEvent.structures_out
 events: TabCompleteEvent.suggestions_out UnknownCommandEvent.message_out
 events: EnchantEvent.enchantments_out PlayerDeathEvent.drops_out PlayerDeathEvent.screen_message_out
-later: DispenseEvent.velocity
+later: DispenseEvent.velocity CraftEvent.menu_type CraftPrepareEvent.menu_type PermissionsEvent.nodes
+later: PlayerBlockEvent.spawn PlayerBlockEvent.spawn_cause PlayerBlockEvent.spawn_forced
+later: PlayerBlockEvent.spawn_notify PortalEvent.creation_radius PortalEvent.may_create
+later: PortalEvent.search_radius
 later: BlockChangeEvent.source BlockDropEvent.add BlockDropEvent.entities ClickEvent.action ClientInfo.handshake_host
 later: CompostEvent.levels CraftEvent.action CraftPrepareEvent.flags DensityInstance.key
 later: EntityDamageEvent.has_source EntityDamageEvent.source EntityDamageEvent.source_state

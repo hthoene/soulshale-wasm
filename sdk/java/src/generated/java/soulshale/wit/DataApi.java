@@ -27,6 +27,7 @@ package soulshale.wit;
  * - `block_state_flag::SIGNAL_SOURCE = 8`
  * - `block_state_flag::ANALOG_OUTPUT = 16`
  * - `block_state_flag::REDSTONE_CONDUCTOR = 32`
+ * - `map_rgb::NONE = 4294967295`
  * - `push_reaction::NORMAL = 0`
  * - `push_reaction::DESTROY = 1`
  * - `push_reaction::BLOCK = 2`
@@ -43,6 +44,10 @@ package soulshale.wit;
  * - `upgrade_kind::BLOCK_ENTITY = 1`
  * - `upgrade_kind::ITEM = 2`
  * - `upgrade_limits::MAX_NBT = 2097152`
+ * - `chunk_generator::NOISE = 0`
+ * - `chunk_generator::FLAT = 1`
+ * - `chunk_generator::DEBUG = 2`
+ * - `upgrade_chunk_limits::MAX_NBT = 4194304`
  * - `entity_type_flag::FIRE_IMMUNE = 1`
  * - `entity_type_flag::SUMMONABLE = 2`
  * - `entity_type_flag::FIXED_SIZE = 4`
@@ -96,6 +101,57 @@ public final class DataApi {
         }
     }
 
+    /**
+     * Static facts of consecutive block states (`block_state_facts`), one array per fact.
+     * Entry `i` of an array is about state `first + i`; an array is as long as the caller
+     * wants, and an empty one is skipped. Since 1.11. Later minors append arrays; the host
+     * fills those the caller's `size` covers.
+     */
+    public static final class BlockStateFactsRecord {
+        /**
+         * The state the arrays begin with.
+         */
+        public int first;
+        /**
+         * Set by the call: the number of block states. Their ids are 0 to `total - 1`.
+         */
+        public int total;
+        /**
+         * How much light the state takes, 0 to 15 (`getLightDampening`): 15 lets none
+         * through (stone), 1 is water and leaves, 0 air and glass. Light loses at least 1
+         * from block to block also where this is 0; only full sky light falls straight down
+         * through such states without a loss.
+         *
+         * For a state whose light depends on its shape (slabs, stairs, snow layers) this is
+         * only what light loses on its way through the open sides. The sides its shape
+         * closes let none through, which the number does not tell: a single slab is 0, a
+         * double slab 15.
+         */
+        public byte[] lightOpacity;
+        /**
+         * The colour of the state's map colour id (`BlockStateInfo::map_color`) as
+         * `0xRRGGBB`: the base colour, before a map shades it by height or water depth.
+         * `map_rgb::NONE` for a state without one.
+         */
+        public int[] mapRgb;
+
+        /** A record of zero values. */
+        public BlockStateFactsRecord() {
+        }
+
+        /** A record of these values. */
+        public BlockStateFactsRecord(int first, int total, byte[] lightOpacity, int[] mapRgb) {
+            this.first = first;
+            this.total = total;
+            this.lightOpacity = lightOpacity;
+            this.mapRgb = mapRgb;
+        }
+    }
+
+    /**
+     * Static facts of a block state (`block_state_info`), from Vanilla's block data. Since 1.1.
+     * It stays as it is; newer facts are in `BlockStateFacts`.
+     */
     public static final class BlockStateInfoRecord {
         /**
          * Flags from `block_state_flag`.
@@ -297,7 +353,6 @@ public final class DataApi {
     }
 
     /**
-     * Static facts of a block state (`block_state_info`), from Vanilla's block data. Since 1.1.
      * What the server is (`game`). Since 1.8.
      */
     public static final class GameInfo {
@@ -430,7 +485,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "config-load")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.11.0", name = "config-load")
     private static native void configLoad$(int p0, int p1, int p2);
 
     /**
@@ -458,7 +513,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "config-string")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.11.0", name = "config-string")
     private static native void configString$(int p0, int p1, int p2);
 
     /**
@@ -487,7 +542,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "config-int")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.11.0", name = "config-int")
     private static native void configInt$(int p0, int p1, int p2);
 
     /**
@@ -516,7 +571,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "config-float")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.11.0", name = "config-float")
     private static native void configFloat$(int p0, int p1, int p2);
 
     /**
@@ -545,7 +600,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "config-bool")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.11.0", name = "config-bool")
     private static native void configBool$(int p0, int p1, int p2);
 
     /**
@@ -574,7 +629,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "config-toml")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.11.0", name = "config-toml")
     private static native void configToml$(int p0, int p1, int p2);
 
     /**
@@ -603,7 +658,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "config-set")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.11.0", name = "config-set")
     private static native void configSet$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -632,7 +687,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "config-save")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.11.0", name = "config-save")
     private static native void configSave$(int p0);
 
     /**
@@ -657,7 +712,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "server-rule")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.11.0", name = "server-rule")
     private static native void serverRule$(int p0, int p1, int p2);
 
     /**
@@ -688,7 +743,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "key")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.11.0", name = "key")
     private static native void key$(int p0, int p1, int p2);
 
     /**
@@ -719,7 +774,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "key-name")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.11.0", name = "key-name")
     private static native void keyName$(int p0, int p1);
 
     /**
@@ -746,7 +801,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "registry-entries")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.11.0", name = "registry-entries")
     private static native void registryEntries$(int p0, int p1, int p2);
 
     /**
@@ -783,7 +838,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "registry-entry")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.11.0", name = "registry-entry")
     private static native void registryEntry$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -832,7 +887,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "registry-tags")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.11.0", name = "registry-tags")
     private static native void registryTags$(int p0, int p1, int p2);
 
     /**
@@ -869,7 +924,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "tag-entries")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.11.0", name = "tag-entries")
     private static native void tagEntries$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -908,7 +963,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "data-pack-dir")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.11.0", name = "data-pack-dir")
     private static native void dataPackDir$(int p0);
 
     /**
@@ -935,7 +990,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "data-packs")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.11.0", name = "data-packs")
     private static native void dataPacks$(int p0);
 
     /**
@@ -970,7 +1025,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "block-type")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.11.0", name = "block-type")
     private static native void blockType$(int p0, int p1);
 
     /**
@@ -1016,7 +1071,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "item-type")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.11.0", name = "item-type")
     private static native void itemType$(int p0, int p1);
 
     /**
@@ -1056,7 +1111,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "block-state-info")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.11.0", name = "block-state-info")
     private static native void blockStateInfo$(int p0, int p1);
 
     /**
@@ -1109,7 +1164,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "entity-type")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.11.0", name = "entity-type")
     private static native void entityType$(int p0, int p1);
 
     /**
@@ -1148,7 +1203,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "attribute")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.11.0", name = "attribute")
     private static native void attribute$(int p0, int p1);
 
     /**
@@ -1185,7 +1240,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "modify-registry")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.11.0", name = "modify-registry")
     private static native void modifyRegistry$(int p0, int p1, int p2, int p3, int p4, int p5, long p6, int p7);
 
     /**
@@ -1221,7 +1276,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "game")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.11.0", name = "game")
     private static native void game$(int p0);
 
     /**
@@ -1266,7 +1321,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "upgrade-nbt")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.11.0", name = "upgrade-nbt")
     private static native void upgradeNbt$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -1317,7 +1372,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.10.0", name = "upgrade-biome")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.11.0", name = "upgrade-biome")
     private static native void upgradeBiome$(int p0, int p1, int p2, int p3);
 
     /**
@@ -1344,6 +1399,129 @@ public final class DataApi {
             }
             int t10 = t3 + 4;
             return soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t10).getInt(), org.teavm.interop.Address.fromInt(t10 + 4).getInt());
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.11.0", name = "block-state-facts")
+    private static native void blockStateFacts$(int p0, int p1, int p2, int p3, int p4, int p5, int p6);
+
+    /**
+     * Since 1.11. Static facts of many block states in one call: how much light each takes
+     * and the RGB value of its map colour (`BlockStateFacts`). They never change while the
+     * server runs, so read all states once: a call with empty arrays answers `total`, a
+     * second one fills arrays of that length from state 0. `status::INVALID_ARGUMENT` when
+     * an array reaches past the last state, or for a record shorter than that of 1.11;
+     * nothing is written then.
+     * Also in `load`.
+     */
+    public static soulshale.wit.DataApi.BlockStateFactsRecord blockStateFacts(soulshale.wit.DataApi.BlockStateFactsRecord facts) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.bytes(facts.lightOpacity);
+            int t2 = soulshale.internal.Canon.length;
+            int[] t4 = facts.mapRgb;
+            int t5 = t4 == null ? 0 : t4.length;
+            int t3 = soulshale.internal.Canon.alloc(t5 * 4, 4);
+            for (int t6 = 0; t6 < t5; t6++) {
+                int t7 = t4[t6];
+                int t8 = t3 + t6 * 4;
+                org.teavm.interop.Address.fromInt(t8).putInt(t7);
+            }
+            soulshale.internal.Canon.length = t5;
+            int t9 = soulshale.internal.Canon.length;
+            int t10 = soulshale.internal.Canon.alloc(28, 4);
+            blockStateFacts$(facts.first, facts.total, t1, t2, t3, t9, t10);
+            if (org.teavm.interop.Address.fromInt(t10).getByte() != 0) {
+                int t11 = t10 + 4;
+                int t12 = t11 + 0;
+                int t13 = org.teavm.interop.Address.fromInt(t12).getInt();
+                int t14 = t11 + 4;
+                String t15 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t14).getInt(), org.teavm.interop.Address.fromInt(t14 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t16 = new soulshale.wit.CoreTypes.Error(t13, t15);
+                throw new soulshale.SoulshaleException(t16.code, t16.message);
+            }
+            int t17 = t10 + 4;
+            int t18 = t17 + 0;
+            int t19 = org.teavm.interop.Address.fromInt(t18).getInt();
+            int t20 = t17 + 4;
+            int t21 = org.teavm.interop.Address.fromInt(t20).getInt();
+            int t22 = t17 + 8;
+            byte[] t23 = soulshale.internal.Canon.liftBytes(org.teavm.interop.Address.fromInt(t22).getInt(), org.teavm.interop.Address.fromInt(t22 + 4).getInt());
+            int t24 = t17 + 16;
+            int t25 = org.teavm.interop.Address.fromInt(t24).getInt();
+            int t26 = soulshale.internal.Canon.count(org.teavm.interop.Address.fromInt(t24 + 4).getInt());
+            int[] t27 = new int[t26];
+            for (int t28 = 0; t28 < t26; t28++) {
+                int t29 = t25 + t28 * 4;
+                t27[t28] = org.teavm.interop.Address.fromInt(t29).getInt();
+            }
+            int[] t30 = t27;
+            return new soulshale.wit.DataApi.BlockStateFactsRecord(t19, t21, t23, t30);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.11.0", name = "upgrade-chunk")
+    private static native void upgradeChunk$(int p0, int p1, int p2, int p3, int p4, int p5);
+
+    /**
+     * Since 1.11. A chunk record of an older data version (as in `region/` files) in this
+     * server's format, for chunk data a plugin already has, such as its own backups or
+     * schematics; not a way to convert worlds, which the server does itself. The version is
+     * the record's `DataVersion`. `dimension` is the name of the dimension the chunk is of
+     * (`minecraft:overworld`), `generator` the kind of its generator from
+     * `chunk_generator`: some fixes depend on them. `nbt` and the result are binary NBT
+     * (an uncompressed compound with an empty name); the result can be several times as
+     * large as `nbt` (35 MiB from 4 MiB). A chunk of the server's own version is checked
+     * like any other and comes back as it was. Data in, data out: nothing enters a world.
+     *
+     * OK means that every fix the server knows was applied, not that it knows everything
+     * in the chunk: unknown blocks, entities and fields, e.g. of mods, come back unchanged,
+     * although the server refuses to load a world with such a chunk. Not in the result:
+     * structures that worlds from before 1.13 keep in `data/`, and entities from 1.17 and
+     * points of interest from 1.14 on, which are records of their own. The shapes of panes,
+     * fences, wires, stairs and double chests from before 1.13 depend on their neighbours;
+     * the result lists their places in `UpgradeData`.
+     *
+     * `status::UNSUPPORTED`: an unknown generator, or a `DataVersion` that is missing,
+     * below 1139 (Minecraft 1.12) or above the server's. `status::INVALID_ARGUMENT`: no
+     * NBT, no chunk position (`xPos`, `zPos`), no valid dimension name, or a chunk that
+     * does not have the form of its version; the message says where and why.
+     * `status::LIMIT`: more than `upgrade_chunk_limits::MAX_NBT` bytes, more than 64 MiB
+     * in memory (estimated as Vanilla does), or nested deeper than 512 levels; also for the
+     * result's depth, and when the copies some fixes leave behind take more than 8 MiB or
+     * what old ticks, sections and carving masks become more than 32 MiB.
+     * `status::ERROR`: the system starts no thread for a deeply nested chunk now; try
+     * again later. Keep the original on every error.
+     *
+     * The caller waits until it is done: up to about 10 seconds and 350 MiB of memory for the
+     * worst chunks within the limits, longer on a slow or busy machine, and several calls at
+     * once add up. Call it in a background task only, one at a time unless the chunks are
+     * known to be small. Any thread; also in `load`.
+     */
+    public static byte[] upgradeChunk(String dimension, int generator, byte[] nbt) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.string(dimension);
+            int t2 = soulshale.internal.Canon.length;
+            int t3 = soulshale.internal.Canon.bytes(nbt);
+            int t4 = soulshale.internal.Canon.length;
+            int t5 = soulshale.internal.Canon.alloc(16, 4);
+            upgradeChunk$(t1, t2, generator, t3, t4, t5);
+            if (org.teavm.interop.Address.fromInt(t5).getByte() != 0) {
+                int t6 = t5 + 4;
+                int t7 = t6 + 0;
+                int t8 = org.teavm.interop.Address.fromInt(t7).getInt();
+                int t9 = t6 + 4;
+                String t10 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t9).getInt(), org.teavm.interop.Address.fromInt(t9 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t11 = new soulshale.wit.CoreTypes.Error(t8, t10);
+                throw new soulshale.SoulshaleException(t11.code, t11.message);
+            }
+            int t12 = t5 + 4;
+            return soulshale.internal.Canon.liftBytes(org.teavm.interop.Address.fromInt(t12).getInt(), org.teavm.interop.Address.fromInt(t12 + 4).getInt());
         } finally {
             soulshale.internal.Canon.release(m);
         }

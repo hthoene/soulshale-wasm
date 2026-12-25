@@ -88,6 +88,7 @@ plugin:
 | `trim.manage` | Removing chunks from a world and putting them back |
 | `trim.delete` | Removing chosen chunks from a world whatever they hold, also what players built. The plugin can put them back with `trim.manage` until their backup is deleted |
 | `data.registries` | Changing registries |
+| `data.upgrade` | Converting chunks of older Minecraft versions (`upgrade_chunk`). One large chunk can keep the server waiting for up to 10 seconds and take 350 MiB of its memory |
 | `players.kick`, `players.transfer` | Kicking players, sending them to another server |
 | `players.profile` | Changing a player's profile |
 | `players.addresses` | Reading players' IP addresses; without it they are empty |
@@ -672,9 +673,9 @@ as bytes ([the format](https://github.com/hthoene/soulshale/blob/dev/docs/plugin
 ### The manifest
 
 Rust plugins built with `soulshale-wasm build` need no `wasm-plugin.toml`: id, name, version,
-authors, description and website come from `plugin.toml`. Add the file only for what is special to
-the WebAssembly plugin (`permissions`, `memory`, `deadline`, `threading`, `cancel-on-crash`), with
-just those lines; what it sets wins over `plugin.toml`.
+authors, description, website and `separate-values` come from `plugin.toml`. Add the file only for
+what is special to the WebAssembly plugin (`permissions`, `memory`, `deadline`, `threading`,
+`cancel-on-crash`), with just those lines; what it sets wins over `plugin.toml`.
 
 `soulshale-wasm pack` writes the manifest into the component and prints the capabilities it
 requests. Without a `permissions` list it requests every safe capability of the interfaces
@@ -693,7 +694,14 @@ memory = 128              # MiB it needs (optional)
 deadline = 100            # ms, the hard deadline of its tick callbacks (optional)
 threading = "per-owner"   # optional, see below
 cancel-on-crash = ["PLAYER_CHAT"]   # events that stay cancelled while it is crashed (optional)
+separate-values = true    # each world needs its own game rules, weather, time, difficulty (optional)
 ```
+
+`separate-values` counts only while the server's setting `worlds.separate-values` is `"auto"`, and
+from the next start on when the plugin was added to a running server
+([Game rules, weather, time and difficulty](https://github.com/hthoene/soulshale/blob/dev/docs/worlds.md#game-rules-weather-time-and-difficulty)).
+`world_flag::SEPARATE_VALUES` in `worlds.info` tells the plugin which mode is in force. It needs a server
+with `soulshale.hosting` 1.7; on an older one the console says which setting to change.
 
 `pack` and `build` warn about a key that is none of these and not `api`, such as a misspelled one;
 it does nothing.
@@ -722,6 +730,10 @@ gives the pattern for them. The `hello` example answers `/hello` this way.
 
 ### What differs from a native plugin
 
+- **`upgrade_chunk`** needs the capability `data.upgrade`. While it runs, no other callback of the plugin
+  runs, and the server's ticks may wait for it, also when a background task calls it. So convert
+  many or large chunks in `load` (60 seconds in all), or one at a time with pauses. The chunk and the result (up to 35 MiB)
+  must fit into the plugin's memory.
 - **Files:** the plugin sees only its own folder, as `/data`. `lifecycle.data_dir` answers
   `/data`. There is no network.
 - **Contexts** are valid only in the callback that received them; using one later answers

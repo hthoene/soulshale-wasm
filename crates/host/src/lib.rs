@@ -22,7 +22,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, PoisonError, RwLock, Weak};
 use std::time::{Duration, Instant};
 
-use soulshale_abi::hosting::{ChildPlugin, ChildRights, Hosting, child_state};
+use soulshale_abi::hosting::{ChildPlugin, ChildRights, Hosting, child_flag, child_state};
 use soulshale_abi::scheduler::{Scheduler, TaskFn, TaskSpec};
 use soulshale_abi::{
     ABI_MAJOR, ABI_MINOR, Bytes, Ctx, DropFn, HostRoot, Items, Owner, PluginId, PluginInfo, Status,
@@ -135,6 +135,8 @@ pub struct Layer {
     rights: Option<&'static Hosting>,
     /// The server knows rights for a single API; not before `soulshale.hosting` 1.6.
     api_rights: bool,
+    /// The server takes a child's wish for values per world; not before `soulshale.hosting` 1.7.
+    asks_for_values: bool,
     scheduler: &'static Scheduler,
     /// `plugins/wasm/`.
     pub dir: PathBuf,
@@ -575,6 +577,18 @@ impl Layer {
         let info = guest.create().map_err(|f| f.message)?;
         let m = &guest.manifest;
         let authors = m.authors.join(", ");
+        let mut flags = info.flags & CHILD_FLAGS;
+        if m.separate_values {
+            flags |= child_flag::SEPARATE_VALUES;
+            if !self.asks_for_values {
+                native::warn(&format!(
+                    "{}: it expects each world to have its own game rules, weather, time and \
+                     difficulty, and this server does not take the wish of a WebAssembly plugin: \
+                     set `separate-values = true` under [worlds] in soulshale.toml",
+                    m.id
+                ));
+            }
+        }
         let spec = ChildPlugin {
             size: soulshale_abi::size_of::<ChildPlugin>(),
             id: Str::new(&m.id),
@@ -584,7 +598,7 @@ impl Layer {
             authors: Str::new(&authors),
             website: Str::new(&m.website),
             group: Str::new("WASM"),
-            flags: info.flags & CHILD_FLAGS,
+            flags,
             sha256: Str::new(&guest.sha256),
         };
         let mut child: PluginId = 0;
@@ -1089,7 +1103,9 @@ fn init(root: &'static HostRoot, plugin: PluginId) -> Result<&'static Layer, Str
     // SAFETY: as above.
     let rights = unsafe { native::interface::<Hosting>(root, plugin, "soulshale.hosting", 5) };
     // SAFETY: as above.
-    let newest = unsafe { native::interface::<Hosting>(root, plugin, "soulshale.hosting", 6) };
+    let api_rights = unsafe { native::interface::<Hosting>(root, plugin, "soulshale.hosting", 6) };
+    // SAFETY: as above.
+    let newest = unsafe { native::interface::<Hosting>(root, plugin, "soulshale.hosting", 7) };
     // SAFETY: as above.
     let scheduler =
         unsafe { native::interface::<Scheduler>(root, plugin, "soulshale.scheduler", 0) }
@@ -1113,7 +1129,8 @@ fn init(root: &'static HostRoot, plugin: PluginId) -> Result<&'static Layer, Str
         hosting,
         locks,
         rights,
-        api_rights: newest.is_some(),
+        api_rights: api_rights.is_some(),
+        asks_for_values: newest.is_some(),
         scheduler,
         dir,
         domains: Domains::default(),
