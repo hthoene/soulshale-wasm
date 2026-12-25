@@ -3,57 +3,20 @@
 //! starts again from its file; `/wasm enable` of it goes through the server.
 
 #![allow(
-    unsafe_code,
     clippy::unwrap_used,
     clippy::expect_used,
-    reason = "a test: a failed step fails it, and it asks through a C ABI"
+    reason = "a test: a failed step fails it"
 )]
 
 mod common;
 
+use common::switches::{DISABLE, ENABLE, ask};
 use common::{child, global, host, install, logged, run_until, wasm_command};
-use soulshale_abi::commands::Sender;
 use soulshale_abi::hosting::child_state;
-use soulshale_abi::{Status, Str, status};
 
-const ENABLE: u32 = 1;
-const DISABLE: u32 = 2;
 /// The numbers of `/wasm enable` and `/wasm disable`.
 const WASM_ENABLE: u32 = 5;
 const WASM_DISABLE: u32 = 6;
-
-#[repr(C)]
-struct Table {
-    size: u32,
-    run: unsafe extern "C" fn(request: *const Request) -> Status,
-}
-
-#[repr(C)]
-struct Request {
-    size: u32,
-    op: u32,
-    name: Str,
-    sender: *const Sender,
-}
-
-/// Asks the layer as the server does, for the console.
-fn ask(op: u32, id: &str) {
-    let services = host().services.clone();
-    let service = services
-        .iter()
-        .find(|s| s.0 == "soulshale.child-manager")
-        .expect("the layer offers the service");
-    // SAFETY: the layer's static table of this layout.
-    let table = unsafe { &*(service.1 as *const Table) };
-    let request = Request {
-        size: soulshale_abi::size_of::<Request>(),
-        op,
-        name: Str::new(id),
-        sender: core::ptr::null(),
-    };
-    // SAFETY: the record lives for the call.
-    assert_eq!(unsafe { (table.run)(&raw const request) }, status::OK);
-}
 
 fn runs(id: &str) -> bool {
     child(id).is_some_and(|c| !c.removed && c.state == child_state::ENABLED)

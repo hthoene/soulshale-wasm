@@ -40,12 +40,7 @@ impl Guest {
         f: impl FnOnce(&mut Entry<'_>, u32, u64) -> Result<R, Fail>,
     ) -> Result<R, Fail> {
         if !self.runs() {
-            // The server still calls a crashed guest whose events stay cancelled.
-            return Err(if self.guards() {
-                Fail::skipped("the plugin is disabled")
-            } else {
-                Fail::new(status::DISABLED, "the plugin is disabled")
-            });
+            return Err(self.disabled());
         }
         let layer = crate::layer().ok_or_else(|| Fail::new(status::DISABLED, "no layer"))?;
         let hold = layer.hold_now(ctx);

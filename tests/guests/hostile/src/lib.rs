@@ -509,6 +509,13 @@ impl Plugin for Hostile {
                 Ok(())
             })?;
         }
+        if mode == "ends" {
+            load.on::<event::PlayerChat>().handle(|_, _, e| {
+                report(&format!("chat {}", e.text()));
+                std::thread::sleep(std::time::Duration::from_millis(300));
+                Ok(())
+            })?;
+        }
         if mode == "corrupt" {
             // Points the record's name past its memory and cancels, so the record goes back:
             // reading the name traps this guest, and the event stays as it was.
@@ -668,6 +675,9 @@ impl Plugin for Hostile {
 
     fn disable(&mut self, _ctx: &Ctx<'_>) -> Result<()> {
         report(&format!("disable {}", self.mode));
+        while self.mode == "ends" && !std::path::Path::new("/data/go").exists() {
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
         Ok(())
     }
 }
