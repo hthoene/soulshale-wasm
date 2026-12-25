@@ -3263,6 +3263,66 @@ public final class GuestLaterFields {
         }
     }
 
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "protection-fn-query-state")
+    private static native void protectionFnQueryState$(int p0);
+
+    /**
+     * `state` of `query` in the running `protection-fn`.
+     * Since 1.3. The block that is used or broken, or the one to be placed, as the
+     * caller names it. `block_state::NONE` when it does not: the kind is unknown.
+     * Callers may also leave 0 (air) for that; providers always get `NONE`.
+     */
+    public static int protectionFnQueryState() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            protectionFnQueryState$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return org.teavm.interop.Address.fromInt(t8).getInt();
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "protection-fn-query-entity-type")
+    private static native void protectionFnQueryEntityType$(int p0);
+
+    /**
+     * `entity_type` of `query` in the running `protection-fn`.
+     * Since 1.3. The type of the entity that is hit or used (in `target`, when the
+     * caller knows which one it is); 0 when the caller does not name it: the kind is
+     * unknown.
+     */
+    public static int protectionFnQueryEntityType() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            protectionFnQueryEntityType$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return org.teavm.interop.Address.fromInt(t8).getInt();
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
     @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "suggest-fn-request-show-all")
     private static native void suggestFnRequestShowAll$(int p0);
 

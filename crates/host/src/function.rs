@@ -76,15 +76,19 @@ pub fn called(
     }
 }
 
-/// The capabilities to call the plugins that offer functions now.
+/// The capabilities to call the plugins that offer functions now, and each of their APIs.
 pub fn callable(layer: &crate::Layer) -> Vec<String> {
     unsafe extern "C" fn push(state: *mut c_void, api: *const ApiInfo) {
         // SAFETY: `state` is the list below; the host's record is valid during the push.
         if let (Some(out), Ok(api)) =
             unsafe { (state.cast::<Vec<String>>().as_mut(), rt::deref(api)) }
         {
-            // SAFETY: a string of the record.
-            out.push(format!("{CALL}{}", unsafe { rt::string(api.plugin) }));
+            // SAFETY: strings of the record.
+            let (plugin, name) = unsafe { (rt::string(api.plugin), rt::string(api.name)) };
+            if name != plugin {
+                out.push(format!("{CALL}{name}"));
+            }
+            out.push(format!("{CALL}{plugin}"));
         }
     }
     let mut out: Vec<String> = Vec::new();

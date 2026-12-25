@@ -144,6 +144,7 @@ later: PotionSplashEvent.hit PotionSplashEvent.pos PotionSplashEvent.state Potio
 later: ServerCommand.owner ServerListPingEvent.handshake_host SmeltEvent.recipe
 later: GoalInfo.number InteractEntityEvent.will_attack ItemMoveEvent.entity ItemMoveEvent.from_entity
 later: ItemMoveEvent.to_entity KickEvent.cause MenuSpec.placeless PortalCreateEvent.kind
+later: ProtectionQuery.entity_type ProtectionQuery.state
 later: SpawnLocationEvent.not_loaded SpawnLocationEvent.saved_dimension SuggestRequest.show_all
 later: TntPrimeEvent.cube TntPrimeEvent.direct TntPrimeEvent.fuse
 later: TransformEvent.lightning TransformEvent.thrower

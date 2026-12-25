@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use soulshale_wasm_manifest::{Manifest, called_plugin, dangerous, known};
+use soulshale_wasm_manifest::{Manifest, called, dangerous, includes, known};
 use toml_edit::{Array, DocumentMut, Item, Table, value};
 
 use crate::guest::Limits;
@@ -131,13 +131,13 @@ impl Perms {
     /// Whether `capability` is granted to `id`.
     pub fn granted(&self, id: &str, capability: &str) -> bool {
         (self.auto_safe() && !dangerous(capability))
-            || self.listed(id).iter().any(|c| c == capability)
+            || self.listed(id).iter().any(|c| includes(c, capability))
     }
 
     /// The dangerous capabilities of a running guest with the capabilities `has`: those, but the
     /// functions of other plugins it may call are the ones the operator lists now.
     pub fn rights(&self, id: &str, has: &[String]) -> Vec<String> {
-        let calls = |c: &&String| called_plugin(c).is_some();
+        let calls = |c: &&String| called(c).is_some();
         let listed = self.listed(id);
         let mut rights: Vec<String> = has
             .iter()
@@ -318,6 +318,26 @@ mod tests {
         Perms {
             path: PathBuf::from("permissions.toml"),
             doc: text.parse().expect("valid TOML"),
+        }
+    }
+
+    #[test]
+    fn the_right_for_a_plugin_includes_its_apis_and_not_the_other_way() {
+        let wide = perms("[grants]\ngui = [\"plugins.call.shop\"]");
+        let narrow = perms("[grants]\ngui = [\"plugins.call.shop:read\"]");
+        for (perms, right, granted) in [
+            (&wide, "plugins.call.shop", true),
+            (&wide, "plugins.call.shop:read", true),
+            (&wide, "plugins.call.shops:read", false),
+            (&narrow, "plugins.call.shop:read", true),
+            (&narrow, "plugins.call.shop:delete", false),
+            (&narrow, "plugins.call.shop", false),
+        ] {
+            assert_eq!(perms.granted("gui", right), granted, "{right}");
+        }
+        assert_eq!(narrow.rights("gui", &[]), ["plugins.call.shop:read"]);
+        for unknown in ["shop:", ":read", "shop:a:b", "shop:Read", "shop: read"] {
+            assert!(!known(&format!("plugins.call.{unknown}")), "{unknown}");
         }
     }
 

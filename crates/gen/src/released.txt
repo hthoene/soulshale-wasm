@@ -1856,3 +1856,7 @@ func soulshale:guest/callbacks/on-world-failed-event func(callback: u32, user: u
 func soulshale:guest/event-changes/changed-world-failed-event func(event: world-failed-event)
 record soulshale:events/world-failed-event header: event-header, dimension: string, reason: string
 func soulshale:chunks/api/on-disk func(world: world-handle, chunks: list<s64>, out: u32) -> result<list<bool>, error>
+func soulshale:guest/later-fields/protection-fn-query-state func() -> result<u32, error>
+func soulshale:guest/later-fields/protection-fn-query-entity-type func() -> result<u32, error>
+func soulshale:services/api/may-with-state func(query: protection-query, query-state: u32) -> result<bool, error>
+func soulshale:services/api/may-with-entity-type func(query: protection-query, query-state: u32, query-entity-type: u32) -> result<bool, error>
