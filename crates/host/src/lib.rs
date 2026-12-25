@@ -102,7 +102,7 @@ pub enum Action {
 }
 
 /// Why a file did not load.
-enum NotLoaded {
+pub(crate) enum NotLoaded {
     /// An operator turned the plugin off; the text says how to turn it on.
     Off(String),
     Failed(String),
@@ -483,13 +483,31 @@ impl Layer {
         }
     }
 
-    /// Loads a guest file: checks its manifest and grants, compiles it, makes its child and
-    /// instance, and runs its `load` (and `enable` once the layer runs).
+    /// [`Self::load_guest`], noted for the server's list of plugins.
     fn load_file(
         &self,
         path: &Path,
         state: Option<Vec<u8>>,
         ctx: Ctx,
+    ) -> Result<Arc<Guest>, NotLoaded> {
+        let mut about = switch::About {
+            id: files::stem(path),
+            name: files::stem(path),
+            version: String::new(),
+        };
+        let result = self.load_guest(path, state, ctx, &mut about);
+        self.switches.loaded(path, about, result.as_ref().err());
+        result
+    }
+
+    /// Loads a guest file: checks its manifest and grants, compiles it, makes its child and
+    /// instance, and runs its `load` (and `enable` once the layer runs).
+    fn load_guest(
+        &self,
+        path: &Path,
+        state: Option<Vec<u8>>,
+        ctx: Ctx,
+        about: &mut switch::About,
     ) -> Result<Arc<Guest>, NotLoaded> {
         let bytes = self.read_file(path)?;
         let component = soulshale_wasm_manifest::read(&bytes)?;
@@ -515,6 +533,11 @@ impl Layer {
             }
         };
         soulshale_wasm_manifest::check_id(&manifest.id)?;
+        *about = switch::About {
+            id: manifest.id.clone(),
+            name: manifest.name.clone(),
+            version: manifest.version.clone(),
+        };
         if let Some(i) = imported.keys().find(|i| !manifest.api.contains_key(*i)) {
             return Err(format!(
                 "it imports {i}, which its manifest does not declare (pack it again)"
@@ -863,6 +886,7 @@ impl Layer {
         if self.wait_for_tasks(&old, || Action::Reload(id.map(str::to_owned), reply)) {
             return;
         }
+        self.switches.forget_gone();
         for (id, path) in targets {
             let old = stops(&id, path.as_ref());
             let state = old.as_ref().and_then(|g| {
@@ -872,6 +896,7 @@ impl Layer {
             });
             let Some(path) = path else {
                 reply.send(&command::text::removed(&id, old.is_some()));
+                self.switches.end(&id, false, Some("its file is gone"));
                 continue;
             };
             crashes::clear(&self.dir, &id);
@@ -889,14 +914,21 @@ impl Layer {
         ctx: Ctx,
         reply: command::Reply,
     ) {
-        match self.load_file(path, state, ctx) {
-            Ok(g) => reply.send(&command::text::started(&g)),
-            Err(NotLoaded::Off(why)) => reply.send(&command::text::failed(name, &why)),
+        let failed = match self.load_file(path, state, ctx) {
+            Ok(g) => {
+                reply.send(&command::text::started(&g));
+                None
+            }
+            Err(NotLoaded::Off(why)) => Some(why),
             Err(NotLoaded::Failed(e)) => {
                 native::error(&format!("{}: not loaded: {e}", path.display()));
-                reply.send(&command::text::failed(name, &e));
+                Some(e)
             }
+        };
+        if let Some(why) = &failed {
+            reply.send(&command::text::failed(name, why));
         }
+        self.switches.end(name, true, failed.as_deref());
     }
 
     /// Removes a crashed guest and lets it start again later. One whose events stay cancelled
