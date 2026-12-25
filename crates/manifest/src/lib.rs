@@ -105,6 +105,9 @@ pub struct Manifest {
     /// The events (by name, `BLOCK_BREAK`) that are cancelled while it is crashed: what a
     /// plugin that protects something wants until it runs again.
     pub cancel_on_crash: Vec<String>,
+    /// It expects each world to have its own game rules, weather, time and difficulty (as
+    /// `separate-values` of a native plugin); the server's owner has the last word.
+    pub separate_values: bool,
 }
 
 fn string(table: &toml::Table, key: &str) -> String {
@@ -180,7 +183,7 @@ pub fn check_id(id: &str) -> Result<(), String> {
 }
 
 /// The keys of a manifest.
-pub const KEYS: [&str; 12] = [
+pub const KEYS: [&str; 13] = [
     "id",
     "name",
     "version",
@@ -193,6 +196,7 @@ pub const KEYS: [&str; 12] = [
     "deadline",
     "threading",
     "cancel-on-crash",
+    "separate-values",
 ];
 
 impl Manifest {
@@ -223,6 +227,12 @@ impl Manifest {
                 ));
             }
         };
+        let separate_values = match table.get("separate-values") {
+            None => false,
+            Some(v) => v
+                .as_bool()
+                .ok_or("`separate-values` must be true or false")?,
+        };
         let name = string(&table, "name");
         Ok(Manifest {
             name: if name.is_empty() { id.clone() } else { name },
@@ -237,6 +247,7 @@ impl Manifest {
             deadline_ms: number(&table, "deadline")?,
             threading,
             cancel_on_crash: strings(&table, "cancel-on-crash"),
+            separate_values,
         })
     }
 
@@ -282,6 +293,9 @@ impl Manifest {
         }
         if !self.cancel_on_crash.is_empty() {
             let _ = writeln!(out, "cancel-on-crash = {}", list(&self.cancel_on_crash));
+        }
+        if self.separate_values {
+            let _ = writeln!(out, "separate-values = true");
         }
         let _ = writeln!(out, "\n[api]");
         for (name, minor) in &self.api {

@@ -66,6 +66,22 @@ fn powers(load: &mut Load<Hostile>) -> Result<()> {
             status(raw::commands::grant(player, node, true, 0))
         ));
     }
+    let own = ["guest-powers.use", "guest-powers.see"];
+    for (what, last) in [("own", "guest-powers.fly"), ("foreign", "other.use")] {
+        report(&format!(
+            "grant-many {what} {}",
+            status(soulshale_plugin::grant_many(
+                player,
+                &[own[0], own[1], last],
+                true,
+                0
+            ))
+        ));
+    }
+    report(&format!(
+        "upgrade-chunk {}",
+        status(raw::data::upgrade_chunk("minecraft:overworld", 0, b"x"))
+    ));
     for channel in ["bungeecord:main", "BungeeCord", "powers:sync"] {
         report(&format!(
             "message {channel} {}",

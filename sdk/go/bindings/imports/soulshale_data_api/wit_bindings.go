@@ -6,24 +6,24 @@
 //     soulshale:ai@2.3.0
 //     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:blocks@2.18.0
+//     soulshale:blocks@2.19.0
 //     soulshale:bossbars@2.1.0
-//     soulshale:chunks@2.10.0
-//     soulshale:players@2.29.0
+//     soulshale:chunks@2.12.0
+//     soulshale:players@2.32.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.13.0
-//     soulshale:data@2.10.0
-//     soulshale:entities@2.33.0
-//     soulshale:events@2.80.0
+//     soulshale:commands@2.14.0
+//     soulshale:data@2.11.0
+//     soulshale:entities@2.34.0
+//     soulshale:events@2.85.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:interop@2.1.0
 //     soulshale:network@2.7.0
 //     soulshale:services@2.3.0
 //     soulshale:slots@2.16.0
-//     soulshale:lifecycle@2.1.0
+//     soulshale:lifecycle@2.2.0
 //     soulshale:scoreboard@2.1.0
 //     soulshale:server@2.13.0
-//     soulshale:worlds@2.23.0
+//     soulshale:worlds@2.24.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.15.0
 //     soulshale:menu-targets@2.2.0
@@ -34,7 +34,7 @@
 //     soulshale:raids@2.0.0
 //     soulshale:maps@2.0.0
 //     soulshale:structures@2.1.0
-//     soulshale:trim@2.1.0
+//     soulshale:trim@2.2.0
 //     soulshale:translations@2.0.0
 //     soulshale:guest
 
@@ -62,6 +62,33 @@ type AttributeInfo struct {
 	Max float64
 }
 
+// Static facts of consecutive block states (`block_state_facts`), one array per fact.
+// Entry `i` of an array is about state `first + i`; an array is as long as the caller
+// wants, and an empty one is skipped. Since 1.11. Later minors append arrays; the host
+// fills those the caller's `size` covers.
+type BlockStateFactsRecord struct {
+	// The state the arrays begin with.
+	First uint32
+	// Set by the call: the number of block states. Their ids are 0 to `total - 1`.
+	Total uint32
+	// How much light the state takes, 0 to 15 (`getLightDampening`): 15 lets none
+	// through (stone), 1 is water and leaves, 0 air and glass. Light loses at least 1
+	// from block to block also where this is 0; only full sky light falls straight down
+	// through such states without a loss.
+	//
+	// For a state whose light depends on its shape (slabs, stairs, snow layers) this is
+	// only what light loses on its way through the open sides. The sides its shape
+	// closes let none through, which the number does not tell: a single slab is 0, a
+	// double slab 15.
+	LightOpacity []uint8
+	// The colour of the state's map colour id (`BlockStateInfo::map_color`) as
+	// `0xRRGGBB`: the base colour, before a map shades it by height or water depth.
+	// `map_rgb::NONE` for a state without one.
+	MapRgb []uint32
+}
+
+// Static facts of a block state (`block_state_info`), from Vanilla's block data. Since 1.1.
+// It stays as it is; newer facts are in `BlockStateFacts`.
 type BlockStateInfoRecord struct {
 	// Flags from `block_state_flag`.
 	Flags uint32
@@ -126,7 +153,6 @@ type EntityTypeInfo struct {
 	EyeHeight float32
 }
 
-// Static facts of a block state (`block_state_info`), from Vanilla's block data. Since 1.1.
 // What the server is (`game`). Since 1.8.
 type GameInfo struct {
 	// The data version of what it saves (`DataVersion`), e.g. 5023.
@@ -172,7 +198,7 @@ type RegistryModifierSpec struct {
 	User uint64
 }
 
-//go:wasmimport soulshale:data/api@2.10.0 config-load
+//go:wasmimport soulshale:data/api@2.11.0 config-load
 func wasm_import_config_load(arg0 uintptr, arg1 uint32, arg2 uintptr)
 
 func ConfigLoad(defaults string) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -200,7 +226,7 @@ func ConfigLoad(defaults string) witTypes.Result[witTypes.Unit, soulshale_core_t
 
 }
 
-//go:wasmimport soulshale:data/api@2.10.0 config-string
+//go:wasmimport soulshale:data/api@2.11.0 config-string
 func wasm_import_config_string(arg0 uintptr, arg1 uint32, arg2 uintptr)
 
 func ConfigString(key string) witTypes.Result[string, soulshale_core_types.Error] {
@@ -229,7 +255,7 @@ func ConfigString(key string) witTypes.Result[string, soulshale_core_types.Error
 
 }
 
-//go:wasmimport soulshale:data/api@2.10.0 config-int
+//go:wasmimport soulshale:data/api@2.11.0 config-int
 func wasm_import_config_int(arg0 uintptr, arg1 uint32, arg2 uintptr)
 
 func ConfigInt(key string) witTypes.Result[int64, soulshale_core_types.Error] {
@@ -257,7 +283,7 @@ func ConfigInt(key string) witTypes.Result[int64, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:data/api@2.10.0 config-float
+//go:wasmimport soulshale:data/api@2.11.0 config-float
 func wasm_import_config_float(arg0 uintptr, arg1 uint32, arg2 uintptr)
 
 func ConfigFloat(key string) witTypes.Result[float64, soulshale_core_types.Error] {
@@ -285,7 +311,7 @@ func ConfigFloat(key string) witTypes.Result[float64, soulshale_core_types.Error
 
 }
 
-//go:wasmimport soulshale:data/api@2.10.0 config-bool
+//go:wasmimport soulshale:data/api@2.11.0 config-bool
 func wasm_import_config_bool(arg0 uintptr, arg1 uint32, arg2 uintptr)
 
 func ConfigBool(key string) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -313,7 +339,7 @@ func ConfigBool(key string) witTypes.Result[bool, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:data/api@2.10.0 config-toml
+//go:wasmimport soulshale:data/api@2.11.0 config-toml
 func wasm_import_config_toml(arg0 uintptr, arg1 uint32, arg2 uintptr)
 
 func ConfigToml(key string) witTypes.Result[string, soulshale_core_types.Error] {
@@ -342,7 +368,7 @@ func ConfigToml(key string) witTypes.Result[string, soulshale_core_types.Error] 
 
 }
 
-//go:wasmimport soulshale:data/api@2.10.0 config-set
+//go:wasmimport soulshale:data/api@2.11.0 config-set
 func wasm_import_config_set(arg0 uintptr, arg1 uint32, arg2 uintptr, arg3 uint32, arg4 uintptr)
 
 func ConfigSet(key string, toml string) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -372,7 +398,7 @@ func ConfigSet(key string, toml string) witTypes.Result[witTypes.Unit, soulshale
 
 }
 
-//go:wasmimport soulshale:data/api@2.10.0 config-save
+//go:wasmimport soulshale:data/api@2.11.0 config-save
 func wasm_import_config_save(arg0 uintptr)
 
 func ConfigSave() witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -398,7 +424,7 @@ func ConfigSave() witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:data/api@2.10.0 server-rule
+//go:wasmimport soulshale:data/api@2.11.0 server-rule
 func wasm_import_server_rule(arg0 uintptr, arg1 uint32, arg2 uintptr)
 
 func ServerRule(name string) witTypes.Result[string, soulshale_core_types.Error] {
@@ -427,7 +453,7 @@ func ServerRule(name string) witTypes.Result[string, soulshale_core_types.Error]
 
 }
 
-//go:wasmimport soulshale:data/api@2.10.0 key
+//go:wasmimport soulshale:data/api@2.11.0 key
 func wasm_import_key(arg0 uintptr, arg1 uint32, arg2 uintptr)
 
 func Key(name string) witTypes.Result[uint32, soulshale_core_types.Error] {
@@ -455,7 +481,7 @@ func Key(name string) witTypes.Result[uint32, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:data/api@2.10.0 key-name
+//go:wasmimport soulshale:data/api@2.11.0 key-name
 func wasm_import_key_name(arg0 int32, arg1 uintptr)
 
 func KeyName(key uint32) witTypes.Result[string, soulshale_core_types.Error] {
@@ -482,7 +508,7 @@ func KeyName(key uint32) witTypes.Result[string, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:data/api@2.10.0 registry-entries
+//go:wasmimport soulshale:data/api@2.11.0 registry-entries
 func wasm_import_registry_entries(arg0 uintptr, arg1 uint32, arg2 uintptr)
 
 func RegistryEntries(registry string) witTypes.Result[[]string, soulshale_core_types.Error] {
@@ -517,7 +543,7 @@ func RegistryEntries(registry string) witTypes.Result[[]string, soulshale_core_t
 
 }
 
-//go:wasmimport soulshale:data/api@2.10.0 registry-entry
+//go:wasmimport soulshale:data/api@2.11.0 registry-entry
 func wasm_import_registry_entry(arg0 uintptr, arg1 uint32, arg2 uintptr, arg3 uint32, arg4 uintptr)
 
 func RegistryEntry(registry string, entry string) witTypes.Result[string, soulshale_core_types.Error] {
@@ -548,7 +574,7 @@ func RegistryEntry(registry string, entry string) witTypes.Result[string, soulsh
 
 }
 
-//go:wasmimport soulshale:data/api@2.10.0 registry-tags
+//go:wasmimport soulshale:data/api@2.11.0 registry-tags
 func wasm_import_registry_tags(arg0 uintptr, arg1 uint32, arg2 uintptr)
 
 func RegistryTags(registry string) witTypes.Result[[]string, soulshale_core_types.Error] {
@@ -583,7 +609,7 @@ func RegistryTags(registry string) witTypes.Result[[]string, soulshale_core_type
 
 }
 
-//go:wasmimport soulshale:data/api@2.10.0 tag-entries
+//go:wasmimport soulshale:data/api@2.11.0 tag-entries
 func wasm_import_tag_entries(arg0 uintptr, arg1 uint32, arg2 uintptr, arg3 uint32, arg4 uintptr)
 
 func TagEntries(registry string, tag string) witTypes.Result[[]string, soulshale_core_types.Error] {
@@ -620,7 +646,7 @@ func TagEntries(registry string, tag string) witTypes.Result[[]string, soulshale
 
 }
 
-//go:wasmimport soulshale:data/api@2.10.0 data-pack-dir
+//go:wasmimport soulshale:data/api@2.11.0 data-pack-dir
 func wasm_import_data_pack_dir(arg0 uintptr)
 
 func DataPackDir() witTypes.Result[string, soulshale_core_types.Error] {
@@ -647,7 +673,7 @@ func DataPackDir() witTypes.Result[string, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:data/api@2.10.0 data-packs
+//go:wasmimport soulshale:data/api@2.11.0 data-packs
 func wasm_import_data_packs(arg0 uintptr)
 
 func DataPacks() witTypes.Result[[]string, soulshale_core_types.Error] {
@@ -680,7 +706,7 @@ func DataPacks() witTypes.Result[[]string, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:data/api@2.10.0 block-type
+//go:wasmimport soulshale:data/api@2.11.0 block-type
 func wasm_import_block_type(arg0 int32, arg1 uintptr)
 
 func BlockType(block uint32) witTypes.Result[BlockTypeInfo, soulshale_core_types.Error] {
@@ -706,7 +732,7 @@ func BlockType(block uint32) witTypes.Result[BlockTypeInfo, soulshale_core_types
 
 }
 
-//go:wasmimport soulshale:data/api@2.10.0 item-type
+//go:wasmimport soulshale:data/api@2.11.0 item-type
 func wasm_import_item_type(arg0 int32, arg1 uintptr)
 
 func ItemType(item uint32) witTypes.Result[ItemTypeInfo, soulshale_core_types.Error] {
@@ -732,7 +758,7 @@ func ItemType(item uint32) witTypes.Result[ItemTypeInfo, soulshale_core_types.Er
 
 }
 
-//go:wasmimport soulshale:data/api@2.10.0 block-state-info
+//go:wasmimport soulshale:data/api@2.11.0 block-state-info
 func wasm_import_block_state_info(arg0 int32, arg1 uintptr)
 
 func BlockStateInfo(state uint32) witTypes.Result[BlockStateInfoRecord, soulshale_core_types.Error] {
@@ -758,7 +784,7 @@ func BlockStateInfo(state uint32) witTypes.Result[BlockStateInfoRecord, soulshal
 
 }
 
-//go:wasmimport soulshale:data/api@2.10.0 entity-type
+//go:wasmimport soulshale:data/api@2.11.0 entity-type
 func wasm_import_entity_type(arg0 int32, arg1 uintptr)
 
 func EntityType(kind uint32) witTypes.Result[EntityTypeInfo, soulshale_core_types.Error] {
@@ -784,7 +810,7 @@ func EntityType(kind uint32) witTypes.Result[EntityTypeInfo, soulshale_core_type
 
 }
 
-//go:wasmimport soulshale:data/api@2.10.0 attribute
+//go:wasmimport soulshale:data/api@2.11.0 attribute
 func wasm_import_attribute(arg0 int32, arg1 uintptr)
 
 func Attribute(attribute uint32) witTypes.Result[AttributeInfo, soulshale_core_types.Error] {
@@ -810,7 +836,7 @@ func Attribute(attribute uint32) witTypes.Result[AttributeInfo, soulshale_core_t
 
 }
 
-//go:wasmimport soulshale:data/api@2.10.0 modify-registry
+//go:wasmimport soulshale:data/api@2.11.0 modify-registry
 func wasm_import_modify_registry(arg0 uintptr, arg1 uint32, arg2 uintptr, arg3 uint32, arg4 int32, arg5 int32, arg6 int64, arg7 uintptr)
 
 func ModifyRegistry(spec RegistryModifierSpec) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -840,7 +866,7 @@ func ModifyRegistry(spec RegistryModifierSpec) witTypes.Result[witTypes.Unit, so
 
 }
 
-//go:wasmimport soulshale:data/api@2.10.0 game
+//go:wasmimport soulshale:data/api@2.11.0 game
 func wasm_import_game(arg0 uintptr)
 
 func Game() witTypes.Result[[]GameInfo, soulshale_core_types.Error] {
@@ -875,7 +901,7 @@ func Game() witTypes.Result[[]GameInfo, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:data/api@2.10.0 upgrade-nbt
+//go:wasmimport soulshale:data/api@2.11.0 upgrade-nbt
 func wasm_import_upgrade_nbt(arg0 int32, arg1 int32, arg2 uintptr, arg3 uint32, arg4 uintptr)
 
 func UpgradeNbt(kind uint32, dataVersion int32, nbt []uint8) witTypes.Result[[]uint8, soulshale_core_types.Error] {
@@ -904,7 +930,7 @@ func UpgradeNbt(kind uint32, dataVersion int32, nbt []uint8) witTypes.Result[[]u
 
 }
 
-//go:wasmimport soulshale:data/api@2.10.0 upgrade-biome
+//go:wasmimport soulshale:data/api@2.11.0 upgrade-biome
 func wasm_import_upgrade_biome(arg0 int32, arg1 uintptr, arg2 uint32, arg3 uintptr)
 
 func UpgradeBiome(dataVersion int32, biome string) witTypes.Result[string, soulshale_core_types.Error] {
@@ -925,6 +951,69 @@ func UpgradeBiome(dataVersion int32, biome string) witTypes.Result[string, souls
 		value0 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
 
 		result = witTypes.Err[string, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value0})
+	default:
+		panic("unreachable")
+	}
+	result1 := result
+	return result1
+
+}
+
+//go:wasmimport soulshale:data/api@2.11.0 block-state-facts
+func wasm_import_block_state_facts(arg0 int32, arg1 int32, arg2 uintptr, arg3 uint32, arg4 uintptr, arg5 uint32, arg6 uintptr)
+
+func BlockStateFacts(facts BlockStateFactsRecord) witTypes.Result[BlockStateFactsRecord, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (8 + 5*4), 4))
+	data := unsafe.Pointer(unsafe.SliceData((facts).LightOpacity))
+	pinner.Pin(data)
+	data0 := unsafe.Pointer(unsafe.SliceData((facts).MapRgb))
+	pinner.Pin(data0)
+	wasm_import_block_state_facts(int32((facts).First), int32((facts).Total), uintptr(data), uint32(len((facts).LightOpacity)), uintptr(data0), uint32(len((facts).MapRgb)), returnArea)
+	var result witTypes.Result[BlockStateFactsRecord, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+		value := unsafe.Slice((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (8 + 1*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (8 + 2*4))))
+		value1 := unsafe.Slice((*uint32)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (8 + 3*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (8 + 4*4))))
+
+		result = witTypes.Ok[BlockStateFactsRecord, soulshale_core_types.Error](BlockStateFactsRecord{First: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4))), Total: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), (4 + 1*4)))), LightOpacity: value, MapRgb: value1})
+	case 1:
+		value2 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result = witTypes.Err[BlockStateFactsRecord, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value2})
+	default:
+		panic("unreachable")
+	}
+	result3 := result
+	return result3
+
+}
+
+//go:wasmimport soulshale:data/api@2.11.0 upgrade-chunk
+func wasm_import_upgrade_chunk(arg0 uintptr, arg1 uint32, arg2 int32, arg3 uintptr, arg4 uint32, arg5 uintptr)
+
+func UpgradeChunk(dimension string, generator uint32, nbt []uint8) witTypes.Result[[]uint8, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	utf8 := unsafe.Pointer(unsafe.StringData(dimension))
+	pinner.Pin(utf8)
+	data := unsafe.Pointer(unsafe.SliceData(nbt))
+	pinner.Pin(data)
+	wasm_import_upgrade_chunk(uintptr(utf8), uint32(len(dimension)), int32(generator), uintptr(data), uint32(len(nbt)), returnArea)
+	var result witTypes.Result[[]uint8, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+		value := unsafe.Slice((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 4))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4))))
+
+		result = witTypes.Ok[[]uint8, soulshale_core_types.Error](value)
+	case 1:
+		value0 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result = witTypes.Err[[]uint8, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value0})
 	default:
 		panic("unreachable")
 	}

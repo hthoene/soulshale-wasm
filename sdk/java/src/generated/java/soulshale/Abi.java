@@ -587,6 +587,19 @@ public final class Abi {
         public static final int STACK = 3;
     }
 
+    /** The constants {@code chunk_generator::…}. */
+    public static final class ChunkGenerator {
+        private ChunkGenerator() {
+        }
+
+        /** {@code chunk_generator::NOISE} */
+        public static final int NOISE = 0;
+        /** {@code chunk_generator::FLAT} */
+        public static final int FLAT = 1;
+        /** {@code chunk_generator::DEBUG} */
+        public static final int DEBUG = 2;
+    }
+
     /** The constants {@code chunk_limits::…}. */
     public static final class ChunkLimits {
         private ChunkLimits() {
@@ -2833,6 +2846,15 @@ public final class Abi {
         public static final int MAX_SCALE = 4;
     }
 
+    /** The constants {@code map_rgb::…}. */
+    public static final class MapRgb {
+        private MapRgb() {
+        }
+
+        /** {@code map_rgb::NONE} */
+        public static final int NONE = (int) 4294967295L;
+    }
+
     /** The constants {@code map_update_flag::…}. */
     public static final class MapUpdateFlag {
         private MapUpdateFlag() {
@@ -3893,6 +3915,8 @@ public final class Abi {
         public static final int BULLET_TARGET = 297;
         /** {@code prop::OWNER} */
         public static final int OWNER = 298;
+        /** {@code prop::LEASH_HOLDER} */
+        public static final int LEASH_HOLDER = 299;
     }
 
     /** The constants {@code protection_action::…}. */
@@ -4434,6 +4458,21 @@ public final class Abi {
         public static final int WATER_AMBIENT = 6;
     }
 
+    /** The constants {@code spawn_change_cause::…}. */
+    public static final class SpawnChangeCause {
+        private SpawnChangeCause() {
+        }
+
+        /** {@code spawn_change_cause::OTHER} */
+        public static final int OTHER = 0;
+        /** {@code spawn_change_cause::BED} */
+        public static final int BED = 1;
+        /** {@code spawn_change_cause::RESPAWN_ANCHOR} */
+        public static final int RESPAWN_ANCHOR = 2;
+        /** {@code spawn_change_cause::COMMAND} */
+        public static final int COMMAND = 3;
+    }
+
     /** The constants {@code spawn_flag::…}. */
     public static final class SpawnFlag {
         private SpawnFlag() {
@@ -4587,6 +4626,8 @@ public final class Abi {
         public static final int RESTED = 512;
         /** {@code subscribe_flag::BATCH_OWN} */
         public static final int BATCH_OWN = 1024;
+        /** {@code subscribe_flag::SKIP_OWN} */
+        public static final int SKIP_OWN = 2048;
     }
 
     /** The constants {@code support_type::…}. */
@@ -4940,6 +4981,15 @@ public final class Abi {
         public static final int UNKNOWN = 4;
     }
 
+    /** The constants {@code upgrade_chunk_limits::…}. */
+    public static final class UpgradeChunkLimits {
+        private UpgradeChunkLimits() {
+        }
+
+        /** {@code upgrade_chunk_limits::MAX_NBT} */
+        public static final int MAX_NBT = 4194304;
+    }
+
     /** The constants {@code upgrade_kind::…}. */
     public static final class UpgradeKind {
         private UpgradeKind() {
@@ -5065,6 +5115,8 @@ public final class Abi {
         public static final int FLAT = 4;
         /** {@code world_flag::CONFIGURED} */
         public static final int CONFIGURED = 8;
+        /** {@code world_flag::SEPARATE_VALUES} */
+        public static final int SEPARATE_VALUES = 16;
     }
 
     /** The constants {@code world_prop::…}. */

@@ -6,24 +6,24 @@
 //     soulshale:ai@2.3.0
 //     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:blocks@2.18.0
+//     soulshale:blocks@2.19.0
 //     soulshale:bossbars@2.1.0
-//     soulshale:chunks@2.10.0
-//     soulshale:players@2.29.0
+//     soulshale:chunks@2.12.0
+//     soulshale:players@2.32.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.13.0
-//     soulshale:data@2.10.0
-//     soulshale:entities@2.33.0
-//     soulshale:events@2.80.0
+//     soulshale:commands@2.14.0
+//     soulshale:data@2.11.0
+//     soulshale:entities@2.34.0
+//     soulshale:events@2.85.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:interop@2.1.0
 //     soulshale:network@2.7.0
 //     soulshale:services@2.3.0
 //     soulshale:slots@2.16.0
-//     soulshale:lifecycle@2.1.0
+//     soulshale:lifecycle@2.2.0
 //     soulshale:scoreboard@2.1.0
 //     soulshale:server@2.13.0
-//     soulshale:worlds@2.23.0
+//     soulshale:worlds@2.24.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.15.0
 //     soulshale:menu-targets@2.2.0
@@ -34,7 +34,7 @@
 //     soulshale:raids@2.0.0
 //     soulshale:maps@2.0.0
 //     soulshale:structures@2.1.0
-//     soulshale:trim@2.1.0
+//     soulshale:trim@2.2.0
 //     soulshale:translations@2.0.0
 //     soulshale:guest
 
@@ -127,8 +127,9 @@ type TrimWorld struct {
 	Format uint32
 	// The world's view distance in chunks.
 	ViewDistance int32
-	// Non-zero when a plugin generator makes its chunks: it may not make removed chunks
-	// the same way again, so the server removes none (`Trim::generator`).
+	// Non-zero when a plugin generator makes its chunks (`Trim::generator`): it may not
+	// make removed chunks the same way again, so the server removes none, except the ones
+	// the generator's own plugin chooses (`Trim::remove_chosen`).
 	PluginGenerator bool
 	// Bytes free on the disk of the undo stores; `u64::MAX` when the system does not
 	// tell.
@@ -137,7 +138,7 @@ type TrimWorld struct {
 	Backups bool
 }
 
-//go:wasmimport soulshale:trim/api@2.1.0 world
+//go:wasmimport soulshale:trim/api@2.2.0 world
 func wasm_import_world(arg0 int32, arg1 int32, arg2 uintptr)
 
 func World(world soulshale_core_types.WorldHandle) witTypes.Result[TrimWorld, soulshale_core_types.Error] {
@@ -163,7 +164,7 @@ func World(world soulshale_core_types.WorldHandle) witTypes.Result[TrimWorld, so
 
 }
 
-//go:wasmimport soulshale:trim/api@2.1.0 generator
+//go:wasmimport soulshale:trim/api@2.2.0 generator
 func wasm_import_generator(arg0 int32, arg1 int32, arg2 uintptr)
 
 func Generator(world soulshale_core_types.WorldHandle) witTypes.Result[string, soulshale_core_types.Error] {
@@ -190,7 +191,7 @@ func Generator(world soulshale_core_types.WorldHandle) witTypes.Result[string, s
 
 }
 
-//go:wasmimport soulshale:trim/api@2.1.0 dimension
+//go:wasmimport soulshale:trim/api@2.2.0 dimension
 func wasm_import_dimension(arg0 int32, arg1 int32, arg2 uintptr)
 
 func Dimension(world soulshale_core_types.WorldHandle) witTypes.Result[string, soulshale_core_types.Error] {
@@ -217,7 +218,7 @@ func Dimension(world soulshale_core_types.WorldHandle) witTypes.Result[string, s
 
 }
 
-//go:wasmimport soulshale:trim/api@2.1.0 regions
+//go:wasmimport soulshale:trim/api@2.2.0 regions
 func wasm_import_regions(arg0 int32, arg1 int32, arg2 int32, arg3 uintptr)
 
 func Regions(world soulshale_core_types.WorldHandle, folder uint32) witTypes.Result[[]TrimRegion, soulshale_core_types.Error] {
@@ -249,7 +250,7 @@ func Regions(world soulshale_core_types.WorldHandle, folder uint32) witTypes.Res
 
 }
 
-//go:wasmimport soulshale:trim/api@2.1.0 scan-region
+//go:wasmimport soulshale:trim/api@2.2.0 scan-region
 func wasm_import_scan_region(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int64, arg5 uintptr)
 
 func ScanRegion(world soulshale_core_types.WorldHandle, x int32, z int32, maxInhabitedTicks int64) witTypes.Result[[]TrimChunk, soulshale_core_types.Error] {
@@ -281,7 +282,7 @@ func ScanRegion(world soulshale_core_types.WorldHandle, x int32, z int32, maxInh
 
 }
 
-//go:wasmimport soulshale:trim/api@2.1.0 places
+//go:wasmimport soulshale:trim/api@2.2.0 places
 func wasm_import_places(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 uintptr)
 
 func Places(world soulshale_core_types.WorldHandle, protectRadius int32, spawnRadius int32) witTypes.Result[[]TrimArea, soulshale_core_types.Error] {
@@ -313,7 +314,7 @@ func Places(world soulshale_core_types.WorldHandle, protectRadius int32, spawnRa
 
 }
 
-//go:wasmimport soulshale:trim/api@2.1.0 poi-places
+//go:wasmimport soulshale:trim/api@2.2.0 poi-places
 func wasm_import_poi_places(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 uintptr)
 
 func PoiPlaces(world soulshale_core_types.WorldHandle, x int32, z int32, protectRadius int32) witTypes.Result[[]TrimArea, soulshale_core_types.Error] {
@@ -345,7 +346,7 @@ func PoiPlaces(world soulshale_core_types.WorldHandle, x int32, z int32, protect
 
 }
 
-//go:wasmimport soulshale:trim/api@2.1.0 run-create
+//go:wasmimport soulshale:trim/api@2.2.0 run-create
 func wasm_import_run_create(arg0 int32, arg1 int32, arg2 uintptr)
 
 func RunCreate(world soulshale_core_types.WorldHandle) witTypes.Result[string, soulshale_core_types.Error] {
@@ -372,7 +373,7 @@ func RunCreate(world soulshale_core_types.WorldHandle) witTypes.Result[string, s
 
 }
 
-//go:wasmimport soulshale:trim/api@2.1.0 runs
+//go:wasmimport soulshale:trim/api@2.2.0 runs
 func wasm_import_runs(arg0 int32, arg1 int32, arg2 uintptr)
 
 func Runs(world soulshale_core_types.WorldHandle) witTypes.Result[string, soulshale_core_types.Error] {
@@ -399,7 +400,7 @@ func Runs(world soulshale_core_types.WorldHandle) witTypes.Result[string, soulsh
 
 }
 
-//go:wasmimport soulshale:trim/api@2.1.0 run-info
+//go:wasmimport soulshale:trim/api@2.2.0 run-info
 func wasm_import_run_info(arg0 int32, arg1 int32, arg2 uintptr, arg3 uint32, arg4 uintptr)
 
 func RunInfo(world soulshale_core_types.WorldHandle, run string) witTypes.Result[TrimRun, soulshale_core_types.Error] {
@@ -427,7 +428,7 @@ func RunInfo(world soulshale_core_types.WorldHandle, run string) witTypes.Result
 
 }
 
-//go:wasmimport soulshale:trim/api@2.1.0 run-read
+//go:wasmimport soulshale:trim/api@2.2.0 run-read
 func wasm_import_run_read(arg0 int32, arg1 int32, arg2 uintptr, arg3 uint32, arg4 uintptr)
 
 func RunRead(world soulshale_core_types.WorldHandle, run string) witTypes.Result[[]uint8, soulshale_core_types.Error] {
@@ -456,7 +457,7 @@ func RunRead(world soulshale_core_types.WorldHandle, run string) witTypes.Result
 
 }
 
-//go:wasmimport soulshale:trim/api@2.1.0 run-write
+//go:wasmimport soulshale:trim/api@2.2.0 run-write
 func wasm_import_run_write(arg0 int32, arg1 int32, arg2 uintptr, arg3 uint32, arg4 uintptr, arg5 uint32, arg6 uintptr)
 
 func RunWrite(world soulshale_core_types.WorldHandle, run string, json []uint8) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -486,7 +487,7 @@ func RunWrite(world soulshale_core_types.WorldHandle, run string, json []uint8) 
 
 }
 
-//go:wasmimport soulshale:trim/api@2.1.0 run-remove
+//go:wasmimport soulshale:trim/api@2.2.0 run-remove
 func wasm_import_run_remove(arg0 int32, arg1 int32, arg2 uintptr, arg3 uint32, arg4 uintptr)
 
 func RunRemove(world soulshale_core_types.WorldHandle, run string) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -514,7 +515,7 @@ func RunRemove(world soulshale_core_types.WorldHandle, run string) witTypes.Resu
 
 }
 
-//go:wasmimport soulshale:trim/api@2.1.0 remove
+//go:wasmimport soulshale:trim/api@2.2.0 remove
 func wasm_import_remove(arg0 int32, arg1 int32, arg2 uintptr, arg3 uint32, arg4 uintptr, arg5 uint32, arg6 uintptr, arg7 uint32, arg8 int64, arg9 uintptr)
 
 func Remove(world soulshale_core_types.WorldHandle, run string, chunks []int64, stamps []uint64, maxInhabitedTicks int64) witTypes.Result[TrimRemoved, soulshale_core_types.Error] {
@@ -546,7 +547,7 @@ func Remove(world soulshale_core_types.WorldHandle, run string, chunks []int64, 
 
 }
 
-//go:wasmimport soulshale:trim/api@2.1.0 undo-files
+//go:wasmimport soulshale:trim/api@2.2.0 undo-files
 func wasm_import_undo_files(arg0 int32, arg1 int32, arg2 uintptr, arg3 uint32, arg4 uintptr)
 
 func UndoFiles(world soulshale_core_types.WorldHandle, run string) witTypes.Result[uint32, soulshale_core_types.Error] {
@@ -574,7 +575,7 @@ func UndoFiles(world soulshale_core_types.WorldHandle, run string) witTypes.Resu
 
 }
 
-//go:wasmimport soulshale:trim/api@2.1.0 restore
+//go:wasmimport soulshale:trim/api@2.2.0 restore
 func wasm_import_restore(arg0 int32, arg1 int32, arg2 uintptr, arg3 uint32, arg4 int32, arg5 uintptr)
 
 func Restore(world soulshale_core_types.WorldHandle, run string, index uint32) witTypes.Result[TrimRestored, soulshale_core_types.Error] {
@@ -602,7 +603,7 @@ func Restore(world soulshale_core_types.WorldHandle, run string, index uint32) w
 
 }
 
-//go:wasmimport soulshale:trim/api@2.1.0 backup
+//go:wasmimport soulshale:trim/api@2.2.0 backup
 func wasm_import_backup(arg0 uintptr, arg1 uint32, arg2 uintptr)
 
 func Backup(label string) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -630,7 +631,7 @@ func Backup(label string) witTypes.Result[witTypes.Unit, soulshale_core_types.Er
 
 }
 
-//go:wasmimport soulshale:trim/api@2.1.0 busy
+//go:wasmimport soulshale:trim/api@2.2.0 busy
 func wasm_import_busy(arg0 uintptr)
 
 func Busy() witTypes.Result[bool, soulshale_core_types.Error] {
@@ -656,7 +657,7 @@ func Busy() witTypes.Result[bool, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:trim/api@2.1.0 remove-chosen
+//go:wasmimport soulshale:trim/api@2.2.0 remove-chosen
 func wasm_import_remove_chosen(arg0 int32, arg1 int32, arg2 uintptr, arg3 uint32, arg4 uintptr, arg5 uint32, arg6 int32, arg7 uintptr)
 
 func RemoveChosen(world soulshale_core_types.WorldHandle, run string, chunks []int64, results uint32) witTypes.Result[witTypes.Tuple2[[]uint32, TrimRemoved], soulshale_core_types.Error] {

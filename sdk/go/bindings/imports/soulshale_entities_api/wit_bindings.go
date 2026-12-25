@@ -6,24 +6,24 @@
 //     soulshale:ai@2.3.0
 //     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:blocks@2.18.0
+//     soulshale:blocks@2.19.0
 //     soulshale:bossbars@2.1.0
-//     soulshale:chunks@2.10.0
-//     soulshale:players@2.29.0
+//     soulshale:chunks@2.12.0
+//     soulshale:players@2.32.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.13.0
-//     soulshale:data@2.10.0
-//     soulshale:entities@2.33.0
-//     soulshale:events@2.80.0
+//     soulshale:commands@2.14.0
+//     soulshale:data@2.11.0
+//     soulshale:entities@2.34.0
+//     soulshale:events@2.85.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:interop@2.1.0
 //     soulshale:network@2.7.0
 //     soulshale:services@2.3.0
 //     soulshale:slots@2.16.0
-//     soulshale:lifecycle@2.1.0
+//     soulshale:lifecycle@2.2.0
 //     soulshale:scoreboard@2.1.0
 //     soulshale:server@2.13.0
-//     soulshale:worlds@2.23.0
+//     soulshale:worlds@2.24.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.15.0
 //     soulshale:menu-targets@2.2.0
@@ -34,7 +34,7 @@
 //     soulshale:raids@2.0.0
 //     soulshale:maps@2.0.0
 //     soulshale:structures@2.1.0
-//     soulshale:trim@2.1.0
+//     soulshale:trim@2.2.0
 //     soulshale:translations@2.0.0
 //     soulshale:guest
 
@@ -72,6 +72,21 @@ type ActionSpec struct {
 	// Since 1.11. Text the action takes (SNBT), empty otherwise; read only when
 	// `size` covers it.
 	Data string
+}
+
+// Since 1.34. An effect an entity has (`effects`).
+type ActiveEffect struct {
+	// The effect, e.g. the key of `minecraft:speed`.
+	Effect uint32
+	// The ticks left (-1: infinite).
+	DurationTicks int32
+	// Amplifier (0 is level I).
+	Amplifier int32
+	// Bits of `effect_flag`.
+	Flags uint32
+	// 0 for the effect that works now. A weaker one of the same effect that lasts longer
+	// is hidden behind it and takes over when it ends: 1, and 2 for the one behind that.
+	Hidden uint32
 }
 
 // An attribute modifier.
@@ -156,7 +171,7 @@ type SpawnedEntity struct {
 	Uuid soulshale_core_types.Uuid
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 location
+//go:wasmimport soulshale:entities/api@2.34.0 location
 func wasm_import_location(arg0 int64, arg1 int64, arg2 uintptr)
 
 func Location(entity soulshale_core_types.Uuid) witTypes.Result[soulshale_core_types.LocationRecord, soulshale_core_types.Error] {
@@ -182,7 +197,7 @@ func Location(entity soulshale_core_types.Uuid) witTypes.Result[soulshale_core_t
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 kind
+//go:wasmimport soulshale:entities/api@2.34.0 kind
 func wasm_import_kind(arg0 int64, arg1 int64, arg2 uintptr)
 
 func Kind(entity soulshale_core_types.Uuid) witTypes.Result[uint32, soulshale_core_types.Error] {
@@ -208,7 +223,7 @@ func Kind(entity soulshale_core_types.Uuid) witTypes.Result[uint32, soulshale_co
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 teleport
+//go:wasmimport soulshale:entities/api@2.34.0 teleport
 func wasm_import_teleport(arg0 int64, arg1 int64, arg2 int32, arg3 int32, arg4 float64, arg5 float64, arg6 float64, arg7 float32, arg8 float32, arg9 uintptr)
 
 func Teleport(entity soulshale_core_types.Uuid, to soulshale_core_types.LocationRecord) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -234,7 +249,7 @@ func Teleport(entity soulshale_core_types.Uuid, to soulshale_core_types.Location
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 set-velocity
+//go:wasmimport soulshale:entities/api@2.34.0 set-velocity
 func wasm_import_set_velocity(arg0 int64, arg1 int64, arg2 float64, arg3 float64, arg4 float64, arg5 uintptr)
 
 func SetVelocity(entity soulshale_core_types.Uuid, velocity soulshale_core_types.Vec3) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -260,7 +275,7 @@ func SetVelocity(entity soulshale_core_types.Uuid, velocity soulshale_core_types
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 spawn
+//go:wasmimport soulshale:entities/api@2.34.0 spawn
 func wasm_import_spawn(arg0 int32, arg1 int32, arg2 int32, arg3 float64, arg4 float64, arg5 float64, arg6 float32, arg7 float32, arg8 uintptr, arg9 uint32, arg10 uintptr)
 
 func Spawn(world soulshale_core_types.WorldHandle, spec SpawnSpec) witTypes.Result[soulshale_core_types.Uuid, soulshale_core_types.Error] {
@@ -288,7 +303,7 @@ func Spawn(world soulshale_core_types.WorldHandle, spec SpawnSpec) witTypes.Resu
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 remove
+//go:wasmimport soulshale:entities/api@2.34.0 remove
 func wasm_import_remove(arg0 int64, arg1 int64, arg2 uintptr)
 
 func Remove(entity soulshale_core_types.Uuid) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -314,7 +329,7 @@ func Remove(entity soulshale_core_types.Uuid) witTypes.Result[witTypes.Unit, sou
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 near
+//go:wasmimport soulshale:entities/api@2.34.0 near
 func wasm_import_near(arg0 int32, arg1 int32, arg2 float64, arg3 float64, arg4 float64, arg5 float64, arg6 int32, arg7 uintptr)
 
 func Near(world soulshale_core_types.WorldHandle, center soulshale_core_types.Vec3, radius float64, kind uint32) witTypes.Result[[]soulshale_core_types.Uuid, soulshale_core_types.Error] {
@@ -346,7 +361,7 @@ func Near(world soulshale_core_types.WorldHandle, center soulshale_core_types.Ve
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 in-box
+//go:wasmimport soulshale:entities/api@2.34.0 in-box
 func wasm_import_in_box(arg0 int32, arg1 int32, arg2 float64, arg3 float64, arg4 float64, arg5 float64, arg6 float64, arg7 float64, arg8 int32, arg9 uintptr)
 
 func InBox(world soulshale_core_types.WorldHandle, area soulshale_core_types.Aabb, kind uint32) witTypes.Result[[]EntityInfo, soulshale_core_types.Error] {
@@ -378,7 +393,7 @@ func InBox(world soulshale_core_types.WorldHandle, area soulshale_core_types.Aab
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 get
+//go:wasmimport soulshale:entities/api@2.34.0 get
 func wasm_import_get(arg0 int64, arg1 int64, arg2 int32, arg3 uintptr)
 
 func Get(entity soulshale_core_types.Uuid, prop uint32) witTypes.Result[soulshale_core_types.Value, soulshale_core_types.Error] {
@@ -405,7 +420,7 @@ func Get(entity soulshale_core_types.Uuid, prop uint32) witTypes.Result[soulshal
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 set
+//go:wasmimport soulshale:entities/api@2.34.0 set
 func wasm_import_set(arg0 int64, arg1 int64, arg2 int32, arg3 int32, arg4 int64, arg5 float64, arg6 float64, arg7 float64, arg8 float64, arg9 int64, arg10 int64, arg11 int32, arg12 uintptr, arg13 uint32, arg14 uintptr)
 
 func Set(entity soulshale_core_types.Uuid, prop uint32, value soulshale_core_types.Value) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -433,7 +448,7 @@ func Set(entity soulshale_core_types.Uuid, prop uint32, value soulshale_core_typ
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 name
+//go:wasmimport soulshale:entities/api@2.34.0 name
 func wasm_import_name(arg0 int64, arg1 int64, arg2 uintptr)
 
 func Name(entity soulshale_core_types.Uuid) witTypes.Result[string, soulshale_core_types.Error] {
@@ -460,7 +475,7 @@ func Name(entity soulshale_core_types.Uuid) witTypes.Result[string, soulshale_co
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 set-name
+//go:wasmimport soulshale:entities/api@2.34.0 set-name
 func wasm_import_set_name(arg0 int64, arg1 int64, arg2 uintptr, arg3 uint32, arg4 int32, arg5 uintptr)
 
 func SetName(entity soulshale_core_types.Uuid, name soulshale_core_types.Text) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -488,7 +503,7 @@ func SetName(entity soulshale_core_types.Uuid, name soulshale_core_types.Text) w
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 passengers
+//go:wasmimport soulshale:entities/api@2.34.0 passengers
 func wasm_import_passengers(arg0 int64, arg1 int64, arg2 uintptr)
 
 func Passengers(entity soulshale_core_types.Uuid) witTypes.Result[[]soulshale_core_types.Uuid, soulshale_core_types.Error] {
@@ -520,7 +535,7 @@ func Passengers(entity soulshale_core_types.Uuid) witTypes.Result[[]soulshale_co
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 vehicle
+//go:wasmimport soulshale:entities/api@2.34.0 vehicle
 func wasm_import_vehicle(arg0 int64, arg1 int64, arg2 uintptr)
 
 func Vehicle(entity soulshale_core_types.Uuid) witTypes.Result[soulshale_core_types.Uuid, soulshale_core_types.Error] {
@@ -546,7 +561,7 @@ func Vehicle(entity soulshale_core_types.Uuid) witTypes.Result[soulshale_core_ty
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 mount
+//go:wasmimport soulshale:entities/api@2.34.0 mount
 func wasm_import_mount(arg0 int64, arg1 int64, arg2 int64, arg3 int64, arg4 uintptr)
 
 func Mount(entity soulshale_core_types.Uuid, vehicle soulshale_core_types.Uuid) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -572,7 +587,7 @@ func Mount(entity soulshale_core_types.Uuid, vehicle soulshale_core_types.Uuid) 
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 dismount
+//go:wasmimport soulshale:entities/api@2.34.0 dismount
 func wasm_import_dismount(arg0 int64, arg1 int64, arg2 uintptr)
 
 func Dismount(entity soulshale_core_types.Uuid) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -598,7 +613,7 @@ func Dismount(entity soulshale_core_types.Uuid) witTypes.Result[witTypes.Unit, s
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 attribute
+//go:wasmimport soulshale:entities/api@2.34.0 attribute
 func wasm_import_attribute(arg0 int64, arg1 int64, arg2 int32, arg3 uintptr)
 
 func Attribute(entity soulshale_core_types.Uuid, attribute uint32) witTypes.Result[AttributeValue, soulshale_core_types.Error] {
@@ -624,7 +639,7 @@ func Attribute(entity soulshale_core_types.Uuid, attribute uint32) witTypes.Resu
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 set-attribute-base
+//go:wasmimport soulshale:entities/api@2.34.0 set-attribute-base
 func wasm_import_set_attribute_base(arg0 int64, arg1 int64, arg2 int32, arg3 float64, arg4 uintptr)
 
 func SetAttributeBase(entity soulshale_core_types.Uuid, attribute uint32, base float64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -650,7 +665,7 @@ func SetAttributeBase(entity soulshale_core_types.Uuid, attribute uint32, base f
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 modifiers
+//go:wasmimport soulshale:entities/api@2.34.0 modifiers
 func wasm_import_modifiers(arg0 int64, arg1 int64, arg2 int32, arg3 uintptr)
 
 func Modifiers(entity soulshale_core_types.Uuid, attribute uint32) witTypes.Result[[]AttributeModifier, soulshale_core_types.Error] {
@@ -683,7 +698,7 @@ func Modifiers(entity soulshale_core_types.Uuid, attribute uint32) witTypes.Resu
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 add-modifier
+//go:wasmimport soulshale:entities/api@2.34.0 add-modifier
 func wasm_import_add_modifier(arg0 int64, arg1 int64, arg2 int32, arg3 uintptr, arg4 uint32, arg5 float64, arg6 int32, arg7 uintptr)
 
 func AddModifier(entity soulshale_core_types.Uuid, attribute uint32, modifier AttributeModifier) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -711,7 +726,7 @@ func AddModifier(entity soulshale_core_types.Uuid, attribute uint32, modifier At
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 remove-modifier
+//go:wasmimport soulshale:entities/api@2.34.0 remove-modifier
 func wasm_import_remove_modifier(arg0 int64, arg1 int64, arg2 int32, arg3 uintptr, arg4 uint32, arg5 uintptr)
 
 func RemoveModifier(entity soulshale_core_types.Uuid, attribute uint32, id string) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -739,7 +754,7 @@ func RemoveModifier(entity soulshale_core_types.Uuid, attribute uint32, id strin
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 add-effect
+//go:wasmimport soulshale:entities/api@2.34.0 add-effect
 func wasm_import_add_effect(arg0 int64, arg1 int64, arg2 int32, arg3 int32, arg4 int32, arg5 int32, arg6 uintptr)
 
 func AddEffect(entity soulshale_core_types.Uuid, effect EffectSpec) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -765,7 +780,7 @@ func AddEffect(entity soulshale_core_types.Uuid, effect EffectSpec) witTypes.Res
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 remove-effect
+//go:wasmimport soulshale:entities/api@2.34.0 remove-effect
 func wasm_import_remove_effect(arg0 int64, arg1 int64, arg2 int32, arg3 uintptr)
 
 func RemoveEffect(entity soulshale_core_types.Uuid, effect uint32) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -791,7 +806,7 @@ func RemoveEffect(entity soulshale_core_types.Uuid, effect uint32) witTypes.Resu
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 nbt
+//go:wasmimport soulshale:entities/api@2.34.0 nbt
 func wasm_import_nbt(arg0 int64, arg1 int64, arg2 uintptr)
 
 func Nbt(entity soulshale_core_types.Uuid) witTypes.Result[string, soulshale_core_types.Error] {
@@ -818,7 +833,7 @@ func Nbt(entity soulshale_core_types.Uuid) witTypes.Result[string, soulshale_cor
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 merge-nbt
+//go:wasmimport soulshale:entities/api@2.34.0 merge-nbt
 func wasm_import_merge_nbt(arg0 int64, arg1 int64, arg2 uintptr, arg3 uint32, arg4 uintptr)
 
 func MergeNbt(entity soulshale_core_types.Uuid, snbt string) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -846,7 +861,7 @@ func MergeNbt(entity soulshale_core_types.Uuid, snbt string) witTypes.Result[wit
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 data
+//go:wasmimport soulshale:entities/api@2.34.0 data
 func wasm_import_data(arg0 int64, arg1 int64, arg2 uintptr, arg3 uint32, arg4 uintptr)
 
 func Data(entity soulshale_core_types.Uuid, key string) witTypes.Result[[]soulshale_core_types.DataValue, soulshale_core_types.Error] {
@@ -881,7 +896,7 @@ func Data(entity soulshale_core_types.Uuid, key string) witTypes.Result[[]soulsh
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 set-data
+//go:wasmimport soulshale:entities/api@2.34.0 set-data
 func wasm_import_set_data(arg0 int64, arg1 int64, arg2 uintptr, arg3 uint32, arg4 int32, arg5 uintptr, arg6 uint32, arg7 uintptr)
 
 func SetData(entity soulshale_core_types.Uuid, key string, value soulshale_core_types.DataValue) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -911,7 +926,7 @@ func SetData(entity soulshale_core_types.Uuid, key string, value soulshale_core_
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 remove-data
+//go:wasmimport soulshale:entities/api@2.34.0 remove-data
 func wasm_import_remove_data(arg0 int64, arg1 int64, arg2 uintptr, arg3 uint32, arg4 uintptr)
 
 func RemoveData(entity soulshale_core_types.Uuid, key string) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -939,7 +954,7 @@ func RemoveData(entity soulshale_core_types.Uuid, key string) witTypes.Result[wi
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 data-keys
+//go:wasmimport soulshale:entities/api@2.34.0 data-keys
 func wasm_import_data_keys(arg0 int64, arg1 int64, arg2 uintptr)
 
 func DataKeys(entity soulshale_core_types.Uuid) witTypes.Result[[]string, soulshale_core_types.Error] {
@@ -972,7 +987,7 @@ func DataKeys(entity soulshale_core_types.Uuid) witTypes.Result[[]string, soulsh
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 viewers
+//go:wasmimport soulshale:entities/api@2.34.0 viewers
 func wasm_import_viewers(arg0 int64, arg1 int64, arg2 uintptr)
 
 func Viewers(entity soulshale_core_types.Uuid) witTypes.Result[[]soulshale_core_types.Uuid, soulshale_core_types.Error] {
@@ -1004,7 +1019,7 @@ func Viewers(entity soulshale_core_types.Uuid) witTypes.Result[[]soulshale_core_
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 register-attribute
+//go:wasmimport soulshale:entities/api@2.34.0 register-attribute
 func wasm_import_register_attribute(arg0 int64, arg1 int64, arg2 int32, arg3 uintptr)
 
 func RegisterAttribute(entity soulshale_core_types.Uuid, attribute uint32) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -1030,7 +1045,7 @@ func RegisterAttribute(entity soulshale_core_types.Uuid, attribute uint32) witTy
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 act
+//go:wasmimport soulshale:entities/api@2.34.0 act
 func wasm_import_act(arg0 int64, arg1 int64, arg2 int32, arg3 int64, arg4 int64, arg5 int64, arg6 int32, arg7 int32, arg8 int32, arg9 uintptr, arg10 uint32, arg11 uintptr)
 
 func Act(entity soulshale_core_types.Uuid, spec ActionSpec) witTypes.Result[soulshale_core_types.Value, soulshale_core_types.Error] {
@@ -1059,7 +1074,7 @@ func Act(entity soulshale_core_types.Uuid, spec ActionSpec) witTypes.Result[soul
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 damage
+//go:wasmimport soulshale:entities/api@2.34.0 damage
 func wasm_import_damage(arg0 int64, arg1 int64, arg2 float32, arg3 int32, arg4 int64, arg5 int64, arg6 int64, arg7 int64, arg8 int32, arg9 float64, arg10 float64, arg11 float64, arg12 uintptr)
 
 func Damage(entity soulshale_core_types.Uuid, amount float32, source DamageSpec) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -1085,7 +1100,7 @@ func Damage(entity soulshale_core_types.Uuid, amount float32, source DamageSpec)
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 act-text
+//go:wasmimport soulshale:entities/api@2.34.0 act-text
 func wasm_import_act_text(arg0 int64, arg1 int64, arg2 int32, arg3 int64, arg4 int64, arg5 int64, arg6 int32, arg7 int32, arg8 int32, arg9 uintptr, arg10 uint32, arg11 uintptr)
 
 func ActText(entity soulshale_core_types.Uuid, spec ActionSpec) witTypes.Result[string, soulshale_core_types.Error] {
@@ -1114,7 +1129,7 @@ func ActText(entity soulshale_core_types.Uuid, spec ActionSpec) witTypes.Result[
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 touch-attribute
+//go:wasmimport soulshale:entities/api@2.34.0 touch-attribute
 func wasm_import_touch_attribute(arg0 int64, arg1 int64, arg2 int32, arg3 uintptr)
 
 func TouchAttribute(entity soulshale_core_types.Uuid, attribute uint32) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1140,7 +1155,7 @@ func TouchAttribute(entity soulshale_core_types.Uuid, attribute uint32) witTypes
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 velocity
+//go:wasmimport soulshale:entities/api@2.34.0 velocity
 func wasm_import_velocity(arg0 int64, arg1 int64, arg2 uintptr)
 
 func Velocity(entity soulshale_core_types.Uuid) witTypes.Result[soulshale_core_types.Vec3, soulshale_core_types.Error] {
@@ -1166,7 +1181,7 @@ func Velocity(entity soulshale_core_types.Uuid) witTypes.Result[soulshale_core_t
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 get-many
+//go:wasmimport soulshale:entities/api@2.34.0 get-many
 func wasm_import_get_many(arg0 int64, arg1 int64, arg2 uintptr, arg3 uint32, arg4 int32, arg5 uintptr)
 
 func GetMany(entity soulshale_core_types.Uuid, props []uint32, out uint32) witTypes.Result[[]soulshale_core_types.Value, soulshale_core_types.Error] {
@@ -1201,7 +1216,7 @@ func GetMany(entity soulshale_core_types.Uuid, props []uint32, out uint32) witTy
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 nbt-bytes
+//go:wasmimport soulshale:entities/api@2.34.0 nbt-bytes
 func wasm_import_nbt_bytes(arg0 int64, arg1 int64, arg2 uintptr)
 
 func NbtBytes(entity soulshale_core_types.Uuid) witTypes.Result[[]uint8, soulshale_core_types.Error] {
@@ -1228,7 +1243,7 @@ func NbtBytes(entity soulshale_core_types.Uuid) witTypes.Result[[]uint8, soulsha
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 merge-nbt-bytes
+//go:wasmimport soulshale:entities/api@2.34.0 merge-nbt-bytes
 func wasm_import_merge_nbt_bytes(arg0 int64, arg1 int64, arg2 uintptr, arg3 uint32, arg4 uintptr)
 
 func MergeNbtBytes(entity soulshale_core_types.Uuid, nbt []uint8) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1256,7 +1271,7 @@ func MergeNbtBytes(entity soulshale_core_types.Uuid, nbt []uint8) witTypes.Resul
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 drop-slot
+//go:wasmimport soulshale:entities/api@2.34.0 drop-slot
 func wasm_import_drop_slot(arg0 int64, arg1 int64, arg2 int32, arg3 int64, arg4 int32, arg5 int32, arg6 float64, arg7 float64, arg8 float64, arg9 float32, arg10 float32, arg11 uintptr, arg12 uint32, arg13 uintptr)
 
 func DropSlot(player soulshale_core_types.Uuid, slot uint32, expected uint64, count uint32, spec SpawnSpec) witTypes.Result[soulshale_core_types.Uuid, soulshale_core_types.Error] {
@@ -1284,7 +1299,7 @@ func DropSlot(player soulshale_core_types.Uuid, slot uint32, expected uint64, co
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 prepare-mob
+//go:wasmimport soulshale:entities/api@2.34.0 prepare-mob
 func wasm_import_prepare_mob(arg0 int32, arg1 int32, arg2 int32, arg3 float64, arg4 float64, arg5 float64, arg6 uintptr)
 
 func PrepareMob(world soulshale_core_types.WorldHandle, kind uint32, pos soulshale_core_types.Vec3) witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -1310,7 +1325,7 @@ func PrepareMob(world soulshale_core_types.WorldHandle, kind uint32, pos soulsha
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 spawn-prepared
+//go:wasmimport soulshale:entities/api@2.34.0 spawn-prepared
 func wasm_import_spawn_prepared(arg0 int32, arg1 int32, arg2 int64, arg3 int32, arg4 float64, arg5 float64, arg6 float64, arg7 float32, arg8 float32, arg9 uintptr, arg10 uint32, arg11 uintptr)
 
 func SpawnPrepared(world soulshale_core_types.WorldHandle, draft uint64, spec SpawnSpec) witTypes.Result[soulshale_core_types.Uuid, soulshale_core_types.Error] {
@@ -1338,7 +1353,7 @@ func SpawnPrepared(world soulshale_core_types.WorldHandle, draft uint64, spec Sp
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 discard-prepared
+//go:wasmimport soulshale:entities/api@2.34.0 discard-prepared
 func wasm_import_discard_prepared(arg0 int64, arg1 uintptr)
 
 func DiscardPrepared(draft uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1364,7 +1379,7 @@ func DiscardPrepared(draft uint64) witTypes.Result[witTypes.Unit, soulshale_core
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 prepared-property
+//go:wasmimport soulshale:entities/api@2.34.0 prepared-property
 func wasm_import_prepared_property(arg0 int64, arg1 int32, arg2 uintptr)
 
 func PreparedProperty(draft uint64, prop uint32) witTypes.Result[float64, soulshale_core_types.Error] {
@@ -1390,7 +1405,7 @@ func PreparedProperty(draft uint64, prop uint32) witTypes.Result[float64, soulsh
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 set-prepared-property
+//go:wasmimport soulshale:entities/api@2.34.0 set-prepared-property
 func wasm_import_set_prepared_property(arg0 int64, arg1 int32, arg2 float64, arg3 uintptr)
 
 func SetPreparedProperty(draft uint64, prop uint32, value float64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1416,7 +1431,7 @@ func SetPreparedProperty(draft uint64, prop uint32, value float64) witTypes.Resu
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 prepared-attribute
+//go:wasmimport soulshale:entities/api@2.34.0 prepared-attribute
 func wasm_import_prepared_attribute(arg0 int64, arg1 int32, arg2 uintptr)
 
 func PreparedAttribute(draft uint64, attribute uint32) witTypes.Result[AttributeValue, soulshale_core_types.Error] {
@@ -1442,7 +1457,7 @@ func PreparedAttribute(draft uint64, attribute uint32) witTypes.Result[Attribute
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 set-prepared-base
+//go:wasmimport soulshale:entities/api@2.34.0 set-prepared-base
 func wasm_import_set_prepared_base(arg0 int64, arg1 int32, arg2 float64, arg3 uintptr)
 
 func SetPreparedBase(draft uint64, attribute uint32, base float64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1468,7 +1483,7 @@ func SetPreparedBase(draft uint64, attribute uint32, base float64) witTypes.Resu
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 prepared-slot
+//go:wasmimport soulshale:entities/api@2.34.0 prepared-slot
 func wasm_import_prepared_slot(arg0 int64, arg1 int32, arg2 uintptr)
 
 func PreparedSlot(draft uint64, slot uint32) witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -1494,7 +1509,7 @@ func PreparedSlot(draft uint64, slot uint32) witTypes.Result[uint64, soulshale_c
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 set-prepared-slot
+//go:wasmimport soulshale:entities/api@2.34.0 set-prepared-slot
 func wasm_import_set_prepared_slot(arg0 int64, arg1 int32, arg2 int64, arg3 uintptr)
 
 func SetPreparedSlot(draft uint64, slot uint32, stack uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1520,7 +1535,7 @@ func SetPreparedSlot(draft uint64, slot uint32, stack uint64) witTypes.Result[wi
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 prepared-data
+//go:wasmimport soulshale:entities/api@2.34.0 prepared-data
 func wasm_import_prepared_data(arg0 int64, arg1 uintptr)
 
 func PreparedData(draft uint64) witTypes.Result[string, soulshale_core_types.Error] {
@@ -1547,7 +1562,7 @@ func PreparedData(draft uint64) witTypes.Result[string, soulshale_core_types.Err
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 in-box-into
+//go:wasmimport soulshale:entities/api@2.34.0 in-box-into
 func wasm_import_in_box_into(arg0 int32, arg1 int32, arg2 float64, arg3 float64, arg4 float64, arg5 float64, arg6 float64, arg7 float64, arg8 int32, arg9 int32, arg10 uintptr)
 
 func InBoxInto(world soulshale_core_types.WorldHandle, area soulshale_core_types.Aabb, kind uint32, found uint32) witTypes.Result[witTypes.Tuple2[[]EntityInfo, uint32], soulshale_core_types.Error] {
@@ -1579,7 +1594,7 @@ func InBoxInto(world soulshale_core_types.WorldHandle, area soulshale_core_types
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 all-into
+//go:wasmimport soulshale:entities/api@2.34.0 all-into
 func wasm_import_all_into(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 uintptr)
 
 func AllInto(world soulshale_core_types.WorldHandle, kind uint32, found uint32) witTypes.Result[witTypes.Tuple2[[]EntityInfo, uint32], soulshale_core_types.Error] {
@@ -1611,7 +1626,7 @@ func AllInto(world soulshale_core_types.WorldHandle, kind uint32, found uint32) 
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 watch-removal
+//go:wasmimport soulshale:entities/api@2.34.0 watch-removal
 func wasm_import_watch_removal(arg0 int64, arg1 int64, arg2 int32, arg3 uintptr)
 
 func WatchRemoval(entity soulshale_core_types.Uuid, watch bool) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1643,7 +1658,7 @@ func WatchRemoval(entity soulshale_core_types.Uuid, watch bool) witTypes.Result[
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 teleport-with
+//go:wasmimport soulshale:entities/api@2.34.0 teleport-with
 func wasm_import_teleport_with(arg0 int64, arg1 int64, arg2 int32, arg3 int32, arg4 float64, arg5 float64, arg6 float64, arg7 float32, arg8 float32, arg9 int32, arg10 uintptr)
 
 func TeleportWith(entity soulshale_core_types.Uuid, to soulshale_core_types.LocationRecord, flags uint32) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1669,7 +1684,7 @@ func TeleportWith(entity soulshale_core_types.Uuid, to soulshale_core_types.Loca
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 move-now
+//go:wasmimport soulshale:entities/api@2.34.0 move-now
 func wasm_import_move_now(arg0 int64, arg1 int64, arg2 int32, arg3 int32, arg4 float64, arg5 float64, arg6 float64, arg7 float32, arg8 float32, arg9 int32, arg10 uintptr)
 
 func MoveNow(entity soulshale_core_types.Uuid, to soulshale_core_types.LocationRecord, flags uint32) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1695,7 +1710,7 @@ func MoveNow(entity soulshale_core_types.Uuid, to soulshale_core_types.LocationR
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 load-nbt-bytes
+//go:wasmimport soulshale:entities/api@2.34.0 load-nbt-bytes
 func wasm_import_load_nbt_bytes(arg0 int64, arg1 int64, arg2 uintptr, arg3 uint32, arg4 uintptr)
 
 func LoadNbtBytes(entity soulshale_core_types.Uuid, nbt []uint8) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1723,7 +1738,7 @@ func LoadNbtBytes(entity soulshale_core_types.Uuid, nbt []uint8) witTypes.Result
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 read-box
+//go:wasmimport soulshale:entities/api@2.34.0 read-box
 func wasm_import_read_box(arg0 int32, arg1 int32, arg2 float64, arg3 float64, arg4 float64, arg5 float64, arg6 float64, arg7 float64, arg8 int32, arg9 uintptr)
 
 func ReadBox(world soulshale_core_types.WorldHandle, area soulshale_core_types.Aabb, max uint32) witTypes.Result[[]uint8, soulshale_core_types.Error] {
@@ -1750,7 +1765,7 @@ func ReadBox(world soulshale_core_types.WorldHandle, area soulshale_core_types.A
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 spawn-list
+//go:wasmimport soulshale:entities/api@2.34.0 spawn-list
 func wasm_import_spawn_list(arg0 int32, arg1 int32, arg2 uintptr, arg3 uint32, arg4 int32, arg5 int32, arg6 int32, arg7 int32, arg8 uintptr)
 
 func SpawnList(world soulshale_core_types.WorldHandle, entities []uint8, offset soulshale_core_types.BlockPos, flags uint32) witTypes.Result[[]SpawnedEntity, soulshale_core_types.Error] {
@@ -1784,7 +1799,7 @@ func SpawnList(world soulshale_core_types.WorldHandle, entities []uint8, offset 
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 remove-list
+//go:wasmimport soulshale:entities/api@2.34.0 remove-list
 func wasm_import_remove_list(arg0 int32, arg1 int32, arg2 uintptr, arg3 uint32, arg4 int32, arg5 uintptr)
 
 func RemoveList(world soulshale_core_types.WorldHandle, entities []soulshale_core_types.Uuid, flags uint32) witTypes.Result[uint32, soulshale_core_types.Error] {
@@ -1820,7 +1835,7 @@ func RemoveList(world soulshale_core_types.WorldHandle, entities []soulshale_cor
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 by-network-id
+//go:wasmimport soulshale:entities/api@2.34.0 by-network-id
 func wasm_import_by_network_id(arg0 int32, arg1 int32, arg2 int32, arg3 uintptr)
 
 func ByNetworkId(world soulshale_core_types.WorldHandle, id int32) witTypes.Result[soulshale_core_types.Uuid, soulshale_core_types.Error] {
@@ -1846,7 +1861,7 @@ func ByNetworkId(world soulshale_core_types.WorldHandle, id int32) witTypes.Resu
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 add-transient-modifier
+//go:wasmimport soulshale:entities/api@2.34.0 add-transient-modifier
 func wasm_import_add_transient_modifier(arg0 int64, arg1 int64, arg2 int32, arg3 uintptr, arg4 uint32, arg5 float64, arg6 int32, arg7 uintptr)
 
 func AddTransientModifier(entity soulshale_core_types.Uuid, attribute uint32, modifier AttributeModifier) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1874,7 +1889,7 @@ func AddTransientModifier(entity soulshale_core_types.Uuid, attribute uint32, mo
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 prepared-modifiers
+//go:wasmimport soulshale:entities/api@2.34.0 prepared-modifiers
 func wasm_import_prepared_modifiers(arg0 int64, arg1 int32, arg2 uintptr)
 
 func PreparedModifiers(draft uint64, attribute uint32) witTypes.Result[[]AttributeModifier, soulshale_core_types.Error] {
@@ -1907,7 +1922,7 @@ func PreparedModifiers(draft uint64, attribute uint32) witTypes.Result[[]Attribu
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 add-prepared-modifier
+//go:wasmimport soulshale:entities/api@2.34.0 add-prepared-modifier
 func wasm_import_add_prepared_modifier(arg0 int64, arg1 int32, arg2 uintptr, arg3 uint32, arg4 float64, arg5 int32, arg6 int32, arg7 uintptr)
 
 func AddPreparedModifier(draft uint64, attribute uint32, modifier AttributeModifier, saved bool) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1941,7 +1956,7 @@ func AddPreparedModifier(draft uint64, attribute uint32, modifier AttributeModif
 
 }
 
-//go:wasmimport soulshale:entities/api@2.33.0 remove-prepared-modifier
+//go:wasmimport soulshale:entities/api@2.34.0 remove-prepared-modifier
 func wasm_import_remove_prepared_modifier(arg0 int64, arg1 int32, arg2 uintptr, arg3 uint32, arg4 uintptr)
 
 func RemovePreparedModifier(draft uint64, attribute uint32, id string) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1966,5 +1981,37 @@ func RemovePreparedModifier(draft uint64, attribute uint32, id string) witTypes.
 	}
 	result0 := result
 	return result0
+
+}
+
+//go:wasmimport soulshale:entities/api@2.34.0 effects
+func wasm_import_effects(arg0 int64, arg1 int64, arg2 uintptr)
+
+func Effects(entity soulshale_core_types.Uuid) witTypes.Result[[]ActiveEffect, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	wasm_import_effects(int64((entity).Hi), int64((entity).Lo), returnArea)
+	var result0 witTypes.Result[[]ActiveEffect, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+		result := make([]ActiveEffect, 0, *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4))))
+		for index := 0; index < int(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))); index++ {
+			base := unsafe.Add(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 4)))), index*20)
+
+			result = append(result, ActiveEffect{Effect: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), 0))), DurationTicks: *(*int32)(unsafe.Add(unsafe.Pointer(base), 4)), Amplifier: *(*int32)(unsafe.Add(unsafe.Pointer(base), 8)), Flags: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), 12))), Hidden: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), 16)))})
+		}
+
+		result0 = witTypes.Ok[[]ActiveEffect, soulshale_core_types.Error](result)
+	case 1:
+		value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result0 = witTypes.Err[[]ActiveEffect, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value})
+	default:
+		panic("unreachable")
+	}
+	result1 := result0
+	return result1
 
 }

@@ -77,6 +77,8 @@ pub struct Child {
     pub name: String,
     pub state: u32,
     pub removed: bool,
+    /// The flags it was added with.
+    pub flags: u32,
 }
 
 /// A queued task.
@@ -375,6 +377,7 @@ unsafe extern "C" fn add_child(
         name,
         state: 0,
         removed: false,
+        flags: spec.flags,
     });
     std::fs::create_dir_all(h.dir.join(text(spec.id))).unwrap();
     // SAFETY: the layer's place.

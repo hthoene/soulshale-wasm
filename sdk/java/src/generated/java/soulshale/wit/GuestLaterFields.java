@@ -209,6 +209,270 @@ public final class GuestLaterFields {
         }
     }
 
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "player-block-event-spawn-cause")
+    private static native void playerBlockEventSpawnCause$(int p0);
+
+    /**
+     * `spawn_cause` of the running event, a `player-block-event`.
+     * Since 1.81. `PLAYER_SPAWN_CHANGE`: what sets the point, one of
+     * `spawn_change_cause`. For `/spawnpoint`, `world` and `pos` are the new point and
+     * `state` is the block there (`crate::block_state::NONE` where it is not loaded).
+     */
+    public static int playerBlockEventSpawnCause() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            playerBlockEventSpawnCause$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return org.teavm.interop.Address.fromInt(t8).getInt();
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "set-player-block-event-spawn-cause")
+    private static native void setPlayerBlockEventSpawnCause$(int p0, int p1);
+
+    /**
+     * Changes `spawn_cause` of the running event, where its description says that a handler may.
+     */
+    public static void setPlayerBlockEventSpawnCause(int value) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            setPlayerBlockEventSpawnCause$(value, t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "player-block-event-spawn-forced")
+    private static native void playerBlockEventSpawnForced$(int p0);
+
+    /**
+     * `spawn_forced` of the running event, a `player-block-event`.
+     * Since 1.81. `PLAYER_SPAWN_CHANGE`: the player respawns there also without a bed or
+     * respawn anchor; changeable.
+     */
+    public static boolean playerBlockEventSpawnForced() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            playerBlockEventSpawnForced$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return (org.teavm.interop.Address.fromInt(t8).getByte() != 0);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "set-player-block-event-spawn-forced")
+    private static native void setPlayerBlockEventSpawnForced$(int p0, int p1);
+
+    /**
+     * Changes `spawn_forced` of the running event, where its description says that a handler may.
+     */
+    public static void setPlayerBlockEventSpawnForced(boolean value) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            setPlayerBlockEventSpawnForced$((value ? 1 : 0), t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "player-block-event-spawn-notify")
+    private static native void playerBlockEventSpawnNotify$(int p0);
+
+    /**
+     * `spawn_notify` of the running event, a `player-block-event`.
+     * Since 1.81. `PLAYER_SPAWN_CHANGE`: the player is told ("Respawn point set", or the
+     * text of `spawn_message_out`); changeable.
+     */
+    public static boolean playerBlockEventSpawnNotify() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            playerBlockEventSpawnNotify$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return (org.teavm.interop.Address.fromInt(t8).getByte() != 0);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "set-player-block-event-spawn-notify")
+    private static native void setPlayerBlockEventSpawnNotify$(int p0, int p1);
+
+    /**
+     * Changes `spawn_notify` of the running event, where its description says that a handler may.
+     */
+    public static void setPlayerBlockEventSpawnNotify(boolean value) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            setPlayerBlockEventSpawnNotify$((value ? 1 : 0), t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "player-block-event-spawn")
+    private static native void playerBlockEventSpawn$(int p0);
+
+    /**
+     * `spawn` of the running event, a `player-block-event`.
+     * Since 1.81. `PLAYER_SPAWN_CHANGE`: the new point, the corner of its block;
+     * changeable, also to another loaded world. A place that does not exist is ignored.
+     */
+    public static soulshale.wit.CoreTypes.LocationRecord playerBlockEventSpawn() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(48, 8);
+            playerBlockEventSpawn$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 8;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 8;
+            int t9 = t8 + 0;
+            int t10 = t9 + 0;
+            int t11 = org.teavm.interop.Address.fromInt(t10).getInt();
+            int t12 = t9 + 4;
+            int t13 = org.teavm.interop.Address.fromInt(t12).getInt();
+            soulshale.wit.CoreTypes.WorldHandle t14 = new soulshale.wit.CoreTypes.WorldHandle(t11, t13);
+            int t15 = t8 + 8;
+            int t16 = t15 + 0;
+            double t17 = org.teavm.interop.Address.fromInt(t16).getDouble();
+            int t18 = t15 + 8;
+            double t19 = org.teavm.interop.Address.fromInt(t18).getDouble();
+            int t20 = t15 + 16;
+            double t21 = org.teavm.interop.Address.fromInt(t20).getDouble();
+            soulshale.wit.CoreTypes.Vec3 t22 = new soulshale.wit.CoreTypes.Vec3(t17, t19, t21);
+            int t23 = t8 + 32;
+            float t24 = org.teavm.interop.Address.fromInt(t23).getFloat();
+            int t25 = t8 + 36;
+            float t26 = org.teavm.interop.Address.fromInt(t25).getFloat();
+            return new soulshale.wit.CoreTypes.LocationRecord(t14, t22, t24, t26);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "set-player-block-event-spawn")
+    private static native void setPlayerBlockEventSpawn$(int p0, int p1, double p2, double p3, double p4, float p5, float p6, int p7);
+
+    /**
+     * Changes `spawn` of the running event, where its description says that a handler may.
+     */
+    public static void setPlayerBlockEventSpawn(soulshale.wit.CoreTypes.LocationRecord value) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            setPlayerBlockEventSpawn$(value.world.index, value.world.generation, value.pos.x, value.pos.y, value.pos.z, value.yaw, value.pitch, t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "player-block-event-spawn-message-out")
+    private static native void playerBlockEventSpawnMessageOut$(int p0);
+
+    /**
+     * `spawn_message_out` of the running event, a `player-block-event`.
+     * Since 1.81. `PLAYER_SPAWN_CHANGE`: replaces the text the player is told; null for
+     * the other kinds.
+     */
+    public static int playerBlockEventSpawnMessageOut() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            playerBlockEventSpawnMessageOut$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return org.teavm.interop.Address.fromInt(t8).getInt();
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
     @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "player-death-event-level-fate")
     private static native void playerDeathEventLevelFate$(int p0);
 
@@ -1318,6 +1582,170 @@ public final class GuestLaterFields {
         try {
             int t1 = soulshale.internal.Canon.alloc(16, 4);
             setPickupEventAnimation$(value, t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "portal-event-search-radius")
+    private static native void portalEventSearchRadius$(int p0);
+
+    /**
+     * `search_radius` of the running event, a `portal-event`.
+     * Since 1.82. `ENTITY_PORTAL` of a nether portal: how many blocks around `to` an
+     * exit portal is searched (128, into the Nether 16); changeable. The server takes at
+     * most 512; below 0 none is found. 0 for the other portals and kinds.
+     */
+    public static int portalEventSearchRadius() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            portalEventSearchRadius$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return org.teavm.interop.Address.fromInt(t8).getInt();
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "set-portal-event-search-radius")
+    private static native void setPortalEventSearchRadius$(int p0, int p1);
+
+    /**
+     * Changes `search_radius` of the running event, where its description says that a handler may.
+     */
+    public static void setPortalEventSearchRadius(int value) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            setPortalEventSearchRadius$(value, t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "portal-event-creation-radius")
+    private static native void portalEventCreationRadius$(int p0);
+
+    /**
+     * `creation_radius` of the running event, a `portal-event`.
+     * Since 1.82. `ENTITY_PORTAL` of a nether portal: how many blocks around `to` a new
+     * exit portal looks for a free place (16); changeable. The server takes at most 128;
+     * without a free place it is built at `to`. 0 for the other portals and kinds.
+     */
+    public static int portalEventCreationRadius() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            portalEventCreationRadius$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return org.teavm.interop.Address.fromInt(t8).getInt();
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "set-portal-event-creation-radius")
+    private static native void setPortalEventCreationRadius$(int p0, int p1);
+
+    /**
+     * Changes `creation_radius` of the running event, where its description says that a handler may.
+     */
+    public static void setPortalEventCreationRadius(int value) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            setPortalEventCreationRadius$(value, t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "portal-event-may-create")
+    private static native void portalEventMayCreate$(int p0);
+
+    /**
+     * `may_create` of the running event, a `portal-event`.
+     * Since 1.82. `ENTITY_PORTAL` of a nether portal: whether a new exit portal is built
+     * when none is found; changeable. Without either the entity stays where it is.
+     */
+    public static boolean portalEventMayCreate() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            portalEventMayCreate$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return (org.teavm.interop.Address.fromInt(t8).getByte() != 0);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "set-portal-event-may-create")
+    private static native void setPortalEventMayCreate$(int p0, int p1);
+
+    /**
+     * Changes `may_create` of the running event, where its description says that a handler may.
+     */
+    public static void setPortalEventMayCreate(boolean value) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            setPortalEventMayCreate$((value ? 1 : 0), t1);
             if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
                 int t2 = t1 + 4;
                 int t3 = t2 + 0;
@@ -2693,6 +3121,36 @@ public final class GuestLaterFields {
         }
     }
 
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "craft-prepare-event-menu-type")
+    private static native void craftPrepareEventMenuType$(int p0);
+
+    /**
+     * `menu_type` of the running event, a `craft-prepare-event`.
+     * Since 1.84. The menu type: `minecraft:inventory` for the 2 × 2 grid of the player's
+     * own inventory, `minecraft:crafting` for a crafting table, `minecraft:crafter_3x3`
+     * for a crafter.
+     */
+    public static String craftPrepareEventMenuType() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            craftPrepareEventMenuType$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t8).getInt(), org.teavm.interop.Address.fromInt(t8 + 4).getInt());
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
     @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "craft-event-action")
     private static native void craftEventAction$(int p0);
 
@@ -2741,6 +3199,35 @@ public final class GuestLaterFields {
                 soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
                 throw new soulshale.SoulshaleException(t7.code, t7.message);
             }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "craft-event-menu-type")
+    private static native void craftEventMenuType$(int p0);
+
+    /**
+     * `menu_type` of the running event, a `craft-event`.
+     * Since 1.84. The menu type: `minecraft:inventory` for the 2 × 2 grid of the player's
+     * own inventory, `minecraft:crafting` for a crafting table.
+     */
+    public static String craftEventMenuType() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            craftEventMenuType$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t8).getInt(), org.teavm.interop.Address.fromInt(t8 + 4).getInt());
         } finally {
             soulshale.internal.Canon.release(m);
         }
@@ -3002,6 +3489,35 @@ public final class GuestLaterFields {
         }
     }
 
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "item-move-event-item-out")
+    private static native void itemMoveEventItemOut$(int p0);
+
+    /**
+     * `item_out` of the running event, a `item-move-event`.
+     * Since 1.85. Replaces `item`: a list of one stack, which the host copies during the
+     * call, or an empty one for no item. The effect is that of another stack in `item`.
+     */
+    public static int itemMoveEventItemOut() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            itemMoveEventItemOut$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return org.teavm.interop.Address.fromInt(t8).getInt();
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
     @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "enchant-event-button")
     private static native void enchantEventButton$(int p0);
 
@@ -3085,6 +3601,36 @@ public final class GuestLaterFields {
         }
     }
 
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "crafter-craft-event-result-out")
+    private static native void crafterCraftEventResultOut$(int p0);
+
+    /**
+     * `result_out` of the running event, a `crafter-craft-event`.
+     * Since 1.85. Replaces `result`: a list of one stack, which the host copies during
+     * the call, or an empty one for no result: the crafter then fails and keeps its
+     * ingredients.
+     */
+    public static int crafterCraftEventResultOut() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            crafterCraftEventResultOut$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return org.teavm.interop.Address.fromInt(t8).getInt();
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
     @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "portal-create-event-kind")
     private static native void portalCreateEventKind$(int p0);
 
@@ -3136,6 +3682,42 @@ public final class GuestLaterFields {
                 soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
                 throw new soulshale.SoulshaleException(t7.code, t7.message);
             }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "permissions-event-nodes")
+    private static native void permissionsEventNodes$(int p0);
+
+    /**
+     * `nodes` of the running event, a `permissions-event`.
+     * Since 1.83. The nodes that changed, each once: the one of `node`, or all of a grant
+     * of several (`commands.grant_many`). Empty when any node may have changed.
+     */
+    public static java.util.List<String> permissionsEventNodes() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            permissionsEventNodes$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            int t9 = org.teavm.interop.Address.fromInt(t8).getInt();
+            int t10 = soulshale.internal.Canon.count(org.teavm.interop.Address.fromInt(t8 + 4).getInt());
+            java.util.ArrayList<String> t11 = new java.util.ArrayList<>(t10);
+            for (int t12 = 0; t12 < t10; t12++) {
+                int t13 = t9 + t12 * 8;
+                t11.add(soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t13).getInt(), org.teavm.interop.Address.fromInt(t13 + 4).getInt()));
+            }
+            return t11;
         } finally {
             soulshale.internal.Canon.release(m);
         }

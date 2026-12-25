@@ -6,24 +6,24 @@
 //     soulshale:ai@2.3.0
 //     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:blocks@2.18.0
+//     soulshale:blocks@2.19.0
 //     soulshale:bossbars@2.1.0
-//     soulshale:chunks@2.10.0
-//     soulshale:players@2.29.0
+//     soulshale:chunks@2.12.0
+//     soulshale:players@2.32.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.13.0
-//     soulshale:data@2.10.0
-//     soulshale:entities@2.33.0
-//     soulshale:events@2.80.0
+//     soulshale:commands@2.14.0
+//     soulshale:data@2.11.0
+//     soulshale:entities@2.34.0
+//     soulshale:events@2.85.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:interop@2.1.0
 //     soulshale:network@2.7.0
 //     soulshale:services@2.3.0
 //     soulshale:slots@2.16.0
-//     soulshale:lifecycle@2.1.0
+//     soulshale:lifecycle@2.2.0
 //     soulshale:scoreboard@2.1.0
 //     soulshale:server@2.13.0
-//     soulshale:worlds@2.23.0
+//     soulshale:worlds@2.24.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.15.0
 //     soulshale:menu-targets@2.2.0
@@ -34,7 +34,7 @@
 //     soulshale:raids@2.0.0
 //     soulshale:maps@2.0.0
 //     soulshale:structures@2.1.0
-//     soulshale:trim@2.1.0
+//     soulshale:trim@2.2.0
 //     soulshale:translations@2.0.0
 //     soulshale:guest
 
@@ -330,7 +330,7 @@ type WorldInfoWithUid struct {
 	Uid soulshale_core_types.Uuid
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 list
+//go:wasmimport soulshale:worlds/api@2.24.0 list
 func wasm_import_list(arg0 uintptr)
 
 func List() witTypes.Result[[]soulshale_core_types.WorldHandle, soulshale_core_types.Error] {
@@ -362,7 +362,7 @@ func List() witTypes.Result[[]soulshale_core_types.WorldHandle, soulshale_core_t
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 info
+//go:wasmimport soulshale:worlds/api@2.24.0 info
 func wasm_import_info(arg0 int32, arg1 int32, arg2 uintptr)
 
 func Info(world soulshale_core_types.WorldHandle) witTypes.Result[[]WorldInfo, soulshale_core_types.Error] {
@@ -398,7 +398,7 @@ func Info(world soulshale_core_types.WorldHandle) witTypes.Result[[]WorldInfo, s
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 find
+//go:wasmimport soulshale:worlds/api@2.24.0 find
 func wasm_import_find(arg0 uintptr, arg1 uint32, arg2 uintptr)
 
 func Find(name string) witTypes.Result[soulshale_core_types.WorldHandle, soulshale_core_types.Error] {
@@ -426,7 +426,7 @@ func Find(name string) witTypes.Result[soulshale_core_types.WorldHandle, soulsha
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 create
+//go:wasmimport soulshale:worlds/api@2.24.0 create
 func wasm_import_create(arg0 uintptr, arg1 uint32, arg2 int32, arg3 uintptr, arg4 uint32, arg5 int64, arg6 int32, arg7 uintptr, arg8 uint32, arg9 float64, arg10 float64, arg11 float64, arg12 float32, arg13 uintptr)
 
 func Create(spec WorldCreate) witTypes.Result[soulshale_core_types.WorldHandle, soulshale_core_types.Error] {
@@ -458,7 +458,7 @@ func Create(spec WorldCreate) witTypes.Result[soulshale_core_types.WorldHandle, 
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 open
+//go:wasmimport soulshale:worlds/api@2.24.0 open
 func wasm_import_open(arg0 uintptr, arg1 uint32, arg2 int32, arg3 uintptr, arg4 uint32, arg5 int64, arg6 int32, arg7 uintptr, arg8 uint32, arg9 float64, arg10 float64, arg11 float64, arg12 float32, arg13 uintptr)
 
 func Open(spec WorldCreate) witTypes.Result[soulshale_core_types.WorldHandle, soulshale_core_types.Error] {
@@ -490,7 +490,7 @@ func Open(spec WorldCreate) witTypes.Result[soulshale_core_types.WorldHandle, so
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 unload
+//go:wasmimport soulshale:worlds/api@2.24.0 unload
 func wasm_import_unload(arg0 int32, arg1 int32, arg2 int32, arg3 uintptr)
 
 func Unload(world soulshale_core_types.WorldHandle, save bool) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -522,7 +522,7 @@ func Unload(world soulshale_core_types.WorldHandle, save bool) witTypes.Result[w
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 time
+//go:wasmimport soulshale:worlds/api@2.24.0 time
 func wasm_import_time(arg0 int32, arg1 int32, arg2 uintptr)
 
 func Time(world soulshale_core_types.WorldHandle) witTypes.Result[int64, soulshale_core_types.Error] {
@@ -548,7 +548,7 @@ func Time(world soulshale_core_types.WorldHandle) witTypes.Result[int64, soulsha
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 set-time
+//go:wasmimport soulshale:worlds/api@2.24.0 set-time
 func wasm_import_set_time(arg0 int32, arg1 int32, arg2 int64, arg3 uintptr)
 
 func SetTime(world soulshale_core_types.WorldHandle, time int64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -574,7 +574,7 @@ func SetTime(world soulshale_core_types.WorldHandle, time int64) witTypes.Result
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 weather
+//go:wasmimport soulshale:worlds/api@2.24.0 weather
 func wasm_import_weather(arg0 int32, arg1 int32, arg2 uintptr)
 
 func Weather(world soulshale_core_types.WorldHandle) witTypes.Result[WeatherInfo, soulshale_core_types.Error] {
@@ -600,7 +600,7 @@ func Weather(world soulshale_core_types.WorldHandle) witTypes.Result[WeatherInfo
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 set-weather
+//go:wasmimport soulshale:worlds/api@2.24.0 set-weather
 func wasm_import_set_weather(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 uintptr)
 
 func SetWeather(world soulshale_core_types.WorldHandle, weather uint32, durationTicks int32) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -626,7 +626,7 @@ func SetWeather(world soulshale_core_types.WorldHandle, weather uint32, duration
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 game-rule
+//go:wasmimport soulshale:worlds/api@2.24.0 game-rule
 func wasm_import_game_rule(arg0 int32, arg1 int32, arg2 uintptr, arg3 uint32, arg4 uintptr)
 
 func GameRule(world soulshale_core_types.WorldHandle, rule string) witTypes.Result[string, soulshale_core_types.Error] {
@@ -655,7 +655,7 @@ func GameRule(world soulshale_core_types.WorldHandle, rule string) witTypes.Resu
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 set-game-rule
+//go:wasmimport soulshale:worlds/api@2.24.0 set-game-rule
 func wasm_import_set_game_rule(arg0 int32, arg1 int32, arg2 uintptr, arg3 uint32, arg4 uintptr, arg5 uint32, arg6 uintptr)
 
 func SetGameRule(world soulshale_core_types.WorldHandle, rule string, value string) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -685,7 +685,7 @@ func SetGameRule(world soulshale_core_types.WorldHandle, rule string, value stri
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 spawn
+//go:wasmimport soulshale:worlds/api@2.24.0 spawn
 func wasm_import_spawn(arg0 int32, arg1 int32, arg2 uintptr)
 
 func Spawn(world soulshale_core_types.WorldHandle) witTypes.Result[soulshale_core_types.LocationRecord, soulshale_core_types.Error] {
@@ -711,7 +711,7 @@ func Spawn(world soulshale_core_types.WorldHandle) witTypes.Result[soulshale_cor
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 set-spawn
+//go:wasmimport soulshale:worlds/api@2.24.0 set-spawn
 func wasm_import_set_spawn(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 float64, arg5 float64, arg6 float64, arg7 float32, arg8 float32, arg9 uintptr)
 
 func SetSpawn(world soulshale_core_types.WorldHandle, to soulshale_core_types.LocationRecord) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -737,7 +737,7 @@ func SetSpawn(world soulshale_core_types.WorldHandle, to soulshale_core_types.Lo
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 border
+//go:wasmimport soulshale:worlds/api@2.24.0 border
 func wasm_import_border(arg0 int32, arg1 int32, arg2 uintptr)
 
 func Border(world soulshale_core_types.WorldHandle) witTypes.Result[BorderInfo, soulshale_core_types.Error] {
@@ -763,7 +763,7 @@ func Border(world soulshale_core_types.WorldHandle) witTypes.Result[BorderInfo, 
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 set-border
+//go:wasmimport soulshale:worlds/api@2.24.0 set-border
 func wasm_import_set_border(arg0 int32, arg1 int32, arg2 float64, arg3 float64, arg4 float64, arg5 float64, arg6 int64, arg7 float64, arg8 float64, arg9 int32, arg10 int32, arg11 uintptr)
 
 func SetBorder(world soulshale_core_types.WorldHandle, border BorderInfo) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -789,7 +789,7 @@ func SetBorder(world soulshale_core_types.WorldHandle, border BorderInfo) witTyp
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 explode
+//go:wasmimport soulshale:worlds/api@2.24.0 explode
 func wasm_import_explode(arg0 int32, arg1 int32, arg2 float64, arg3 float64, arg4 float64, arg5 float32, arg6 int32, arg7 int64, arg8 int64, arg9 uintptr)
 
 func Explode(world soulshale_core_types.WorldHandle, spec ExplosionSpec) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -815,7 +815,7 @@ func Explode(world soulshale_core_types.WorldHandle, spec ExplosionSpec) witType
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 raytrace
+//go:wasmimport soulshale:worlds/api@2.24.0 raytrace
 func wasm_import_raytrace(arg0 int32, arg1 int32, arg2 float64, arg3 float64, arg4 float64, arg5 float64, arg6 float64, arg7 float64, arg8 int32, arg9 int64, arg10 int64, arg11 uintptr)
 
 func Raytrace(world soulshale_core_types.WorldHandle, ray RaySpec) witTypes.Result[RayHit, soulshale_core_types.Error] {
@@ -841,7 +841,7 @@ func Raytrace(world soulshale_core_types.WorldHandle, ray RaySpec) witTypes.Resu
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 collision-boxes
+//go:wasmimport soulshale:worlds/api@2.24.0 collision-boxes
 func wasm_import_collision_boxes(arg0 int32, arg1 int32, arg2 float64, arg3 float64, arg4 float64, arg5 float64, arg6 float64, arg7 float64, arg8 int32, arg9 uintptr)
 
 func CollisionBoxes(world soulshale_core_types.WorldHandle, area soulshale_core_types.Aabb, flags uint32) witTypes.Result[[]soulshale_core_types.Aabb, soulshale_core_types.Error] {
@@ -873,7 +873,7 @@ func CollisionBoxes(world soulshale_core_types.WorldHandle, area soulshale_core_
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 box-check
+//go:wasmimport soulshale:worlds/api@2.24.0 box-check
 func wasm_import_box_check(arg0 int32, arg1 int32, arg2 float64, arg3 float64, arg4 float64, arg5 float64, arg6 float64, arg7 float64, arg8 int32, arg9 uintptr)
 
 func BoxCheck(world soulshale_core_types.WorldHandle, area soulshale_core_types.Aabb, flags uint32) witTypes.Result[uint32, soulshale_core_types.Error] {
@@ -899,7 +899,7 @@ func BoxCheck(world soulshale_core_types.WorldHandle, area soulshale_core_types.
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 collide-move
+//go:wasmimport soulshale:worlds/api@2.24.0 collide-move
 func wasm_import_collide_move(arg0 int32, arg1 int32, arg2 int32, arg3 float64, arg4 float64, arg5 float64, arg6 float64, arg7 float64, arg8 float64, arg9 float64, arg10 float64, arg11 float64, arg12 float32, arg13 uintptr)
 
 func CollideMove(world soulshale_core_types.WorldHandle, query MoveQuery) witTypes.Result[MoveResult, soulshale_core_types.Error] {
@@ -925,7 +925,7 @@ func CollideMove(world soulshale_core_types.WorldHandle, query MoveQuery) witTyp
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 strike-lightning
+//go:wasmimport soulshale:worlds/api@2.24.0 strike-lightning
 func wasm_import_strike_lightning(arg0 int32, arg1 int32, arg2 float64, arg3 float64, arg4 float64, arg5 int32, arg6 uintptr)
 
 func StrikeLightning(world soulshale_core_types.WorldHandle, pos soulshale_core_types.Vec3, flags uint32) witTypes.Result[soulshale_core_types.Uuid, soulshale_core_types.Error] {
@@ -951,7 +951,7 @@ func StrikeLightning(world soulshale_core_types.WorldHandle, pos soulshale_core_
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 game-time
+//go:wasmimport soulshale:worlds/api@2.24.0 game-time
 func wasm_import_game_time(arg0 int32, arg1 int32, arg2 uintptr)
 
 func GameTime(world soulshale_core_types.WorldHandle) witTypes.Result[int64, soulshale_core_types.Error] {
@@ -977,7 +977,7 @@ func GameTime(world soulshale_core_types.WorldHandle) witTypes.Result[int64, sou
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 sky-darken
+//go:wasmimport soulshale:worlds/api@2.24.0 sky-darken
 func wasm_import_sky_darken(arg0 int32, arg1 int32, arg2 uintptr)
 
 func SkyDarken(world soulshale_core_types.WorldHandle) witTypes.Result[int32, soulshale_core_types.Error] {
@@ -1003,7 +1003,7 @@ func SkyDarken(world soulshale_core_types.WorldHandle) witTypes.Result[int32, so
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 view-distance
+//go:wasmimport soulshale:worlds/api@2.24.0 view-distance
 func wasm_import_view_distance(arg0 int32, arg1 int32, arg2 uintptr)
 
 func ViewDistance(world soulshale_core_types.WorldHandle) witTypes.Result[int32, soulshale_core_types.Error] {
@@ -1029,7 +1029,7 @@ func ViewDistance(world soulshale_core_types.WorldHandle) witTypes.Result[int32,
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 set-view-distance
+//go:wasmimport soulshale:worlds/api@2.24.0 set-view-distance
 func wasm_import_set_view_distance(arg0 int32, arg1 int32, arg2 int32, arg3 uintptr)
 
 func SetViewDistance(world soulshale_core_types.WorldHandle, distance int32) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1055,7 +1055,7 @@ func SetViewDistance(world soulshale_core_types.WorldHandle, distance int32) wit
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 simulation-distance
+//go:wasmimport soulshale:worlds/api@2.24.0 simulation-distance
 func wasm_import_simulation_distance(arg0 int32, arg1 int32, arg2 uintptr)
 
 func SimulationDistance(world soulshale_core_types.WorldHandle) witTypes.Result[int32, soulshale_core_types.Error] {
@@ -1081,7 +1081,7 @@ func SimulationDistance(world soulshale_core_types.WorldHandle) witTypes.Result[
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 set-simulation-distance
+//go:wasmimport soulshale:worlds/api@2.24.0 set-simulation-distance
 func wasm_import_set_simulation_distance(arg0 int32, arg1 int32, arg2 int32, arg3 uintptr)
 
 func SetSimulationDistance(world soulshale_core_types.WorldHandle, distance int32) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1107,7 +1107,7 @@ func SetSimulationDistance(world soulshale_core_types.WorldHandle, distance int3
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 place-feature
+//go:wasmimport soulshale:worlds/api@2.24.0 place-feature
 func wasm_import_place_feature(arg0 int32, arg1 int32, arg2 uintptr, arg3 uint32, arg4 int32, arg5 int32, arg6 int32, arg7 int32, arg8 int64, arg9 uintptr)
 
 func PlaceFeature(world soulshale_core_types.WorldHandle, spec FeatureSpec) witTypes.Result[[]FeatureBlock, soulshale_core_types.Error] {
@@ -1141,7 +1141,7 @@ func PlaceFeature(world soulshale_core_types.WorldHandle, spec FeatureSpec) witT
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 spawn-limit
+//go:wasmimport soulshale:worlds/api@2.24.0 spawn-limit
 func wasm_import_spawn_limit(arg0 int32, arg1 int32, arg2 int32, arg3 uintptr)
 
 func SpawnLimit(world soulshale_core_types.WorldHandle, category uint32) witTypes.Result[int32, soulshale_core_types.Error] {
@@ -1167,7 +1167,7 @@ func SpawnLimit(world soulshale_core_types.WorldHandle, category uint32) witType
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 set-spawn-limit
+//go:wasmimport soulshale:worlds/api@2.24.0 set-spawn-limit
 func wasm_import_set_spawn_limit(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 uintptr)
 
 func SetSpawnLimit(world soulshale_core_types.WorldHandle, category uint32, limit int32) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1193,7 +1193,7 @@ func SetSpawnLimit(world soulshale_core_types.WorldHandle, category uint32, limi
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 ticks-per-spawn
+//go:wasmimport soulshale:worlds/api@2.24.0 ticks-per-spawn
 func wasm_import_ticks_per_spawn(arg0 int32, arg1 int32, arg2 int32, arg3 uintptr)
 
 func TicksPerSpawn(world soulshale_core_types.WorldHandle, category uint32) witTypes.Result[int32, soulshale_core_types.Error] {
@@ -1219,7 +1219,7 @@ func TicksPerSpawn(world soulshale_core_types.WorldHandle, category uint32) witT
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 set-ticks-per-spawn
+//go:wasmimport soulshale:worlds/api@2.24.0 set-ticks-per-spawn
 func wasm_import_set_ticks_per_spawn(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 uintptr)
 
 func SetTicksPerSpawn(world soulshale_core_types.WorldHandle, category uint32, ticks int32) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1245,7 +1245,7 @@ func SetTicksPerSpawn(world soulshale_core_types.WorldHandle, category uint32, t
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 spawn-flags
+//go:wasmimport soulshale:worlds/api@2.24.0 spawn-flags
 func wasm_import_spawn_flags(arg0 int32, arg1 int32, arg2 uintptr)
 
 func SpawnFlags(world soulshale_core_types.WorldHandle) witTypes.Result[uint32, soulshale_core_types.Error] {
@@ -1271,7 +1271,7 @@ func SpawnFlags(world soulshale_core_types.WorldHandle) witTypes.Result[uint32, 
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 set-spawn-flags
+//go:wasmimport soulshale:worlds/api@2.24.0 set-spawn-flags
 func wasm_import_set_spawn_flags(arg0 int32, arg1 int32, arg2 int32, arg3 uintptr)
 
 func SetSpawnFlags(world soulshale_core_types.WorldHandle, flags uint32) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1297,7 +1297,7 @@ func SetSpawnFlags(world soulshale_core_types.WorldHandle, flags uint32) witType
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 bonus-chest
+//go:wasmimport soulshale:worlds/api@2.24.0 bonus-chest
 func wasm_import_bonus_chest(arg0 int32, arg1 int32, arg2 uintptr)
 
 func BonusChest(world soulshale_core_types.WorldHandle) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -1323,7 +1323,7 @@ func BonusChest(world soulshale_core_types.WorldHandle) witTypes.Result[bool, so
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 game-event
+//go:wasmimport soulshale:worlds/api@2.24.0 game-event
 func wasm_import_game_event(arg0 int32, arg1 int32, arg2 int32, arg3 float64, arg4 float64, arg5 float64, arg6 int64, arg7 int64, arg8 uintptr)
 
 func GameEvent(world soulshale_core_types.WorldHandle, event uint32, pos soulshale_core_types.Vec3, source soulshale_core_types.Uuid) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1349,7 +1349,7 @@ func GameEvent(world soulshale_core_types.WorldHandle, event uint32, pos soulsha
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 locate-structure
+//go:wasmimport soulshale:worlds/api@2.24.0 locate-structure
 func wasm_import_locate_structure(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 uintptr, arg6 uint32, arg7 int32, arg8 int32, arg9 uintptr)
 
 func LocateStructure(world soulshale_core_types.WorldHandle, from soulshale_core_types.BlockPos, structure string, radius int32, skipKnown bool) witTypes.Result[StructureHit, soulshale_core_types.Error] {
@@ -1383,7 +1383,7 @@ func LocateStructure(world soulshale_core_types.WorldHandle, from soulshale_core
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 dragon-fight
+//go:wasmimport soulshale:worlds/api@2.24.0 dragon-fight
 func wasm_import_dragon_fight(arg0 int32, arg1 int32, arg2 uintptr)
 
 func DragonFight(world soulshale_core_types.WorldHandle) witTypes.Result[DragonFightInfo, soulshale_core_types.Error] {
@@ -1409,7 +1409,7 @@ func DragonFight(world soulshale_core_types.WorldHandle) witTypes.Result[DragonF
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 dragon-fight-act
+//go:wasmimport soulshale:worlds/api@2.24.0 dragon-fight-act
 func wasm_import_dragon_fight_act(arg0 int32, arg1 int32, arg2 int32, arg3 int64, arg4 uintptr)
 
 func DragonFightAct(world soulshale_core_types.WorldHandle, action uint32, arg int64) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -1435,7 +1435,7 @@ func DragonFightAct(world soulshale_core_types.WorldHandle, action uint32, arg i
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 locate-biome
+//go:wasmimport soulshale:worlds/api@2.24.0 locate-biome
 func wasm_import_locate_biome(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 uintptr, arg6 uint32, arg7 int32, arg8 int32, arg9 int32, arg10 uintptr)
 
 func LocateBiome(world soulshale_core_types.WorldHandle, search BiomeSearch) witTypes.Result[BiomeHit, soulshale_core_types.Error] {
@@ -1463,7 +1463,7 @@ func LocateBiome(world soulshale_core_types.WorldHandle, search BiomeSearch) wit
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 prop
+//go:wasmimport soulshale:worlds/api@2.24.0 prop
 func wasm_import_prop(arg0 int32, arg1 int32, arg2 int32, arg3 uintptr)
 
 func Prop(world soulshale_core_types.WorldHandle, prop uint32) witTypes.Result[soulshale_core_types.Value, soulshale_core_types.Error] {
@@ -1490,7 +1490,7 @@ func Prop(world soulshale_core_types.WorldHandle, prop uint32) witTypes.Result[s
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 set-prop
+//go:wasmimport soulshale:worlds/api@2.24.0 set-prop
 func wasm_import_set_prop(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int64, arg5 float64, arg6 float64, arg7 float64, arg8 float64, arg9 int64, arg10 int64, arg11 int32, arg12 uintptr, arg13 uint32, arg14 uintptr)
 
 func SetProp(world soulshale_core_types.WorldHandle, prop uint32, value soulshale_core_types.Value) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1518,7 +1518,7 @@ func SetProp(world soulshale_core_types.WorldHandle, prop uint32, value soulshal
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 lightning-target
+//go:wasmimport soulshale:worlds/api@2.24.0 lightning-target
 func wasm_import_lightning_target(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 int32, arg6 uintptr)
 
 func LightningTarget(world soulshale_core_types.WorldHandle, pos soulshale_core_types.BlockPos, rodOnly bool) witTypes.Result[soulshale_core_types.Value, soulshale_core_types.Error] {
@@ -1551,7 +1551,7 @@ func LightningTarget(world soulshale_core_types.WorldHandle, pos soulshale_core_
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 plugin-data
+//go:wasmimport soulshale:worlds/api@2.24.0 plugin-data
 func wasm_import_plugin_data(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 uintptr)
 
 func PluginData(world soulshale_core_types.WorldHandle, scope uint32, x int32, z int32) witTypes.Result[[]uint8, soulshale_core_types.Error] {
@@ -1578,7 +1578,7 @@ func PluginData(world soulshale_core_types.WorldHandle, scope uint32, x int32, z
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 set-plugin-data
+//go:wasmimport soulshale:worlds/api@2.24.0 set-plugin-data
 func wasm_import_set_plugin_data(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 uintptr, arg6 uint32, arg7 uintptr)
 
 func SetPluginData(world soulshale_core_types.WorldHandle, scope uint32, x int32, z int32, nbt []uint8) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1606,7 +1606,7 @@ func SetPluginData(world soulshale_core_types.WorldHandle, scope uint32, x int32
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 respawn-position
+//go:wasmimport soulshale:worlds/api@2.24.0 respawn-position
 func wasm_import_respawn_position(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 float64, arg5 float64, arg6 float64, arg7 float32, arg8 float32, arg9 int32, arg10 uintptr)
 
 func RespawnPosition(world soulshale_core_types.WorldHandle, at soulshale_core_types.LocationRecord, forced bool) witTypes.Result[soulshale_core_types.LocationRecord, soulshale_core_types.Error] {
@@ -1638,7 +1638,7 @@ func RespawnPosition(world soulshale_core_types.WorldHandle, at soulshale_core_t
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 poi
+//go:wasmimport soulshale:worlds/api@2.24.0 poi
 func wasm_import_poi(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 int32, arg6 int32, arg7 uintptr)
 
 func Poi(world soulshale_core_types.WorldHandle, center soulshale_core_types.BlockPos, radius int32, occupancy uint32) witTypes.Result[[]PoiHit, soulshale_core_types.Error] {
@@ -1670,7 +1670,7 @@ func Poi(world soulshale_core_types.WorldHandle, center soulshale_core_types.Blo
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 clock
+//go:wasmimport soulshale:worlds/api@2.24.0 clock
 func wasm_import_clock(arg0 int32, arg1 int32, arg2 int32, arg3 uintptr)
 
 func Clock(world soulshale_core_types.WorldHandle, clock uint32) witTypes.Result[ClockInfo, soulshale_core_types.Error] {
@@ -1696,7 +1696,7 @@ func Clock(world soulshale_core_types.WorldHandle, clock uint32) witTypes.Result
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 set-clock
+//go:wasmimport soulshale:worlds/api@2.24.0 set-clock
 func wasm_import_set_clock(arg0 int32, arg1 int32, arg2 int32, arg3 int64, arg4 float32, arg5 int32, arg6 uintptr)
 
 func SetClock(world soulshale_core_types.WorldHandle, clock uint32, info ClockInfo) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1728,7 +1728,7 @@ func SetClock(world soulshale_core_types.WorldHandle, clock uint32, info ClockIn
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 structure-at
+//go:wasmimport soulshale:worlds/api@2.24.0 structure-at
 func wasm_import_structure_at(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 uintptr, arg6 uint32, arg7 uintptr)
 
 func StructureAt(world soulshale_core_types.WorldHandle, pos soulshale_core_types.BlockPos, structure string) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -1756,7 +1756,7 @@ func StructureAt(world soulshale_core_types.WorldHandle, pos soulshale_core_type
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 particles
+//go:wasmimport soulshale:worlds/api@2.24.0 particles
 func wasm_import_particles(arg0 int32, arg1 int32, arg2 uintptr, arg3 uint32, arg4 float64, arg5 float64, arg6 float64, arg7 float64, arg8 float64, arg9 float64, arg10 float32, arg11 int32, arg12 int32, arg13 float64, arg14 int64, arg15 int64, arg16 uintptr)
 
 func Particles(world soulshale_core_types.WorldHandle, particles soulshale_players_api.ParticleSpec, to BroadcastRecord) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1790,7 +1790,7 @@ func Particles(world soulshale_core_types.WorldHandle, particles soulshale_playe
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 play-sound
+//go:wasmimport soulshale:worlds/api@2.24.0 play-sound
 func wasm_import_play_sound(arg0 int32, arg1 int32, arg2 uintptr, arg3 uint32, arg4 int32, arg5 float64, arg6 float64, arg7 float64, arg8 float32, arg9 float32, arg10 int64, arg11 float64, arg12 int64, arg13 int64, arg14 uintptr)
 
 func PlaySound(world soulshale_core_types.WorldHandle, sound soulshale_players_api.SoundSpec, to BroadcastRecord) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1818,7 +1818,7 @@ func PlaySound(world soulshale_core_types.WorldHandle, sound soulshale_players_a
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 plan-feature
+//go:wasmimport soulshale:worlds/api@2.24.0 plan-feature
 func wasm_import_plan_feature(arg0 uintptr, arg1 uint32, arg2 int32, arg3 int32, arg4 int32, arg5 int32, arg6 int64, arg7 int32, arg8 int32, arg9 int32, arg10 uintptr, arg11 uint32, arg12 uintptr)
 
 func PlanFeature(spec FeatureSpec, min soulshale_core_types.BlockPos, states []uint32) witTypes.Result[[]FeatureBlock, soulshale_core_types.Error] {
@@ -1854,7 +1854,7 @@ func PlanFeature(spec FeatureSpec, min soulshale_core_types.BlockPos, states []u
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 save-now
+//go:wasmimport soulshale:worlds/api@2.24.0 save-now
 func wasm_import_save_now(arg0 int32, arg1 int32, arg2 int32, arg3 uintptr)
 
 func SaveNow(world soulshale_core_types.WorldHandle, flush bool) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1886,7 +1886,7 @@ func SaveNow(world soulshale_core_types.WorldHandle, flush bool) witTypes.Result
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 unload-now
+//go:wasmimport soulshale:worlds/api@2.24.0 unload-now
 func wasm_import_unload_now(arg0 int32, arg1 int32, arg2 int32, arg3 uintptr)
 
 func UnloadNow(world soulshale_core_types.WorldHandle, save bool) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1918,7 +1918,7 @@ func UnloadNow(world soulshale_core_types.WorldHandle, save bool) witTypes.Resul
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 tick-time-left
+//go:wasmimport soulshale:worlds/api@2.24.0 tick-time-left
 func wasm_import_tick_time_left(arg0 int32, arg1 int32, arg2 uintptr)
 
 func TickTimeLeft(world soulshale_core_types.WorldHandle) witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -1944,7 +1944,7 @@ func TickTimeLeft(world soulshale_core_types.WorldHandle) witTypes.Result[uint64
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 delete-world
+//go:wasmimport soulshale:worlds/api@2.24.0 delete-world
 func wasm_import_delete_world(arg0 uintptr, arg1 uint32, arg2 uintptr)
 
 func DeleteWorld(name string) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1972,7 +1972,7 @@ func DeleteWorld(name string) witTypes.Result[witTypes.Unit, soulshale_core_type
 
 }
 
-//go:wasmimport soulshale:worlds/api@2.23.0 info-with-uid
+//go:wasmimport soulshale:worlds/api@2.24.0 info-with-uid
 func wasm_import_info_with_uid(arg0 int32, arg1 int32, arg2 uintptr)
 
 func InfoWithUid(world soulshale_core_types.WorldHandle) witTypes.Result[[]WorldInfoWithUid, soulshale_core_types.Error] {

@@ -11,8 +11,11 @@ package soulshale.wit;
  * and waits for the world's owner): call it from a thread of the plugin's own, never from
  * a callback. The undo stores are `trim/` in the server folder, one folder per trim with
  * the plugin's `run.json` (written through `Trim::run_write`) and the records the
- * server wrote. Worlds whose chunks a plugin generator makes are refused with
- * `status::UNSUPPORTED`.
+ * server wrote. `Trim::run_create`, `Trim::remove` and `Trim::remove_chosen` answer
+ * `status::UNSUPPORTED` for worlds whose chunks a plugin generator makes. Since 1.2 the
+ * plugin that registered the generator, by name or in the `chunk-generator` slot, may use
+ * the first and the last there, while the generator is neither missing nor failed;
+ * `bukkit:` generators stay refused.
  *
  * Constants (the native ABI's, by group):
  * - `trim_keep::NONE = 0`
@@ -302,8 +305,9 @@ public final class TrimApi {
          */
         public int viewDistance;
         /**
-         * Non-zero when a plugin generator makes its chunks: it may not make removed chunks
-         * the same way again, so the server removes none (`Trim::generator`).
+         * Non-zero when a plugin generator makes its chunks (`Trim::generator`): it may not
+         * make removed chunks the same way again, so the server removes none, except the ones
+         * the generator's own plugin chooses (`Trim::remove_chosen`).
          */
         public boolean pluginGenerator;
         /**
@@ -340,7 +344,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.1.0", name = "world")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.2.0", name = "world")
     private static native void world$(int p0, int p1, int p2);
 
     /**
@@ -377,12 +381,14 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.1.0", name = "generator")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.2.0", name = "generator")
     private static native void generator$(int p0, int p1, int p2);
 
     /**
      * The id of the plugin generator that makes the world's chunks; empty for the
-     * server's own generation.
+     * server's own generation. `chunk-generator:<plugin id>` for the plugin that fills the
+     * `chunk-generator` slot, in the worlds it generates; servers up to 0.1.0-beta.39 answer
+     * empty there.
      */
     public static String generator(soulshale.wit.CoreTypes.WorldHandle world) {
         long m = soulshale.internal.Canon.mark();
@@ -405,7 +411,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.1.0", name = "dimension")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.2.0", name = "dimension")
     private static native void dimension$(int p0, int p1, int p2);
 
     /**
@@ -433,7 +439,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.1.0", name = "regions")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.2.0", name = "regions")
     private static native void regions$(int p0, int p1, int p2, int p3);
 
     /**
@@ -471,7 +477,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.1.0", name = "scan-region")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.2.0", name = "scan-region")
     private static native void scanRegion$(int p0, int p1, int p2, int p3, long p4, int p5);
 
     /**
@@ -519,7 +525,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.1.0", name = "places")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.2.0", name = "places")
     private static native void places$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -564,7 +570,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.1.0", name = "poi-places")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.2.0", name = "poi-places")
     private static native void poiPlaces$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -607,7 +613,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.1.0", name = "run-create")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.2.0", name = "run-create")
     private static native void runCreate$(int p0, int p1, int p2);
 
     /**
@@ -637,7 +643,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.1.0", name = "runs")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.2.0", name = "runs")
     private static native void runs$(int p0, int p1, int p2);
 
     /**
@@ -665,7 +671,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.1.0", name = "run-info")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.2.0", name = "run-info")
     private static native void runInfo$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -698,7 +704,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.1.0", name = "run-read")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.2.0", name = "run-read")
     private static native void runRead$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -727,7 +733,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.1.0", name = "run-write")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.2.0", name = "run-write")
     private static native void runWrite$(int p0, int p1, int p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -758,7 +764,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.1.0", name = "run-remove")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.2.0", name = "run-remove")
     private static native void runRemove$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -785,7 +791,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.1.0", name = "remove")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.2.0", name = "remove")
     private static native void remove$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, long p8, int p9);
 
     /**
@@ -848,7 +854,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.1.0", name = "undo-files")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.2.0", name = "undo-files")
     private static native void undoFiles$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -877,7 +883,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.1.0", name = "restore")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.2.0", name = "restore")
     private static native void restore$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -917,7 +923,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.1.0", name = "backup")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.2.0", name = "backup")
     private static native void backup$(int p0, int p1, int p2);
 
     /**
@@ -947,7 +953,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.1.0", name = "busy")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.2.0", name = "busy")
     private static native void busy$(int p0);
 
     /**
@@ -974,7 +980,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.1.0", name = "remove-chosen")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.2.0", name = "remove-chosen")
     private static native void removeChosen$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7);
 
     /**
@@ -990,6 +996,9 @@ public final class TrimApi {
      * `trim_keep::MISSING` or `trim_keep::UNREADABLE`. It has no meaning when
      * `TrimRemoved::gone` is set: the chunks may be in the world, in the undo store or in
      * both.
+     *
+     * Since 1.2 also in a world whose generator the calling plugin registered: the generator
+     * makes the chunks again, so it must know what belongs there (`Trim`).
      *
      * The server asks nobody: a command that calls this needs a permission of its own and a
      * confirmation that shows the number of chunks. Beds, last positions of players, lit

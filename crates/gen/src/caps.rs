@@ -75,6 +75,8 @@ pub const DANGEROUS: &[(&str, &str, &str)] = &[
     ("soulshale.players", "data_on_disk", "players.offline"),
     ("soulshale.players", "save_data", "players.offline"),
     ("soulshale.data", "modify_registry", "data.registries"),
+    // Up to 10 seconds and 350 MiB of the server's memory in one call, which cannot be stopped.
+    ("soulshale.data", "upgrade_chunk", "data.upgrade"),
     ("soulshale.players", "kick", "players.kick"),
     ("soulshale.players", "transfer", "players.transfer"),
     ("soulshale.players", "set_profile", "players.profile"),
@@ -159,6 +161,14 @@ pub const GUARDED: &[Guarded] = &[
         function: "grant",
         params: &["node"],
         guard: "foreign_node",
+        what: "a node that is not the plugin's own",
+        capability: "commands.permissions",
+    },
+    Guarded {
+        interface: "soulshale.commands",
+        function: "grant_many",
+        params: &["nodes"],
+        guard: "foreign_nodes",
         what: "a node that is not the plugin's own",
         capability: "commands.permissions",
     },

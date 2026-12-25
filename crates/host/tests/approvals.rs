@@ -21,7 +21,7 @@ use soulshale_abi::events::event::{PLAYER_LOGIN, PLAYER_PRE_LOGIN};
 use soulshale_abi::{hosting::child_state, status};
 
 const ID: &str = "guest-powers";
-const APPROVALS: [&str; 9] = [
+const APPROVALS: [&str; 10] = [
     "commands.watch",
     "commands.run",
     "commands.permissions",
@@ -31,6 +31,7 @@ const APPROVALS: [&str; 9] = [
     "players.addresses",
     "players.cookies",
     "server.settings",
+    "data.upgrade",
 ];
 
 #[test]
@@ -71,6 +72,9 @@ fn a_guest_needs_approval_for_what_an_operator_does() {
         // Its own node and channel reach the (fake) server.
         format!("default guest-powers.use {}", status::NOT_FOUND),
         format!("grant guest-powers.use {}", status::NOT_FOUND),
+        format!("grant-many own {}", status::NOT_FOUND),
+        format!("grant-many foreign {denied}"),
+        format!("upgrade-chunk {denied}"),
         format!("message bungeecord:main {denied}"),
         format!("message BungeeCord {denied}"),
         format!("message powers:sync {}", status::NOT_FOUND),
@@ -131,7 +135,10 @@ fn a_guest_needs_approval_for_what_an_operator_does() {
     run_tasks(global());
     let r = results(&dir, ID);
     assert!(!r.is_empty() && !r.iter().any(|l| l.ends_with(&format!(" {denied}"))));
-    assert!(r.contains(&format!("run {}", status::NOT_FOUND)), "{r:?}");
+    for what in ["run", "grant-many foreign", "upgrade-chunk"] {
+        let line = format!("{what} {}", status::NOT_FOUND);
+        assert!(r.contains(&line), "{line}: {r:?}");
+    }
     assert_eq!(player_command("help").as_deref(), Some("op Alex"));
     assert!(server_command("help"));
     assert_ne!(sign_change(), plain);

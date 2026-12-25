@@ -298,6 +298,7 @@ package soulshale.wit;
  * - `subscribe_flag::GENUINE = 256`
  * - `subscribe_flag::RESTED = 512`
  * - `subscribe_flag::BATCH_OWN = 1024`
+ * - `subscribe_flag::SKIP_OWN = 2048`
  * - `kick_cause::OTHER = 0`
  * - `kick_cause::PLUGIN = 1`
  * - `kick_cause::COMMAND = 2`
@@ -308,6 +309,10 @@ package soulshale.wit;
  * - `kick_cause::FLYING = 7`
  * - `kick_cause::SPAM = 8`
  * - `kick_cause::FLYING_VEHICLE = 9`
+ * - `spawn_change_cause::OTHER = 0`
+ * - `spawn_change_cause::BED = 1`
+ * - `spawn_change_cause::RESPAWN_ANCHOR = 2`
+ * - `spawn_change_cause::COMMAND = 3`
  * - `item_frame_action::PLACE = 0`
  * - `item_frame_action::REMOVE = 1`
  * - `item_frame_action::ROTATE = 2`
@@ -2878,6 +2883,7 @@ public final class EventsApi {
         public String recipe;
         /**
          * The result; changeable.
+         * Later handlers read what earlier ones set.
          */
         public long result;
 
@@ -5226,6 +5232,7 @@ public final class EventsApi {
          * The stack moved. Since 1.53 changeable: write another stack, which the host
          * copies and puts into the target. A hopper gives one item for it; a dropper keeps
          * its item then. Not changeable for a copper golem.
+         * Later handlers read what earlier ones set.
          */
         public long item;
 
@@ -8310,7 +8317,9 @@ public final class EventsApi {
          */
         public java.util.List<String> lines;
         /**
-         * Replaces the lines: a JSON array of four texts (strings or components).
+         * Replaces the lines: a JSON array of four texts (strings or components). A
+         * component brings its own formatting; a string keeps the line's, also what an
+         * earlier handler set when it is the text read here.
          */
         public int linesOut;
 
@@ -9750,7 +9759,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.80.0", name = "subscribe")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.85.0", name = "subscribe")
     private static native void subscribe$(int p0, int p1, int p2, int p3, int p4, long p5, int p6);
 
     /**
@@ -9781,7 +9790,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.80.0", name = "unsubscribe")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.85.0", name = "unsubscribe")
     private static native void unsubscribe$(long p0, int p1);
 
     /**
@@ -9806,7 +9815,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.80.0", name = "kind-of")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.85.0", name = "kind-of")
     private static native void kindOf$(int p0, int p1, int p2);
 
     /**
@@ -9836,7 +9845,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.80.0", name = "fire")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.85.0", name = "fire")
     private static native void fire$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -9872,7 +9881,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.80.0", name = "fired-kinds")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.85.0", name = "fired-kinds")
     private static native void firedKinds$(int p0);
 
     /**
@@ -9907,7 +9916,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.80.0", name = "take-stages")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.85.0", name = "take-stages")
     private static native void takeStages$(int p0, int p1);
 
     /**
@@ -9941,7 +9950,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.80.0", name = "fire-voice")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.85.0", name = "fire-voice")
     private static native void fireVoice$(int p0, long p1, long p2, int p3, int p4);
 
     /**
@@ -9973,7 +9982,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.80.0", name = "set-armed")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.85.0", name = "set-armed")
     private static native void setArmed$(long p0, int p1, int p2);
 
     /**
@@ -10004,7 +10013,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.80.0", name = "publish")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.85.0", name = "publish")
     private static native void publish$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -10043,7 +10052,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.80.0", name = "has-handlers")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.85.0", name = "has-handlers")
     private static native void hasHandlers$(int p0, int p1);
 
     /**

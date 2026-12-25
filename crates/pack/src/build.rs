@@ -12,7 +12,15 @@ const PLUGIN: &str = "plugin.toml";
 /// What only the WebAssembly plugin needs, and what is different there.
 const WASM_PLUGIN: &str = "wasm-plugin.toml";
 /// What a plugin tells about itself: `plugin.toml` counts for both kinds.
-const SHARED: [&str; 6] = ["id", "name", "version", "authors", "description", "website"];
+const SHARED: [&str; 7] = [
+    "id",
+    "name",
+    "version",
+    "authors",
+    "description",
+    "website",
+    "separate-values",
+];
 
 /// What to build.
 #[derive(Debug, Default)]
@@ -339,19 +347,27 @@ mod tests {
             deadline_ms: Some(20),
             threading: soulshale_wasm_manifest::Threading::PerOwner,
             cancel_on_crash: vec!["PLAYER_CHAT".to_owned()],
+            separate_values: true,
             ..Manifest::default()
         };
         assert!(Manifest::unknown_keys(&all.to_toml()).is_empty());
+        assert_eq!(
+            Manifest::parse(&all.to_toml()).map(|m| m.separate_values),
+            Ok(true)
+        );
+        let wrong = Manifest::parse("id = \"shop\"\nseparate-values = \"yes\"\n");
+        assert!(wrong.is_err_and(|e| e.contains("`separate-values`")));
     }
 
     #[test]
     fn plugin_toml_describes_both_kinds() {
         let plugin = "id = \"shop\"\nname = \"Shop\"\nversion = \"1.2.0\"\nauthors = [\"A\"]\n\
-                      api = \"1.0\"\nthreading = \"concurrent\"\nlibrary = \"shop\"\n";
+                      api = \"1.0\"\nthreading = \"concurrent\"\nlibrary = \"shop\"\n\
+                      separate-values = true\n";
         let (m, differs) = manifest_of(plugin, None).unwrap_or_else(|e| panic!("{e}"));
         assert_eq!((m.id.as_str(), m.name.as_str()), ("shop", "Shop"));
         assert_eq!((m.version.as_str(), m.authors.len()), ("1.2.0", 1));
-        assert!(m.api.is_empty() && differs.is_empty());
+        assert!(m.api.is_empty() && differs.is_empty() && m.separate_values);
 
         let wasm = "id = \"shop-wasm\"\nversion = \"1.2.0\"\nmemory = 128\n";
         let (m, differs) = manifest_of(plugin, Some(wasm)).unwrap_or_else(|e| panic!("{e}"));

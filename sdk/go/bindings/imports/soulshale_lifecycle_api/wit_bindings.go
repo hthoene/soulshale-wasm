@@ -6,24 +6,24 @@
 //     soulshale:ai@2.3.0
 //     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:blocks@2.18.0
+//     soulshale:blocks@2.19.0
 //     soulshale:bossbars@2.1.0
-//     soulshale:chunks@2.10.0
-//     soulshale:players@2.29.0
+//     soulshale:chunks@2.12.0
+//     soulshale:players@2.32.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.13.0
-//     soulshale:data@2.10.0
-//     soulshale:entities@2.33.0
-//     soulshale:events@2.80.0
+//     soulshale:commands@2.14.0
+//     soulshale:data@2.11.0
+//     soulshale:entities@2.34.0
+//     soulshale:events@2.85.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:interop@2.1.0
 //     soulshale:network@2.7.0
 //     soulshale:services@2.3.0
 //     soulshale:slots@2.16.0
-//     soulshale:lifecycle@2.1.0
+//     soulshale:lifecycle@2.2.0
 //     soulshale:scoreboard@2.1.0
 //     soulshale:server@2.13.0
-//     soulshale:worlds@2.23.0
+//     soulshale:worlds@2.24.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.15.0
 //     soulshale:menu-targets@2.2.0
@@ -34,7 +34,7 @@
 //     soulshale:raids@2.0.0
 //     soulshale:maps@2.0.0
 //     soulshale:structures@2.1.0
-//     soulshale:trim@2.1.0
+//     soulshale:trim@2.2.0
 //     soulshale:translations@2.0.0
 //     soulshale:guest
 
@@ -58,7 +58,7 @@ type PluginEntry struct {
 	Version string
 }
 
-//go:wasmimport soulshale:lifecycle/api@2.1.0 data-dir
+//go:wasmimport soulshale:lifecycle/api@2.2.0 data-dir
 func wasm_import_data_dir(arg0 uintptr)
 
 func DataDir() witTypes.Result[string, soulshale_core_types.Error] {
@@ -85,7 +85,7 @@ func DataDir() witTypes.Result[string, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:lifecycle/api@2.1.0 plugins
+//go:wasmimport soulshale:lifecycle/api@2.2.0 plugins
 func wasm_import_plugins(arg0 uintptr)
 
 func Plugins() witTypes.Result[[]PluginEntry, soulshale_core_types.Error] {
@@ -119,7 +119,7 @@ func Plugins() witTypes.Result[[]PluginEntry, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:lifecycle/api@2.1.0 keep-awake
+//go:wasmimport soulshale:lifecycle/api@2.2.0 keep-awake
 func wasm_import_keep_awake(arg0 int32, arg1 uintptr)
 
 func KeepAwake(awake bool) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -147,6 +147,33 @@ func KeepAwake(awake bool) witTypes.Result[witTypes.Unit, soulshale_core_types.E
 		panic("unreachable")
 	}
 	result1 := result0
+	return result1
+
+}
+
+//go:wasmimport soulshale:lifecycle/api@2.2.0 plugin-id
+func wasm_import_plugin_id(arg0 uintptr)
+
+func PluginId() witTypes.Result[string, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	wasm_import_plugin_id(returnArea)
+	var result witTypes.Result[string, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+		value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 4))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4))))
+
+		result = witTypes.Ok[string, soulshale_core_types.Error](value)
+	case 1:
+		value0 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result = witTypes.Err[string, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value0})
+	default:
+		panic("unreachable")
+	}
+	result1 := result
 	return result1
 
 }
