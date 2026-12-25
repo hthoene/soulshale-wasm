@@ -715,9 +715,16 @@ pub fn task(
         return Err(Fail::new(status::DISABLED, "the plugin was removed"));
     };
     let ticks = crate::layer().is_some_and(|l| l.owns(ctx));
-    // Its other tasks have to end before it is removed: this one goes with it.
+    // Its other tasks have to end before it is removed: this one goes with it, also when that
+    // began while it waited for the guest.
+    let f = |e: &mut Entry<'_>, index: u32, user: u64| {
+        if !ticks && cb.guest.is_ending() {
+            return Err(cb.guest.disabled());
+        }
+        f(e, index, user)
+    };
     if !ticks && cb.guest.is_ending() {
-        return Ok(());
+        return Err(cb.guest.disabled());
     }
     let late = if ticks && cb.period <= OFTEN {
         Late::Fails

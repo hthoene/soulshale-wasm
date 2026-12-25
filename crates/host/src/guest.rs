@@ -563,6 +563,26 @@ impl Guest {
         !self.stopped.swap(true, Ordering::AcqRel)
     }
 
+    /// Fails when it crashed or is being removed: a call that waited for it, while that began, must
+    /// neither run nor make a new instance.
+    fn still_there(&self) -> Result<(), Fail> {
+        let stopped = self.stopped.load(Ordering::Acquire);
+        if !stopped && !matches!(self.status(), Status::Red | Status::Removed) {
+            return Ok(());
+        }
+        Err(self.disabled())
+    }
+
+    /// The failure of a call that comes while it takes none. The server still calls a crashed
+    /// guest whose events stay cancelled.
+    pub fn disabled(&self) -> Fail {
+        if self.guards() {
+            Fail::skipped("the plugin is disabled")
+        } else {
+            Fail::new(status::DISABLED, "the plugin is disabled")
+        }
+    }
+
     /// Whether it keeps one instance per owner.
     pub fn per_owner(&self) -> bool {
         self.manifest.threading == Threading::PerOwner
@@ -904,6 +924,9 @@ impl Guest {
         if let Some(s) = self.slot(key) {
             return Ok(s);
         }
+        // Its status changes before `drop_instances` takes the instances, so a call that finds
+        // none for that reason sees it.
+        self.still_there()?;
         let results = self
             .results
             .lock()
@@ -1018,6 +1041,7 @@ impl Guest {
                 return Err(Fail::new(status::PANICKED, why));
             }
         };
+        self.still_there()?;
         let (index, user) = match cb.bound {
             Bound::Template(seq) if key != OwnerKey::Global => {
                 match store.data().replayed.get(&seq) {
