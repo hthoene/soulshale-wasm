@@ -26,7 +26,7 @@ use soulshale_abi::events::{
     PlayerDeathEvent, PlayerJoinEvent, PlayerTextEvent, ResourcePacksOut, ServerCommandEvent,
     SubscribeSpec, event,
 };
-use soulshale_abi::hosting::{ChildPlugin, Hosting};
+use soulshale_abi::hosting::{ChildPlugin, Hosting, child_state};
 use soulshale_abi::lifecycle::Lifecycle;
 use soulshale_abi::players::ClientInfo;
 use soulshale_abi::scheduler::{Scheduler, TaskSpec};
@@ -56,6 +56,7 @@ pub mod fake {
 }
 
 pub mod calls;
+pub mod switches;
 
 /// The layer's plugin id.
 pub const LAYER: PluginId = 1;
@@ -150,6 +151,8 @@ pub struct Host {
     pub placeholders: Vec<Provider>,
     /// The worlds that are unloaded: index and generation.
     pub unloaded: Vec<(u32, u32)>,
+    /// Runs once, when the layer next says that a child is disabled.
+    pub on_disabled: Option<Box<dyn FnOnce() + Send>>,
 }
 
 /// A placeholder provider.
@@ -433,12 +436,15 @@ unsafe extern "C" fn remove_child(_plugin: PluginId, child: PluginId) -> Status 
 unsafe extern "C" fn set_child_state(_plugin: PluginId, child: PluginId, state: u32) -> Status {
     let mut h = host();
     match h.children.iter_mut().find(|c| c.id == child && !c.removed) {
-        Some(c) => {
-            c.state = state;
-            status::OK
-        }
-        None => fail(status::NOT_FOUND, "no such child"),
+        Some(c) => c.state = state,
+        None => return fail(status::NOT_FOUND, "no such child"),
     }
+    let then = h.on_disabled.take_if(|_| state == child_state::DISABLED);
+    drop(h);
+    if let Some(then) = then {
+        then();
+    }
+    status::OK
 }
 
 static HOSTING: Hosting = Hosting {

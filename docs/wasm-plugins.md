@@ -242,7 +242,8 @@ run for less than 50 ms. The console names the plugin once. **Authors: let a tas
 sleeping in it,** and schedule the next one with a delay. With `threading = "per-owner"` the plugin's
 events in the worlds run beside its tasks; only what runs outside of a world waits for them.
 
-`/wasm reload` and turning a plugin off let its task end first, while the server goes on.
+`/wasm reload` and turning a plugin off let its running task end first, while the server goes on. Its
+tasks that still wait for their turn no longer run.
 
 ### When a plugin crashes
 
