@@ -16,8 +16,8 @@ mod caps {
     include!(concat!(env!("OUT_DIR"), "/caps.rs"));
 }
 
-use caps::{NEWER, RETIRED};
 pub use caps::{CAPABILITIES, INTERFACES};
+use caps::{NEWER, RETIRED};
 
 /// The name of the custom section.
 pub const SECTION: &str = "soulshale:manifest";
@@ -516,7 +516,11 @@ pub fn safe_capabilities(api: &BTreeMap<String, u16>) -> Vec<String> {
     let mut out: Vec<String> = CAPABILITIES
         .iter()
         .filter(|(i, _, cap, d)| {
-            let newer = |minor| NEWER.iter().any(|(n, c, m)| n == i && c == cap && *m > minor);
+            let newer = |minor| {
+                NEWER
+                    .iter()
+                    .any(|(n, c, m)| n == i && c == cap && *m > minor)
+            };
             !d && api.get(*i).is_some_and(|minor| !newer(*minor))
         })
         .map(|(_, _, cap, _)| (*cap).to_owned())

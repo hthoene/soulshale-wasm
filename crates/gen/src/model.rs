@@ -455,7 +455,12 @@ impl Interface {
             let docs = f.docs.first().map_or("", |d| d.trim_start());
             let minor = docs
                 .strip_prefix("Since ")
-                .and_then(|d| d.split_once('.')?.1.split(|c: char| !c.is_ascii_digit()).next())
+                .and_then(|d| {
+                    d.split_once('.')?
+                        .1
+                        .split(|c: char| !c.is_ascii_digit())
+                        .next()
+                })
                 .and_then(|m| m.parse().ok());
             if let Some(minor) = minor {
                 *newest = minor;
