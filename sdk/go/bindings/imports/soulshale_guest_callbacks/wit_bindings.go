@@ -6,11 +6,11 @@
 //     soulshale:ai@2.3.0
 //     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:events@2.96.0
+//     soulshale:events@2.97.0
 //     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.16.0
-//     soulshale:players@2.35.0
+//     soulshale:players@2.36.0
 //     soulshale:client@2.2.0
 //     soulshale:commands@2.17.0
 //     soulshale:data@2.13.0
@@ -199,6 +199,7 @@ type PlayerTradeEvent = soulshale_events_api.PlayerTradeEvent
 type PlayerWorldEvent = soulshale_events_api.PlayerWorldEvent
 type PlayersCarriedEvent = soulshale_events_api.PlayersCarriedEvent
 type PlayersMovedEvent = soulshale_events_api.PlayersMovedEvent
+type PlayersSavedEvent = soulshale_events_api.PlayersSavedEvent
 type PluginApiEvent = soulshale_events_api.PluginApiEvent
 type PluginMessageEvent = soulshale_events_api.PluginMessageEvent
 type PluginStateEvent = soulshale_events_api.PluginStateEvent

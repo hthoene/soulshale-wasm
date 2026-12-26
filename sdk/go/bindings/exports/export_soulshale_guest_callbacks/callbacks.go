@@ -1302,3 +1302,8 @@ func OnBlockShapeEvent(callback uint32, _ uint64, p0 soulshale_events_api.BlockS
 func OnServerLogEvent(callback uint32, _ uint64, p0 []uint8) int32 {
 	return get(callback).(func([]uint8) int32)(p0)
 }
+
+// OnPlayersSavedEvent is `on-players-saved-event`.
+func OnPlayersSavedEvent(callback uint32, _ uint64, p0 soulshale_events_api.PlayersSavedEvent) int32 {
+	return get(callback).(func(soulshale_events_api.PlayersSavedEvent) int32)(p0)
+}

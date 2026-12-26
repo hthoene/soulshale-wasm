@@ -2809,6 +2809,16 @@ public final class Events {
         return EventSupport.subscribe(Abi.Event.SERVER_LOG, EventSupport.packed(Packing::unpackServerLogEvent, Packing::changedServerLogEvent, soulshale.wit.GuestEventChanges::changedServerLogEvent, handler), priority, flags);
     }
 
+    /** Subscribes {@code handler} to {@code event::PLAYERS_SAVED} at the normal priority. */
+    public static long onPlayersSaved(Handler<soulshale.wit.EventsApi.PlayersSavedEvent> handler) {
+        return onPlayersSaved(handler, Abi.Priority.NORMAL, 0);
+    }
+
+    /** Subscribes {@code handler} to {@code event::PLAYERS_SAVED} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
+    public static long onPlayersSaved(Handler<soulshale.wit.EventsApi.PlayersSavedEvent> handler, int priority, int flags) {
+        return EventSupport.subscribe(Abi.Event.PLAYERS_SAVED, EventSupport.plain(Packing::changedPlayersSavedEvent, soulshale.wit.GuestEventChanges::changedPlayersSavedEvent, handler), priority, flags);
+    }
+
     /** Subscribes {@code handler} to {@code event::RESOURCES_RELOADED} at the normal priority. */
     public static long onResourcesReloaded(Handler<soulshale.wit.EventsApi.ReloadEvent> handler) {
         return onResourcesReloaded(handler, Abi.Priority.NORMAL, 0);

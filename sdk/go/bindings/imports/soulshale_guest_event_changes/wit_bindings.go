@@ -6,11 +6,11 @@
 //     soulshale:ai@2.3.0
 //     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:events@2.96.0
+//     soulshale:events@2.97.0
 //     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.16.0
-//     soulshale:players@2.35.0
+//     soulshale:players@2.36.0
 //     soulshale:client@2.2.0
 //     soulshale:commands@2.17.0
 //     soulshale:data@2.13.0
@@ -202,6 +202,7 @@ type PlayerTradeEvent = soulshale_events_api.PlayerTradeEvent
 type PlayerWorldEvent = soulshale_events_api.PlayerWorldEvent
 type PlayersCarriedEvent = soulshale_events_api.PlayersCarriedEvent
 type PlayersMovedEvent = soulshale_events_api.PlayersMovedEvent
+type PlayersSavedEvent = soulshale_events_api.PlayersSavedEvent
 type PluginApiEvent = soulshale_events_api.PluginApiEvent
 type PluginMessageEvent = soulshale_events_api.PluginMessageEvent
 type PluginStateEvent = soulshale_events_api.PluginStateEvent
@@ -3650,5 +3651,14 @@ func ChangedServerLogEvent(event soulshale_events_api.ServerLogEvent) {
 	}
 
 	wasm_import_changed_server_log_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), uintptr(result), length, int32((event).Dropped))
+
+}
+
+//go:wasmimport soulshale:guest/event-changes changed-players-saved-event
+func wasm_import_changed_players_saved_event(arg0 int32, arg1 int32, arg2 int64)
+
+func ChangedPlayersSavedEvent(event soulshale_events_api.PlayersSavedEvent) {
+
+	wasm_import_changed_players_saved_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int64((event).Upto))
 
 }

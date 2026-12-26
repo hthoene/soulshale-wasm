@@ -37,7 +37,7 @@ package soulshale:network@2.7.0;
     /// - `http_limits::IDLE_SECONDS = 30`
 interface api {
     use soulshale:core/types@2.3.0.{error, uuid};
-    use soulshale:players/api@2.35.0.{client-mod};
+    use soulshale:players/api@2.36.0.{client-mod};
 
     /// Since 1.5. What an HTTP handler sees.
     record http-event {

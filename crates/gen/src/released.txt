@@ -2003,3 +2003,8 @@ func soulshale:services/api/economy-payments-register func(spec: economy-payment
 func soulshale:services/api/economy-change-once func(economy: string, payment: economy-payment-record) -> result<economy-result, error>
 func soulshale:services/api/economy-payment func(economy: string, id: uuid) -> result<u32, error>
 func soulshale:worlds/api/respawn-position-loaded func(world: world-handle, at: location-record, forced: bool) -> result<location-record, error>
+event players-saved-event
+func soulshale:guest/callbacks/on-players-saved-event func(callback: u32, user: u64, event: players-saved-event) -> s32
+func soulshale:guest/event-changes/changed-players-saved-event func(event: players-saved-event)
+record soulshale:events/players-saved-event header: event-header, upto: u64
+func soulshale:players/api/save-soon func(player: uuid) -> result<u64, error>

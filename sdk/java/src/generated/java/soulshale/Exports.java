@@ -9522,6 +9522,30 @@ final class Exports {
         }
     }
 
+    @org.teavm.interop.Export(name = "soulshale:guest/callbacks#on-players-saved-event")
+    public static int callbacks$onPlayersSavedEvent(int p0, long p1, int p2, int p3, long p4) {
+        soulshale.internal.Canon.enter();
+        try {
+            int t1 = p0;
+            long t2 = p1;
+            int t3 = p2;
+            int t4 = p3;
+            soulshale.wit.CoreTypes.EventHeader t5 = new soulshale.wit.CoreTypes.EventHeader(t3, t4);
+            long t6 = p4;
+            soulshale.wit.EventsApi.PlayersSavedEvent t7 = new soulshale.wit.EventsApi.PlayersSavedEvent(t5, t6);
+            int t8 = p2;
+            int t9 = p3;
+            soulshale.wit.CoreTypes.EventHeader t10 = new soulshale.wit.CoreTypes.EventHeader(t8, t9);
+            long t11 = p4;
+            soulshale.wit.EventsApi.PlayersSavedEvent t12 = new soulshale.wit.EventsApi.PlayersSavedEvent(t10, t11);
+            int t14;
+            t14 = soulshale.EventSupport.runPlain(t1, t7, t12);
+            return t14;
+        } finally {
+            soulshale.internal.Canon.exit();
+        }
+    }
+
     @org.teavm.interop.Export(name = "soulshale:guest/lifecycle#info")
     public static int lifecycle$info() {
         soulshale.internal.Canon.enter();

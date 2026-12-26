@@ -2053,6 +2053,8 @@ public final class Abi {
         public static final int WHITELIST_CHANGE = 2576;
         /** {@code event::SERVER_LOG} */
         public static final int SERVER_LOG = 2577;
+        /** {@code event::PLAYERS_SAVED} */
+        public static final int PLAYERS_SAVED = 2578;
         /** {@code event::FIRST_CUSTOM} */
         public static final int FIRST_CUSTOM = 65536;
     }

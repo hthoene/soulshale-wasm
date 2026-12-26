@@ -4702,4 +4702,19 @@ public final class GuestEventChanges {
             soulshale.internal.Canon.release(m);
         }
     }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/event-changes", name = "changed-players-saved-event")
+    private static native void changedPlayersSavedEvent$(int p0, int p1, long p2);
+
+    /**
+     * The changed `players-saved-event` of the running event.
+     */
+    public static void changedPlayersSavedEvent(soulshale.wit.EventsApi.PlayersSavedEvent event) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            changedPlayersSavedEvent$(event.header.kind, event.header.cancelled, event.upto);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
 }

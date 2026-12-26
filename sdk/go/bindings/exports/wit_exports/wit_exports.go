@@ -6,11 +6,11 @@
 //     soulshale:ai@2.3.0
 //     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:events@2.96.0
+//     soulshale:events@2.97.0
 //     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.16.0
-//     soulshale:players@2.35.0
+//     soulshale:players@2.36.0
 //     soulshale:client@2.2.0
 //     soulshale:commands@2.17.0
 //     soulshale:data@2.13.0
@@ -3081,6 +3081,14 @@ func wasm_export_soulshale_guest_callbacks_on_server_log_event(arg0 int32, arg1 
 	value := unsafe.Slice((*uint8)(unsafe.Pointer(arg2)), arg3)
 	witRuntime.Unpin()
 	result := export_soulshale_guest_callbacks.OnServerLogEvent(uint32(arg0), uint64(arg1), value)
+	return result
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#on-players-saved-event
+func wasm_export_soulshale_guest_callbacks_on_players_saved_event(arg0 int32, arg1 int64, arg2 int32, arg3 int32, arg4 int64) int32 {
+
+	result := export_soulshale_guest_callbacks.OnPlayersSavedEvent(uint32(arg0), uint64(arg1), soulshale_events_api.PlayersSavedEvent{Header: soulshale_core_types.EventHeader{Kind: uint32(arg2), Cancelled: uint32(arg3)}, Upto: uint64(arg4)})
 	return result
 
 }

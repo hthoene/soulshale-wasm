@@ -2789,6 +2789,17 @@ final class Packing {
             || EventSupport.changedList(a.moves, b.moves, (x, y) -> changedPlayerMove(x, y));
     }
 
+    static soulshale.wit.EventsApi.PlayersSavedEvent unpackPlayersSavedEvent(Reader r) {
+        soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
+        long f1 = r.u64();
+        return new soulshale.wit.EventsApi.PlayersSavedEvent(f0, f1);
+    }
+
+    static boolean changedPlayersSavedEvent(soulshale.wit.EventsApi.PlayersSavedEvent a, soulshale.wit.EventsApi.PlayersSavedEvent b) {
+        return changedEventHeader(a.header, b.header)
+            || a.upto != b.upto;
+    }
+
     static soulshale.wit.EventsApi.PluginApiEvent unpackPluginApiEvent(Reader r) {
         soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
         String f1 = r.str();

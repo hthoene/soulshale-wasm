@@ -824,7 +824,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "online")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "online")
     private static native void online$(int p0);
 
     /**
@@ -862,7 +862,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "find")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "find")
     private static native void find$(int p0, int p1, int p2);
 
     /**
@@ -896,7 +896,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "name")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "name")
     private static native void name$(long p0, long p1, int p2);
 
     /**
@@ -923,7 +923,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "info")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "info")
     private static native void info$(long p0, long p1, int p2);
 
     /**
@@ -962,7 +962,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "client")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "client")
     private static native void client$(long p0, long p1, int p2);
 
     /**
@@ -1014,7 +1014,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "send-message")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "send-message")
     private static native void sendMessage$(long p0, long p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -1041,7 +1041,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "send-action-bar")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "send-action-bar")
     private static native void sendActionBar$(long p0, long p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -1068,7 +1068,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "send-title")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "send-title")
     private static native void sendTitle$(long p0, long p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11);
 
     /**
@@ -1097,7 +1097,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "set-tab-list")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "set-tab-list")
     private static native void setTabList$(long p0, long p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8);
 
     /**
@@ -1126,7 +1126,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "play-sound")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "play-sound")
     private static native void playSound$(long p0, long p1, int p2, int p3, int p4, double p5, double p6, double p7, float p8, float p9, long p10, int p11);
 
     /**
@@ -1153,7 +1153,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "stop-sound")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "stop-sound")
     private static native void stopSound$(long p0, long p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -1180,7 +1180,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "spawn-particle")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "spawn-particle")
     private static native void spawnParticle$(long p0, long p1, int p2, int p3, double p4, double p5, double p6, double p7, double p8, double p9, float p10, int p11, int p12, int p13);
 
     /**
@@ -1207,7 +1207,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "kick")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "kick")
     private static native void kick$(long p0, long p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -1234,7 +1234,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "transfer")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "transfer")
     private static native void transfer$(long p0, long p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -1262,7 +1262,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "move-to")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "move-to")
     private static native void moveTo$(long p0, long p1, int p2, int p3, double p4, double p5, double p6, float p7, float p8, int p9);
 
     /**
@@ -1288,7 +1288,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "saved-data")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "saved-data")
     private static native void savedData$(long p0, long p1, int p2);
 
     /**
@@ -1321,7 +1321,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "save-data")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "save-data")
     private static native void saveData$(long p0, long p1, int p2, int p3, int p4);
 
     /**
@@ -1350,7 +1350,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "state")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "state")
     private static native void state$(long p0, long p1, int p2);
 
     /**
@@ -1425,7 +1425,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "statistic")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "statistic")
     private static native void statistic$(long p0, long p1, int p2, int p3, int p4);
 
     /**
@@ -1456,7 +1456,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "set-statistic")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "set-statistic")
     private static native void setStatistic$(long p0, long p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -1483,7 +1483,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "advancement-done")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "advancement-done")
     private static native void advancementDone$(long p0, long p1, int p2, int p3, int p4);
 
     /**
@@ -1512,7 +1512,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "set-advancement")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "set-advancement")
     private static native void setAdvancement$(long p0, long p1, int p2, int p3, int p4, int p5, int p6, int p7);
 
     /**
@@ -1542,7 +1542,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "set-entity-hidden")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "set-entity-hidden")
     private static native void setEntityHidden$(long p0, long p1, long p2, long p3, int p4, int p5);
 
     /**
@@ -1581,7 +1581,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "show-dialog")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "show-dialog")
     private static native void showDialog$(long p0, long p1, int p2, int p3, int p4);
 
     /**
@@ -1611,7 +1611,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "clear-dialog")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "clear-dialog")
     private static native void clearDialog$(long p0, long p1, int p2);
 
     /**
@@ -1636,7 +1636,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "chat")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "chat")
     private static native void chat$(long p0, long p1, int p2, int p3, int p4);
 
     /**
@@ -1665,7 +1665,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "send-block-changes")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "send-block-changes")
     private static native void sendBlockChanges$(long p0, long p1, int p2, int p3, int p4);
 
     /**
@@ -1710,7 +1710,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "send-sign")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "send-sign")
     private static native void sendSign$(long p0, long p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11, int p12);
 
     /**
@@ -1768,7 +1768,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "send-equipment")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "send-equipment")
     private static native void sendEquipment$(long p0, long p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -1808,7 +1808,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "push-resource-pack")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "push-resource-pack")
     private static native void pushResourcePack$(long p0, long p1, long p2, long p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11, int p12);
 
     /**
@@ -1840,7 +1840,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "pop-resource-pack")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "pop-resource-pack")
     private static native void popResourcePack$(long p0, long p1, long p2, long p3, int p4, int p5);
 
     /**
@@ -1866,7 +1866,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "set-list-name")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "set-list-name")
     private static native void setListName$(long p0, long p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -1894,7 +1894,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "set-list-order")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "set-list-order")
     private static native void setListOrder$(long p0, long p1, int p2, int p3);
 
     /**
@@ -1920,7 +1920,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "cooldown")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "cooldown")
     private static native void cooldown$(long p0, long p1, int p2, int p3, int p4);
 
     /**
@@ -1950,7 +1950,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "set-cooldown")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "set-cooldown")
     private static native void setCooldown$(long p0, long p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -1978,7 +1978,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "open-book")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "open-book")
     private static native void openBook$(long p0, long p1, long p2, int p3);
 
     /**
@@ -2005,7 +2005,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "open-sign")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "open-sign")
     private static native void openSign$(long p0, long p1, int p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -2033,7 +2033,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "play-times")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "play-times")
     private static native void playTimes$(long p0, long p1, int p2);
 
     /**
@@ -2072,7 +2072,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "set-profile")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "set-profile")
     private static native void setProfile$(long p0, long p1, int p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -2106,7 +2106,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "open-merchant")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "open-merchant")
     private static native void openMerchant$(long p0, long p1, long p2, long p3, int p4, int p5);
 
     /**
@@ -2137,7 +2137,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "sent-chunks")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "sent-chunks")
     private static native void sentChunks$(long p0, long p1, int p2);
 
     /**
@@ -2172,7 +2172,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "position")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "position")
     private static native void position$(long p0, long p1, int p2);
 
     /**
@@ -2237,7 +2237,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "positions")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "positions")
     private static native void positions$(int p0);
 
     /**
@@ -2305,7 +2305,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "set-display-name")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "set-display-name")
     private static native void setDisplayName$(long p0, long p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -2336,7 +2336,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "profile-properties")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "profile-properties")
     private static native void profileProperties$(long p0, long p1, int p2);
 
     /**
@@ -2367,7 +2367,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "load-data")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "load-data")
     private static native void loadData$(long p0, long p1, int p2);
 
     /**
@@ -2404,7 +2404,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "refresh")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "refresh")
     private static native void refresh$(long p0, long p1, int p2, int p3);
 
     /**
@@ -2436,7 +2436,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "save-live")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "save-live")
     private static native void saveLive$(long p0, long p1, int p2);
 
     /**
@@ -2467,7 +2467,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "known")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "known")
     private static native void known$(int p0);
 
     /**
@@ -2514,7 +2514,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "send-chat")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "send-chat")
     private static native void sendChat$(long p0, long p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11, int p12, int p13);
 
     /**
@@ -2550,7 +2550,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "delete-chat")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "delete-chat")
     private static native void deleteChat$(long p0, long p1, int p2, int p3, int p4);
 
     /**
@@ -2579,7 +2579,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "resend-inventory")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "resend-inventory")
     private static native void resendInventory$(long p0, long p1, int p2);
 
     /**
@@ -2604,7 +2604,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "request-respawn")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "request-respawn")
     private static native void requestRespawn$(long p0, long p1, int p2);
 
     /**
@@ -2629,7 +2629,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "spectator-target")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "spectator-target")
     private static native void spectatorTarget$(long p0, long p1, int p2);
 
     /**
@@ -2660,7 +2660,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "move-now")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "move-now")
     private static native void moveNow$(long p0, long p1, int p2, int p3, double p4, double p5, double p6, float p7, float p8, int p9);
 
     /**
@@ -2687,7 +2687,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "hidden-by-default")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "hidden-by-default")
     private static native void hiddenByDefault$(int p0);
 
     /**
@@ -2727,7 +2727,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "item-use-hand")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "item-use-hand")
     private static native void itemUseHand$(long p0, long p1, int p2);
 
     /**
@@ -2755,7 +2755,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "find-known")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "find-known")
     private static native void findKnown$(int p0, int p1, int p2);
 
     /**
@@ -2804,7 +2804,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "lookup-profile")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "lookup-profile")
     private static native void lookupProfile$(int p0, int p1, long p2, long p3, int p4, int p5);
 
     /**
@@ -2847,7 +2847,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "click-callback")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "click-callback")
     private static native void clickCallback$(int p0, int p1, long p2, int p3, int p4, long p5, long p6, int p7);
 
     /**
@@ -2879,7 +2879,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "display-name")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "display-name")
     private static native void displayName$(long p0, long p1, int p2);
 
     /**
@@ -2910,7 +2910,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "list-name")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "list-name")
     private static native void listName$(long p0, long p1, int p2);
 
     /**
@@ -2941,7 +2941,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "records")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "records")
     private static native void records$(long p0, long p1, int p2);
 
     /**
@@ -2975,7 +2975,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "can-see")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "can-see")
     private static native void canSee$(long p0, long p1, long p2, long p3, int p4);
 
     /**
@@ -3010,7 +3010,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "hidden-from")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "hidden-from")
     private static native void hiddenFrom$(long p0, long p1, int p2);
 
     /**
@@ -3052,7 +3052,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "client-mods")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "client-mods")
     private static native void clientMods$(long p0, long p1, int p2);
 
     /**
@@ -3104,7 +3104,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "data-on-disk")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "data-on-disk")
     private static native void dataOnDisk$(long p0, long p1, int p2);
 
     /**
@@ -3139,7 +3139,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "told-by-others")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "told-by-others")
     private static native void toldByOthers$(long p0, long p1, long p2, long p3, int p4);
 
     /**
@@ -3170,7 +3170,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "compass-target")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "compass-target")
     private static native void compassTarget$(long p0, long p1, int p2);
 
     /**
@@ -3220,7 +3220,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "set-compass-target")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "set-compass-target")
     private static native void setCompassTarget$(long p0, long p1, int p2, int p3, double p4, double p5, double p6, float p7, float p8, int p9);
 
     /**
@@ -3251,7 +3251,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "reset-compass-target")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "reset-compass-target")
     private static native void resetCompassTarget$(long p0, long p1, int p2);
 
     /**
@@ -3277,7 +3277,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "clear-entity-hidden")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "clear-entity-hidden")
     private static native void clearEntityHidden$(long p0, long p1, long p2, long p3, int p4);
 
     /**
@@ -3306,7 +3306,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "respawn-point")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "respawn-point")
     private static native void respawnPoint$(long p0, long p1, int p2);
 
     /**
@@ -3358,7 +3358,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "set-respawn-point")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "set-respawn-point")
     private static native void setRespawnPoint$(long p0, long p1, int p2, int p3, int p4, int p5, int p6, float p7, float p8, int p9, int p10);
 
     /**
@@ -3395,7 +3395,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "clear-respawn-point")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "clear-respawn-point")
     private static native void clearRespawnPoint$(long p0, long p1, int p2);
 
     /**
@@ -3422,7 +3422,7 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "locale")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "locale")
     private static native void locale$(long p0, long p1, int p2);
 
     /**
@@ -3452,7 +3452,61 @@ public final class PlayersApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:players/api@2.35.0", name = "client-with-handshake-host")
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "save-soon")
+    private static native void saveSoon$(long p0, long p1, int p2);
+
+    /**
+     * Since 1.36. Saves the player soon, without waiting, for a plugin that must know that
+     * a change is on disk (a payment in items). Returns a number: once the event
+     * `PLAYERS_SAVED` has it or a higher one in
+     * `upto`, the player as it was at the call, or newer, survives a kill of the server.
+     *
+     * Always all worlds and players are saved together, as they are at one moment, so an
+     * item that went from a chest to the player is in one of them. The save begins after
+     * the tick and at most once a second for all plugins; calls in between share the next
+     * one and may get the same number. It works after `/save-off` too. When the disk
+     * refuses the write no event comes: the server tries again in growing steps up to 32
+     * seconds, and a later number answers for this one. Statistics, advancements and the
+     * saved data of worlds are not part of it.
+     *
+     * From any thread. What a plugin changed on the player's or chest's world before the
+     * call is saved with it, not what still waits for its turn in another world or in a
+     * task. A player that just left is saved as it left; the call does not check that the
+     * player exists. On another thread than the server's the event may come before the
+     * call returns: keep the highest `upto` and compare with it as well.
+     *
+     * With a `player-data` store of a plugin there is no save at one moment: every world
+     * and player is saved on its own, and the event comes once the worlds are written and
+     * the store took the players. A kill before it can then leave an item twice or not at all.
+     *
+     * The numbers count from 1 at each start of the server and mean nothing after it. If
+     * the server stops or is killed before the event, the plugin sees none: a stop saves
+     * everything, after a kill the change may be there or not. So keep a note of your own
+     * before the change, a mark with the player (its persistent data), and compare both
+     * at the next start.
+     */
+    public static long saveSoon(soulshale.wit.CoreTypes.Uuid player) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(24, 8);
+            saveSoon$(player.hi, player.lo, t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 8;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 8;
+            return org.teavm.interop.Address.fromInt(t8).getLong();
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:players/api@2.36.0", name = "client-with-handshake-host")
     private static native void clientWithHandshakeHost$(long p0, long p1, int p2);
 
     /**

@@ -429,6 +429,7 @@ const EventHandlersChanged uint32 = 2574
 const EventWhitelistToggle uint32 = 2575
 const EventWhitelistChange uint32 = 2576
 const EventServerLog uint32 = 2577
+const EventPlayersSaved uint32 = 2578
 const EventFirstCustom uint32 = 65536
 const SubscribeFlagIgnoreCancelled uint32 = 1
 const SubscribeFlagNested uint32 = 2
@@ -3227,6 +3228,11 @@ func OnServerLog(h func(e *soulshale_events_api.ServerLogEvent) error, opts ...S
 	return subscribe(EventServerLog, packed(unpackServerLogEvent, changedServerLogEvent, soulshale_guest_event_changes.ChangedServerLogEvent, h), opts)
 }
 
+// OnPlayersSaved subscribes h to the events of `event::PLAYERS_SAVED`.
+func OnPlayersSaved(h func(e *soulshale_events_api.PlayersSavedEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventPlayersSaved, plain(changedPlayersSavedEvent, soulshale_guest_event_changes.ChangedPlayersSavedEvent, h), opts)
+}
+
 // OnResourcesReloaded subscribes h to the events of `event::RESOURCES_RELOADED`.
 func OnResourcesReloaded(h func(e *soulshale_events_api.ReloadEvent) error, opts ...SubscribeOption) (uint64, error) {
 	return subscribe(EventResourcesReloaded, plain(changedReloadEvent, soulshale_guest_event_changes.ChangedReloadEvent, h), opts)
@@ -6007,6 +6013,17 @@ func changedPlayersMovedEvent(a, b *soulshale_events_api.PlayersMovedEvent) bool
 	return changedEventHeader(&a.Header, &b.Header) ||
 		changedWorldHandle(&a.World, &b.World) ||
 		changedList(len(a.Moves), len(b.Moves), func(i int) bool { return changedPlayerMove(&a.Moves[i], &b.Moves[i]) })
+}
+
+func unpackPlayersSavedEvent(r *reader) (v soulshale_events_api.PlayersSavedEvent) {
+	v.Header = unpackEventHeader(r)
+	v.Upto = r.u64()
+	return
+}
+
+func changedPlayersSavedEvent(a, b *soulshale_events_api.PlayersSavedEvent) bool {
+	return changedEventHeader(&a.Header, &b.Header) ||
+		a.Upto != b.Upto
 }
 
 func unpackPluginApiEvent(r *reader) (v soulshale_events_api.PluginApiEvent) {

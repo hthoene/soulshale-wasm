@@ -82,7 +82,7 @@ package soulshale:worlds@2.30.0;
     /// - `query_limits::MAX_POI_RADIUS = 256`
 interface api {
     use soulshale:core/types@2.3.0.{aabb, block-pos, error, location-record, uuid, value, vec3, world-handle};
-    use soulshale:players/api@2.35.0.{particle-spec, sound-spec};
+    use soulshale:players/api@2.36.0.{particle-spec, sound-spec};
 
     /// Since 1.6. A biome `locate_biome` found.
     record biome-hit {
