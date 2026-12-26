@@ -58,7 +58,7 @@ package soulshale:worldgen@2.3.0;
 interface api {
     use soulshale:chunks/api@2.16.0.{chunk-data};
     use soulshale:core/types@2.3.0.{block-pos, error, world-handle};
-    use soulshale:worlds/api@2.30.0.{feature-block};
+    use soulshale:worlds/api@2.31.0.{feature-block};
 
     /// Since 1.2. A feature to run on an area (`area_feature`).
     record area-feature-record {

@@ -2014,3 +2014,5 @@ record soulshale:worldgen/structure-spec flags: u32, structure: string, x: s32, 
 func soulshale:worldgen/api/structure-start func(world: world-handle, spec: structure-spec) -> result<structure-plan, error>
 func soulshale:worldgen/api/area-structure func(area: u64, start: u64, spec: area-structure-record) -> result<list<feature-block>, error>
 func soulshale:worldgen/api/structure-release func(start: u64) -> result<_, error>
+func soulshale:server/api/show-on-console func(text: string, log: string) -> result<_, error>
+func soulshale:worlds/api/tick-time func(world: world-handle) -> result<f64, error>
