@@ -447,6 +447,28 @@ pub struct Interface {
 }
 
 impl Interface {
+    /// Its functions with the minor each came with, from the `Since 1.<minor>.` its documentation
+    /// starts with. A minor appends functions at the end of the table, so one without it came no
+    /// earlier than those before it.
+    pub fn since(&self) -> impl Iterator<Item = (&Function, u16)> {
+        self.functions.iter().scan(0, |newest, f| {
+            let docs = f.docs.first().map_or("", |d| d.trim_start());
+            let minor = docs
+                .strip_prefix("Since ")
+                .and_then(|d| {
+                    d.split_once('.')?
+                        .1
+                        .split(|c: char| !c.is_ascii_digit())
+                        .next()
+                })
+                .and_then(|m| m.parse().ok());
+            if let Some(minor) = minor {
+                *newest = minor;
+            }
+            Some((f, *newest))
+        })
+    }
+
     /// Whether guests get none of its functions.
     pub fn excluded(&self) -> bool {
         self.functions.iter().all(|f| f.excluded.is_some())

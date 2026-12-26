@@ -16,8 +16,8 @@ mod caps {
     include!(concat!(env!("OUT_DIR"), "/caps.rs"));
 }
 
-use caps::RETIRED;
 pub use caps::{CAPABILITIES, INTERFACES};
+use caps::{NEWER, RETIRED};
 
 /// The name of the custom section.
 pub const SECTION: &str = "soulshale:manifest";
@@ -509,11 +509,20 @@ pub fn known(capability: &str) -> bool {
         || CAPABILITIES.iter().any(|(_, _, cap, _)| *cap == capability)
 }
 
-/// Every safe capability of the interfaces `api` names, and `storage`.
+/// Every safe capability of the interfaces `api` names, and `storage`. Without those that came
+/// after the minor `api` names: the plugin cannot call their functions, and a server of that minor
+/// does not know them.
 pub fn safe_capabilities(api: &BTreeMap<String, u16>) -> Vec<String> {
     let mut out: Vec<String> = CAPABILITIES
         .iter()
-        .filter(|(i, _, _, d)| !d && api.contains_key(*i))
+        .filter(|(i, _, cap, d)| {
+            let newer = |minor| {
+                NEWER
+                    .iter()
+                    .any(|(n, c, m)| n == i && c == cap && *m > minor)
+            };
+            !d && api.get(*i).is_some_and(|minor| !newer(*minor))
+        })
         .map(|(_, _, cap, _)| (*cap).to_owned())
         .collect();
     out.push(STORAGE.to_owned());
@@ -529,4 +538,25 @@ pub fn functions_of(capability: &str) -> Vec<String> {
         .filter(|(_, _, cap, _)| *cap == capability)
         .map(|(i, f, _, _)| format!("{}.{f}", i.trim_start_matches("soulshale.")))
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_plugin_requests_no_capability_newer_than_its_interfaces() {
+        let safe = |minor| safe_capabilities(&BTreeMap::from([("soulshale.ai".to_owned(), minor)]));
+        // `ai` came with `prepared_goals` of 1.2.
+        assert_eq!(safe(1), ["ai.read", "ai.write", STORAGE]);
+        assert_eq!(safe(2), ["ai", "ai.read", "ai.write", STORAGE]);
+        // Never one of a minor the interface does not have: no plugin could request it.
+        for (interface, capability, minor) in NEWER {
+            let newest = INTERFACES.iter().find(|(i, _, _)| i == interface);
+            assert!(
+                newest.is_none_or(|(_, _, newest)| minor <= newest),
+                "{interface} {capability} {minor}"
+            );
+        }
+    }
 }

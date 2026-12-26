@@ -403,9 +403,9 @@ pub fn closed_kinds(names: &[String]) -> Result<Vec<u32>, String> {
     let kind = |name: &String| {
         let found = EVENT_NAMES.iter().find(|(n, _)| n == name);
         found.map(|(_, k)| *k).ok_or_else(|| {
-            format!(
-                "its `cancel-on-crash` names the unknown event {name} (built for a newer layer?)"
-            )
+            crate::perms::built_for_newer(&format!(
+                "its `cancel-on-crash` names the unknown event {name}"
+            ))
         })
     };
     names.iter().map(kind).collect()
