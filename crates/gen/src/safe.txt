@@ -118,7 +118,7 @@ soulshale.worlds: set_plugin_data set_prop
 soulshale.worlds: set_simulation_distance set_spawn set_spawn_flags set_spawn_limit
 soulshale.worlds: set_ticks_per_spawn set_time set_view_distance set_weather simulation_distance
 soulshale.worlds: sky_darken spawn spawn_flags spawn_limit strike_lightning structure_at
-soulshale.worlds: tick_time_left ticks_per_spawn time view_distance weather
+soulshale.worlds: tick_time tick_time_left ticks_per_spawn time view_distance weather
 events: AdvancementEvent.message_out BlockBreakBlockEvent.drops_out BlockDropEvent.drops_out
 events: BrewEvent.results_out CommandMessageEvent.message_out DispenseEntityEvent.drops_out EditBookEvent.book_out
 events: EntityDropsEvent.drops_out EntityDyingEvent.drops_out GameRuleEvent.value_out
