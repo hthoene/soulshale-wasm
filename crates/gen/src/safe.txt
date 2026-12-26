@@ -170,4 +170,6 @@ later: AccessEntry.created AccessEntry.expires AccessEntry.source BackupEvent.re
 later: DifficultyEvent.program GameRuleEvent.program Recipe.incomplete WorldCreate.generator_settings
 later: PlayerTextEvent.salt PlayerTextEvent.signature PlayerTextEvent.timestamp
 later: Sender.typed ServerCommandEvent.typed
-later: ConnectionCloseEvent.joined HttpEvent.flags WorldCreate.replaces
+later: ConnectionCloseEvent.joined HttpEvent.flags
+# Read only with the flag REPLACE_GENERATOR, which needs `worlds.generator` (GUARDED).
+later: WorldCreate.replaces

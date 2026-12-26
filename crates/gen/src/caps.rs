@@ -130,6 +130,7 @@ const STRUCTURES: &str = "soulshale.structures";
 const PROVIDE: &str = "services.provide";
 const COOKIES: &str = "players.cookies";
 const AREAS: &str = "worldgen.areas";
+const WORLDS: &str = "soulshale.worlds";
 
 /// A function that needs one more capability for some arguments.
 #[derive(Clone, Copy)]
@@ -179,8 +180,23 @@ const fn packet(function: &'static str) -> Guarded {
     }
 }
 
+/// A function that opens a world: giving an existing one another generator changes for good what
+/// is generated there, for all plugins, so it needs more than creating and loading worlds.
+const fn opens(function: &'static str) -> Guarded {
+    Guarded {
+        interface: WORLDS,
+        function,
+        params: &["spec.flags"],
+        guard: "replaces_generator",
+        what: "REPLACE_GENERATOR",
+        capability: "worlds.generator",
+    }
+}
+
 /// Functions that need a dangerous capability for some arguments, checked at each call.
 pub const GUARDED: &[Guarded] = &[
+    opens("create"),
+    opens("open"),
     Guarded {
         interface: "soulshale.commands",
         function: "register_permission",

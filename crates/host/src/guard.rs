@@ -106,6 +106,11 @@ pub fn foreign_nodes(cx: &Cx<'_>, nodes: &[String]) -> bool {
     nodes.iter().any(|node| foreign_node(cx, node))
 }
 
+/// Whether the flags of a world to open replace the generator of an existing one.
+pub fn replaces_generator(_cx: &Cx<'_>, flags: &u32) -> bool {
+    flags & soulshale_abi::worlds::world_create_flag::REPLACE_GENERATOR != 0
+}
+
 /// Whether a proxy in front of the server takes messages on `channel` as orders (send a player
 /// elsewhere, kick it).
 pub fn proxy_channel(_cx: &Cx<'_>, channel: &str) -> bool {
@@ -656,6 +661,7 @@ const REPEATS: &[u32] = &[
     event::CLIENT_TICK_END,
     event::PLAYERS_MOVED,
     event::PLAYERS_CARRIED,
+    event::ENTITIES_MOVED,
     event::VEHICLE_MOVE,
     event::VEHICLE_UPDATE,
 ];

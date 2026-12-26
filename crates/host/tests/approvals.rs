@@ -81,7 +81,7 @@ fn packets_with_commands(dir: &std::path::Path) {
 }
 
 const ID: &str = "guest-powers";
-const APPROVALS: [&str; 10] = [
+const APPROVALS: [&str; 11] = [
     "commands.watch",
     "commands.run",
     "commands.permissions",
@@ -92,6 +92,7 @@ const APPROVALS: [&str; 10] = [
     "players.cookies",
     "server.settings",
     "data.upgrade",
+    "worlds.generator",
 ];
 
 #[test]
@@ -101,7 +102,13 @@ fn a_guest_needs_approval_for_what_an_operator_does() {
     std::fs::create_dir_all(dir.join(ID)).unwrap();
     std::fs::write(dir.join(ID).join("mode"), "powers").unwrap();
     // As packed before `commands.run` had a capability of its own.
-    install(&dir, &wasm, ID, &["commands.write"], |_| {});
+    install(
+        &dir,
+        &wasm,
+        ID,
+        &["commands.write", "worlds.manage"],
+        |_| {},
+    );
     // Windows itself makes no files with the names of its devices.
     let reserved = ["native", "lang", "data", "assets", "wasm", "nul", "lpt1"];
     let reserved = &reserved[..if cfg!(windows) { 5 } else { 7 }];
@@ -115,7 +122,7 @@ fn a_guest_needs_approval_for_what_an_operator_does() {
     // Three with raw packets: one may run commands too, one see them and change the login.
     std::fs::write(
         dir.join("permissions.toml"),
-        "[grants]\npackets = [\"network.packets\"]\n\
+        "[grants]\nguest-powers = [\"worlds.manage\"]\npackets = [\"network.packets\"]\n\
          packets-run = [\"network.packets\", \"commands.run\"]\n\
          packets-watch = [\"network.packets\", \"commands.watch\", \"network.login\"]\n",
     )
@@ -160,6 +167,9 @@ fn a_guest_needs_approval_for_what_an_operator_does() {
         format!("grant-many foreign {denied}"),
         format!("upgrade-chunk {denied}"),
         format!("attribute-max {denied}"),
+        // Creating worlds does not include taking one over.
+        format!("world new {}", status::NOT_FOUND),
+        format!("world take-over {denied}"),
         format!("message bungeecord:main {denied}"),
         format!("message BungeeCord {denied}"),
         format!("message powers:sync {}", status::NOT_FOUND),
@@ -225,6 +235,7 @@ fn a_guest_needs_approval_for_what_an_operator_does() {
         "grant-many foreign",
         "upgrade-chunk",
         "attribute-max",
+        "world take-over",
     ] {
         let line = format!("{what} {}", status::NOT_FOUND);
         assert!(r.contains(&line), "{line}: {r:?}");
