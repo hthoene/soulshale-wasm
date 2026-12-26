@@ -280,7 +280,8 @@ memory. A call that goes over it answers `LIMIT`; nothing is lost:
 | Item stacks, containers, structure templates, structures it places in parts and chunk captures it holds | As many bytes as its memory limit, and 16,384 at once |
 | Handlers, tasks and other callbacks | 10,000 at once, with ended ones whose data the plugin has still to free |
 | Chunks it keeps loaded | 4,096, and 512 held by a request (`HOLD`) |
-| Permission nodes with a default, permission grants | 4,096 each |
+| Permission nodes with a default | 4,096 |
+| Permission nodes granted at once | 1,024 for each player |
 | Commands at once | 1,024 |
 | Open files | 1,024 |
 | Its folder | 1 GiB and 100,000 files (`storage`, `files`) |
