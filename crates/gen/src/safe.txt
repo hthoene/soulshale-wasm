@@ -57,6 +57,7 @@ soulshale.interop: answer apis call call_later find must_not_wait offer withdraw
 soulshale.inventories: anvil anvil_text broadcast_changes change_slot close_menu container_slot
 soulshale.inventories: container_version create_container give give_outcome holder_max_stack holder_size
 soulshale.inventories: menu_cursor menu_data menu_offers menu_recipe menu_slot merchant move_slot
+soulshale.inventories: open_menu_type
 soulshale.inventories: offers player_stamps release_container roll_loot rolled_slot_contents set_anvil set_container_slot
 soulshale.inventories: set_container_max_stack set_holder_max_stack set_menu_cursor set_menu_data set_menu_slot
 soulshale.inventories: set_menu_title set_offers set_slot set_slot_contents set_slots slot
@@ -163,9 +164,10 @@ soulshale.chunks: capture_share on_disk_since save_from_first_change save_mark
 soulshale.commands: sender_name
 soulshale.entities: close_unloaded move_to open_unloaded
 soulshale.players: clear_respawn_point locale respawn_point set_respawn_point
-soulshale.server: pause_when_empty planned_restart show_on_console
+soulshale.server: pause_when_empty planned_restart report show_on_console
 soulshale.translations: find plain vanilla
 later: AccessEntry.created AccessEntry.expires AccessEntry.source BackupEvent.reason
 later: DifficultyEvent.program GameRuleEvent.program Recipe.incomplete WorldCreate.generator_settings
 later: PlayerTextEvent.salt PlayerTextEvent.signature PlayerTextEvent.timestamp
-later: Sender.typed ServerCommandEvent.typed HttpEvent.flags
+later: Sender.typed ServerCommandEvent.typed
+later: ConnectionCloseEvent.joined HttpEvent.flags WorldCreate.replaces

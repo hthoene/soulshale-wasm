@@ -1224,6 +1224,23 @@ final class Packing {
             || EventSupport.changedList(a.offers, b.offers, (x, y) -> changedEnchantOffer(x, y));
     }
 
+    static soulshale.wit.EventsApi.EntitiesMovedEvent unpackEntitiesMovedEvent(Reader r) {
+        soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
+        soulshale.wit.CoreTypes.WorldHandle f1 = unpackWorldHandle(r);
+        int nf2 = r.count();
+        java.util.ArrayList<soulshale.wit.EventsApi.EntityMoved> f2 = new java.util.ArrayList<>(nf2);
+        for (int i = 0; i < nf2; i++) {
+            f2.add(unpackEntityMoved(r));
+        }
+        return new soulshale.wit.EventsApi.EntitiesMovedEvent(f0, f1, f2);
+    }
+
+    static boolean changedEntitiesMovedEvent(soulshale.wit.EventsApi.EntitiesMovedEvent a, soulshale.wit.EventsApi.EntitiesMovedEvent b) {
+        return changedEventHeader(a.header, b.header)
+            || changedWorldHandle(a.world, b.world)
+            || EventSupport.changedList(a.moves, b.moves, (x, y) -> changedEntityMoved(x, y));
+    }
+
     static soulshale.wit.EventsApi.EntityBlockFormEvent unpackEntityBlockFormEvent(Reader r) {
         soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
         soulshale.wit.CoreTypes.WorldHandle f1 = unpackWorldHandle(r);
@@ -1408,6 +1425,21 @@ final class Packing {
             || changedUuid(a.entity, b.entity)
             || a.kind != b.kind
             || a.item != b.item;
+    }
+
+    static soulshale.wit.EventsApi.EntityMoved unpackEntityMoved(Reader r) {
+        soulshale.wit.CoreTypes.Uuid f0 = unpackUuid(r);
+        int f1 = r.s32();
+        soulshale.wit.CoreTypes.BlockPos f2 = unpackBlockPos(r);
+        soulshale.wit.CoreTypes.BlockPos f3 = unpackBlockPos(r);
+        return new soulshale.wit.EventsApi.EntityMoved(f0, f1, f2, f3);
+    }
+
+    static boolean changedEntityMoved(soulshale.wit.EventsApi.EntityMoved a, soulshale.wit.EventsApi.EntityMoved b) {
+        return changedUuid(a.entity, b.entity)
+            || a.kind != b.kind
+            || changedBlockPos(a.from, b.from)
+            || changedBlockPos(a.to, b.to);
     }
 
     static soulshale.wit.EventsApi.EntitySpawnEvent unpackEntitySpawnEvent(Reader r) {

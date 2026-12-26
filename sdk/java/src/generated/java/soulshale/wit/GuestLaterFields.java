@@ -1405,6 +1405,36 @@ public final class GuestLaterFields {
         }
     }
 
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "connection-close-event-joined")
+    private static native void connectionCloseEventJoined$(int p0);
+
+    /**
+     * `joined` of the running event, a `connection-close-event`.
+     * Since 1.98. Whether the player joined with this login (`PLAYER_JOIN`). Without it the
+     * same player can still be online through another connection. Read it only when the
+     * header's size covers it: before 1.98 the event came only for players who joined.
+     */
+    public static boolean connectionCloseEventJoined() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            connectionCloseEventJoined$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return (org.teavm.interop.Address.fromInt(t8).getByte() != 0);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
     @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "spawn-location-event-saved-dimension")
     private static native void spawnLocationEventSavedDimension$(int p0);
 

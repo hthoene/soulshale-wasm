@@ -1715,6 +1715,8 @@ public final class Abi {
         public static final int ENTITY_LOAD_CROSSBOW = 557;
         /** {@code event::EXPLOSION_BLOCKS} */
         public static final int EXPLOSION_BLOCKS = 558;
+        /** {@code event::ENTITIES_MOVED} */
+        public static final int ENTITIES_MOVED = 559;
         /** {@code event::PROJECTILE_LAUNCH} */
         public static final int PROJECTILE_LAUNCH = 769;
         /** {@code event::PROJECTILE_HIT} */
@@ -2572,6 +2574,8 @@ public final class Abi {
         public static final int MENU = 5;
         /** {@code holder::OWN_MENU} */
         public static final int OWN_MENU = 6;
+        /** {@code holder::PLAYER} */
+        public static final int PLAYER = 7;
     }
 
     /** The constants {@code hopper_search::…}. */
@@ -4467,6 +4471,19 @@ public final class Abi {
         public static final int HEARTS = 1;
     }
 
+    /** The constants {@code report_kind::…}. */
+    public static final class ReportKind {
+        private ReportKind() {
+        }
+
+        /** {@code report_kind::LAG} */
+        public static final int LAG = 0;
+        /** {@code report_kind::PROFILE} */
+        public static final int PROFILE = 1;
+        /** {@code report_kind::MEMORY} */
+        public static final int MEMORY = 2;
+    }
+
     /** The constants {@code resource_pack_status::…}. */
     public static final class ResourcePackStatus {
         private ResourcePackStatus() {
@@ -5389,6 +5406,10 @@ public final class Abi {
         public static final int LARGE_BIOMES_BASE = 64;
         /** {@code world_create_flag::BONUS_CHEST} */
         public static final int BONUS_CHEST = 128;
+        /** {@code world_create_flag::REPLACE_GENERATOR} */
+        public static final int REPLACE_GENERATOR = 256;
+        /** {@code world_create_flag::ONLY_NEW} */
+        public static final int ONLY_NEW = 512;
     }
 
     /** The constants {@code world_flag::…}. */

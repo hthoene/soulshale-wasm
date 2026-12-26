@@ -147,6 +147,8 @@ pub struct Access {
     pub closed: Vec<Closed>,
     /// The kinds of events that wait for it while it is busy, instead of the server.
     pub kept: Vec<u32>,
+    /// [`Guest::knows_unjoined`].
+    pub knows_unjoined: bool,
 }
 
 /// What a guest reports about itself (`lifecycle.info`).
@@ -355,6 +357,9 @@ pub struct Guest {
     pub closed: Vec<Closed>,
     /// The kinds of events that wait for it in `backlog` while it is busy, instead of the server.
     pub kept: Vec<u32>,
+    /// Whether it can tell the end of a login whose player never joined from a player who left
+    /// (`ConnectionCloseEvent.joined`): only then does it hear of such logins.
+    pub knows_unjoined: bool,
     /// What it has still to hear.
     pub(crate) backlog: Backlog,
     /// The server's questions whether a player may join now.
@@ -531,6 +536,7 @@ impl Guest {
             limits,
             closed,
             kept,
+            knows_unjoined,
         } = access;
         let id = manifest.id.clone();
         let child = Arc::new(AtomicU32::new(0));
@@ -546,6 +552,7 @@ impl Guest {
             limits,
             closed,
             kept,
+            knows_unjoined,
             backlog: Backlog::default(),
             joins: Joins::default(),
             forms: Mutex::default(),

@@ -258,6 +258,7 @@ const EventPlayerNaturalSpawn uint32 = 555
 const EventEntityDying uint32 = 556
 const EventEntityLoadCrossbow uint32 = 557
 const EventExplosionBlocks uint32 = 558
+const EventEntitiesMoved uint32 = 559
 const EventProjectileLaunch uint32 = 769
 const EventProjectileHit uint32 = 770
 const EventPotionSplash uint32 = 771
@@ -1032,6 +1033,9 @@ const ServerSettingWhitelistEnforced uint32 = 1
 const ServerSettingIdleTimeout uint32 = 2
 const ServerSettingMaxPlayers uint32 = 3
 const ServerSettingDefaultGameMode uint32 = 4
+const ReportKindLag uint32 = 0
+const ReportKindProfile uint32 = 1
+const ReportKindMemory uint32 = 2
 const PropHealth uint32 = 1
 const PropMaxHealth uint32 = 2
 const PropAbsorption uint32 = 3
@@ -1444,6 +1448,8 @@ const WorldCreateFlagFlatBase uint32 = 16
 const WorldCreateFlagAmplifiedBase uint32 = 32
 const WorldCreateFlagLargeBiomesBase uint32 = 64
 const WorldCreateFlagBonusChest uint32 = 128
+const WorldCreateFlagReplaceGenerator uint32 = 256
+const WorldCreateFlagOnlyNew uint32 = 512
 const WorldFlagLoaded uint32 = 1
 const WorldFlagExtra uint32 = 2
 const WorldFlagFlat uint32 = 4
@@ -1546,6 +1552,7 @@ const HolderBlockEntity uint32 = 3
 const HolderContainer uint32 = 4
 const HolderMenu uint32 = 5
 const HolderOwnMenu uint32 = 6
+const HolderPlayer uint32 = 7
 const GiveEffectLeftOver uint32 = 1
 const GiveEffectAdvances uint32 = 2
 const MenuOwnerBlock uint32 = 1
@@ -2345,6 +2352,11 @@ func OnClientTickEnd(h func(e *soulshale_events_api.ActionEvent) error, opts ...
 // OnEntityMove subscribes h to the events of `event::ENTITY_MOVE`.
 func OnEntityMove(h func(e *soulshale_events_api.ActionEvent) error, opts ...SubscribeOption) (uint64, error) {
 	return subscribe(EventEntityMove, plain(changedActionEvent, soulshale_guest_event_changes.ChangedActionEvent, h), opts)
+}
+
+// OnEntitiesMoved subscribes h to the events of `event::ENTITIES_MOVED`.
+func OnEntitiesMoved(h func(e *soulshale_events_api.EntitiesMovedEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventEntitiesMoved, packed(unpackEntitiesMovedEvent, changedEntitiesMovedEvent, soulshale_guest_event_changes.ChangedEntitiesMovedEvent, h), opts)
 }
 
 // OnPlayerChunkSend subscribes h to the events of `event::PLAYER_CHUNK_SEND`.
@@ -4464,6 +4476,22 @@ func changedEnchantPrepareEvent(a, b *soulshale_events_api.EnchantPrepareEvent) 
 		changedList(len(a.Offers), len(b.Offers), func(i int) bool { return changedEnchantOffer(&a.Offers[i], &b.Offers[i]) })
 }
 
+func unpackEntitiesMovedEvent(r *reader) (v soulshale_events_api.EntitiesMovedEvent) {
+	v.Header = unpackEventHeader(r)
+	v.World = unpackWorldHandle(r)
+	v.Moves = make([]soulshale_events_api.EntityMoved, r.count())
+	for i1 := range v.Moves {
+		v.Moves[i1] = unpackEntityMoved(r)
+	}
+	return
+}
+
+func changedEntitiesMovedEvent(a, b *soulshale_events_api.EntitiesMovedEvent) bool {
+	return changedEventHeader(&a.Header, &b.Header) ||
+		changedWorldHandle(&a.World, &b.World) ||
+		changedList(len(a.Moves), len(b.Moves), func(i int) bool { return changedEntityMoved(&a.Moves[i], &b.Moves[i]) })
+}
+
 func unpackEntityBlockFormEvent(r *reader) (v soulshale_events_api.EntityBlockFormEvent) {
 	v.Header = unpackEventHeader(r)
 	v.World = unpackWorldHandle(r)
@@ -4648,6 +4676,21 @@ func changedEntityItemEvent(a, b *soulshale_events_api.EntityItemEvent) bool {
 		changedUuid(&a.Entity, &b.Entity) ||
 		a.Kind != b.Kind ||
 		a.Item != b.Item
+}
+
+func unpackEntityMoved(r *reader) (v soulshale_events_api.EntityMoved) {
+	v.Entity = unpackUuid(r)
+	v.Kind = r.u32()
+	v.From = unpackBlockPos(r)
+	v.To = unpackBlockPos(r)
+	return
+}
+
+func changedEntityMoved(a, b *soulshale_events_api.EntityMoved) bool {
+	return changedUuid(&a.Entity, &b.Entity) ||
+		a.Kind != b.Kind ||
+		changedBlockPos(&a.From, &b.From) ||
+		changedBlockPos(&a.To, &b.To)
 }
 
 func unpackEntitySpawnEvent(r *reader) (v soulshale_events_api.EntitySpawnEvent) {

@@ -398,6 +398,11 @@ fn later(load: &mut Load<Hostile>) -> Result<()> {
         report(&format!("join {:?}", host()));
         Ok(())
     })?;
+    load.on::<event::PlayerConnectionClose>()
+        .handle(|_, _, e| {
+            report(&format!("close {}", e.joined()));
+            Ok(())
+        })?;
     load.on::<event::PlayerDeath>().handle(|_, _, e| {
         let drops: Vec<u64> = e.drops().iter().map(|d| d.handle()).collect();
         let again = later_fields::player_death_event_drops().map_err(|e| e.code);

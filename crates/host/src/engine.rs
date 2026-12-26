@@ -9,6 +9,7 @@ use std::time::Duration;
 
 use sha2::{Digest, Sha256};
 use wasmtime::component::Component;
+use wasmtime::component::types::ComponentItem;
 use wasmtime::{Collector, Config, Engine};
 
 use crate::cache;
@@ -22,6 +23,15 @@ static ENGINE: OnceLock<Result<Engine, String>> = OnceLock::new();
 
 /// One epoch.
 pub const EPOCH_MS: u64 = 1;
+
+/// Whether a component imports `function` of `soulshale:guest/later-fields`: a guest only imports the
+/// functions of the fields it reads.
+pub fn reads_field(component: &Component, engine: &Engine, function: &str) -> bool {
+    component.component_type().imports(engine).any(|(name, e)| {
+        name.split('@').next() == Some("soulshale:guest/later-fields")
+            && matches!(e.ty, ComponentItem::ComponentInstance(i) if i.get_export(engine, function).is_some())
+    })
+}
 
 /// The largest stack a guest's code may use.
 const MAX_STACK: usize = 512 * 1024;
@@ -400,6 +410,20 @@ mod tests {
         }
         #[cfg(windows)]
         assert!(cache::windows::set_list(path, "D:P(A;OICI;FA;;;WD)"));
+    }
+
+    #[test]
+    fn a_plugin_of_an_earlier_release_does_not_read_newer_fields() {
+        let file = "../../tests/guests/released/built-with-0.1.1.wasm";
+        let bytes = std::fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join(file))
+            .expect("the plugin is there");
+        let engine = engine().expect("the engine starts");
+        let component = Component::new(engine, bytes).expect("a component");
+        assert!(!reads_field(
+            &component,
+            engine,
+            "connection-close-event-joined"
+        ));
     }
 
     #[test]

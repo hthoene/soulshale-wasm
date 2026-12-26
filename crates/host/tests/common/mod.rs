@@ -23,9 +23,9 @@ use soulshale_abi::commands::{
     CommandArg, CommandInvocation, CommandNode, CommandResult, CommandSpec, Sender,
 };
 use soulshale_abi::events::{
-    BlockDropEvent, FormResponseEvent, GrowthBlocksEvent, LoginEvent, PlayerConfigureEvent,
-    PlayerDeathEvent, PlayerJoinEvent, PlayerTextEvent, ResourcePacksOut, ServerCommandEvent,
-    SubscribeSpec, event,
+    BlockDropEvent, ConnectionCloseEvent, FormResponseEvent, GrowthBlocksEvent, LoginEvent,
+    PlayerConfigureEvent, PlayerDeathEvent, PlayerJoinEvent, PlayerTextEvent, ResourcePacksOut,
+    ServerCommandEvent, SubscribeSpec, event,
 };
 use soulshale_abi::hosting::{ChildPlugin, Hosting, JoinGate, JoinGateFn, child_state};
 use soulshale_abi::lifecycle::Lifecycle;
@@ -1007,6 +1007,23 @@ pub fn login(kind: u32, refused: bool) -> Login {
     fire(&raw mut e.header);
     let refused = e.header.cancelled != 0;
     (refused, message, profile)
+}
+
+/// The end of a connection of the player Alex, who `joined` with it or not.
+#[allow(dead_code, reason = "not every test binary uses it")]
+pub fn connection_close(joined: bool) {
+    let mut e = ConnectionCloseEvent {
+        header: EventHeader {
+            size: soulshale_abi::size_of::<ConnectionCloseEvent>(),
+            kind: event::PLAYER_CONNECTION_CLOSE,
+            cancelled: 0,
+        },
+        player: Uuid::from_u128(7),
+        name: Str::new("Alex"),
+        address: Str::new("127.0.0.1"),
+        joined: u32::from(joined),
+    };
+    fire(&raw mut e.header);
 }
 
 /// The resource packs the handlers of `PLAYER_CONFIGURE` offer the player Alex: their URLs.

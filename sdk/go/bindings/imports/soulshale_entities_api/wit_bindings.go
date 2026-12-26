@@ -6,7 +6,7 @@
 //     soulshale:ai@2.3.0
 //     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:events@2.97.0
+//     soulshale:events@2.99.0
 //     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.16.0
@@ -19,13 +19,13 @@
 //     soulshale:interop@2.2.0
 //     soulshale:network@2.8.0
 //     soulshale:services@2.4.0
-//     soulshale:slots@2.18.0
+//     soulshale:slots@2.19.0
 //     soulshale:lifecycle@2.3.0
 //     soulshale:scoreboard@2.1.0
-//     soulshale:server@2.19.0
-//     soulshale:worlds@2.31.0
+//     soulshale:server@2.20.0
+//     soulshale:worlds@2.33.0
 //     soulshale:items@2.3.0
-//     soulshale:inventories@2.15.0
+//     soulshale:inventories@2.16.0
 //     soulshale:menu-targets@2.2.0
 //     soulshale:menu-storage@2.1.0
 //     soulshale:recipes@2.5.0

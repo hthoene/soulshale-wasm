@@ -85,7 +85,7 @@ plugin:
 | `server.settings` | The player limit, the maintenance mode, the spawn protection and the highest values of attributes (`set_attribute_max`), for the whole server until it stops |
 | `server.jobs` | Starting or refusing backups and chunk pregeneration |
 | `services.provide` | Answering as the economy, the groups or the protection other plugins ask |
-| `worlds.manage` | Creating, loading, unloading, copying and renaming worlds |
+| `worlds.manage` | Creating, loading (also with another generator), unloading, copying and renaming worlds |
 | `worldgen.areas` | Generating chunks apart from a world and copying loaded ones to try features and structures on them. One call can take up to a second, and the chunks lie in the server's memory |
 | `worlds.delete` | Deleting worlds with everything in them, for good |
 | `trim.manage` | Removing chunks from a world and putting them back |
@@ -1079,6 +1079,12 @@ It needs no capability, like logging: the text for the log is required and stand
 plugin's id. Each call counts as a line of the plugin's log (`log-lines`). Over the limit it answers
 `LIMIT` and shows nothing.
 
+### Performance reports
+
+`server::report(kind)` gives the reports of `/soulshale lag`, `profile` and `memory` as JSON, as for
+[native plugins](https://github.com/hthoene/soulshale/blob/dev/docs/plugins-items.md#performance-reports-as-data).
+It needs no capability: it only reads figures of the server and never starts a measurement.
+
 ### Commands typed at the console
 
 RCON, scheduled tasks, functions and other plugins run commands as the console too. A command that
@@ -1134,6 +1140,10 @@ In the other SDKs, a function answers the field while the handler runs:
 - Functions that take records have such a variant too: `open-menu-with-placeless` of
   `soulshale:inventories` is `open-menu` with the new field as one more parameter.
 - They need no approval beyond what the event or the list needs already.
+- `PLAYER_CONNECTION_CLOSE` also comes for a login that ended before the player joined, with
+  `joined` false. Only a plugin that reads `joined` gets it then: any other one could take it for a
+  player who left. In Rust and C, a plugin built with an SDK that has the field gets it always, so
+  look at `joined` first.
 - The client chooses the host name it sends. Compare it, but do not take it as proof of who the
   player is.
 

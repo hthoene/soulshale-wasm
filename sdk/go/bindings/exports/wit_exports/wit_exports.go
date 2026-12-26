@@ -6,7 +6,7 @@
 //     soulshale:ai@2.3.0
 //     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:events@2.97.0
+//     soulshale:events@2.99.0
 //     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.16.0
@@ -19,13 +19,13 @@
 //     soulshale:interop@2.2.0
 //     soulshale:network@2.8.0
 //     soulshale:services@2.4.0
-//     soulshale:slots@2.18.0
+//     soulshale:slots@2.19.0
 //     soulshale:lifecycle@2.3.0
 //     soulshale:scoreboard@2.1.0
-//     soulshale:server@2.19.0
-//     soulshale:worlds@2.31.0
+//     soulshale:server@2.20.0
+//     soulshale:worlds@2.33.0
 //     soulshale:items@2.3.0
-//     soulshale:inventories@2.15.0
+//     soulshale:inventories@2.16.0
 //     soulshale:menu-targets@2.2.0
 //     soulshale:menu-storage@2.1.0
 //     soulshale:recipes@2.5.0
@@ -3089,6 +3089,16 @@ func wasm_export_soulshale_guest_callbacks_on_server_log_event(arg0 int32, arg1 
 func wasm_export_soulshale_guest_callbacks_on_players_saved_event(arg0 int32, arg1 int64, arg2 int32, arg3 int32, arg4 int64) int32 {
 
 	result := export_soulshale_guest_callbacks.OnPlayersSavedEvent(uint32(arg0), uint64(arg1), soulshale_events_api.PlayersSavedEvent{Header: soulshale_core_types.EventHeader{Kind: uint32(arg2), Cancelled: uint32(arg3)}, Upto: uint64(arg4)})
+	return result
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#on-entities-moved-event
+func wasm_export_soulshale_guest_callbacks_on_entities_moved_event(arg0 int32, arg1 int64, arg2 uintptr, arg3 uint32) int32 {
+
+	value := unsafe.Slice((*uint8)(unsafe.Pointer(arg2)), arg3)
+	witRuntime.Unpin()
+	result := export_soulshale_guest_callbacks.OnEntitiesMovedEvent(uint32(arg0), uint64(arg1), value)
 	return result
 
 }

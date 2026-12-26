@@ -119,6 +119,7 @@ package soulshale.wit;
  * - `event::ENTITY_DYING = 556`
  * - `event::ENTITY_LOAD_CROSSBOW = 557`
  * - `event::EXPLOSION_BLOCKS = 558`
+ * - `event::ENTITIES_MOVED = 559`
  * - `event::PROJECTILE_LAUNCH = 769`
  * - `event::PROJECTILE_HIT = 770`
  * - `event::POTION_SPLASH = 771`
@@ -4093,6 +4094,71 @@ public final class EventsApi {
             this.entity = entity;
             this.kind = kind;
             this.item = item;
+        }
+    }
+
+    /**
+     * Since 1.99. One entity of `EntitiesMovedEvent`.
+     */
+    public static final class EntityMoved {
+        /**
+         * The entity.
+         */
+        public soulshale.wit.CoreTypes.Uuid entity;
+        /**
+         * Its type.
+         */
+        public int kind;
+        /**
+         * The block its feet were in at the last tick; for a new entity the one it was added
+         * in.
+         */
+        public soulshale.wit.CoreTypes.BlockPos from;
+        /**
+         * The block they are in now. It can be any number of blocks away.
+         */
+        public soulshale.wit.CoreTypes.BlockPos to;
+
+        /** A record of zero values. */
+        public EntityMoved() {
+        }
+
+        /** A record of these values. */
+        public EntityMoved(soulshale.wit.CoreTypes.Uuid entity, int kind, soulshale.wit.CoreTypes.BlockPos from, soulshale.wit.CoreTypes.BlockPos to) {
+            this.entity = entity;
+            this.kind = kind;
+            this.from = from;
+            this.to = to;
+        }
+    }
+
+    /**
+     * Since 1.99. `ENTITIES_MOVED`: all entities of one world that changed their block in one
+     * tick, each once.
+     */
+    public static final class EntitiesMovedEvent {
+        /**
+         * Header (not cancellable).
+         */
+        public soulshale.wit.CoreTypes.EventHeader header;
+        /**
+         * The world.
+         */
+        public soulshale.wit.CoreTypes.WorldHandle world;
+        /**
+         * The entities, in no particular order. A handler before may have removed one since.
+         */
+        public java.util.List<soulshale.wit.EventsApi.EntityMoved> moves;
+
+        /** A record of zero values. */
+        public EntitiesMovedEvent() {
+        }
+
+        /** A record of these values. */
+        public EntitiesMovedEvent(soulshale.wit.CoreTypes.EventHeader header, soulshale.wit.CoreTypes.WorldHandle world, java.util.List<soulshale.wit.EventsApi.EntityMoved> moves) {
+            this.header = header;
+            this.world = world;
+            this.moves = moves;
         }
     }
 
@@ -10136,7 +10202,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.97.0", name = "subscribe")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.99.0", name = "subscribe")
     private static native void subscribe$(int p0, int p1, int p2, int p3, int p4, long p5, int p6);
 
     /**
@@ -10167,7 +10233,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.97.0", name = "unsubscribe")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.99.0", name = "unsubscribe")
     private static native void unsubscribe$(long p0, int p1);
 
     /**
@@ -10192,7 +10258,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.97.0", name = "kind-of")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.99.0", name = "kind-of")
     private static native void kindOf$(int p0, int p1, int p2);
 
     /**
@@ -10222,7 +10288,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.97.0", name = "fire")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.99.0", name = "fire")
     private static native void fire$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -10258,7 +10324,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.97.0", name = "fired-kinds")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.99.0", name = "fired-kinds")
     private static native void firedKinds$(int p0);
 
     /**
@@ -10293,7 +10359,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.97.0", name = "take-stages")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.99.0", name = "take-stages")
     private static native void takeStages$(int p0, int p1);
 
     /**
@@ -10327,7 +10393,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.97.0", name = "fire-voice")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.99.0", name = "fire-voice")
     private static native void fireVoice$(int p0, long p1, long p2, int p3, int p4);
 
     /**
@@ -10359,7 +10425,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.97.0", name = "set-armed")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.99.0", name = "set-armed")
     private static native void setArmed$(long p0, int p1, int p2);
 
     /**
@@ -10390,7 +10456,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.97.0", name = "publish")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.99.0", name = "publish")
     private static native void publish$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -10429,7 +10495,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.97.0", name = "has-handlers")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.99.0", name = "has-handlers")
     private static native void hasHandlers$(int p0, int p1);
 
     /**

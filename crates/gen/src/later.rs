@@ -28,7 +28,10 @@ const MAX_PARAMS: usize = 2;
 
 /// Later fields of event records a handler does not change, although it could in the server's
 /// record: what they say comes from the server alone.
-const READ_ONLY: &[(&str, &str)] = &[("ServerCommandEvent", "typed")];
+const READ_ONLY: &[(&str, &str)] = &[
+    ("ConnectionCloseEvent", "joined"),
+    ("ServerCommandEvent", "typed"),
+];
 
 /// Later fields a function that takes the record ignores: it gets no variant with them.
 const IGNORED: &[(&str, &str)] = &[("Sender", "typed")];

@@ -2017,3 +2017,13 @@ func soulshale:worldgen/api/structure-release func(start: u64) -> result<_, erro
 func soulshale:server/api/show-on-console func(text: string, log: string) -> result<_, error>
 func soulshale:worlds/api/tick-time func(world: world-handle) -> result<f64, error>
 func soulshale:guest/later-fields/http-fn-event-flags func() -> result<u32, error>
+func soulshale:server/api/report func(kind: u32) -> result<string, error>
+func soulshale:guest/later-fields/connection-close-event-joined func() -> result<bool, error>
+func soulshale:inventories/api/open-menu-type func(player: uuid) -> result<string, error>
+event entities-moved-event
+func soulshale:guest/callbacks/on-entities-moved-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/event-changes/changed-entities-moved-event func(event: entities-moved-event)
+record soulshale:events/entities-moved-event header: event-header, world: world-handle, moves: list<entity-moved>
+record soulshale:events/entity-moved entity: uuid, kind: u32, from: block-pos, to: block-pos
+func soulshale:worlds/api/create-with-replaces func(spec: world-create, spec-generator-settings: string, spec-replaces: string) -> result<world-handle, error>
+func soulshale:worlds/api/open-with-replaces func(spec: world-create, spec-generator-settings: string, spec-replaces: string) -> result<world-handle, error>
