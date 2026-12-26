@@ -6,7 +6,7 @@
 //     soulshale:ai@2.3.0
 //     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:events@2.98.0
+//     soulshale:events@2.99.0
 //     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.16.0
@@ -19,11 +19,11 @@
 //     soulshale:interop@2.2.0
 //     soulshale:network@2.7.0
 //     soulshale:services@2.4.0
-//     soulshale:slots@2.18.0
+//     soulshale:slots@2.19.0
 //     soulshale:lifecycle@2.3.0
 //     soulshale:scoreboard@2.1.0
 //     soulshale:server@2.20.0
-//     soulshale:worlds@2.31.0
+//     soulshale:worlds@2.33.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.16.0
 //     soulshale:menu-targets@2.2.0
@@ -197,7 +197,7 @@ type PlayerDataWorld struct {
 	Dir string
 }
 
-//go:wasmimport soulshale:slots/api@2.18.0 player-data
+//go:wasmimport soulshale:slots/api@2.19.0 player-data
 func wasm_import_player_data(arg0 int64, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 int32, arg6 uintptr)
 
 func PlayerData(spec PlayerDataSpec) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -223,7 +223,7 @@ func PlayerData(spec PlayerDataSpec) witTypes.Result[witTypes.Unit, soulshale_co
 
 }
 
-//go:wasmimport soulshale:slots/api@2.18.0 mark-post-processing
+//go:wasmimport soulshale:slots/api@2.19.0 mark-post-processing
 func wasm_import_mark_post_processing(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 uintptr, arg6 uint32, arg7 uintptr, arg8 uint32, arg9 uintptr, arg10 uint32, arg11 uintptr, arg12 uint32, arg13 uintptr)
 
 func MarkPostProcessing(chunk GenChunk, positions []soulshale_core_types.BlockPos) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -278,7 +278,7 @@ func MarkPostProcessing(chunk GenChunk, positions []soulshale_core_types.BlockPo
 
 }
 
-//go:wasmimport soulshale:slots/api@2.18.0 density-function
+//go:wasmimport soulshale:slots/api@2.19.0 density-function
 func wasm_import_density_function(arg0 uintptr, arg1 uint32, arg2 int64, arg3 int32, arg4 int32, arg5 int32, arg6 uintptr)
 
 func DensityFunction(spec DensityFunctionSpec) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {

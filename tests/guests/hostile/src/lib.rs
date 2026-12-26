@@ -82,6 +82,11 @@ fn powers(load: &mut Load<Hostile>) -> Result<()> {
         "upgrade-chunk {}",
         status(raw::data::upgrade_chunk("minecraft:overworld", 0, b"x"))
     ));
+    let world = soulshale_plugin::NewWorld::new("lands").generator("plugin:other");
+    let takes = world.replace_generator("server");
+    for (what, world) in [("new", world.only_new()), ("take-over", takes)] {
+        report(&format!("world {what} {}", status(world.create())));
+    }
     report(&format!(
         "attribute-max {}",
         status(raw::data::set_attribute_max(1, 2048.0))

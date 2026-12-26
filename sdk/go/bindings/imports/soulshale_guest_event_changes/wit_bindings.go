@@ -6,7 +6,7 @@
 //     soulshale:ai@2.3.0
 //     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:events@2.98.0
+//     soulshale:events@2.99.0
 //     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.16.0
@@ -19,11 +19,11 @@
 //     soulshale:interop@2.2.0
 //     soulshale:network@2.7.0
 //     soulshale:services@2.4.0
-//     soulshale:slots@2.18.0
+//     soulshale:slots@2.19.0
 //     soulshale:lifecycle@2.3.0
 //     soulshale:scoreboard@2.1.0
 //     soulshale:server@2.20.0
-//     soulshale:worlds@2.31.0
+//     soulshale:worlds@2.33.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.16.0
 //     soulshale:menu-targets@2.2.0
@@ -126,6 +126,7 @@ type EditBookEvent = soulshale_events_api.EditBookEvent
 type EggThrowEvent = soulshale_events_api.EggThrowEvent
 type EnchantEvent = soulshale_events_api.EnchantEvent
 type EnchantPrepareEvent = soulshale_events_api.EnchantPrepareEvent
+type EntitiesMovedEvent = soulshale_events_api.EntitiesMovedEvent
 type EntityBlockFormEvent = soulshale_events_api.EntityBlockFormEvent
 type EntityDamageEvent = soulshale_events_api.EntityDamageEvent
 type EntityDeathEvent = soulshale_events_api.EntityDeathEvent
@@ -3660,5 +3661,33 @@ func wasm_import_changed_players_saved_event(arg0 int32, arg1 int32, arg2 int64)
 func ChangedPlayersSavedEvent(event soulshale_events_api.PlayersSavedEvent) {
 
 	wasm_import_changed_players_saved_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int64((event).Upto))
+
+}
+
+//go:wasmimport soulshale:guest/event-changes changed-entities-moved-event
+func wasm_import_changed_entities_moved_event(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 uintptr, arg5 uint32)
+
+func ChangedEntitiesMovedEvent(event soulshale_events_api.EntitiesMovedEvent) {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	slice := (event).Moves
+	length := uint32(len(slice))
+	result := witRuntime.Allocate(pinner, uintptr(length*48), 8)
+	for index, element := range slice {
+		base := unsafe.Add(result, index*48)
+		*(*int64)(unsafe.Add(unsafe.Pointer(base), 0)) = int64(((element).Entity).Hi)
+		*(*int64)(unsafe.Add(unsafe.Pointer(base), 8)) = int64(((element).Entity).Lo)
+		*(*int32)(unsafe.Add(unsafe.Pointer(base), 16)) = int32((element).Kind)
+		*(*int32)(unsafe.Add(unsafe.Pointer(base), 20)) = ((element).From).X
+		*(*int32)(unsafe.Add(unsafe.Pointer(base), 24)) = ((element).From).Y
+		*(*int32)(unsafe.Add(unsafe.Pointer(base), 28)) = ((element).From).Z
+		*(*int32)(unsafe.Add(unsafe.Pointer(base), 32)) = ((element).To).X
+		*(*int32)(unsafe.Add(unsafe.Pointer(base), 36)) = ((element).To).Y
+		*(*int32)(unsafe.Add(unsafe.Pointer(base), 40)) = ((element).To).Z
+
+	}
+
+	wasm_import_changed_entities_moved_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int32(((event).World).Index), int32(((event).World).Generation), uintptr(result), length)
 
 }

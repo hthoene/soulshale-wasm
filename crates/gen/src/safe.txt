@@ -171,3 +171,5 @@ later: DifficultyEvent.program GameRuleEvent.program Recipe.incomplete WorldCrea
 later: PlayerTextEvent.salt PlayerTextEvent.signature PlayerTextEvent.timestamp
 later: Sender.typed ServerCommandEvent.typed
 later: ConnectionCloseEvent.joined
+# Read only with the flag REPLACE_GENERATOR, which needs `worlds.generator` (GUARDED).
+later: WorldCreate.replaces

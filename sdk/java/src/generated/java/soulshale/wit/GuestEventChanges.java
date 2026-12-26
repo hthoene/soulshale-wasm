@@ -4717,4 +4717,49 @@ public final class GuestEventChanges {
             soulshale.internal.Canon.release(m);
         }
     }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/event-changes", name = "changed-entities-moved-event")
+    private static native void changedEntitiesMovedEvent$(int p0, int p1, int p2, int p3, int p4, int p5);
+
+    /**
+     * The changed `entities-moved-event` of the running event.
+     */
+    public static void changedEntitiesMovedEvent(soulshale.wit.EventsApi.EntitiesMovedEvent event) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            java.util.List<soulshale.wit.EventsApi.EntityMoved> t2 = event.moves;
+            int t3 = t2 == null ? 0 : t2.size();
+            int t1 = soulshale.internal.Canon.alloc(t3 * 48, 8);
+            for (int t4 = 0; t4 < t3; t4++) {
+                soulshale.wit.EventsApi.EntityMoved t5 = t2.get(t4);
+                int t6 = t1 + t4 * 48;
+                int t7 = t6 + 0;
+                int t8 = t7 + 0;
+                org.teavm.interop.Address.fromInt(t8).putLong(t5.entity.hi);
+                int t9 = t7 + 8;
+                org.teavm.interop.Address.fromInt(t9).putLong(t5.entity.lo);
+                int t10 = t6 + 16;
+                org.teavm.interop.Address.fromInt(t10).putInt(t5.kind);
+                int t11 = t6 + 20;
+                int t12 = t11 + 0;
+                org.teavm.interop.Address.fromInt(t12).putInt(t5.from.x);
+                int t13 = t11 + 4;
+                org.teavm.interop.Address.fromInt(t13).putInt(t5.from.y);
+                int t14 = t11 + 8;
+                org.teavm.interop.Address.fromInt(t14).putInt(t5.from.z);
+                int t15 = t6 + 32;
+                int t16 = t15 + 0;
+                org.teavm.interop.Address.fromInt(t16).putInt(t5.to.x);
+                int t17 = t15 + 4;
+                org.teavm.interop.Address.fromInt(t17).putInt(t5.to.y);
+                int t18 = t15 + 8;
+                org.teavm.interop.Address.fromInt(t18).putInt(t5.to.z);
+            }
+            soulshale.internal.Canon.length = t3;
+            int t19 = soulshale.internal.Canon.length;
+            changedEntitiesMovedEvent$(event.header.kind, event.header.cancelled, event.world.index, event.world.generation, t1, t19);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
 }

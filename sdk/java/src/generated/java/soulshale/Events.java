@@ -1039,6 +1039,16 @@ public final class Events {
         return EventSupport.subscribe(Abi.Event.ENTITY_MOVE, EventSupport.plain(Packing::changedActionEvent, soulshale.wit.GuestEventChanges::changedActionEvent, handler), priority, flags);
     }
 
+    /** Subscribes {@code handler} to {@code event::ENTITIES_MOVED} at the normal priority. */
+    public static long onEntitiesMoved(Handler<soulshale.wit.EventsApi.EntitiesMovedEvent> handler) {
+        return onEntitiesMoved(handler, Abi.Priority.NORMAL, 0);
+    }
+
+    /** Subscribes {@code handler} to {@code event::ENTITIES_MOVED} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
+    public static long onEntitiesMoved(Handler<soulshale.wit.EventsApi.EntitiesMovedEvent> handler, int priority, int flags) {
+        return EventSupport.subscribe(Abi.Event.ENTITIES_MOVED, EventSupport.packed(Packing::unpackEntitiesMovedEvent, Packing::changedEntitiesMovedEvent, soulshale.wit.GuestEventChanges::changedEntitiesMovedEvent, handler), priority, flags);
+    }
+
     /** Subscribes {@code handler} to {@code event::PLAYER_CHUNK_SEND} at the normal priority. */
     public static long onPlayerChunkSend(Handler<soulshale.wit.EventsApi.ActionEvent> handler) {
         return onPlayerChunkSend(handler, Abi.Priority.NORMAL, 0);

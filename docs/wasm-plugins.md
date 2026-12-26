@@ -86,6 +86,7 @@ plugin:
 | `server.jobs` | Starting or refusing backups and chunk pregeneration |
 | `services.provide` | Answering as the economy, the groups or the protection other plugins ask |
 | `worlds.manage` | Creating, loading, unloading, copying and renaming worlds |
+| `worlds.generator` | With `worlds.manage`: giving an existing world another generator (`REPLACE_GENERATOR`). From then on every new chunk of it comes from the new one |
 | `worldgen.areas` | Generating chunks apart from a world and copying loaded ones to try features and structures on them. One call can take up to a second, and the chunks lie in the server's memory |
 | `worlds.delete` | Deleting worlds with everything in them, for good |
 | `trim.manage` | Removing chunks from a world and putting them back |
@@ -298,7 +299,7 @@ its task returns:
 | Events that can be cancelled | The server waits a moment, then cancels the event: a plugin that protects something never lets it pass |
 | Commands, functions for other plugins, placeholders, economy, groups and protection | They fail (`BUSY`) after the same moment. The plugin did nothing, so the caller may try again |
 | Tasks in a world or on the server | One that runs once runs later. One that repeats at least once a second misses the run |
-| Events every tick (`TICK_START`, `TICK_END`, `PLAYERS_MOVED`, `PLAYERS_CARRIED`, `VEHICLE_MOVE`, ...) | The plugin misses them |
+| Events every tick (`TICK_START`, `TICK_END`, `PLAYERS_MOVED`, `PLAYERS_CARRIED`, `ENTITIES_MOVED`, `VEHICLE_MOVE`, ...) | The plugin misses them |
 | Tasks that repeat less often | One run comes later, however many were due |
 | Events that only tell something (a player sneaks, answers a form, changes the language), and those in `late-events` | They come later, in their order |
 | A player joins (`PLAYER_JOIN`, and `ENTITY_WORLD_CHANGE` for the arrival in the world) | Only that player waits, on the loading screen and for 10 seconds at most; then the server waits until the task returns. This needs a server with `soulshale.hosting` 1.8, older ones wait at once |
