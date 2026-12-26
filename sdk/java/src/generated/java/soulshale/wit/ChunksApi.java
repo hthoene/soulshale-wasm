@@ -1722,7 +1722,8 @@ public final class ChunksApi {
      * Answers 1 when the chunk is as asked. Answers 0, and changes nothing, for a chunk that
      * was saved before, finished or with entities, or may be while an earlier save of it is
      * written: its old record would bring back what players took from it since. So mark a
-     * chunk in the `CHUNK_LOAD` that generated it. Chunks at the edge of the generated
+     * chunk in the `CHUNK_LOAD` that generated it; that works in each, also in one that cannot
+     * write blocks. What changed before the call is lost too. Chunks at the edge of the generated
      * area that are not finished are saved as always; finished later, they can be marked.
      * `status::NOT_LOADED` for a chunk that is not loaded.
      */
@@ -2300,13 +2301,14 @@ public final class ChunksApi {
      * marks of the generator for blocks that settle after it (the blocks that change then do
      * count): a block or biome, a container, an entity that is in the chunk when it is saved
      * or unloads, POI, a scheduled tick, what a plugin writes. Not the time players spent in
-     * it. What changed before the call does not count, so call it in the `CHUNK_LOAD` that
-     * generated the chunk, before anything is written there.
+     * it. Call it in the `CHUNK_LOAD` that generated the chunk, before anything is written
+     * there; it works in each, also in one that cannot write blocks.
      *
      * Answers 1 when the chunk is as asked. Answers 0, and changes nothing, where
-     * `Chunks::set_persistent` does, for a chunk that changed since an earlier call, for one
-     * that started with animals (a new one would have others), and for one that was generated
-     * before this tick: what players did there since would be lost. It ends with the first
+     * `Chunks::set_persistent` does, for a chunk in which anything changed since it was
+     * generated, also in the same tick, for one that started with animals (a new one would
+     * have others), and for one that was generated before this tick. Such a chunk is saved as
+     * always, so no change is lost. It ends with the first
      * change, with `Chunks::set_persistent` and when the chunk unloads. `Chunks::on_disk`
      * is non-zero while nothing changed: a server that starts again has the same chunk.
      *
