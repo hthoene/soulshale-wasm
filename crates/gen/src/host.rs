@@ -50,6 +50,8 @@ const MAY_FAIL: &[&str] = &[
     "EconomyChangeFn",
     "EconomyCreateFn",
     "EconomyHasFn",
+    "EconomyPayFn",
+    "EconomyPaymentStateFn",
     "EconomyTextFn",
     "GroupsListFn",
     "GroupsValueFn",

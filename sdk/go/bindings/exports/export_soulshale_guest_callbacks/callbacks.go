@@ -163,6 +163,16 @@ func EconomyHasFn(callback uint32, _ uint64, p0 soulshale_core_types.Uuid, p1 bo
 	return get(callback).(func(soulshale_core_types.Uuid, bool) witTypes.Result[bool, int32])(p0, p1)
 }
 
+// EconomyPayFn is `economy-pay-fn`.
+func EconomyPayFn(callback uint32, _ uint64, p0 soulshale_services_api.EconomyPaymentRecord, p1 soulshale_services_api.EconomyResult) witTypes.Result[soulshale_services_api.EconomyResult, int32] {
+	return get(callback).(func(soulshale_services_api.EconomyPaymentRecord, soulshale_services_api.EconomyResult) witTypes.Result[soulshale_services_api.EconomyResult, int32])(p0, p1)
+}
+
+// EconomyPaymentStateFn is `economy-payment-state-fn`.
+func EconomyPaymentStateFn(callback uint32, _ uint64, p0 soulshale_core_types.Uuid, p1 uint32) witTypes.Result[uint32, int32] {
+	return get(callback).(func(soulshale_core_types.Uuid, uint32) witTypes.Result[uint32, int32])(p0, p1)
+}
+
 // EconomyTextFn is `economy-text-fn`.
 func EconomyTextFn(callback uint32, _ uint64, p0 uint32, p1 string, p2 float64, p3 uint32) witTypes.Result[witTypes.Unit, int32] {
 	return get(callback).(func(uint32, string, float64, uint32) witTypes.Result[witTypes.Unit, int32])(p0, p1, p2, p3)

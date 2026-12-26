@@ -96,8 +96,9 @@ soulshale.server: resources respawn_world save_players save_players_now
 soulshale.server: set_motd set_pause_allowed set_pause_when_empty set_respawn_world
 soulshale.server: spawn_protection stats tick_state tick_times tick_window
 soulshale.server: update_resources uptime utc_offset version whitelist_enforced
-soulshale.services: economy_balance economy_change economy_create_account economy_digits
-soulshale.services: economy_has_account economy_text economy_unregister
+soulshale.services: economy_balance economy_change economy_change_once economy_create_account
+soulshale.services: economy_digits economy_has_account economy_payment economy_text
+soulshale.services: economy_unregister
 soulshale.services: groups_changed groups_list groups_listen groups_unregister
 soulshale.services: groups_value may may_area placeholder_register placeholder_resolve
 soulshale.services: placeholder_unregister placeholder_value

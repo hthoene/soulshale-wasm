@@ -1126,6 +1126,8 @@ public final class Abi {
         public static final int LIMIT = 4;
         /** {@code economy_reason::FAILED} */
         public static final int FAILED = 5;
+        /** {@code economy_reason::ALREADY_DONE} */
+        public static final int ALREADY_DONE = 6;
     }
 
     /** The constants {@code economy_text::…}. */
@@ -3350,6 +3352,21 @@ public final class Abi {
         public static final int NEXT = 1;
         /** {@code path_point::REACHES} */
         public static final int REACHES = 2;
+    }
+
+    /** The constants {@code payment_state::…}. */
+    public static final class PaymentState {
+        private PaymentState() {
+        }
+
+        /** {@code payment_state::UNKNOWN} */
+        public static final int UNKNOWN = 0;
+        /** {@code payment_state::NO} */
+        public static final int NO = 1;
+        /** {@code payment_state::PENDING} */
+        public static final int PENDING = 2;
+        /** {@code payment_state::SAVED} */
+        public static final int SAVED = 3;
     }
 
     /** The constants {@code permission::…}. */

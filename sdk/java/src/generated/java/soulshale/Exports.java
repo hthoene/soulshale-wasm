@@ -1051,6 +1051,75 @@ final class Exports {
         soulshale.internal.Canon.exit();
     }
 
+    @org.teavm.interop.Export(name = "soulshale:guest/callbacks#economy-pay-fn")
+    public static int callbacks$economyPayFn(int p0, long p1, int p2, long p3, long p4, long p5, long p6, long p7, long p8, int p9, int p10, double p11, int p12, double p13) {
+        soulshale.internal.Canon.enter();
+        int t1 = p0;
+        long t2 = p1;
+        int t3 = p2;
+        long t4 = p3;
+        long t5 = p4;
+        soulshale.wit.CoreTypes.Uuid t6 = new soulshale.wit.CoreTypes.Uuid(t4, t5);
+        long t7 = p5;
+        long t8 = p6;
+        soulshale.wit.CoreTypes.Uuid t9 = new soulshale.wit.CoreTypes.Uuid(t7, t8);
+        long t10 = p7;
+        long t11 = p8;
+        soulshale.wit.CoreTypes.Uuid t12 = new soulshale.wit.CoreTypes.Uuid(t10, t11);
+        String t13 = soulshale.internal.Canon.liftString(p9, p10);
+        double t14 = p11;
+        soulshale.wit.ServicesApi.EconomyPaymentRecord t15 = new soulshale.wit.ServicesApi.EconomyPaymentRecord(t3, t6, t9, t12, t13, t14);
+        int t16 = p12;
+        double t17 = p13;
+        soulshale.wit.ServicesApi.EconomyResult t18 = new soulshale.wit.ServicesApi.EconomyResult(t16, t17);
+        int t19 = soulshale.internal.Canon.alloc(24, 8);
+        try {
+            soulshale.wit.ServicesApi.EconomyResult t20 = ((soulshale.Fns.EconomyPayFn) soulshale.Callbacks.get(t1)).run(t15, t18);
+            org.teavm.interop.Address.fromInt(t19).putByte((byte) 0);
+            int t21 = t19 + 8;
+            int t22 = t21 + 0;
+            org.teavm.interop.Address.fromInt(t22).putInt(t20.reason);
+            int t23 = t21 + 8;
+            org.teavm.interop.Address.fromInt(t23).putDouble(t20.balance);
+        } catch (Throwable e) {
+            org.teavm.interop.Address.fromInt(t19).putByte((byte) 1);
+            org.teavm.interop.Address.fromInt(t19 + 8).putInt(soulshale.Callbacks.fail(e));
+        }
+        return t19;
+    }
+
+    @org.teavm.interop.Export(name = "cabi_post_soulshale:guest/callbacks#economy-pay-fn")
+    public static void post$callbacks$economyPayFn(int area) {
+        soulshale.internal.Canon.exit();
+    }
+
+    @org.teavm.interop.Export(name = "soulshale:guest/callbacks#economy-payment-state-fn")
+    public static int callbacks$economyPaymentStateFn(int p0, long p1, long p2, long p3, int p4) {
+        soulshale.internal.Canon.enter();
+        int t1 = p0;
+        long t2 = p1;
+        long t3 = p2;
+        long t4 = p3;
+        soulshale.wit.CoreTypes.Uuid t5 = new soulshale.wit.CoreTypes.Uuid(t3, t4);
+        int t6 = p4;
+        int t7 = soulshale.internal.Canon.alloc(8, 4);
+        try {
+            int t8 = ((soulshale.Fns.EconomyPaymentStateFn) soulshale.Callbacks.get(t1)).run(t5, t6);
+            org.teavm.interop.Address.fromInt(t7).putByte((byte) 0);
+            int t9 = t7 + 4;
+            org.teavm.interop.Address.fromInt(t9).putInt(t8);
+        } catch (Throwable e) {
+            org.teavm.interop.Address.fromInt(t7).putByte((byte) 1);
+            org.teavm.interop.Address.fromInt(t7 + 4).putInt(soulshale.Callbacks.fail(e));
+        }
+        return t7;
+    }
+
+    @org.teavm.interop.Export(name = "cabi_post_soulshale:guest/callbacks#economy-payment-state-fn")
+    public static void post$callbacks$economyPaymentStateFn(int area) {
+        soulshale.internal.Canon.exit();
+    }
+
     @org.teavm.interop.Export(name = "soulshale:guest/callbacks#economy-text-fn")
     public static int callbacks$economyTextFn(int p0, long p1, int p2, int p3, int p4, double p5, int p6) {
         soulshale.internal.Canon.enter();

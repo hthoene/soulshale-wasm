@@ -18,7 +18,7 @@
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:interop@2.2.0
 //     soulshale:network@2.7.0
-//     soulshale:services@2.3.0
+//     soulshale:services@2.4.0
 //     soulshale:slots@2.18.0
 //     soulshale:lifecycle@2.3.0
 //     soulshale:scoreboard@2.1.0
@@ -271,6 +271,7 @@ type FunctionCall = soulshale_interop_api.FunctionCall
 type HttpEvent = soulshale_network_api.HttpEvent
 type PacketEvent = soulshale_network_api.PacketEvent
 type TransactionEvent = soulshale_network_api.TransactionEvent
+type EconomyPaymentRecord = soulshale_services_api.EconomyPaymentRecord
 type EconomyResult = soulshale_services_api.EconomyResult
 type ProtectionAreaAnswer = soulshale_services_api.ProtectionAreaAnswer
 type ProtectionAreaQuery = soulshale_services_api.ProtectionAreaQuery

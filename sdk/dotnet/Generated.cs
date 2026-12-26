@@ -34,7 +34,7 @@ global using WorldgenApi = global::PluginWorld.wit.Imports.soulshale.worldgen.v2
 global using ClientApi = global::PluginWorld.wit.Imports.soulshale.client.v2_2_0.IApiImports;
 global using StructuresApi = global::PluginWorld.wit.Imports.soulshale.structures.v2_1_0.IApiImports;
 global using TrimApi = global::PluginWorld.wit.Imports.soulshale.trim.v2_2_0.IApiImports;
-global using ServicesApi = global::PluginWorld.wit.Imports.soulshale.services.v2_3_0.IApiImports;
+global using ServicesApi = global::PluginWorld.wit.Imports.soulshale.services.v2_4_0.IApiImports;
 global using AudioApi = global::PluginWorld.wit.Imports.soulshale.audio.v2_0_0.IApiImports;
 global using FakeplayersApi = global::PluginWorld.wit.Imports.soulshale.fakeplayers.v2_1_0.IApiImports;
 global using TranslationsApi = global::PluginWorld.wit.Imports.soulshale.translations.v2_2_0.IApiImports;
@@ -114,14 +114,20 @@ namespace PluginWorld.wit.Exports.soulshale.guest
     public static double EconomyBalanceFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.core.v2_3_0.ITypesImports.Uuid p0, string p1, double p2) =>
         ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.core.v2_3_0.ITypesImports.Uuid, string, double, double>)global::Soulshale.Callbacks.Get(callback))(p0, p1, p2);
     /// <summary><c>economy-change-fn</c></summary>
-    public static global::PluginWorld.wit.Imports.soulshale.services.v2_3_0.IApiImports.EconomyResult EconomyChangeFn(uint callback, ulong user, uint p0, global::PluginWorld.wit.Imports.soulshale.core.v2_3_0.ITypesImports.Uuid p1, global::PluginWorld.wit.Imports.soulshale.core.v2_3_0.ITypesImports.Uuid p2, string p3, double p4, global::PluginWorld.wit.Imports.soulshale.services.v2_3_0.IApiImports.EconomyResult p5) =>
-        ((global::System.Func<uint, global::PluginWorld.wit.Imports.soulshale.core.v2_3_0.ITypesImports.Uuid, global::PluginWorld.wit.Imports.soulshale.core.v2_3_0.ITypesImports.Uuid, string, double, global::PluginWorld.wit.Imports.soulshale.services.v2_3_0.IApiImports.EconomyResult, global::PluginWorld.wit.Imports.soulshale.services.v2_3_0.IApiImports.EconomyResult>)global::Soulshale.Callbacks.Get(callback))(p0, p1, p2, p3, p4, p5);
+    public static global::PluginWorld.wit.Imports.soulshale.services.v2_4_0.IApiImports.EconomyResult EconomyChangeFn(uint callback, ulong user, uint p0, global::PluginWorld.wit.Imports.soulshale.core.v2_3_0.ITypesImports.Uuid p1, global::PluginWorld.wit.Imports.soulshale.core.v2_3_0.ITypesImports.Uuid p2, string p3, double p4, global::PluginWorld.wit.Imports.soulshale.services.v2_4_0.IApiImports.EconomyResult p5) =>
+        ((global::System.Func<uint, global::PluginWorld.wit.Imports.soulshale.core.v2_3_0.ITypesImports.Uuid, global::PluginWorld.wit.Imports.soulshale.core.v2_3_0.ITypesImports.Uuid, string, double, global::PluginWorld.wit.Imports.soulshale.services.v2_4_0.IApiImports.EconomyResult, global::PluginWorld.wit.Imports.soulshale.services.v2_4_0.IApiImports.EconomyResult>)global::Soulshale.Callbacks.Get(callback))(p0, p1, p2, p3, p4, p5);
     /// <summary><c>economy-create-fn</c></summary>
     public static void EconomyCreateFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.core.v2_3_0.ITypesImports.Uuid p0) =>
         ((global::System.Action<global::PluginWorld.wit.Imports.soulshale.core.v2_3_0.ITypesImports.Uuid>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>economy-has-fn</c></summary>
     public static bool EconomyHasFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.core.v2_3_0.ITypesImports.Uuid p0, bool p1) =>
         ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.core.v2_3_0.ITypesImports.Uuid, bool, bool>)global::Soulshale.Callbacks.Get(callback))(p0, p1);
+    /// <summary><c>economy-pay-fn</c></summary>
+    public static global::PluginWorld.wit.Imports.soulshale.services.v2_4_0.IApiImports.EconomyResult EconomyPayFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.services.v2_4_0.IApiImports.EconomyPaymentRecord p0, global::PluginWorld.wit.Imports.soulshale.services.v2_4_0.IApiImports.EconomyResult p1) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.services.v2_4_0.IApiImports.EconomyPaymentRecord, global::PluginWorld.wit.Imports.soulshale.services.v2_4_0.IApiImports.EconomyResult, global::PluginWorld.wit.Imports.soulshale.services.v2_4_0.IApiImports.EconomyResult>)global::Soulshale.Callbacks.Get(callback))(p0, p1);
+    /// <summary><c>economy-payment-state-fn</c></summary>
+    public static uint EconomyPaymentStateFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.core.v2_3_0.ITypesImports.Uuid p0, uint p1) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.core.v2_3_0.ITypesImports.Uuid, uint, uint>)global::Soulshale.Callbacks.Get(callback))(p0, p1);
     /// <summary><c>economy-text-fn</c></summary>
     public static void EconomyTextFn(uint callback, ulong user, uint p0, string p1, double p2, uint p3) =>
         ((global::System.Action<uint, string, double, uint>)global::Soulshale.Callbacks.Get(callback))(p0, p1, p2, p3);
@@ -171,11 +177,11 @@ namespace PluginWorld.wit.Exports.soulshale.guest
     public static void PlayerDataWriteFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.core.v2_3_0.ITypesImports.Uuid p0, uint p1, byte[] p2) =>
         ((global::System.Action<global::PluginWorld.wit.Imports.soulshale.core.v2_3_0.ITypesImports.Uuid, uint, byte[]>)global::Soulshale.Callbacks.Get(callback))(p0, p1, p2);
     /// <summary><c>protection-area-fn</c></summary>
-    public static global::PluginWorld.wit.Imports.soulshale.services.v2_3_0.IApiImports.ProtectionAreaAnswer ProtectionAreaFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.services.v2_3_0.IApiImports.ProtectionAreaQuery p0, global::PluginWorld.wit.Imports.soulshale.services.v2_3_0.IApiImports.ProtectionAreaAnswer p1) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.services.v2_3_0.IApiImports.ProtectionAreaQuery, global::PluginWorld.wit.Imports.soulshale.services.v2_3_0.IApiImports.ProtectionAreaAnswer, global::PluginWorld.wit.Imports.soulshale.services.v2_3_0.IApiImports.ProtectionAreaAnswer>)global::Soulshale.Callbacks.Get(callback))(p0, p1);
+    public static global::PluginWorld.wit.Imports.soulshale.services.v2_4_0.IApiImports.ProtectionAreaAnswer ProtectionAreaFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.services.v2_4_0.IApiImports.ProtectionAreaQuery p0, global::PluginWorld.wit.Imports.soulshale.services.v2_4_0.IApiImports.ProtectionAreaAnswer p1) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.services.v2_4_0.IApiImports.ProtectionAreaQuery, global::PluginWorld.wit.Imports.soulshale.services.v2_4_0.IApiImports.ProtectionAreaAnswer, global::PluginWorld.wit.Imports.soulshale.services.v2_4_0.IApiImports.ProtectionAreaAnswer>)global::Soulshale.Callbacks.Get(callback))(p0, p1);
     /// <summary><c>protection-fn</c></summary>
-    public static uint ProtectionFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.services.v2_3_0.IApiImports.ProtectionQuery p0, uint p1) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.services.v2_3_0.IApiImports.ProtectionQuery, uint, uint>)global::Soulshale.Callbacks.Get(callback))(p0, p1);
+    public static uint ProtectionFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.services.v2_4_0.IApiImports.ProtectionQuery p0, uint p1) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.services.v2_4_0.IApiImports.ProtectionQuery, uint, uint>)global::Soulshale.Callbacks.Get(callback))(p0, p1);
     /// <summary><c>registry-entry-fn</c></summary>
     public static void RegistryEntryFn(uint callback, ulong user, string p0, string p1, string p2, uint p3) =>
         ((global::System.Action<string, string, string, uint>)global::Soulshale.Callbacks.Get(callback))(p0, p1, p2, p3);
@@ -1786,6 +1792,8 @@ namespace Soulshale.Abi
         public const uint Limit = 4;
         /// <summary><c>economy_reason::FAILED</c></summary>
         public const uint Failed = 5;
+        /// <summary><c>economy_reason::ALREADY_DONE</c></summary>
+        public const uint AlreadyDone = 6;
     }
 
     /// <summary>The constants <c>economy_text::…</c> of the plugin ABI.</summary>
@@ -3822,6 +3830,19 @@ namespace Soulshale.Abi
         public const uint Next = 1;
         /// <summary><c>path_point::REACHES</c></summary>
         public const uint Reaches = 2;
+    }
+
+    /// <summary>The constants <c>payment_state::…</c> of the plugin ABI.</summary>
+    public static class PaymentState
+    {
+        /// <summary><c>payment_state::UNKNOWN</c></summary>
+        public const uint Unknown = 0;
+        /// <summary><c>payment_state::NO</c></summary>
+        public const uint No = 1;
+        /// <summary><c>payment_state::PENDING</c></summary>
+        public const uint Pending = 2;
+        /// <summary><c>payment_state::SAVED</c></summary>
+        public const uint Saved = 3;
     }
 
     /// <summary>The constants <c>permission::…</c> of the plugin ABI.</summary>

@@ -68,6 +68,7 @@ pub const DANGEROUS: &[(&str, &str, &str)] = &[
         "server.settings",
     ),
     ("soulshale.services", "economy_register", PROVIDE),
+    ("soulshale.services", "economy_payments_register", PROVIDE),
     ("soulshale.services", "groups_register", PROVIDE),
     ("soulshale.services", "protection_register", PROVIDE),
     ("soulshale.services", "protection_area_register", PROVIDE),

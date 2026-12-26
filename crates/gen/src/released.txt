@@ -1995,3 +1995,10 @@ func soulshale:guest/later-fields/command-fn-invocation-sender-typed func() -> r
 func soulshale:guest/later-fields/suggest-fn-request-sender-typed func() -> result<u32, error>
 record soulshale:events/log-line level: u32, flags: u32, time: s64, seq: u64, plugin: string, text: string
 record soulshale:events/server-log-event header: event-header, lines: list<log-line>, dropped: u32
+func soulshale:guest/callbacks/economy-pay-fn func(callback: u32, user: u64, payment: economy-payment-record, result: economy-result) -> result<economy-result, s32>
+func soulshale:guest/callbacks/economy-payment-state-fn func(callback: u32, user: u64, id: uuid, out: u32) -> result<u32, s32>
+record soulshale:services/economy-payment-record kind: u32, id: uuid, account: uuid, other: uuid, currency: string, amount: f64
+record soulshale:services/economy-payments-spec user: u64, drop: u32, pay: u32, state: u32
+func soulshale:services/api/economy-payments-register func(spec: economy-payments-spec) -> result<_, error>
+func soulshale:services/api/economy-change-once func(economy: string, payment: economy-payment-record) -> result<economy-result, error>
+func soulshale:services/api/economy-payment func(economy: string, id: uuid) -> result<u32, error>

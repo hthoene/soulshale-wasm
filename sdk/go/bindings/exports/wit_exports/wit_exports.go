@@ -18,7 +18,7 @@
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:interop@2.2.0
 //     soulshale:network@2.7.0
-//     soulshale:services@2.3.0
+//     soulshale:services@2.4.0
 //     soulshale:slots@2.18.0
 //     soulshale:lifecycle@2.3.0
 //     soulshale:scoreboard@2.1.0
@@ -604,6 +604,55 @@ func wasm_export_soulshale_guest_callbacks_economy_has_fn(arg0 int32, arg1 int64
 			result0 = 0
 		}
 		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 4)) = int8(result0)
+
+	case witTypes.ResultErr:
+		payload := result.Err()
+		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 0)) = int8(int32(1))
+		*(*int32)(unsafe.Add(unsafe.Pointer(exportReturnArea), 4)) = payload
+
+	default:
+		panic("unreachable")
+	}
+	return exportReturnArea
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#economy-pay-fn
+func wasm_export_soulshale_guest_callbacks_economy_pay_fn(arg0 int32, arg1 int64, arg2 int32, arg3 int64, arg4 int64, arg5 int64, arg6 int64, arg7 int64, arg8 int64, arg9 uintptr, arg10 uint32, arg11 float64, arg12 int32, arg13 float64) uintptr {
+
+	value := unsafe.String((*uint8)(unsafe.Pointer(arg9)), arg10)
+	witRuntime.Unpin()
+	result := export_soulshale_guest_callbacks.EconomyPayFn(uint32(arg0), uint64(arg1), soulshale_services_api.EconomyPaymentRecord{Kind: uint32(arg2), Id: soulshale_core_types.Uuid{Hi: uint64(arg3), Lo: uint64(arg4)}, Account: soulshale_core_types.Uuid{Hi: uint64(arg5), Lo: uint64(arg6)}, Other: soulshale_core_types.Uuid{Hi: uint64(arg7), Lo: uint64(arg8)}, Currency: value, Amount: arg11}, soulshale_services_api.EconomyResult{Reason: uint32(arg12), Balance: arg13})
+
+	switch result.Tag() {
+	case witTypes.ResultOk:
+		payload := result.Ok()
+		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 0)) = int8(int32(0))
+		*(*int32)(unsafe.Add(unsafe.Pointer(exportReturnArea), 8)) = int32((payload).Reason)
+		*(*float64)(unsafe.Add(unsafe.Pointer(exportReturnArea), 16)) = (payload).Balance
+
+	case witTypes.ResultErr:
+		payload := result.Err()
+		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 0)) = int8(int32(1))
+		*(*int32)(unsafe.Add(unsafe.Pointer(exportReturnArea), 8)) = payload
+
+	default:
+		panic("unreachable")
+	}
+	return exportReturnArea
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#economy-payment-state-fn
+func wasm_export_soulshale_guest_callbacks_economy_payment_state_fn(arg0 int32, arg1 int64, arg2 int64, arg3 int64, arg4 int32) uintptr {
+
+	result := export_soulshale_guest_callbacks.EconomyPaymentStateFn(uint32(arg0), uint64(arg1), soulshale_core_types.Uuid{Hi: uint64(arg2), Lo: uint64(arg3)}, uint32(arg4))
+
+	switch result.Tag() {
+	case witTypes.ResultOk:
+		payload := result.Ok()
+		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 0)) = int8(int32(0))
+		*(*int32)(unsafe.Add(unsafe.Pointer(exportReturnArea), 4)) = int32(payload)
 
 	case witTypes.ResultErr:
 		payload := result.Err()
