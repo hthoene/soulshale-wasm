@@ -5,7 +5,7 @@ members = ["crates/gen", "crates/guest", "crates/host", "crates/manifest", "crat
 default-members = ["crates/gen", "crates/host", "crates/manifest", "crates/pack", "examples/hello"]
 
 [workspace.package]
-version = "0.1.4"
+version = "0.1.5"
 edition = "2024"
 rust-version = "1.88"
 license = "Apache-2.0"
@@ -25,7 +25,7 @@ soulshale-nbt = { git = "https://github.com/hthoene/soulshale", rev = "d18f2a9cf
 soulshale-wasm-guest = { path = "crates/guest" }
 soulshale-wasm-manifest = { path = "crates/manifest" }
 # The version of the workspace: the guest adapter on crates.io needs its own generator.
-soulshale-wasm-gen = { version = "=0.1.4", path = "crates/gen" }
+soulshale-wasm-gen = { version = "=0.1.5", path = "crates/gen" }
 wasmtime = { version = "=51.0.2", default-features = false, features = ["cranelift", "component-model", "gc", "gc-copying", "pulley", "parallel-compilation", "runtime", "std", "cache"] }
 wasmtime-wasi = { version = "=51.0.2", default-features = false }
 wit-bindgen = { version = "=0.57.1", default-features = false, features = ["macros"] }

@@ -7,7 +7,7 @@ same: this crate offers the interfaces of the server inside the WebAssembly comp
 The tool `soulshale-wasm` creates a project that builds both kinds of plugin:
 
 ```sh
-cargo install --locked --git https://github.com/hthoene/soulshale-wasm --tag v0.1.4 soulshale-wasm-pack
+cargo install --locked --git https://github.com/hthoene/soulshale-wasm --tag v0.1.5 soulshale-wasm-pack
 soulshale-wasm new my-plugin
 ```
 
