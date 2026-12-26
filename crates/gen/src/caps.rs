@@ -48,6 +48,8 @@ pub const DANGEROUS: &[(&str, &str, &str)] = &[
     ("soulshale.server", "start_backup", "server.jobs"),
     ("soulshale.server", "start_pregen", "server.jobs"),
     ("soulshale.server", "cancel_pregen", "server.jobs"),
+    // Slows every tick while it runs, and replaces the report before.
+    ("soulshale.server", "start_lag", "server.jobs"),
     ("soulshale.server", "access_set", "server.access"),
     (
         "soulshale.server",
@@ -312,6 +314,8 @@ pub const GUARDED_EVENTS: &[(&str, &str)] = &[
     // What plugins and the server write may hold anything: names, places, errors with paths.
     // Without the capabilities for commands and addresses the layer leaves such lines out.
     ("SERVER_LOG", "server.log"),
+    // What `ban_entries` tells: who is banned and why, and addresses.
+    ("BAN_CHANGE", "server.lists"),
 ];
 
 /// The events with a command line, and its field: no plugin gets those of the layer's own
@@ -353,7 +357,7 @@ const OPEN_ADDRESS: &[&str] = &["HttpEvent", "PacketEvent"];
 pub fn emptied_by(record: &str, field: &str) -> Option<&'static str> {
     match (record, field) {
         (_, "address") if WITH_ADDRESS.contains(&record) => Some("address"),
-        ("ChunkHold", "plugin") => Some("plugin_name"),
+        ("ChunkHold" | "GeneratorEntry", "plugin") => Some("plugin_name"),
         _ => None,
     }
 }

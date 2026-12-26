@@ -431,6 +431,8 @@ const EventWhitelistToggle uint32 = 2575
 const EventWhitelistChange uint32 = 2576
 const EventServerLog uint32 = 2577
 const EventPlayersSaved uint32 = 2578
+const EventBanChange uint32 = 2579
+const EventReportFinish uint32 = 2580
 const EventFirstCustom uint32 = 65536
 const SubscribeFlagIgnoreCancelled uint32 = 1
 const SubscribeFlagNested uint32 = 2
@@ -926,7 +928,9 @@ const PermissionAllow uint32 = 1
 const PermissionUndefined uint32 = 2
 const PermissionAllowByDefault uint32 = 3
 const PermissionDenyByDefault uint32 = 4
+const PermissionUnknown uint32 = 5
 const PermissionFlagWithoutOwnGrants uint32 = 1
+const PermissionFlagKnown uint32 = 2
 const CommandFlagAsyncSuggest uint32 = 1
 const CommandFlagPrograms uint32 = 2
 const ProgramOutputMessage uint32 = 0
@@ -3259,6 +3263,16 @@ func OnPlayersSaved(h func(e *soulshale_events_api.PlayersSavedEvent) error, opt
 	return subscribe(EventPlayersSaved, plain(changedPlayersSavedEvent, soulshale_guest_event_changes.ChangedPlayersSavedEvent, h), opts)
 }
 
+// OnBanChange subscribes h to the events of `event::BAN_CHANGE`.
+func OnBanChange(h func(e *soulshale_events_api.BanChangeEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventBanChange, packed(unpackBanChangeEvent, changedBanChangeEvent, soulshale_guest_event_changes.ChangedBanChangeEvent, h), opts)
+}
+
+// OnReportFinish subscribes h to the events of `event::REPORT_FINISH`.
+func OnReportFinish(h func(e *soulshale_events_api.ReportEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventReportFinish, plain(changedReportEvent, soulshale_guest_event_changes.ChangedReportEvent, h), opts)
+}
+
 // OnResourcesReloaded subscribes h to the events of `event::RESOURCES_RELOADED`.
 func OnResourcesReloaded(h func(e *soulshale_events_api.ReloadEvent) error, opts ...SubscribeOption) (uint64, error) {
 	return subscribe(EventResourcesReloaded, plain(changedReloadEvent, soulshale_guest_event_changes.ChangedReloadEvent, h), opts)
@@ -3423,6 +3437,26 @@ func unpackBackupEvent(r *reader) (v soulshale_events_api.BackupEvent) {
 func changedBackupEvent(a, b *soulshale_events_api.BackupEvent) bool {
 	return changedEventHeader(&a.Header, &b.Header) ||
 		a.Ok != b.Ok
+}
+
+func unpackBanChangeEvent(r *reader) (v soulshale_events_api.BanChangeEvent) {
+	v.Header = unpackEventHeader(r)
+	v.List = r.u32()
+	v.Add = r.boolean()
+	v.Player = unpackUuid(r)
+	v.Name = r.str()
+	v.Reason = r.str()
+	v.Source = r.str()
+	v.Expires = r.i64()
+	return
+}
+
+func changedBanChangeEvent(a, b *soulshale_events_api.BanChangeEvent) bool {
+	return changedEventHeader(&a.Header, &b.Header) ||
+		a.List != b.List ||
+		a.Add != b.Add ||
+		changedUuid(&a.Player, &b.Player) ||
+		a.Expires != b.Expires
 }
 
 func unpackBeaconApplyEvent(r *reader) (v soulshale_events_api.BeaconApplyEvent) {
@@ -6440,6 +6474,19 @@ func unpackReloadEvent(r *reader) (v soulshale_events_api.ReloadEvent) {
 func changedReloadEvent(a, b *soulshale_events_api.ReloadEvent) bool {
 	return changedEventHeader(&a.Header, &b.Header) ||
 		a.Cause != b.Cause
+}
+
+func unpackReportEvent(r *reader) (v soulshale_events_api.ReportEvent) {
+	v.Header = unpackEventHeader(r)
+	v.Kind = r.u32()
+	v.Number = r.u64()
+	return
+}
+
+func changedReportEvent(a, b *soulshale_events_api.ReportEvent) bool {
+	return changedEventHeader(&a.Header, &b.Header) ||
+		a.Kind != b.Kind ||
+		a.Number != b.Number
 }
 
 func unpackResourcePackEvent(r *reader) (v soulshale_events_api.ResourcePackEvent) {

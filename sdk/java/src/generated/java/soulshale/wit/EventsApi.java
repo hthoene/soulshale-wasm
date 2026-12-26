@@ -292,6 +292,8 @@ package soulshale.wit;
  * - `event::WHITELIST_CHANGE = 2576`
  * - `event::SERVER_LOG = 2577`
  * - `event::PLAYERS_SAVED = 2578`
+ * - `event::BAN_CHANGE = 2579`
+ * - `event::REPORT_FINISH = 2580`
  * - `event::FIRST_CUSTOM = 65536`
  * - `subscribe_flag::IGNORE_CANCELLED = 1`
  * - `subscribe_flag::NESTED = 2`
@@ -1099,6 +1101,61 @@ public final class EventsApi {
             this.header = header;
             this.path = path;
             this.ok = ok;
+        }
+    }
+
+    /**
+     * `BAN_CHANGE`. Since 1.103.
+     */
+    public static final class BanChangeEvent {
+        /**
+         * Header (not cancellable).
+         */
+        public soulshale.wit.CoreTypes.EventHeader header;
+        /**
+         * `access_list::BAN` or `access_list::IP_BAN` (`soulshale.server`).
+         */
+        public int list;
+        /**
+         * Added or changed (else lifted).
+         */
+        public boolean add;
+        /**
+         * The player; nil for an address.
+         */
+        public soulshale.wit.CoreTypes.Uuid player;
+        /**
+         * The player's name, or the address.
+         */
+        public String name;
+        /**
+         * The reason; empty for none. For a lifted ban this, `source` and `expires` are
+         * those it had.
+         */
+        public String reason;
+        /**
+         * Who banned, as `/banlist` shows it.
+         */
+        public String source;
+        /**
+         * When it ends, in milliseconds since the Unix epoch; 0: never.
+         */
+        public long expires;
+
+        /** A record of zero values. */
+        public BanChangeEvent() {
+        }
+
+        /** A record of these values. */
+        public BanChangeEvent(soulshale.wit.CoreTypes.EventHeader header, int list, boolean add, soulshale.wit.CoreTypes.Uuid player, String name, String reason, String source, long expires) {
+            this.header = header;
+            this.list = list;
+            this.add = add;
+            this.player = player;
+            this.name = name;
+            this.reason = reason;
+            this.source = source;
+            this.expires = expires;
         }
     }
 
@@ -8181,6 +8238,36 @@ public final class EventsApi {
     }
 
     /**
+     * `REPORT_FINISH`. Since 1.103.
+     */
+    public static final class ReportEvent {
+        /**
+         * Header (not cancellable).
+         */
+        public soulshale.wit.CoreTypes.EventHeader header;
+        /**
+         * `report_kind::LAG` or `report_kind::PROFILE` (`soulshale.server`).
+         */
+        public int kind;
+        /**
+         * The number of the measurement: what `server.start_lag` wrote, and `number` in the
+         * JSON of `server.report`.
+         */
+        public long number;
+
+        /** A record of zero values. */
+        public ReportEvent() {
+        }
+
+        /** A record of these values. */
+        public ReportEvent(soulshale.wit.CoreTypes.EventHeader header, int kind, long number) {
+            this.header = header;
+            this.kind = kind;
+            this.number = number;
+        }
+    }
+
+    /**
      * `PLAYER_RESOURCE_PACK`.
      */
     public static final class ResourcePackEvent {
@@ -10210,7 +10297,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.102.0", name = "subscribe")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.103.0", name = "subscribe")
     private static native void subscribe$(int p0, int p1, int p2, int p3, int p4, long p5, int p6);
 
     /**
@@ -10241,7 +10328,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.102.0", name = "unsubscribe")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.103.0", name = "unsubscribe")
     private static native void unsubscribe$(long p0, int p1);
 
     /**
@@ -10266,7 +10353,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.102.0", name = "kind-of")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.103.0", name = "kind-of")
     private static native void kindOf$(int p0, int p1, int p2);
 
     /**
@@ -10296,7 +10383,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.102.0", name = "fire")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.103.0", name = "fire")
     private static native void fire$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -10332,7 +10419,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.102.0", name = "fired-kinds")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.103.0", name = "fired-kinds")
     private static native void firedKinds$(int p0);
 
     /**
@@ -10367,7 +10454,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.102.0", name = "take-stages")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.103.0", name = "take-stages")
     private static native void takeStages$(int p0, int p1);
 
     /**
@@ -10401,7 +10488,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.102.0", name = "fire-voice")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.103.0", name = "fire-voice")
     private static native void fireVoice$(int p0, long p1, long p2, int p3, int p4);
 
     /**
@@ -10433,7 +10520,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.102.0", name = "set-armed")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.103.0", name = "set-armed")
     private static native void setArmed$(long p0, int p1, int p2);
 
     /**
@@ -10464,7 +10551,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.102.0", name = "publish")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.103.0", name = "publish")
     private static native void publish$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -10503,7 +10590,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.102.0", name = "has-handlers")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.103.0", name = "has-handlers")
     private static native void hasHandlers$(int p0, int p1);
 
     /**

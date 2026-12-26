@@ -7,13 +7,13 @@
 //     soulshale:audio@2.0.0
 //     soulshale:backups@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:events@2.102.0
+//     soulshale:events@2.103.0
 //     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.17.0
 //     soulshale:players@2.36.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.17.0
+//     soulshale:commands@2.19.0
 //     soulshale:data@2.13.0
 //     soulshale:entities@2.38.0
 //     soulshale:fakeplayers@2.1.0
@@ -23,8 +23,8 @@
 //     soulshale:slots@2.19.0
 //     soulshale:lifecycle@2.3.0
 //     soulshale:scoreboard@2.1.0
-//     soulshale:server@2.20.0
-//     soulshale:worlds@2.33.0
+//     soulshale:server@2.21.0
+//     soulshale:worlds@2.34.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.16.0
 //     soulshale:menu-targets@2.2.0
@@ -3100,6 +3100,24 @@ func wasm_export_soulshale_guest_callbacks_on_entities_moved_event(arg0 int32, a
 	value := unsafe.Slice((*uint8)(unsafe.Pointer(arg2)), arg3)
 	witRuntime.Unpin()
 	result := export_soulshale_guest_callbacks.OnEntitiesMovedEvent(uint32(arg0), uint64(arg1), value)
+	return result
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#on-ban-change-event
+func wasm_export_soulshale_guest_callbacks_on_ban_change_event(arg0 int32, arg1 int64, arg2 uintptr, arg3 uint32) int32 {
+
+	value := unsafe.Slice((*uint8)(unsafe.Pointer(arg2)), arg3)
+	witRuntime.Unpin()
+	result := export_soulshale_guest_callbacks.OnBanChangeEvent(uint32(arg0), uint64(arg1), value)
+	return result
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#on-report-event
+func wasm_export_soulshale_guest_callbacks_on_report_event(arg0 int32, arg1 int64, arg2 int32, arg3 int32, arg4 int32, arg5 int64) int32 {
+
+	result := export_soulshale_guest_callbacks.OnReportEvent(uint32(arg0), uint64(arg1), soulshale_events_api.ReportEvent{Header: soulshale_core_types.EventHeader{Kind: uint32(arg2), Cancelled: uint32(arg3)}, Kind: uint32(arg4), Number: uint64(arg5)})
 	return result
 
 }

@@ -366,6 +366,45 @@ fn console(load: &mut Load<Hostile>) -> Result<()> {
     }))
 }
 
+/// Asks for generators, saves, permission nodes and whom a text selects, measures lag, opens a
+/// world and listens to bans and finished reports.
+fn recent(load: &mut Load<Hostile>) -> Result<()> {
+    use soulshale_plugin::abi::commands::permission_flag::KNOWN;
+    let world = WorldHandle {
+        index: 0,
+        generation: 1,
+    };
+    for g in soulshale_plugin::World::generators()? {
+        report(&format!("generators {} {:?}", g.name, g.plugin));
+    }
+    report(&format!("last save {}", raw::worlds::last_save(world)?));
+    let player = Player::new(Uuid::from_u128(7));
+    let plain = player.permission_states(&["a.b"], 0)?[0];
+    let known = player.permission_states(&["a.b"], KNOWN)?[0];
+    report(&format!("nodes {plain:?} {known:?}"));
+    let lag = soulshale_plugin::server::start_lag(std::time::Duration::from_secs(5));
+    report(&format!("lag {:?}", lag.map_err(|e| e.status())));
+    let lands = soulshale_plugin::NewWorld::new("lands").spawn_pitch(-30.0);
+    report(&format!("world {}", status(lands.create())));
+    load.on::<event::BanChange>().handle(|_, _, e| {
+        let (add, name, reason) = (e.add(), e.name(), e.reason());
+        let (source, expires) = (e.source(), e.expires());
+        report(&format!("ban {add} {name} {reason} {source} {expires:?}"));
+        Ok(())
+    })?;
+    load.on::<event::ReportFinish>().handle(|_, _, e| {
+        report(&format!("report {}", e.number()));
+        Ok(())
+    })?;
+    load.command(Command::literal("pick").executes(|_, ctx, _| {
+        let found = |r: Result<Vec<Uuid>>| r.map(|l| l.len()).map_err(|e| e.status());
+        report(&format!("players {:?}", found(ctx.select_players("@a"))));
+        report(&format!("entities {:?}", found(ctx.select_entities("Kim"))));
+        report(&format!("two {:?}", found(ctx.select_players("Alex Kim"))));
+        Ok(1)
+    }))
+}
+
 /// Uses fields the server added to its records after their release, as a native plugin does and
 /// through their own functions.
 fn later(load: &mut Load<Hostile>) -> Result<()> {
@@ -687,6 +726,7 @@ impl Plugin for Hostile {
             "optional" => optional(load)?,
             "console" => console(load)?,
             "later" => later(load)?,
+            "recent" => recent(load)?,
             "answers" => answers(load)?,
             "busy" => load.command(busy("busy", false))?,
             "busy-crash" => load.command(busy("busy", true))?,

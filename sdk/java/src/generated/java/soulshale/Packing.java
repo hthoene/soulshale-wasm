@@ -159,6 +159,26 @@ final class Packing {
             || a.ok != b.ok;
     }
 
+    static soulshale.wit.EventsApi.BanChangeEvent unpackBanChangeEvent(Reader r) {
+        soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
+        int f1 = r.s32();
+        boolean f2 = r.bool();
+        soulshale.wit.CoreTypes.Uuid f3 = unpackUuid(r);
+        String f4 = r.str();
+        String f5 = r.str();
+        String f6 = r.str();
+        long f7 = r.s64();
+        return new soulshale.wit.EventsApi.BanChangeEvent(f0, f1, f2, f3, f4, f5, f6, f7);
+    }
+
+    static boolean changedBanChangeEvent(soulshale.wit.EventsApi.BanChangeEvent a, soulshale.wit.EventsApi.BanChangeEvent b) {
+        return changedEventHeader(a.header, b.header)
+            || a.list != b.list
+            || a.add != b.add
+            || changedUuid(a.player, b.player)
+            || a.expires != b.expires;
+    }
+
     static soulshale.wit.EventsApi.BeaconApplyEvent unpackBeaconApplyEvent(Reader r) {
         soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
         soulshale.wit.CoreTypes.WorldHandle f1 = unpackWorldHandle(r);
@@ -3192,6 +3212,19 @@ final class Packing {
     static boolean changedReloadEvent(soulshale.wit.EventsApi.ReloadEvent a, soulshale.wit.EventsApi.ReloadEvent b) {
         return changedEventHeader(a.header, b.header)
             || a.cause != b.cause;
+    }
+
+    static soulshale.wit.EventsApi.ReportEvent unpackReportEvent(Reader r) {
+        soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
+        int f1 = r.s32();
+        long f2 = r.u64();
+        return new soulshale.wit.EventsApi.ReportEvent(f0, f1, f2);
+    }
+
+    static boolean changedReportEvent(soulshale.wit.EventsApi.ReportEvent a, soulshale.wit.EventsApi.ReportEvent b) {
+        return changedEventHeader(a.header, b.header)
+            || a.kind != b.kind
+            || a.number != b.number;
     }
 
     static soulshale.wit.EventsApi.ResourcePackEvent unpackResourcePackEvent(Reader r) {

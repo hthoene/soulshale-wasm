@@ -1514,7 +1514,8 @@ public final class InventoriesApi {
      * `35`, the armour from the feet up, the off hand), then the cursor, the 4 slots of the
      * crafting grid and the 27 of the ender chest (`holder::PLAYER`); `out` may be shorter.
      * 0 for a slot that a queued write changes (read it with `slot`).
-     * `status::INVALID_ARGUMENT` for a longer `out`.
+     * Stamps hold until the server stops: they are other ones after every start, so do not
+     * store them. `status::INVALID_ARGUMENT` for a longer `out`.
      *
      * A filled list's parameter is its capacity; the list comes back in the result.
      */

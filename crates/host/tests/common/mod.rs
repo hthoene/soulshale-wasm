@@ -58,6 +58,7 @@ pub mod fake {
 }
 
 pub mod calls;
+pub mod recent;
 pub mod switches;
 
 /// The layer's plugin id.
@@ -159,6 +160,8 @@ pub struct Host {
     pub on_disabled: Option<Box<dyn FnOnce() + Send>>,
     /// The children's join gates.
     pub gates: Vec<(PluginId, Gate)>,
+    /// The spawn's pitch of the worlds plugins opened.
+    pub pitches: Vec<f32>,
 }
 
 /// A join gate, with the address of its data.
@@ -278,6 +281,10 @@ unsafe extern "C" fn root_interface(
         "soulshale.worlds" => (
             core::ptr::from_ref(&WORLDS).cast(),
             fake::f_worlds::TABLE.minor,
+        ),
+        "soulshale.server" => (
+            core::ptr::from_ref(&recent::SERVER).cast(),
+            fake::f_server::TABLE.minor,
         ),
         "soulshale.slots" => (
             core::ptr::from_ref(&SLOTS).cast(),
@@ -1161,6 +1168,8 @@ static COMMANDS: soulshale_abi::commands::Commands = soulshale_abi::commands::Co
     remove: remove_command,
     run_console,
     run: run_line,
+    select: recent::select,
+    permission_states: recent::permission_states,
     ..fake::f_commands::TABLE
 };
 
@@ -1349,6 +1358,9 @@ unsafe extern "C" fn world_info(
 
 static WORLDS: soulshale_abi::worlds::Worlds = soulshale_abi::worlds::Worlds {
     info: world_info,
+    create: recent::create_world,
+    generators: recent::generators,
+    last_save: recent::last_save,
     ..fake::f_worlds::TABLE
 };
 
