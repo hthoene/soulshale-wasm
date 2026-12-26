@@ -7,7 +7,7 @@
 //     soulshale:audio@2.0.0
 //     soulshale:backups@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:events@2.99.0
+//     soulshale:events@2.102.0
 //     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.17.0

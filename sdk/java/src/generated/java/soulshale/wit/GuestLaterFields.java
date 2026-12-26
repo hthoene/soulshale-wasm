@@ -181,6 +181,61 @@ public final class GuestLaterFields {
         }
     }
 
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "player-text-event-unlogged")
+    private static native void playerTextEventUnlogged$(int p0);
+
+    /**
+     * `unlogged` of the running event, a `player-text-event`.
+     * Since 1.101. Changeable. `PLAYER_CHAT`: whether the server leaves the message out
+     * of its log; a renderer is not asked for the console's line then. 0 at first. It
+     * has no effect on what players see.
+     */
+    public static boolean playerTextEventUnlogged() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            playerTextEventUnlogged$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return (org.teavm.interop.Address.fromInt(t8).getByte() != 0);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "set-player-text-event-unlogged")
+    private static native void setPlayerTextEventUnlogged$(int p0, int p1);
+
+    /**
+     * Changes `unlogged` of the running event, where its description says that a handler may.
+     */
+    public static void setPlayerTextEventUnlogged(boolean value) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            setPlayerTextEventUnlogged$((value ? 1 : 0), t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
     @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "interact-event-refused")
     private static native void interactEventRefused$(int p0);
 
@@ -3587,7 +3642,7 @@ public final class GuestLaterFields {
      * `pushed` of the running event, a `item-move-event`.
      * Since 1.72. Whether the source moves it (a hopper, dropper or crafter that puts it
      * into the target), not a hopper that takes it out of the source. For a copper golem:
-     * it puts the items into the target.
+     * it puts the items into the target; for a jukebox: its own disc goes into the chest.
      */
     public static boolean itemMoveEventPushed() {
         long m = soulshale.internal.Canon.mark();
@@ -3832,6 +3887,63 @@ public final class GuestLaterFields {
             }
             int t8 = t1 + 4;
             return org.teavm.interop.Address.fromInt(t8).getInt();
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "item-move-event-takes-own")
+    private static native void itemMoveEventTakesOwn$(int p0);
+
+    /**
+     * `takes_own` of the running event, a `item-move-event`.
+     * Since 1.100. Changeable. Whether a dropper gives one item for another stack in
+     * `item`, as a hopper always does: the other stack is its own item changed. It gives
+     * nothing when that stack does not fit whole, and with no item in `item` its own is
+     * gone. 0 at first: the dropper keeps its item. Without another stack, and for all
+     * other sources, it has no effect. The Rust SDK's `set_item` sets it.
+     */
+    public static boolean itemMoveEventTakesOwn() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            itemMoveEventTakesOwn$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return (org.teavm.interop.Address.fromInt(t8).getByte() != 0);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "set-item-move-event-takes-own")
+    private static native void setItemMoveEventTakesOwn$(int p0, int p1);
+
+    /**
+     * Changes `takes_own` of the running event, where its description says that a handler may.
+     */
+    public static void setItemMoveEventTakesOwn(boolean value) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            setItemMoveEventTakesOwn$((value ? 1 : 0), t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
         } finally {
             soulshale.internal.Canon.release(m);
         }

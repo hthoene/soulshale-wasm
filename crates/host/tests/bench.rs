@@ -49,6 +49,7 @@ fn record() -> PlayerTextEvent {
         signature: soulshale_abi::Bytes::EMPTY,
         timestamp: 0,
         salt: 0,
+        unlogged: 0,
     }
 }
 

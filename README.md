@@ -20,7 +20,7 @@ Find plugins at [soulshale.org/plugins](https://soulshale.org/plugins). More:
 One Rust project builds both a native and a WebAssembly plugin. You need [Rust](https://rustup.rs) and git.
 
 ```sh
-cargo install --locked --git https://github.com/hthoene/soulshale-wasm soulshale-wasm-pack
+cargo install --locked --git https://github.com/hthoene/soulshale-wasm --tag v0.1.4 soulshale-wasm-pack
 soulshale-wasm new my-plugin
 cd my-plugin
 soulshale-wasm build

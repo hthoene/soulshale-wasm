@@ -328,6 +328,8 @@ package soulshale.wit;
  * - `kick_cause::INVALID_COOKIE = 20`
  * - `kick_cause::INVALID_PAYLOAD = 21`
  * - `kick_cause::TOO_MANY_PENDING_CHATS = 22`
+ * - `kick_cause::SELF_INTERACTION = 23`
+ * - `kick_cause::INVALID_ENTITY_ATTACKED = 24`
  * - `spawn_change_cause::OTHER = 0`
  * - `spawn_change_cause::BED = 1`
  * - `spawn_change_cause::RESPAWN_ANCHOR = 2`
@@ -5503,7 +5505,12 @@ public final class EventsApi {
      * container in front: cancelled, the stack drops there; its ingredients are used up either
      * way. Since 1.75 also a copper golem (`entity`) that takes a stack out of a chest or puts
      * it into one: cancelled, the items stay where they are and the golem looks for another
-     * container.
+     * container. Since 1.102 also a jukebox under a chest that swaps its disc for the next
+     * one in the chest: before the swap one event for the disc from the chest into the jukebox
+     * (`pushed` 0), then, if the jukebox holds one, another for that disc into the chest
+     * (`pushed` 1). Cancelling either stops the whole swap: the jukebox goes on as if the chest
+     * had no other disc, and asks again 8 ticks later at the earliest. Nothing moves either
+     * when a handler changed one of the two places.
      */
     public static final class ItemMoveEvent {
         /**
@@ -5529,7 +5536,8 @@ public final class EventsApi {
         /**
          * The stack moved. Since 1.53 changeable: write another stack, which the host
          * copies and puts into the target. A hopper gives one item for it; a dropper keeps
-         * its item then. Not changeable for a copper golem.
+         * its item then, so there is one item more, unless `takes_own` says otherwise. Not
+         * changeable for a copper golem or a jukebox.
          * Later handlers read what earlier ones set.
          */
         public long item;
@@ -10202,7 +10210,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.99.0", name = "subscribe")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.102.0", name = "subscribe")
     private static native void subscribe$(int p0, int p1, int p2, int p3, int p4, long p5, int p6);
 
     /**
@@ -10233,7 +10241,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.99.0", name = "unsubscribe")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.102.0", name = "unsubscribe")
     private static native void unsubscribe$(long p0, int p1);
 
     /**
@@ -10258,7 +10266,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.99.0", name = "kind-of")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.102.0", name = "kind-of")
     private static native void kindOf$(int p0, int p1, int p2);
 
     /**
@@ -10288,7 +10296,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.99.0", name = "fire")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.102.0", name = "fire")
     private static native void fire$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -10324,7 +10332,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.99.0", name = "fired-kinds")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.102.0", name = "fired-kinds")
     private static native void firedKinds$(int p0);
 
     /**
@@ -10359,7 +10367,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.99.0", name = "take-stages")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.102.0", name = "take-stages")
     private static native void takeStages$(int p0, int p1);
 
     /**
@@ -10393,7 +10401,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.99.0", name = "fire-voice")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.102.0", name = "fire-voice")
     private static native void fireVoice$(int p0, long p1, long p2, int p3, int p4);
 
     /**
@@ -10425,7 +10433,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.99.0", name = "set-armed")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.102.0", name = "set-armed")
     private static native void setArmed$(long p0, int p1, int p2);
 
     /**
@@ -10456,7 +10464,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.99.0", name = "publish")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.102.0", name = "publish")
     private static native void publish$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -10495,7 +10503,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.99.0", name = "has-handlers")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.102.0", name = "has-handlers")
     private static native void hasHandlers$(int p0, int p1);
 
     /**

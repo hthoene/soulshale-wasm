@@ -2035,3 +2035,7 @@ func soulshale:backups/api/open func(id: string) -> result<u64, error>
 func soulshale:backups/api/close func(backup: u64) -> result<_, error>
 func soulshale:backups/api/chunk-nbt func(backup: u64, dimension: string, x: s32, z: s32) -> result<list<u8>, error>
 func soulshale:backups/api/entities-nbt func(backup: u64, dimension: string, x: s32, z: s32) -> result<list<u8>, error>
+func soulshale:guest/later-fields/player-text-event-unlogged func() -> result<bool, error>
+func soulshale:guest/later-fields/set-player-text-event-unlogged func(value: bool) -> result<_, error>
+func soulshale:guest/later-fields/item-move-event-takes-own func() -> result<bool, error>
+func soulshale:guest/later-fields/set-item-move-event-takes-own func(value: bool) -> result<_, error>

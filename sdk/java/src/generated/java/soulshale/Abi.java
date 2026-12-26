@@ -2885,6 +2885,10 @@ public final class Abi {
         public static final int INVALID_PAYLOAD = 21;
         /** {@code kick_cause::TOO_MANY_PENDING_CHATS} */
         public static final int TOO_MANY_PENDING_CHATS = 22;
+        /** {@code kick_cause::SELF_INTERACTION} */
+        public static final int SELF_INTERACTION = 23;
+        /** {@code kick_cause::INVALID_ENTITY_ATTACKED} */
+        public static final int INVALID_ENTITY_ATTACKED = 24;
     }
 
     /** The constants {@code knockback_cause::…}. */

@@ -173,3 +173,6 @@ later: Sender.typed ServerCommandEvent.typed
 later: ConnectionCloseEvent.joined HttpEvent.flags
 # Read only with the flag REPLACE_GENERATOR, which needs `worlds.generator` (GUARDED).
 later: WorldCreate.replaces
+# Neither gives power: a dropper keeps no second item, and a plugin can already cancel a message
+# and send its text itself, which the log does not show either.
+later: ItemMoveEvent.takes_own PlayerTextEvent.unlogged

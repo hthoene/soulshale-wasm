@@ -551,7 +551,9 @@ pub fn closed(names: &[String]) -> Result<Vec<Closed>, String> {
 
 fn closed_by(name: &str) -> Result<Closed, String> {
     let unknown = |what: &str| {
-        format!("its `cancel-on-crash` names the unknown {what} {name} (built for a newer layer?)")
+        crate::perms::built_for_newer(&format!(
+            "its `cancel-on-crash` names the unknown {what} {name}"
+        ))
     };
     let Some(action) = name.strip_prefix("GAMEPLAY_ACTION.") else {
         let found = EVENT_NAMES.iter().find(|(n, _)| *n == name);
@@ -577,9 +579,9 @@ pub fn kept_kinds(names: &[String]) -> Result<Vec<u32>, String> {
     let mut kinds = glue::KEPT_BY_DEFAULT.to_vec();
     for name in names {
         let Some((_, kind)) = EVENT_NAMES.iter().find(|(n, _)| n == name) else {
-            return Err(format!(
-                "its `late-events` names the unknown event {name} (built for a newer layer?)"
-            ));
+            return Err(crate::perms::built_for_newer(&format!(
+                "its `late-events` names the unknown event {name}"
+            )));
         };
         let never = if REPEATS.contains(kind) {
             Some("it comes every tick")
