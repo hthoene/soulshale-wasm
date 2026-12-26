@@ -319,6 +319,10 @@ events in the worlds run beside its tasks; only what runs outside of a world wai
 While a player waits to join, the plugin starts no new background task, so its handler gets its turn:
 such a task begins up to 250 ms after the player joined, and 10 seconds late at most.
 
+Threads of other plugins may call the plugin's functions all the time. The server still gets its turn
+after the call that runs and a few others at most. Once the plugin is to be turned off or
+reloaded, those threads get `DISABLED`, and only the call that runs is waited for.
+
 **What comes later** comes once and in order, before the plugin's next task, command or event, or in
 the next ticks when there is none. By then the server has gone on: the player may have left, and a text the
 handler sets (the join message) no longer changes anything. Generators, logins, the voice chat,

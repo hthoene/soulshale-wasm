@@ -600,7 +600,15 @@ impl Guest {
 
     /// Marks it stopped; false when it was already.
     pub fn mark_stopped(&self) -> bool {
-        !self.stopped.swap(true, Ordering::AcqRel)
+        let first = !self.stopped.swap(true, Ordering::AcqRel);
+        self.main.look();
+        first
+    }
+
+    /// Whether it takes calls of its functions from outside the ticks: not once it is going to be
+    /// removed, so that their number never puts that off.
+    pub fn takes_calls(&self) -> bool {
+        self.runs() && !self.is_ending() && !self.stopped.load(Ordering::Acquire)
     }
 
     /// Fails when it crashed or is being removed: a call that waited for it, while that began, must
@@ -1239,16 +1247,19 @@ impl Guest {
         ));
     }
 
-    /// Lets it start no background task any more, since it is going to be removed; whether it
-    /// still runs outside the ticks. After the longest time such a call may take it no longer
-    /// counts.
+    /// Lets it start no background task and no function for a thread outside the ticks any more,
+    /// since it is going to be removed; whether it still runs outside the ticks. After the longest
+    /// time such a call may take it no longer counts.
     pub fn end_tasks(&self) -> bool {
         let now = crate::engine::epoch().max(1);
         let since = match self
             .ending
             .compare_exchange(0, now, Ordering::AcqRel, Ordering::Acquire)
         {
-            Ok(_) => now,
+            Ok(_) => {
+                self.main.look();
+                now
+            }
             Err(since) => since,
         };
         self.main.is_others() && now.saturating_sub(since) <= ENDING

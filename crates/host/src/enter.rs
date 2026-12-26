@@ -79,6 +79,7 @@ impl Guest {
                     Order::InTicks => hold != Hold::Apart,
                     Order::Any => false,
                 },
+            outside: hold == Hold::Apart && late == Late::Function,
             hold,
             f: Some(f),
             result: None,
@@ -102,6 +103,9 @@ struct Call<'a, F, R> {
     field: usize,
     ctx: Ctx,
     late: Late,
+    /// Whether it is a function called outside the ticks: a guest that is going to be removed
+    /// takes none.
+    outside: bool,
     /// Whether what waits for the guest is delivered first.
     delivers: bool,
     hold: Hold,
@@ -118,14 +122,20 @@ where
     fn run(&mut self) {
         let (layer, guest, ctx, hold) = (self.layer, self.guest, self.ctx, self.hold);
         let (payer, late) = (self.pays.child(guest), self.late);
+        // A call from within one of the guest's own learns that it is busy.
+        let outside = self.outside && !guest.main.is_mine();
+        let refuses = || outside && !guest.takes_calls();
+        if refuses() {
+            self.result = Some(Err(guest.disabled()));
+            return;
+        }
         let mut there = || self.run_there();
-        let held = domains(
-            layer,
-            guest,
-            (hold, payer, late),
-            &mut Wait::for_call(ctx, &mut there),
-        );
+        let mut wait = Wait::for_call(ctx, &mut there);
+        wait.refuses = Some(&refuses);
+        let held = domains(layer, guest, (hold, payer, late), &mut wait);
         match held {
+            // It changed while this thread took the domain.
+            Ok(_) if refuses() => self.result = Some(Err(guest.disabled())),
             Ok(held) => {
                 if self.delivers && guest.key(hold) == OwnerKey::Global {
                     guest.deliver(layer, (ctx, hold), None);
@@ -139,6 +149,7 @@ where
                 guest.free_if_idle(guest.key(hold));
             }
             Err(NoLock::Ran) => {}
+            Err(NoLock::Gone) => self.result = Some(Err(guest.disabled())),
             Err(why) => self.result = Some(Err(refused(guest, why))),
         }
     }
@@ -301,7 +312,13 @@ pub fn domains(
         }
         // Not with the shared domain: the other guests go on.
         drop(shared);
-        drop(own(layer, guest, (payer, late, ticks), wait)?);
+        let main = own(layer, guest, (payer, late, ticks), wait)?;
+        // At once, without a wait against the lock order: else the background threads that wait
+        // for the guest go before this tick again.
+        if let Some(guard) = layer.domains.shared.try_lock() {
+            break (Some(Named::held(guard, payer)), main);
+        }
+        drop(main);
     };
     Ok(Domains {
         _main: Some(main),
