@@ -163,6 +163,16 @@ func EconomyHasFn(callback uint32, _ uint64, p0 soulshale_core_types.Uuid, p1 bo
 	return get(callback).(func(soulshale_core_types.Uuid, bool) witTypes.Result[bool, int32])(p0, p1)
 }
 
+// EconomyPayFn is `economy-pay-fn`.
+func EconomyPayFn(callback uint32, _ uint64, p0 soulshale_services_api.EconomyPaymentRecord, p1 soulshale_services_api.EconomyResult) witTypes.Result[soulshale_services_api.EconomyResult, int32] {
+	return get(callback).(func(soulshale_services_api.EconomyPaymentRecord, soulshale_services_api.EconomyResult) witTypes.Result[soulshale_services_api.EconomyResult, int32])(p0, p1)
+}
+
+// EconomyPaymentStateFn is `economy-payment-state-fn`.
+func EconomyPaymentStateFn(callback uint32, _ uint64, p0 soulshale_core_types.Uuid, p1 uint32) witTypes.Result[uint32, int32] {
+	return get(callback).(func(soulshale_core_types.Uuid, uint32) witTypes.Result[uint32, int32])(p0, p1)
+}
+
 // EconomyTextFn is `economy-text-fn`.
 func EconomyTextFn(callback uint32, _ uint64, p0 uint32, p1 string, p2 float64, p3 uint32) witTypes.Result[witTypes.Unit, int32] {
 	return get(callback).(func(uint32, string, float64, uint32) witTypes.Result[witTypes.Unit, int32])(p0, p1, p2, p3)
@@ -1270,5 +1280,35 @@ func OnWhitelistChangeEvent(callback uint32, _ uint64, p0 []uint8) int32 {
 
 // OnWorldFailedEvent is `on-world-failed-event`.
 func OnWorldFailedEvent(callback uint32, _ uint64, p0 []uint8) int32 {
+	return get(callback).(func([]uint8) int32)(p0)
+}
+
+// OnBlocksEditedEvent is `on-blocks-edited-event`.
+func OnBlocksEditedEvent(callback uint32, _ uint64, p0 []uint8) int32 {
+	return get(callback).(func([]uint8) int32)(p0)
+}
+
+// OnWorldSnapshotEvent is `on-world-snapshot-event`.
+func OnWorldSnapshotEvent(callback uint32, _ uint64, p0 []uint8) int32 {
+	return get(callback).(func([]uint8) int32)(p0)
+}
+
+// OnBlockShapeEvent is `on-block-shape-event`.
+func OnBlockShapeEvent(callback uint32, _ uint64, p0 soulshale_events_api.BlockShapeEvent) int32 {
+	return get(callback).(func(soulshale_events_api.BlockShapeEvent) int32)(p0)
+}
+
+// OnServerLogEvent is `on-server-log-event`.
+func OnServerLogEvent(callback uint32, _ uint64, p0 []uint8) int32 {
+	return get(callback).(func([]uint8) int32)(p0)
+}
+
+// OnPlayersSavedEvent is `on-players-saved-event`.
+func OnPlayersSavedEvent(callback uint32, _ uint64, p0 soulshale_events_api.PlayersSavedEvent) int32 {
+	return get(callback).(func(soulshale_events_api.PlayersSavedEvent) int32)(p0)
+}
+
+// OnEntitiesMovedEvent is `on-entities-moved-event`.
+func OnEntitiesMovedEvent(callback uint32, _ uint64, p0 []uint8) int32 {
 	return get(callback).(func([]uint8) int32)(p0)
 }

@@ -178,7 +178,34 @@ public final class RecipesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:recipes/api@2.4.0", name = "list")
+    /**
+     * `recipe` with fields the server added after its release.
+     */
+    public static final class RecipeWithIncomplete {
+        /**
+         * The record as released.
+         */
+        public soulshale.wit.RecipesApi.Recipe recipe;
+        /**
+         * Since 1.5. Set by `info` when the recipe has something this record does not hold,
+         * so that `add` would make another one: a transmute recipe with a material count or
+         * with components of its result, or one that keeps the input's item, and a smithing
+         * slot whose item tag is empty. `add` does not read it.
+         */
+        public boolean incomplete;
+
+        /** A record of zero values. */
+        public RecipeWithIncomplete() {
+        }
+
+        /** A record of these values. */
+        public RecipeWithIncomplete(soulshale.wit.RecipesApi.Recipe recipe, boolean incomplete) {
+            this.recipe = recipe;
+            this.incomplete = incomplete;
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:recipes/api@2.5.0", name = "list")
     private static native void list$(int p0);
 
     /**
@@ -212,7 +239,7 @@ public final class RecipesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:recipes/api@2.4.0", name = "info")
+    @org.teavm.interop.Import(module = "soulshale:recipes/api@2.5.0", name = "info")
     private static native void info$(int p0, int p1, int p2);
 
     /**
@@ -324,7 +351,7 @@ public final class RecipesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:recipes/api@2.4.0", name = "add")
+    @org.teavm.interop.Import(module = "soulshale:recipes/api@2.5.0", name = "add")
     private static native void add$(int p0, int p1);
 
     /**
@@ -452,7 +479,7 @@ public final class RecipesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:recipes/api@2.4.0", name = "remove")
+    @org.teavm.interop.Import(module = "soulshale:recipes/api@2.5.0", name = "remove")
     private static native void remove$(int p0, int p1, int p2);
 
     /**
@@ -483,7 +510,7 @@ public final class RecipesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:recipes/api@2.4.0", name = "discover")
+    @org.teavm.interop.Import(module = "soulshale:recipes/api@2.5.0", name = "discover")
     private static native void discover$(long p0, long p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -513,7 +540,7 @@ public final class RecipesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:recipes/api@2.4.0", name = "discovered")
+    @org.teavm.interop.Import(module = "soulshale:recipes/api@2.5.0", name = "discovered")
     private static native void discovered$(long p0, long p1, int p2);
 
     /**
@@ -547,7 +574,7 @@ public final class RecipesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:recipes/api@2.4.0", name = "clear")
+    @org.teavm.interop.Import(module = "soulshale:recipes/api@2.5.0", name = "clear")
     private static native void clear$(int p0);
 
     /**
@@ -573,7 +600,7 @@ public final class RecipesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:recipes/api@2.4.0", name = "craft")
+    @org.teavm.interop.Import(module = "soulshale:recipes/api@2.5.0", name = "craft")
     private static native void craft$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -622,7 +649,7 @@ public final class RecipesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:recipes/api@2.4.0", name = "craft-recipe")
+    @org.teavm.interop.Import(module = "soulshale:recipes/api@2.5.0", name = "craft-recipe")
     private static native void craftRecipe$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -655,6 +682,255 @@ public final class RecipesApi {
             }
             int t15 = t8 + 4;
             return soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t15).getInt(), org.teavm.interop.Address.fromInt(t15 + 4).getInt());
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:recipes/api@2.5.0", name = "info-with-incomplete")
+    private static native void infoWithIncomplete$(int p0, int p1, int p2);
+
+    /**
+     * `info` with fields the server added to its records later.
+     */
+    public static java.util.List<soulshale.wit.RecipesApi.RecipeWithIncomplete> infoWithIncomplete(String key) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.string(key);
+            int t2 = soulshale.internal.Canon.length;
+            int t3 = soulshale.internal.Canon.alloc(16, 4);
+            infoWithIncomplete$(t1, t2, t3);
+            if (org.teavm.interop.Address.fromInt(t3).getByte() != 0) {
+                int t4 = t3 + 4;
+                int t5 = t4 + 0;
+                int t6 = org.teavm.interop.Address.fromInt(t5).getInt();
+                int t7 = t4 + 4;
+                String t8 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t7).getInt(), org.teavm.interop.Address.fromInt(t7 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t9 = new soulshale.wit.CoreTypes.Error(t6, t8);
+                throw new soulshale.SoulshaleException(t9.code, t9.message);
+            }
+            int t10 = t3 + 4;
+            int t11 = org.teavm.interop.Address.fromInt(t10).getInt();
+            int t12 = soulshale.internal.Canon.count(org.teavm.interop.Address.fromInt(t10 + 4).getInt());
+            java.util.ArrayList<soulshale.wit.RecipesApi.RecipeWithIncomplete> t13 = new java.util.ArrayList<>(t12);
+            for (int t14 = 0; t14 < t12; t14++) {
+                int t15 = t11 + t14 * 88;
+                int t16 = t15 + 0;
+                int t17 = t16 + 0;
+                String t18 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t17).getInt(), org.teavm.interop.Address.fromInt(t17 + 4).getInt());
+                int t19 = t16 + 8;
+                int t20 = org.teavm.interop.Address.fromInt(t19).getInt();
+                int t21 = t16 + 12;
+                int t22 = org.teavm.interop.Address.fromInt(t21).getInt();
+                int t23 = t16 + 16;
+                String t24 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t23).getInt(), org.teavm.interop.Address.fromInt(t23 + 4).getInt());
+                int t25 = t16 + 24;
+                long t26 = org.teavm.interop.Address.fromInt(t25).getLong();
+                int t27 = t16 + 32;
+                int t28 = org.teavm.interop.Address.fromInt(t27).getInt();
+                int t29 = soulshale.internal.Canon.count(org.teavm.interop.Address.fromInt(t27 + 4).getInt());
+                java.util.ArrayList<String> t30 = new java.util.ArrayList<>(t29);
+                for (int t31 = 0; t31 < t29; t31++) {
+                    int t32 = t28 + t31 * 8;
+                    t30.add(soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t32).getInt(), org.teavm.interop.Address.fromInt(t32 + 4).getInt()));
+                }
+                java.util.List<String> t33 = t30;
+                int t34 = t16 + 40;
+                int t35 = org.teavm.interop.Address.fromInt(t34).getInt();
+                int t36 = soulshale.internal.Canon.count(org.teavm.interop.Address.fromInt(t34 + 4).getInt());
+                java.util.ArrayList<soulshale.wit.RecipesApi.PatternKey> t37 = new java.util.ArrayList<>(t36);
+                for (int t38 = 0; t38 < t36; t38++) {
+                    int t39 = t35 + t38 * 12;
+                    int t40 = t39 + 0;
+                    int t41 = org.teavm.interop.Address.fromInt(t40).getInt();
+                    int t42 = t39 + 4;
+                    int t43 = t42 + 0;
+                    int t44 = org.teavm.interop.Address.fromInt(t43).getInt();
+                    int t45 = soulshale.internal.Canon.count(org.teavm.interop.Address.fromInt(t43 + 4).getInt());
+                    java.util.ArrayList<soulshale.wit.RecipesApi.RecipeChoice> t46 = new java.util.ArrayList<>(t45);
+                    for (int t47 = 0; t47 < t45; t47++) {
+                        int t48 = t44 + t47 * 12;
+                        int t49 = t48 + 0;
+                        int t50 = org.teavm.interop.Address.fromInt(t49).getInt();
+                        int t51 = t48 + 4;
+                        String t52 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t51).getInt(), org.teavm.interop.Address.fromInt(t51 + 4).getInt());
+                        t46.add(new soulshale.wit.RecipesApi.RecipeChoice(t50, t52));
+                    }
+                    java.util.List<soulshale.wit.RecipesApi.RecipeChoice> t53 = t46;
+                    soulshale.wit.RecipesApi.RecipeIngredient t54 = new soulshale.wit.RecipesApi.RecipeIngredient(t53);
+                    t37.add(new soulshale.wit.RecipesApi.PatternKey(t41, t54));
+                }
+                java.util.List<soulshale.wit.RecipesApi.PatternKey> t55 = t37;
+                int t56 = t16 + 48;
+                int t57 = org.teavm.interop.Address.fromInt(t56).getInt();
+                int t58 = soulshale.internal.Canon.count(org.teavm.interop.Address.fromInt(t56 + 4).getInt());
+                java.util.ArrayList<soulshale.wit.RecipesApi.RecipeIngredient> t59 = new java.util.ArrayList<>(t58);
+                for (int t60 = 0; t60 < t58; t60++) {
+                    int t61 = t57 + t60 * 8;
+                    int t62 = t61 + 0;
+                    int t63 = org.teavm.interop.Address.fromInt(t62).getInt();
+                    int t64 = soulshale.internal.Canon.count(org.teavm.interop.Address.fromInt(t62 + 4).getInt());
+                    java.util.ArrayList<soulshale.wit.RecipesApi.RecipeChoice> t65 = new java.util.ArrayList<>(t64);
+                    for (int t66 = 0; t66 < t64; t66++) {
+                        int t67 = t63 + t66 * 12;
+                        int t68 = t67 + 0;
+                        int t69 = org.teavm.interop.Address.fromInt(t68).getInt();
+                        int t70 = t67 + 4;
+                        String t71 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t70).getInt(), org.teavm.interop.Address.fromInt(t70 + 4).getInt());
+                        t65.add(new soulshale.wit.RecipesApi.RecipeChoice(t69, t71));
+                    }
+                    java.util.List<soulshale.wit.RecipesApi.RecipeChoice> t72 = t65;
+                    t59.add(new soulshale.wit.RecipesApi.RecipeIngredient(t72));
+                }
+                java.util.List<soulshale.wit.RecipesApi.RecipeIngredient> t73 = t59;
+                int t74 = t16 + 56;
+                float t75 = org.teavm.interop.Address.fromInt(t74).getFloat();
+                int t76 = t16 + 60;
+                int t77 = org.teavm.interop.Address.fromInt(t76).getInt();
+                int t78 = t16 + 64;
+                boolean t79 = (org.teavm.interop.Address.fromInt(t78).getByte() != 0);
+                int t80 = t16 + 68;
+                String t81 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t80).getInt(), org.teavm.interop.Address.fromInt(t80 + 4).getInt());
+                soulshale.wit.RecipesApi.Recipe t82 = new soulshale.wit.RecipesApi.Recipe(t18, t20, t22, t24, t26, t33, t55, t73, t75, t77, t79, t81);
+                int t83 = t15 + 80;
+                boolean t84 = (org.teavm.interop.Address.fromInt(t83).getByte() != 0);
+                t13.add(new soulshale.wit.RecipesApi.RecipeWithIncomplete(t82, t84));
+            }
+            return t13;
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:recipes/api@2.5.0", name = "add-with-incomplete")
+    private static native void addWithIncomplete$(int p0, int p1);
+
+    /**
+     * `add` with fields the server added to `recipe` later:
+     *
+     * `recipe-incomplete`:
+     * Since 1.5. Set by `info` when the recipe has something this record does not hold,
+     * so that `add` would make another one: a transmute recipe with a material count or
+     * with components of its result, or one that keeps the input's item, and a smithing
+     * slot whose item tag is empty. `add` does not read it.
+     */
+    public static boolean addWithIncomplete(soulshale.wit.RecipesApi.Recipe recipe, boolean recipeIncomplete) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(88, 8);
+            int t2 = t1 + 0;
+            int t3 = t2 + 0;
+            int t4 = soulshale.internal.Canon.string(recipe.key);
+            org.teavm.interop.Address.fromInt(t3).putInt(t4);
+            org.teavm.interop.Address.fromInt(t3 + 4).putInt(soulshale.internal.Canon.length);
+            int t5 = t2 + 8;
+            org.teavm.interop.Address.fromInt(t5).putInt(recipe.recipeType);
+            int t6 = t2 + 12;
+            org.teavm.interop.Address.fromInt(t6).putInt(recipe.category);
+            int t7 = t2 + 16;
+            int t8 = soulshale.internal.Canon.string(recipe.group);
+            org.teavm.interop.Address.fromInt(t7).putInt(t8);
+            org.teavm.interop.Address.fromInt(t7 + 4).putInt(soulshale.internal.Canon.length);
+            int t9 = t2 + 24;
+            org.teavm.interop.Address.fromInt(t9).putLong(recipe.result);
+            int t10 = t2 + 32;
+            java.util.List<String> t12 = recipe.pattern;
+            int t13 = t12 == null ? 0 : t12.size();
+            int t11 = soulshale.internal.Canon.alloc(t13 * 8, 4);
+            for (int t14 = 0; t14 < t13; t14++) {
+                String t15 = t12.get(t14);
+                int t16 = t11 + t14 * 8;
+                int t17 = soulshale.internal.Canon.string(t15);
+                org.teavm.interop.Address.fromInt(t16).putInt(t17);
+                org.teavm.interop.Address.fromInt(t16 + 4).putInt(soulshale.internal.Canon.length);
+            }
+            soulshale.internal.Canon.length = t13;
+            org.teavm.interop.Address.fromInt(t10).putInt(t11);
+            org.teavm.interop.Address.fromInt(t10 + 4).putInt(soulshale.internal.Canon.length);
+            int t18 = t2 + 40;
+            java.util.List<soulshale.wit.RecipesApi.PatternKey> t20 = recipe.keys;
+            int t21 = t20 == null ? 0 : t20.size();
+            int t19 = soulshale.internal.Canon.alloc(t21 * 12, 4);
+            for (int t22 = 0; t22 < t21; t22++) {
+                soulshale.wit.RecipesApi.PatternKey t23 = t20.get(t22);
+                int t24 = t19 + t22 * 12;
+                int t25 = t24 + 0;
+                org.teavm.interop.Address.fromInt(t25).putInt(t23.symbol);
+                int t26 = t24 + 4;
+                int t27 = t26 + 0;
+                java.util.List<soulshale.wit.RecipesApi.RecipeChoice> t29 = t23.ingredient.choices;
+                int t30 = t29 == null ? 0 : t29.size();
+                int t28 = soulshale.internal.Canon.alloc(t30 * 12, 4);
+                for (int t31 = 0; t31 < t30; t31++) {
+                    soulshale.wit.RecipesApi.RecipeChoice t32 = t29.get(t31);
+                    int t33 = t28 + t31 * 12;
+                    int t34 = t33 + 0;
+                    org.teavm.interop.Address.fromInt(t34).putInt(t32.kind);
+                    int t35 = t33 + 4;
+                    int t36 = soulshale.internal.Canon.string(t32.key);
+                    org.teavm.interop.Address.fromInt(t35).putInt(t36);
+                    org.teavm.interop.Address.fromInt(t35 + 4).putInt(soulshale.internal.Canon.length);
+                }
+                soulshale.internal.Canon.length = t30;
+                org.teavm.interop.Address.fromInt(t27).putInt(t28);
+                org.teavm.interop.Address.fromInt(t27 + 4).putInt(soulshale.internal.Canon.length);
+            }
+            soulshale.internal.Canon.length = t21;
+            org.teavm.interop.Address.fromInt(t18).putInt(t19);
+            org.teavm.interop.Address.fromInt(t18 + 4).putInt(soulshale.internal.Canon.length);
+            int t37 = t2 + 48;
+            java.util.List<soulshale.wit.RecipesApi.RecipeIngredient> t39 = recipe.ingredients;
+            int t40 = t39 == null ? 0 : t39.size();
+            int t38 = soulshale.internal.Canon.alloc(t40 * 8, 4);
+            for (int t41 = 0; t41 < t40; t41++) {
+                soulshale.wit.RecipesApi.RecipeIngredient t42 = t39.get(t41);
+                int t43 = t38 + t41 * 8;
+                int t44 = t43 + 0;
+                java.util.List<soulshale.wit.RecipesApi.RecipeChoice> t46 = t42.choices;
+                int t47 = t46 == null ? 0 : t46.size();
+                int t45 = soulshale.internal.Canon.alloc(t47 * 12, 4);
+                for (int t48 = 0; t48 < t47; t48++) {
+                    soulshale.wit.RecipesApi.RecipeChoice t49 = t46.get(t48);
+                    int t50 = t45 + t48 * 12;
+                    int t51 = t50 + 0;
+                    org.teavm.interop.Address.fromInt(t51).putInt(t49.kind);
+                    int t52 = t50 + 4;
+                    int t53 = soulshale.internal.Canon.string(t49.key);
+                    org.teavm.interop.Address.fromInt(t52).putInt(t53);
+                    org.teavm.interop.Address.fromInt(t52 + 4).putInt(soulshale.internal.Canon.length);
+                }
+                soulshale.internal.Canon.length = t47;
+                org.teavm.interop.Address.fromInt(t44).putInt(t45);
+                org.teavm.interop.Address.fromInt(t44 + 4).putInt(soulshale.internal.Canon.length);
+            }
+            soulshale.internal.Canon.length = t40;
+            org.teavm.interop.Address.fromInt(t37).putInt(t38);
+            org.teavm.interop.Address.fromInt(t37 + 4).putInt(soulshale.internal.Canon.length);
+            int t54 = t2 + 56;
+            org.teavm.interop.Address.fromInt(t54).putFloat(recipe.experience);
+            int t55 = t2 + 60;
+            org.teavm.interop.Address.fromInt(t55).putInt(recipe.cookingTime);
+            int t56 = t2 + 64;
+            org.teavm.interop.Address.fromInt(t56).putByte((byte) (recipe.showNotification ? 1 : 0));
+            int t57 = t2 + 68;
+            int t58 = soulshale.internal.Canon.string(recipe.trimPattern);
+            org.teavm.interop.Address.fromInt(t57).putInt(t58);
+            org.teavm.interop.Address.fromInt(t57 + 4).putInt(soulshale.internal.Canon.length);
+            int t59 = t1 + 80;
+            org.teavm.interop.Address.fromInt(t59).putByte((byte) (recipeIncomplete ? 1 : 0));
+            int t60 = soulshale.internal.Canon.alloc(16, 4);
+            addWithIncomplete$(t1, t60);
+            if (org.teavm.interop.Address.fromInt(t60).getByte() != 0) {
+                int t61 = t60 + 4;
+                int t62 = t61 + 0;
+                int t63 = org.teavm.interop.Address.fromInt(t62).getInt();
+                int t64 = t61 + 4;
+                String t65 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t64).getInt(), org.teavm.interop.Address.fromInt(t64 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t66 = new soulshale.wit.CoreTypes.Error(t63, t65);
+                throw new soulshale.SoulshaleException(t66.code, t66.message);
+            }
+            int t67 = t60 + 4;
+            return (org.teavm.interop.Address.fromInt(t67).getByte() != 0);
         } finally {
             soulshale.internal.Canon.release(m);
         }

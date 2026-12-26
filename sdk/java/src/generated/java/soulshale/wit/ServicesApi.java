@@ -26,6 +26,11 @@ package soulshale.wit;
  * - `economy_reason::INVALID_AMOUNT = 3`
  * - `economy_reason::LIMIT = 4`
  * - `economy_reason::FAILED = 5`
+ * - `economy_reason::ALREADY_DONE = 6`
+ * - `payment_state::UNKNOWN = 0`
+ * - `payment_state::NO = 1`
+ * - `payment_state::PENDING = 2`
+ * - `payment_state::SAVED = 3`
  * - `economy_text::NAME = 1`
  * - `economy_text::CURRENCY_SINGULAR = 2`
  * - `economy_text::CURRENCY_PLURAL = 3`
@@ -49,6 +54,108 @@ package soulshale.wit;
  */
 public final class ServicesApi {
     private ServicesApi() {
+    }
+
+    /**
+     * Since 1.4. A payment with a number.
+     */
+    public static final class EconomyPaymentRecord {
+        /**
+         * One of `economy_change`.
+         */
+        public int kind;
+        /**
+         * The number, which the payer chose. It counts for one economy, whoever pays there.
+         */
+        public soulshale.wit.CoreTypes.Uuid id;
+        /**
+         * The account.
+         */
+        public soulshale.wit.CoreTypes.Uuid account;
+        /**
+         * Who receives a transfer. For the other kinds the provider gets all zero, whatever
+         * the caller gave.
+         */
+        public soulshale.wit.CoreTypes.Uuid other;
+        /**
+         * The currency; empty: the default.
+         */
+        public String currency;
+        /**
+         * The amount. The provider gets only finite ones that are not negative.
+         */
+        public double amount;
+
+        /** A record of zero values. */
+        public EconomyPaymentRecord() {
+        }
+
+        /** A record of these values. */
+        public EconomyPaymentRecord(int kind, soulshale.wit.CoreTypes.Uuid id, soulshale.wit.CoreTypes.Uuid account, soulshale.wit.CoreTypes.Uuid other, String currency, double amount) {
+            this.kind = kind;
+            this.id = id;
+            this.account = account;
+            this.other = other;
+            this.currency = currency;
+            this.amount = amount;
+        }
+    }
+
+    /**
+     * Since 1.4. Payments with a number, of a plugin that is an economy provider
+     * (`economy_payments_register`). The provider keeps the numbers, the host does not. It
+     * promises:
+     *
+     * - A payment is made once. Finding the number, changing the balances and noting the
+     *   number are one step, also for two threads with the same number.
+     * - The number is saved in the same write as the balances: after a kill both are there or
+     *   neither is.
+     * - Kind, accounts, currency and amount are kept with the number, for at least 30 days.
+     *   The same number with others is refused.
+     * - A refused payment keeps no number, so it can be tried again.
+     * - A transfer is one step, or `status::UNSUPPORTED`.
+     * - A registration that is replaced or removed finishes the payments that run in it: a new
+     *   one of the same plugin works on the same books.
+     */
+    public static final class EconomyPaymentsSpec {
+        /**
+         * Passed to every function.
+         */
+        public long user;
+        /**
+         * Frees `user` when the payments go away; null: nothing to free.
+         */
+        public int drop;
+        /**
+         * Makes a payment.
+         */
+        public int pay;
+        /**
+         * What became of a payment.
+         */
+        public int state;
+
+        /** A record of zero values. */
+        public EconomyPaymentsSpec() {
+        }
+
+        /** A record of these values. */
+        public EconomyPaymentsSpec(long user, int drop, int pay, int state) {
+            this.user = user;
+            this.drop = drop;
+            this.pay = pay;
+            this.state = state;
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof EconomyPaymentsSpec o && user == o.user && drop == o.drop && pay == o.pay && state == o.state;
+        }
+
+        @Override
+        public int hashCode() {
+            return java.util.Objects.hash(user, drop, pay, state);
+        }
     }
 
     /**
@@ -511,7 +618,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "placeholder-register")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "placeholder-register")
     private static native void placeholderRegister$(int p0, int p1, int p2, long p3, int p4, int p5, int p6);
 
     /**
@@ -538,7 +645,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "placeholder-unregister")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "placeholder-unregister")
     private static native void placeholderUnregister$(int p0, int p1, int p2);
 
     /**
@@ -565,7 +672,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "placeholder-resolve")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "placeholder-resolve")
     private static native void placeholderResolve$(int p0, long p1, long p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -603,7 +710,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "placeholder-value")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "placeholder-value")
     private static native void placeholderValue$(int p0, int p1, int p2, int p3, int p4, long p5, long p6, int p7);
 
     /**
@@ -641,7 +748,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "economy-register")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "economy-register")
     private static native void economyRegister$(int p0, int p1, long p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9);
 
     /**
@@ -666,7 +773,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "economy-unregister")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "economy-unregister")
     private static native void economyUnregister$(int p0);
 
     /**
@@ -691,7 +798,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "economy-has-account")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "economy-has-account")
     private static native void economyHasAccount$(long p0, long p1, int p2);
 
     /**
@@ -719,7 +826,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "economy-create-account")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "economy-create-account")
     private static native void economyCreateAccount$(long p0, long p1, int p2);
 
     /**
@@ -744,7 +851,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "economy-balance")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "economy-balance")
     private static native void economyBalance$(long p0, long p1, int p2, int p3, int p4);
 
     /**
@@ -773,7 +880,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "economy-change")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "economy-change")
     private static native void economyChange$(int p0, long p1, long p2, long p3, long p4, int p5, int p6, double p7, int p8);
 
     /**
@@ -809,7 +916,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "economy-text")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "economy-text")
     private static native void economyText$(int p0, int p1, int p2, double p3, int p4);
 
     /**
@@ -838,7 +945,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "economy-digits")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "economy-digits")
     private static native void economyDigits$(int p0);
 
     /**
@@ -865,7 +972,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "groups-register")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "groups-register")
     private static native void groupsRegister$(int p0, long p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -890,7 +997,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "groups-unregister")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "groups-unregister")
     private static native void groupsUnregister$(int p0);
 
     /**
@@ -915,7 +1022,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "groups-list")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "groups-list")
     private static native void groupsList$(int p0, long p1, long p2, int p3, int p4, int p5);
 
     /**
@@ -959,7 +1066,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "groups-value")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "groups-value")
     private static native void groupsValue$(int p0, long p1, long p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10);
 
     /**
@@ -999,7 +1106,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "groups-listen")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "groups-listen")
     private static native void groupsListen$(long p0, int p1, int p2, int p3);
 
     /**
@@ -1024,7 +1131,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "groups-changed")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "groups-changed")
     private static native void groupsChanged$(int p0, long p1, long p2, int p3, int p4, int p5);
 
     /**
@@ -1060,7 +1167,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "protection-register")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "protection-register")
     private static native void protectionRegister$(int p0, long p1, int p2, int p3, int p4);
 
     /**
@@ -1085,7 +1192,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "protection-unregister")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "protection-unregister")
     private static native void protectionUnregister$(int p0);
 
     /**
@@ -1110,7 +1217,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "may")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "may")
     private static native void may$(int p0, long p1, long p2, int p3, int p4, int p5, int p6, int p7, long p8, long p9, int p10);
 
     /**
@@ -1147,7 +1254,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "providers")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "providers")
     private static native void providers$(int p0, int p1);
 
     /**
@@ -1189,7 +1296,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "protection-area-register")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "protection-area-register")
     private static native void protectionAreaRegister$(long p0, int p1, int p2, int p3);
 
     /**
@@ -1224,7 +1331,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "may-area")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "may-area")
     private static native void mayArea$(int p0, long p1, long p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11, int p12);
 
     /**
@@ -1287,7 +1394,115 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "may-with-state")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "economy-payments-register")
+    private static native void economyPaymentsRegister$(long p0, int p1, int p2, int p3, int p4);
+
+    /**
+     * Since 1.4. Adds payments with a number to the plugin's economy provider; replaces its
+     * earlier ones. They go away with the provider, also when `economy_register` replaces it.
+     * `status::DENIED` without an economy provider of the plugin.
+     */
+    public static void economyPaymentsRegister(soulshale.wit.ServicesApi.EconomyPaymentsSpec spec) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            economyPaymentsRegister$(spec.user, spec.drop, spec.pay, spec.state, t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "economy-change-once")
+    private static native void economyChangeOnce$(int p0, int p1, int p2, long p3, long p4, long p5, long p6, long p7, long p8, int p9, int p10, double p11, int p12);
+
+    /**
+     * Since 1.4. `economy_change` with a number the caller chose, which makes the payment at
+     * most once: again with the same number it changes nothing and is refused with
+     * `economy_reason::ALREADY_DONE`. A refused payment leaves its number free.
+     *
+     * `economy` is the id of the plugin whose economy pays, usually the first of `providers`.
+     * Only this one is asked, for one step, also when another one answers `economy_change` by
+     * now: another economy does not know the number and would pay again.
+     *
+     * - `status::NOT_FOUND`: the plugin has no economy now. Nothing changed.
+     * - `status::UNSUPPORTED`: it has no numbers, or not for this kind. Nothing changed; the
+     *   host never makes a payment without a number instead, nor a transfer in two steps.
+     * - `status::INVALID_ARGUMENT`: a payment with this number is made and has another
+     *   kind, account, currency or amount. Nothing changed.
+     * - `UNCLEAR`: the economy failed, maybe after
+     *   the payment. Ask `economy_payment`, or pay again with the same number.
+     */
+    public static soulshale.wit.ServicesApi.EconomyResult economyChangeOnce(String economy, soulshale.wit.ServicesApi.EconomyPaymentRecord payment) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.string(economy);
+            int t2 = soulshale.internal.Canon.length;
+            int t3 = soulshale.internal.Canon.string(payment.currency);
+            int t4 = soulshale.internal.Canon.length;
+            int t5 = soulshale.internal.Canon.alloc(24, 8);
+            economyChangeOnce$(t1, t2, payment.kind, payment.id.hi, payment.id.lo, payment.account.hi, payment.account.lo, payment.other.hi, payment.other.lo, t3, t4, payment.amount, t5);
+            if (org.teavm.interop.Address.fromInt(t5).getByte() != 0) {
+                int t6 = t5 + 8;
+                int t7 = t6 + 0;
+                int t8 = org.teavm.interop.Address.fromInt(t7).getInt();
+                int t9 = t6 + 4;
+                String t10 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t9).getInt(), org.teavm.interop.Address.fromInt(t9 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t11 = new soulshale.wit.CoreTypes.Error(t8, t10);
+                throw new soulshale.SoulshaleException(t11.code, t11.message);
+            }
+            int t12 = t5 + 8;
+            int t13 = t12 + 0;
+            int t14 = org.teavm.interop.Address.fromInt(t13).getInt();
+            int t15 = t12 + 8;
+            double t16 = org.teavm.interop.Address.fromInt(t15).getDouble();
+            return new soulshale.wit.ServicesApi.EconomyResult(t14, t16);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "economy-payment")
+    private static native void economyPayment$(int p0, int p1, long p2, long p3, int p4);
+
+    /**
+     * Since 1.4. What became of the payment with the number `id` in the economy of the plugin
+     * `economy` (one of `payment_state`). `payment_state::UNKNOWN` also when that plugin
+     * has no economy now, has no numbers or fails. Providers keep numbers for at least 30
+     * days: do not ask for older ones.
+     */
+    public static int economyPayment(String economy, soulshale.wit.CoreTypes.Uuid id) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.string(economy);
+            int t2 = soulshale.internal.Canon.length;
+            int t3 = soulshale.internal.Canon.alloc(16, 4);
+            economyPayment$(t1, t2, id.hi, id.lo, t3);
+            if (org.teavm.interop.Address.fromInt(t3).getByte() != 0) {
+                int t4 = t3 + 4;
+                int t5 = t4 + 0;
+                int t6 = org.teavm.interop.Address.fromInt(t5).getInt();
+                int t7 = t4 + 4;
+                String t8 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t7).getInt(), org.teavm.interop.Address.fromInt(t7 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t9 = new soulshale.wit.CoreTypes.Error(t6, t8);
+                throw new soulshale.SoulshaleException(t9.code, t9.message);
+            }
+            int t10 = t3 + 4;
+            return org.teavm.interop.Address.fromInt(t10).getInt();
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "may-with-state")
     private static native void mayWithState$(int p0, long p1, long p2, int p3, int p4, int p5, int p6, int p7, long p8, long p9, int p10, int p11);
 
     /**
@@ -1319,7 +1534,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.3.0", name = "may-with-entity-type")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "may-with-entity-type")
     private static native void mayWithEntityType$(int p0, long p1, long p2, int p3, int p4, int p5, int p6, int p7, long p8, long p9, int p10, int p11, int p12);
 
     /**

@@ -17,6 +17,18 @@ use crate::patience::{self, Late};
 use crate::rt::{Callback, Fail};
 use crate::server_wait::{NoLock, Wait};
 
+/// Whether a callback comes after what waits for the guest ([`crate::backlog`]).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Order {
+    /// It does, unless another guest call is around it: tasks and commands.
+    Keeps,
+    /// It does in one of the server's ticks: events, which also come on other threads.
+    InTicks,
+    /// It runs when it comes: callbacks on threads of their own (logins, the voice, generators) and
+    /// those that answer the server or another plugin.
+    Any,
+}
+
 impl Guest {
     /// Runs a callback of a registration: in the instance it belongs to, on the domains of
     /// its owner, with its deadline.
@@ -24,10 +36,10 @@ impl Guest {
         self: &Arc<Self>,
         cb: &Callback,
         field: usize,
-        (ctx, late): (Ctx, Late),
+        (ctx, late, order): (Ctx, Late, Order),
         f: impl FnOnce(&mut Entry<'_>, u32, u64) -> Result<R, Fail>,
     ) -> Result<R, Fail> {
-        self.enter_for(Pays::Itself, cb, field, (ctx, late), f)
+        self.enter_for(Pays::Itself, cb, field, (ctx, late, order), f)
     }
 
     /// [`Guest::enter`] with the time counted for the guest that `pays`.
@@ -36,14 +48,22 @@ impl Guest {
         pays: Pays<'_>,
         cb: &Callback,
         field: usize,
-        (ctx, late): (Ctx, Late),
+        (ctx, late, order): (Ctx, Late, Order),
         f: impl FnOnce(&mut Entry<'_>, u32, u64) -> Result<R, Fail>,
     ) -> Result<R, Fail> {
         if !self.runs() {
             return Err(self.disabled());
         }
         let layer = crate::layer().ok_or_else(|| Fail::new(status::DISABLED, "no layer"))?;
-        let hold = layer.hold_now(ctx);
+        let hold = match layer.hold_now(ctx) {
+            // Its thread has no owner, whatever the context says: the ticks go on while it waits.
+            Hold::Owner(OwnerKey::Global)
+                if layer.locks.is_some() && domain::current().is_none() && late.beside_ticks() =>
+            {
+                Hold::Apart
+            }
+            hold => hold,
+        };
         let mut call = Call {
             layer,
             guest: self,
@@ -52,6 +72,13 @@ impl Guest {
             field,
             ctx,
             late,
+            // Only the outermost call: one inside another call of a guest is part of that.
+            delivers: domain::current().is_none()
+                && match order {
+                    Order::Keeps => true,
+                    Order::InTicks => hold != Hold::Apart,
+                    Order::Any => false,
+                },
             hold,
             f: Some(f),
             result: None,
@@ -75,6 +102,8 @@ struct Call<'a, F, R> {
     field: usize,
     ctx: Ctx,
     late: Late,
+    /// Whether what waits for the guest is delivered first.
+    delivers: bool,
     hold: Hold,
     /// The call; taken by the thread that makes it.
     f: Option<F>,
@@ -98,6 +127,9 @@ where
         );
         match held {
             Ok(held) => {
+                if self.delivers && guest.key(hold) == OwnerKey::Global {
+                    guest.deliver(layer, (ctx, hold), None);
+                }
                 if let Some(f) = self.f.take() {
                     let r = guest.call(layer, self.cb, self.field, (ctx, hold, self.pays), f);
                     self.result = Some(r);
@@ -124,6 +156,8 @@ where
         if here && guest.is_running(key) {
             return false;
         }
+        // Inside the call that thread is in.
+        self.delivers = false;
         domain::on_behalf(self.hold, || self.run());
         true
     }
@@ -248,11 +282,12 @@ pub fn domains(
             _owner: owner,
         });
     }
+    let ticks = wait.ticks() && hold != Hold::Apart;
     let shares = !guest.per_owner() && hold != Hold::Apart;
     let mut tries = 0;
     let (shared, main) = loop {
         let shared = if shares {
-            let who = (payer, wait.ticks());
+            let who = (payer, ticks);
             Some(Named::take(layer, &layer.domains.shared, who, wait)?)
         } else {
             None
@@ -262,11 +297,11 @@ pub fn domains(
         }
         tries += 1;
         if shared.is_none() || !outermost || tries == TRIES {
-            break (shared, own(layer, guest, (payer, late), wait)?);
+            break (shared, own(layer, guest, (payer, late, ticks), wait)?);
         }
         // Not with the shared domain: the other guests go on.
         drop(shared);
-        drop(own(layer, guest, (payer, late), wait)?);
+        drop(own(layer, guest, (payer, late, ticks), wait)?);
     };
     Ok(Domains {
         _main: Some(main),
@@ -276,16 +311,16 @@ pub fn domains(
 }
 
 /// Waits for the domain of the guest's main instance. A tick waits only so long when the call may
-/// fail then; so does a call without a context, which may be a tick's.
+/// fail then; so do a call without a context, which may be a tick's, and an event beside the ticks.
+/// Only a tick (`ticks`) counts as kept waiting.
 fn own(
     layer: &Layer,
     guest: &Guest,
-    (payer, late): (PluginId, Late),
+    (payer, late, ticks): (PluginId, Late, bool),
     wait: &mut Wait<'_>,
 ) -> Result<Named, NoLock> {
-    let ticks = wait.ticks();
     let who = (payer, ticks);
-    if !(ticks || wait.ctx().is_null()) || !late.may_fail() {
+    if !(wait.ticks() || wait.ctx().is_null()) || !late.may_fail(guest) {
         return Named::take(layer, &guest.main, who, wait);
     }
     patience::limited(&guest.main, &guest.patience, |limit| {

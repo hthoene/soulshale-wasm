@@ -50,6 +50,8 @@ const MAY_FAIL: &[&str] = &[
     "EconomyChangeFn",
     "EconomyCreateFn",
     "EconomyHasFn",
+    "EconomyPayFn",
+    "EconomyPaymentStateFn",
     "EconomyTextFn",
     "GroupsListFn",
     "GroupsValueFn",
@@ -118,6 +120,12 @@ const COUNTED: &[(&str, &str, &str, &str)] = &[
         "guard::sent_form(cx.state, r);",
     ),
     (
+        "soulshale.server",
+        "show_on_console",
+        "cx.state.log.room(w_text.len().saturating_add(w_log.len()))?;",
+        "",
+    ),
+    (
         "soulshale.chunks",
         "set_force_loaded",
         "cx.hold_chunk(rt::Hold::Forced((w_world.index, w_world.generation), w_x, w_z), w_loaded)?;",
@@ -158,6 +166,7 @@ pub fn generate(model: &Model) -> Result<String, String> {
     trampolines(&g, &mut out)?;
     out_trampolines(&g, &mut out)?;
     events(&g, &mut out);
+    actions(model, &mut out)?;
     let _ = writeln!(
         out,
         "/// Links every interface the host offers: granted functions call the native table, the\n/// others answer `DENIED`.\npub fn link(linker: &mut Linker<State>, tables: &Tables, allow: &dyn Fn(&str, &str) -> bool) -> wasmtime::Result<()> {{"
@@ -182,6 +191,7 @@ pub fn generate(model: &Model) -> Result<String, String> {
     guarded_outs(model, &mut out)?;
     guarded_cancels(model, &mut out)?;
     cancellable(model, &mut out);
+    crate::backlog::host(&g, &mut out)?;
     guarded_events(model, &mut out)?;
     release(model, &mut out)?;
     Ok(out)
@@ -647,9 +657,11 @@ fn trampoline(
         .collect();
     let event = c.params.iter().find(|p| p.kind == CbKind::Event);
     let late = match event {
-        Some(e) => format!("guard::late(p_{})", e.name),
-        None if MAY_FAIL.contains(&c.name.as_str()) => "Late::Fails".to_owned(),
-        None => "Late::Waits".to_owned(),
+        Some(e) => format!("p_{}", e.name),
+        // What a player or the console runs comes after what waits for the guest.
+        None if c.name == "CommandFn" => "Late::Fails, Order::Keeps".to_owned(),
+        None if MAY_FAIL.contains(&c.name.as_str()) => "Late::Fails, Order::Any".to_owned(),
+        None => "Late::Waits, Order::Any".to_owned(),
     };
     let call = format!(
         "rt::callback(user, {i}, ({ctx}, {late}), |e, index, user| call::{}(e, index, user{args}))",
@@ -674,6 +686,7 @@ fn trampoline(
                 1,
             ),
         CbRet::Status if let Some(e) = event => {
+            let call = call.replacen("rt::callback(user, 0, ", "rt::heard(user, ", 1);
             format!("rt::status(guard::handled(user, p_{}, {call}))", e.name)
         }
         CbRet::Status if c.name == "CommandFn" => {
@@ -682,6 +695,10 @@ fn trampoline(
         CbRet::Status if TOLD.contains(&c.name.as_str()) => format!("rt::status({call})"),
         CbRet::Status if c.name == "PlaceholderFn" => {
             format!("rt::answered(soulshale_abi::status::NOT_FOUND, {call})")
+        }
+        // The host takes only this one for "nothing changed": a payment after any other may be made.
+        CbRet::Status if c.name.starts_with("Economy") => {
+            format!("rt::answered(soulshale_abi::interop::interop_status::BUSY, {call})")
         }
         CbRet::Status => format!("rt::answered(soulshale_abi::status::ERROR, {call})"),
         CbRet::Bool => format!("u32::from({call}.unwrap_or(false))"),
@@ -717,7 +734,7 @@ fn event_changes(g: &Gen<'_>, out: &mut String) {
 fn events(g: &Gen<'_>, out: &mut String) {
     let _ = writeln!(
         out,
-        "/// Calls the guest's handler of the event's record.\nfn dispatch_event(e: &mut Entry<'_>, index: u32, user: u64, event: *mut soulshale_abi::EventHeader) -> Result<(), Fail> {{\n    let kind = unsafe {{ rt::deref(event) }}?.kind;\n    if !guard::delivered(e.state(), kind, event) {{ return Ok(()); }}\n    match kind {{"
+        "/// Calls the guest's handler of the event's record.\nfn dispatch_event(e: &mut Entry<'_>, index: u32, user: u64, event: *mut soulshale_abi::EventHeader) -> Result<(), Fail> {{\n    let kind = unsafe {{ rt::deref(event) }}?.kind;\n    if !guard::delivered(e.state(), kind, event) {{ return Ok(()); }}\n    let mut lines = guard::open_lines(e.state(), kind, event);\n    let event = match &mut lines {{\n        guard::OpenLines::All => event,\n        guard::OpenLines::Some(lines) => lines.event(),\n        guard::OpenLines::Nothing => return Ok(()),\n    }};\n    match kind {{"
     );
     for (record, r) in g.model.event_records.iter().enumerate() {
         let kinds: Vec<String> = g
@@ -771,6 +788,79 @@ fn events(g: &Gen<'_>, out: &mut String) {
         "/// The event kinds guests can subscribe to, by name.\npub const EVENT_NAMES: &[(&str, u32)] = &[{}];\n",
         names.join(", ")
     );
+}
+
+/// The actions of the event kinds that share the record `ActionEvent` with `GAMEPLAY_ACTION`:
+/// they never come as that kind.
+const OWN_KIND_ACTIONS: &[(&str, &[&str])] = &[
+    ("ENTITY_AIR_CHANGE", &["AIR_CHANGE"]),
+    (
+        "ENTITY_WORLD_CHANGE",
+        &["ADD_TO_WORLD", "REMOVE_FROM_WORLD"],
+    ),
+    ("CLIENT_TICK_END", &["CLIENT_TICK_END"]),
+    ("ENTITY_MOVE", &["ENTITY_MOVE"]),
+    (
+        "PLAYER_CHUNK_SEND",
+        &["PLAYER_CHUNK_LOAD", "PLAYER_CHUNK_UNLOAD"],
+    ),
+    ("ENTITY_COLLIDE", &["ENTITY_COLLIDE"]),
+    ("ENTITY_EFFECT_TICK", &["EFFECT_TICK"]),
+    ("ENTITY_JUMP", &["ENTITY_JUMP"]),
+    ("ENTITY_PATHFIND", &["ENTITY_PATHFIND"]),
+    ("ENDERMAN_ATTACK_PLAYER", &["ENDERMAN_ATTACK_PLAYER"]),
+    ("ENTITY_INSIDE_BLOCK", &["INSIDE_BLOCK"]),
+    (
+        "SLIME_PATHFIND",
+        &[
+            "SLIME_SWIM",
+            "SLIME_TARGET",
+            "SLIME_WANDER",
+            "SLIME_CHANGE_DIRECTION",
+        ],
+    ),
+    ("PLAYER_NATURAL_SPAWN", &["PLAYER_NATURAL_SPAWN"]),
+];
+
+/// `ACTION_NAMES` and `OWN_KIND_ACTIONS`: the actions of `GAMEPLAY_ACTION`, and those that come
+/// as another kind.
+fn actions(model: &Model, out: &mut String) -> Result<(), String> {
+    const KIND: &str = "GAMEPLAY_ACTION";
+    let shares = |k: &&crate::model::EventKind| k.record == "ActionEvent" && k.name != KIND;
+    for k in model.events.iter().filter(shares) {
+        if !OWN_KIND_ACTIONS.iter().any(|(name, _)| *name == k.name) {
+            return Err(format!(
+                "OWN_KIND_ACTIONS: name the actions that come as {} and not as {KIND}",
+                k.name
+            ));
+        }
+    }
+    let constants = crate::sdk::constants(model)?;
+    let mut all: Vec<(String, i64)> = constants
+        .into_iter()
+        .filter(|(group, ..)| group == "gameplay_action")
+        .map(|(_, name, _, value)| (name, value))
+        .collect();
+    let mut own = Vec::new();
+    for (kind, names) in OWN_KIND_ACTIONS {
+        for name in *names {
+            let place = all.iter().position(|(n, _)| n == name);
+            let place = place.ok_or_else(|| format!("OWN_KIND_ACTIONS: no action {name}"))?;
+            all.remove(place);
+            own.push(format!("(\"{name}\", \"{kind}\")"));
+        }
+    }
+    let names: Vec<String> = all
+        .iter()
+        .map(|(name, value)| format!("(\"{name}\", {value})"))
+        .collect();
+    let _ = writeln!(
+        out,
+        "/// The actions that come as `{KIND}`, by name.\npub const ACTION_NAMES: &[(&str, u32)] = &[{}];\n\n/// The other actions, each with the event kind it comes as.\npub const OWN_KIND_ACTIONS: &[(&str, &str)] = &[{}];\n",
+        names.join(", "),
+        own.join(", ")
+    );
+    Ok(())
 }
 
 /// The WIT parameter types of a function (as the linker closure receives them).

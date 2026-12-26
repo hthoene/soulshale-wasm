@@ -22,6 +22,8 @@ pub const DANGEROUS: &[(&str, &str, &str)] = &[
     ("soulshale.commands", "run_console", "commands.console"),
     ("soulshale.commands", "run", COMMANDS_RUN),
     ("soulshale.commands", "set_storage", "commands.storage"),
+    // Also those that do not run, with their files and why they failed.
+    ("soulshale.lifecycle", "all_plugins", "plugins.list"),
     ("soulshale.network", "subscribe", "network.packets"),
     ("soulshale.network", "send", "network.packets"),
     ("soulshale.network", "receive", "network.packets"),
@@ -66,6 +68,7 @@ pub const DANGEROUS: &[(&str, &str, &str)] = &[
         "server.settings",
     ),
     ("soulshale.services", "economy_register", PROVIDE),
+    ("soulshale.services", "economy_payments_register", PROVIDE),
     ("soulshale.services", "groups_register", PROVIDE),
     ("soulshale.services", "protection_register", PROVIDE),
     ("soulshale.services", "protection_area_register", PROVIDE),
@@ -88,6 +91,27 @@ pub const DANGEROUS: &[(&str, &str, &str)] = &[
     ("soulshale.worlds", "unload_now", "worlds.manage"),
     // The world's folder, with everything players built.
     ("soulshale.worlds", "delete_world", "worlds.delete"),
+    ("soulshale.worlds", "snapshot", "worlds.manage"),
+    ("soulshale.worlds", "move_world", "worlds.manage"),
+    // Up to a second in one call that cannot be stopped, and thousands of chunks in the memory.
+    ("soulshale.worldgen", "area_open", AREAS),
+    ("soulshale.worldgen", "area_generate", AREAS),
+    ("soulshale.worldgen", "area_read", AREAS),
+    ("soulshale.worldgen", "area_updates", AREAS),
+    ("soulshale.worldgen", "area_entities", AREAS),
+    ("soulshale.worldgen", "area_release", AREAS),
+    ("soulshale.worldgen", "area_copy", AREAS),
+    ("soulshale.worldgen", "area_feature", AREAS),
+    ("soulshale.worldgen", "structure_start", AREAS),
+    ("soulshale.worldgen", "area_structure", AREAS),
+    ("soulshale.worldgen", "structure_release", AREAS),
+    // What players built and stored in every world, also what is gone from it. Reading a region
+    // unpacks it on the server's disk.
+    ("soulshale.backups", "list", BACKUPS),
+    ("soulshale.backups", "open", BACKUPS),
+    ("soulshale.backups", "close", BACKUPS),
+    ("soulshale.backups", "chunk_nbt", BACKUPS),
+    ("soulshale.backups", "entities_nbt", BACKUPS),
     ("soulshale.trim", "run_create", "trim.manage"),
     ("soulshale.trim", "run_write", "trim.manage"),
     ("soulshale.trim", "run_remove", "trim.manage"),
@@ -112,6 +136,9 @@ const ITEMS: &str = "soulshale.items";
 const STRUCTURES: &str = "soulshale.structures";
 const PROVIDE: &str = "services.provide";
 const COOKIES: &str = "players.cookies";
+const AREAS: &str = "worldgen.areas";
+const BACKUPS: &str = "backups.read";
+const WORLDS: &str = "soulshale.worlds";
 
 /// A function that needs one more capability for some arguments.
 #[derive(Clone, Copy)]
@@ -161,8 +188,23 @@ const fn packet(function: &'static str) -> Guarded {
     }
 }
 
+/// A function that opens a world: giving an existing one another generator changes for good what
+/// is generated there, for all plugins, so it needs more than creating and loading worlds.
+const fn opens(function: &'static str) -> Guarded {
+    Guarded {
+        interface: WORLDS,
+        function,
+        params: &["spec.flags"],
+        guard: "replaces_generator",
+        what: "REPLACE_GENERATOR",
+        capability: "worlds.generator",
+    }
+}
+
 /// Functions that need a dangerous capability for some arguments, checked at each call.
 pub const GUARDED: &[Guarded] = &[
+    opens("create"),
+    opens("open"),
     Guarded {
         interface: "soulshale.commands",
         function: "register_permission",
@@ -205,6 +247,18 @@ pub const GUARDED: &[Guarded] = &[
     data(
         CHUNKS,
         "write_queued",
+        &["data.block_entities_in"],
+        "nbt_command",
+    ),
+    data(
+        CHUNKS,
+        "write_as",
+        &["data.block_entities_in"],
+        "nbt_command",
+    ),
+    data(
+        CHUNKS,
+        "write_as_queued",
         &["data.block_entities_in"],
         "nbt_command",
     ),
@@ -255,6 +309,9 @@ pub const GUARDED_EVENTS: &[(&str, &str)] = &[
     ("COMMAND_MESSAGE", COMMANDS_WATCH),
     ("TAB_COMPLETE", COMMANDS_WATCH),
     ("COOKIE_RESPONSE", COOKIES),
+    // What plugins and the server write may hold anything: names, places, errors with paths.
+    // Without the capabilities for commands and addresses the layer leaves such lines out.
+    ("SERVER_LOG", "server.log"),
 ];
 
 /// The events with a command line, and its field: no plugin gets those of the layer's own
@@ -290,9 +347,15 @@ const WITH_ADDRESS: &[&str] = &[
 /// Records with an address that only functions of a dangerous capability pass.
 const OPEN_ADDRESS: &[&str] = &["HttpEvent", "PacketEvent"];
 
-/// Whether a field is an IP address that [`ADDRESSES`] opens.
-pub fn is_address(record: &str, field: &str) -> bool {
-    field == "address" && WITH_ADDRESS.contains(&record)
+/// The method of the layer's `Cx` that empties a text guests read only with one more capability:
+/// IP addresses ([`ADDRESSES`]), and the ids of other plugins outside `lifecycle.plugins`, which
+/// need the capability of that list.
+pub fn emptied_by(record: &str, field: &str) -> Option<&'static str> {
+    match (record, field) {
+        (_, "address") if WITH_ADDRESS.contains(&record) => Some("address"),
+        ("ChunkHold", "plugin") => Some("plugin_name"),
+        _ => None,
+    }
 }
 
 /// An entry of [`GUARDED_OUTS`].

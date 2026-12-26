@@ -4,14 +4,15 @@
 //! event it listens to, so a test chooses the plugin by the event it fires. The x [`TASK`] starts
 //! a background task that writes the block with the x 9 into the world 3. The x [`GRANT`] grants a
 //! node of its own and cancels the event when the lists of permissions with and without its own
-//! grants ([`only_others_count`]) are right.
+//! grants ([`only_others_count`]) are right. The x [`HOLDS`] reads what keeps the world loaded and
+//! cancels the event when `y` plugins of the answer have a name.
 
 #![forbid(unsafe_code)]
 
 use soulshale_plugin::abi::commands::permission_flag::WITHOUT_OWN_GRANTS;
 use soulshale_plugin::prelude::*;
 use soulshale_plugin::slots::Permission;
-use soulshale_plugin::{raw, scheduler};
+use soulshale_plugin::{HeldChunks, raw, scheduler};
 // Only the WebAssembly plugin needs this: the plugin API inside the component.
 #[cfg(target_arch = "wasm32")]
 use soulshale_wasm_guest as _;
@@ -20,6 +21,8 @@ use soulshale_wasm_guest as _;
 const TASK: i32 = 4;
 /// The x that grants a node of its own.
 const GRANT: i32 = 5;
+/// The x that reads what keeps the world loaded.
+const HOLDS: i32 = 6;
 
 struct Worlds;
 
@@ -40,6 +43,12 @@ fn act(ctx: &Ctx<'_>, world: WorldHandle, at: BlockPos) -> bool {
     let block = BlockPos { y: 0, z: 0, ..at };
     if at.x == GRANT {
         return only_others_count().unwrap_or(false);
+    }
+    if at.x == HOLDS {
+        let named = |h: &HeldChunks| h.plugin.is_some();
+        let holds = ctx.world(world).chunk_holds();
+        return holds
+            .is_ok_and(|h| i32::try_from(h.iter().filter(|h| named(h)).count()) == Ok(at.y));
     }
     if at.x == TASK {
         let _ = scheduler::run_on(Owner::Background, 0, |ctx| {

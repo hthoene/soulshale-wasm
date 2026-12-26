@@ -23,6 +23,8 @@ fn a_plugin_reads_and_changes_fields_added_later() {
     common::start();
     login(event::PLAYER_LOGIN, false);
     common::join(global());
+    common::connection_close(false);
+    common::connection_close(true);
     let death = common::player_death();
     let dropped = common::block_drop();
     let grown = common::growth_blocks();
@@ -42,6 +44,9 @@ fn a_plugin_reads_and_changes_fields_added_later() {
             "login sent.example.org:25565 Ok(\"sent.example.org:25565\")".to_owned(),
             // In a handler of another record: never the login before.
             format!("join {refused}"),
+            // It reads whether the player joined, so it hears of a login that broke off too.
+            "close false".to_owned(),
+            "close true".to_owned(),
             "death 3 true".to_owned(),
             "drop 2".to_owned(),
             "growth 3 \"minecraft:oak\"".to_owned(),

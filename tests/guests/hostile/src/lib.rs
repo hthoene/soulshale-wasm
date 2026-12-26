@@ -82,6 +82,11 @@ fn powers(load: &mut Load<Hostile>) -> Result<()> {
         "upgrade-chunk {}",
         status(raw::data::upgrade_chunk("minecraft:overworld", 0, b"x"))
     ));
+    let world = soulshale_plugin::NewWorld::new("lands").generator("plugin:other");
+    let takes = world.replace_generator("server");
+    for (what, world) in [("new", world.only_new()), ("take-over", takes)] {
+        report(&format!("world {what} {}", status(world.create())));
+    }
     report(&format!(
         "attribute-max {}",
         status(raw::data::set_attribute_max(1, 2048.0))
@@ -325,6 +330,42 @@ fn disk() {
     report(&format!("files {}", made.count()));
 }
 
+/// Asks which capabilities it has, and uses one it may not have.
+fn optional(load: &mut Load<Hostile>) -> Result<()> {
+    let ask = |capability: &str| {
+        let has = soulshale_wasm_guest::granted(capability);
+        report(&format!("{capability} {has}"));
+    };
+    for capability in ["commands.watch", "commands.run", "storage", "no.such", ""] {
+        ask(capability);
+    }
+    load.on::<event::PlayerCommand>().handle(|_, _, e| {
+        report(&format!("typed {}", e.text()));
+        Ok(())
+    })?;
+    load.command(Command::literal("ask").executes(move |_, _, _| {
+        ask("plugins.call.shop");
+        Ok(1)
+    }))
+}
+
+/// Reports what it gets of the console: its lines, and whether a command was typed there.
+fn console(load: &mut Load<Hostile>) -> Result<()> {
+    load.on::<event::ServerLog>().handle(|_, _, e| {
+        let texts: Vec<&str> = e.lines().map(|l| l.text()).collect();
+        report(&format!("lines {texts:?} dropped {}", e.dropped()));
+        Ok(())
+    })?;
+    load.on::<event::ServerCommand>().handle(|_, _, e| {
+        report(&format!("event {:?}", e.attended()));
+        Ok(())
+    })?;
+    load.command(Command::literal("who").executes(|_, _, inv| {
+        report(&format!("command {:?}", inv.attended()));
+        Ok(1)
+    }))
+}
+
 /// Uses fields the server added to its records after their release, as a native plugin does and
 /// through their own functions.
 fn later(load: &mut Load<Hostile>) -> Result<()> {
@@ -362,6 +403,11 @@ fn later(load: &mut Load<Hostile>) -> Result<()> {
         report(&format!("join {:?}", host()));
         Ok(())
     })?;
+    load.on::<event::PlayerConnectionClose>()
+        .handle(|_, _, e| {
+            report(&format!("close {}", e.joined()));
+            Ok(())
+        })?;
     load.on::<event::PlayerDeath>().handle(|_, _, e| {
         let drops: Vec<u64> = e.drops().iter().map(|d| d.handle()).collect();
         let again = later_fields::player_death_event_drops().map_err(|e| e.code);
@@ -408,6 +454,99 @@ fn later(load: &mut Load<Hostile>) -> Result<()> {
     unsafe { raw::slots::density_function(&spec) }
 }
 
+/// Reads the folder of another plugin and tries to get out of it and to change it.
+fn folders(load: &mut Load<Hostile>) -> Result<()> {
+    use std::fs::{self, File, OpenOptions};
+    const CONFIG: &str = "/plugins/Guard/config.yml";
+    let read = || {
+        for path in [
+            CONFIG,
+            "/plugins/Guard/sub/deep.yml",
+            "/plugins/Guard/inside",
+            "/plugins/Guard/out",
+            "/plugins/Guard/out-absolute",
+            "/plugins/Guard/out-folder/permissions.toml",
+            "/plugins/Guard/late",
+            "/plugins/Guard/pipe",
+            "/plugins/Guard/to-pipe",
+            "/plugins/Guard/socket",
+            "/plugins/Guard/config.yml/",
+            "/plugins/Guard/sub/../loop/config.yml",
+            "/plugins/Guard/permissions.toml",
+            "/plugins/Guard/../wasm/permissions.toml",
+            "/plugins/Guard/sub/../../wasm/permissions.toml",
+            "/plugins/Guard/../Other/config.yml",
+            "/plugins/guard/config.yml",
+            "/plugins/Other/config.yml",
+            "/plugins/wasm/permissions.toml",
+        ] {
+            let text = fs::read_to_string(path).map_err(|_| ());
+            report(&format!("read {path} {text:?}"));
+        }
+    };
+    read();
+    let list = |path: &str| fs::read_dir(path).map_or(0, Iterator::count);
+    report(&format!("list {}", list("/plugins/Guard/sub")));
+    report(&format!("parent {}", list("/plugins/Guard/..")));
+    // Every way to change something there, to bring something in and to get a second name of a file
+    // where it could be changed.
+    fs::write("/data/mine", "mine").unwrap();
+    let open = |options: &mut OpenOptions, path: &str| options.open(path).is_ok();
+    let new = "/plugins/Guard/new";
+    let past = std::time::SystemTime::UNIX_EPOCH;
+    for (what, done) in [
+        ("write", fs::write(CONFIG, "x").is_ok()),
+        ("open", open(OpenOptions::new().write(true), CONFIG)),
+        (
+            "both",
+            open(OpenOptions::new().read(true).write(true), CONFIG),
+        ),
+        ("append", open(OpenOptions::new().append(true), CONFIG)),
+        (
+            "truncate",
+            open(OpenOptions::new().write(true).truncate(true), CONFIG),
+        ),
+        ("create", File::create(new).is_ok()),
+        ("create-new", File::create_new(new).is_ok()),
+        (
+            "size",
+            File::open(CONFIG).is_ok_and(|f| f.set_len(0).is_ok()),
+        ),
+        (
+            "handle",
+            File::open(CONFIG).is_ok_and(|mut f| f.write_all(b"x").is_ok()),
+        ),
+        (
+            "times",
+            File::open(CONFIG).is_ok_and(|f| f.set_modified(past).is_ok()),
+        ),
+        ("folder", fs::create_dir(new).is_ok()),
+        ("remove", fs::remove_file(CONFIG).is_ok()),
+        (
+            "remove-folder",
+            fs::remove_dir("/plugins/Guard/empty").is_ok(),
+        ),
+        (
+            "remove-all",
+            fs::remove_dir_all("/plugins/Guard/sub").is_ok(),
+        ),
+        ("rename", fs::rename(CONFIG, new).is_ok()),
+        ("move-out", fs::rename(CONFIG, "/data/stolen").is_ok()),
+        ("move-in", fs::rename("/data/mine", new).is_ok()),
+        ("link-out", fs::hard_link(CONFIG, "/data/second").is_ok()),
+        ("link-in", fs::hard_link("/data/mine", new).is_ok()),
+        ("symlink", link("config.yml", new)),
+    ] {
+        report(&format!("{what} {done}"));
+    }
+    report(&format!("copy {}", fs::copy(CONFIG, "/data/copy").is_ok()));
+    load.command(Command::literal("again").executes(move |_, _, _| {
+        report("again");
+        read();
+        Ok(1)
+    }))
+}
+
 /// Data of a callback that tells when it is freed.
 struct Freed;
 
@@ -440,10 +579,41 @@ fn busy(name: &str, crashes: bool) -> Command<Hostile> {
     })
 }
 
+/// An economy nobody has money in.
+struct Broke;
+
+impl soulshale_plugin::services::EconomyProvider for Broke {
+    fn name(&self) -> String {
+        "broke".to_owned()
+    }
+    fn currency_name(&self, _: &str, _: bool) -> String {
+        "coin".to_owned()
+    }
+    fn format(&self, _: &str, amount: f64) -> String {
+        amount.to_string()
+    }
+    fn has_account(&self, _: Uuid) -> bool {
+        true
+    }
+    fn create_account(&self, _: Uuid) -> Result<()> {
+        Ok(())
+    }
+    fn balance(&self, _: Uuid, _: &str) -> Result<f64> {
+        Ok(0.0)
+    }
+    fn deposit(&self, _: Uuid, _: &str, _: f64) -> Result<soulshale_plugin::services::Outcome> {
+        report("deposit ran");
+        Ok(soulshale_plugin::services::Outcome::done(0.0))
+    }
+    fn withdraw(&self, _: Uuid, _: &str, _: f64) -> Result<soulshale_plugin::services::Outcome> {
+        Ok(soulshale_plugin::services::Outcome::done(0.0))
+    }
+}
+
 /// Calls that come back to the plugin while it runs.
 fn answers(load: &mut Load<Hostile>) -> Result<()> {
     use soulshale_plugin::services::{
-        ServicePriority, register_placeholders, resolve_placeholders,
+        Economy, ServicePriority, register_economy, register_placeholders, resolve_placeholders,
     };
     register_placeholders("own", ServicePriority::Normal, |player, params| {
         (params == "who").then(|| player.map_or("nobody".to_owned(), |p| p.to_u128().to_string()))
@@ -460,8 +630,11 @@ fn answers(load: &mut Load<Hostile>) -> Result<()> {
             .world(world)
             .run_command(soulshale_plugin::Sender::Player(player), "inner")?;
         report(&format!("inner {} {}", ran.known, ran.successes));
+        let paid = Economy::deposit(player, "", 1.0);
+        report(&format!("pay {:?}", paid.map_err(|e| e.code())));
         Ok(1)
     }))?;
+    register_economy(ServicePriority::Normal, Broke)?;
     load.command(Command::literal("inner").executes(|_, _, _| {
         report("inner ran");
         Ok(1)
@@ -511,6 +684,8 @@ impl Plugin for Hostile {
             }
             "powers" => powers(load)?,
             "packets" => packets()?,
+            "optional" => optional(load)?,
+            "console" => console(load)?,
             "later" => later(load)?,
             "answers" => answers(load)?,
             "busy" => load.command(busy("busy", false))?,
@@ -520,6 +695,7 @@ impl Plugin for Hostile {
                 Ok(1)
             }))?,
             "disk" => disk(),
+            "folders" => folders(load)?,
             "forms" => {
                 let sent = raw::bedrock::send_form(Uuid::from_u128(7), "{}");
                 report(&format!("sent {}", sent.unwrap_or_default()));
@@ -558,6 +734,34 @@ impl Plugin for Hostile {
                 report("join");
                 Ok(())
             })?;
+            load.on::<event::PlayerConfigure>().handle(|_, _, _| {
+                report("configure");
+                Ok(())
+            })?;
+        }
+        if mode == "arrivals" {
+            load.on::<event::EntityWorldChange>()
+                .handle(|_, _, _| Ok(()))?;
+        }
+        if mode == "backlog" {
+            load.on::<event::PlayerChat>().handle(|_, _, e| {
+                report(&format!("chat {}", e.text()));
+                Ok(())
+            })?;
+            load.on::<event::PlayerJoin>().handle(|_, _, e| {
+                e.set_message(&soulshale_plugin::Text::plain("too late"));
+                report(&format!("join {}", e.name()));
+                Ok(())
+            })?;
+            load.on::<event::PlayerLevelChange>().handle(|_, _, e| {
+                report(&format!("level {}", e.new_level()));
+                assert!(e.new_level() != 13, "a handler that crashes");
+                Ok(())
+            })?;
+            load.on::<event::PermissionsChanged>().handle(|_, _, e| {
+                report(&format!("nodes {}", e.nodes().join(" ")));
+                Ok(())
+            })?;
         }
         if mode == "ends" {
             load.on::<event::PlayerChat>().handle(|_, _, e| {
@@ -592,6 +796,10 @@ impl Plugin for Hostile {
                 e.refuse_block();
                 Ok(())
             })?;
+        }
+        if mode == "event-trap" {
+            load.on::<event::GameplayAction>()
+                .handle(|_, _, _| Ok(()))?;
         }
         if mode == "event" || mode == "event-trap" || mode == "slow" {
             load.on::<event::PlayerChat>().handle(|this, _ctx, e| {
@@ -709,6 +917,20 @@ impl Plugin for Hostile {
                 })?;
                 scheduler::every(Owner::Global, 0, 1, |_| {
                     report("tick");
+                    Ok(())
+                })?;
+            }
+            "backlog" | "arrivals" => {
+                scheduler::every(Owner::Background, 0, 1, |_| {
+                    report("waits");
+                    while !std::path::Path::new("/data/go").exists() {
+                        std::thread::sleep(std::time::Duration::from_millis(5));
+                    }
+                    report("woke");
+                    Ok(())
+                })?;
+                scheduler::every(Owner::Global, 0, 40, |_| {
+                    report("seldom");
                     Ok(())
                 })?;
             }

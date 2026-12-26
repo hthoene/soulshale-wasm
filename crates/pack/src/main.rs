@@ -131,24 +131,48 @@ fn seal(
     mut m: Manifest,
     files: &[(String, Vec<u8>)],
 ) -> Result<(Vec<u8>, Manifest), String> {
+    if let Some(why) = m
+        .permissions
+        .iter()
+        .chain(m.optional_permissions.keys())
+        .find_map(|c| manifest::no_folder(c))
+    {
+        return Err(why);
+    }
     let component = manifest::read(bytes)?;
     m.api = manifest::api(&component.imports);
     if m.permissions.is_empty() {
         m.permissions = manifest::safe_capabilities(&m.api);
+        m.permissions
+            .retain(|p| !m.optional_permissions.contains_key(p));
     }
-    let unknown: Vec<&String> = m
+    let unknown = |list: Vec<&String>, key: &str| {
+        let unknown: Vec<&str> = list
+            .into_iter()
+            .map(String::as_str)
+            .filter(|p| !manifest::known(p))
+            .collect();
+        if unknown.is_empty() {
+            return Ok(());
+        }
+        Err(format!(
+            "unknown capabilities in `{key}`: {}",
+            unknown.join(", ")
+        ))
+    };
+    unknown(m.permissions.iter().collect(), "permissions")?;
+    unknown(
+        m.optional_permissions.keys().collect(),
+        "optional-permissions",
+    )?;
+    if let Some(both) = m
         .permissions
         .iter()
-        .filter(|p| !manifest::known(p))
-        .collect();
-    if !unknown.is_empty() {
+        .find(|p| m.optional_permissions.contains_key(*p))
+    {
         return Err(format!(
-            "unknown capabilities in `permissions`: {}",
-            unknown
-                .iter()
-                .map(|s| s.as_str())
-                .collect::<Vec<_>>()
-                .join(", ")
+            "`permissions` and `optional-permissions` both name {both}: the plugin does not load \
+             without the first ones, so name it only where it belongs"
         ));
     }
     Ok((manifest::write_with(bytes, &m, Some(files))?, m))
@@ -178,7 +202,17 @@ fn show_dangerous(m: &Manifest) -> String {
         if out.is_empty() {
             out += "  dangerous capabilities (the operator must grant them in plugins/wasm/permissions.toml):\n";
         }
-        out += &format!("    {d}: {}\n", manifest::functions_of(d).join(", "));
+        let what = manifest::warning(d).unwrap_or_else(|| manifest::functions_of(d).join(", "));
+        out += &format!("    {d}: {what}\n");
+    }
+    if !m.optional_permissions.is_empty() {
+        out += "  optional capabilities (the plugin loads without them):\n";
+    }
+    for (capability, reason) in &m.optional_permissions {
+        out += &format!("    {capability}: {reason}\n");
+        if let Some(what) = manifest::warning(capability) {
+            out += &format!("      {what}\n");
+        }
     }
     out
 }

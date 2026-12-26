@@ -60,6 +60,24 @@ const MISSING: &[Missing] = &[
         names: &["commands::answer", "hold_answer", "release_answer"],
     },
     Missing {
+        what: "running commands for programs",
+        names: &[
+            "NewProgram",
+            "open_sender",
+            "close_sender",
+            "sender_has_permission",
+        ],
+    },
+    Missing {
+        what: "turning plugins on and off and loading them",
+        names: &[
+            "plugins::set_enabled",
+            "plugins::load",
+            "set_plugin_enabled",
+            "load_plugin",
+        ],
+    },
+    Missing {
         what: "threads of its own (use soulshale_plugin::scheduler)",
         names: &[
             "thread::spawn",

@@ -57,6 +57,7 @@ soulshale.interop: answer apis call call_later find must_not_wait offer withdraw
 soulshale.inventories: anvil anvil_text broadcast_changes change_slot close_menu container_slot
 soulshale.inventories: container_version create_container give give_outcome holder_max_stack holder_size
 soulshale.inventories: menu_cursor menu_data menu_offers menu_recipe menu_slot merchant move_slot
+soulshale.inventories: open_menu_type
 soulshale.inventories: offers player_stamps release_container roll_loot rolled_slot_contents set_anvil set_container_slot
 soulshale.inventories: set_container_max_stack set_holder_max_stack set_menu_cursor set_menu_data set_menu_slot
 soulshale.inventories: set_menu_title set_offers set_slot set_slot_contents set_slots slot
@@ -78,7 +79,8 @@ soulshale.players: compass_target delete_chat display_name find find_known hidde
 soulshale.players: item_use_hand known list_name load_data lookup_profile move_now move_to name
 soulshale.players: online open_book open_merchant open_sign play_sound play_times
 soulshale.players: pop_resource_pack position positions profile_properties push_resource_pack
-soulshale.players: records refresh request_respawn reset_compass_target resend_inventory save_live send_action_bar
+soulshale.players: records refresh request_respawn reset_compass_target resend_inventory save_live save_soon
+soulshale.players: send_action_bar
 soulshale.players: send_block_changes send_chat send_equipment send_message send_sign send_title
 soulshale.players: sent_chunks set_advancement set_compass_target set_cooldown set_display_name set_entity_hidden
 soulshale.players: set_list_name set_list_order set_statistic set_tab_list show_dialog
@@ -96,8 +98,9 @@ soulshale.server: resources respawn_world save_players save_players_now
 soulshale.server: set_motd set_pause_allowed set_pause_when_empty set_respawn_world
 soulshale.server: spawn_protection stats tick_state tick_times tick_window
 soulshale.server: update_resources uptime utc_offset version whitelist_enforced
-soulshale.services: economy_balance economy_change economy_create_account economy_digits
-soulshale.services: economy_has_account economy_text economy_unregister
+soulshale.services: economy_balance economy_change economy_change_once economy_create_account
+soulshale.services: economy_digits economy_has_account economy_payment economy_text
+soulshale.services: economy_unregister
 soulshale.services: groups_changed groups_list groups_listen groups_unregister
 soulshale.services: groups_value may may_area placeholder_register placeholder_resolve
 soulshale.services: placeholder_unregister placeholder_value
@@ -110,12 +113,13 @@ soulshale.trim: scan_region undo_files world
 soulshale.worlds: bonus_chest border box_check clock collide_move collision_boxes dragon_fight
 soulshale.worlds: dragon_fight_act explode find game_event game_rule game_time info
 soulshale.worlds: lightning_target list locate_biome locate_structure particles place_feature
-soulshale.worlds: plan_feature play_sound plugin_data poi prop raytrace respawn_position save_now
-soulshale.worlds: set_border set_clock set_game_rule set_plugin_data set_prop
+soulshale.worlds: plan_feature play_sound plugin_data poi prop raytrace respawn_position
+soulshale.worlds: respawn_position_loaded save_now set_border set_clock set_game_rule
+soulshale.worlds: set_plugin_data set_prop
 soulshale.worlds: set_simulation_distance set_spawn set_spawn_flags set_spawn_limit
 soulshale.worlds: set_ticks_per_spawn set_time set_view_distance set_weather simulation_distance
 soulshale.worlds: sky_darken spawn spawn_flags spawn_limit strike_lightning structure_at
-soulshale.worlds: tick_time_left ticks_per_spawn time view_distance weather
+soulshale.worlds: tick_time tick_time_left ticks_per_spawn time view_distance weather
 events: AdvancementEvent.message_out BlockBreakBlockEvent.drops_out BlockDropEvent.drops_out
 events: BrewEvent.results_out CommandMessageEvent.message_out DispenseEntityEvent.drops_out EditBookEvent.book_out
 events: EntityDropsEvent.drops_out EntityDyingEvent.drops_out GameRuleEvent.value_out
@@ -155,3 +159,20 @@ later: TntPrimeEvent.cube TntPrimeEvent.direct TntPrimeEvent.fuse
 later: TransformEvent.lightning TransformEvent.thrower
 later: PlayerBlockEvent.spawn_cleared PlayerDeathEvent.screen_message SignChangeEvent.lines_json
 later: VehicleDamageEvent.direct VehicleSteerEvent.placed VehicleSteerEvent.teleport WorldInfo.uid
+soulshale.blocks: set_box_as
+soulshale.chunks: capture_share holds on_disk_since save_from_first_change save_mark
+soulshale.commands: sender_name
+soulshale.entities: close_unloaded move_to open_unloaded
+soulshale.players: clear_respawn_point locale respawn_point set_respawn_point
+soulshale.server: pause_when_empty planned_restart report show_on_console
+soulshale.translations: find plain vanilla
+later: AccessEntry.created AccessEntry.expires AccessEntry.source BackupEvent.reason
+later: DifficultyEvent.program GameRuleEvent.program Recipe.incomplete WorldCreate.generator_settings
+later: PlayerTextEvent.salt PlayerTextEvent.signature PlayerTextEvent.timestamp
+later: Sender.typed ServerCommandEvent.typed
+later: ConnectionCloseEvent.joined HttpEvent.flags
+# Read only with the flag REPLACE_GENERATOR, which needs `worlds.generator` (GUARDED).
+later: WorldCreate.replaces
+# Neither gives power: a dropper keeps no second item, and a plugin can already cancel a message
+# and send its text itself, which the log does not show either.
+later: ItemMoveEvent.takes_own PlayerTextEvent.unlogged

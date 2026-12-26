@@ -23,15 +23,15 @@ use soulshale_abi::commands::{
     CommandArg, CommandInvocation, CommandNode, CommandResult, CommandSpec, Sender,
 };
 use soulshale_abi::events::{
-    BlockDropEvent, FormResponseEvent, GrowthBlocksEvent, LoginEvent, PlayerConfigureEvent,
-    PlayerDeathEvent, PlayerJoinEvent, PlayerTextEvent, ResourcePacksOut, ServerCommandEvent,
-    SubscribeSpec, event,
+    BlockDropEvent, ConnectionCloseEvent, FormResponseEvent, GrowthBlocksEvent, LoginEvent,
+    PlayerConfigureEvent, PlayerDeathEvent, PlayerJoinEvent, PlayerTextEvent, ResourcePacksOut,
+    ServerCommandEvent, SubscribeSpec, event,
 };
-use soulshale_abi::hosting::{ChildPlugin, Hosting, child_state};
+use soulshale_abi::hosting::{ChildPlugin, Hosting, JoinGate, JoinGateFn, child_state};
 use soulshale_abi::lifecycle::Lifecycle;
 use soulshale_abi::players::ClientInfo;
 use soulshale_abi::scheduler::{Scheduler, TaskSpec};
-use soulshale_abi::services::{PlaceholderSpec, Services};
+use soulshale_abi::services::{EconomyResult, EconomySpec, PlaceholderSpec, Services};
 use soulshale_abi::slots::{DensityCreateFn, DensityFunctionSpec, DensityInstance, GenWorld};
 use soulshale_abi::worlds::{WorldInfo, world_flag};
 use soulshale_abi::{
@@ -151,10 +151,29 @@ pub struct Host {
     pub lack: Option<(&'static str, u16)>,
     /// The placeholder providers.
     pub placeholders: Vec<Provider>,
+    /// The economy provider.
+    pub economy: Option<Bank>,
     /// The worlds that are unloaded: index and generation.
     pub unloaded: Vec<(u32, u32)>,
     /// Runs once, when the layer next says that a child is disabled.
     pub on_disabled: Option<Box<dyn FnOnce() + Send>>,
+    /// The children's join gates.
+    pub gates: Vec<(PluginId, Gate)>,
+}
+
+/// A join gate, with the address of its data.
+#[derive(Clone, Copy)]
+pub struct Gate {
+    ready: JoinGateFn,
+    drop: Option<DropFn>,
+    user: usize,
+}
+
+/// Whether the child `id` lets a player join now; none without a join gate.
+pub fn lets_join(id: PluginId) -> Option<bool> {
+    let gate = host().gates.iter().find(|(c, _)| *c == id)?.1;
+    // SAFETY: the gate's own function and data, dropped with the child.
+    Some(unsafe { (gate.ready)(gate.user as *mut c_void) } != 0)
 }
 
 /// A placeholder provider.
@@ -474,6 +493,20 @@ unsafe extern "C" fn remove_child(_plugin: PluginId, child: PluginId) -> Status 
         h.subs.retain(|s| s.plugin != child);
         (tasks, subs)
     };
+    let gate = {
+        let mut h = host();
+        let at = h.gates.iter().position(|(c, _)| *c == child);
+        at.map(|at| h.gates.swap_remove(at).1)
+    };
+    if let Some(Gate {
+        drop: Some(d),
+        user,
+        ..
+    }) = gate
+    {
+        // SAFETY: the gate's own drop function and data.
+        unsafe { d(user as *mut c_void) };
+    }
     // As at an unload: queued tasks never run; their data and the handlers' are dropped.
     for t in tasks {
         if let Some(d) = t.spec.drop {
@@ -502,7 +535,26 @@ unsafe extern "C" fn set_child_state(_plugin: PluginId, child: PluginId, state: 
     status::OK
 }
 
+unsafe extern "C" fn set_join_gate(
+    _plugin: PluginId,
+    child: PluginId,
+    gate: *const JoinGate,
+) -> Status {
+    // SAFETY: the layer's record.
+    let gate = unsafe { &*gate };
+    let gate = Gate {
+        ready: gate.ready,
+        drop: gate.drop,
+        user: gate.user as usize,
+    };
+    let mut h = host();
+    assert!(!h.gates.iter().any(|(c, _)| *c == child), "one gate each");
+    h.gates.push((child, gate));
+    status::OK
+}
+
 static HOSTING: Hosting = Hosting {
+    set_join_gate,
     add_child,
     remove_child,
     set_child_state,
@@ -696,6 +748,29 @@ static EVENTS: soulshale_abi::events::Events = soulshale_abi::events::Events {
     ..fake::f_events::TABLE
 };
 
+/// Fires the event `record` starts to the handlers of `plugin`, as the server does.
+pub fn fire_to<E>(plugin: PluginId, ctx: Ctx, record: &mut E) {
+    let header: *mut EventHeader = core::ptr::from_mut(record).cast();
+    // SAFETY: every event record starts with its header.
+    let kind = unsafe { (*header).kind };
+    let of = |s: &&Sub| s.plugin == plugin && s.spec.kind == kind;
+    let subs: Vec<Sub> = host().subs.iter().filter(of).copied().collect();
+    for s in subs {
+        // SAFETY: the handler's own function and data; the record lives for the call.
+        let _ = unsafe { (s.spec.run)(s.spec.user, ctx, header) };
+    }
+}
+
+/// Removes the handlers `plugin` has for events of `kind`, as when the plugin removes them.
+pub fn remove_handlers(plugin: PluginId, kind: u32) {
+    let of = |s: &&Sub| s.plugin == plugin && s.spec.kind == kind;
+    let subs: Vec<u64> = host().subs.iter().filter(of).map(|s| s.id).collect();
+    for id in subs {
+        // SAFETY: a handler of this plugin.
+        let _ = unsafe { unsubscribe(plugin, id) };
+    }
+}
+
 /// Fires a chat message to every chat handler (of plugins that are not removed or
 /// disabled); answers, after each handler, its plugin and whether the event was cancelled.
 pub fn chat(ctx: Ctx, message: &str) -> Vec<(PluginId, bool)> {
@@ -734,6 +809,10 @@ pub fn chat_to(only: Option<PluginId>, ctx: Ctx, message: &str) -> Vec<(PluginId
             len: 0,
         },
         renderer_out: core::ptr::null(),
+        signature: Bytes::new(&[]),
+        timestamp: 0,
+        salt: 0,
+        unlogged: 0,
     };
     let mut after = Vec::new();
     for (s, _in_call) in subs {
@@ -759,6 +838,17 @@ pub fn click(refused: u64) -> u64 {
     e.refused = refused;
     fire((&raw mut e).cast());
     e.refused
+}
+
+/// Fires `GAMEPLAY_ACTION` with an action: whether a handler left it cancelled.
+pub fn gameplay_action(action: u32) -> bool {
+    // SAFETY: a record of numbers and handles, for which zero is a value.
+    let mut e: soulshale_abi::events::ActionEvent = unsafe { core::mem::zeroed() };
+    e.header.size = soulshale_abi::size_of::<soulshale_abi::events::ActionEvent>();
+    e.header.kind = event::GAMEPLAY_ACTION;
+    e.action = action;
+    fire((&raw mut e).cast());
+    e.header.cancelled != 0
 }
 
 /// Calls every handler of the event's kind with it.
@@ -813,9 +903,41 @@ pub fn player_command(line: &str) -> Option<String> {
             len: 0,
         },
         renderer_out: core::ptr::null(),
+        signature: Bytes::new(&[]),
+        timestamp: 0,
+        salt: 0,
+        unlogged: 0,
     };
     fire(&raw mut e.header);
     new
+}
+
+/// The console got `lines` (flags and text) and `dropped` more that did not fit.
+#[allow(dead_code, reason = "not every test binary uses it")]
+pub fn console_lines(lines: &[(u32, &str)], dropped: u32) {
+    use soulshale_abi::events::{LogLine, ServerLogEvent};
+    let lines: Vec<LogLine> = (1..)
+        .zip(lines)
+        .map(|(seq, (flags, text))| LogLine {
+            size: soulshale_abi::size_of::<LogLine>(),
+            level: soulshale_abi::log_level::INFO,
+            flags: *flags,
+            time: 0,
+            seq,
+            plugin: Str::EMPTY,
+            text: Str::new(text),
+        })
+        .collect();
+    let mut e = ServerLogEvent {
+        header: EventHeader {
+            size: soulshale_abi::size_of::<ServerLogEvent>(),
+            kind: event::SERVER_LOG,
+            cancelled: 0,
+        },
+        lines: Items::new(&lines),
+        dropped,
+    };
+    fire(&raw mut e.header);
 }
 
 /// Somebody types the command `line` in the console: whether a handler cancelled it.
@@ -833,6 +955,7 @@ pub fn server_command(line: &str) -> bool {
         sender: 0,
         address: Str::EMPTY,
         answer: 0,
+        typed: soulshale_abi::commands::typed::YES,
     };
     fire(&raw mut e.header);
     e.header.cancelled != 0
@@ -888,6 +1011,23 @@ pub fn login(kind: u32, refused: bool) -> Login {
     fire(&raw mut e.header);
     let refused = e.header.cancelled != 0;
     (refused, message, profile)
+}
+
+/// The end of a connection of the player Alex, who `joined` with it or not.
+#[allow(dead_code, reason = "not every test binary uses it")]
+pub fn connection_close(joined: bool) {
+    let mut e = ConnectionCloseEvent {
+        header: EventHeader {
+            size: soulshale_abi::size_of::<ConnectionCloseEvent>(),
+            kind: event::PLAYER_CONNECTION_CLOSE,
+            cancelled: 0,
+        },
+        player: Uuid::from_u128(7),
+        name: Str::new("Alex"),
+        address: Str::new("127.0.0.1"),
+        joined: u32::from(joined),
+    };
+    fire(&raw mut e.header);
 }
 
 /// The resource packs the handlers of `PLAYER_CONFIGURE` offer the player Alex: their URLs.
@@ -1119,7 +1259,40 @@ pub fn placeholder(player: Option<Uuid>, text: &str) -> (Status, Option<String>)
     (code, value)
 }
 
+/// An economy provider.
+#[derive(Clone, Copy)]
+pub struct Bank(EconomySpec);
+
+// SAFETY: its functions may run on every thread.
+unsafe impl Send for Bank {}
+
+/// Keeps the last economy provider.
+unsafe extern "C" fn economy_register(_: PluginId, spec: *const EconomySpec) -> Status {
+    // SAFETY: the caller's record.
+    host().economy = Some(Bank(unsafe { *spec }));
+    status::OK
+}
+
+/// Asks the provider, whose answer is the call's.
+unsafe extern "C" fn economy_change(
+    _: PluginId,
+    kind: u32,
+    account: Uuid,
+    other: Uuid,
+    currency: Str,
+    amount: f64,
+    out: *mut EconomyResult,
+) -> Status {
+    let Some(Bank(spec)) = host().economy else {
+        return status::NOT_FOUND;
+    };
+    // SAFETY: the provider's own function and data, and the caller's values.
+    unsafe { (spec.change)(spec.user, kind, account, other, currency, amount, out) }
+}
+
 static SERVICES: Services = Services {
+    economy_register,
+    economy_change,
     placeholder_register,
     placeholder_resolve,
     ..fake::f_services::TABLE
@@ -1465,6 +1638,20 @@ pub fn wasm_command(command: u32, args: &[(&str, &str)]) -> i32 {
 /// Runs the command numbered `command` of the first command tree `plugin` added, as a player
 /// (its replies land in `messages`), and answers its result.
 pub fn run_command(plugin: PluginId, command: u32, line: &str, args: &[(&str, &str)]) -> i32 {
+    let size = soulshale_abi::size_of::<Sender>();
+    let player = soulshale_abi::commands::sender::PLAYER;
+    let no = soulshale_abi::commands::typed::NO;
+    run_command_as((size, player, no), plugin, command, line, args)
+}
+
+/// [`run_command`] for a sender's record with this size, kind and `typed`.
+pub fn run_command_as(
+    (size, kind, typed): (u32, u32, u32),
+    plugin: PluginId,
+    command: u32,
+    line: &str,
+    args: &[(&str, &str)],
+) -> i32 {
     let cmd = host()
         .commands
         .iter()
@@ -1472,8 +1659,8 @@ pub fn run_command(plugin: PluginId, command: u32, line: &str, args: &[(&str, &s
         .cloned()
         .expect("the plugin added a command");
     let sender = Sender {
-        size: soulshale_abi::size_of::<Sender>(),
-        kind: soulshale_abi::commands::sender::PLAYER,
+        size,
+        kind,
         entity: Uuid::from_u128(7),
         world: WorldHandle {
             index: 0,
@@ -1485,6 +1672,7 @@ pub fn run_command(plugin: PluginId, command: u32, line: &str, args: &[(&str, &s
             z: 0.0,
         },
         answer: 0,
+        typed,
     };
     execute(&cmd, global(), &raw const sender, command, line, args).1
 }
@@ -1558,6 +1746,7 @@ pub fn ask_suggestions(cmd: &Cmd, provider: u32, typed: &str) -> (Status, u32, b
             z: 0.0,
         },
         answer: 0,
+        typed: soulshale_abi::commands::typed::NO,
     };
     let (mut start, mut show_all) = (0u32, 0u32);
     let request = soulshale_abi::commands::SuggestRequest {

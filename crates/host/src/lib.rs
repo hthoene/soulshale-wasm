@@ -2,7 +2,7 @@
 //!
 //! A native plugin (id `wasm`) that runs plugins built as WebAssembly components, each in a
 //! sandbox of its own: it can call only the functions of the plugin ABI it was granted, it
-//! reaches only its own folder, a runaway loop or a crash stops only it, and the server keeps
+//! reaches only its own folder and those the operator lets it read, a runaway loop or a crash stops only it, and the server keeps
 //! running. Each guest is a child plugin of the layer (`soulshale.hosting` 2.1), so the host
 //! attributes its time, registrations and crashes to it as to a native plugin.
 //!
@@ -31,6 +31,7 @@ use soulshale_abi::{
 };
 use wasmtime::component::Linker;
 
+mod backlog;
 mod cache;
 mod clean;
 mod command;
@@ -44,8 +45,10 @@ mod function;
 mod guard;
 mod guest;
 mod handles;
+mod joins;
 mod logpipe;
 mod native;
+mod others;
 mod patience;
 mod perms;
 mod quota;
@@ -68,10 +71,11 @@ mod wait;
     reason = "generated from the ABI's definition"
 )]
 mod glue {
+    use crate::enter::Order;
     use crate::patience::Late;
     use crate::rt::{self, Convert, Cx, Entry, Fail};
     use crate::state::State;
-    use crate::{command, function, guard};
+    use crate::{backlog, command, function, guard};
     use wasmtime::component::{
         ComponentType, Instance, Lift, Linker, LinkerInstance, Lower, TypedFunc,
     };
@@ -102,7 +106,7 @@ pub enum Action {
 }
 
 /// Why a file did not load.
-enum NotLoaded {
+pub(crate) enum NotLoaded {
     /// An operator turned the plugin off; the text says how to turn it on.
     Off(String),
     Failed(String),
@@ -140,6 +144,8 @@ pub struct Layer {
     rights: Option<&'static Hosting>,
     /// The server knows rights for a single API; not before `soulshale.hosting` 1.6.
     api_rights: bool,
+    /// `soulshale.hosting` with the join gates; none on a server before 1.8.
+    pub(crate) gates: Option<&'static Hosting>,
     /// The server takes a child's wish for values per world; not before `soulshale.hosting` 1.7.
     asks_for_values: bool,
     scheduler: &'static Scheduler,
@@ -483,13 +489,31 @@ impl Layer {
         }
     }
 
-    /// Loads a guest file: checks its manifest and grants, compiles it, makes its child and
-    /// instance, and runs its `load` (and `enable` once the layer runs).
+    /// [`Self::load_guest`], noted for the server's list of plugins.
     fn load_file(
         &self,
         path: &Path,
         state: Option<Vec<u8>>,
         ctx: Ctx,
+    ) -> Result<Arc<Guest>, NotLoaded> {
+        let mut about = switch::About {
+            id: files::stem(path),
+            name: files::stem(path),
+            version: String::new(),
+        };
+        let result = self.load_guest(path, state, ctx, &mut about);
+        self.switches.loaded(path, about, result.as_ref().err());
+        result
+    }
+
+    /// Loads a guest file: checks its manifest and grants, compiles it, makes its child and
+    /// instance, and runs its `load` (and `enable` once the layer runs).
+    fn load_guest(
+        &self,
+        path: &Path,
+        state: Option<Vec<u8>>,
+        ctx: Ctx,
+        about: &mut switch::About,
     ) -> Result<Arc<Guest>, NotLoaded> {
         let bytes = self.read_file(path)?;
         let component = soulshale_wasm_manifest::read(&bytes)?;
@@ -515,6 +539,11 @@ impl Layer {
             }
         };
         soulshale_wasm_manifest::check_id(&manifest.id)?;
+        *about = switch::About {
+            id: manifest.id.clone(),
+            name: manifest.name.clone(),
+            version: manifest.version.clone(),
+        };
         if let Some(i) = imported.keys().find(|i| !manifest.api.contains_key(*i)) {
             return Err(format!(
                 "it imports {i}, which its manifest does not declare (pack it again)"
@@ -531,7 +560,8 @@ impl Layer {
         if self.guest(&manifest.id).is_some() {
             return Err(format!("the id `{}` is loaded already", manifest.id).into());
         }
-        let closed = guard::closed_kinds(&manifest.cancel_on_crash)?;
+        let closed = guard::closed(&manifest.cancel_on_crash)?;
+        let kept = guard::kept_kinds(&manifest.late_events)?;
         let sha256 = sha256_hex(&bytes);
         let ask = {
             let perms = self.perms.lock().unwrap_or_else(PoisonError::into_inner);
@@ -548,12 +578,26 @@ impl Layer {
         for note in notes {
             native::warn(&note);
         }
+        let unknown: Vec<String> = manifest
+            .optional_permissions
+            .keys()
+            .filter(|c| !soulshale_wasm_manifest::known(c))
+            .map(|c| format!("`{c}`"))
+            .collect();
+        if !unknown.is_empty() {
+            native::warn(&format!(
+                "{}: it runs without {}, which this layer does not know (built for a newer layer?)",
+                manifest.id,
+                unknown.join(", ")
+            ));
+        }
         let compiled = engine::compile(&bytes, &self.dir.join(".cache"))?;
         let engine = engine::engine()?;
         let mut linker = Linker::new(engine);
         wasmtime_wasi::p2::add_to_linker_sync(&mut linker).map_err(|e| format!("{e:#}"))?;
         wait::link(&mut linker).map_err(|e| format!("{e:#}"))?;
         folder::link(&mut linker).map_err(|e| format!("{e:#}"))?;
+        others::link(&mut linker).map_err(|e| format!("{e:#}"))?;
         let allow = |i: &str, f: &str| {
             soulshale_wasm_manifest::capability(i, f)
                 .is_some_and(|c| granted.iter().any(|g| g == c))
@@ -562,6 +606,8 @@ impl Layer {
         let pre = linker
             .instantiate_pre(&compiled)
             .map_err(|e| newer(&imported).unwrap_or_else(|| format!("{e:#}")))?;
+        let knows_unjoined =
+            engine::reads_field(&compiled, engine, "connection-close-event-joined");
         engine::guest_added()?;
         let guest = Arc::new(Guest::new(
             manifest,
@@ -572,6 +618,8 @@ impl Layer {
                 granted,
                 limits,
                 closed,
+                kept,
+                knows_unjoined,
             },
             &self.dir,
             pre,
@@ -759,6 +807,8 @@ impl Layer {
         if !guest.mark_stopped() {
             return None;
         }
+        // What it has still to hear comes before its last calls.
+        guest.end_backlog(self, ctx);
         let was = guest.status();
         let mut state = None;
         if matches!(
@@ -863,6 +913,7 @@ impl Layer {
         if self.wait_for_tasks(&old, || Action::Reload(id.map(str::to_owned), reply)) {
             return;
         }
+        self.switches.forget_gone();
         for (id, path) in targets {
             let old = stops(&id, path.as_ref());
             let state = old.as_ref().and_then(|g| {
@@ -872,6 +923,7 @@ impl Layer {
             });
             let Some(path) = path else {
                 reply.send(&command::text::removed(&id, old.is_some()));
+                self.switches.end(&id, false, Some("its file is gone"));
                 continue;
             };
             crashes::clear(&self.dir, &id);
@@ -889,14 +941,21 @@ impl Layer {
         ctx: Ctx,
         reply: command::Reply,
     ) {
-        match self.load_file(path, state, ctx) {
-            Ok(g) => reply.send(&command::text::started(&g)),
-            Err(NotLoaded::Off(why)) => reply.send(&command::text::failed(name, &why)),
+        let failed = match self.load_file(path, state, ctx) {
+            Ok(g) => {
+                reply.send(&command::text::started(&g));
+                None
+            }
+            Err(NotLoaded::Off(why)) => Some(why),
             Err(NotLoaded::Failed(e)) => {
                 native::error(&format!("{}: not loaded: {e}", path.display()));
-                reply.send(&command::text::failed(name, &e));
+                Some(e)
             }
+        };
+        if let Some(why) = &failed {
+            reply.send(&command::text::failed(name, why));
         }
+        self.switches.end(name, true, failed.as_deref());
     }
 
     /// Removes a crashed guest and lets it start again later. One whose events stay cancelled
@@ -1005,7 +1064,7 @@ unsafe extern "C" fn drop_restart(user: *mut core::ffi::c_void) {
 }
 
 /// A manifest whose texts are plain lines: they show up in the console and in `/plugins`.
-fn tidy(mut m: soulshale_wasm_manifest::Manifest) -> soulshale_wasm_manifest::Manifest {
+pub(crate) fn tidy(mut m: soulshale_wasm_manifest::Manifest) -> soulshale_wasm_manifest::Manifest {
     for text in [
         &mut m.name,
         &mut m.version,
@@ -1017,6 +1076,13 @@ fn tidy(mut m: soulshale_wasm_manifest::Manifest) -> soulshale_wasm_manifest::Ma
     for author in &mut m.authors {
         *author = clean::line(clean::cut(author, 256));
     }
+    m.optional_permissions = std::mem::take(&mut m.optional_permissions)
+        .into_iter()
+        .map(|(capability, reason)| {
+            let line = |text: &str| clean::line(clean::cut(text, 256));
+            (line(&capability), line(&reason))
+        })
+        .collect();
     m
 }
 
@@ -1199,7 +1265,9 @@ fn init(root: &'static HostRoot, plugin: PluginId) -> Result<&'static Layer, Str
     // SAFETY: as above.
     let api_rights = unsafe { native::interface::<Hosting>(root, plugin, "soulshale.hosting", 6) };
     // SAFETY: as above.
-    let newest = unsafe { native::interface::<Hosting>(root, plugin, "soulshale.hosting", 7) };
+    let values = unsafe { native::interface::<Hosting>(root, plugin, "soulshale.hosting", 7) };
+    // SAFETY: as above.
+    let gates = unsafe { native::interface::<Hosting>(root, plugin, "soulshale.hosting", 8) };
     // SAFETY: as above.
     let scheduler =
         unsafe { native::interface::<Scheduler>(root, plugin, "soulshale.scheduler", 0) }
@@ -1224,7 +1292,8 @@ fn init(root: &'static HostRoot, plugin: PluginId) -> Result<&'static Layer, Str
         locks,
         rights,
         api_rights: api_rights.is_some(),
-        asks_for_values: newest.is_some(),
+        asks_for_values: values.is_some(),
+        gates,
         scheduler,
         dir,
         domains: Domains::default(),

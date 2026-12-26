@@ -64,6 +64,85 @@ public final class Abi {
         public static final int ENTITY_EVENT = 7;
     }
 
+    /** The constants {@code area_feature_flag::…}. */
+    public static final class AreaFeatureFlag {
+        private AreaFeatureFlag() {
+        }
+
+        /** {@code area_feature_flag::PLACED} */
+        public static final int PLACED = 1;
+        /** {@code area_feature_flag::ANY_BIOME} */
+        public static final int ANY_BIOME = 2;
+        /** {@code area_feature_flag::DISCARD} */
+        public static final int DISCARD = 4;
+    }
+
+    /** The constants {@code area_flag::…}. */
+    public static final class AreaFlag {
+        private AreaFlag() {
+        }
+
+        /** {@code area_flag::SEED} */
+        public static final int SEED = 1;
+        /** {@code area_flag::NO_STRUCTURES} */
+        public static final int NO_STRUCTURES = 2;
+        /** {@code area_flag::BLOCK_ENTITIES} */
+        public static final int BLOCK_ENTITIES = 4;
+    }
+
+    /** The constants {@code area_limits::…}. */
+    public static final class AreaLimits {
+        private AreaLimits() {
+        }
+
+        /** {@code area_limits::MAX_SIDE} */
+        public static final int MAX_SIDE = 32;
+        /** {@code area_limits::MAX_OPEN} */
+        public static final int MAX_OPEN = 64;
+        /** {@code area_limits::MAX_CHUNKS} */
+        public static final int MAX_CHUNKS = 2048;
+        /** {@code area_limits::MAX_SERVER_CHUNKS} */
+        public static final int MAX_SERVER_CHUNKS = 4096;
+        /** {@code area_limits::MAX_SERVER_SEEDS} */
+        public static final int MAX_SERVER_SEEDS = 2;
+        /** {@code area_limits::MAX_MILLIS} */
+        public static final int MAX_MILLIS = 1000;
+        /** {@code area_limits::MAX_COPY} */
+        public static final int MAX_COPY = 400;
+        /** {@code area_limits::MAX_COPY_BLOCK_ENTITIES} */
+        public static final int MAX_COPY_BLOCK_ENTITIES = 4096;
+        /** {@code area_limits::MAX_STARTS} */
+        public static final int MAX_STARTS = 64;
+    }
+
+    /** The constants {@code area_status::…}. */
+    public static final class AreaStatus {
+        private AreaStatus() {
+        }
+
+        /** {@code area_status::BUSY} */
+        public static final int BUSY = 13;
+        /** {@code area_status::WORLD_UNSUPPORTED} */
+        public static final int WORLD_UNSUPPORTED = 16;
+        /** {@code area_status::UNKNOWN_KEY} */
+        public static final int UNKNOWN_KEY = 17;
+        /** {@code area_status::CANNOT_START} */
+        public static final int CANNOT_START = 18;
+    }
+
+    /** The constants {@code area_update::…}. */
+    public static final class AreaUpdate {
+        private AreaUpdate() {
+        }
+
+        /** {@code area_update::MARK} */
+        public static final int MARK = 0;
+        /** {@code area_update::BLOCK_TICK} */
+        public static final int BLOCK_TICK = 1;
+        /** {@code area_update::FLUID_TICK} */
+        public static final int FLUID_TICK = 2;
+    }
+
     /** The constants {@code arg::…}. */
     public static final class Arg {
         private Arg() {
@@ -268,6 +347,28 @@ public final class Abi {
         public static final int DISABLED = 4;
         /** {@code audio_state::PLASMO} */
         public static final int PLASMO = 8;
+    }
+
+    /** The constants {@code backup_format::…}. */
+    public static final class BackupFormat {
+        private BackupFormat() {
+        }
+
+        /** {@code backup_format::INCREMENTAL} */
+        public static final int INCREMENTAL = 0;
+        /** {@code backup_format::ZIP} */
+        public static final int ZIP = 1;
+    }
+
+    /** The constants {@code backup_limits::…}. */
+    public static final class BackupLimits {
+        private BackupLimits() {
+        }
+
+        /** {@code backup_limits::OPEN} */
+        public static final int OPEN = 4;
+        /** {@code backup_limits::IDLE_SECONDS} */
+        public static final int IDLE_SECONDS = 600;
     }
 
     /** The constants {@code bar_flag::…}. */
@@ -563,6 +664,21 @@ public final class Abi {
         public static final int NATURAL_FILL = 10;
     }
 
+    /** The constants {@code change_result::…}. */
+    public static final class ChangeResult {
+        private ChangeResult() {
+        }
+
+        /** {@code change_result::OFF} */
+        public static final int OFF = 0;
+        /** {@code change_result::ON} */
+        public static final int ON = 1;
+        /** {@code change_result::NEXT_START} */
+        public static final int NEXT_START = 2;
+        /** {@code change_result::FAILED} */
+        public static final int FAILED = 3;
+    }
+
     /** The constants {@code chat_format::…}. */
     public static final class ChatFormat {
         private ChatFormat() {
@@ -600,6 +716,21 @@ public final class Abi {
         public static final int DEBUG = 2;
     }
 
+    /** The constants {@code chunk_hold::…}. */
+    public static final class ChunkHold {
+        private ChunkHold() {
+        }
+
+        /** {@code chunk_hold::FORCED} */
+        public static final int FORCED = 1;
+        /** {@code chunk_hold::PLUGIN} */
+        public static final int PLUGIN = 2;
+        /** {@code chunk_hold::KEPT} */
+        public static final int KEPT = 3;
+        /** {@code chunk_hold::TRAVEL} */
+        public static final int TRAVEL = 4;
+    }
+
     /** The constants {@code chunk_limits::…}. */
     public static final class ChunkLimits {
         private ChunkLimits() {
@@ -613,6 +744,8 @@ public final class Abi {
         public static final int MAX_UPDATE_BLOCKS = 65536;
         /** {@code chunk_limits::MAX_ON_DISK_BATCH} */
         public static final int MAX_ON_DISK_BATCH = 1024;
+        /** {@code chunk_limits::MAX_SHARED_CAPTURES} */
+        public static final int MAX_SHARED_CAPTURES = 1024;
     }
 
     /** The constants {@code chunk_request_flag::…}. */
@@ -798,6 +931,8 @@ public final class Abi {
 
         /** {@code command_flag::ASYNC_SUGGEST} */
         public static final int ASYNC_SUGGEST = 1;
+        /** {@code command_flag::PROGRAMS} */
+        public static final int PROGRAMS = 2;
     }
 
     /** The constants {@code command_sender::…}. */
@@ -1032,6 +1167,8 @@ public final class Abi {
         public static final int LIMIT = 4;
         /** {@code economy_reason::FAILED} */
         public static final int FAILED = 5;
+        /** {@code economy_reason::ALREADY_DONE} */
+        public static final int ALREADY_DONE = 6;
     }
 
     /** The constants {@code economy_text::…}. */
@@ -1047,6 +1184,32 @@ public final class Abi {
         public static final int CURRENCY_PLURAL = 3;
         /** {@code economy_text::FORMAT} */
         public static final int FORMAT = 4;
+    }
+
+    /** The constants {@code edit_cause::…}. */
+    public static final class EditCause {
+        private EditCause() {
+        }
+
+        /** {@code edit_cause::EDIT} */
+        public static final int EDIT = 0;
+        /** {@code edit_cause::UNDO} */
+        public static final int UNDO = 1;
+        /** {@code edit_cause::REDO} */
+        public static final int REDO = 2;
+        /** {@code edit_cause::ROLLBACK} */
+        public static final int ROLLBACK = 3;
+    }
+
+    /** The constants {@code edit_limits::…}. */
+    public static final class EditLimits {
+        private EditLimits() {
+        }
+
+        /** {@code edit_limits::MAX_LABEL} */
+        public static final int MAX_LABEL = 256;
+        /** {@code edit_limits::MAX_CHUNKS} */
+        public static final int MAX_CHUNKS = 1024;
     }
 
     /** The constants {@code effect_action::…}. */
@@ -1589,6 +1752,8 @@ public final class Abi {
         public static final int ENTITY_LOAD_CROSSBOW = 557;
         /** {@code event::EXPLOSION_BLOCKS} */
         public static final int EXPLOSION_BLOCKS = 558;
+        /** {@code event::ENTITIES_MOVED} */
+        public static final int ENTITIES_MOVED = 559;
         /** {@code event::PROJECTILE_LAUNCH} */
         public static final int PROJECTILE_LAUNCH = 769;
         /** {@code event::PROJECTILE_HIT} */
@@ -1721,6 +1886,10 @@ public final class Abi {
         public static final int BLOCK_PHYSICS_BATCH = 1330;
         /** {@code event::GROWTH_BLOCKS} */
         public static final int GROWTH_BLOCKS = 1331;
+        /** {@code event::BLOCKS_EDITED} */
+        public static final int BLOCKS_EDITED = 1332;
+        /** {@code event::BLOCK_SHAPE} */
+        public static final int BLOCK_SHAPE = 1333;
         /** {@code event::INVENTORY_OPEN} */
         public static final int INVENTORY_OPEN = 1537;
         /** {@code event::INVENTORY_CLICK} */
@@ -1857,6 +2026,8 @@ public final class Abi {
         public static final int WORLD_LOAD_FAILED = 1819;
         /** {@code event::WORLD_UNLOAD_FAILED} */
         public static final int WORLD_UNLOAD_FAILED = 1820;
+        /** {@code event::WORLD_SNAPSHOT_FINISH} */
+        public static final int WORLD_SNAPSHOT_FINISH = 1821;
         /** {@code event::RAID_TRIGGER} */
         public static final int RAID_TRIGGER = 2049;
         /** {@code event::RAID_SPAWN_WAVE} */
@@ -1923,6 +2094,10 @@ public final class Abi {
         public static final int WHITELIST_TOGGLE = 2575;
         /** {@code event::WHITELIST_CHANGE} */
         public static final int WHITELIST_CHANGE = 2576;
+        /** {@code event::SERVER_LOG} */
+        public static final int SERVER_LOG = 2577;
+        /** {@code event::PLAYERS_SAVED} */
+        public static final int PLAYERS_SAVED = 2578;
         /** {@code event::FIRST_CUSTOM} */
         public static final int FIRST_CUSTOM = 65536;
     }
@@ -2286,6 +2461,10 @@ public final class Abi {
         public static final int REPLACE = 1;
         /** {@code generator_flag::BLOCK_ENTITIES} */
         public static final int BLOCK_ENTITIES = 2;
+        /** {@code generator_flag::AREAS} */
+        public static final int AREAS = 4;
+        /** {@code generator_flag::STANDALONE_CHUNKS} */
+        public static final int STANDALONE_CHUNKS = 8;
     }
 
     /** The constants {@code give_effect::…}. */
@@ -2432,6 +2611,8 @@ public final class Abi {
         public static final int MENU = 5;
         /** {@code holder::OWN_MENU} */
         public static final int OWN_MENU = 6;
+        /** {@code holder::PLAYER} */
+        public static final int PLAYER = 7;
     }
 
     /** The constants {@code hopper_search::…}. */
@@ -2458,6 +2639,15 @@ public final class Abi {
         public static final int WRITABLE = 2;
         /** {@code http_event::CLOSED} */
         public static final int CLOSED = 3;
+    }
+
+    /** The constants {@code http_event_flag::…}. */
+    public static final class HttpEventFlag {
+        private HttpEventFlag() {
+        }
+
+        /** {@code http_event_flag::TLS} */
+        public static final int TLS = 1;
     }
 
     /** The constants {@code http_limits::…}. */
@@ -2669,6 +2859,36 @@ public final class Abi {
         public static final int SPAM = 8;
         /** {@code kick_cause::FLYING_VEHICLE} */
         public static final int FLYING_VEHICLE = 9;
+        /** {@code kick_cause::TIMEOUT} */
+        public static final int TIMEOUT = 10;
+        /** {@code kick_cause::RESOURCE_PACK} */
+        public static final int RESOURCE_PACK = 11;
+        /** {@code kick_cause::DUPLICATE_LOGIN} */
+        public static final int DUPLICATE_LOGIN = 12;
+        /** {@code kick_cause::INVALID_PLAYER_MOVEMENT} */
+        public static final int INVALID_PLAYER_MOVEMENT = 13;
+        /** {@code kick_cause::INVALID_VEHICLE_MOVEMENT} */
+        public static final int INVALID_VEHICLE_MOVEMENT = 14;
+        /** {@code kick_cause::ILLEGAL_ACTION} */
+        public static final int ILLEGAL_ACTION = 15;
+        /** {@code kick_cause::ILLEGAL_CHARACTERS} */
+        public static final int ILLEGAL_CHARACTERS = 16;
+        /** {@code kick_cause::CHAT_VALIDATION} */
+        public static final int CHAT_VALIDATION = 17;
+        /** {@code kick_cause::EXPIRED_PUBLIC_KEY} */
+        public static final int EXPIRED_PUBLIC_KEY = 18;
+        /** {@code kick_cause::INVALID_PUBLIC_KEY} */
+        public static final int INVALID_PUBLIC_KEY = 19;
+        /** {@code kick_cause::INVALID_COOKIE} */
+        public static final int INVALID_COOKIE = 20;
+        /** {@code kick_cause::INVALID_PAYLOAD} */
+        public static final int INVALID_PAYLOAD = 21;
+        /** {@code kick_cause::TOO_MANY_PENDING_CHATS} */
+        public static final int TOO_MANY_PENDING_CHATS = 22;
+        /** {@code kick_cause::SELF_INTERACTION} */
+        public static final int SELF_INTERACTION = 23;
+        /** {@code kick_cause::INVALID_ENTITY_ATTACKED} */
+        public static final int INVALID_ENTITY_ATTACKED = 24;
     }
 
     /** The constants {@code knockback_cause::…}. */
@@ -2751,6 +2971,19 @@ public final class Abi {
         public static final int MAX_CALL_DEPTH = 8;
         /** {@code limits::MAX_SNBT} */
         public static final int MAX_SNBT = 2097152;
+    }
+
+    /** The constants {@code log_flag::…}. */
+    public static final class LogFlag {
+        private LogFlag() {
+        }
+
+        /** {@code log_flag::COMMAND} */
+        public static final int COMMAND = 1;
+        /** {@code log_flag::ADDRESS} */
+        public static final int ADDRESS = 2;
+        /** {@code log_flag::CUT} */
+        public static final int CUT = 4;
     }
 
     /** The constants {@code log_level::…}. */
@@ -3181,6 +3414,21 @@ public final class Abi {
         public static final int REACHES = 2;
     }
 
+    /** The constants {@code payment_state::…}. */
+    public static final class PaymentState {
+        private PaymentState() {
+        }
+
+        /** {@code payment_state::UNKNOWN} */
+        public static final int UNKNOWN = 0;
+        /** {@code payment_state::NO} */
+        public static final int NO = 1;
+        /** {@code payment_state::PENDING} */
+        public static final int PENDING = 2;
+        /** {@code payment_state::SAVED} */
+        public static final int SAVED = 3;
+    }
+
     /** The constants {@code permission::…}. */
     public static final class Permission {
         private Permission() {
@@ -3338,6 +3586,23 @@ public final class Abi {
         public static final int HOSTED = 3;
     }
 
+    /** The constants {@code plugin_state::…}. */
+    public static final class PluginState {
+        private PluginState() {
+        }
+
+        /** {@code plugin_state::RUNNING} */
+        public static final int RUNNING = 0;
+        /** {@code plugin_state::DISABLED} */
+        public static final int DISABLED = 1;
+        /** {@code plugin_state::FAILED} */
+        public static final int FAILED = 2;
+        /** {@code plugin_state::NEXT_START} */
+        public static final int NEXT_START = 3;
+        /** {@code plugin_state::STARTING} */
+        public static final int STARTING = 4;
+    }
+
     /** The constants {@code poi_occupancy::…}. */
     public static final class PoiOccupancy {
         private PoiOccupancy() {
@@ -3427,6 +3692,34 @@ public final class Abi {
         public static final int TEXTURES = 1;
         /** {@code profile_flag::CACHED} */
         public static final int CACHED = 2;
+    }
+
+    /** The constants {@code program_flag::…}. */
+    public static final class ProgramFlag {
+        private ProgramFlag() {
+        }
+
+        /** {@code program_flag::TRUNCATED} */
+        public static final int TRUNCATED = 1;
+        /** {@code program_flag::LATE} */
+        public static final int LATE = 2;
+        /** {@code program_flag::UNFINISHED} */
+        public static final int UNFINISHED = 4;
+        /** {@code program_flag::NOT_RUN} */
+        public static final int NOT_RUN = 8;
+    }
+
+    /** The constants {@code program_output::…}. */
+    public static final class ProgramOutput {
+        private ProgramOutput() {
+        }
+
+        /** {@code program_output::MESSAGE} */
+        public static final int MESSAGE = 0;
+        /** {@code program_output::DONE} */
+        public static final int DONE = 1;
+        /** {@code program_output::CLOSED} */
+        public static final int CLOSED = 2;
     }
 
     /** The constants {@code prop::…}. */
@@ -4219,6 +4512,19 @@ public final class Abi {
         public static final int HEARTS = 1;
     }
 
+    /** The constants {@code report_kind::…}. */
+    public static final class ReportKind {
+        private ReportKind() {
+        }
+
+        /** {@code report_kind::LAG} */
+        public static final int LAG = 0;
+        /** {@code report_kind::PROFILE} */
+        public static final int PROFILE = 1;
+        /** {@code report_kind::MEMORY} */
+        public static final int MEMORY = 2;
+    }
+
     /** The constants {@code resource_pack_status::…}. */
     public static final class ResourcePackStatus {
         private ResourcePackStatus() {
@@ -4298,6 +4604,8 @@ public final class Abi {
         public static final int COMMAND_BLOCK = 2;
         /** {@code sender::ENTITY} */
         public static final int ENTITY = 3;
+        /** {@code sender::PROGRAM} */
+        public static final int PROGRAM = 4;
     }
 
     /** The constants {@code server_link::…}. */
@@ -4608,6 +4916,15 @@ public final class Abi {
 
         /** {@code store_flag::SAVE} */
         public static final int SAVE = 1;
+    }
+
+    /** The constants {@code structure_plan_flag::…}. */
+    public static final class StructurePlanFlag {
+        private StructurePlanFlag() {
+        }
+
+        /** {@code structure_plan_flag::SETTLES} */
+        public static final int SETTLES = 1;
     }
 
     /** The constants {@code subscribe_flag::…}. */
@@ -4922,6 +5239,8 @@ public final class Abi {
         public static final int MAX_JSON = 4194304;
         /** {@code translation_limits::MAX_KEYS} */
         public static final int MAX_KEYS = 65536;
+        /** {@code translation_limits::MAX_TEXT} */
+        public static final int MAX_TEXT = 262144;
     }
 
     /** The constants {@code trim_folder::…}. */
@@ -4975,6 +5294,19 @@ public final class Abi {
         public static final int CHANGED = 10;
         /** {@code trim_keep::MISSING} */
         public static final int MISSING = 11;
+    }
+
+    /** The constants {@code typed::…}. */
+    public static final class Typed {
+        private Typed() {
+        }
+
+        /** {@code typed::UNKNOWN} */
+        public static final int UNKNOWN = 0;
+        /** {@code typed::YES} */
+        public static final int YES = 1;
+        /** {@code typed::NO} */
+        public static final int NO = 2;
     }
 
     /** The constants {@code unleash_reason::…}. */
@@ -5115,6 +5447,10 @@ public final class Abi {
         public static final int LARGE_BIOMES_BASE = 64;
         /** {@code world_create_flag::BONUS_CHEST} */
         public static final int BONUS_CHEST = 128;
+        /** {@code world_create_flag::REPLACE_GENERATOR} */
+        public static final int REPLACE_GENERATOR = 256;
+        /** {@code world_create_flag::ONLY_NEW} */
+        public static final int ONLY_NEW = 512;
     }
 
     /** The constants {@code world_flag::…}. */

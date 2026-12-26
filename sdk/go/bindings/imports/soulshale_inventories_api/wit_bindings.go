@@ -5,37 +5,39 @@
 //     soulshale:advancements@2.2.0
 //     soulshale:ai@2.3.0
 //     soulshale:audio@2.0.0
+//     soulshale:backups@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:blocks@2.19.0
+//     soulshale:events@2.102.0
+//     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
-//     soulshale:chunks@2.13.0
-//     soulshale:players@2.33.0
+//     soulshale:chunks@2.17.0
+//     soulshale:players@2.36.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.15.0
+//     soulshale:commands@2.17.0
 //     soulshale:data@2.13.0
-//     soulshale:entities@2.35.0
-//     soulshale:events@2.87.0
+//     soulshale:entities@2.38.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:interop@2.2.0
-//     soulshale:network@2.7.0
-//     soulshale:services@2.3.0
-//     soulshale:slots@2.16.0
-//     soulshale:lifecycle@2.2.0
+//     soulshale:network@2.8.0
+//     soulshale:services@2.4.0
+//     soulshale:slots@2.19.0
+//     soulshale:lifecycle@2.3.0
 //     soulshale:scoreboard@2.1.0
-//     soulshale:server@2.15.0
-//     soulshale:worlds@2.25.0
+//     soulshale:server@2.20.0
+//     soulshale:worlds@2.33.0
 //     soulshale:items@2.3.0
-//     soulshale:inventories@2.15.0
+//     soulshale:inventories@2.16.0
 //     soulshale:menu-targets@2.2.0
 //     soulshale:menu-storage@2.1.0
-//     soulshale:recipes@2.4.0
+//     soulshale:recipes@2.5.0
 //     soulshale:scheduler@2.3.0
 //     soulshale:loot@2.0.0
 //     soulshale:raids@2.0.0
 //     soulshale:maps@2.0.0
+//     soulshale:worldgen@2.3.0
 //     soulshale:structures@2.1.0
 //     soulshale:trim@2.2.0
-//     soulshale:translations@2.0.0
+//     soulshale:translations@2.2.0
 //     soulshale:guest
 
 package soulshale_inventories_api
@@ -70,7 +72,7 @@ type AnvilState struct {
 type Holder struct {
 	// One of `holder`.
 	Kind uint32
-	// The entity (`ENTITY`) or the player (`MENU`, `OWN_MENU`).
+	// The entity (`ENTITY`) or the player (`MENU`, `OWN_MENU`, `PLAYER`).
 	Entity soulshale_core_types.Uuid
 	// The block (`BLOCK`, `BLOCK_ENTITY`).
 	Pos soulshale_core_types.BlockPos
@@ -172,7 +174,7 @@ type MenuSpec struct {
 	Offers string
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 slot
+//go:wasmimport soulshale:inventories/api@2.16.0 slot
 func wasm_import_slot(arg0 int64, arg1 int64, arg2 uintptr, arg3 uint32, arg4 uintptr)
 
 func Slot(holder soulshale_core_types.Uuid, slot string) witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -200,7 +202,7 @@ func Slot(holder soulshale_core_types.Uuid, slot string) witTypes.Result[uint64,
 
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 set-slot
+//go:wasmimport soulshale:inventories/api@2.16.0 set-slot
 func wasm_import_set_slot(arg0 int64, arg1 int64, arg2 uintptr, arg3 uint32, arg4 int64, arg5 uintptr)
 
 func SetSlot(holder soulshale_core_types.Uuid, slot string, stack uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -228,7 +230,7 @@ func SetSlot(holder soulshale_core_types.Uuid, slot string, stack uint64) witTyp
 
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 give
+//go:wasmimport soulshale:inventories/api@2.16.0 give
 func wasm_import_give(arg0 int64, arg1 int64, arg2 int64, arg3 uintptr)
 
 func Give(player soulshale_core_types.Uuid, stack uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -254,7 +256,7 @@ func Give(player soulshale_core_types.Uuid, stack uint64) witTypes.Result[witTyp
 
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 open-menu
+//go:wasmimport soulshale:inventories/api@2.16.0 open-menu
 func wasm_import_open_menu(arg0 int64, arg1 int64, arg2 uintptr, arg3 uint32, arg4 uintptr, arg5 uint32, arg6 int32, arg7 uintptr, arg8 uint32, arg9 int64, arg10 int32, arg11 int32, arg12 int32, arg13 int32, arg14 uintptr, arg15 uint32, arg16 uintptr)
 
 func OpenMenu(player soulshale_core_types.Uuid, spec MenuSpec) witTypes.Result[uint32, soulshale_core_types.Error] {
@@ -302,7 +304,7 @@ func OpenMenu(player soulshale_core_types.Uuid, spec MenuSpec) witTypes.Result[u
 
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 menu-slot
+//go:wasmimport soulshale:inventories/api@2.16.0 menu-slot
 func wasm_import_menu_slot(arg0 int64, arg1 int64, arg2 int32, arg3 uintptr)
 
 func MenuSlot(player soulshale_core_types.Uuid, slot uint32) witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -328,7 +330,7 @@ func MenuSlot(player soulshale_core_types.Uuid, slot uint32) witTypes.Result[uin
 
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 set-menu-slot
+//go:wasmimport soulshale:inventories/api@2.16.0 set-menu-slot
 func wasm_import_set_menu_slot(arg0 int64, arg1 int64, arg2 int32, arg3 int64, arg4 uintptr)
 
 func SetMenuSlot(player soulshale_core_types.Uuid, slot uint32, stack uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -354,7 +356,7 @@ func SetMenuSlot(player soulshale_core_types.Uuid, slot uint32, stack uint64) wi
 
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 close-menu
+//go:wasmimport soulshale:inventories/api@2.16.0 close-menu
 func wasm_import_close_menu(arg0 int64, arg1 int64, arg2 uintptr)
 
 func CloseMenu(player soulshale_core_types.Uuid) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -380,7 +382,7 @@ func CloseMenu(player soulshale_core_types.Uuid) witTypes.Result[witTypes.Unit, 
 
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 create-container
+//go:wasmimport soulshale:inventories/api@2.16.0 create-container
 func wasm_import_create_container(arg0 int32, arg1 uintptr)
 
 func CreateContainer(size uint32) witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -406,7 +408,7 @@ func CreateContainer(size uint32) witTypes.Result[uint64, soulshale_core_types.E
 
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 release-container
+//go:wasmimport soulshale:inventories/api@2.16.0 release-container
 func wasm_import_release_container(arg0 int64, arg1 uintptr)
 
 func ReleaseContainer(container uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -432,7 +434,7 @@ func ReleaseContainer(container uint64) witTypes.Result[witTypes.Unit, soulshale
 
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 container-slot
+//go:wasmimport soulshale:inventories/api@2.16.0 container-slot
 func wasm_import_container_slot(arg0 int64, arg1 int32, arg2 uintptr)
 
 func ContainerSlot(container uint64, slot uint32) witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -458,7 +460,7 @@ func ContainerSlot(container uint64, slot uint32) witTypes.Result[uint64, soulsh
 
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 set-container-slot
+//go:wasmimport soulshale:inventories/api@2.16.0 set-container-slot
 func wasm_import_set_container_slot(arg0 int64, arg1 int32, arg2 int64, arg3 uintptr)
 
 func SetContainerSlot(container uint64, slot uint32, stack uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -484,7 +486,7 @@ func SetContainerSlot(container uint64, slot uint32, stack uint64) witTypes.Resu
 
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 container-version
+//go:wasmimport soulshale:inventories/api@2.16.0 container-version
 func wasm_import_container_version(arg0 int64, arg1 uintptr)
 
 func ContainerVersion(container uint64) witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -510,7 +512,7 @@ func ContainerVersion(container uint64) witTypes.Result[uint64, soulshale_core_t
 
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 set-menu-title
+//go:wasmimport soulshale:inventories/api@2.16.0 set-menu-title
 func wasm_import_set_menu_title(arg0 int64, arg1 int64, arg2 uintptr, arg3 uint32, arg4 int32, arg5 uintptr)
 
 func SetMenuTitle(player soulshale_core_types.Uuid, title soulshale_core_types.Text) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -538,7 +540,7 @@ func SetMenuTitle(player soulshale_core_types.Uuid, title soulshale_core_types.T
 
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 menu-cursor
+//go:wasmimport soulshale:inventories/api@2.16.0 menu-cursor
 func wasm_import_menu_cursor(arg0 int64, arg1 int64, arg2 uintptr)
 
 func MenuCursor(player soulshale_core_types.Uuid) witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -564,7 +566,7 @@ func MenuCursor(player soulshale_core_types.Uuid) witTypes.Result[uint64, soulsh
 
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 set-menu-cursor
+//go:wasmimport soulshale:inventories/api@2.16.0 set-menu-cursor
 func wasm_import_set_menu_cursor(arg0 int64, arg1 int64, arg2 int64, arg3 uintptr)
 
 func SetMenuCursor(player soulshale_core_types.Uuid, stack uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -590,7 +592,7 @@ func SetMenuCursor(player soulshale_core_types.Uuid, stack uint64) witTypes.Resu
 
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 menu-data
+//go:wasmimport soulshale:inventories/api@2.16.0 menu-data
 func wasm_import_menu_data(arg0 int64, arg1 int64, arg2 int32, arg3 uintptr)
 
 func MenuData(player soulshale_core_types.Uuid, index uint32) witTypes.Result[int32, soulshale_core_types.Error] {
@@ -616,7 +618,7 @@ func MenuData(player soulshale_core_types.Uuid, index uint32) witTypes.Result[in
 
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 set-menu-data
+//go:wasmimport soulshale:inventories/api@2.16.0 set-menu-data
 func wasm_import_set_menu_data(arg0 int64, arg1 int64, arg2 int32, arg3 int32, arg4 uintptr)
 
 func SetMenuData(player soulshale_core_types.Uuid, index uint32, value int32) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -642,7 +644,7 @@ func SetMenuData(player soulshale_core_types.Uuid, index uint32, value int32) wi
 
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 anvil-text
+//go:wasmimport soulshale:inventories/api@2.16.0 anvil-text
 func wasm_import_anvil_text(arg0 int64, arg1 int64, arg2 uintptr)
 
 func AnvilText(player soulshale_core_types.Uuid) witTypes.Result[string, soulshale_core_types.Error] {
@@ -669,7 +671,7 @@ func AnvilText(player soulshale_core_types.Uuid) witTypes.Result[string, soulsha
 
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 anvil
+//go:wasmimport soulshale:inventories/api@2.16.0 anvil
 func wasm_import_anvil(arg0 int64, arg1 int64, arg2 uintptr)
 
 func Anvil(player soulshale_core_types.Uuid) witTypes.Result[AnvilState, soulshale_core_types.Error] {
@@ -695,7 +697,7 @@ func Anvil(player soulshale_core_types.Uuid) witTypes.Result[AnvilState, soulsha
 
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 set-anvil
+//go:wasmimport soulshale:inventories/api@2.16.0 set-anvil
 func wasm_import_set_anvil(arg0 int64, arg1 int64, arg2 int32, arg3 int32, arg4 int32, arg5 uintptr)
 
 func SetAnvil(player soulshale_core_types.Uuid, state AnvilState) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -727,7 +729,7 @@ func SetAnvil(player soulshale_core_types.Uuid, state AnvilState) witTypes.Resul
 
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 menu-recipe
+//go:wasmimport soulshale:inventories/api@2.16.0 menu-recipe
 func wasm_import_menu_recipe(arg0 int64, arg1 int64, arg2 uintptr)
 
 func MenuRecipe(player soulshale_core_types.Uuid) witTypes.Result[uint32, soulshale_core_types.Error] {
@@ -753,7 +755,7 @@ func MenuRecipe(player soulshale_core_types.Uuid) witTypes.Result[uint32, soulsh
 
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 merchant
+//go:wasmimport soulshale:inventories/api@2.16.0 merchant
 func wasm_import_merchant(arg0 int64, arg1 int64, arg2 uintptr)
 
 func Merchant(player soulshale_core_types.Uuid) witTypes.Result[MerchantMenuInfo, soulshale_core_types.Error] {
@@ -779,7 +781,7 @@ func Merchant(player soulshale_core_types.Uuid) witTypes.Result[MerchantMenuInfo
 
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 menu-offers
+//go:wasmimport soulshale:inventories/api@2.16.0 menu-offers
 func wasm_import_menu_offers(arg0 int64, arg1 int64, arg2 uintptr)
 
 func MenuOffers(player soulshale_core_types.Uuid) witTypes.Result[string, soulshale_core_types.Error] {
@@ -806,7 +808,7 @@ func MenuOffers(player soulshale_core_types.Uuid) witTypes.Result[string, soulsh
 
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 broadcast-changes
+//go:wasmimport soulshale:inventories/api@2.16.0 broadcast-changes
 func wasm_import_broadcast_changes(arg0 int64, arg1 int64, arg2 uintptr)
 
 func BroadcastChanges(player soulshale_core_types.Uuid) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -832,7 +834,7 @@ func BroadcastChanges(player soulshale_core_types.Uuid) witTypes.Result[witTypes
 
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 move-slot
+//go:wasmimport soulshale:inventories/api@2.16.0 move-slot
 func wasm_import_move_slot(arg0 int64, arg1 int64, arg2 uintptr, arg3 uint32, arg4 uintptr, arg5 uint32, arg6 int32, arg7 uintptr)
 
 func MoveSlot(holder soulshale_core_types.Uuid, from string, to string, count uint32) witTypes.Result[uint32, soulshale_core_types.Error] {
@@ -862,7 +864,7 @@ func MoveSlot(holder soulshale_core_types.Uuid, from string, to string, count ui
 
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 swap-slots
+//go:wasmimport soulshale:inventories/api@2.16.0 swap-slots
 func wasm_import_swap_slots(arg0 int64, arg1 int64, arg2 uintptr, arg3 uint32, arg4 uintptr, arg5 uint32, arg6 uintptr)
 
 func SwapSlots(holder soulshale_core_types.Uuid, a string, b string) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -892,7 +894,7 @@ func SwapSlots(holder soulshale_core_types.Uuid, a string, b string) witTypes.Re
 
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 take-into
+//go:wasmimport soulshale:inventories/api@2.16.0 take-into
 func wasm_import_take_into(arg0 int64, arg1 int64, arg2 uintptr, arg3 uint32, arg4 int64, arg5 int32, arg6 int32, arg7 uintptr)
 
 func TakeInto(holder soulshale_core_types.Uuid, slot string, container uint64, containerSlot uint32, count uint32) witTypes.Result[uint32, soulshale_core_types.Error] {
@@ -920,7 +922,7 @@ func TakeInto(holder soulshale_core_types.Uuid, slot string, container uint64, c
 
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 holder-size
+//go:wasmimport soulshale:inventories/api@2.16.0 holder-size
 func wasm_import_holder_size(arg0 int32, arg1 int64, arg2 int64, arg3 int32, arg4 int32, arg5 int32, arg6 int32, arg7 int32, arg8 int64, arg9 uintptr)
 
 func HolderSize(holder Holder) witTypes.Result[uint32, soulshale_core_types.Error] {
@@ -946,7 +948,7 @@ func HolderSize(holder Holder) witTypes.Result[uint32, soulshale_core_types.Erro
 
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 slots
+//go:wasmimport soulshale:inventories/api@2.16.0 slots
 func wasm_import_slots(arg0 int32, arg1 int64, arg2 int64, arg3 int32, arg4 int32, arg5 int32, arg6 int32, arg7 int32, arg8 int64, arg9 int32, arg10 int32, arg11 uintptr)
 
 func Slots(holder Holder, first uint32, out uint32) witTypes.Result[[]uint64, soulshale_core_types.Error] {
@@ -973,7 +975,7 @@ func Slots(holder Holder, first uint32, out uint32) witTypes.Result[[]uint64, so
 
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 set-slots
+//go:wasmimport soulshale:inventories/api@2.16.0 set-slots
 func wasm_import_set_slots(arg0 int32, arg1 int64, arg2 int64, arg3 int32, arg4 int32, arg5 int32, arg6 int32, arg7 int32, arg8 int64, arg9 int32, arg10 uintptr, arg11 uint32, arg12 uintptr)
 
 func SetSlots(holder Holder, first uint32, stacks []uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1001,7 +1003,7 @@ func SetSlots(holder Holder, first uint32, stacks []uint64) witTypes.Result[witT
 
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 offers
+//go:wasmimport soulshale:inventories/api@2.16.0 offers
 func wasm_import_offers(arg0 int32, arg1 int64, arg2 int64, arg3 int32, arg4 int32, arg5 int32, arg6 int32, arg7 int32, arg8 int64, arg9 uintptr)
 
 func Offers(holder Holder) witTypes.Result[[]MerchantOffer, soulshale_core_types.Error] {
@@ -1033,7 +1035,7 @@ func Offers(holder Holder) witTypes.Result[[]MerchantOffer, soulshale_core_types
 
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 set-offers
+//go:wasmimport soulshale:inventories/api@2.16.0 set-offers
 func wasm_import_set_offers(arg0 int32, arg1 int64, arg2 int64, arg3 int32, arg4 int32, arg5 int32, arg6 int32, arg7 int32, arg8 int64, arg9 uintptr, arg10 uint32, arg11 uintptr)
 
 func SetOffers(holder Holder, offers []MerchantOffer) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1083,7 +1085,7 @@ func SetOffers(holder Holder, offers []MerchantOffer) witTypes.Result[witTypes.U
 
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 holder-max-stack
+//go:wasmimport soulshale:inventories/api@2.16.0 holder-max-stack
 func wasm_import_holder_max_stack(arg0 int32, arg1 int64, arg2 int64, arg3 int32, arg4 int32, arg5 int32, arg6 int32, arg7 int32, arg8 int64, arg9 uintptr)
 
 func HolderMaxStack(holder Holder) witTypes.Result[uint32, soulshale_core_types.Error] {
@@ -1109,7 +1111,7 @@ func HolderMaxStack(holder Holder) witTypes.Result[uint32, soulshale_core_types.
 
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 set-holder-max-stack
+//go:wasmimport soulshale:inventories/api@2.16.0 set-holder-max-stack
 func wasm_import_set_holder_max_stack(arg0 int32, arg1 int64, arg2 int64, arg3 int32, arg4 int32, arg5 int32, arg6 int32, arg7 int32, arg8 int64, arg9 int32, arg10 uintptr)
 
 func SetHolderMaxStack(holder Holder, max uint32) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1135,7 +1137,7 @@ func SetHolderMaxStack(holder Holder, max uint32) witTypes.Result[witTypes.Unit,
 
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 slot-contents
+//go:wasmimport soulshale:inventories/api@2.16.0 slot-contents
 func wasm_import_slot_contents(arg0 int32, arg1 int64, arg2 int64, arg3 int32, arg4 int32, arg5 int32, arg6 int32, arg7 int32, arg8 int64, arg9 int32, arg10 int32, arg11 uintptr)
 
 func SlotContents(holder Holder, first uint32, out uint32) witTypes.Result[[]SlotContent, soulshale_core_types.Error] {
@@ -1167,7 +1169,7 @@ func SlotContents(holder Holder, first uint32, out uint32) witTypes.Result[[]Slo
 
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 set-slot-contents
+//go:wasmimport soulshale:inventories/api@2.16.0 set-slot-contents
 func wasm_import_set_slot_contents(arg0 int32, arg1 int64, arg2 int64, arg3 int32, arg4 int32, arg5 int32, arg6 int32, arg7 int32, arg8 int64, arg9 int32, arg10 uintptr, arg11 uint32, arg12 uintptr)
 
 func SetSlotContents(holder Holder, first uint32, contents []SlotContent) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1204,7 +1206,7 @@ func SetSlotContents(holder Holder, first uint32, contents []SlotContent) witTyp
 
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 player-stamps
+//go:wasmimport soulshale:inventories/api@2.16.0 player-stamps
 func wasm_import_player_stamps(arg0 int64, arg1 int64, arg2 int32, arg3 uintptr)
 
 func PlayerStamps(player soulshale_core_types.Uuid, out uint32) witTypes.Result[[]uint64, soulshale_core_types.Error] {
@@ -1231,7 +1233,7 @@ func PlayerStamps(player soulshale_core_types.Uuid, out uint32) witTypes.Result[
 
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 rolled-slot-contents
+//go:wasmimport soulshale:inventories/api@2.16.0 rolled-slot-contents
 func wasm_import_rolled_slot_contents(arg0 int32, arg1 int64, arg2 int64, arg3 int32, arg4 int32, arg5 int32, arg6 int32, arg7 int32, arg8 int64, arg9 int32, arg10 int32, arg11 uintptr)
 
 func RolledSlotContents(holder Holder, first uint32, out uint32) witTypes.Result[[]SlotContent, soulshale_core_types.Error] {
@@ -1263,7 +1265,7 @@ func RolledSlotContents(holder Holder, first uint32, out uint32) witTypes.Result
 
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 roll-loot
+//go:wasmimport soulshale:inventories/api@2.16.0 roll-loot
 func wasm_import_roll_loot(arg0 int32, arg1 int64, arg2 int64, arg3 int32, arg4 int32, arg5 int32, arg6 int32, arg7 int32, arg8 int64, arg9 int32, arg10 int32, arg11 uintptr)
 
 func RollLoot(holder Holder, first uint32, count uint32) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -1289,7 +1291,7 @@ func RollLoot(holder Holder, first uint32, count uint32) witTypes.Result[bool, s
 
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 set-container-max-stack
+//go:wasmimport soulshale:inventories/api@2.16.0 set-container-max-stack
 func wasm_import_set_container_max_stack(arg0 int64, arg1 int32, arg2 uintptr)
 
 func SetContainerMaxStack(container uint64, max uint32) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1315,7 +1317,7 @@ func SetContainerMaxStack(container uint64, max uint32) witTypes.Result[witTypes
 
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 give-outcome
+//go:wasmimport soulshale:inventories/api@2.16.0 give-outcome
 func wasm_import_give_outcome(arg0 int64, arg1 int64, arg2 uintptr, arg3 uint32, arg4 uintptr)
 
 func GiveOutcome(player soulshale_core_types.Uuid, stacks []uint64) witTypes.Result[uint32, soulshale_core_types.Error] {
@@ -1343,7 +1345,7 @@ func GiveOutcome(player soulshale_core_types.Uuid, stacks []uint64) witTypes.Res
 
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 change-slot
+//go:wasmimport soulshale:inventories/api@2.16.0 change-slot
 func wasm_import_change_slot(arg0 int64, arg1 int64, arg2 uintptr, arg3 uint32, arg4 int64, arg5 uintptr)
 
 func ChangeSlot(holder soulshale_core_types.Uuid, slot string, stack uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1371,7 +1373,34 @@ func ChangeSlot(holder soulshale_core_types.Uuid, slot string, stack uint64) wit
 
 }
 
-//go:wasmimport soulshale:inventories/api@2.15.0 open-menu-with-placeless
+//go:wasmimport soulshale:inventories/api@2.16.0 open-menu-type
+func wasm_import_open_menu_type(arg0 int64, arg1 int64, arg2 uintptr)
+
+func OpenMenuType(player soulshale_core_types.Uuid) witTypes.Result[string, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	wasm_import_open_menu_type(int64((player).Hi), int64((player).Lo), returnArea)
+	var result witTypes.Result[string, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+		value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 4))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4))))
+
+		result = witTypes.Ok[string, soulshale_core_types.Error](value)
+	case 1:
+		value0 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result = witTypes.Err[string, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value0})
+	default:
+		panic("unreachable")
+	}
+	result1 := result
+	return result1
+
+}
+
+//go:wasmimport soulshale:inventories/api@2.16.0 open-menu-with-placeless
 func wasm_import_open_menu_with_placeless(arg0 uintptr, arg1 uintptr)
 
 func OpenMenuWithPlaceless(player soulshale_core_types.Uuid, spec MenuSpec, specPlaceless bool) witTypes.Result[uint32, soulshale_core_types.Error] {

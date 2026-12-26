@@ -90,6 +90,15 @@ const DataLimitsMaxKeys uint32 = 256
 const DataLimitsMaxKey uint32 = 256
 const LimitsMaxCallDepth uint32 = 8
 const LimitsMaxSnbt uint32 = 2097152
+const PluginStateRunning uint32 = 0
+const PluginStateDisabled uint32 = 1
+const PluginStateFailed uint32 = 2
+const PluginStateNextStart uint32 = 3
+const PluginStateStarting uint32 = 4
+const ChangeResultOff uint32 = 0
+const ChangeResultOn uint32 = 1
+const ChangeResultNextStart uint32 = 2
+const ChangeResultFailed uint32 = 3
 const BlockTypeFlagAir uint32 = 1
 const BlockTypeFlagSolid uint32 = 2
 const BlockTypeFlagOccluding uint32 = 4
@@ -249,6 +258,7 @@ const EventPlayerNaturalSpawn uint32 = 555
 const EventEntityDying uint32 = 556
 const EventEntityLoadCrossbow uint32 = 557
 const EventExplosionBlocks uint32 = 558
+const EventEntitiesMoved uint32 = 559
 const EventProjectileLaunch uint32 = 769
 const EventProjectileHit uint32 = 770
 const EventPotionSplash uint32 = 771
@@ -315,6 +325,8 @@ const EventBlockDestroy uint32 = 1328
 const EventCompostItem uint32 = 1329
 const EventBlockPhysicsBatch uint32 = 1330
 const EventGrowthBlocks uint32 = 1331
+const EventBlocksEdited uint32 = 1332
+const EventBlockShape uint32 = 1333
 const EventInventoryOpen uint32 = 1537
 const EventInventoryClick uint32 = 1538
 const EventInventoryDrag uint32 = 1539
@@ -383,6 +395,7 @@ const EventStructuresLocate uint32 = 1815
 const EventWorldInit uint32 = 1818
 const EventWorldLoadFailed uint32 = 1819
 const EventWorldUnloadFailed uint32 = 1820
+const EventWorldSnapshotFinish uint32 = 1821
 const EventRaidTrigger uint32 = 2049
 const EventRaidSpawnWave uint32 = 2050
 const EventRaidFinish uint32 = 2051
@@ -416,6 +429,8 @@ const EventPluginApiRemoved uint32 = 2573
 const EventHandlersChanged uint32 = 2574
 const EventWhitelistToggle uint32 = 2575
 const EventWhitelistChange uint32 = 2576
+const EventServerLog uint32 = 2577
+const EventPlayersSaved uint32 = 2578
 const EventFirstCustom uint32 = 65536
 const SubscribeFlagIgnoreCancelled uint32 = 1
 const SubscribeFlagNested uint32 = 2
@@ -439,6 +454,21 @@ const KickCauseIdling uint32 = 6
 const KickCauseFlying uint32 = 7
 const KickCauseSpam uint32 = 8
 const KickCauseFlyingVehicle uint32 = 9
+const KickCauseTimeout uint32 = 10
+const KickCauseResourcePack uint32 = 11
+const KickCauseDuplicateLogin uint32 = 12
+const KickCauseInvalidPlayerMovement uint32 = 13
+const KickCauseInvalidVehicleMovement uint32 = 14
+const KickCauseIllegalAction uint32 = 15
+const KickCauseIllegalCharacters uint32 = 16
+const KickCauseChatValidation uint32 = 17
+const KickCauseExpiredPublicKey uint32 = 18
+const KickCauseInvalidPublicKey uint32 = 19
+const KickCauseInvalidCookie uint32 = 20
+const KickCauseInvalidPayload uint32 = 21
+const KickCauseTooManyPendingChats uint32 = 22
+const KickCauseSelfInteraction uint32 = 23
+const KickCauseInvalidEntityAttacked uint32 = 24
 const SpawnChangeCauseOther uint32 = 0
 const SpawnChangeCauseBed uint32 = 1
 const SpawnChangeCauseRespawnAnchor uint32 = 2
@@ -802,6 +832,12 @@ const LightningCauseTrident uint32 = 2
 const LightningCauseCommand uint32 = 3
 const LightningCauseTrap uint32 = 4
 const LightningCauseCustom uint32 = 5
+const EditCauseEdit uint32 = 0
+const EditCauseUndo uint32 = 1
+const EditCauseRedo uint32 = 2
+const EditCauseRollback uint32 = 3
+const EditLimitsMaxLabel uint32 = 256
+const EditLimitsMaxChunks uint32 = 1024
 const WeatherCauseNatural uint32 = 0
 const WeatherCauseCommand uint32 = 1
 const WeatherThunderBefore uint32 = 1
@@ -825,6 +861,9 @@ const CommandSenderConsole uint32 = 0
 const CommandSenderRcon uint32 = 1
 const ReloadCauseCommand uint32 = 0
 const ReloadCausePlugin uint32 = 1
+const LogFlagCommand uint32 = 1
+const LogFlagAddress uint32 = 2
+const LogFlagCut uint32 = 4
 const NodeLiteral uint32 = 0
 const NodeArgument uint32 = 1
 const NodeIndexRoot uint32 = 4294967295
@@ -878,6 +917,10 @@ const SenderConsole uint32 = 0
 const SenderPlayer uint32 = 1
 const SenderCommandBlock uint32 = 2
 const SenderEntity uint32 = 3
+const SenderProgram uint32 = 4
+const TypedUnknown uint32 = 0
+const TypedYes uint32 = 1
+const TypedNo uint32 = 2
 const PermissionDeny uint32 = 0
 const PermissionAllow uint32 = 1
 const PermissionUndefined uint32 = 2
@@ -885,6 +928,14 @@ const PermissionAllowByDefault uint32 = 3
 const PermissionDenyByDefault uint32 = 4
 const PermissionFlagWithoutOwnGrants uint32 = 1
 const CommandFlagAsyncSuggest uint32 = 1
+const CommandFlagPrograms uint32 = 2
+const ProgramOutputMessage uint32 = 0
+const ProgramOutputDone uint32 = 1
+const ProgramOutputClosed uint32 = 2
+const ProgramFlagTruncated uint32 = 1
+const ProgramFlagLate uint32 = 2
+const ProgramFlagUnfinished uint32 = 4
+const ProgramFlagNotRun uint32 = 8
 const PermissionDefaultFalse uint32 = 0
 const PermissionDefaultTrue uint32 = 1
 const PermissionDefaultOp uint32 = 2
@@ -984,6 +1035,9 @@ const ServerSettingWhitelistEnforced uint32 = 1
 const ServerSettingIdleTimeout uint32 = 2
 const ServerSettingMaxPlayers uint32 = 3
 const ServerSettingDefaultGameMode uint32 = 4
+const ReportKindLag uint32 = 0
+const ReportKindProfile uint32 = 1
+const ReportKindMemory uint32 = 2
 const PropHealth uint32 = 1
 const PropMaxHealth uint32 = 2
 const PropAbsorption uint32 = 3
@@ -1396,6 +1450,8 @@ const WorldCreateFlagFlatBase uint32 = 16
 const WorldCreateFlagAmplifiedBase uint32 = 32
 const WorldCreateFlagLargeBiomesBase uint32 = 64
 const WorldCreateFlagBonusChest uint32 = 128
+const WorldCreateFlagReplaceGenerator uint32 = 256
+const WorldCreateFlagOnlyNew uint32 = 512
 const WorldFlagLoaded uint32 = 1
 const WorldFlagExtra uint32 = 2
 const WorldFlagFlat uint32 = 4
@@ -1487,8 +1543,13 @@ const ChunkLimitsMaxCaptureBatch uint32 = 4096
 const ChunkLimitsMaxHolds uint32 = 512
 const ChunkLimitsMaxUpdateBlocks uint32 = 65536
 const ChunkLimitsMaxOnDiskBatch uint32 = 1024
+const ChunkLimitsMaxSharedCaptures uint32 = 1024
 const BlockUpdateFlagShapes uint32 = 1
 const BlockUpdateFlagNeighbors uint32 = 2
+const ChunkHoldForced uint32 = 1
+const ChunkHoldPlugin uint32 = 2
+const ChunkHoldKept uint32 = 3
+const ChunkHoldTravel uint32 = 4
 const ChunkRequestFlagGenerate uint32 = 1
 const ChunkRequestFlagHold uint32 = 2
 const HolderEntity uint32 = 1
@@ -1497,6 +1558,7 @@ const HolderBlockEntity uint32 = 3
 const HolderContainer uint32 = 4
 const HolderMenu uint32 = 5
 const HolderOwnMenu uint32 = 6
+const HolderPlayer uint32 = 7
 const GiveEffectLeftOver uint32 = 1
 const GiveEffectAdvances uint32 = 2
 const MenuOwnerBlock uint32 = 1
@@ -1562,6 +1624,7 @@ const HttpEventRequest uint32 = 0
 const HttpEventData uint32 = 1
 const HttpEventWritable uint32 = 2
 const HttpEventClosed uint32 = 3
+const HttpEventFlagTls uint32 = 1
 const HttpLimitsMaxHead uint32 = 8192
 const HttpLimitsMaxBuffered uint32 = 4194304
 const HttpLimitsIdleSeconds uint32 = 30
@@ -1581,6 +1644,8 @@ const PlayerRecordStats uint32 = 2
 const PlayerRecordAdvancements uint32 = 3
 const GeneratorFlagReplace uint32 = 1
 const GeneratorFlagBlockEntities uint32 = 2
+const GeneratorFlagAreas uint32 = 4
+const GeneratorFlagStandaloneChunks uint32 = 8
 const DensityAxisX uint32 = 1
 const DensityAxisY uint32 = 2
 const DensityAxisZ uint32 = 4
@@ -1598,6 +1663,29 @@ const MapFlagUnlimitedTracking uint32 = 2
 const MapFlagLocked uint32 = 4
 const MapLimitsColors uint32 = 16384
 const MapLimitsMaxScale uint32 = 4
+const AreaFlagSeed uint32 = 1
+const AreaFlagNoStructures uint32 = 2
+const AreaFlagBlockEntities uint32 = 4
+const AreaFeatureFlagPlaced uint32 = 1
+const AreaFeatureFlagAnyBiome uint32 = 2
+const AreaFeatureFlagDiscard uint32 = 4
+const AreaStatusBusy int32 = 13
+const AreaStatusWorldUnsupported int32 = 16
+const AreaStatusUnknownKey int32 = 17
+const AreaStatusCannotStart int32 = 18
+const StructurePlanFlagSettles uint32 = 1
+const AreaLimitsMaxSide uint32 = 32
+const AreaLimitsMaxOpen uint32 = 64
+const AreaLimitsMaxChunks uint32 = 2048
+const AreaLimitsMaxServerChunks uint32 = 4096
+const AreaLimitsMaxServerSeeds uint32 = 2
+const AreaLimitsMaxMillis uint32 = 1000
+const AreaLimitsMaxCopy uint32 = 400
+const AreaLimitsMaxCopyBlockEntities uint32 = 4096
+const AreaLimitsMaxStarts uint32 = 64
+const AreaUpdateMark uint32 = 0
+const AreaUpdateBlockTick uint32 = 1
+const AreaUpdateFluidTick uint32 = 2
 const AnimationSwingMainHand uint32 = 0
 const AnimationSwingOffHand uint32 = 1
 const AnimationWakeUp uint32 = 2
@@ -1672,6 +1760,10 @@ const TrimFolderRegion uint32 = 0
 const TrimFolderPoi uint32 = 1
 const TrimFormatAnvil uint32 = 0
 const TrimFormatSoulshale uint32 = 1
+const BackupFormatIncremental uint32 = 0
+const BackupFormatZip uint32 = 1
+const BackupLimitsOpen uint32 = 4
+const BackupLimitsIdleSeconds uint32 = 600
 const ServicePriorityLowest uint32 = 0
 const ServicePriorityLow uint32 = 1
 const ServicePriorityNormal uint32 = 2
@@ -1692,6 +1784,11 @@ const EconomyReasonNoAccount uint32 = 2
 const EconomyReasonInvalidAmount uint32 = 3
 const EconomyReasonLimit uint32 = 4
 const EconomyReasonFailed uint32 = 5
+const EconomyReasonAlreadyDone uint32 = 6
+const PaymentStateUnknown uint32 = 0
+const PaymentStateNo uint32 = 1
+const PaymentStatePending uint32 = 2
+const PaymentStateSaved uint32 = 3
 const EconomyTextName uint32 = 1
 const EconomyTextCurrencySingular uint32 = 2
 const EconomyTextCurrencyPlural uint32 = 3
@@ -1731,6 +1828,7 @@ const AudioStatePlasmo uint32 = 8
 const FakePlayerLimitsKeptPackets uint32 = 64
 const TranslationLimitsMaxJson uint32 = 4194304
 const TranslationLimitsMaxKeys uint32 = 65536
+const TranslationLimitsMaxText uint32 = 262144
 const InteropStatusBusy int32 = 13
 const InteropStatusUnclear int32 = 14
 const InteropStatusPending int32 = 15
@@ -2266,6 +2364,11 @@ func OnEntityMove(h func(e *soulshale_events_api.ActionEvent) error, opts ...Sub
 	return subscribe(EventEntityMove, plain(changedActionEvent, soulshale_guest_event_changes.ChangedActionEvent, h), opts)
 }
 
+// OnEntitiesMoved subscribes h to the events of `event::ENTITIES_MOVED`.
+func OnEntitiesMoved(h func(e *soulshale_events_api.EntitiesMovedEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventEntitiesMoved, packed(unpackEntitiesMovedEvent, changedEntitiesMovedEvent, soulshale_guest_event_changes.ChangedEntitiesMovedEvent, h), opts)
+}
+
 // OnPlayerChunkSend subscribes h to the events of `event::PLAYER_CHUNK_SEND`.
 func OnPlayerChunkSend(h func(e *soulshale_events_api.ActionEvent) error, opts ...SubscribeOption) (uint64, error) {
 	return subscribe(EventPlayerChunkSend, plain(changedActionEvent, soulshale_guest_event_changes.ChangedActionEvent, h), opts)
@@ -2641,6 +2744,16 @@ func OnGrowthBlocks(h func(e *soulshale_events_api.GrowthBlocksEvent) error, opt
 	return subscribe(EventGrowthBlocks, packed(unpackGrowthBlocksEvent, changedGrowthBlocksEvent, soulshale_guest_event_changes.ChangedGrowthBlocksEvent, h), opts)
 }
 
+// OnBlocksEdited subscribes h to the events of `event::BLOCKS_EDITED`.
+func OnBlocksEdited(h func(e *soulshale_events_api.BlocksEditedEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventBlocksEdited, packed(unpackBlocksEditedEvent, changedBlocksEditedEvent, soulshale_guest_event_changes.ChangedBlocksEditedEvent, h), opts)
+}
+
+// OnBlockShape subscribes h to the events of `event::BLOCK_SHAPE`.
+func OnBlockShape(h func(e *soulshale_events_api.BlockShapeEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventBlockShape, plain(changedBlockShapeEvent, soulshale_guest_event_changes.ChangedBlockShapeEvent, h), opts)
+}
+
 // OnInventoryOpen subscribes h to the events of `event::INVENTORY_OPEN`.
 func OnInventoryOpen(h func(e *soulshale_events_api.MenuEvent) error, opts ...SubscribeOption) (uint64, error) {
 	return subscribe(EventInventoryOpen, packed(unpackMenuEvent, changedMenuEvent, soulshale_guest_event_changes.ChangedMenuEvent, h), opts)
@@ -2976,6 +3089,11 @@ func OnWorldUnloadFailed(h func(e *soulshale_events_api.WorldFailedEvent) error,
 	return subscribe(EventWorldUnloadFailed, packed(unpackWorldFailedEvent, changedWorldFailedEvent, soulshale_guest_event_changes.ChangedWorldFailedEvent, h), opts)
 }
 
+// OnWorldSnapshotFinish subscribes h to the events of `event::WORLD_SNAPSHOT_FINISH`.
+func OnWorldSnapshotFinish(h func(e *soulshale_events_api.WorldSnapshotEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventWorldSnapshotFinish, packed(unpackWorldSnapshotEvent, changedWorldSnapshotEvent, soulshale_guest_event_changes.ChangedWorldSnapshotEvent, h), opts)
+}
+
 // OnRaidTrigger subscribes h to the events of `event::RAID_TRIGGER`.
 func OnRaidTrigger(h func(e *soulshale_events_api.RaidEvent) error, opts ...SubscribeOption) (uint64, error) {
 	return subscribe(EventRaidTrigger, packed(unpackRaidEvent, changedRaidEvent, soulshale_guest_event_changes.ChangedRaidEvent, h), opts)
@@ -3129,6 +3247,16 @@ func OnWhitelistToggle(h func(e *soulshale_events_api.WhitelistToggleEvent) erro
 // OnWhitelistChange subscribes h to the events of `event::WHITELIST_CHANGE`.
 func OnWhitelistChange(h func(e *soulshale_events_api.WhitelistChangeEvent) error, opts ...SubscribeOption) (uint64, error) {
 	return subscribe(EventWhitelistChange, packed(unpackWhitelistChangeEvent, changedWhitelistChangeEvent, soulshale_guest_event_changes.ChangedWhitelistChangeEvent, h), opts)
+}
+
+// OnServerLog subscribes h to the events of `event::SERVER_LOG`.
+func OnServerLog(h func(e *soulshale_events_api.ServerLogEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventServerLog, packed(unpackServerLogEvent, changedServerLogEvent, soulshale_guest_event_changes.ChangedServerLogEvent, h), opts)
+}
+
+// OnPlayersSaved subscribes h to the events of `event::PLAYERS_SAVED`.
+func OnPlayersSaved(h func(e *soulshale_events_api.PlayersSavedEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventPlayersSaved, plain(changedPlayersSavedEvent, soulshale_guest_event_changes.ChangedPlayersSavedEvent, h), opts)
 }
 
 // OnResourcesReloaded subscribes h to the events of `event::RESOURCES_RELOADED`.
@@ -3569,6 +3697,55 @@ func changedBlockPos(a, b *soulshale_core_types.BlockPos) bool {
 	return a.X != b.X ||
 		a.Y != b.Y ||
 		a.Z != b.Z
+}
+
+func unpackBlockShapeEvent(r *reader) (v soulshale_events_api.BlockShapeEvent) {
+	v.Header = unpackEventHeader(r)
+	v.World = unpackWorldHandle(r)
+	v.Pos = unpackBlockPos(r)
+	v.State = r.u32()
+	v.NewState = r.u32()
+	v.Source = unpackBlockPos(r)
+	v.SourceState = r.u32()
+	return
+}
+
+func changedBlockShapeEvent(a, b *soulshale_events_api.BlockShapeEvent) bool {
+	return changedEventHeader(&a.Header, &b.Header) ||
+		changedWorldHandle(&a.World, &b.World) ||
+		changedBlockPos(&a.Pos, &b.Pos) ||
+		a.State != b.State ||
+		a.NewState != b.NewState ||
+		changedBlockPos(&a.Source, &b.Source) ||
+		a.SourceState != b.SourceState
+}
+
+func unpackBlocksEditedEvent(r *reader) (v soulshale_events_api.BlocksEditedEvent) {
+	v.Header = unpackEventHeader(r)
+	v.World = unpackWorldHandle(r)
+	v.Number = r.u64()
+	v.Plugin = r.str()
+	v.Cause = r.u32()
+	v.Edit = unpackUuid(r)
+	v.ClaimedPlayer = unpackUuid(r)
+	v.Of = unpackUuid(r)
+	v.Label = r.str()
+	v.Chunks = make([]soulshale_events_api.EditedChunk, r.count())
+	for i1 := range v.Chunks {
+		v.Chunks[i1] = unpackEditedChunk(r)
+	}
+	return
+}
+
+func changedBlocksEditedEvent(a, b *soulshale_events_api.BlocksEditedEvent) bool {
+	return changedEventHeader(&a.Header, &b.Header) ||
+		changedWorldHandle(&a.World, &b.World) ||
+		a.Number != b.Number ||
+		a.Cause != b.Cause ||
+		changedUuid(&a.Edit, &b.Edit) ||
+		changedUuid(&a.ClaimedPlayer, &b.ClaimedPlayer) ||
+		changedUuid(&a.Of, &b.Of) ||
+		changedList(len(a.Chunks), len(b.Chunks), func(i int) bool { return changedEditedChunk(&a.Chunks[i], &b.Chunks[i]) })
 }
 
 func unpackBorderEvent(r *reader) (v soulshale_events_api.BorderEvent) {
@@ -4217,6 +4394,24 @@ func changedEditBookEvent(a, b *soulshale_events_api.EditBookEvent) bool {
 		a.BookOut != b.BookOut
 }
 
+func unpackEditedChunk(r *reader) (v soulshale_events_api.EditedChunk) {
+	v.X = r.i32()
+	v.Z = r.i32()
+	v.Sections = make([]int32, r.count())
+	for i1 := range v.Sections {
+		v.Sections[i1] = r.i32()
+	}
+	v.Before = r.u64()
+	return
+}
+
+func changedEditedChunk(a, b *soulshale_events_api.EditedChunk) bool {
+	return a.X != b.X ||
+		a.Z != b.Z ||
+		changedList(len(a.Sections), len(b.Sections), func(i int) bool { return a.Sections[i] != b.Sections[i] }) ||
+		a.Before != b.Before
+}
+
 func unpackEggThrowEvent(r *reader) (v soulshale_events_api.EggThrowEvent) {
 	v.Header = unpackEventHeader(r)
 	v.World = unpackWorldHandle(r)
@@ -4289,6 +4484,22 @@ func changedEnchantPrepareEvent(a, b *soulshale_events_api.EnchantPrepareEvent) 
 		a.Item != b.Item ||
 		a.Bonus != b.Bonus ||
 		changedList(len(a.Offers), len(b.Offers), func(i int) bool { return changedEnchantOffer(&a.Offers[i], &b.Offers[i]) })
+}
+
+func unpackEntitiesMovedEvent(r *reader) (v soulshale_events_api.EntitiesMovedEvent) {
+	v.Header = unpackEventHeader(r)
+	v.World = unpackWorldHandle(r)
+	v.Moves = make([]soulshale_events_api.EntityMoved, r.count())
+	for i1 := range v.Moves {
+		v.Moves[i1] = unpackEntityMoved(r)
+	}
+	return
+}
+
+func changedEntitiesMovedEvent(a, b *soulshale_events_api.EntitiesMovedEvent) bool {
+	return changedEventHeader(&a.Header, &b.Header) ||
+		changedWorldHandle(&a.World, &b.World) ||
+		changedList(len(a.Moves), len(b.Moves), func(i int) bool { return changedEntityMoved(&a.Moves[i], &b.Moves[i]) })
 }
 
 func unpackEntityBlockFormEvent(r *reader) (v soulshale_events_api.EntityBlockFormEvent) {
@@ -4475,6 +4686,21 @@ func changedEntityItemEvent(a, b *soulshale_events_api.EntityItemEvent) bool {
 		changedUuid(&a.Entity, &b.Entity) ||
 		a.Kind != b.Kind ||
 		a.Item != b.Item
+}
+
+func unpackEntityMoved(r *reader) (v soulshale_events_api.EntityMoved) {
+	v.Entity = unpackUuid(r)
+	v.Kind = r.u32()
+	v.From = unpackBlockPos(r)
+	v.To = unpackBlockPos(r)
+	return
+}
+
+func changedEntityMoved(a, b *soulshale_events_api.EntityMoved) bool {
+	return changedUuid(&a.Entity, &b.Entity) ||
+		a.Kind != b.Kind ||
+		changedBlockPos(&a.From, &b.From) ||
+		changedBlockPos(&a.To, &b.To)
 }
 
 func unpackEntitySpawnEvent(r *reader) (v soulshale_events_api.EntitySpawnEvent) {
@@ -5214,6 +5440,23 @@ func changedLocationRecord(a, b *soulshale_core_types.LocationRecord) bool {
 		a.Pitch != b.Pitch
 }
 
+func unpackLogLine(r *reader) (v soulshale_events_api.LogLine) {
+	v.Level = r.u32()
+	v.Flags = r.u32()
+	v.Time = r.i64()
+	v.Seq = r.u64()
+	v.Plugin = r.str()
+	v.Text = r.str()
+	return
+}
+
+func changedLogLine(a, b *soulshale_events_api.LogLine) bool {
+	return a.Level != b.Level ||
+		a.Flags != b.Flags ||
+		a.Time != b.Time ||
+		a.Seq != b.Seq
+}
+
 func unpackLoginEvent(r *reader) (v soulshale_events_api.LoginEvent) {
 	v.Header = unpackEventHeader(r)
 	v.Player = unpackUuid(r)
@@ -5829,6 +6072,17 @@ func changedPlayersMovedEvent(a, b *soulshale_events_api.PlayersMovedEvent) bool
 		changedList(len(a.Moves), len(b.Moves), func(i int) bool { return changedPlayerMove(&a.Moves[i], &b.Moves[i]) })
 }
 
+func unpackPlayersSavedEvent(r *reader) (v soulshale_events_api.PlayersSavedEvent) {
+	v.Header = unpackEventHeader(r)
+	v.Upto = r.u64()
+	return
+}
+
+func changedPlayersSavedEvent(a, b *soulshale_events_api.PlayersSavedEvent) bool {
+	return changedEventHeader(&a.Header, &b.Header) ||
+		a.Upto != b.Upto
+}
+
 func unpackPluginApiEvent(r *reader) (v soulshale_events_api.PluginApiEvent) {
 	v.Header = unpackEventHeader(r)
 	v.Name = r.str()
@@ -6311,6 +6565,22 @@ func changedServerListPingEvent(a, b *soulshale_events_api.ServerListPingEvent) 
 		a.FaviconOut != b.FaviconOut ||
 		a.VersionOut != b.VersionOut ||
 		a.Protocol != b.Protocol
+}
+
+func unpackServerLogEvent(r *reader) (v soulshale_events_api.ServerLogEvent) {
+	v.Header = unpackEventHeader(r)
+	v.Lines = make([]soulshale_events_api.LogLine, r.count())
+	for i1 := range v.Lines {
+		v.Lines[i1] = unpackLogLine(r)
+	}
+	v.Dropped = r.u32()
+	return
+}
+
+func changedServerLogEvent(a, b *soulshale_events_api.ServerLogEvent) bool {
+	return changedEventHeader(&a.Header, &b.Header) ||
+		changedList(len(a.Lines), len(b.Lines), func(i int) bool { return changedLogLine(&a.Lines[i], &b.Lines[i]) }) ||
+		a.Dropped != b.Dropped
 }
 
 func unpackShearBlockEvent(r *reader) (v soulshale_events_api.ShearBlockEvent) {
@@ -7004,4 +7274,18 @@ func changedWorldLoadEvent(a, b *soulshale_events_api.WorldLoadEvent) bool {
 	return changedEventHeader(&a.Header, &b.Header) ||
 		changedWorldHandle(&a.World, &b.World) ||
 		a.Save != b.Save
+}
+
+func unpackWorldSnapshotEvent(r *reader) (v soulshale_events_api.WorldSnapshotEvent) {
+	v.Header = unpackEventHeader(r)
+	v.Dimension = r.str()
+	v.Name = r.str()
+	v.Ok = r.boolean()
+	v.Reason = r.str()
+	return
+}
+
+func changedWorldSnapshotEvent(a, b *soulshale_events_api.WorldSnapshotEvent) bool {
+	return changedEventHeader(&a.Header, &b.Header) ||
+		a.Ok != b.Ok
 }

@@ -6,14 +6,20 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Instant;
 
 use bytes::Bytes;
+use soulshale_abi::{log_level, status};
 use wasmtime_wasi::cli::{IsTerminal, StdoutStream};
 use wasmtime_wasi::p2::{OutputStream, Pollable, StreamError};
+
+use crate::rt::Fail;
 
 /// The most lines at once, and the bytes that go with each line a second.
 const BURST_LINES: f64 = 1000.0;
 const BYTES_PER_LINE: f64 = 1024.0;
 /// The longest line kept.
 const MAX_LINE: usize = 4096;
+/// The most bytes counted for a line shown on the console: more than the server writes of its two
+/// texts.
+const MAX_SHOWN: usize = 128 * 1024;
 
 /// How much a guest may log now: a second gives back `rate` lines and their bytes.
 #[derive(Debug)]
@@ -86,9 +92,31 @@ impl GuestLog {
 
     fn line(&self, level: u32, line: &str) {
         let line = crate::clean::cut(line, MAX_LINE);
+        if self.take(level, line.len()) {
+            self.log(level, &crate::clean::line(line));
+        }
+    }
+
+    /// Counts a line of `bytes` the guest shows on the console (`server.show-on-console`) like one
+    /// it logs. The server cuts it and escapes its control characters.
+    ///
+    /// # Errors
+    /// `LIMIT`: the guest logs too much now.
+    pub fn room(&self, bytes: usize) -> Result<(), Fail> {
+        if self.take(log_level::INFO, bytes.min(MAX_SHOWN)) {
+            return Ok(());
+        }
+        Err(Fail::new(
+            status::LIMIT,
+            "the plugin logs too much, try again later",
+        ))
+    }
+
+    /// Whether a line of `bytes` goes out now; tells at `level` of the lines dropped before it.
+    fn take(&self, level: u32, bytes: usize) -> bool {
         let now = Instant::now();
         let mut budget = self.budget.lock().unwrap_or_else(PoisonError::into_inner);
-        let Some(dropped) = budget.take(line.len(), now) else {
+        let Some(dropped) = budget.take(bytes, now) else {
             if budget.dropped == 1 {
                 crate::native::warn(&format!(
                     "{} logs more than {} lines a second; the next lines are dropped \
@@ -96,13 +124,13 @@ impl GuestLog {
                     self.id, budget.rate
                 ));
             }
-            return;
+            return false;
         };
         drop(budget);
         if dropped > 0 {
             self.log(level, &format!("({dropped} lines of output dropped)"));
         }
-        self.log(level, &crate::clean::line(line));
+        true
     }
 
     fn log(&self, level: u32, line: &str) {

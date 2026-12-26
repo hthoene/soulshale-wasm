@@ -3,17 +3,44 @@
 package soulshale.wit;
 
 /**
- * The plugins' own text keys, translated per player.
+ * The plugins' own text keys, translated per player, and Minecraft's texts in English.
  *
  * Constants (the native ABI's, by group):
  * - `translation_limits::MAX_JSON = 4194304`
  * - `translation_limits::MAX_KEYS = 65536`
+ * - `translation_limits::MAX_TEXT = 262144`
  */
 public final class TranslationsApi {
     private TranslationsApi() {
     }
 
-    @org.teavm.interop.Import(module = "soulshale:translations/api@2.0.0", name = "add")
+    /**
+     * Since 1.2. A pattern and where it is from (`Translations::find`). Its texts are
+     * valid for the call.
+     */
+    public static final class FoundPattern {
+        /**
+         * The pattern, with its placeholders.
+         */
+        public String pattern;
+        /**
+         * The locale it is registered for: the asked one, or the one the search fell back
+         * to (`de` or `en_us` for `de_at`).
+         */
+        public String locale;
+
+        /** A record of zero values. */
+        public FoundPattern() {
+        }
+
+        /** A record of these values. */
+        public FoundPattern(String pattern, String locale) {
+            this.pattern = pattern;
+            this.locale = locale;
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:translations/api@2.2.0", name = "add")
     private static native void add$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -47,7 +74,7 @@ public final class TranslationsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:translations/api@2.0.0", name = "set-default-locale")
+    @org.teavm.interop.Import(module = "soulshale:translations/api@2.2.0", name = "set-default-locale")
     private static native void setDefaultLocale$(int p0, int p1, int p2);
 
     /**
@@ -74,7 +101,7 @@ public final class TranslationsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:translations/api@2.0.0", name = "clear")
+    @org.teavm.interop.Import(module = "soulshale:translations/api@2.2.0", name = "clear")
     private static native void clear$(int p0);
 
     /**
@@ -99,7 +126,7 @@ public final class TranslationsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:translations/api@2.0.0", name = "pattern")
+    @org.teavm.interop.Import(module = "soulshale:translations/api@2.2.0", name = "pattern")
     private static native void pattern$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -127,6 +154,113 @@ public final class TranslationsApi {
             }
             int t12 = t5 + 4;
             return soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t12).getInt(), org.teavm.interop.Address.fromInt(t12 + 4).getInt());
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:translations/api@2.2.0", name = "vanilla")
+    private static native void vanilla$(int p0, int p1, int p2);
+
+    /**
+     * Since 1.1. Minecraft's own text of `key` as its language file has it, with its
+     * placeholders (`%s`); English only, whatever language a player uses.
+     * Any phase, from any thread: in `load` the call waits until the server has the file,
+     * which it downloads at its first start. `status::NOT_FOUND` for a key Minecraft
+     * does not have, and for every key of a server without Minecraft's data.
+     */
+    public static String vanilla(String key) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.string(key);
+            int t2 = soulshale.internal.Canon.length;
+            int t3 = soulshale.internal.Canon.alloc(16, 4);
+            vanilla$(t1, t2, t3);
+            if (org.teavm.interop.Address.fromInt(t3).getByte() != 0) {
+                int t4 = t3 + 4;
+                int t5 = t4 + 0;
+                int t6 = org.teavm.interop.Address.fromInt(t5).getInt();
+                int t7 = t4 + 4;
+                String t8 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t7).getInt(), org.teavm.interop.Address.fromInt(t7 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t9 = new soulshale.wit.CoreTypes.Error(t6, t8);
+                throw new soulshale.SoulshaleException(t9.code, t9.message);
+            }
+            int t10 = t3 + 4;
+            return soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t10).getInt(), org.teavm.interop.Address.fromInt(t10 + 4).getInt());
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:translations/api@2.2.0", name = "plain")
+    private static native void plain$(int p0, int p1, int p2, int p3);
+
+    /**
+     * Since 1.1. A text as the server's console shows it, without colours and formats:
+     * translated keys in English (Minecraft's, else the plugins' patterns). Cut at 32 KiB;
+     * `status::LIMIT` for a text of more than `translation_limits::MAX_TEXT`.
+     */
+    public static String plain(soulshale.wit.CoreTypes.Text text) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.string(text.text);
+            int t2 = soulshale.internal.Canon.length;
+            int t3 = soulshale.internal.Canon.alloc(16, 4);
+            plain$(t1, t2, text.format, t3);
+            if (org.teavm.interop.Address.fromInt(t3).getByte() != 0) {
+                int t4 = t3 + 4;
+                int t5 = t4 + 0;
+                int t6 = org.teavm.interop.Address.fromInt(t5).getInt();
+                int t7 = t4 + 4;
+                String t8 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t7).getInt(), org.teavm.interop.Address.fromInt(t7 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t9 = new soulshale.wit.CoreTypes.Error(t6, t8);
+                throw new soulshale.SoulshaleException(t9.code, t9.message);
+            }
+            int t10 = t3 + 4;
+            return soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t10).getInt(), org.teavm.interop.Address.fromInt(t10 + 4).getInt());
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:translations/api@2.2.0", name = "find")
+    private static native void find$(int p0, int p1, int p2, int p3, int p4);
+
+    /**
+     * Since 1.2. `Translations::pattern` with the locale the pattern is from: one element,
+     * none when no plugin has the key.
+     */
+    public static java.util.List<soulshale.wit.TranslationsApi.FoundPattern> find(String key, String locale) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.string(key);
+            int t2 = soulshale.internal.Canon.length;
+            int t3 = soulshale.internal.Canon.string(locale);
+            int t4 = soulshale.internal.Canon.length;
+            int t5 = soulshale.internal.Canon.alloc(16, 4);
+            find$(t1, t2, t3, t4, t5);
+            if (org.teavm.interop.Address.fromInt(t5).getByte() != 0) {
+                int t6 = t5 + 4;
+                int t7 = t6 + 0;
+                int t8 = org.teavm.interop.Address.fromInt(t7).getInt();
+                int t9 = t6 + 4;
+                String t10 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t9).getInt(), org.teavm.interop.Address.fromInt(t9 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t11 = new soulshale.wit.CoreTypes.Error(t8, t10);
+                throw new soulshale.SoulshaleException(t11.code, t11.message);
+            }
+            int t12 = t5 + 4;
+            int t13 = org.teavm.interop.Address.fromInt(t12).getInt();
+            int t14 = soulshale.internal.Canon.count(org.teavm.interop.Address.fromInt(t12 + 4).getInt());
+            java.util.ArrayList<soulshale.wit.TranslationsApi.FoundPattern> t15 = new java.util.ArrayList<>(t14);
+            for (int t16 = 0; t16 < t14; t16++) {
+                int t17 = t13 + t16 * 16;
+                int t18 = t17 + 0;
+                String t19 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t18).getInt(), org.teavm.interop.Address.fromInt(t18 + 4).getInt());
+                int t20 = t17 + 8;
+                String t21 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t20).getInt(), org.teavm.interop.Address.fromInt(t20 + 4).getInt());
+                t15.add(new soulshale.wit.TranslationsApi.FoundPattern(t19, t21));
+            }
+            return t15;
         } finally {
             soulshale.internal.Canon.release(m);
         }

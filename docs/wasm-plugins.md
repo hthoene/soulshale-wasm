@@ -3,7 +3,8 @@
 Soulshale runs plugins built as **WebAssembly components** next to native ones. The
 `wasm` layer runs each of them in a sandbox of its own:
 
-- it reaches only the plugin functions its capabilities grant, and only its own folder;
+- it reaches only the plugin functions its capabilities grant, and only its own folder
+  (and the folder of another plugin when you allow it);
 - a crash, an endless loop or a memory bomb stops only that plugin, never the server;
 - the server lists it in `/plugins`, measures its time and removes what it registered when it
   is removed, as for a native plugin;
@@ -75,16 +76,20 @@ plugin:
 | `commands.permissions` | Giving players, or everyone, permission nodes that are not the plugin's own |
 | `network.packets` | Raw packets. Sending a player's packet that runs a command or gives the server one to run (a command line, its suggestions, a command block, an item with a command), or changing a packet to one, needs `commands.run` too. Packets with somebody else's command (a command line, its suggestions, a command block) arrive only with `commands.watch`, and lines of `/wasm` never. Changing a packet of the login, or sending one, needs `network.login`. Packets that kick or transfer a player, use cookies, go to the proxy or carry private messages need [more](#packets-that-need-more) |
 | `network.login` | The login: holding it, changing the player's profile or, with `network.packets`, the packets of the login, letting in players the server refused |
-| `network.http` | Answering HTTP requests on the game port |
+| `network.http` | Answering HTTP and HTTPS requests on the game port |
 | `network.proxy` | Messages to a BungeeCord or Velocity proxy |
 | `server.restart` | Restarting the server and refusing a planned restart |
 | `server.access` | Changing the whitelist, bans and operators, refusing a change of the whitelist, and the settings of `set_setting` (the whitelist, the idle timeout, the player limit, the default game mode) |
 | `server.lists` | Reading the ban lists, the operators and the whitelist |
+| `server.log` | Reading the lines of the console while they are written (`SERVER_LOG`), with whatever the server and other plugins print. Lines about issued commands need `commands.watch` too, lines with an IP address `players.addresses`; without them they are left out ([more](#the-lines-of-the-console)) |
 | `server.settings` | The player limit, the maintenance mode, the spawn protection and the highest values of attributes (`set_attribute_max`), for the whole server until it stops |
 | `server.jobs` | Starting or refusing backups and chunk pregeneration |
 | `services.provide` | Answering as the economy, the groups or the protection other plugins ask |
-| `worlds.manage` | Creating, loading and unloading worlds |
+| `worlds.manage` | Creating, loading, unloading, copying and renaming worlds |
+| `worlds.generator` | With `worlds.manage`: giving an existing world another generator (`REPLACE_GENERATOR`). From then on every new chunk of it comes from the new one |
+| `worldgen.areas` | Generating chunks apart from a world and copying loaded ones to try features and structures on them. One call can take up to a second, and the chunks lie in the server's memory |
 | `worlds.delete` | Deleting worlds with everything in them, for good |
+| `backups.read` | Reading chunks and entities out of the server's backups, with everything players had built and stored there, but no other files. A backup the plugin has open is not deleted by `backup.keep` |
 | `trim.manage` | Removing chunks from a world and putting them back |
 | `trim.delete` | Removing chosen chunks from a world whatever they hold, also what players built. The plugin can put them back with `trim.manage` until their backup is deleted |
 | `data.registries` | Changing registries |
@@ -96,8 +101,10 @@ plugin:
 | `players.offline` | Reading and changing the saved data of players who are offline |
 | `players.storage` | Storing the player data in place of the server |
 | `players.fake` | Placing players without a client |
+| `plugins.list` | Reading the list of all plugins, also of those that do not run, with their files and why they failed |
 | `plugins.call.<plugin>` | Calling the restricted functions of that one plugin, such as giving money in an economy ([below](#functions-of-other-plugins)) |
 | `plugins.call.<plugin>:<name>` | Calling only those of its API with that name, such as `plugins.call.shop:read` |
+| `files.read.<folder>` | Reading every file in the folder of one other plugin, with its passwords and keys ([below](#folders-of-other-plugins)) |
 
 Every other function is safe: somebody looked at each one before it got there, and a function
 that is new counts as dangerous until somebody has.
@@ -111,10 +118,15 @@ Data without a command needs no approval: signs, containers, spawners, entities,
 structures work as before. When data does hold a command, the whole call answers `DENIED` and
 nothing is written.
 
+`chunk_holds`, which tells what keeps a world loaded, names other plugins only to a plugin with
+`lifecycle`, the capability of the list of running plugins (`plugins()`). It is safe, so a plugin
+that asks for it gets it by default. Without it the plugin still sees how many chunks each of them
+holds, and its own name.
+
 A plugin always gets the commands it adds itself. Without `commands.watch` it may add handlers
 for the command events (`PLAYER_COMMAND`, `SERVER_COMMAND`, `BLOCK_COMMAND`, `UNKNOWN_COMMAND`,
 `TAB_COMPLETE`, and `COMMAND_MESSAGE`, which also has private messages), but they are not called;
-the same goes for `COOKIE_RESPONSE` without `players.cookies`. A plugin needs no capability to
+the same goes for `COOKIE_RESPONSE` without `players.cookies` and `SERVER_LOG` without `server.log`. A plugin needs no capability to
 complete its own commands: `Command::suggests` and
 [`SuggestRequest::set_start`](https://github.com/hthoene/soulshale/blob/dev/docs/plugins-commands.md#suggestions)
 do that, also for the last word of a line. `/wasm` stays yours: no plugin sees, refuses or changes it, whatever its
@@ -159,6 +171,15 @@ my-plugin = ["commands.console"]
 
 Set `auto-grant = "none"` to grant nothing that `[grants]` does not list.
 
+Some plugins name dangerous capabilities they can do without. They load all the same, and the
+feature that needs one stays off until you grant it. `/wasm info my-plugin` lists these capabilities with
+what the author says they are for:
+
+```
+Optional, in the author's words:
+    commands.watch · not granted · Refuses commands in a region
+```
+
 A plugin cannot call a function its capabilities do not cover: the call answers `DENIED`, and
 the console says once which capability is missing and how to grant it. A plugin that was packed
 before a capability existed does not ask for it when it loads; you see that line when it first
@@ -197,6 +218,28 @@ under `[grants]` in `permissions.toml` and run `/wasm reload my-menu`.
 A WebAssembly plugin cannot get around you through another one: when the plugin it calls has a
 dangerous capability or right that it lacks itself, the open functions of that plugin need your
 approval too.
+
+#### Folders of other plugins
+
+A WebAssembly plugin sees only its own folder. One that takes over from another plugin may ask to read
+that plugin's files, for example to import your regions:
+
+```
+/wasm grant my-guard files.read.WorldGuard
+```
+
+This lets `my-guard` read everything in `plugins/WorldGuard`, and no other folder. It can change nothing
+there. **Look into the folder first:** plugins often keep passwords there, such as the one of a database.
+Only files and folders open; a pipe, a socket or a device in it does not.
+
+- To take the right back, for example after the import, remove it from the plugin's line under
+  `[grants]` in `permissions.toml` and run `/wasm reload my-guard`. A plugin that asks for it under
+  `permissions` in its manifest does not load without it.
+- The name is the folder's exact name, with the same capital letters. It may have letters, digits and
+  `_`, `-`, `+`, `.`; a folder with a space in its name has to be renamed or copied.
+- `plugins/wasm` is never allowed: it holds what you granted and the files of all WebAssembly plugins.
+  Neither is `plugins/openbukkit`, the folder of the Java layer.
+- Links are not followed: not in place of the folder, and not from inside it to somewhere else.
 
 ### Limits
 
@@ -262,13 +305,39 @@ its task returns:
 | Events that can be cancelled | The server waits a moment, then cancels the event: a plugin that protects something never lets it pass |
 | Commands, functions for other plugins, placeholders, economy, groups and protection | They fail (`BUSY`) after the same moment. The plugin did nothing, so the caller may try again |
 | Tasks in a world or on the server | One that runs once runs later. One that repeats at least once a second misses the run |
-| Events every tick (`TICK_START`, `TICK_END`, `PLAYERS_MOVED`, `PLAYERS_CARRIED`, `VEHICLE_MOVE`, ...) | The plugin misses them |
-| Everything else: events that cannot be cancelled (a player joins or leaves), those where cancelling would lose something (`BLOCK_DROP`, `ENTITY_SPAWN`, `PLAYER_DEATH`), tasks that repeat less often | The server waits until the task returns, so nothing is lost |
+| Events every tick (`TICK_START`, `TICK_END`, `PLAYERS_MOVED`, `PLAYERS_CARRIED`, `ENTITIES_MOVED`, `VEHICLE_MOVE`, ...) | The plugin misses them |
+| Tasks that repeat less often | One run comes later, however many were due |
+| Events that only tell something (a player sneaks, answers a form, changes the language), and those in `late-events` | They come later, in their order |
+| A player joins (`PLAYER_JOIN`, and `ENTITY_WORLD_CHANGE` for the arrival in the world) | Only that player waits, on the loading screen and for 10 seconds at most; then the server waits until the task returns. This needs a server with `soulshale.hosting` 1.8, older ones wait at once |
+| Everything else: a player leaves, respawns or changes the world, a mob dies, and whatever decides about items or a life (`ENTITY_DROPS`, `PLAYER_DEATH`, `BLOCK_DROP`, `ENTITY_SPAWN`) | The server waits until the task returns, so nothing is lost or doubled |
 
 "A moment" is 250 ms in any 5 seconds, for all of them together, and never because of a task that has
 run for less than 50 ms. The console names the plugin once. **Authors: let a task return instead of
 sleeping in it,** and schedule the next one with a delay. With `threading = "per-owner"` the plugin's
 events in the worlds run beside its tasks; only what runs outside of a world waits for them.
+
+While a player waits to join, the plugin starts no new background task, so its handler gets its turn:
+such a task begins up to 250 ms after the player joined, and 10 seconds late at most.
+
+**What comes later** comes once and in order, before the plugin's next task, command or event, or in
+the next ticks when there is none. By then the server has gone on: the player may have left, and a text the
+handler sets (the join message) no longer changes anything. Generators, logins, the voice chat,
+suggestions and calls that answer the server or another plugin may run before it. When 4,096 events or
+1 MiB wait, the server waits for the plugin with the next ones; the console says so once. Turning the
+plugin off, a reload and the server's stop deliver what waits before `disable`. After a crash it is gone,
+and the console says how much it was.
+
+**Authors:** a plugin that can do without the moment itself names more events in its manifest, and the
+server no longer waits for it there:
+
+```toml
+late-events = ["PLAYER_JOIN", "ENTITY_DEATH"]
+```
+
+Do that for a greeting or a counter. Do not do it when the handler sets or saves an inventory, or reads the
+mob or player the event is about: a player may have put items away before a late `PLAYER_JOIN` replaces
+the inventory, and at a late `PLAYER_LEAVE` or `ENTITY_DEATH` the player or mob is gone. Events a handler
+can cancel or change, and all with items, are refused there: the plugin does not load.
 
 `/wasm reload` and turning a plugin off let its running task end first, while the server goes on. Its
 tasks that still wait for their turn no longer run.
@@ -285,7 +354,7 @@ without a crash starts the count anew.
 starts is skipped once.
 
 A plugin that protects something can name the events that stay cancelled until it runs again, with
-`cancel-on-crash = ["BLOCK_BREAK"]` in its manifest. If your server must not run without a plugin at
+`cancel-on-crash = ["BLOCK_BREAK"]` in its manifest ([more](#events-that-stay-cancelled)). If your server must not run without a plugin at
 all, add it to `required` under `[plugins]` in `soulshale.toml`: until it runs again, also between
 these restarts, only operators can join
 ([Required plugins](https://github.com/hthoene/soulshale/blob/dev/docs/plugins.md#required-plugins)).
@@ -793,8 +862,9 @@ How to choose good tools:
 
 Rust plugins built with `soulshale-wasm build` need no `wasm-plugin.toml`: id, name, version,
 authors, description, website and `separate-values` come from `plugin.toml`. Add the file only for
-what is special to the WebAssembly plugin (`permissions`, `memory`, `deadline`, `threading`,
-`cancel-on-crash`), with just those lines; what it sets wins over `plugin.toml`.
+what is special to the WebAssembly plugin (`permissions`, `optional-permissions`, `memory`,
+`deadline`, `threading`, `cancel-on-crash`), with just those lines; what it sets wins over
+`plugin.toml`.
 
 `soulshale-wasm pack` writes the manifest into the component and prints the capabilities it
 requests. Without a `permissions` list it requests every safe capability of the interfaces
@@ -812,7 +882,8 @@ permissions = ["players.read", "players.write", "events", "storage"]
 memory = 128              # MiB it needs (optional)
 deadline = 100            # ms, the hard deadline of its tick callbacks (optional)
 threading = "per-owner"   # optional, see below
-cancel-on-crash = ["PLAYER_CHAT"]   # events that stay cancelled while it is crashed (optional)
+cancel-on-crash = ["PLAYER_CHAT"]   # events that stay cancelled while it is crashed (optional, see below)
+late-events = ["PLAYER_JOIN"]       # events that may come later while its background task runs (optional)
 separate-values = true    # each world needs its own game rules, weather, time, difficulty (optional)
 ```
 
@@ -822,10 +893,103 @@ from the next start on when the plugin was added to a running server
 `world_flag::SEPARATE_VALUES` in `worlds.info` tells the plugin which mode is in force. It needs a server
 with `soulshale.hosting` 1.7; on an older one the console says which setting to change.
 
+#### Events that stay cancelled
+
+`cancel-on-crash` names the events a crashed plugin would have decided, for a plugin that protects
+something. They stay cancelled until it runs again, on the whole server. Two kinds of names work:
+
+- **An event**, such as `BLOCK_BREAK`: every event of this kind.
+- **A single action** of `GAMEPLAY_ACTION`, such as `GAMEPLAY_ACTION.HANGING_BREAK`: only this one.
+  `GAMEPLAY_ACTION` alone stands for all its actions, from a charged creeper to a boat somebody
+  places.
+
+```toml
+cancel-on-crash = ["BLOCK_BREAK", "GAMEPLAY_ACTION.HANGING_BREAK", "GAMEPLAY_ACTION.HANGING_PLACE"]
+```
+
+- The plugin needs a handler for the event. Only events it handles stay cancelled.
+- A name the layer does not know stops the plugin from loading, and the console says which one. A
+  layer up to 0.1.5 knows no single actions and says the same.
+- Some actions come as an event of their own, such as `ENTITY_MOVE`. Name that event; the console
+  tells you if you name the action.
+
 `pack` and `build` warn about a key that is none of these and not `api`, such as a misspelled one;
 it does nothing.
 
+#### Capabilities the plugin can do without
+
+`permissions` are demanded: without the owner's grant the plugin does not load. Is a dangerous
+capability only for one feature? Name it as optional, with what it is for in one sentence. The owner
+reads that sentence before deciding, so say what they get:
+
+```toml
+[optional-permissions]
+"commands.watch" = "Refuses commands in a region"
+```
+
+The quotes around the name are needed. Put this table after all other lines of the file.
+
+The plugin then loads without the grant. **Ask before you use it**, and leave the feature off when it
+is missing:
+
+| Language | Does the plugin have it? |
+|---|---|
+| Rust | `soulshale_wasm_guest::granted("commands.watch")` |
+| Go | `ss.Granted("commands.watch")` |
+| C# | `Granted("commands.watch")` in the plugin class |
+| Java | `granted("commands.watch")` in the plugin class |
+| C and C++ | `soul_granted("commands.watch")` of `soulshale_wasm.h` |
+
+A native plugin needs no grant. In a Rust project that builds both:
+
+```rust
+fn may(capability: &str) -> bool {
+    #[cfg(target_arch = "wasm32")]
+    return soulshale_wasm_guest::granted(capability);
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let _ = capability;
+        true
+    }
+}
+```
+
+- The question itself needs no capability. A name nobody knows answers `false`.
+- Ask in `load`: a grant reloads the plugin. Only `plugins.call.<plugin>` changes while it runs.
+- Without asking, the call answers `DENIED`, or the handler is not called, and the console names the
+  missing capability once.
+- A layer up to 0.1.5 does not load a plugin that asks; its log names `granted`. It ignores
+  `optional-permissions`.
+
 `soulshale-wasm inspect my-plugin.wasm` shows the manifest and the imports of a component.
+
+### Reading another plugin's folder
+
+A plugin that imports the files of another one asks for that plugin's folder, by its exact name in
+`plugins/`:
+
+```toml
+permissions = ["events", "storage", "files.read.WorldGuard"]
+```
+
+The folder is then at `/plugins/WorldGuard`, for reading only:
+
+```rust
+let folder = if cfg!(target_arch = "wasm32") { "/plugins/WorldGuard" } else { "plugins/WorldGuard" };
+let config = std::fs::read_to_string(format!("{folder}/config.yml"))?;
+```
+
+- The capability is dangerous: the owner has to grant it, and the plugin does not load before that. Name
+  one capability for each folder; there is none for all of `plugins/`.
+- Does the plugin need the folder only once, for an import? Then name the capability under
+  `[optional-permissions]` instead ([above](#capabilities-the-plugin-can-do-without)): the plugin also runs
+  without it, `granted("files.read.<folder>")` says whether it may read, and the owner can take it back
+  after the import.
+- If there is no such folder, the plugin loads and opening the files fails with "not found". A folder
+  that appears later is there after `/wasm reload <id>`.
+- Writing, renaming and deleting there fail, and so does a link that leads out of the folder. Copy what
+  you want to change into `/data`.
+- A layer up to 0.1.5 does not know the capability and does not load the plugin; its log names it.
 
 ### Translations
 
@@ -855,7 +1019,8 @@ gives the pattern for them. The `hello` example answers `/hello` this way.
   many or large chunks in `load` (60 seconds in all), or one at a time with pauses. The chunk and the result (up to 35 MiB)
   must fit into the plugin's memory.
 - **Files:** the plugin sees only its own folder, as `/data`. `lifecycle.data_dir` answers
-  `/data`. There is no network.
+  `/data`. With the capability `files.read.<folder>` it also reads the folder of one other plugin
+  ([Reading another plugin's folder](#reading-another-plugins-folder)). There is no network.
 - **Contexts** are valid only in the callback that received them; using one later answers
   `WRONG_PHASE`.
 - **Handles** (item stacks, containers, chunk captures) are numbers of this plugin: a handle
@@ -898,6 +1063,58 @@ gives the pattern for them. The `hello` example answers `/hello` this way.
   belongs to the instance that added it and does nothing in the other worlds. A function of another
   plugin you call in `enable` runs once for each instance: do not give money there.
 
+### The lines of the console
+
+`event::ServerLog` (`SERVER_LOG`) brings what the console shows, in batches, as for
+[native plugins](https://github.com/hthoene/soulshale/blob/dev/docs/plugins-events.md#the-consoles-lines).
+It needs `server.log`, which you must approve. Two kinds of lines need one more capability. Without it
+the layer leaves them out, and the console says once what is missing:
+
+| Lines | Capability |
+| --- | --- |
+| The server's lines about issued commands, which may hold passwords players typed | `commands.watch` |
+| Lines with an IP address | `players.addresses` |
+
+- Lines about `/wasm` never come, whatever the plugin may do.
+- A line that is left out is a gap in `seq` and does not count in `dropped`.
+- Other lines may hold private data too: every plugin prints what it likes.
+- While the plugin runs a background task, the lines wait, also those for other plugins. The server
+  counts what does not fit meanwhile.
+
+### A line for the console only
+
+`server::show_on_console(text, log)` shows `text` on the console and writes `log` to the log file, as
+for [native plugins](https://github.com/hthoene/soulshale/blob/dev/docs/plugins-events.md#show-something-only-on-the-console).
+It needs no capability, like logging: the text for the log is required and stands there with the
+plugin's id. Each call counts as a line of the plugin's log (`log-lines`). Over the limit it answers
+`LIMIT` and shows nothing.
+
+### Performance reports
+
+`server::report(kind)` gives the reports of `/soulshale lag`, `profile` and `memory` as JSON, as for
+[native plugins](https://github.com/hthoene/soulshale/blob/dev/docs/plugins-items.md#performance-reports-as-data).
+It needs no capability: it only reads figures of the server and never starts a measurement.
+
+### Commands typed at the console
+
+RCON, scheduled tasks, functions and other plugins run commands as the console too. A command that
+only somebody at the server console may use asks whether the line was typed there. No capability is
+needed:
+
+| SDK | In the command |
+| --- | --- |
+| Rust | `inv.attended() == Some(true)` |
+| Go | `inv.TypedAtConsole()` |
+| C# | `invocation.TypedAtConsole` |
+| Java | `invocation.typedAtConsole()` |
+| C and C++ | `invocation->sender->typed == SOUL_TYPED_YES` |
+
+In Rust `attended()` is `None` on a server that does not tell yet; the others say no then. The event
+of a console command (`SERVER_COMMAND`, with `commands.watch`) has the same field:
+`e.attended()` in Rust, the function `server-command-event-typed` in the other SDKs. What counts as
+typed stands in
+[Only from the console](https://github.com/hthoene/soulshale/blob/dev/docs/plugins-commands.md#only-from-the-console).
+
 ### Fields added later
 
 Some records got new fields after plugins were built with them, for example `handshake_host` of a
@@ -933,6 +1150,10 @@ In the other SDKs, a function answers the field while the handler runs:
 - Functions that take records have such a variant too: `open-menu-with-placeless` of
   `soulshale:inventories` is `open-menu` with the new field as one more parameter.
 - They need no approval beyond what the event or the list needs already.
+- `PLAYER_CONNECTION_CLOSE` also comes for a login that ended before the player joined, with
+  `joined` false. Only a plugin that reads `joined` gets it then: any other one could take it for a
+  player who left. In Rust and C, a plugin built with an SDK that has the field gets it always, so
+  look at `joined` first.
 - The client chooses the host name it sends. Compare it, but do not take it as proof of who the
   player is.
 

@@ -4543,4 +4543,223 @@ public final class GuestEventChanges {
             soulshale.internal.Canon.release(m);
         }
     }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/event-changes", name = "changed-blocks-edited-event")
+    private static native void changedBlocksEditedEvent$(int p0);
+
+    /**
+     * The changed `blocks-edited-event` of the running event.
+     */
+    public static void changedBlocksEditedEvent(soulshale.wit.EventsApi.BlocksEditedEvent event) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(104, 8);
+            int t2 = t1 + 0;
+            int t3 = t2 + 0;
+            int t4 = t3 + 0;
+            org.teavm.interop.Address.fromInt(t4).putInt(event.header.kind);
+            int t5 = t3 + 4;
+            org.teavm.interop.Address.fromInt(t5).putInt(event.header.cancelled);
+            int t6 = t2 + 8;
+            int t7 = t6 + 0;
+            org.teavm.interop.Address.fromInt(t7).putInt(event.world.index);
+            int t8 = t6 + 4;
+            org.teavm.interop.Address.fromInt(t8).putInt(event.world.generation);
+            int t9 = t2 + 16;
+            org.teavm.interop.Address.fromInt(t9).putLong(event.number);
+            int t10 = t2 + 24;
+            int t11 = soulshale.internal.Canon.string(event.plugin);
+            org.teavm.interop.Address.fromInt(t10).putInt(t11);
+            org.teavm.interop.Address.fromInt(t10 + 4).putInt(soulshale.internal.Canon.length);
+            int t12 = t2 + 32;
+            org.teavm.interop.Address.fromInt(t12).putInt(event.cause);
+            int t13 = t2 + 40;
+            int t14 = t13 + 0;
+            org.teavm.interop.Address.fromInt(t14).putLong(event.edit.hi);
+            int t15 = t13 + 8;
+            org.teavm.interop.Address.fromInt(t15).putLong(event.edit.lo);
+            int t16 = t2 + 56;
+            int t17 = t16 + 0;
+            org.teavm.interop.Address.fromInt(t17).putLong(event.claimedPlayer.hi);
+            int t18 = t16 + 8;
+            org.teavm.interop.Address.fromInt(t18).putLong(event.claimedPlayer.lo);
+            int t19 = t2 + 72;
+            int t20 = t19 + 0;
+            org.teavm.interop.Address.fromInt(t20).putLong(event.of.hi);
+            int t21 = t19 + 8;
+            org.teavm.interop.Address.fromInt(t21).putLong(event.of.lo);
+            int t22 = t2 + 88;
+            int t23 = soulshale.internal.Canon.string(event.label);
+            org.teavm.interop.Address.fromInt(t22).putInt(t23);
+            org.teavm.interop.Address.fromInt(t22 + 4).putInt(soulshale.internal.Canon.length);
+            int t24 = t2 + 96;
+            java.util.List<soulshale.wit.EventsApi.EditedChunk> t26 = event.chunks;
+            int t27 = t26 == null ? 0 : t26.size();
+            int t25 = soulshale.internal.Canon.alloc(t27 * 24, 8);
+            for (int t28 = 0; t28 < t27; t28++) {
+                soulshale.wit.EventsApi.EditedChunk t29 = t26.get(t28);
+                int t30 = t25 + t28 * 24;
+                int t31 = t30 + 0;
+                org.teavm.interop.Address.fromInt(t31).putInt(t29.x);
+                int t32 = t30 + 4;
+                org.teavm.interop.Address.fromInt(t32).putInt(t29.z);
+                int t33 = t30 + 8;
+                int[] t35 = t29.sections;
+                int t36 = t35 == null ? 0 : t35.length;
+                int t34 = soulshale.internal.Canon.alloc(t36 * 4, 4);
+                for (int t37 = 0; t37 < t36; t37++) {
+                    int t38 = t35[t37];
+                    int t39 = t34 + t37 * 4;
+                    org.teavm.interop.Address.fromInt(t39).putInt(t38);
+                }
+                soulshale.internal.Canon.length = t36;
+                org.teavm.interop.Address.fromInt(t33).putInt(t34);
+                org.teavm.interop.Address.fromInt(t33 + 4).putInt(soulshale.internal.Canon.length);
+                int t40 = t30 + 16;
+                org.teavm.interop.Address.fromInt(t40).putLong(t29.before);
+            }
+            soulshale.internal.Canon.length = t27;
+            org.teavm.interop.Address.fromInt(t24).putInt(t25);
+            org.teavm.interop.Address.fromInt(t24 + 4).putInt(soulshale.internal.Canon.length);
+            changedBlocksEditedEvent$(t1);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/event-changes", name = "changed-world-snapshot-event")
+    private static native void changedWorldSnapshotEvent$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8);
+
+    /**
+     * The changed `world-snapshot-event` of the running event.
+     */
+    public static void changedWorldSnapshotEvent(soulshale.wit.EventsApi.WorldSnapshotEvent event) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.string(event.dimension);
+            int t2 = soulshale.internal.Canon.length;
+            int t3 = soulshale.internal.Canon.string(event.name);
+            int t4 = soulshale.internal.Canon.length;
+            int t5 = soulshale.internal.Canon.string(event.reason);
+            int t6 = soulshale.internal.Canon.length;
+            changedWorldSnapshotEvent$(event.header.kind, event.header.cancelled, t1, t2, t3, t4, (event.ok ? 1 : 0), t5, t6);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/event-changes", name = "changed-block-shape-event")
+    private static native void changedBlockShapeEvent$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11, int p12);
+
+    /**
+     * The changed `block-shape-event` of the running event.
+     */
+    public static void changedBlockShapeEvent(soulshale.wit.EventsApi.BlockShapeEvent event) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            changedBlockShapeEvent$(event.header.kind, event.header.cancelled, event.world.index, event.world.generation, event.pos.x, event.pos.y, event.pos.z, event.state, event.newState, event.source.x, event.source.y, event.source.z, event.sourceState);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/event-changes", name = "changed-server-log-event")
+    private static native void changedServerLogEvent$(int p0, int p1, int p2, int p3, int p4);
+
+    /**
+     * The changed `server-log-event` of the running event.
+     */
+    public static void changedServerLogEvent(soulshale.wit.EventsApi.ServerLogEvent event) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            java.util.List<soulshale.wit.EventsApi.LogLine> t2 = event.lines;
+            int t3 = t2 == null ? 0 : t2.size();
+            int t1 = soulshale.internal.Canon.alloc(t3 * 40, 8);
+            for (int t4 = 0; t4 < t3; t4++) {
+                soulshale.wit.EventsApi.LogLine t5 = t2.get(t4);
+                int t6 = t1 + t4 * 40;
+                int t7 = t6 + 0;
+                org.teavm.interop.Address.fromInt(t7).putInt(t5.level);
+                int t8 = t6 + 4;
+                org.teavm.interop.Address.fromInt(t8).putInt(t5.flags);
+                int t9 = t6 + 8;
+                org.teavm.interop.Address.fromInt(t9).putLong(t5.time);
+                int t10 = t6 + 16;
+                org.teavm.interop.Address.fromInt(t10).putLong(t5.seq);
+                int t11 = t6 + 24;
+                int t12 = soulshale.internal.Canon.string(t5.plugin);
+                org.teavm.interop.Address.fromInt(t11).putInt(t12);
+                org.teavm.interop.Address.fromInt(t11 + 4).putInt(soulshale.internal.Canon.length);
+                int t13 = t6 + 32;
+                int t14 = soulshale.internal.Canon.string(t5.text);
+                org.teavm.interop.Address.fromInt(t13).putInt(t14);
+                org.teavm.interop.Address.fromInt(t13 + 4).putInt(soulshale.internal.Canon.length);
+            }
+            soulshale.internal.Canon.length = t3;
+            int t15 = soulshale.internal.Canon.length;
+            changedServerLogEvent$(event.header.kind, event.header.cancelled, t1, t15, event.dropped);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/event-changes", name = "changed-players-saved-event")
+    private static native void changedPlayersSavedEvent$(int p0, int p1, long p2);
+
+    /**
+     * The changed `players-saved-event` of the running event.
+     */
+    public static void changedPlayersSavedEvent(soulshale.wit.EventsApi.PlayersSavedEvent event) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            changedPlayersSavedEvent$(event.header.kind, event.header.cancelled, event.upto);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/event-changes", name = "changed-entities-moved-event")
+    private static native void changedEntitiesMovedEvent$(int p0, int p1, int p2, int p3, int p4, int p5);
+
+    /**
+     * The changed `entities-moved-event` of the running event.
+     */
+    public static void changedEntitiesMovedEvent(soulshale.wit.EventsApi.EntitiesMovedEvent event) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            java.util.List<soulshale.wit.EventsApi.EntityMoved> t2 = event.moves;
+            int t3 = t2 == null ? 0 : t2.size();
+            int t1 = soulshale.internal.Canon.alloc(t3 * 48, 8);
+            for (int t4 = 0; t4 < t3; t4++) {
+                soulshale.wit.EventsApi.EntityMoved t5 = t2.get(t4);
+                int t6 = t1 + t4 * 48;
+                int t7 = t6 + 0;
+                int t8 = t7 + 0;
+                org.teavm.interop.Address.fromInt(t8).putLong(t5.entity.hi);
+                int t9 = t7 + 8;
+                org.teavm.interop.Address.fromInt(t9).putLong(t5.entity.lo);
+                int t10 = t6 + 16;
+                org.teavm.interop.Address.fromInt(t10).putInt(t5.kind);
+                int t11 = t6 + 20;
+                int t12 = t11 + 0;
+                org.teavm.interop.Address.fromInt(t12).putInt(t5.from.x);
+                int t13 = t11 + 4;
+                org.teavm.interop.Address.fromInt(t13).putInt(t5.from.y);
+                int t14 = t11 + 8;
+                org.teavm.interop.Address.fromInt(t14).putInt(t5.from.z);
+                int t15 = t6 + 32;
+                int t16 = t15 + 0;
+                org.teavm.interop.Address.fromInt(t16).putInt(t5.to.x);
+                int t17 = t15 + 4;
+                org.teavm.interop.Address.fromInt(t17).putInt(t5.to.y);
+                int t18 = t15 + 8;
+                org.teavm.interop.Address.fromInt(t18).putInt(t5.to.z);
+            }
+            soulshale.internal.Canon.length = t3;
+            int t19 = soulshale.internal.Canon.length;
+            changedEntitiesMovedEvent$(event.header.kind, event.header.cancelled, event.world.index, event.world.generation, t1, t19);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
 }

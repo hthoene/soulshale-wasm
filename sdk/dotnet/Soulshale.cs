@@ -46,6 +46,12 @@ namespace Soulshale
         /// <summary>Writes a line to the server's log (<c>Abi.LogLevel.Info</c>, …).</summary>
         public static void Log(uint level, string message) => CoreHost.Log(level, message);
 
+        /// <summary>Whether the owner of the server granted the plugin a capability, such as
+        /// <c>commands.watch</c>: one of <c>optional-permissions</c> in its manifest may be missing.
+        /// Needs no capability itself. A layer up to 0.1.5 does not load a plugin that calls
+        /// this.</summary>
+        public static bool Granted(string capability) => CoreHost.Granted(capability);
+
         /// <summary>A text without formatting.</summary>
         public static CoreTypes.Text Plain(string text) => new(text, Abi.TextFormat.Plain);
 
@@ -128,6 +134,24 @@ namespace Soulshale
 
         /// <summary>Sends a text to who runs the command: a player gets a chat message, the
         /// console a log line.</summary>
+        /// <summary>Whether the line was typed at the server console: false for everything else that
+        /// runs as the console, such as RCON, scheduled tasks, functions and other plugins, and on a
+        /// server that does not tell. Only while the command runs.</summary>
+        public bool TypedAtConsole
+        {
+            get
+            {
+                try
+                {
+                    return Plugin.Call(() => GuestLaterFields.CommandFnInvocationSenderTyped()) == Abi.Typed.Yes;
+                }
+                catch (SoulshaleException)
+                {
+                    return false;
+                }
+            }
+        }
+
         public void Reply(CoreTypes.Text text)
         {
             if (Player is { } player)

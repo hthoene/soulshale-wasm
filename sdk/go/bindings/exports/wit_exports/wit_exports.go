@@ -5,37 +5,39 @@
 //     soulshale:advancements@2.2.0
 //     soulshale:ai@2.3.0
 //     soulshale:audio@2.0.0
+//     soulshale:backups@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:blocks@2.19.0
+//     soulshale:events@2.102.0
+//     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
-//     soulshale:chunks@2.13.0
-//     soulshale:players@2.33.0
+//     soulshale:chunks@2.17.0
+//     soulshale:players@2.36.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.15.0
+//     soulshale:commands@2.17.0
 //     soulshale:data@2.13.0
-//     soulshale:entities@2.35.0
-//     soulshale:events@2.87.0
+//     soulshale:entities@2.38.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:interop@2.2.0
-//     soulshale:network@2.7.0
-//     soulshale:services@2.3.0
-//     soulshale:slots@2.16.0
-//     soulshale:lifecycle@2.2.0
+//     soulshale:network@2.8.0
+//     soulshale:services@2.4.0
+//     soulshale:slots@2.19.0
+//     soulshale:lifecycle@2.3.0
 //     soulshale:scoreboard@2.1.0
-//     soulshale:server@2.15.0
-//     soulshale:worlds@2.25.0
+//     soulshale:server@2.20.0
+//     soulshale:worlds@2.33.0
 //     soulshale:items@2.3.0
-//     soulshale:inventories@2.15.0
+//     soulshale:inventories@2.16.0
 //     soulshale:menu-targets@2.2.0
 //     soulshale:menu-storage@2.1.0
-//     soulshale:recipes@2.4.0
+//     soulshale:recipes@2.5.0
 //     soulshale:scheduler@2.3.0
 //     soulshale:loot@2.0.0
 //     soulshale:raids@2.0.0
 //     soulshale:maps@2.0.0
+//     soulshale:worldgen@2.3.0
 //     soulshale:structures@2.1.0
 //     soulshale:trim@2.2.0
-//     soulshale:translations@2.0.0
+//     soulshale:translations@2.2.0
 //     soulshale:guest
 
 package wit_exports
@@ -603,6 +605,55 @@ func wasm_export_soulshale_guest_callbacks_economy_has_fn(arg0 int32, arg1 int64
 			result0 = 0
 		}
 		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 4)) = int8(result0)
+
+	case witTypes.ResultErr:
+		payload := result.Err()
+		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 0)) = int8(int32(1))
+		*(*int32)(unsafe.Add(unsafe.Pointer(exportReturnArea), 4)) = payload
+
+	default:
+		panic("unreachable")
+	}
+	return exportReturnArea
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#economy-pay-fn
+func wasm_export_soulshale_guest_callbacks_economy_pay_fn(arg0 int32, arg1 int64, arg2 int32, arg3 int64, arg4 int64, arg5 int64, arg6 int64, arg7 int64, arg8 int64, arg9 uintptr, arg10 uint32, arg11 float64, arg12 int32, arg13 float64) uintptr {
+
+	value := unsafe.String((*uint8)(unsafe.Pointer(arg9)), arg10)
+	witRuntime.Unpin()
+	result := export_soulshale_guest_callbacks.EconomyPayFn(uint32(arg0), uint64(arg1), soulshale_services_api.EconomyPaymentRecord{Kind: uint32(arg2), Id: soulshale_core_types.Uuid{Hi: uint64(arg3), Lo: uint64(arg4)}, Account: soulshale_core_types.Uuid{Hi: uint64(arg5), Lo: uint64(arg6)}, Other: soulshale_core_types.Uuid{Hi: uint64(arg7), Lo: uint64(arg8)}, Currency: value, Amount: arg11}, soulshale_services_api.EconomyResult{Reason: uint32(arg12), Balance: arg13})
+
+	switch result.Tag() {
+	case witTypes.ResultOk:
+		payload := result.Ok()
+		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 0)) = int8(int32(0))
+		*(*int32)(unsafe.Add(unsafe.Pointer(exportReturnArea), 8)) = int32((payload).Reason)
+		*(*float64)(unsafe.Add(unsafe.Pointer(exportReturnArea), 16)) = (payload).Balance
+
+	case witTypes.ResultErr:
+		payload := result.Err()
+		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 0)) = int8(int32(1))
+		*(*int32)(unsafe.Add(unsafe.Pointer(exportReturnArea), 8)) = payload
+
+	default:
+		panic("unreachable")
+	}
+	return exportReturnArea
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#economy-payment-state-fn
+func wasm_export_soulshale_guest_callbacks_economy_payment_state_fn(arg0 int32, arg1 int64, arg2 int64, arg3 int64, arg4 int32) uintptr {
+
+	result := export_soulshale_guest_callbacks.EconomyPaymentStateFn(uint32(arg0), uint64(arg1), soulshale_core_types.Uuid{Hi: uint64(arg2), Lo: uint64(arg3)}, uint32(arg4))
+
+	switch result.Tag() {
+	case witTypes.ResultOk:
+		payload := result.Ok()
+		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 0)) = int8(int32(0))
+		*(*int32)(unsafe.Add(unsafe.Pointer(exportReturnArea), 4)) = int32(payload)
 
 	case witTypes.ResultErr:
 		payload := result.Err()
@@ -2993,6 +3044,62 @@ func wasm_export_soulshale_guest_callbacks_on_world_failed_event(arg0 int32, arg
 	value := unsafe.Slice((*uint8)(unsafe.Pointer(arg2)), arg3)
 	witRuntime.Unpin()
 	result := export_soulshale_guest_callbacks.OnWorldFailedEvent(uint32(arg0), uint64(arg1), value)
+	return result
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#on-blocks-edited-event
+func wasm_export_soulshale_guest_callbacks_on_blocks_edited_event(arg0 int32, arg1 int64, arg2 uintptr, arg3 uint32) int32 {
+
+	value := unsafe.Slice((*uint8)(unsafe.Pointer(arg2)), arg3)
+	witRuntime.Unpin()
+	result := export_soulshale_guest_callbacks.OnBlocksEditedEvent(uint32(arg0), uint64(arg1), value)
+	return result
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#on-world-snapshot-event
+func wasm_export_soulshale_guest_callbacks_on_world_snapshot_event(arg0 int32, arg1 int64, arg2 uintptr, arg3 uint32) int32 {
+
+	value := unsafe.Slice((*uint8)(unsafe.Pointer(arg2)), arg3)
+	witRuntime.Unpin()
+	result := export_soulshale_guest_callbacks.OnWorldSnapshotEvent(uint32(arg0), uint64(arg1), value)
+	return result
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#on-block-shape-event
+func wasm_export_soulshale_guest_callbacks_on_block_shape_event(arg0 int32, arg1 int64, arg2 int32, arg3 int32, arg4 int32, arg5 int32, arg6 int32, arg7 int32, arg8 int32, arg9 int32, arg10 int32, arg11 int32, arg12 int32, arg13 int32, arg14 int32) int32 {
+
+	result := export_soulshale_guest_callbacks.OnBlockShapeEvent(uint32(arg0), uint64(arg1), soulshale_events_api.BlockShapeEvent{Header: soulshale_core_types.EventHeader{Kind: uint32(arg2), Cancelled: uint32(arg3)}, World: soulshale_core_types.WorldHandle{Index: uint32(arg4), Generation: uint32(arg5)}, Pos: soulshale_core_types.BlockPos{X: arg6, Y: arg7, Z: arg8}, State: uint32(arg9), NewState: uint32(arg10), Source: soulshale_core_types.BlockPos{X: arg11, Y: arg12, Z: arg13}, SourceState: uint32(arg14)})
+	return result
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#on-server-log-event
+func wasm_export_soulshale_guest_callbacks_on_server_log_event(arg0 int32, arg1 int64, arg2 uintptr, arg3 uint32) int32 {
+
+	value := unsafe.Slice((*uint8)(unsafe.Pointer(arg2)), arg3)
+	witRuntime.Unpin()
+	result := export_soulshale_guest_callbacks.OnServerLogEvent(uint32(arg0), uint64(arg1), value)
+	return result
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#on-players-saved-event
+func wasm_export_soulshale_guest_callbacks_on_players_saved_event(arg0 int32, arg1 int64, arg2 int32, arg3 int32, arg4 int64) int32 {
+
+	result := export_soulshale_guest_callbacks.OnPlayersSavedEvent(uint32(arg0), uint64(arg1), soulshale_events_api.PlayersSavedEvent{Header: soulshale_core_types.EventHeader{Kind: uint32(arg2), Cancelled: uint32(arg3)}, Upto: uint64(arg4)})
+	return result
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#on-entities-moved-event
+func wasm_export_soulshale_guest_callbacks_on_entities_moved_event(arg0 int32, arg1 int64, arg2 uintptr, arg3 uint32) int32 {
+
+	value := unsafe.Slice((*uint8)(unsafe.Pointer(arg2)), arg3)
+	witRuntime.Unpin()
+	result := export_soulshale_guest_callbacks.OnEntitiesMovedEvent(uint32(arg0), uint64(arg1), value)
 	return result
 
 }

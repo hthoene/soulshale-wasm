@@ -4,15 +4,22 @@
 
 use core::ffi::c_void;
 use core::sync::atomic::{AtomicU8, Ordering};
+use std::sync::PoisonError;
 
-use soulshale_abi::events::event::{self, BEDROCK_FORM_RESPONSE};
-use soulshale_abi::events::{FormResponseEvent, subscribe_flag};
+use soulshale_abi::events::event::{
+    self, BEDROCK_FORM_RESPONSE, GAMEPLAY_ACTION, PLAYER_CONNECTION_CLOSE,
+};
+use soulshale_abi::events::{
+    ActionEvent, ConnectionCloseEvent, FormResponseEvent, LogLine, ServerLogEvent, log_flag,
+    subscribe_flag,
+};
 use soulshale_abi::network::{PacketEvent, packet_direction, packet_state};
-use soulshale_abi::{Bytes, EventHeader, PluginId, Str, status};
+use soulshale_abi::{Bytes, EventHeader, Items, PluginId, Str, status};
+use soulshale_wasm_manifest::called;
 
 use crate::glue::{
-    CANCELLABLE, COMMAND_LINES, CommandSpec, EVENT_NAMES, Error, GUARDED_CANCELS, GUARDED_EVENTS,
-    GUARDED_OUTS, SubscribeSpec,
+    self, ACTION_NAMES, CANCELLABLE, COMMAND_LINES, CommandSpec, EVENT_NAMES, Error,
+    GUARDED_CANCELS, GUARDED_EVENTS, GUARDED_OUTS, OWN_KIND_ACTIONS, SubscribeSpec,
 };
 use crate::patience::Late;
 use crate::rt::{Cx, Fail};
@@ -27,6 +34,20 @@ pub type Line = fn(*const EventHeader) -> Str;
 
 /// The layer's own command.
 const COMMAND: &str = "wasm";
+
+/// Whether the guest has `capability`, for its own question: it asks before it uses something, so
+/// the console says nothing.
+pub fn granted(state: &State, capability: &str) -> bool {
+    let (Some(guest), Some(layer)) = (state.guest.upgrade(), crate::layer()) else {
+        return false;
+    };
+    // The server decides about calls by what the operator lists now, without a reload.
+    if called(capability).is_some() {
+        let perms = layer.perms.lock().unwrap_or_else(PoisonError::into_inner);
+        return perms.granted(&guest.id, capability);
+    }
+    guest.granted.iter().any(|c| c == capability)
+}
 
 /// Checks that the guest has `capability`, which `what` needs.
 pub fn require(state: &State, capability: &'static str, what: &str) -> Result<(), Fail> {
@@ -83,6 +104,11 @@ pub fn foreign_node(cx: &Cx<'_>, node: &str) -> bool {
 /// Whether one of the nodes is a [`foreign_node`].
 pub fn foreign_nodes(cx: &Cx<'_>, nodes: &[String]) -> bool {
     nodes.iter().any(|node| foreign_node(cx, node))
+}
+
+/// Whether the flags of a world to open replace the generator of an existing one.
+pub fn replaces_generator(_cx: &Cx<'_>, flags: &u32) -> bool {
+    flags & soulshale_abi::worlds::world_create_flag::REPLACE_GENERATOR != 0
 }
 
 /// Whether a proxy in front of the server takes messages on `channel` as orders (send a player
@@ -352,10 +378,15 @@ pub fn out(cx: &Cx<'_>, out: *const c_void, text: &str) -> Result<(), Fail> {
 
 /// Says once when a guest adds a handler of an event it does not get, and leaves out the flag
 /// that lets a batch end with an event the handler must mark before it delivers it: guests do not
-/// reach the mark (`PhysicsBatchEvent.own`), so they get that event alone.
+/// reach the mark (`PhysicsBatchEvent.own`), so they get that event alone. From a handler of joins
+/// on, the server asks before a player joins ([`Guest::listens`](crate::guest::Guest::listens)).
 pub fn subscribed(state: &State, spec: &mut SubscribeSpec) {
     spec.flags &= !subscribe_flag::BATCH_OWN;
-    let _ = gets(state, spec.kind);
+    if gets(state, spec.kind)
+        && let Some(guest) = state.guest.upgrade()
+    {
+        guest.listens(spec.kind);
+    }
 }
 
 /// Whether the guest gets events of a kind (`GUARDED_EVENTS`).
@@ -376,11 +407,25 @@ fn own_line(kind: u32, event: *const EventHeader) -> bool {
     })
 }
 
+/// Whether the player of a `PLAYER_CONNECTION_CLOSE` had joined; an older server only tells of those.
+fn joined(event: *const EventHeader) -> bool {
+    // SAFETY: the record of the running event, of the kind its header names; the header says how
+    // long it is.
+    unsafe {
+        ((*event).size as usize) < size_of::<ConnectionCloseEvent>()
+            || (*event.cast::<ConnectionCloseEvent>()).joined != 0
+    }
+}
+
 /// Whether a handler of the guest is called with an event: one it may get, no line of the
-/// layer's own command, and of the answers to forms only those to its own.
+/// layer's own command, of the answers to forms only those to its own, and the end of a login whose
+/// player never joined only when it can tell that from a player who left.
 pub fn delivered(state: &State, kind: u32, event: *const EventHeader) -> bool {
     if own_line(kind, event) || !gets(state, kind) {
         return false;
+    }
+    if kind == PLAYER_CONNECTION_CLOSE {
+        return joined(event) || (state.guest.upgrade()).is_some_and(|guest| guest.knows_unjoined);
     }
     if kind != BEDROCK_FORM_RESPONSE {
         return true;
@@ -391,6 +436,85 @@ pub fn delivered(state: &State, kind: u32, event: *const EventHeader) -> bool {
     answer.is_some_and(|a| guest.is_some_and(|g| g.has_form(a.form)))
 }
 
+/// Whether a console line is about the layer's own command, which no guest sees ([`own_line`]).
+fn names_own_command(line: &LogLine) -> bool {
+    if line.flags & log_flag::COMMAND == 0 {
+        return false;
+    }
+    // SAFETY: the host's string, valid for the callback.
+    let text = String::from_utf8_lossy(unsafe { line.text.as_bytes() });
+    text.split_once(" issued server command: /")
+        .is_some_and(|(_, command)| own_command(command))
+}
+
+/// The console lines of an event that the guest may read.
+pub enum OpenLines {
+    /// All of them, or the event has none.
+    All,
+    /// Some: the event with only those.
+    Some(Box<SomeLines>),
+    /// None of them, and none is counted as missing: the handler is not called.
+    Nothing,
+}
+
+/// A `SERVER_LOG` with only some of its lines.
+pub struct SomeLines {
+    event: ServerLogEvent,
+    lines: Vec<LogLine>,
+}
+
+impl SomeLines {
+    /// The event, valid while this lives and stays in its place.
+    pub fn event(&mut self) -> *mut EventHeader {
+        self.event.lines = Items::new(&self.lines);
+        (&raw mut self.event).cast()
+    }
+}
+
+/// Leaves out what the guest may not read of a `SERVER_LOG`: lines about issued commands without
+/// `commands.watch`, lines with an IP address without `players.addresses`.
+pub fn open_lines(state: &State, kind: u32, event: *const EventHeader) -> OpenLines {
+    if kind != event::SERVER_LOG {
+        return OpenLines::All;
+    }
+    // SAFETY: the record of the running event, of the kind its header names; the header says how
+    // long it is.
+    let record = unsafe {
+        if ((*event).size as usize) < size_of::<ServerLogEvent>() {
+            // The dispatch refuses it.
+            return OpenLines::All;
+        }
+        *event.cast::<ServerLogEvent>()
+    };
+    // SAFETY: the host's lines, valid for the callback.
+    let lines = || unsafe { crate::rt::records(record.lines.ptr, record.lines.len) };
+    let closed = |flag: u32, capability, what: &str| {
+        let some = lines().any(|l| l.flags & flag != 0);
+        if some && require(state, capability, what).is_err() {
+            flag
+        } else {
+            0
+        }
+    };
+    let commands = "getting the console's lines about commands";
+    let addresses = "getting the console's lines with an address";
+    let hidden = closed(log_flag::COMMAND, COMMANDS_WATCH, commands)
+        | closed(log_flag::ADDRESS, "players.addresses", addresses);
+    let open = |l: &&LogLine| l.flags & hidden == 0 && !names_own_command(l);
+    if lines().all(|l| open(&l)) {
+        return OpenLines::All;
+    }
+    let size = soulshale_abi::size_of::<LogLine>();
+    let open = lines().filter(open);
+    let lines: Vec<LogLine> = open.map(|l| LogLine { size, ..*l }).collect();
+    if lines.is_empty() && record.dropped == 0 {
+        return OpenLines::Nothing;
+    }
+    let mut event = record;
+    event.header.size = soulshale_abi::size_of::<ServerLogEvent>();
+    OpenLines::Some(Box::new(SomeLines { event, lines }))
+}
+
 /// Notes a form the guest sent.
 pub fn sent_form(state: &State, form: u32) {
     if let Some(guest) = state.guest.upgrade() {
@@ -398,17 +522,82 @@ pub fn sent_form(state: &State, form: u32) {
     }
 }
 
-/// The kinds of events a manifest wants cancelled while the plugin is crashed.
-pub fn closed_kinds(names: &[String]) -> Result<Vec<u32>, String> {
-    let kind = |name: &String| {
-        let found = EVENT_NAMES.iter().find(|(n, _)| n == name);
-        found.map(|(_, k)| *k).ok_or_else(|| {
-            crate::perms::built_for_newer(&format!(
-                "its `cancel-on-crash` names the unknown event {name}"
-            ))
-        })
+/// Events that are cancelled while their guest is crashed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Closed {
+    /// Their kind.
+    kind: u32,
+    /// The only action of `GAMEPLAY_ACTION` that is; none for the whole kind.
+    action: Option<u32>,
+}
+
+impl Closed {
+    /// Whether it means the event, the record a header of `kind` starts.
+    fn covers(self, kind: u32, event: *const EventHeader) -> bool {
+        self.kind == kind
+            && self.action.is_none_or(|action| {
+                // SAFETY: the record of the running event; only `GAMEPLAY_ACTION` has actions
+                // here, whose record this is.
+                unsafe { event.cast::<ActionEvent>().as_ref() }.is_some_and(|e| e.action == action)
+            })
+    }
+}
+
+/// The events a manifest wants cancelled while the plugin is crashed: whole kinds
+/// (`BLOCK_BREAK`) and single actions (`GAMEPLAY_ACTION.HANGING_BREAK`).
+pub fn closed(names: &[String]) -> Result<Vec<Closed>, String> {
+    names.iter().map(|name| closed_by(name)).collect()
+}
+
+fn closed_by(name: &str) -> Result<Closed, String> {
+    let unknown = |what: &str| {
+        crate::perms::built_for_newer(&format!(
+            "its `cancel-on-crash` names the unknown {what} {name}"
+        ))
     };
-    names.iter().map(kind).collect()
+    let Some(action) = name.strip_prefix("GAMEPLAY_ACTION.") else {
+        let found = EVENT_NAMES.iter().find(|(n, _)| *n == name);
+        let (_, kind) = *found.ok_or_else(|| unknown("event"))?;
+        return Ok(Closed { kind, action: None });
+    };
+    if let Some((_, kind)) = OWN_KIND_ACTIONS.iter().find(|(n, _)| *n == action) {
+        return Err(format!(
+            "its `cancel-on-crash` names {name}, which comes as the event {kind}: name that"
+        ));
+    }
+    let found = ACTION_NAMES.iter().find(|(n, _)| *n == action);
+    let (_, action) = *found.ok_or_else(|| unknown("action"))?;
+    Ok(Closed {
+        kind: GAMEPLAY_ACTION,
+        action: Some(action),
+    })
+}
+
+/// The kinds of events that wait for a guest while it is busy: those that do for every guest, and
+/// those its manifest names.
+pub fn kept_kinds(names: &[String]) -> Result<Vec<u32>, String> {
+    let mut kinds = glue::KEPT_BY_DEFAULT.to_vec();
+    for name in names {
+        let Some((_, kind)) = EVENT_NAMES.iter().find(|(n, _)| n == name) else {
+            return Err(crate::perms::built_for_newer(&format!(
+                "its `late-events` names the unknown event {name}"
+            )));
+        };
+        let never = if REPEATS.contains(kind) {
+            Some("it comes every tick")
+        } else {
+            glue::never_kept(*kind)
+        };
+        if let Some(why) = never {
+            return Err(format!(
+                "its `late-events` names {name}, which cannot come later: {why}"
+            ));
+        }
+        if !kinds.contains(kind) {
+            kinds.push(*kind);
+        }
+    }
+    Ok(kinds)
 }
 
 /// The result of a handler of an event: the event of a guest that crashed (now or before) is
@@ -441,7 +630,8 @@ pub fn handled(
         && GUARDED_EVENTS
             .iter()
             .all(|(k, capability, _)| *k != kind || has(capability));
-    let wanted = fail.refused && !REPEATS.contains(&kind) || guest.closed.contains(&kind);
+    let wanted = fail.refused && !REPEATS.contains(&kind)
+        || guest.closed.iter().any(|c| c.covers(kind, event));
     if wanted && may && !own_line(kind, event) {
         header.cancelled = 1;
     }
@@ -473,6 +663,7 @@ const REPEATS: &[u32] = &[
     event::CLIENT_TICK_END,
     event::PLAYERS_MOVED,
     event::PLAYERS_CARRIED,
+    event::ENTITIES_MOVED,
     event::VEHICLE_MOVE,
     event::VEHICLE_UPDATE,
 ];
@@ -501,6 +692,17 @@ const WAITED_FOR: &[u32] = &[
     event::PLAYER_ADVANCEMENT_CRITERION,
     event::PLAYER_STATISTIC,
     event::RECIPE_DISCOVER,
+];
+
+/// The events the server fires on threads that own nothing (a login's, the voice's, the
+/// console's), though their context names the global owner.
+pub const BESIDE_TICKS: &[u32] = &[
+    event::PLAYER_PRE_LOGIN,
+    event::PLAYER_CONFIGURE,
+    event::VOICE_CONNECTED,
+    event::VOICE_DISCONNECTED,
+    event::VOICE_SPEAK,
+    event::SERVER_LOG,
 ];
 
 /// What becomes of a handler of `event` whose guest is busy for too long.
@@ -567,6 +769,11 @@ pub fn cancel(state: &State, before: EventHeader, after: &mut EventHeader) {
 /// Whether the guest may read IP addresses.
 pub fn addresses(state: &State) -> bool {
     require(state, "players.addresses", "reading the players' addresses").is_ok()
+}
+
+/// Whether the guest may read the ids of other plugins, as in `lifecycle.plugins`.
+pub fn plugin_names(state: &State) -> bool {
+    require(state, "lifecycle", "reading the ids of other plugins").is_ok()
 }
 
 #[cfg(test)]

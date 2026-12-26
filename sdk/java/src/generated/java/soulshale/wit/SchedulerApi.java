@@ -77,7 +77,7 @@ public final class SchedulerApi {
     /**
      * Schedules a task; writes its id. From any thread. An `owner::ENTITY` task runs in
      * the world its entity is in when it is due, for every kind of entity; the owner's
-     * `world` may be `WorldHandle::NONE`. `status::INVALID_ARGUMENT` for
+     * `world` may be `WorldHandle::NONE`. Such a task keeps no world from unloading. `status::INVALID_ARGUMENT` for
      * an unknown owner kind or flag, or a flag on a task it does not allow.
      */
     public static long schedule(soulshale.wit.SchedulerApi.TaskSpec spec) {

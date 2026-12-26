@@ -18,6 +18,7 @@ import (
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_core_host"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_core_types"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_events_api"
+	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_guest_later_fields"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_guest_lifecycle"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_players_api"
 	witTypes "go.bytecodealliance.org/pkg/wit/types"
@@ -136,6 +137,13 @@ func Log(level uint32, message string) {
 	soulshale_core_host.Log(level, message)
 }
 
+// Granted answers whether the owner of the server granted the plugin a capability, such as
+// "commands.watch": one of optional-permissions in its manifest may be missing. It needs no
+// capability itself. A layer up to 0.1.5 does not load a plugin that calls it.
+func Granted(capability string) bool {
+	return soulshale_core_host.Granted(capability)
+}
+
 // Plain is a text without formatting.
 func Plain(text string) soulshale_core_types.Text {
 	return soulshale_core_types.Text{Text: text, Format: TextFormatPlain}
@@ -155,6 +163,14 @@ type Invocation struct {
 // Player answers the player who runs the command, if a player does.
 func (inv *Invocation) Player() (soulshale_core_types.Uuid, bool) {
 	return inv.Sender.Entity, inv.Sender.Kind == SenderPlayer
+}
+
+// TypedAtConsole tells whether the line was typed at the server console: false for everything
+// else that runs as the console, such as RCON, scheduled tasks, functions and other plugins, and
+// on a server that does not tell. Only while the command runs.
+func (inv *Invocation) TypedAtConsole() bool {
+	typed, err := Check(soulshale_guest_later_fields.CommandFnInvocationSenderTyped())
+	return err == nil && typed == TypedYes
 }
 
 // Reply sends a text to who runs the command: a player gets a chat message, the console a

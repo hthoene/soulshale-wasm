@@ -119,6 +119,7 @@ package soulshale.wit;
  * - `event::ENTITY_DYING = 556`
  * - `event::ENTITY_LOAD_CROSSBOW = 557`
  * - `event::EXPLOSION_BLOCKS = 558`
+ * - `event::ENTITIES_MOVED = 559`
  * - `event::PROJECTILE_LAUNCH = 769`
  * - `event::PROJECTILE_HIT = 770`
  * - `event::POTION_SPLASH = 771`
@@ -185,6 +186,8 @@ package soulshale.wit;
  * - `event::COMPOST_ITEM = 1329`
  * - `event::BLOCK_PHYSICS_BATCH = 1330`
  * - `event::GROWTH_BLOCKS = 1331`
+ * - `event::BLOCKS_EDITED = 1332`
+ * - `event::BLOCK_SHAPE = 1333`
  * - `event::INVENTORY_OPEN = 1537`
  * - `event::INVENTORY_CLICK = 1538`
  * - `event::INVENTORY_DRAG = 1539`
@@ -253,6 +256,7 @@ package soulshale.wit;
  * - `event::WORLD_INIT = 1818`
  * - `event::WORLD_LOAD_FAILED = 1819`
  * - `event::WORLD_UNLOAD_FAILED = 1820`
+ * - `event::WORLD_SNAPSHOT_FINISH = 1821`
  * - `event::RAID_TRIGGER = 2049`
  * - `event::RAID_SPAWN_WAVE = 2050`
  * - `event::RAID_FINISH = 2051`
@@ -286,6 +290,8 @@ package soulshale.wit;
  * - `event::HANDLERS_CHANGED = 2574`
  * - `event::WHITELIST_TOGGLE = 2575`
  * - `event::WHITELIST_CHANGE = 2576`
+ * - `event::SERVER_LOG = 2577`
+ * - `event::PLAYERS_SAVED = 2578`
  * - `event::FIRST_CUSTOM = 65536`
  * - `subscribe_flag::IGNORE_CANCELLED = 1`
  * - `subscribe_flag::NESTED = 2`
@@ -309,6 +315,21 @@ package soulshale.wit;
  * - `kick_cause::FLYING = 7`
  * - `kick_cause::SPAM = 8`
  * - `kick_cause::FLYING_VEHICLE = 9`
+ * - `kick_cause::TIMEOUT = 10`
+ * - `kick_cause::RESOURCE_PACK = 11`
+ * - `kick_cause::DUPLICATE_LOGIN = 12`
+ * - `kick_cause::INVALID_PLAYER_MOVEMENT = 13`
+ * - `kick_cause::INVALID_VEHICLE_MOVEMENT = 14`
+ * - `kick_cause::ILLEGAL_ACTION = 15`
+ * - `kick_cause::ILLEGAL_CHARACTERS = 16`
+ * - `kick_cause::CHAT_VALIDATION = 17`
+ * - `kick_cause::EXPIRED_PUBLIC_KEY = 18`
+ * - `kick_cause::INVALID_PUBLIC_KEY = 19`
+ * - `kick_cause::INVALID_COOKIE = 20`
+ * - `kick_cause::INVALID_PAYLOAD = 21`
+ * - `kick_cause::TOO_MANY_PENDING_CHATS = 22`
+ * - `kick_cause::SELF_INTERACTION = 23`
+ * - `kick_cause::INVALID_ENTITY_ATTACKED = 24`
  * - `spawn_change_cause::OTHER = 0`
  * - `spawn_change_cause::BED = 1`
  * - `spawn_change_cause::RESPAWN_ANCHOR = 2`
@@ -672,6 +693,12 @@ package soulshale.wit;
  * - `lightning_cause::COMMAND = 3`
  * - `lightning_cause::TRAP = 4`
  * - `lightning_cause::CUSTOM = 5`
+ * - `edit_cause::EDIT = 0`
+ * - `edit_cause::UNDO = 1`
+ * - `edit_cause::REDO = 2`
+ * - `edit_cause::ROLLBACK = 3`
+ * - `edit_limits::MAX_LABEL = 256`
+ * - `edit_limits::MAX_CHUNKS = 1024`
  * - `weather_cause::NATURAL = 0`
  * - `weather_cause::COMMAND = 1`
  * - `weather_thunder::BEFORE = 1`
@@ -695,6 +722,9 @@ package soulshale.wit;
  * - `command_sender::RCON = 1`
  * - `reload_cause::COMMAND = 0`
  * - `reload_cause::PLUGIN = 1`
+ * - `log_flag::COMMAND = 1`
+ * - `log_flag::ADDRESS = 2`
+ * - `log_flag::CUT = 4`
  */
 public final class EventsApi {
     private EventsApi() {
@@ -1658,6 +1688,56 @@ public final class EventsApi {
             this.pos = pos;
             this.state = state;
             this.item = item;
+        }
+    }
+
+    /**
+     * `BLOCK_SHAPE`. Since 1.94.
+     */
+    public static final class BlockShapeEvent {
+        /**
+         * Header; cancellable.
+         */
+        public soulshale.wit.CoreTypes.EventHeader header;
+        /**
+         * The world.
+         */
+        public soulshale.wit.CoreTypes.WorldHandle world;
+        /**
+         * The block that follows its neighbour.
+         */
+        public soulshale.wit.CoreTypes.BlockPos pos;
+        /**
+         * Its state now.
+         */
+        public int state;
+        /**
+         * The state it gets; air when it breaks.
+         */
+        public int newState;
+        /**
+         * The block it follows. It is `pos` when `chunks.update_blocks` fits the block to
+         * all its neighbours at once.
+         */
+        public soulshale.wit.CoreTypes.BlockPos source;
+        /**
+         * The state of the block at `source`; `state` when that is `pos`.
+         */
+        public int sourceState;
+
+        /** A record of zero values. */
+        public BlockShapeEvent() {
+        }
+
+        /** A record of these values. */
+        public BlockShapeEvent(soulshale.wit.CoreTypes.EventHeader header, soulshale.wit.CoreTypes.WorldHandle world, soulshale.wit.CoreTypes.BlockPos pos, int state, int newState, soulshale.wit.CoreTypes.BlockPos source, int sourceState) {
+            this.header = header;
+            this.world = world;
+            this.pos = pos;
+            this.state = state;
+            this.newState = newState;
+            this.source = source;
+            this.sourceState = sourceState;
         }
     }
 
@@ -3247,6 +3327,160 @@ public final class EventsApi {
     }
 
     /**
+     * Since 1.88. Who and what is behind a bulk edit: what `write_as` and `write_as_queued`
+     * of `soulshale.chunks` and `set_box_as` of `soulshale.blocks` take. The server passes
+     * it on in `BlocksEditedEvent` and keeps nothing of it.
+     */
+    public static final class EditSource {
+        /**
+         * One of `edit_cause`.
+         */
+        public int cause;
+        /**
+         * The edit, chosen by the plugin: the same id in every call of one edit, also in
+         * other worlds; `Uuid::NIL` for none.
+         */
+        public soulshale.wit.CoreTypes.Uuid id;
+        /**
+         * The player it is made for; `Uuid::NIL` for none. The plugin's word, unchecked.
+         */
+        public soulshale.wit.CoreTypes.Uuid player;
+        /**
+         * For `UNDO`, `REDO` and `ROLLBACK` the edit it is about; `Uuid::NIL` otherwise.
+         */
+        public soulshale.wit.CoreTypes.Uuid of;
+        /**
+         * What people read in a log, such as the command: at most
+         * `edit_limits::MAX_LABEL` bytes without control characters.
+         */
+        public String label;
+
+        /** A record of zero values. */
+        public EditSource() {
+        }
+
+        /** A record of these values. */
+        public EditSource(int cause, soulshale.wit.CoreTypes.Uuid id, soulshale.wit.CoreTypes.Uuid player, soulshale.wit.CoreTypes.Uuid of, String label) {
+            this.cause = cause;
+            this.id = id;
+            this.player = player;
+            this.of = of;
+            this.label = label;
+        }
+    }
+
+    /**
+     * Since 1.88. A chunk of a `BlocksEditedEvent`.
+     */
+    public static final class EditedChunk {
+        /**
+         * Chunk X.
+         */
+        public int x;
+        /**
+         * Chunk Z.
+         */
+        public int z;
+        /**
+         * The Ys of the sections the call wrote, in ascending order: those it had blocks,
+         * biomes or block entity data for. Not all of them have to differ.
+         */
+        public int[] sections;
+        /**
+         * The chunk right before the call changed it, with the block entities it had in
+         * `sections` (those of other sections may be missing: compare only `sections`). A
+         * capture lent for the handler, on the thread it runs on: `capture_read` of
+         * `soulshale.chunks` reads it at once and `capture_share` keeps it; every other
+         * call, and every call after the handler, answers `status::NOT_FOUND`.
+         * `capture_nbt` refuses a shared one (`status::UNSUPPORTED`):
+         * it is no whole chunk to restore.
+         */
+        public long before;
+
+        /** A record of zero values. */
+        public EditedChunk() {
+        }
+
+        /** A record of these values. */
+        public EditedChunk(int x, int z, int[] sections, long before) {
+            this.x = x;
+            this.z = z;
+            this.sections = sections;
+            this.before = before;
+        }
+    }
+
+    /**
+     * `BLOCKS_EDITED`. Since 1.88.
+     */
+    public static final class BlocksEditedEvent {
+        /**
+         * Header (not cancellable).
+         */
+        public soulshale.wit.CoreTypes.EventHeader header;
+        /**
+         * The world.
+         */
+        public soulshale.wit.CoreTypes.WorldHandle world;
+        /**
+         * Counts the events of this kind in the world, from 1 when it loads. After a jump
+         * the handler missed events: its plugin could not be called, or its own edit fired
+         * one and it is not subscribed with `NESTED`. Nothing is counted while no handler
+         * is armed.
+         */
+        public long number;
+        /**
+         * The id of the plugin that made the call, set by the server. The fields from
+         * `cause` to `label` are what that plugin says, unchecked.
+         */
+        public String plugin;
+        /**
+         * One of `edit_cause`.
+         */
+        public int cause;
+        /**
+         * The edit (`EditSource::id`); `Uuid::NIL` for a call that named none.
+         */
+        public soulshale.wit.CoreTypes.Uuid edit;
+        /**
+         * The player the plugin says it is made for (`EditSource::player`);
+         * `Uuid::NIL` for none. The server does not check it.
+         */
+        public soulshale.wit.CoreTypes.Uuid claimedPlayer;
+        /**
+         * The edit an undo, redo or rollback is about; `Uuid::NIL` for none.
+         */
+        public soulshale.wit.CoreTypes.Uuid of;
+        /**
+         * What the plugin calls the edit; may be empty.
+         */
+        public String label;
+        /**
+         * The chunks in which the call changed something, at most
+         * `edit_limits::MAX_CHUNKS`.
+         */
+        public java.util.List<soulshale.wit.EventsApi.EditedChunk> chunks;
+
+        /** A record of zero values. */
+        public BlocksEditedEvent() {
+        }
+
+        /** A record of these values. */
+        public BlocksEditedEvent(soulshale.wit.CoreTypes.EventHeader header, soulshale.wit.CoreTypes.WorldHandle world, long number, String plugin, int cause, soulshale.wit.CoreTypes.Uuid edit, soulshale.wit.CoreTypes.Uuid claimedPlayer, soulshale.wit.CoreTypes.Uuid of, String label, java.util.List<soulshale.wit.EventsApi.EditedChunk> chunks) {
+            this.header = header;
+            this.world = world;
+            this.number = number;
+            this.plugin = plugin;
+            this.cause = cause;
+            this.edit = edit;
+            this.claimedPlayer = claimedPlayer;
+            this.of = of;
+            this.label = label;
+            this.chunks = chunks;
+        }
+    }
+
+    /**
      * `PLAYER_EGG_THROW`. Since 1.3.
      */
     public static final class EggThrowEvent {
@@ -3862,6 +4096,71 @@ public final class EventsApi {
             this.entity = entity;
             this.kind = kind;
             this.item = item;
+        }
+    }
+
+    /**
+     * Since 1.99. One entity of `EntitiesMovedEvent`.
+     */
+    public static final class EntityMoved {
+        /**
+         * The entity.
+         */
+        public soulshale.wit.CoreTypes.Uuid entity;
+        /**
+         * Its type.
+         */
+        public int kind;
+        /**
+         * The block its feet were in at the last tick; for a new entity the one it was added
+         * in.
+         */
+        public soulshale.wit.CoreTypes.BlockPos from;
+        /**
+         * The block they are in now. It can be any number of blocks away.
+         */
+        public soulshale.wit.CoreTypes.BlockPos to;
+
+        /** A record of zero values. */
+        public EntityMoved() {
+        }
+
+        /** A record of these values. */
+        public EntityMoved(soulshale.wit.CoreTypes.Uuid entity, int kind, soulshale.wit.CoreTypes.BlockPos from, soulshale.wit.CoreTypes.BlockPos to) {
+            this.entity = entity;
+            this.kind = kind;
+            this.from = from;
+            this.to = to;
+        }
+    }
+
+    /**
+     * Since 1.99. `ENTITIES_MOVED`: all entities of one world that changed their block in one
+     * tick, each once.
+     */
+    public static final class EntitiesMovedEvent {
+        /**
+         * Header (not cancellable).
+         */
+        public soulshale.wit.CoreTypes.EventHeader header;
+        /**
+         * The world.
+         */
+        public soulshale.wit.CoreTypes.WorldHandle world;
+        /**
+         * The entities, in no particular order. A handler before may have removed one since.
+         */
+        public java.util.List<soulshale.wit.EventsApi.EntityMoved> moves;
+
+        /** A record of zero values. */
+        public EntitiesMovedEvent() {
+        }
+
+        /** A record of these values. */
+        public EntitiesMovedEvent(soulshale.wit.CoreTypes.EventHeader header, soulshale.wit.CoreTypes.WorldHandle world, java.util.List<soulshale.wit.EventsApi.EntityMoved> moves) {
+            this.header = header;
+            this.world = world;
+            this.moves = moves;
         }
     }
 
@@ -5206,7 +5505,12 @@ public final class EventsApi {
      * container in front: cancelled, the stack drops there; its ingredients are used up either
      * way. Since 1.75 also a copper golem (`entity`) that takes a stack out of a chest or puts
      * it into one: cancelled, the items stay where they are and the golem looks for another
-     * container.
+     * container. Since 1.102 also a jukebox under a chest that swaps its disc for the next
+     * one in the chest: before the swap one event for the disc from the chest into the jukebox
+     * (`pushed` 0), then, if the jukebox holds one, another for that disc into the chest
+     * (`pushed` 1). Cancelling either stops the whole swap: the jukebox goes on as if the chest
+     * had no other disc, and asks again 8 ticks later at the earliest. Nothing moves either
+     * when a handler changed one of the two places.
      */
     public static final class ItemMoveEvent {
         /**
@@ -5232,7 +5536,8 @@ public final class EventsApi {
         /**
          * The stack moved. Since 1.53 changeable: write another stack, which the host
          * copies and puts into the target. A hopper gives one item for it; a dropper keeps
-         * its item then. Not changeable for a copper golem.
+         * its item then, so there is one item more, unless `takes_own` says otherwise. Not
+         * changeable for a copper golem or a jukebox.
          * Later handlers read what earlier ones set.
          */
         public long item;
@@ -5257,7 +5562,7 @@ public final class EventsApi {
      */
     public static final class KickEvent {
         /**
-         * Header; cancellable.
+         * Header; cancellable, except where `kick_cause` says otherwise.
          */
         public soulshale.wit.CoreTypes.EventHeader header;
         /**
@@ -5510,6 +5815,53 @@ public final class EventsApi {
             this.header = header;
             this.player = player;
             this.locale = locale;
+        }
+    }
+
+    /**
+     * A console line of `ServerLogEvent::lines`. Since 1.96.
+     */
+    public static final class LogLine {
+        /**
+         * One of `log_level`.
+         */
+        public int level;
+        /**
+         * Bits of `log_flag`.
+         */
+        public int flags;
+        /**
+         * When it was logged, in milliseconds since 1970 (UTC).
+         */
+        public long time;
+        /**
+         * Counts the lines while a handler is armed. A gap means lines this plugin does not
+         * get: they did not fit, or are its own.
+         */
+        public long seq;
+        /**
+         * The id of the plugin that logged it, empty for the server. The lines of Java
+         * plugins come from `openbukkit`, with `[Name]` in the text.
+         */
+        public String plugin;
+        /**
+         * The text as the console shows it, without time, thread, level, `[id]` and colours;
+         * may hold line breaks.
+         */
+        public String text;
+
+        /** A record of zero values. */
+        public LogLine() {
+        }
+
+        /** A record of these values. */
+        public LogLine(int level, int flags, long time, long seq, String plugin, String text) {
+            this.level = level;
+            this.flags = flags;
+            this.time = time;
+            this.seq = seq;
+            this.plugin = plugin;
+            this.text = text;
         }
     }
 
@@ -6985,6 +7337,31 @@ public final class EventsApi {
     }
 
     /**
+     * `PLAYERS_SAVED`. Since 1.97.
+     */
+    public static final class PlayersSavedEvent {
+        /**
+         * Header (not cancellable).
+         */
+        public soulshale.wit.CoreTypes.EventHeader header;
+        /**
+         * Every number `players.save_soon` returned up to this one is done: that state or a
+         * newer one is on disk. Numbers may be left out, so compare with `>=`.
+         */
+        public long upto;
+
+        /** A record of zero values. */
+        public PlayersSavedEvent() {
+        }
+
+        /** A record of these values. */
+        public PlayersSavedEvent(soulshale.wit.CoreTypes.EventHeader header, long upto) {
+            this.header = header;
+            this.upto = upto;
+        }
+    }
+
+    /**
      * `PLUGIN_API_ADDED` and `PLUGIN_API_REMOVED`. Since 1.65.
      */
     public static final class PluginApiEvent {
@@ -8130,6 +8507,36 @@ public final class EventsApi {
             this.version = version;
             this.versionOut = versionOut;
             this.protocol = protocol;
+        }
+    }
+
+    /**
+     * `SERVER_LOG`. Since 1.96.
+     */
+    public static final class ServerLogEvent {
+        /**
+         * Header (not cancellable).
+         */
+        public soulshale.wit.CoreTypes.EventHeader header;
+        /**
+         * The lines since the last batch, the oldest first, `size` bytes apart. A line may
+         * arrive before it is in `logs/latest.log`.
+         */
+        public java.util.List<soulshale.wit.EventsApi.LogLine> lines;
+        /**
+         * How many lines for this plugin did not fit since its last batch.
+         */
+        public int dropped;
+
+        /** A record of zero values. */
+        public ServerLogEvent() {
+        }
+
+        /** A record of these values. */
+        public ServerLogEvent(soulshale.wit.CoreTypes.EventHeader header, java.util.List<soulshale.wit.EventsApi.LogLine> lines, int dropped) {
+            this.header = header;
+            this.lines = lines;
+            this.dropped = dropped;
         }
     }
 
@@ -9763,7 +10170,47 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.87.0", name = "subscribe")
+    /**
+     * Since 1.90. `WORLD_SNAPSHOT_FINISH`.
+     */
+    public static final class WorldSnapshotEvent {
+        /**
+         * Header (not cancellable).
+         */
+        public soulshale.wit.CoreTypes.EventHeader header;
+        /**
+         * The dimension key of the world that was copied.
+         */
+        public String dimension;
+        /**
+         * The name of the copy, as given to `worlds.snapshot`: `worlds.create` opens it.
+         */
+        public String name;
+        /**
+         * Whether the copy is there, complete.
+         */
+        public boolean ok;
+        /**
+         * Why there is none, in English, for a log or an administrator; the wording may
+         * change. Empty when `ok`.
+         */
+        public String reason;
+
+        /** A record of zero values. */
+        public WorldSnapshotEvent() {
+        }
+
+        /** A record of these values. */
+        public WorldSnapshotEvent(soulshale.wit.CoreTypes.EventHeader header, String dimension, String name, boolean ok, String reason) {
+            this.header = header;
+            this.dimension = dimension;
+            this.name = name;
+            this.ok = ok;
+            this.reason = reason;
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.102.0", name = "subscribe")
     private static native void subscribe$(int p0, int p1, int p2, int p3, int p4, long p5, int p6);
 
     /**
@@ -9794,7 +10241,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.87.0", name = "unsubscribe")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.102.0", name = "unsubscribe")
     private static native void unsubscribe$(long p0, int p1);
 
     /**
@@ -9819,7 +10266,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.87.0", name = "kind-of")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.102.0", name = "kind-of")
     private static native void kindOf$(int p0, int p1, int p2);
 
     /**
@@ -9849,7 +10296,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.87.0", name = "fire")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.102.0", name = "fire")
     private static native void fire$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -9885,7 +10332,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.87.0", name = "fired-kinds")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.102.0", name = "fired-kinds")
     private static native void firedKinds$(int p0);
 
     /**
@@ -9920,7 +10367,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.87.0", name = "take-stages")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.102.0", name = "take-stages")
     private static native void takeStages$(int p0, int p1);
 
     /**
@@ -9954,7 +10401,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.87.0", name = "fire-voice")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.102.0", name = "fire-voice")
     private static native void fireVoice$(int p0, long p1, long p2, int p3, int p4);
 
     /**
@@ -9986,7 +10433,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.87.0", name = "set-armed")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.102.0", name = "set-armed")
     private static native void setArmed$(long p0, int p1, int p2);
 
     /**
@@ -10017,7 +10464,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.87.0", name = "publish")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.102.0", name = "publish")
     private static native void publish$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -10056,7 +10503,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.87.0", name = "has-handlers")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.102.0", name = "has-handlers")
     private static native void hasHandlers$(int p0, int p1);
 
     /**

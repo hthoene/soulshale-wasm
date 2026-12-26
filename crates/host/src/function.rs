@@ -10,6 +10,7 @@ use soulshale_abi::interop::{ApiInfo, FunctionCall, call_flag, interop_status, p
 use soulshale_abi::{ByteSink, Bytes, Ctx, ListSink, Status, status};
 use soulshale_wasm_manifest::CALL;
 
+use crate::enter::Order;
 use crate::glue::ApiSpec;
 use crate::guest::{Entry, Pays};
 use crate::patience::Late;
@@ -43,13 +44,18 @@ pub fn called(
     };
     let (mut ran, mut crashed) = (false, false);
     let ended = std::panic::catch_unwind(AssertUnwindSafe(|| {
-        cb.guest
-            .enter_for(pays, &cb, field, (ctx, Late::Fails), |e, index, user| {
+        cb.guest.enter_for(
+            pays,
+            &cb,
+            field,
+            (ctx, Late::Fails, Order::Any),
+            |e, index, user| {
                 ran = true;
                 let ended = f(e, index, user);
                 crashed = e.crashed();
                 ended
-            })
+            },
+        )
     }));
     let why = match ended {
         _ if crashed => return status::PANICKED,

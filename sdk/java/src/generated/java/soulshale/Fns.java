@@ -152,6 +152,18 @@ public final class Fns {
         boolean run(soulshale.wit.CoreTypes.Uuid account, boolean out) throws Exception;
     }
 
+    /** {@code economy-pay-fn} */
+    @FunctionalInterface
+    public interface EconomyPayFn {
+        soulshale.wit.ServicesApi.EconomyResult run(soulshale.wit.ServicesApi.EconomyPaymentRecord payment, soulshale.wit.ServicesApi.EconomyResult result) throws Exception;
+    }
+
+    /** {@code economy-payment-state-fn} */
+    @FunctionalInterface
+    public interface EconomyPaymentStateFn {
+        int run(soulshale.wit.CoreTypes.Uuid id, int out) throws Exception;
+    }
+
     /** {@code economy-text-fn} */
     @FunctionalInterface
     public interface EconomyTextFn {

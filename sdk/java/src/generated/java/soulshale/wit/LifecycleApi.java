@@ -4,6 +4,17 @@ package soulshale.wit;
 
 /**
  * The plugin's folder, the other plugins and services.
+ *
+ * Constants (the native ABI's, by group):
+ * - `plugin_state::RUNNING = 0`
+ * - `plugin_state::DISABLED = 1`
+ * - `plugin_state::FAILED = 2`
+ * - `plugin_state::NEXT_START = 3`
+ * - `plugin_state::STARTING = 4`
+ * - `change_result::OFF = 0`
+ * - `change_result::ON = 1`
+ * - `change_result::NEXT_START = 2`
+ * - `change_result::FAILED = 3`
  */
 public final class LifecycleApi {
     private LifecycleApi() {
@@ -33,7 +44,69 @@ public final class LifecycleApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:lifecycle/api@2.2.0", name = "data-dir")
+    /**
+     * Since 1.3. A plugin, whether it runs or not (`all_plugins`).
+     */
+    public static final class PluginStatus {
+        /**
+         * One of `plugin_kind`.
+         */
+        public int kind;
+        /**
+         * One of `plugin_state`.
+         */
+        public int state;
+        /**
+         * Its id; the name of a hosted plugin.
+         */
+        public String id;
+        /**
+         * Names it for `set_plugin_enabled` also when another kind has a plugin of the same
+         * id: `native:<id>`, `wasm:<id>` or `java:<name>`.
+         */
+        public String key;
+        /**
+         * Its name.
+         */
+        public String name;
+        /**
+         * Its version.
+         */
+        public String version;
+        /**
+         * The section `/plugins` lists it under (`WASM`, `Bukkit`, `Paper`); empty for a
+         * native plugin.
+         */
+        public String group;
+        /**
+         * Why it does not run, or what of a running one failed (its world generator); empty
+         * when nothing is known.
+         */
+        public String reason;
+        /**
+         * Its file or folder, as a path in the plugins folder; empty when it is not known.
+         */
+        public String file;
+
+        /** A record of zero values. */
+        public PluginStatus() {
+        }
+
+        /** A record of these values. */
+        public PluginStatus(int kind, int state, String id, String key, String name, String version, String group, String reason, String file) {
+            this.kind = kind;
+            this.state = state;
+            this.id = id;
+            this.key = key;
+            this.name = name;
+            this.version = version;
+            this.group = group;
+            this.reason = reason;
+            this.file = file;
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:lifecycle/api@2.3.0", name = "data-dir")
     private static native void dataDir$(int p0);
 
     /**
@@ -60,11 +133,11 @@ public final class LifecycleApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:lifecycle/api@2.2.0", name = "plugins")
+    @org.teavm.interop.Import(module = "soulshale:lifecycle/api@2.3.0", name = "plugins")
     private static native void plugins$(int p0);
 
     /**
-     * The enabled plugins in load order.
+     * The enabled plugins in load order, native ones included, but no Java plugins.
      */
     public static java.util.List<soulshale.wit.LifecycleApi.PluginEntry> plugins() {
         long m = soulshale.internal.Canon.mark();
@@ -98,7 +171,7 @@ public final class LifecycleApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:lifecycle/api@2.2.0", name = "keep-awake")
+    @org.teavm.interop.Import(module = "soulshale:lifecycle/api@2.3.0", name = "keep-awake")
     private static native void keepAwake$(int p0, int p1);
 
     /**
@@ -125,7 +198,7 @@ public final class LifecycleApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:lifecycle/api@2.2.0", name = "plugin-id")
+    @org.teavm.interop.Import(module = "soulshale:lifecycle/api@2.3.0", name = "plugin-id")
     private static native void pluginId$(int p0);
 
     /**
@@ -149,6 +222,59 @@ public final class LifecycleApi {
             }
             int t8 = t1 + 4;
             return soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t8).getInt(), org.teavm.interop.Address.fromInt(t8 + 4).getInt());
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:lifecycle/api@2.3.0", name = "all-plugins")
+    private static native void allPlugins$(int p0);
+
+    /**
+     * Since 1.3. Every plugin, whether it runs or not: native plugins, the plugins of the
+     * WebAssembly layer and the Java plugins. What `/soulshale plugins` shows.
+     */
+    public static java.util.List<soulshale.wit.LifecycleApi.PluginStatus> allPlugins() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            allPlugins$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            int t9 = org.teavm.interop.Address.fromInt(t8).getInt();
+            int t10 = soulshale.internal.Canon.count(org.teavm.interop.Address.fromInt(t8 + 4).getInt());
+            java.util.ArrayList<soulshale.wit.LifecycleApi.PluginStatus> t11 = new java.util.ArrayList<>(t10);
+            for (int t12 = 0; t12 < t10; t12++) {
+                int t13 = t9 + t12 * 64;
+                int t14 = t13 + 0;
+                int t15 = org.teavm.interop.Address.fromInt(t14).getInt();
+                int t16 = t13 + 4;
+                int t17 = org.teavm.interop.Address.fromInt(t16).getInt();
+                int t18 = t13 + 8;
+                String t19 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t18).getInt(), org.teavm.interop.Address.fromInt(t18 + 4).getInt());
+                int t20 = t13 + 16;
+                String t21 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t20).getInt(), org.teavm.interop.Address.fromInt(t20 + 4).getInt());
+                int t22 = t13 + 24;
+                String t23 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t22).getInt(), org.teavm.interop.Address.fromInt(t22 + 4).getInt());
+                int t24 = t13 + 32;
+                String t25 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t24).getInt(), org.teavm.interop.Address.fromInt(t24 + 4).getInt());
+                int t26 = t13 + 40;
+                String t27 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t26).getInt(), org.teavm.interop.Address.fromInt(t26 + 4).getInt());
+                int t28 = t13 + 48;
+                String t29 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t28).getInt(), org.teavm.interop.Address.fromInt(t28 + 4).getInt());
+                int t30 = t13 + 56;
+                String t31 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t30).getInt(), org.teavm.interop.Address.fromInt(t30 + 4).getInt());
+                t11.add(new soulshale.wit.LifecycleApi.PluginStatus(t15, t17, t19, t21, t23, t25, t27, t29, t31));
+            }
+            return t11;
         } finally {
             soulshale.internal.Canon.release(m);
         }

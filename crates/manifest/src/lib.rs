@@ -66,6 +66,52 @@ pub fn includes(has: &str, capability: &str) -> bool {
         || matches!((of(has), of(capability)), (Some((a, None)), Some((b, Some(_)))) if a == b)
 }
 
+/// The start of the capabilities to read the folder of another plugin, whose name follows
+/// (`files.read.WorldGuard`): one directly below the server's `plugins/`.
+pub const READ: &str = "files.read.";
+
+/// The folder a capability allows to read: a name that means the same on every system, and never
+/// the folder of a layer (`plugins/wasm`, `plugins/openbukkit`), in any spelling.
+pub fn read_folder(capability: &str) -> Option<&str> {
+    let plain = |b: u8| b.is_ascii_alphanumeric() || b"_-+.".contains(&b);
+    capability.strip_prefix(READ).filter(|name| {
+        let lower = name.to_ascii_lowercase();
+        let stem = lower.split('.').next().unwrap_or_default();
+        name.len() <= 64
+            && name.bytes().all(plain)
+            && !name.starts_with('.')
+            && !name.ends_with('.')
+            && !stem.is_empty()
+            && !LAYERS.contains(&stem)
+            && !device(stem)
+    })
+}
+
+/// The folders of the layers that run plugins: this one's holds the grants and the files of all its
+/// plugins, the Java layer's (and that of before its rename) its settings and its Java runtime.
+const LAYERS: [&str; 3] = ["wasm", "openbukkit", "bukkit"];
+
+/// Why a capability that starts like one to read a folder is none.
+pub fn no_folder(capability: &str) -> Option<String> {
+    (capability.starts_with(READ) && read_folder(capability).is_none()).then(|| {
+        format!(
+            "`{capability}` names no folder a plugin may read: `{READ}<folder>` takes the name of \
+             one folder in plugins/, of letters, digits and _ - + . (never that of a layer: {})",
+            LAYERS.join(", ")
+        )
+    })
+}
+
+/// What the owner of the server has to know before granting a capability, for one whose name does
+/// not say it.
+pub fn warning(capability: &str) -> Option<String> {
+    let folder = read_folder(capability)?;
+    Some(format!(
+        "{capability} lets it read every file in plugins/{folder}, also the passwords and keys \
+         plugins often keep there"
+    ))
+}
+
 /// How a guest's instances are kept.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Threading {
@@ -96,15 +142,21 @@ pub struct Manifest {
     pub api: BTreeMap<String, u16>,
     /// The capabilities it requests.
     pub permissions: Vec<String>,
+    /// The capabilities it runs without, each with what it needs it for.
+    pub optional_permissions: BTreeMap<String, String>,
     /// Linear memory it may grow to, in MiB (the operator caps it).
     pub memory_mib: Option<u32>,
     /// The hard deadline of tick callbacks in milliseconds (the operator caps it).
     pub deadline_ms: Option<u32>,
     /// How its instances are kept.
     pub threading: Threading,
-    /// The events (by name, `BLOCK_BREAK`) that are cancelled while it is crashed: what a
-    /// plugin that protects something wants until it runs again.
+    /// The events (by name, `BLOCK_BREAK`) and single actions (`GAMEPLAY_ACTION.HANGING_BREAK`)
+    /// that are cancelled while it is crashed: what a plugin that protects something wants until
+    /// it runs again.
     pub cancel_on_crash: Vec<String>,
+    /// The events (by name, `PLAYER_JOIN`) that may come later while a background task keeps the
+    /// plugin busy, so that the server does not wait for it.
+    pub late_events: Vec<String>,
     /// It expects each world to have its own game rules, weather, time and difficulty (as
     /// `separate-values` of a native plugin); the server's owner has the last word.
     pub separate_values: bool,
@@ -129,6 +181,29 @@ fn strings(table: &toml::Table, key: &str) -> Vec<String> {
                 .collect()
         })
         .unwrap_or_default()
+}
+
+/// The most capabilities `optional-permissions` names: the owner reads them all.
+const MAX_OPTIONAL: usize = 64;
+
+/// `optional-permissions`: capabilities and their reasons.
+fn optional(table: &toml::Table) -> Result<BTreeMap<String, String>, String> {
+    let Some(value) = table.get("optional-permissions") else {
+        return Ok(BTreeMap::new());
+    };
+    let wrong = "`optional-permissions` must be a table of capabilities, each with the reason as \
+                 text: \"commands.watch\" = \"Refuses commands in a region\"";
+    let entries = value.as_table().ok_or(wrong)?;
+    if entries.len() > MAX_OPTIONAL {
+        return Err(format!(
+            "`optional-permissions` names more than {MAX_OPTIONAL} capabilities"
+        ));
+    }
+    let entry = |(capability, reason): (&String, &toml::Value)| {
+        let reason = reason.as_str().map(str::trim).filter(|r| !r.is_empty());
+        Ok((capability.clone(), reason.ok_or(wrong)?.to_owned()))
+    };
+    entries.iter().map(entry).collect()
 }
 
 fn number(table: &toml::Table, key: &str) -> Result<Option<u32>, String> {
@@ -183,7 +258,7 @@ pub fn check_id(id: &str) -> Result<(), String> {
 }
 
 /// The keys of a manifest.
-pub const KEYS: [&str; 13] = [
+pub const KEYS: [&str; 15] = [
     "id",
     "name",
     "version",
@@ -192,10 +267,12 @@ pub const KEYS: [&str; 13] = [
     "website",
     "api",
     "permissions",
+    "optional-permissions",
     "memory",
     "deadline",
     "threading",
     "cancel-on-crash",
+    "late-events",
     "separate-values",
 ];
 
@@ -243,10 +320,12 @@ impl Manifest {
             website: string(&table, "website"),
             api,
             permissions: strings(&table, "permissions"),
+            optional_permissions: optional(&table)?,
             memory_mib: number(&table, "memory")?,
             deadline_ms: number(&table, "deadline")?,
             threading,
             cancel_on_crash: strings(&table, "cancel-on-crash"),
+            late_events: strings(&table, "late-events"),
             separate_values,
         })
     }
@@ -294,8 +373,17 @@ impl Manifest {
         if !self.cancel_on_crash.is_empty() {
             let _ = writeln!(out, "cancel-on-crash = {}", list(&self.cancel_on_crash));
         }
+        if !self.late_events.is_empty() {
+            let _ = writeln!(out, "late-events = {}", list(&self.late_events));
+        }
         if self.separate_values {
             let _ = writeln!(out, "separate-values = true");
+        }
+        if !self.optional_permissions.is_empty() {
+            let _ = writeln!(out, "\n[optional-permissions]");
+            for (capability, reason) in &self.optional_permissions {
+                let _ = writeln!(out, "{} = {}", quote(capability), quote(reason));
+            }
         }
         let _ = writeln!(out, "\n[api]");
         for (name, minor) in &self.api {
@@ -382,7 +470,9 @@ pub fn read(bytes: &[u8]) -> Result<Component, String> {
                 component.sections.push(section_range(reader.range()));
                 let text = String::from_utf8_lossy(reader.data()).into_owned();
                 component.manifest = Some(Manifest::parse(&text).map(|mut m| {
-                    m.permissions.retain(|c| !RETIRED.contains(&c.as_str()));
+                    let retired = |c: &String| RETIRED.contains(&c.as_str());
+                    m.permissions.retain(|c| !retired(c));
+                    m.optional_permissions.retain(|c, _| !retired(c));
                     m
                 }));
             }
@@ -499,13 +589,14 @@ pub fn capability(interface: &str, function: &str) -> Option<&'static str> {
 /// Whether a capability is dangerous (never granted automatically).
 pub fn dangerous(capability: &str) -> bool {
     let listed = |(_, _, cap, d): &(&str, &str, &str, bool)| *d && *cap == capability;
-    called(capability).is_some() || CAPABILITIES.iter().any(listed)
+    called(capability).is_some() || capability.starts_with(READ) || CAPABILITIES.iter().any(listed)
 }
 
 /// Whether a capability exists.
 pub fn known(capability: &str) -> bool {
     capability == STORAGE
         || called(capability).is_some()
+        || read_folder(capability).is_some()
         || CAPABILITIES.iter().any(|(_, _, cap, _)| *cap == capability)
 }
 
@@ -543,6 +634,57 @@ pub fn functions_of(capability: &str) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_folder_to_read_has_a_plain_name() {
+        let folder = |name: &str| known(&format!("{READ}{name}"));
+        for name in ["WorldGuard", "world-edit_2.0+x", "a", "wasmer"] {
+            assert!(folder(name), "{name}");
+        }
+        for name in [
+            "",
+            ".",
+            "..",
+            "...",
+            "../wasm",
+            "..\\wasm",
+            "a/b",
+            "a\\b",
+            "/etc",
+            "C:",
+            "C:\\",
+            "wasm",
+            "WASM",
+            "Wasm",
+            "wasm.",
+            "wasm ",
+            " wasm",
+            "wasm.d",
+            "openbukkit",
+            "OpenBukkit",
+            "bukkit",
+            "wa\u{17f}m",
+            "wasm::$DATA",
+            "WASM~1",
+            ".hidden",
+            "a\0",
+            "a\n",
+            "a b",
+            "ä",
+            "nul",
+            "CON.txt",
+            "lpt1",
+            "*",
+            "%2e%2e",
+        ] {
+            assert!(!folder(name), "{name:?}");
+            // Nobody gets it without the owner either.
+            assert!(dangerous(&format!("{READ}{name}")), "{name:?}");
+            assert!(no_folder(&format!("{READ}{name}")).is_some(), "{name:?}");
+        }
+        assert!(!folder(&"a".repeat(65)));
+        assert!(!known("files.read") && no_folder("files.reader").is_none());
+    }
 
     #[test]
     fn a_plugin_requests_no_capability_newer_than_its_interfaces() {

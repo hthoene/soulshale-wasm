@@ -2,7 +2,8 @@
 # The C/C++ SDK of Soulshale's WebAssembly plugins.
 #
 #   sdk/c/build.sh                      builds the SDK into target/sdk-c/ (include/soulshale.h,
-#                                       include/soulshale_calls.h, lib/libsoulshale_wasm_guest.a)
+#                                       include/soulshale_calls.h, include/soulshale_wasm.h,
+#                                       lib/libsoulshale_wasm_guest.a)
 #   sdk/c/build.sh plugin.c [more.c] out.wasm
 #                                       also compiles C (or C++) sources into a component
 #
@@ -16,7 +17,7 @@ out="$target_dir/sdk-c"
 
 # The guest adapter as a static library: the plugin ABI's host inside the component.
 cargo rustc --quiet --manifest-path "$root/Cargo.toml" -p soulshale-wasm-guest --release \
-    --target wasm32-wasip2 --crate-type staticlib
+    --target wasm32-wasip2 --features c --crate-type staticlib
 mkdir -p "$out/include" "$out/lib"
 cp "$target_dir/wasm32-wasip2/release/libsoulshale_wasm_guest.a" "$out/lib/"
 # wit-bindgen bundles C helpers for other WASI targets (on wasip2 the Rust standard library
@@ -28,7 +29,8 @@ abi=$(cargo metadata --quiet --format-version 1 --manifest-path "$root/Cargo.tom
     python3 -c 'import json, sys
 m = json.load(sys.stdin)
 print(next(p["manifest_path"] for p in m["packages"] if p["name"] == "soulshale-abi"))')
-cp "$(dirname "$abi")/include/soulshale.h" "$root/sdk/c/soulshale_calls.h" "$out/include/"
+cp "$(dirname "$abi")/include/soulshale.h" "$root/sdk/c/soulshale_calls.h" \
+    "$root/sdk/c/soulshale_wasm.h" "$out/include/"
 
 if [ "$#" -lt 2 ]; then
     echo "SDK in $out"
