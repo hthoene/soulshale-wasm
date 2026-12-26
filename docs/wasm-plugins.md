@@ -90,8 +90,8 @@ plugin:
 | `worldgen.areas` | Generating chunks apart from a world and copying loaded ones to try features and structures on them. One call can take up to a second, and the chunks lie in the server's memory |
 | `worlds.delete` | Deleting worlds with everything in them, for good |
 | `backups.read` | Reading chunks and entities out of the server's backups, with everything players had built and stored there, but no other files. A backup the plugin has open is not deleted by `backup.keep` |
-| `trim.manage` | Removing chunks from a world and putting them back |
-| `trim.delete` | Removing chosen chunks from a world whatever they hold, also what players built. The plugin can put them back with `trim.manage` until their backup is deleted |
+| `trim.manage` | Removing chunks from a world and putting them back ([not possible yet](#what-differs-from-a-native-plugin)) |
+| `trim.delete` | Removing chosen chunks from a world whatever they hold, also what players built. The plugin can put them back with `trim.manage` until their backup is deleted ([not possible yet](#what-differs-from-a-native-plugin)) |
 | `data.registries` | Changing registries |
 | `data.upgrade` | Converting chunks of older Minecraft versions (`upgrade_chunk`). One large chunk can keep the server waiting for up to 10 seconds and take 350 MiB of its memory |
 | `players.kick`, `players.transfer` | Kicking players, sending them to another server |
@@ -1034,6 +1034,10 @@ gives the pattern for them. The `hello` example answers `/hello` this way.
 - **Not available:** native service tables (`provide_service`, `find_service`; the standard
   contracts of `soulshale.services` work), world generation providers, the permission
   provider, structure transformers and plugin hosting. They answer `UNSUPPORTED`.
+- **Trimming chunks** does not work yet. `places`, `run_create`, `remove`, `remove_chosen`,
+  `restore` and `backup` of `soulshale.trim` wait for the world, and a WebAssembly plugin has no
+  thread that may wait: they answer `WRONG_OWNER` and change nothing. Soulshale 0.1.0-beta.40 and
+  older do not refuse them, and the server can hang, so do not call them there.
 - **Functions of other plugins:** restricted ones answer `DENIED` until the owner of the server
   allows them ([Offer and call functions](#offer-and-call-functions)).
 - **Fields a later server added to a record** are not in the records of the Go, C# and Java
