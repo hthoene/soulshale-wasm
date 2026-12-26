@@ -1,12 +1,13 @@
 name: release if changed
 
 # Releases the layer when its code changed since the newest release tag v<version> (anything but
-# Markdown, docs/, examples/, tests and .github/): sets the next version (the input, or the patch
-# version after the newest tag) in Cargo.toml, Cargo.lock and package/plugin.toml, commits that
-# to main, pushes the tag and publishes it with release.yml. Without changes, or when CI of the
-# head of main is not green, it publishes nothing. Started by hand (Actions > release if changed >
-# Run workflow) or by the Soulshale release train when it cuts a server release, which then pins
-# the new release (scripts/release/pin-layer.sh wasm <version> in the server repository).
+# Markdown, docs/, examples/, tests and .github/): sets the next version (the input, or the
+# patch version after the newest tag) in Cargo.toml, Cargo.lock, package/plugin.toml and the
+# install commands of the guides (scripts/tool-tag.sh), commits that to main, pushes the tag and
+# publishes it with release.yml. Without changes, or when CI of the head of main is not green,
+# it publishes nothing. Started by hand (Actions > release if changed > Run workflow) or by the
+# Soulshale release train when it cuts a server release, which then pins the new release
+# (scripts/release/pin-layer.sh wasm <version> in the server repository).
 on:
   workflow_dispatch:
     inputs:
@@ -90,6 +91,7 @@ jobs:
             sed -i "/^soulshale-wasm-gen = /s/\"=$old\"/\"=$version\"/" Cargo.toml
             cargo update --workspace
             [[ -z "$(git status --porcelain -- . ':!Cargo.toml' ':!Cargo.lock' ':!package/plugin.toml')" ]]
+            scripts/tool-tag.sh
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git commit -qam "Set the layer version to $version for its release"
