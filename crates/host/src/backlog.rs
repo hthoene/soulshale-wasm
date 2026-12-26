@@ -397,7 +397,13 @@ impl Guest {
             return;
         }
         let user = Box::into_raw(Box::new(Arc::downgrade(self))).cast();
-        if !layer.schedule(1, deliver_next, user, Some(drop_guest)) {
+        if !layer.schedule(
+            soulshale_abi::owner::GLOBAL,
+            1,
+            deliver_next,
+            user,
+            Some(drop_guest),
+        ) {
             // The next call of the guest delivers.
             self.backlog.scheduled.store(false, Ordering::Release);
             // SAFETY: made above; the server refused the task and did not take it.

@@ -1039,9 +1039,10 @@ gives the pattern for them. The `hello` example answers `/hello` this way.
   `restore` and `backup` of `soulshale.trim` wait for the world, and a WebAssembly plugin has no
   thread that may wait: they answer `WRONG_OWNER` and change nothing. Soulshale 0.1.0-beta.40 and
   older do not refuse them, and the server can hang, so do not call them there.
-- **`save_now` in `disable`** answers `WRONG_OWNER`. The server saves right after it only when it
-  stops. After a reload, or when the plugin is turned off, the next save can be minutes away: keep
-  your own notes until `last_save` of the world is later than your work.
+- **`enable` and `disable`** hold every world, as those of a native plugin with
+  `EXCLUSIVE_LIFECYCLE`. So `save_now` works there, also with `flush`: when the server stops, when the
+  plugin is reloaded and when it is turned off. In layers up to 0.1.5 it answers
+  `WRONG_OWNER` there: keep your own notes until `last_save` of the world is later than your work.
 - **Functions of other plugins:** restricted ones answer `DENIED` until the owner of the server
   allows them ([Offer and call functions](#offer-and-call-functions)).
 - **Fields a later server added to a record** are not in the records of the Go, C# and Java

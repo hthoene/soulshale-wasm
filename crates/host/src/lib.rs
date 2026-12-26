@@ -289,15 +289,19 @@ impl Layer {
         if self.queued.swap(true, Ordering::AcqRel) {
             return;
         }
-        if !self.schedule(ticks, run_actions, core::ptr::null_mut(), None) {
+        // With every world, as at the start and the stop: they start and stop guests.
+        let (kind, user) = (owner::EXCLUSIVE, core::ptr::null_mut());
+        if !self.schedule(kind, ticks, run_actions, user, None) {
             self.queued.store(false, Ordering::Release);
             native::error("could not schedule the layer's work; it runs with the next command");
         }
     }
 
-    /// Runs `run` in a global phase after `delay_ticks`; false when the server refused.
+    /// Runs `run` between two ticks after `delay_ticks`, on the global owner or with every world
+    /// (`kind`, one of [`owner`]); false when the server refused.
     fn schedule(
         &self,
+        kind: u32,
         delay_ticks: u64,
         run: TaskFn,
         user: *mut core::ffi::c_void,
@@ -306,7 +310,7 @@ impl Layer {
         let spec = TaskSpec {
             size: soulshale_abi::size_of::<TaskSpec>(),
             owner: Owner {
-                kind: owner::GLOBAL,
+                kind,
                 world: soulshale_abi::WorldHandle::NONE,
                 pos: soulshale_abi::BlockPos { x: 0, y: 0, z: 0 },
                 entity: soulshale_abi::Uuid::from_u128(0),
@@ -994,7 +998,13 @@ impl Layer {
         };
         native::warn(&format!("{id} starts again in {seconds} seconds"));
         let user = Box::into_raw(Box::new(Arc::downgrade(&g))).cast();
-        if !self.schedule(seconds * 20, restart, user, Some(drop_restart)) {
+        if !self.schedule(
+            owner::GLOBAL,
+            seconds * 20,
+            restart,
+            user,
+            Some(drop_restart),
+        ) {
             // SAFETY: made above; the server refused the task and did not take it.
             unsafe { drop_restart(user) };
         }
@@ -1202,7 +1212,8 @@ static INFO: Info = Info(PluginInfo {
     data_version: 0,
     sdk_version: Str::new(concat!("soulshale-wasm ", env!("CARGO_PKG_VERSION"))),
     target: Str::new(env!("SOULSHALE_WASM_TARGET")),
-    flags: plugin_flag::REGION_SAFE,
+    // `enable` and `disable` with every world, for guests that save one there.
+    flags: plugin_flag::REGION_SAFE | plugin_flag::EXCLUSIVE_LIFECYCLE,
     load: plugin_load,
     enable: plugin_enable,
     disable: plugin_disable,
