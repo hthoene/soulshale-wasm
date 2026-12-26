@@ -560,7 +560,8 @@ public final class InventoriesApi {
     /**
      * Since 1.1. Creates a container of `size` empty slots (at most 54) that plugin menus
      * show (`MenuSpec::container`): every viewer's menu shows and changes the same slots,
-     * and they stay when the menus close. Returns its handle; it lives until released.
+     * and they stay when the menus close. Returns its handle; it lives until released and is
+     * this plugin's alone (`status::NOT_FOUND` for another one).
      */
     public static long createContainer(int size) {
         long m = soulshale.internal.Canon.mark();

@@ -2446,7 +2446,7 @@ world plugin {
     import soulshale:loot/api@2.0.0;
     import soulshale:raids/api@2.0.0;
     import soulshale:maps/api@2.0.0;
-    import soulshale:worldgen/api@2.2.0;
+    import soulshale:worldgen/api@2.3.0;
     import soulshale:client/api@2.2.0;
     import soulshale:structures/api@2.1.0;
     import soulshale:trim/api@2.2.0;

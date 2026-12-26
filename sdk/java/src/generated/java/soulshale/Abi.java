@@ -111,6 +111,8 @@ public final class Abi {
         public static final int MAX_COPY = 400;
         /** {@code area_limits::MAX_COPY_BLOCK_ENTITIES} */
         public static final int MAX_COPY_BLOCK_ENTITIES = 4096;
+        /** {@code area_limits::MAX_STARTS} */
+        public static final int MAX_STARTS = 64;
     }
 
     /** The constants {@code area_status::…}. */
@@ -124,6 +126,8 @@ public final class Abi {
         public static final int WORLD_UNSUPPORTED = 16;
         /** {@code area_status::UNKNOWN_KEY} */
         public static final int UNKNOWN_KEY = 17;
+        /** {@code area_status::CANNOT_START} */
+        public static final int CANNOT_START = 18;
     }
 
     /** The constants {@code area_update::…}. */
@@ -4858,6 +4862,15 @@ public final class Abi {
 
         /** {@code store_flag::SAVE} */
         public static final int SAVE = 1;
+    }
+
+    /** The constants {@code structure_plan_flag::…}. */
+    public static final class StructurePlanFlag {
+        private StructurePlanFlag() {
+        }
+
+        /** {@code structure_plan_flag::SETTLES} */
+        public static final int SETTLES = 1;
     }
 
     /** The constants {@code subscribe_flag::…}. */
