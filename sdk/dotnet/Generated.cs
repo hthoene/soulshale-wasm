@@ -24,7 +24,7 @@ global using MenuStorageApi = global::PluginWorld.wit.Imports.soulshale.menuStor
 global using RecipesApi = global::PluginWorld.wit.Imports.soulshale.recipes.v2_5_0.IApiImports;
 global using AdvancementsApi = global::PluginWorld.wit.Imports.soulshale.advancements.v2_2_0.IApiImports;
 global using SchedulerApi = global::PluginWorld.wit.Imports.soulshale.scheduler.v2_3_0.IApiImports;
-global using NetworkApi = global::PluginWorld.wit.Imports.soulshale.network.v2_7_0.IApiImports;
+global using NetworkApi = global::PluginWorld.wit.Imports.soulshale.network.v2_8_0.IApiImports;
 global using SlotsApi = global::PluginWorld.wit.Imports.soulshale.slots.v2_18_0.IApiImports;
 global using BedrockApi = global::PluginWorld.wit.Imports.soulshale.bedrock.v2_0_0.IApiImports;
 global using LootApi = global::PluginWorld.wit.Imports.soulshale.loot.v2_0_0.IApiImports;
@@ -153,11 +153,11 @@ namespace PluginWorld.wit.Exports.soulshale.guest
     public static void GroupsValueFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.core.v2_3_0.ITypesImports.Uuid p0, string p1, string p2, uint p3, string p4, uint p5) =>
         ((global::System.Action<global::PluginWorld.wit.Imports.soulshale.core.v2_3_0.ITypesImports.Uuid, string, string, uint, string, uint>)global::Soulshale.Callbacks.Get(callback))(p0, p1, p2, p3, p4, p5);
     /// <summary><c>http-fn</c></summary>
-    public static void HttpFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.network.v2_7_0.IApiImports.HttpEvent p0) =>
-        ((global::System.Action<global::PluginWorld.wit.Imports.soulshale.network.v2_7_0.IApiImports.HttpEvent>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static void HttpFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.network.v2_8_0.IApiImports.HttpEvent p0) =>
+        ((global::System.Action<global::PluginWorld.wit.Imports.soulshale.network.v2_8_0.IApiImports.HttpEvent>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>packet-fn</c></summary>
-    public static global::PluginWorld.wit.Imports.soulshale.network.v2_7_0.IApiImports.PacketEvent PacketFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.network.v2_7_0.IApiImports.PacketEvent p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.network.v2_7_0.IApiImports.PacketEvent, global::PluginWorld.wit.Imports.soulshale.network.v2_7_0.IApiImports.PacketEvent>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static global::PluginWorld.wit.Imports.soulshale.network.v2_8_0.IApiImports.PacketEvent PacketFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.network.v2_8_0.IApiImports.PacketEvent p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.network.v2_8_0.IApiImports.PacketEvent, global::PluginWorld.wit.Imports.soulshale.network.v2_8_0.IApiImports.PacketEvent>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>placeholder-fn</c></summary>
     public static void PlaceholderFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.core.v2_3_0.ITypesImports.Uuid p0, string p1, uint p2) =>
         ((global::System.Action<global::PluginWorld.wit.Imports.soulshale.core.v2_3_0.ITypesImports.Uuid, string, uint>)global::Soulshale.Callbacks.Get(callback))(p0, p1, p2);
@@ -195,8 +195,8 @@ namespace PluginWorld.wit.Exports.soulshale.guest
     public static void TaskFn(uint callback, ulong user) =>
         ((global::System.Action)global::Soulshale.Callbacks.Get(callback))();
     /// <summary><c>transaction-fn</c></summary>
-    public static void TransactionFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.network.v2_7_0.IApiImports.TransactionEvent p0) =>
-        ((global::System.Action<global::PluginWorld.wit.Imports.soulshale.network.v2_7_0.IApiImports.TransactionEvent>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static void TransactionFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.network.v2_8_0.IApiImports.TransactionEvent p0) =>
+        ((global::System.Action<global::PluginWorld.wit.Imports.soulshale.network.v2_8_0.IApiImports.TransactionEvent>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-player-join-event</c></summary>
     public static int OnPlayerJoinEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);
@@ -3183,6 +3183,13 @@ namespace Soulshale.Abi
         public const uint Writable = 2;
         /// <summary><c>http_event::CLOSED</c></summary>
         public const uint Closed = 3;
+    }
+
+    /// <summary>The constants <c>http_event_flag::…</c> of the plugin ABI.</summary>
+    public static class HttpEventFlag
+    {
+        /// <summary><c>http_event_flag::TLS</c></summary>
+        public const uint Tls = 1;
     }
 
     /// <summary>The constants <c>http_limits::…</c> of the plugin ABI.</summary>

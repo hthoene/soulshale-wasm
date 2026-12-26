@@ -2016,3 +2016,4 @@ func soulshale:worldgen/api/area-structure func(area: u64, start: u64, spec: are
 func soulshale:worldgen/api/structure-release func(start: u64) -> result<_, error>
 func soulshale:server/api/show-on-console func(text: string, log: string) -> result<_, error>
 func soulshale:worlds/api/tick-time func(world: world-handle) -> result<f64, error>
+func soulshale:guest/later-fields/http-fn-event-flags func() -> result<u32, error>

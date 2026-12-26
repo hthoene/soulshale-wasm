@@ -1611,6 +1611,7 @@ const HttpEventRequest uint32 = 0
 const HttpEventData uint32 = 1
 const HttpEventWritable uint32 = 2
 const HttpEventClosed uint32 = 3
+const HttpEventFlagTls uint32 = 1
 const HttpLimitsMaxHead uint32 = 8192
 const HttpLimitsMaxBuffered uint32 = 4194304
 const HttpLimitsIdleSeconds uint32 = 30

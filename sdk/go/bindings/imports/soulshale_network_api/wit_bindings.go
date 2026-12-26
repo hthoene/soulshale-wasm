@@ -17,7 +17,7 @@
 //     soulshale:entities@2.38.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:interop@2.2.0
-//     soulshale:network@2.7.0
+//     soulshale:network@2.8.0
 //     soulshale:services@2.4.0
 //     soulshale:slots@2.18.0
 //     soulshale:lifecycle@2.3.0
@@ -163,7 +163,7 @@ type TransactionSpec struct {
 	User uint64
 }
 
-//go:wasmimport soulshale:network/api@2.7.0 subscribe
+//go:wasmimport soulshale:network/api@2.8.0 subscribe
 func wasm_import_subscribe(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 int32, arg6 int32, arg7 int64, arg8 uintptr, arg9 uint32, arg10 uintptr)
 
 func Subscribe(spec PacketSpec) witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -191,7 +191,7 @@ func Subscribe(spec PacketSpec) witTypes.Result[uint64, soulshale_core_types.Err
 
 }
 
-//go:wasmimport soulshale:network/api@2.7.0 unsubscribe
+//go:wasmimport soulshale:network/api@2.8.0 unsubscribe
 func wasm_import_unsubscribe(arg0 int64, arg1 uintptr)
 
 func Unsubscribe(listener uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -217,7 +217,7 @@ func Unsubscribe(listener uint64) witTypes.Result[witTypes.Unit, soulshale_core_
 
 }
 
-//go:wasmimport soulshale:network/api@2.7.0 packet-id
+//go:wasmimport soulshale:network/api@2.8.0 packet-id
 func wasm_import_packet_id(arg0 int32, arg1 int32, arg2 uintptr, arg3 uint32, arg4 uintptr)
 
 func PacketId(state uint32, direction uint32, name string) witTypes.Result[int32, soulshale_core_types.Error] {
@@ -245,7 +245,7 @@ func PacketId(state uint32, direction uint32, name string) witTypes.Result[int32
 
 }
 
-//go:wasmimport soulshale:network/api@2.7.0 packet-name
+//go:wasmimport soulshale:network/api@2.8.0 packet-name
 func wasm_import_packet_name(arg0 int32, arg1 int32, arg2 int32, arg3 uintptr)
 
 func PacketName(state uint32, direction uint32, id int32) witTypes.Result[string, soulshale_core_types.Error] {
@@ -272,7 +272,7 @@ func PacketName(state uint32, direction uint32, id int32) witTypes.Result[string
 
 }
 
-//go:wasmimport soulshale:network/api@2.7.0 protocol-version
+//go:wasmimport soulshale:network/api@2.8.0 protocol-version
 func wasm_import_protocol_version(arg0 uintptr)
 
 func ProtocolVersion() witTypes.Result[int32, soulshale_core_types.Error] {
@@ -298,7 +298,7 @@ func ProtocolVersion() witTypes.Result[int32, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:network/api@2.7.0 send
+//go:wasmimport soulshale:network/api@2.8.0 send
 func wasm_import_send(arg0 int64, arg1 int64, arg2 uintptr, arg3 uint32, arg4 int32, arg5 uintptr)
 
 func Send(player soulshale_core_types.Uuid, body []uint8, flags uint32) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -326,7 +326,7 @@ func Send(player soulshale_core_types.Uuid, body []uint8, flags uint32) witTypes
 
 }
 
-//go:wasmimport soulshale:network/api@2.7.0 receive
+//go:wasmimport soulshale:network/api@2.8.0 receive
 func wasm_import_receive(arg0 int64, arg1 int64, arg2 uintptr, arg3 uint32, arg4 int32, arg5 uintptr)
 
 func Receive(player soulshale_core_types.Uuid, body []uint8, flags uint32) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -354,7 +354,7 @@ func Receive(player soulshale_core_types.Uuid, body []uint8, flags uint32) witTy
 
 }
 
-//go:wasmimport soulshale:network/api@2.7.0 register-channel
+//go:wasmimport soulshale:network/api@2.8.0 register-channel
 func wasm_import_register_channel(arg0 uintptr, arg1 uint32, arg2 uintptr)
 
 func RegisterChannel(channel string) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -382,7 +382,7 @@ func RegisterChannel(channel string) witTypes.Result[witTypes.Unit, soulshale_co
 
 }
 
-//go:wasmimport soulshale:network/api@2.7.0 send-plugin-message
+//go:wasmimport soulshale:network/api@2.8.0 send-plugin-message
 func wasm_import_send_plugin_message(arg0 int64, arg1 int64, arg2 uintptr, arg3 uint32, arg4 uintptr, arg5 uint32, arg6 uintptr)
 
 func SendPluginMessage(player soulshale_core_types.Uuid, channel string, data []uint8) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -412,7 +412,7 @@ func SendPluginMessage(player soulshale_core_types.Uuid, channel string, data []
 
 }
 
-//go:wasmimport soulshale:network/api@2.7.0 subscribe-transactions
+//go:wasmimport soulshale:network/api@2.8.0 subscribe-transactions
 func wasm_import_subscribe_transactions(arg0 int32, arg1 int32, arg2 int64, arg3 uintptr)
 
 func SubscribeTransactions(spec TransactionSpec) witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -438,7 +438,7 @@ func SubscribeTransactions(spec TransactionSpec) witTypes.Result[uint64, soulsha
 
 }
 
-//go:wasmimport soulshale:network/api@2.7.0 unsubscribe-transactions
+//go:wasmimport soulshale:network/api@2.8.0 unsubscribe-transactions
 func wasm_import_unsubscribe_transactions(arg0 int64, arg1 uintptr)
 
 func UnsubscribeTransactions(handler uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -464,7 +464,7 @@ func UnsubscribeTransactions(handler uint64) witTypes.Result[witTypes.Unit, soul
 
 }
 
-//go:wasmimport soulshale:network/api@2.7.0 send-transaction
+//go:wasmimport soulshale:network/api@2.8.0 send-transaction
 func wasm_import_send_transaction(arg0 int64, arg1 int64, arg2 uintptr)
 
 func SendTransaction(player soulshale_core_types.Uuid) witTypes.Result[int32, soulshale_core_types.Error] {
@@ -490,7 +490,7 @@ func SendTransaction(player soulshale_core_types.Uuid) witTypes.Result[int32, so
 
 }
 
-//go:wasmimport soulshale:network/api@2.7.0 send-connection
+//go:wasmimport soulshale:network/api@2.8.0 send-connection
 func wasm_import_send_connection(arg0 int64, arg1 uintptr, arg2 uint32, arg3 int32, arg4 uintptr)
 
 func SendConnection(connection uint64, body []uint8, flags uint32) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -518,7 +518,7 @@ func SendConnection(connection uint64, body []uint8, flags uint32) witTypes.Resu
 
 }
 
-//go:wasmimport soulshale:network/api@2.7.0 receive-connection
+//go:wasmimport soulshale:network/api@2.8.0 receive-connection
 func wasm_import_receive_connection(arg0 int64, arg1 uintptr, arg2 uint32, arg3 int32, arg4 uintptr)
 
 func ReceiveConnection(connection uint64, body []uint8, flags uint32) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -546,7 +546,7 @@ func ReceiveConnection(connection uint64, body []uint8, flags uint32) witTypes.R
 
 }
 
-//go:wasmimport soulshale:network/api@2.7.0 hold-configuration
+//go:wasmimport soulshale:network/api@2.8.0 hold-configuration
 func wasm_import_hold_configuration(arg0 int64, arg1 uintptr)
 
 func HoldConfiguration(connection uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -572,7 +572,7 @@ func HoldConfiguration(connection uint64) witTypes.Result[witTypes.Unit, soulsha
 
 }
 
-//go:wasmimport soulshale:network/api@2.7.0 release-configuration
+//go:wasmimport soulshale:network/api@2.8.0 release-configuration
 func wasm_import_release_configuration(arg0 int64, arg1 uintptr)
 
 func ReleaseConfiguration(connection uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -598,7 +598,7 @@ func ReleaseConfiguration(connection uint64) witTypes.Result[witTypes.Unit, soul
 
 }
 
-//go:wasmimport soulshale:network/api@2.7.0 reconfigure
+//go:wasmimport soulshale:network/api@2.8.0 reconfigure
 func wasm_import_reconfigure(arg0 int64, arg1 int64, arg2 uintptr)
 
 func Reconfigure(player soulshale_core_types.Uuid) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -624,7 +624,7 @@ func Reconfigure(player soulshale_core_types.Uuid) witTypes.Result[witTypes.Unit
 
 }
 
-//go:wasmimport soulshale:network/api@2.7.0 set-login-profile
+//go:wasmimport soulshale:network/api@2.8.0 set-login-profile
 func wasm_import_set_login_profile(arg0 int64, arg1 int64, arg2 int64, arg3 uintptr, arg4 uint32, arg5 uintptr, arg6 uint32, arg7 uintptr)
 
 func SetLoginProfile(connection uint64, uuid soulshale_core_types.Uuid, name string, properties string) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -654,7 +654,7 @@ func SetLoginProfile(connection uint64, uuid soulshale_core_types.Uuid, name str
 
 }
 
-//go:wasmimport soulshale:network/api@2.7.0 decode
+//go:wasmimport soulshale:network/api@2.8.0 decode
 func wasm_import_decode(arg0 int32, arg1 int32, arg2 uintptr, arg3 uint32, arg4 int32, arg5 uintptr)
 
 func Decode(state uint32, direction uint32, body []uint8, flags uint32) witTypes.Result[[]uint8, soulshale_core_types.Error] {
@@ -683,7 +683,7 @@ func Decode(state uint32, direction uint32, body []uint8, flags uint32) witTypes
 
 }
 
-//go:wasmimport soulshale:network/api@2.7.0 encode
+//go:wasmimport soulshale:network/api@2.8.0 encode
 func wasm_import_encode(arg0 int32, arg1 int32, arg2 int32, arg3 uintptr, arg4 uint32, arg5 int32, arg6 uintptr)
 
 func Encode(state uint32, direction uint32, id int32, value []uint8, flags uint32) witTypes.Result[[]uint8, soulshale_core_types.Error] {
@@ -712,7 +712,7 @@ func Encode(state uint32, direction uint32, id int32, value []uint8, flags uint3
 
 }
 
-//go:wasmimport soulshale:network/api@2.7.0 subscribe-http
+//go:wasmimport soulshale:network/api@2.8.0 subscribe-http
 func wasm_import_subscribe_http(arg0 int32, arg1 int32, arg2 int64, arg3 uintptr)
 
 func SubscribeHttp(spec HttpSpec) witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -738,7 +738,7 @@ func SubscribeHttp(spec HttpSpec) witTypes.Result[uint64, soulshale_core_types.E
 
 }
 
-//go:wasmimport soulshale:network/api@2.7.0 unsubscribe-http
+//go:wasmimport soulshale:network/api@2.8.0 unsubscribe-http
 func wasm_import_unsubscribe_http(arg0 int64, arg1 uintptr)
 
 func UnsubscribeHttp(handler uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -764,7 +764,7 @@ func UnsubscribeHttp(handler uint64) witTypes.Result[witTypes.Unit, soulshale_co
 
 }
 
-//go:wasmimport soulshale:network/api@2.7.0 http-write
+//go:wasmimport soulshale:network/api@2.8.0 http-write
 func wasm_import_http_write(arg0 int64, arg1 uintptr, arg2 uint32, arg3 uintptr)
 
 func HttpWrite(connection uint64, data []uint8) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -792,7 +792,7 @@ func HttpWrite(connection uint64, data []uint8) witTypes.Result[witTypes.Unit, s
 
 }
 
-//go:wasmimport soulshale:network/api@2.7.0 http-close
+//go:wasmimport soulshale:network/api@2.8.0 http-close
 func wasm_import_http_close(arg0 int64, arg1 uintptr)
 
 func HttpClose(connection uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -818,7 +818,7 @@ func HttpClose(connection uint64) witTypes.Result[witTypes.Unit, soulshale_core_
 
 }
 
-//go:wasmimport soulshale:network/api@2.7.0 connection-mods
+//go:wasmimport soulshale:network/api@2.8.0 connection-mods
 func wasm_import_connection_mods(arg0 int64, arg1 uintptr)
 
 func ConnectionMods(connection uint64) witTypes.Result[[]soulshale_players_api.ClientMod, soulshale_core_types.Error] {

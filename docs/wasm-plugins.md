@@ -76,7 +76,7 @@ plugin:
 | `commands.permissions` | Giving players, or everyone, permission nodes that are not the plugin's own |
 | `network.packets` | Raw packets. Sending a player's packet that runs a command or gives the server one to run (a command line, its suggestions, a command block, an item with a command), or changing a packet to one, needs `commands.run` too. Packets with somebody else's command (a command line, its suggestions, a command block) arrive only with `commands.watch`, and lines of `/wasm` never. Changing a packet of the login, or sending one, needs `network.login`. Packets that kick or transfer a player, use cookies, go to the proxy or carry private messages need [more](#packets-that-need-more) |
 | `network.login` | The login: holding it, changing the player's profile or, with `network.packets`, the packets of the login, letting in players the server refused |
-| `network.http` | Answering HTTP requests on the game port |
+| `network.http` | Answering HTTP and HTTPS requests on the game port |
 | `network.proxy` | Messages to a BungeeCord or Velocity proxy |
 | `server.restart` | Restarting the server and refusing a planned restart |
 | `server.access` | Changing the whitelist, bans and operators, refusing a change of the whitelist, and the settings of `set_setting` (the whitelist, the idle timeout, the player limit, the default game mode) |

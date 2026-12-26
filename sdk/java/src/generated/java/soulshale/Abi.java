@@ -2600,6 +2600,15 @@ public final class Abi {
         public static final int CLOSED = 3;
     }
 
+    /** The constants {@code http_event_flag::…}. */
+    public static final class HttpEventFlag {
+        private HttpEventFlag() {
+        }
+
+        /** {@code http_event_flag::TLS} */
+        public static final int TLS = 1;
+    }
+
     /** The constants {@code http_limits::…}. */
     public static final class HttpLimits {
         private HttpLimits() {
