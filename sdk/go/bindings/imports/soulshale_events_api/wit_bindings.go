@@ -5,7 +5,7 @@
 //     soulshale:advancements@2.2.0
 //     soulshale:ai@2.3.0
 //     soulshale:audio@2.0.0
-//     soulshale:backups@2.0.0
+//     soulshale:backups@2.1.0
 //     soulshale:bedrock@2.0.0
 //     soulshale:events@2.103.0
 //     soulshale:blocks@2.20.0
@@ -610,7 +610,8 @@ type CarriedMove struct {
 	// The lowest vehicle below it, the one that moves by itself: `vehicle`, unless that
 	// rides something too (`Uuid::NIL` as above).
 	Root soulshale_core_types.Uuid
-	// Position after the tick's packets (the `to` of `PlayerMove`).
+	// Position after the tick's packets (the `to` of `PlayerMove`), or the one before
+	// a command or plugin teleported its vehicle, when that came earlier.
 	From soulshale_core_types.Vec3
 	// Position after the entities ticked.
 	To soulshale_core_types.Vec3

@@ -5,7 +5,7 @@
 //     soulshale:advancements@2.2.0
 //     soulshale:ai@2.3.0
 //     soulshale:audio@2.0.0
-//     soulshale:backups@2.0.0
+//     soulshale:backups@2.1.0
 //     soulshale:bedrock@2.0.0
 //     soulshale:events@2.103.0
 //     soulshale:blocks@2.20.0
@@ -70,7 +70,7 @@ type BackupInfo struct {
 	Label string
 }
 
-//go:wasmimport soulshale:backups/api@2.0.0 list
+//go:wasmimport soulshale:backups/api@2.1.0 list
 func wasm_import_list(arg0 uintptr)
 
 func List() witTypes.Result[[]BackupInfo, soulshale_core_types.Error] {
@@ -104,7 +104,7 @@ func List() witTypes.Result[[]BackupInfo, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:backups/api@2.0.0 open
+//go:wasmimport soulshale:backups/api@2.1.0 open
 func wasm_import_open(arg0 uintptr, arg1 uint32, arg2 uintptr)
 
 func Open(id string) witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -132,7 +132,7 @@ func Open(id string) witTypes.Result[uint64, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:backups/api@2.0.0 close
+//go:wasmimport soulshale:backups/api@2.1.0 close
 func wasm_import_close(arg0 int64, arg1 uintptr)
 
 func Close(backup uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -158,7 +158,7 @@ func Close(backup uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Er
 
 }
 
-//go:wasmimport soulshale:backups/api@2.0.0 chunk-nbt
+//go:wasmimport soulshale:backups/api@2.1.0 chunk-nbt
 func wasm_import_chunk_nbt(arg0 int64, arg1 uintptr, arg2 uint32, arg3 int32, arg4 int32, arg5 uintptr)
 
 func ChunkNbt(backup uint64, dimension string, x int32, z int32) witTypes.Result[[]uint8, soulshale_core_types.Error] {
@@ -187,7 +187,7 @@ func ChunkNbt(backup uint64, dimension string, x int32, z int32) witTypes.Result
 
 }
 
-//go:wasmimport soulshale:backups/api@2.0.0 entities-nbt
+//go:wasmimport soulshale:backups/api@2.1.0 entities-nbt
 func wasm_import_entities_nbt(arg0 int64, arg1 uintptr, arg2 uint32, arg3 int32, arg4 int32, arg5 uintptr)
 
 func EntitiesNbt(backup uint64, dimension string, x int32, z int32) witTypes.Result[[]uint8, soulshale_core_types.Error] {
@@ -213,5 +213,33 @@ func EntitiesNbt(backup uint64, dimension string, x int32, z int32) witTypes.Res
 	}
 	result1 := result
 	return result1
+
+}
+
+//go:wasmimport soulshale:backups/api@2.1.0 has-world
+func wasm_import_has_world(arg0 int64, arg1 uintptr, arg2 uint32, arg3 uintptr)
+
+func HasWorld(backup uint64, dimension string) witTypes.Result[bool, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	utf8 := unsafe.Pointer(unsafe.StringData(dimension))
+	pinner.Pin(utf8)
+	wasm_import_has_world(int64(backup), uintptr(utf8), uint32(len(dimension)), returnArea)
+	var result witTypes.Result[bool, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+
+		result = witTypes.Ok[bool, soulshale_core_types.Error]((uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 4))) != 0))
+	case 1:
+		value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result = witTypes.Err[bool, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value})
+	default:
+		panic("unreachable")
+	}
+	result0 := result
+	return result0
 
 }

@@ -5,7 +5,7 @@
 //     soulshale:advancements@2.2.0
 //     soulshale:ai@2.3.0
 //     soulshale:audio@2.0.0
-//     soulshale:backups@2.0.0
+//     soulshale:backups@2.1.0
 //     soulshale:bedrock@2.0.0
 //     soulshale:events@2.103.0
 //     soulshale:blocks@2.20.0

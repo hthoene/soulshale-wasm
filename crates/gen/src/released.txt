@@ -2054,3 +2054,4 @@ func soulshale:worlds/api/generators func() -> result<list<generator-entry>, err
 func soulshale:worlds/api/last-save func(world: world-handle) -> result<s64, error>
 func soulshale:worlds/api/create-with-spawn-pitch func(spec: world-create, spec-generator-settings: string, spec-replaces: string, spec-spawn-pitch: f32) -> result<world-handle, error>
 func soulshale:worlds/api/open-with-spawn-pitch func(spec: world-create, spec-generator-settings: string, spec-replaces: string, spec-spawn-pitch: f32) -> result<world-handle, error>
+func soulshale:backups/api/has-world func(backup: u64, dimension: string) -> result<bool, error>

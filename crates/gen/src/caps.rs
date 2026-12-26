@@ -114,6 +114,7 @@ pub const DANGEROUS: &[(&str, &str, &str)] = &[
     ("soulshale.backups", "close", BACKUPS),
     ("soulshale.backups", "chunk_nbt", BACKUPS),
     ("soulshale.backups", "entities_nbt", BACKUPS),
+    ("soulshale.backups", "has_world", BACKUPS),
     ("soulshale.trim", "run_create", "trim.manage"),
     ("soulshale.trim", "run_write", "trim.manage"),
     ("soulshale.trim", "run_remove", "trim.manage"),

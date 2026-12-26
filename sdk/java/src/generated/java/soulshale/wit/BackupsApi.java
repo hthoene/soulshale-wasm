@@ -66,7 +66,7 @@ public final class BackupsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:backups/api@2.0.0", name = "list")
+    @org.teavm.interop.Import(module = "soulshale:backups/api@2.1.0", name = "list")
     private static native void list$(int p0);
 
     /**
@@ -114,7 +114,7 @@ public final class BackupsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:backups/api@2.0.0", name = "open")
+    @org.teavm.interop.Import(module = "soulshale:backups/api@2.1.0", name = "open")
     private static native void open$(int p0, int p1, int p2);
 
     /**
@@ -147,7 +147,7 @@ public final class BackupsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:backups/api@2.0.0", name = "close")
+    @org.teavm.interop.Import(module = "soulshale:backups/api@2.1.0", name = "close")
     private static native void close$(long p0, int p1);
 
     /**
@@ -173,7 +173,7 @@ public final class BackupsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:backups/api@2.0.0", name = "chunk-nbt")
+    @org.teavm.interop.Import(module = "soulshale:backups/api@2.1.0", name = "chunk-nbt")
     private static native void chunkNbt$(long p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -182,10 +182,15 @@ public final class BackupsApi {
      * an empty name, uncompressed), brought to the server's version. Empty for a chunk that
      * is not in the backup, because it was not generated then.
      *
-     * The world has to be loaded. `status::NOT_FOUND` when it is not, when the backup does
-     * not hold it, and when the backup is not open (any more). `status::ERROR` when the
-     * chunk cannot be read, e.g. a damaged one or with too little free disk space: it is never
-     * taken for one that is not there.
+     * Each failure has its own status, and none is taken for a chunk that is not there:
+     * - `status::NOT_FOUND`: the backup is not open (any more). Open it again.
+     * - `status::NOT_LOADED`: the world is not loaded.
+     * - `status::INVALID_ARGUMENT`: the backup does not hold the world
+     *   (`Backups::has_world`).
+     * - `status::UNSUPPORTED`: the chunk is from before 1.20, and the server's owner turned
+     *   `storage.upgrade-old-worlds` off.
+     * - `status::LIMIT`: too little free disk space to unpack the region.
+     * - `status::ERROR`: anything else, e.g. a damaged chunk or a file the backup lacks.
      *
      * The first chunk of a region (32 by 32 chunks) takes longest, so read chunk after chunk
      * of one region. Calls on the same handle wait for each other.
@@ -213,13 +218,14 @@ public final class BackupsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:backups/api@2.0.0", name = "entities-nbt")
+    @org.teavm.interop.Import(module = "soulshale:backups/api@2.1.0", name = "entities-nbt")
     private static native void entitiesNbt$(long p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
      * The entities of a chunk, like `Backups::chunk_nbt`: NBT with `DataVersion`, `Position`
      * and the list `Entities`. Empty where none were saved. They have the UUIDs they had, so
      * one that is still in the world has to go before its copy comes, or it is there twice.
+     * Old entities are always upgraded, so never `status::UNSUPPORTED`.
      */
     public static byte[] entitiesNbt(long backup, String dimension, int x, int z) {
         long m = soulshale.internal.Canon.mark();
@@ -239,6 +245,37 @@ public final class BackupsApi {
             }
             int t10 = t3 + 4;
             return soulshale.internal.Canon.liftBytes(org.teavm.interop.Address.fromInt(t10).getInt(), org.teavm.interop.Address.fromInt(t10 + 4).getInt());
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:backups/api@2.1.0", name = "has-world")
+    private static native void hasWorld$(long p0, int p1, int p2, int p3);
+
+    /**
+     * Since 1.1. Whether the backup holds the world `dimension`, so that
+     * `Backups::chunk_nbt` can read it. Unpacks nothing. `status::NOT_LOADED` when the
+     * world is not loaded, `status::NOT_FOUND` when the backup is not open (any more).
+     */
+    public static boolean hasWorld(long backup, String dimension) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.string(dimension);
+            int t2 = soulshale.internal.Canon.length;
+            int t3 = soulshale.internal.Canon.alloc(16, 4);
+            hasWorld$(backup, t1, t2, t3);
+            if (org.teavm.interop.Address.fromInt(t3).getByte() != 0) {
+                int t4 = t3 + 4;
+                int t5 = t4 + 0;
+                int t6 = org.teavm.interop.Address.fromInt(t5).getInt();
+                int t7 = t4 + 4;
+                String t8 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t7).getInt(), org.teavm.interop.Address.fromInt(t7 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t9 = new soulshale.wit.CoreTypes.Error(t6, t8);
+                throw new soulshale.SoulshaleException(t9.code, t9.message);
+            }
+            int t10 = t3 + 4;
+            return (org.teavm.interop.Address.fromInt(t10).getByte() != 0);
         } finally {
             soulshale.internal.Canon.release(m);
         }
