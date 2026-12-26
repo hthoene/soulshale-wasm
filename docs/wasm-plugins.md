@@ -327,8 +327,11 @@ The tool `soulshale-wasm` creates such a project and builds it.
 1. Install [Rust](https://rustup.rs), [git](https://git-scm.com) and the tool:
 
    ```sh
-   cargo install --locked --git https://github.com/hthoene/soulshale-wasm soulshale-wasm-pack
+   cargo install --locked --git https://github.com/hthoene/soulshale-wasm --tag v0.1.4 soulshale-wasm-pack
    ```
+
+   `--tag` names the tool that fits the newest Soulshale release. When you update your server, run
+   the command from this page again.
 
 2. Create the project. The folder's name becomes the plugin's id:
 

@@ -12,7 +12,7 @@
 //! of players who are offline), code, files outside its folder, and jobs that load or replace a
 //! whole world.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 
 use crate::model::{Function, Interface, Model, Owner, Ty};
@@ -489,8 +489,8 @@ fn is_safe(safe: &BTreeSet<String>, i: &Interface, f: &Function) -> bool {
 }
 
 /// The table of every function's capability as Rust source: `CAPABILITIES` with
-/// `(interface, function, capability, dangerous)`, and `INTERFACES` with each interface's WIT
-/// package name and minor.
+/// `(interface, function, capability, dangerous)`, `NEWER` with the minor a safe capability came
+/// with, and `INTERFACES` with each interface's WIT package name and minor.
 pub fn table(model: &Model) -> String {
     let safe = safe();
     let mut out = String::new();
@@ -548,7 +548,23 @@ pub fn table(model: &Model) -> String {
     );
     let _ = writeln!(
         out,
-        "\n/// `(interface, WIT package, minor)` of every interface guests reach.\npub const INTERFACES: &[(&str, &str, u16)] = &["
+        "\n/// `(interface, capability, minor)` of the safe capabilities whose first function came with a\n/// later minor of the interface.\npub const NEWER: &[(&str, &str, u16)] = &["
+    );
+    for i in &model.interfaces {
+        let mut first: BTreeMap<String, u16> = BTreeMap::new();
+        for (f, minor) in i.since() {
+            if f.excluded.is_none() && is_safe(&safe, i, f) {
+                let since = first.entry(capability(i, f)).or_insert(minor);
+                *since = minor.min(*since);
+            }
+        }
+        for (capability, minor) in first.iter().filter(|(_, minor)| **minor > 0) {
+            let _ = writeln!(out, "    (\"{}\", \"{capability}\", {minor}),", i.name);
+        }
+    }
+    let _ = writeln!(
+        out,
+        "];\n\n/// `(interface, WIT package, minor)` of every interface guests reach.\npub const INTERFACES: &[(&str, &str, u16)] = &["
     );
     for i in model.interfaces.iter().filter(|i| !i.excluded()) {
         let _ = writeln!(

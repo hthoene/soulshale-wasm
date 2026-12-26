@@ -7,6 +7,16 @@ use toml_edit::{Array, DocumentMut, Item, Table, value};
 
 use crate::guest::Limits;
 
+/// Why a plugin does not load that names `what`, which this layer does not know, and what to do.
+pub fn built_for_newer(what: &str) -> String {
+    format!(
+        "{what}: it was built for a newer server. Update the server, or build the plugin with the \
+         tool of this server's version: cargo install --locked --git \
+         https://github.com/hthoene/soulshale-wasm --tag v{} soulshale-wasm-pack",
+        env!("CARGO_PKG_VERSION")
+    )
+}
+
 /// The file a new layer writes.
 const DEFAULT: &str = r#"# Capabilities of the WebAssembly plugins.
 #
@@ -158,9 +168,9 @@ impl Perms {
     /// An unknown capability, or one that is not granted.
     pub fn decide(&self, manifest: &Manifest) -> Result<Vec<String>, String> {
         if let Some(c) = manifest.permissions.iter().find(|c| !known(c)) {
-            return Err(format!(
-                "it requests the unknown capability `{c}` (built for a newer layer?)"
-            ));
+            return Err(built_for_newer(&format!(
+                "it requests the unknown capability `{c}`"
+            )));
         }
         let missing: Vec<&String> = manifest
             .permissions
