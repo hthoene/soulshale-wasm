@@ -111,8 +111,9 @@ soulshale.trim: scan_region undo_files world
 soulshale.worlds: bonus_chest border box_check clock collide_move collision_boxes dragon_fight
 soulshale.worlds: dragon_fight_act explode find game_event game_rule game_time info
 soulshale.worlds: lightning_target list locate_biome locate_structure particles place_feature
-soulshale.worlds: plan_feature play_sound plugin_data poi prop raytrace respawn_position save_now
-soulshale.worlds: set_border set_clock set_game_rule set_plugin_data set_prop
+soulshale.worlds: plan_feature play_sound plugin_data poi prop raytrace respawn_position
+soulshale.worlds: respawn_position_loaded save_now set_border set_clock set_game_rule
+soulshale.worlds: set_plugin_data set_prop
 soulshale.worlds: set_simulation_distance set_spawn set_spawn_flags set_spawn_limit
 soulshale.worlds: set_ticks_per_spawn set_time set_view_distance set_weather simulation_distance
 soulshale.worlds: sky_darken spawn spawn_flags spawn_limit strike_lightning structure_at

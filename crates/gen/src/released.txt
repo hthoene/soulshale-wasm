@@ -2002,3 +2002,4 @@ record soulshale:services/economy-payments-spec user: u64, drop: u32, pay: u32, 
 func soulshale:services/api/economy-payments-register func(spec: economy-payments-spec) -> result<_, error>
 func soulshale:services/api/economy-change-once func(economy: string, payment: economy-payment-record) -> result<economy-result, error>
 func soulshale:services/api/economy-payment func(economy: string, id: uuid) -> result<u32, error>
+func soulshale:worlds/api/respawn-position-loaded func(world: world-handle, at: location-record, forced: bool) -> result<location-record, error>
