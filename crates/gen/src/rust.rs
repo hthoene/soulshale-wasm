@@ -402,12 +402,14 @@ impl Gen<'_> {
         let _ = writeln!(out, "        }})\n    }}\n");
     }
 
-    /// The reference to a native field: on the host, addresses only for guests that may read
-    /// them.
+    /// The reference to a native field: on the host, some texts only for guests that may read
+    /// them ([`crate::caps::emptied_by`]).
     pub fn read(&self, r: &Record, f: &crate::model::Field) -> String {
         let name = raw_ident(&f.name);
-        if self.side == Side::Host && crate::caps::is_address(&r.name, &f.name) {
-            return format!("&cx.address(n.{name})");
+        if self.side == Side::Host
+            && let Some(method) = crate::caps::emptied_by(&r.name, &f.name)
+        {
+            return format!("&cx.{method}(n.{name})");
         }
         format!("&n.{name}")
     }

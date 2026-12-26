@@ -19,6 +19,7 @@ use std::sync::mpsc::channel;
 use std::sync::{Arc, Barrier, Mutex, PoisonError, Weak};
 use std::time::Duration;
 
+use soulshale_abi::chunks::{ChunkHold, chunk_hold};
 use soulshale_abi::events::{event, portal_kind};
 use soulshale_abi::{BlockPos, BlockState, Uuid, WorldHandle};
 use soulshale_handover::Slot;
@@ -117,11 +118,26 @@ impl api::BlocksWrite for Step<'_> {
     }
 }
 
+/// Two plugins of the layer and a native one hold a chunk each.
+impl api::ChunksRead for Step<'_> {
+    fn holds(&self, _: WorldHandle, out: &mut dyn FnMut(&ChunkHold)) -> Result<()> {
+        for plugin in ["one", "portal", "native"] {
+            out(&ChunkHold {
+                size: soulshale_abi::size_of::<ChunkHold>(),
+                kind: chunk_hold::PLUGIN,
+                plugin: soulshale_abi::Str::new(plugin),
+                chunks: 1,
+            });
+        }
+        Ok(())
+    }
+}
+
 macro_rules! nothing {
     ($t:ty: $($name:ident)*) => { $(impl api::$name for $t {})* };
 }
 
-nothing!(Step<'_>: AdvancementsRead AiRead AiWrite BossBarsRead BossBarsWrite ChunksRead
+nothing!(Step<'_>: AdvancementsRead AiRead AiWrite BossBarsRead BossBarsWrite
     ChunksWrite CommandsWrite EntitiesRead EntitiesWrite InventoriesRead InventoriesWrite
     MenuTargetsRead MenuTargetsWrite MenuStorageWrite LootRead PlayersRead PlayersWrite RaidsRead
     RaidsWrite FakePlayersWorld RecipesRead RecipesWrite StructuresRead StructuresWrite WorldsRead
@@ -248,7 +264,7 @@ fn fire_with(
 
 /// The plugins `one` and `two` in the layer and a native, serialized one, on a server whose
 /// block writes do `hooks`. In the layer also two that listen to `PORTAL_CREATE`: `portal` and
-/// `old-portal`, which is built for `soulshale.events` 76.
+/// `old-portal`, which is built for `soulshale.events` 76; they may not read the list of plugins.
 struct Running {
     host: Arc<PluginHost>,
     server: Arc<Server>,
@@ -295,6 +311,7 @@ fn start(name: &str, threads: usize, hooks: Hooks) -> Running {
         common::install(&wasm, guest, id, &[], |m| {
             let events = m.api.get_mut("soulshale.events").expect("it listens");
             *events = minor.unwrap_or(*events);
+            m.permissions.retain(|p| p != "lifecycle");
         });
         config(wasm.join(id), "portal");
     }
@@ -555,6 +572,27 @@ fn a_plugin_asks_for_permissions_without_its_own_grants() {
             // For itself its only grant is its own.
             assert!(!fire(host, world, TWO, [5, 0, 0]));
             assert!(fire(host, world, ONE, [5, 0, 0]), "the lists are right");
+        });
+    })]);
+}
+
+/// Which other plugins keep a world loaded is told only to a plugin that may read the list of
+/// plugins; its own id every plugin gets.
+#[test]
+fn the_plugins_that_hold_chunks_are_named_with_the_right_to_list_them() {
+    let _one = HOSTS.lock().unwrap_or_else(PoisonError::into_inner);
+    let running = start("chunk-holds", 1, Box::new(|_| HashMap::new()));
+    running.run(vec![Box::new(|me| {
+        me.tick(FIRST, |host, world| {
+            assert!(fire(host, world, ONE, [6, 3, 0]), "all have a name");
+            // `portal` finds itself, `old-portal` nobody: each cancels one of the events.
+            let portals = |world: &mut dyn World, named| {
+                let kind = event::PORTAL_CREATE;
+                fire_with(host, world, kind, portal_kind::NETHER, [6, named, 0])
+            };
+            assert!(portals(world, 1), "`portal` gets its own id");
+            assert!(portals(world, 0), "`old-portal` gets no id");
+            assert!(!portals(world, 3), "neither gets the others");
         });
     })]);
 }

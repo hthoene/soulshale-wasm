@@ -2027,3 +2027,5 @@ record soulshale:events/entities-moved-event header: event-header, world: world-
 record soulshale:events/entity-moved entity: uuid, kind: u32, from: block-pos, to: block-pos
 func soulshale:worlds/api/create-with-replaces func(spec: world-create, spec-generator-settings: string, spec-replaces: string) -> result<world-handle, error>
 func soulshale:worlds/api/open-with-replaces func(spec: world-create, spec-generator-settings: string, spec-replaces: string) -> result<world-handle, error>
+record soulshale:chunks/chunk-hold kind: u32, plugin: string, chunks: u64
+func soulshale:chunks/api/holds func(world: world-handle) -> result<list<chunk-hold>, error>

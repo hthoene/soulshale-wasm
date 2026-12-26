@@ -483,6 +483,19 @@ impl<'a> Cx<'a> {
         soulshale_abi::Str::EMPTY
     }
 
+    /// A plugin's id: its own, or for a guest that may read the list of plugins; else empty.
+    pub fn plugin_name(&self, id: soulshale_abi::Str) -> soulshale_abi::Str {
+        let own = || {
+            let guest = self.state.guest.upgrade();
+            // SAFETY: a text of a record the server passes, valid for the call.
+            guest.is_some_and(|g| unsafe { id.to_str() } == Some(&*g.id))
+        };
+        if id.len == 0 || own() || crate::guard::plugin_names(self.state) {
+            return id;
+        }
+        soulshale_abi::Str::EMPTY
+    }
+
     /// The guest's plugin id.
     pub fn plugin(&self) -> PluginId {
         self.state.child

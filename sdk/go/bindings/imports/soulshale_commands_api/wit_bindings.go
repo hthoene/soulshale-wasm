@@ -9,7 +9,7 @@
 //     soulshale:events@2.99.0
 //     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
-//     soulshale:chunks@2.16.0
+//     soulshale:chunks@2.17.0
 //     soulshale:players@2.36.0
 //     soulshale:client@2.2.0
 //     soulshale:commands@2.17.0

@@ -339,9 +339,15 @@ const WITH_ADDRESS: &[&str] = &[
 /// Records with an address that only functions of a dangerous capability pass.
 const OPEN_ADDRESS: &[&str] = &["HttpEvent", "PacketEvent"];
 
-/// Whether a field is an IP address that [`ADDRESSES`] opens.
-pub fn is_address(record: &str, field: &str) -> bool {
-    field == "address" && WITH_ADDRESS.contains(&record)
+/// The method of the layer's `Cx` that empties a text guests read only with one more capability:
+/// IP addresses ([`ADDRESSES`]), and the ids of other plugins outside `lifecycle.plugins`, which
+/// need the capability of that list.
+pub fn emptied_by(record: &str, field: &str) -> Option<&'static str> {
+    match (record, field) {
+        (_, "address") if WITH_ADDRESS.contains(&record) => Some("address"),
+        ("ChunkHold", "plugin") => Some("plugin_name"),
+        _ => None,
+    }
 }
 
 /// An entry of [`GUARDED_OUTS`].

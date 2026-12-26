@@ -117,6 +117,11 @@ Data without a command needs no approval: signs, containers, spawners, entities,
 structures work as before. When data does hold a command, the whole call answers `DENIED` and
 nothing is written.
 
+`chunk_holds`, which tells what keeps a world loaded, names other plugins only to a plugin with
+`lifecycle`, the capability of the list of running plugins (`plugins()`). It is safe, so a plugin
+that asks for it gets it by default. Without it the plugin still sees how many chunks each of them
+holds, and its own name.
+
 A plugin always gets the commands it adds itself. Without `commands.watch` it may add handlers
 for the command events (`PLAYER_COMMAND`, `SERVER_COMMAND`, `BLOCK_COMMAND`, `UNKNOWN_COMMAND`,
 `TAB_COMPLETE`, and `COMMAND_MESSAGE`, which also has private messages), but they are not called;

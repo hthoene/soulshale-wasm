@@ -160,7 +160,7 @@ later: TransformEvent.lightning TransformEvent.thrower
 later: PlayerBlockEvent.spawn_cleared PlayerDeathEvent.screen_message SignChangeEvent.lines_json
 later: VehicleDamageEvent.direct VehicleSteerEvent.placed VehicleSteerEvent.teleport WorldInfo.uid
 soulshale.blocks: set_box_as
-soulshale.chunks: capture_share on_disk_since save_from_first_change save_mark
+soulshale.chunks: capture_share holds on_disk_since save_from_first_change save_mark
 soulshale.commands: sender_name
 soulshale.entities: close_unloaded move_to open_unloaded
 soulshale.players: clear_respawn_point locale respawn_point set_respawn_point

@@ -694,6 +694,21 @@ public final class Abi {
         public static final int DEBUG = 2;
     }
 
+    /** The constants {@code chunk_hold::…}. */
+    public static final class ChunkHold {
+        private ChunkHold() {
+        }
+
+        /** {@code chunk_hold::FORCED} */
+        public static final int FORCED = 1;
+        /** {@code chunk_hold::PLUGIN} */
+        public static final int PLUGIN = 2;
+        /** {@code chunk_hold::KEPT} */
+        public static final int KEPT = 3;
+        /** {@code chunk_hold::TRAVEL} */
+        public static final int TRAVEL = 4;
+    }
+
     /** The constants {@code chunk_limits::…}. */
     public static final class ChunkLimits {
         private ChunkLimits() {

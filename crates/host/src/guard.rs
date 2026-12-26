@@ -758,6 +758,11 @@ pub fn addresses(state: &State) -> bool {
     require(state, "players.addresses", "reading the players' addresses").is_ok()
 }
 
+/// Whether the guest may read the ids of other plugins, as in `lifecycle.plugins`.
+pub fn plugin_names(state: &State) -> bool {
+    require(state, "lifecycle", "reading the ids of other plugins").is_ok()
+}
+
 #[cfg(test)]
 mod tests {
     use super::{event, may_miss, own_command};

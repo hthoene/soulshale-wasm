@@ -16,7 +16,7 @@ global using EntitiesApi = global::PluginWorld.wit.Imports.soulshale.entities.v2
 global using AiApi = global::PluginWorld.wit.Imports.soulshale.ai.v2_3_0.IApiImports;
 global using WorldsApi = global::PluginWorld.wit.Imports.soulshale.worlds.v2_33_0.IApiImports;
 global using BlocksApi = global::PluginWorld.wit.Imports.soulshale.blocks.v2_20_0.IApiImports;
-global using ChunksApi = global::PluginWorld.wit.Imports.soulshale.chunks.v2_16_0.IApiImports;
+global using ChunksApi = global::PluginWorld.wit.Imports.soulshale.chunks.v2_17_0.IApiImports;
 global using ItemsApi = global::PluginWorld.wit.Imports.soulshale.items.v2_3_0.IApiImports;
 global using InventoriesApi = global::PluginWorld.wit.Imports.soulshale.inventories.v2_16_0.IApiImports;
 global using MenuTargetsApi = global::PluginWorld.wit.Imports.soulshale.menuTargets.v2_2_0.IApiImports;
@@ -1420,6 +1420,19 @@ namespace Soulshale.Abi
         public const uint Flat = 1;
         /// <summary><c>chunk_generator::DEBUG</c></summary>
         public const uint Debug = 2;
+    }
+
+    /// <summary>The constants <c>chunk_hold::…</c> of the plugin ABI.</summary>
+    public static class ChunkHold
+    {
+        /// <summary><c>chunk_hold::FORCED</c></summary>
+        public const uint Forced = 1;
+        /// <summary><c>chunk_hold::PLUGIN</c></summary>
+        public const uint Plugin = 2;
+        /// <summary><c>chunk_hold::KEPT</c></summary>
+        public const uint Kept = 3;
+        /// <summary><c>chunk_hold::TRAVEL</c></summary>
+        public const uint Travel = 4;
     }
 
     /// <summary>The constants <c>chunk_limits::…</c> of the plugin ABI.</summary>
