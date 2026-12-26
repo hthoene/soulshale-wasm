@@ -2427,7 +2427,7 @@ world plugin {
     import soulshale:players/api@2.36.0;
     import soulshale:scoreboard/api@2.1.0;
     import soulshale:bossbars/api@2.1.0;
-    import soulshale:server/api@2.19.0;
+    import soulshale:server/api@2.20.0;
     import soulshale:entities/api@2.38.0;
     import soulshale:ai/api@2.3.0;
     import soulshale:worlds/api@2.31.0;

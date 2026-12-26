@@ -11,7 +11,7 @@ global using CommandsApi = global::PluginWorld.wit.Imports.soulshale.commands.v2
 global using PlayersApi = global::PluginWorld.wit.Imports.soulshale.players.v2_36_0.IApiImports;
 global using ScoreboardApi = global::PluginWorld.wit.Imports.soulshale.scoreboard.v2_1_0.IApiImports;
 global using BossbarsApi = global::PluginWorld.wit.Imports.soulshale.bossbars.v2_1_0.IApiImports;
-global using ServerApi = global::PluginWorld.wit.Imports.soulshale.server.v2_19_0.IApiImports;
+global using ServerApi = global::PluginWorld.wit.Imports.soulshale.server.v2_20_0.IApiImports;
 global using EntitiesApi = global::PluginWorld.wit.Imports.soulshale.entities.v2_38_0.IApiImports;
 global using AiApi = global::PluginWorld.wit.Imports.soulshale.ai.v2_3_0.IApiImports;
 global using WorldsApi = global::PluginWorld.wit.Imports.soulshale.worlds.v2_31_0.IApiImports;
@@ -4853,6 +4853,17 @@ namespace Soulshale.Abi
         public const uint Integer = 0;
         /// <summary><c>render_type::HEARTS</c></summary>
         public const uint Hearts = 1;
+    }
+
+    /// <summary>The constants <c>report_kind::…</c> of the plugin ABI.</summary>
+    public static class ReportKind
+    {
+        /// <summary><c>report_kind::LAG</c></summary>
+        public const uint Lag = 0;
+        /// <summary><c>report_kind::PROFILE</c></summary>
+        public const uint Profile = 1;
+        /// <summary><c>report_kind::MEMORY</c></summary>
+        public const uint Memory = 2;
     }
 
     /// <summary>The constants <c>resource_pack_status::…</c> of the plugin ABI.</summary>

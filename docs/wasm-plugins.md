@@ -1079,6 +1079,12 @@ It needs no capability, like logging: the text for the log is required and stand
 plugin's id. Each call counts as a line of the plugin's log (`log-lines`). Over the limit it answers
 `LIMIT` and shows nothing.
 
+### Performance reports
+
+`server::report(kind)` gives the reports of `/soulshale lag`, `profile` and `memory` as JSON, as for
+[native plugins](https://github.com/hthoene/soulshale/blob/dev/docs/plugins-items.md#performance-reports-as-data).
+It needs no capability: it only reads figures of the server and never starts a measurement.
+
 ### Commands typed at the console
 
 RCON, scheduled tasks, functions and other plugins run commands as the console too. A command that

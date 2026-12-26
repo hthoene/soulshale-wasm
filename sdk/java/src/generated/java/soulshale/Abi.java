@@ -4454,6 +4454,19 @@ public final class Abi {
         public static final int HEARTS = 1;
     }
 
+    /** The constants {@code report_kind::…}. */
+    public static final class ReportKind {
+        private ReportKind() {
+        }
+
+        /** {@code report_kind::LAG} */
+        public static final int LAG = 0;
+        /** {@code report_kind::PROFILE} */
+        public static final int PROFILE = 1;
+        /** {@code report_kind::MEMORY} */
+        public static final int MEMORY = 2;
+    }
+
     /** The constants {@code resource_pack_status::…}. */
     public static final class ResourcePackStatus {
         private ResourcePackStatus() {
