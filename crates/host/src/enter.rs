@@ -55,7 +55,15 @@ impl Guest {
             return Err(self.disabled());
         }
         let layer = crate::layer().ok_or_else(|| Fail::new(status::DISABLED, "no layer"))?;
-        let hold = layer.hold_now(ctx);
+        let hold = match layer.hold_now(ctx) {
+            // Its thread has no owner, whatever the context says: the ticks go on while it waits.
+            Hold::Owner(OwnerKey::Global)
+                if layer.locks.is_some() && domain::current().is_none() && late.beside_ticks() =>
+            {
+                Hold::Apart
+            }
+            hold => hold,
+        };
         let mut call = Call {
             layer,
             guest: self,
@@ -274,11 +282,12 @@ pub fn domains(
             _owner: owner,
         });
     }
+    let ticks = wait.ticks() && hold != Hold::Apart;
     let shares = !guest.per_owner() && hold != Hold::Apart;
     let mut tries = 0;
     let (shared, main) = loop {
         let shared = if shares {
-            let who = (payer, wait.ticks());
+            let who = (payer, ticks);
             Some(Named::take(layer, &layer.domains.shared, who, wait)?)
         } else {
             None
@@ -288,11 +297,11 @@ pub fn domains(
         }
         tries += 1;
         if shared.is_none() || !outermost || tries == TRIES {
-            break (shared, own(layer, guest, (payer, late), wait)?);
+            break (shared, own(layer, guest, (payer, late, ticks), wait)?);
         }
         // Not with the shared domain: the other guests go on.
         drop(shared);
-        drop(own(layer, guest, (payer, late), wait)?);
+        drop(own(layer, guest, (payer, late, ticks), wait)?);
     };
     Ok(Domains {
         _main: Some(main),
@@ -302,16 +311,16 @@ pub fn domains(
 }
 
 /// Waits for the domain of the guest's main instance. A tick waits only so long when the call may
-/// fail then; so does a call without a context, which may be a tick's.
+/// fail then; so do a call without a context, which may be a tick's, and an event beside the ticks.
+/// Only a tick (`ticks`) counts as kept waiting.
 fn own(
     layer: &Layer,
     guest: &Guest,
-    (payer, late): (PluginId, Late),
+    (payer, late, ticks): (PluginId, Late, bool),
     wait: &mut Wait<'_>,
 ) -> Result<Named, NoLock> {
-    let ticks = wait.ticks();
     let who = (payer, ticks);
-    if !(ticks || wait.ctx().is_null()) || !late.may_fail(guest) {
+    if !(wait.ticks() || wait.ctx().is_null()) || !late.may_fail(guest) {
         return Named::take(layer, &guest.main, who, wait);
     }
     patience::limited(&guest.main, &guest.patience, |limit| {

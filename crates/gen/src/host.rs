@@ -696,6 +696,10 @@ fn trampoline(
         CbRet::Status if c.name == "PlaceholderFn" => {
             format!("rt::answered(soulshale_abi::status::NOT_FOUND, {call})")
         }
+        // The host takes only this one for "nothing changed": a payment after any other may be made.
+        CbRet::Status if c.name.starts_with("Economy") => {
+            format!("rt::answered(soulshale_abi::interop::interop_status::BUSY, {call})")
+        }
         CbRet::Status => format!("rt::answered(soulshale_abi::status::ERROR, {call})"),
         CbRet::Bool => format!("u32::from({call}.unwrap_or(false))"),
         CbRet::Unit => format!("let _ = {call};"),

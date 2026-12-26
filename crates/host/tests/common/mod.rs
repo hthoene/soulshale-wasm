@@ -31,7 +31,7 @@ use soulshale_abi::hosting::{ChildPlugin, Hosting, JoinGate, JoinGateFn, child_s
 use soulshale_abi::lifecycle::Lifecycle;
 use soulshale_abi::players::ClientInfo;
 use soulshale_abi::scheduler::{Scheduler, TaskSpec};
-use soulshale_abi::services::{PlaceholderSpec, Services};
+use soulshale_abi::services::{EconomyResult, EconomySpec, PlaceholderSpec, Services};
 use soulshale_abi::slots::{DensityCreateFn, DensityFunctionSpec, DensityInstance, GenWorld};
 use soulshale_abi::worlds::{WorldInfo, world_flag};
 use soulshale_abi::{
@@ -151,6 +151,8 @@ pub struct Host {
     pub lack: Option<(&'static str, u16)>,
     /// The placeholder providers.
     pub placeholders: Vec<Provider>,
+    /// The economy provider.
+    pub economy: Option<Bank>,
     /// The worlds that are unloaded: index and generation.
     pub unloaded: Vec<(u32, u32)>,
     /// Runs once, when the layer next says that a child is disabled.
@@ -1255,7 +1257,40 @@ pub fn placeholder(player: Option<Uuid>, text: &str) -> (Status, Option<String>)
     (code, value)
 }
 
+/// An economy provider.
+#[derive(Clone, Copy)]
+pub struct Bank(EconomySpec);
+
+// SAFETY: its functions may run on every thread.
+unsafe impl Send for Bank {}
+
+/// Keeps the last economy provider.
+unsafe extern "C" fn economy_register(_: PluginId, spec: *const EconomySpec) -> Status {
+    // SAFETY: the caller's record.
+    host().economy = Some(Bank(unsafe { *spec }));
+    status::OK
+}
+
+/// Asks the provider, whose answer is the call's.
+unsafe extern "C" fn economy_change(
+    _: PluginId,
+    kind: u32,
+    account: Uuid,
+    other: Uuid,
+    currency: Str,
+    amount: f64,
+    out: *mut EconomyResult,
+) -> Status {
+    let Some(Bank(spec)) = host().economy else {
+        return status::NOT_FOUND;
+    };
+    // SAFETY: the provider's own function and data, and the caller's values.
+    unsafe { (spec.change)(spec.user, kind, account, other, currency, amount, out) }
+}
+
 static SERVICES: Services = Services {
+    economy_register,
+    economy_change,
     placeholder_register,
     placeholder_resolve,
     ..fake::f_services::TABLE

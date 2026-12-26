@@ -692,6 +692,17 @@ const WAITED_FOR: &[u32] = &[
     event::RECIPE_DISCOVER,
 ];
 
+/// The events the server fires on threads that own nothing (a login's, the voice's, the
+/// console's), though their context names the global owner.
+pub const BESIDE_TICKS: &[u32] = &[
+    event::PLAYER_PRE_LOGIN,
+    event::PLAYER_CONFIGURE,
+    event::VOICE_CONNECTED,
+    event::VOICE_DISCONNECTED,
+    event::VOICE_SPEAK,
+    event::SERVER_LOG,
+];
+
 /// What becomes of a handler of `event` whose guest is busy for too long.
 pub fn late(event: *const EventHeader) -> Late {
     // SAFETY: null or the host's record of the running event.

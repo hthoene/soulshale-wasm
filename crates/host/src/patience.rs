@@ -37,6 +37,11 @@ impl Late {
             Late::Event(kind) => crate::guard::may_miss(kind) || guest.kept.contains(&kind),
         }
     }
+
+    /// Whether it is an event the server fires on a thread of its own, beside the ticks.
+    pub fn beside_ticks(self) -> bool {
+        matches!(self, Late::Event(kind) if crate::guard::BESIDE_TICKS.contains(&kind))
+    }
 }
 
 /// What the ticks waited for a guest in the running window.

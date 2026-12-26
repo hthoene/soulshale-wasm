@@ -83,6 +83,9 @@ fn callbacks_that_cannot_run_answer_so() {
     assert!(r.iter().any(|l| l == "text Ok(\"%own_who%\")"), "{r:?}");
     assert!(r.iter().any(|l| l == "inner 1 0"), "it failed: {r:?}");
     assert!(!r.iter().any(|l| l == "inner ran"), "{r:?}");
+    // Its own economy did nothing: a caller must not take the payment for one that may be made.
+    assert!(r.iter().any(|l| l == "pay Err(Busy)"), "{r:?}");
+    assert!(!r.iter().any(|l| l == "deposit ran"), "{r:?}");
     let told = host().messages.join("\n");
     assert!(told.contains("answers did not run the command"), "{told}");
 

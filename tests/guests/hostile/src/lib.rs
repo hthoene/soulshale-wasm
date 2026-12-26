@@ -579,10 +579,41 @@ fn busy(name: &str, crashes: bool) -> Command<Hostile> {
     })
 }
 
+/// An economy nobody has money in.
+struct Broke;
+
+impl soulshale_plugin::services::EconomyProvider for Broke {
+    fn name(&self) -> String {
+        "broke".to_owned()
+    }
+    fn currency_name(&self, _: &str, _: bool) -> String {
+        "coin".to_owned()
+    }
+    fn format(&self, _: &str, amount: f64) -> String {
+        amount.to_string()
+    }
+    fn has_account(&self, _: Uuid) -> bool {
+        true
+    }
+    fn create_account(&self, _: Uuid) -> Result<()> {
+        Ok(())
+    }
+    fn balance(&self, _: Uuid, _: &str) -> Result<f64> {
+        Ok(0.0)
+    }
+    fn deposit(&self, _: Uuid, _: &str, _: f64) -> Result<soulshale_plugin::services::Outcome> {
+        report("deposit ran");
+        Ok(soulshale_plugin::services::Outcome::done(0.0))
+    }
+    fn withdraw(&self, _: Uuid, _: &str, _: f64) -> Result<soulshale_plugin::services::Outcome> {
+        Ok(soulshale_plugin::services::Outcome::done(0.0))
+    }
+}
+
 /// Calls that come back to the plugin while it runs.
 fn answers(load: &mut Load<Hostile>) -> Result<()> {
     use soulshale_plugin::services::{
-        ServicePriority, register_placeholders, resolve_placeholders,
+        Economy, ServicePriority, register_economy, register_placeholders, resolve_placeholders,
     };
     register_placeholders("own", ServicePriority::Normal, |player, params| {
         (params == "who").then(|| player.map_or("nobody".to_owned(), |p| p.to_u128().to_string()))
@@ -599,8 +630,11 @@ fn answers(load: &mut Load<Hostile>) -> Result<()> {
             .world(world)
             .run_command(soulshale_plugin::Sender::Player(player), "inner")?;
         report(&format!("inner {} {}", ran.known, ran.successes));
+        let paid = Economy::deposit(player, "", 1.0);
+        report(&format!("pay {:?}", paid.map_err(|e| e.code())));
         Ok(1)
     }))?;
+    register_economy(ServicePriority::Normal, Broke)?;
     load.command(Command::literal("inner").executes(|_, _, _| {
         report("inner ran");
         Ok(1)
@@ -698,6 +732,10 @@ impl Plugin for Hostile {
             })?;
             load.on::<event::PlayerJoin>().handle(|_, _, _| {
                 report("join");
+                Ok(())
+            })?;
+            load.on::<event::PlayerConfigure>().handle(|_, _, _| {
+                report("configure");
                 Ok(())
             })?;
         }

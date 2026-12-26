@@ -87,6 +87,23 @@ fn a_waiting_task_holds_up_only_its_own_guest() {
         task.join().unwrap();
     }
 
+    // An event on a thread of its own waits for its guest, and nobody waits for that thread.
+    for waits in ["waits-shared", "waits-owner"] {
+        let task = wait_in(&dir, waits);
+        let before = count(&dir, waits, "configure");
+        let beside = std::thread::spawn(common::configure);
+        std::thread::sleep(Duration::from_millis(100));
+        assert!(!beside.is_finished(), "it waits for {waits}");
+        for id in ["other-shared", "other-owner"] {
+            let (_, took) = chat(id, global(), "beside");
+            assert!(took < SOON, "{id} waited {took:?} for a client of {waits}");
+        }
+        assert!(!task.is_finished(), "{waits}: its task waits still");
+        beside.join().unwrap();
+        task.join().unwrap();
+        assert_eq!(count(&dir, waits, "configure"), before + 1);
+    }
+
     // Its own events are cancelled after a moment, and soon at once.
     let task = wait_in(&dir, "waits-shared");
     let (cancelled, took) = chat("waits-shared", world(0), "own");
@@ -107,7 +124,7 @@ fn a_waiting_task_holds_up_only_its_own_guest() {
     assert!(logged("waits-shared: a background task keeps it busy"));
     // An event that cannot be cancelled waits: it is not lost.
     common::join(world(0));
-    assert!(count(&dir, "waits-shared", "join") == 1 && count(&dir, "waits-shared", "woke") == 2);
+    assert!(count(&dir, "waits-shared", "join") == 1 && count(&dir, "waits-shared", "woke") == 3);
     task.join().unwrap();
     for t in &mut host().tasks {
         t.spec.delay_ticks = 0;
@@ -141,7 +158,7 @@ fn a_waiting_task_holds_up_only_its_own_guest() {
     assert_eq!(child("waits-shared").unwrap().id, old);
     common::run_background(old).join().unwrap();
     task.join().unwrap();
-    assert_eq!(count(&dir, "waits-shared", "waits"), 3, "no new task began");
+    assert_eq!(count(&dir, "waits-shared", "waits"), 4, "no new task began");
     assert_eq!(count(&dir, "waits-shared", "disable waits"), 0);
     common::run_until(|| {
         common::skip_delays();
@@ -154,7 +171,7 @@ fn a_waiting_task_holds_up_only_its_own_guest() {
     common::stop();
     task.join().unwrap();
     let lines = results(&dir, "waits-shared");
-    assert_eq!(lines.iter().filter(|l| *l == "woke").count(), 4);
+    assert_eq!(lines.iter().filter(|l| *l == "woke").count(), 5);
     assert_eq!(lines.iter().filter(|l| *l == "disable waits").count(), 2);
     assert!(!logged("crashed"), "{:?}", host().log);
 }
