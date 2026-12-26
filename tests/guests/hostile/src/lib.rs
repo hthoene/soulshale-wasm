@@ -770,6 +770,19 @@ impl Plugin for Hostile {
                 Ok(())
             })?;
         }
+        if mode == "busy" {
+            load.offer("busy", (1, 0))
+                .open("work", |_, _, _| {
+                    report("work");
+                    std::thread::sleep(std::time::Duration::from_millis(40));
+                    Ok(soulshale_plugin::data!({}))
+                })
+                .register()?;
+            load.on::<event::PlayerJoin>().handle(|_, _, _| {
+                report("join");
+                Ok(())
+            })?;
+        }
         if mode == "corrupt" {
             // Points the record's name past its memory and cancels, so the record goes back:
             // reading the name traps this guest, and the event stays as it was.

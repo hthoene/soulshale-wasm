@@ -24,6 +24,9 @@ pub struct Wait<'a> {
     call: Option<&'a mut dyn FnMut() -> bool>,
     /// How long it waits; none: until the domain is free.
     pub limit: Option<Limit>,
+    /// Whether what it waits for takes no such call any more: then the wait ends at once. Who
+    /// changes the answer calls [`Domain::look`].
+    pub refuses: Option<&'a dyn Fn() -> bool>,
 }
 
 impl<'a> Wait<'a> {
@@ -34,6 +37,7 @@ impl<'a> Wait<'a> {
             ticks: false,
             call: None,
             limit: None,
+            refuses: None,
         }
     }
 
@@ -44,6 +48,7 @@ impl<'a> Wait<'a> {
             ticks: false,
             call: Some(call),
             limit: None,
+            refuses: None,
         }
     }
 
@@ -57,11 +62,18 @@ impl<'a> Wait<'a> {
         self.ticks || crate::layer().is_some_and(|l| l.owns(self.ctx))
     }
 
-    /// Whether it waited for `domain` for long enough.
+    /// Whether it waited for `domain` for long enough, or in vain.
     pub fn is_over(&self, domain: &Domain) -> bool {
-        self.limit
-            .as_ref()
-            .is_some_and(|l| l.is_over(domain.since()))
+        self.is_refused()
+            || self
+                .limit
+                .as_ref()
+                .is_some_and(|l| l.is_over(domain.since()))
+    }
+
+    /// Whether what it waits for takes no such call any more.
+    pub fn is_refused(&self) -> bool {
+        self.refuses.is_some_and(|refuses| refuses())
     }
 
     /// The context of the callback.
@@ -79,6 +91,8 @@ pub enum NoLock {
     Refused,
     /// The wait was over ([`Wait::limit`]).
     Late,
+    /// What it waited for takes no such call any more ([`Wait::refuses`]).
+    Gone,
 }
 
 /// The server's id of this thread; none on a server before 1.4.

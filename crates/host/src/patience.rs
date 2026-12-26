@@ -24,6 +24,9 @@ pub enum Late {
     Waits,
     /// It fails, and its caller learns that.
     Fails,
+    /// It is a call of a function of the guest and fails as [`Late::Fails`]. Outside the ticks a
+    /// guest that is going to be removed takes none ([`Guest::takes_calls`]).
+    Function,
     /// An event of this kind.
     Event(u32),
 }
@@ -33,7 +36,7 @@ impl Late {
     pub fn may_fail(self, guest: &Guest) -> bool {
         match self {
             Late::Waits => false,
-            Late::Fails => true,
+            Late::Fails | Late::Function => true,
             Late::Event(kind) => crate::guard::may_miss(kind) || guest.kept.contains(&kind),
         }
     }

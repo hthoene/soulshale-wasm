@@ -16,9 +16,11 @@
 //!
 //! A free domain goes to the thread whose turn it is ([`Waiter::before`]): ticks before background
 //! threads, each kind in the order they came. A background thread that waited [`OVERDUE`] goes
-//! before the ticks once, so it never starves. The order is a courtesy, not a right: a waiter that
-//! does not take the free domain within [`GIVE_UP`] (it is lending its world to somebody, who may
-//! need this very domain) is passed over, so the order never makes two threads wait for each other.
+//! before the ticks, so it never starves, but only [`LET_BY`] of them before the same tick: with
+//! many threads there is always one that is overdue. The order is a courtesy, not a right: a waiter
+//! that does not take the free domain within [`GIVE_UP`] (it is lending its world to somebody, who
+//! may need this very domain) is passed over, so the order never makes two threads wait for each
+//! other.
 
 use std::cell::{Cell, RefCell};
 use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
@@ -49,6 +51,8 @@ pub enum Hold {
 
 /// How long a background thread lets ticks go first.
 const OVERDUE: Duration = Duration::from_millis(500);
+/// How many background threads that are overdue go before a tick that waits already.
+const LET_BY: u32 = 1;
 /// How long threads of one kind may take the domain before one that waits: handing it to a
 /// sleeping thread after every short call would cost more than the calls.
 const PATIENCE: Duration = Duration::from_micros(500);
@@ -64,6 +68,8 @@ struct Waiter {
     /// Whether a tick waits with it.
     ticks: bool,
     since: Instant,
+    /// How many background threads took the domain while this tick waited.
+    let_by: u32,
 }
 
 impl Waiter {
@@ -77,8 +83,15 @@ impl Waiter {
     }
 
     /// Whether it goes before `other` at `now`. Of all waiters the one due first goes before
-    /// every other and none before it, so there is always one that may take the domain.
+    /// every other and none before it, so there is always one that may take the domain. If a tick
+    /// let enough go by, that is the oldest tick: it let by at least as many as the younger ones.
     fn before(&self, other: &Waiter, now: Instant) -> bool {
+        if self.ticks != other.ticks {
+            let tick = if self.ticks { self } else { other };
+            if tick.let_by >= LET_BY {
+                return self.ticks;
+            }
+        }
         self.due() < other.due()
             && ((self.ticks && !other.ticks) || now.duration_since(self.since) >= PATIENCE)
     }
@@ -194,7 +207,10 @@ impl Domain {
         }
         if self.waiters.load(Ordering::SeqCst) > 0 {
             let now = Instant::now();
-            let queue = self.queue();
+            let mut queue = self.queue();
+            let mine = |w: &&Waiter| w.thread == me.thread && w.since == me.since;
+            // With what it let by since it waits.
+            let me = &queue.waiting.iter().find(mine).copied().unwrap_or(*me);
             let passed_over = queue
                 .freed
                 .is_some_and(|at| now.duration_since(at) >= GIVE_UP);
@@ -202,6 +218,16 @@ impl Domain {
             if !passed_over && others.any(|w| w.before(me, now)) {
                 return Try::NotYet;
             }
+            // Under the queue's lock, so every tick that waits counts it.
+            if !self.take_free(me.thread) {
+                return Try::Held;
+            }
+            if !me.ticks {
+                for tick in queue.waiting.iter_mut().filter(|w| w.ticks) {
+                    tick.let_by += 1;
+                }
+            }
+            return Try::Taken;
         }
         if self.take_free(me.thread) {
             Try::Taken
@@ -274,13 +300,18 @@ impl Domain {
     /// itself before it tries again, and the holder frees the domain before it looks for
     /// waiters, so a wake-up is never lost.
     fn wait(&self, thread: u64, wait: &mut Wait<'_>) -> Result<(), NoLock> {
+        let ticks = wait.ticks();
+        let mut queue = self.queue();
+        // Under the queue's lock: the older of two is in the queue first.
         let me = Turn(Waiter {
             thread,
-            ticks: wait.ticks(),
+            ticks,
             since: Instant::now(),
+            let_by: 0,
         });
-        self.queue().waiting.push(me.0);
+        queue.waiting.push(me.0);
         self.waiters.fetch_add(1, Ordering::SeqCst);
+        drop(queue);
         let ended = self.wait_as(&me, wait);
         let mut queue = self.queue();
         let mine = |w: &Waiter| w.thread == thread && w.since == me.0.since;
@@ -296,11 +327,21 @@ impl Domain {
 
     fn wait_as(&self, me: &Turn, wait: &mut Wait<'_>) -> Result<(), NoLock> {
         loop {
+            // Also when it is free: its guest takes no such call any more.
+            if wait.is_refused() {
+                return Err(NoLock::Gone);
+            }
             match self.retry(me) {
                 Try::Taken => return Ok(()),
                 // Outside the server's wait: only a release ends that one.
                 Try::NotYet => std::thread::sleep(LOOK),
-                Try::Held if wait.is_over(self) => return Err(NoLock::Late),
+                Try::Held if wait.is_over(self) => {
+                    return Err(if wait.is_refused() {
+                        NoLock::Gone
+                    } else {
+                        NoLock::Late
+                    });
+                }
                 Try::Held => match server_wait::wait(self, me, wait) {
                     Some(Ok(true)) => return Ok(()),
                     Some(Ok(false)) => {}
@@ -554,6 +595,7 @@ mod tests {
             thread: 0,
             ticks,
             since,
+            let_by: 0,
         }
     }
 
@@ -574,6 +616,38 @@ mod tests {
         let late = waiter(true, at(600));
         assert!(background.before(&late, at(600)));
         assert!(!late.before(&background, at(600)));
+        // Not before one that let another go by already.
+        let waited = Waiter {
+            let_by: LET_BY,
+            ..late
+        };
+        assert!(waited.before(&background, at(600)));
+        assert!(!background.before(&waited, at(600)));
+    }
+
+    #[test]
+    fn a_waiter_whose_guest_takes_no_calls_leaves() {
+        let domain = Domain::of_guest();
+        let gone = Arc::new(AtomicU32::new(0));
+        let held = domain.try_lock().expect("it is free");
+        let waiting = {
+            let (domain, gone) = (Arc::clone(&domain), Arc::clone(&gone));
+            std::thread::spawn(move || {
+                let refuses = || gone.load(Ordering::Relaxed) != 0;
+                let mut wait = Wait::new(core::ptr::null_mut());
+                wait.refuses = Some(&refuses);
+                domain.lock(&mut wait).err()
+            })
+        };
+        while domain.waiters.load(Ordering::SeqCst) == 0 {
+            std::thread::yield_now();
+        }
+        gone.store(1, Ordering::Relaxed);
+        domain.look();
+        // While the domain is held still.
+        assert_eq!(waiting.join().expect("it ended"), Some(NoLock::Gone));
+        drop(held);
+        assert!(domain.try_lock().is_some(), "nobody waits");
     }
 
     #[test]
@@ -612,6 +686,47 @@ mod tests {
         }
         before.sort_unstable();
         assert!(before[30] <= 1, "turns before the tick's: {before:?}");
+    }
+
+    /// More background threads than get their turn within [`OVERDUE`], so one is always overdue.
+    #[test]
+    fn a_tick_waits_for_few_turns_however_many_threads_are_overdue() {
+        const TURN: Duration = Duration::from_millis(20);
+        let domain = Domain::of_guest();
+        let (done, turns) = (Arc::new(AtomicU32::new(0)), Arc::new(AtomicU64::new(0)));
+        let background: Vec<_> = (0..40)
+            .map(|_| {
+                let (domain, done) = (Arc::clone(&domain), Arc::clone(&done));
+                let turns = Arc::clone(&turns);
+                std::thread::spawn(move || {
+                    while done.load(Ordering::Relaxed) == 0 {
+                        let mut wait = Wait::new(core::ptr::null_mut());
+                        let _held = domain.lock(&mut wait).expect("no server refuses it");
+                        turns.fetch_add(1, Ordering::Relaxed);
+                        std::thread::sleep(TURN);
+                    }
+                })
+            })
+            .collect();
+        std::thread::sleep(OVERDUE + 5 * TURN);
+        let mut before: Vec<u64> = (0..20)
+            .map(|_| {
+                let mut wait = Wait::new(core::ptr::null_mut());
+                wait.in_tick();
+                let came = turns.load(Ordering::Relaxed);
+                let _held = domain.lock(&mut wait).expect("no server refuses it");
+                turns.load(Ordering::Relaxed) - came
+            })
+            .collect();
+        let all = turns.load(Ordering::Relaxed);
+        done.store(1, Ordering::Relaxed);
+        for t in background {
+            t.join().expect("a thread panicked");
+        }
+        before.sort_unstable();
+        // The one that was woken and one that was overdue; a busy machine may add one now and then.
+        assert!(before[14] <= 2, "turns before the tick's: {before:?}");
+        assert!(all >= 30, "the background threads go on: {all} turns");
     }
 
     #[test]

@@ -6,7 +6,7 @@ use core::ffi::c_void;
 use soulshale_abi::interop::{
     ApiSpec, FunctionCall, FunctionFn, Interop, function_access, plugin_kind,
 };
-use soulshale_abi::{ByteSink, Bytes, PluginId, Status, Str, status};
+use soulshale_abi::{ByteSink, Bytes, Ctx, PluginId, Status, Str, status};
 
 use super::{fake, global, host, text};
 
@@ -45,6 +45,11 @@ pub static INTEROP: Interop = Interop {
 
 /// Calls an offered function with CBOR as the plugin `tester`; what it answers.
 pub fn call(api: &str, function: &str, data: &[u8]) -> (Status, Vec<u8>) {
+    call_in(global(), api, function, data)
+}
+
+/// [`call`] with the context `ctx`; null as from a thread of the plugin's own.
+pub fn call_in(ctx: Ctx, api: &str, function: &str, data: &[u8]) -> (Status, Vec<u8>) {
     unsafe extern "C" fn write(state: *mut c_void, data: Bytes) {
         // SAFETY: the vector below, and the bytes of the answer.
         unsafe {
@@ -74,14 +79,7 @@ pub fn call(api: &str, function: &str, data: &[u8]) -> (Status, Vec<u8>) {
         write,
     };
     // SAFETY: the function and its data as it was offered, records valid for the call.
-    let status = unsafe {
-        run(
-            user as *mut c_void,
-            global(),
-            &raw const call,
-            &raw const sink,
-        )
-    };
+    let status = unsafe { run(user as *mut c_void, ctx, &raw const call, &raw const sink) };
     (status, answer)
 }
 

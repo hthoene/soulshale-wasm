@@ -48,7 +48,7 @@ pub fn called(
             pays,
             &cb,
             field,
-            (ctx, Late::Fails, Order::Any),
+            (ctx, Late::Function, Order::Any),
             |e, index, user| {
                 ran = true;
                 let ended = f(e, index, user);
@@ -77,7 +77,7 @@ pub fn called(
         // SAFETY: as above; the text lives during the call.
         unsafe { (sink.write)(sink.state, Bytes::new(text.as_bytes())) };
     }
-    if cb.guest.runs() {
+    if cb.guest.runs() && why.code != status::DISABLED {
         interop_status::BUSY
     } else {
         status::DISABLED
