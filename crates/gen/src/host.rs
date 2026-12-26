@@ -120,6 +120,12 @@ const COUNTED: &[(&str, &str, &str, &str)] = &[
         "guard::sent_form(cx.state, r);",
     ),
     (
+        "soulshale.server",
+        "show_on_console",
+        "cx.state.log.room(w_text.len().saturating_add(w_log.len()))?;",
+        "",
+    ),
+    (
         "soulshale.chunks",
         "set_force_loaded",
         "cx.hold_chunk(rt::Hold::Forced((w_world.index, w_world.generation), w_x, w_z), w_loaded)?;",

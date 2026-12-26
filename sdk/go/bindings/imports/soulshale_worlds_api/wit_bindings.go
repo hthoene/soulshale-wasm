@@ -22,7 +22,7 @@
 //     soulshale:slots@2.18.0
 //     soulshale:lifecycle@2.3.0
 //     soulshale:scoreboard@2.1.0
-//     soulshale:server@2.18.0
+//     soulshale:server@2.19.0
 //     soulshale:worlds@2.30.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.15.0

@@ -163,7 +163,7 @@ soulshale.chunks: capture_share on_disk_since save_from_first_change save_mark
 soulshale.commands: sender_name
 soulshale.entities: close_unloaded move_to open_unloaded
 soulshale.players: clear_respawn_point locale respawn_point set_respawn_point
-soulshale.server: pause_when_empty planned_restart
+soulshale.server: pause_when_empty planned_restart show_on_console
 soulshale.translations: find plain vanilla
 later: AccessEntry.created AccessEntry.expires AccessEntry.source BackupEvent.reason
 later: DifficultyEvent.program GameRuleEvent.program Recipe.incomplete WorldCreate.generator_settings

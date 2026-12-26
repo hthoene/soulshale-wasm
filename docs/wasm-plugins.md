@@ -1071,6 +1071,14 @@ the layer leaves them out, and the console says once what is missing:
 - While the plugin runs a background task, the lines wait, also those for other plugins. The server
   counts what does not fit meanwhile.
 
+### A line for the console only
+
+`server::show_on_console(text, log)` shows `text` on the console and writes `log` to the log file, as
+for [native plugins](https://github.com/hthoene/soulshale/blob/dev/docs/plugins-events.md#show-something-only-on-the-console).
+It needs no capability, like logging: the text for the log is required and stands there with the
+plugin's id. Each call counts as a line of the plugin's log (`log-lines`). Over the limit it answers
+`LIMIT` and shows nothing.
+
 ### Commands typed at the console
 
 RCON, scheduled tasks, functions and other plugins run commands as the console too. A command that

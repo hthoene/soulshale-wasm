@@ -2008,3 +2008,4 @@ func soulshale:guest/callbacks/on-players-saved-event func(callback: u32, user: 
 func soulshale:guest/event-changes/changed-players-saved-event func(event: players-saved-event)
 record soulshale:events/players-saved-event header: event-header, upto: u64
 func soulshale:players/api/save-soon func(player: uuid) -> result<u64, error>
+func soulshale:server/api/show-on-console func(text: string, log: string) -> result<_, error>
