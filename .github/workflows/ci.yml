@@ -35,19 +35,30 @@ jobs:
           save-if: ${{ github.event_name == 'push' }}
       - run: scripts/check.sh lint
 
+  # The tests one after another, as some measure time, but in three parts side by side.
   tests:
+    name: tests (${{ matrix.part }})
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { part: layer, cache: tests, save: true }
+          # These two need the same dependencies: one cache, saved by the part that uses all of it.
+          - { part: rest, cache: guests, save: true }
+          - { part: waits, cache: guests, save: false }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: rustup show active-toolchain || rustup toolchain install
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           prefix-key: ${{ env.RUST_CACHE }}
+          shared-key: ${{ matrix.cache }}
           # The guests the tests build go to target/guest-tests.
           cache-directories: target/guest-tests
-          save-if: ${{ github.event_name == 'push' }}
-      - run: scripts/check.sh tests
+          save-if: ${{ github.event_name == 'push' && matrix.save }}
+      - run: scripts/check.sh tests-${{ matrix.part }}
 
   sdks:
     runs-on: ubuntu-latest
@@ -133,4 +144,5 @@ jobs:
           save-if: ${{ github.event_name == 'push' }}
       - run: cargo fetch --locked
       - run: "fsutil 8dot3name set C: 0"
-      - run: cargo test --locked -p soulshale-wasm --lib --test approvals --test limits --test released --no-fail-fast
+      - run: scripts/check.sh windows
+        shell: bash
