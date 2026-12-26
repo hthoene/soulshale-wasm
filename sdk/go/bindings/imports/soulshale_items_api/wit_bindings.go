@@ -6,7 +6,7 @@
 //     soulshale:ai@2.3.0
 //     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:events@2.97.0
+//     soulshale:events@2.98.0
 //     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.16.0
@@ -25,7 +25,7 @@
 //     soulshale:server@2.20.0
 //     soulshale:worlds@2.31.0
 //     soulshale:items@2.3.0
-//     soulshale:inventories@2.15.0
+//     soulshale:inventories@2.16.0
 //     soulshale:menu-targets@2.2.0
 //     soulshale:menu-storage@2.1.0
 //     soulshale:recipes@2.5.0

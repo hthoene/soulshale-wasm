@@ -6,7 +6,7 @@
 //     soulshale:ai@2.3.0
 //     soulshale:audio@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:events@2.97.0
+//     soulshale:events@2.98.0
 //     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.16.0
@@ -25,7 +25,7 @@
 //     soulshale:server@2.20.0
 //     soulshale:worlds@2.31.0
 //     soulshale:items@2.3.0
-//     soulshale:inventories@2.15.0
+//     soulshale:inventories@2.16.0
 //     soulshale:menu-targets@2.2.0
 //     soulshale:menu-storage@2.1.0
 //     soulshale:recipes@2.5.0
@@ -1387,6 +1387,32 @@ func PlayerDeathEventScreenMessage() witTypes.Result[string, soulshale_core_type
 	}
 	result1 := result
 	return result1
+
+}
+
+//go:wasmimport soulshale:guest/later-fields connection-close-event-joined
+func wasm_import_connection_close_event_joined(arg0 uintptr)
+
+func ConnectionCloseEventJoined() witTypes.Result[bool, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	wasm_import_connection_close_event_joined(returnArea)
+	var result witTypes.Result[bool, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+
+		result = witTypes.Ok[bool, soulshale_core_types.Error]((uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 4))) != 0))
+	case 1:
+		value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result = witTypes.Err[bool, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value})
+	default:
+		panic("unreachable")
+	}
+	result0 := result
+	return result0
 
 }
 

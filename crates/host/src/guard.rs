@@ -6,9 +6,12 @@ use core::ffi::c_void;
 use core::sync::atomic::{AtomicU8, Ordering};
 use std::sync::PoisonError;
 
-use soulshale_abi::events::event::{self, BEDROCK_FORM_RESPONSE, GAMEPLAY_ACTION};
+use soulshale_abi::events::event::{
+    self, BEDROCK_FORM_RESPONSE, GAMEPLAY_ACTION, PLAYER_CONNECTION_CLOSE,
+};
 use soulshale_abi::events::{
-    ActionEvent, FormResponseEvent, LogLine, ServerLogEvent, log_flag, subscribe_flag,
+    ActionEvent, ConnectionCloseEvent, FormResponseEvent, LogLine, ServerLogEvent, log_flag,
+    subscribe_flag,
 };
 use soulshale_abi::network::{PacketEvent, packet_direction, packet_state};
 use soulshale_abi::{Bytes, EventHeader, Items, PluginId, Str, status};
@@ -399,11 +402,25 @@ fn own_line(kind: u32, event: *const EventHeader) -> bool {
     })
 }
 
+/// Whether the player of a `PLAYER_CONNECTION_CLOSE` had joined; an older server only tells of those.
+fn joined(event: *const EventHeader) -> bool {
+    // SAFETY: the record of the running event, of the kind its header names; the header says how
+    // long it is.
+    unsafe {
+        ((*event).size as usize) < size_of::<ConnectionCloseEvent>()
+            || (*event.cast::<ConnectionCloseEvent>()).joined != 0
+    }
+}
+
 /// Whether a handler of the guest is called with an event: one it may get, no line of the
-/// layer's own command, and of the answers to forms only those to its own.
+/// layer's own command, of the answers to forms only those to its own, and the end of a login whose
+/// player never joined only when it can tell that from a player who left.
 pub fn delivered(state: &State, kind: u32, event: *const EventHeader) -> bool {
     if own_line(kind, event) || !gets(state, kind) {
         return false;
+    }
+    if kind == PLAYER_CONNECTION_CLOSE {
+        return joined(event) || (state.guest.upgrade()).is_some_and(|guest| guest.knows_unjoined);
     }
     if kind != BEDROCK_FORM_RESPONSE {
         return true;

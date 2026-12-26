@@ -1140,6 +1140,10 @@ In the other SDKs, a function answers the field while the handler runs:
 - Functions that take records have such a variant too: `open-menu-with-placeless` of
   `soulshale:inventories` is `open-menu` with the new field as one more parameter.
 - They need no approval beyond what the event or the list needs already.
+- `PLAYER_CONNECTION_CLOSE` also comes for a login that ended before the player joined, with
+  `joined` false. Only a plugin that reads `joined` gets it then: any other one could take it for a
+  player who left. In Rust and C, a plugin built with an SDK that has the field gets it always, so
+  look at `joined` first.
 - The client chooses the host name it sends. Compare it, but do not take it as proof of who the
   player is.
 

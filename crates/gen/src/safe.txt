@@ -57,6 +57,7 @@ soulshale.interop: answer apis call call_later find must_not_wait offer withdraw
 soulshale.inventories: anvil anvil_text broadcast_changes change_slot close_menu container_slot
 soulshale.inventories: container_version create_container give give_outcome holder_max_stack holder_size
 soulshale.inventories: menu_cursor menu_data menu_offers menu_recipe menu_slot merchant move_slot
+soulshale.inventories: open_menu_type
 soulshale.inventories: offers player_stamps release_container roll_loot rolled_slot_contents set_anvil set_container_slot
 soulshale.inventories: set_container_max_stack set_holder_max_stack set_menu_cursor set_menu_data set_menu_slot
 soulshale.inventories: set_menu_title set_offers set_slot set_slot_contents set_slots slot
@@ -169,3 +170,4 @@ later: AccessEntry.created AccessEntry.expires AccessEntry.source BackupEvent.re
 later: DifficultyEvent.program GameRuleEvent.program Recipe.incomplete WorldCreate.generator_settings
 later: PlayerTextEvent.salt PlayerTextEvent.signature PlayerTextEvent.timestamp
 later: Sender.typed ServerCommandEvent.typed
+later: ConnectionCloseEvent.joined

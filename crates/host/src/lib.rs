@@ -606,6 +606,8 @@ impl Layer {
         let pre = linker
             .instantiate_pre(&compiled)
             .map_err(|e| newer(&imported).unwrap_or_else(|| format!("{e:#}")))?;
+        let knows_unjoined =
+            engine::reads_field(&compiled, engine, "connection-close-event-joined");
         engine::guest_added()?;
         let guest = Arc::new(Guest::new(
             manifest,
@@ -617,6 +619,7 @@ impl Layer {
                 limits,
                 closed,
                 kept,
+                knows_unjoined,
             },
             &self.dir,
             pre,

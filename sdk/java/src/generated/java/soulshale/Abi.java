@@ -2572,6 +2572,8 @@ public final class Abi {
         public static final int MENU = 5;
         /** {@code holder::OWN_MENU} */
         public static final int OWN_MENU = 6;
+        /** {@code holder::PLAYER} */
+        public static final int PLAYER = 7;
     }
 
     /** The constants {@code hopper_search::…}. */

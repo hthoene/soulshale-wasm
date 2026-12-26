@@ -1549,6 +1549,7 @@ const HolderBlockEntity uint32 = 3
 const HolderContainer uint32 = 4
 const HolderMenu uint32 = 5
 const HolderOwnMenu uint32 = 6
+const HolderPlayer uint32 = 7
 const GiveEffectLeftOver uint32 = 1
 const GiveEffectAdvances uint32 = 2
 const MenuOwnerBlock uint32 = 1
