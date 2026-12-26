@@ -2029,3 +2029,9 @@ func soulshale:worlds/api/create-with-replaces func(spec: world-create, spec-gen
 func soulshale:worlds/api/open-with-replaces func(spec: world-create, spec-generator-settings: string, spec-replaces: string) -> result<world-handle, error>
 record soulshale:chunks/chunk-hold kind: u32, plugin: string, chunks: u64
 func soulshale:chunks/api/holds func(world: world-handle) -> result<list<chunk-hold>, error>
+record soulshale:backups/backup-info format: u32, created: u64, bytes: u64, added-bytes: u64, id: string, label: string
+func soulshale:backups/api/list func() -> result<list<backup-info>, error>
+func soulshale:backups/api/open func(id: string) -> result<u64, error>
+func soulshale:backups/api/close func(backup: u64) -> result<_, error>
+func soulshale:backups/api/chunk-nbt func(backup: u64, dimension: string, x: s32, z: s32) -> result<list<u8>, error>
+func soulshale:backups/api/entities-nbt func(backup: u64, dimension: string, x: s32, z: s32) -> result<list<u8>, error>

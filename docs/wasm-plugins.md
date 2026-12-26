@@ -89,6 +89,7 @@ plugin:
 | `worlds.generator` | With `worlds.manage`: giving an existing world another generator (`REPLACE_GENERATOR`). From then on every new chunk of it comes from the new one |
 | `worldgen.areas` | Generating chunks apart from a world and copying loaded ones to try features and structures on them. One call can take up to a second, and the chunks lie in the server's memory |
 | `worlds.delete` | Deleting worlds with everything in them, for good |
+| `backups.read` | Reading chunks and entities out of the server's backups, with everything players had built and stored there, but no other files. A backup the plugin has open is not deleted by `backup.keep` |
 | `trim.manage` | Removing chunks from a world and putting them back |
 | `trim.delete` | Removing chosen chunks from a world whatever they hold, also what players built. The plugin can put them back with `trim.manage` until their backup is deleted |
 | `data.registries` | Changing registries |

@@ -105,6 +105,13 @@ pub const DANGEROUS: &[(&str, &str, &str)] = &[
     ("soulshale.worldgen", "structure_start", AREAS),
     ("soulshale.worldgen", "area_structure", AREAS),
     ("soulshale.worldgen", "structure_release", AREAS),
+    // What players built and stored in every world, also what is gone from it. Reading a region
+    // unpacks it on the server's disk.
+    ("soulshale.backups", "list", BACKUPS),
+    ("soulshale.backups", "open", BACKUPS),
+    ("soulshale.backups", "close", BACKUPS),
+    ("soulshale.backups", "chunk_nbt", BACKUPS),
+    ("soulshale.backups", "entities_nbt", BACKUPS),
     ("soulshale.trim", "run_create", "trim.manage"),
     ("soulshale.trim", "run_write", "trim.manage"),
     ("soulshale.trim", "run_remove", "trim.manage"),
@@ -130,6 +137,7 @@ const STRUCTURES: &str = "soulshale.structures";
 const PROVIDE: &str = "services.provide";
 const COOKIES: &str = "players.cookies";
 const AREAS: &str = "worldgen.areas";
+const BACKUPS: &str = "backups.read";
 const WORLDS: &str = "soulshale.worlds";
 
 /// A function that needs one more capability for some arguments.

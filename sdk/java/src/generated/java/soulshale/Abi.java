@@ -349,6 +349,28 @@ public final class Abi {
         public static final int PLASMO = 8;
     }
 
+    /** The constants {@code backup_format::…}. */
+    public static final class BackupFormat {
+        private BackupFormat() {
+        }
+
+        /** {@code backup_format::INCREMENTAL} */
+        public static final int INCREMENTAL = 0;
+        /** {@code backup_format::ZIP} */
+        public static final int ZIP = 1;
+    }
+
+    /** The constants {@code backup_limits::…}. */
+    public static final class BackupLimits {
+        private BackupLimits() {
+        }
+
+        /** {@code backup_limits::OPEN} */
+        public static final int OPEN = 4;
+        /** {@code backup_limits::IDLE_SECONDS} */
+        public static final int IDLE_SECONDS = 600;
+    }
+
     /** The constants {@code bar_flag::…}. */
     public static final class BarFlag {
         private BarFlag() {

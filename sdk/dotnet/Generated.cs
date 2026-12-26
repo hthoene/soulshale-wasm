@@ -34,6 +34,7 @@ global using WorldgenApi = global::PluginWorld.wit.Imports.soulshale.worldgen.v2
 global using ClientApi = global::PluginWorld.wit.Imports.soulshale.client.v2_2_0.IApiImports;
 global using StructuresApi = global::PluginWorld.wit.Imports.soulshale.structures.v2_1_0.IApiImports;
 global using TrimApi = global::PluginWorld.wit.Imports.soulshale.trim.v2_2_0.IApiImports;
+global using BackupsApi = global::PluginWorld.wit.Imports.soulshale.backups.v2_0_0.IApiImports;
 global using ServicesApi = global::PluginWorld.wit.Imports.soulshale.services.v2_4_0.IApiImports;
 global using AudioApi = global::PluginWorld.wit.Imports.soulshale.audio.v2_0_0.IApiImports;
 global using FakeplayersApi = global::PluginWorld.wit.Imports.soulshale.fakeplayers.v2_1_0.IApiImports;
@@ -1117,6 +1118,24 @@ namespace Soulshale.Abi
         public const uint Disabled = 4;
         /// <summary><c>audio_state::PLASMO</c></summary>
         public const uint Plasmo = 8;
+    }
+
+    /// <summary>The constants <c>backup_format::…</c> of the plugin ABI.</summary>
+    public static class BackupFormat
+    {
+        /// <summary><c>backup_format::INCREMENTAL</c></summary>
+        public const uint Incremental = 0;
+        /// <summary><c>backup_format::ZIP</c></summary>
+        public const uint Zip = 1;
+    }
+
+    /// <summary>The constants <c>backup_limits::…</c> of the plugin ABI.</summary>
+    public static class BackupLimits
+    {
+        /// <summary><c>backup_limits::OPEN</c></summary>
+        public const uint Open = 4;
+        /// <summary><c>backup_limits::IDLE_SECONDS</c></summary>
+        public const uint IdleSeconds = 600;
     }
 
     /// <summary>The constants <c>bar_flag::…</c> of the plugin ABI.</summary>
