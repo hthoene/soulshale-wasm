@@ -8,7 +8,7 @@ adds the command `/hello`.
 You need [Rust](https://rustup.rs), [git](https://git-scm.com) and the build tool:
 
 ```sh
-cargo install --locked --git https://github.com/hthoene/soulshale-wasm --tag v0.1.4 soulshale-wasm-pack
+cargo install --locked --git https://github.com/hthoene/soulshale-wasm --tag v0.1.5 soulshale-wasm-pack
 ```
 
 Then run this in the project's folder:
