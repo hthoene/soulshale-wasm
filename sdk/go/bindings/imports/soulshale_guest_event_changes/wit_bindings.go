@@ -7,13 +7,13 @@
 //     soulshale:audio@2.0.0
 //     soulshale:backups@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:events@2.102.0
+//     soulshale:events@2.103.0
 //     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.17.0
 //     soulshale:players@2.36.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.17.0
+//     soulshale:commands@2.19.0
 //     soulshale:data@2.13.0
 //     soulshale:entities@2.38.0
 //     soulshale:fakeplayers@2.1.0
@@ -23,8 +23,8 @@
 //     soulshale:slots@2.19.0
 //     soulshale:lifecycle@2.3.0
 //     soulshale:scoreboard@2.1.0
-//     soulshale:server@2.20.0
-//     soulshale:worlds@2.33.0
+//     soulshale:server@2.21.0
+//     soulshale:worlds@2.34.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.16.0
 //     soulshale:menu-targets@2.2.0
@@ -74,6 +74,7 @@ type AnvilPrepareEvent = soulshale_events_api.AnvilPrepareEvent
 type ArmSwingEvent = soulshale_events_api.ArmSwingEvent
 type AttributeChangeEvent = soulshale_events_api.AttributeChangeEvent
 type BackupEvent = soulshale_events_api.BackupEvent
+type BanChangeEvent = soulshale_events_api.BanChangeEvent
 type BeaconApplyEvent = soulshale_events_api.BeaconApplyEvent
 type BeaconEffectEvent = soulshale_events_api.BeaconEffectEvent
 type BellResonateEvent = soulshale_events_api.BellResonateEvent
@@ -224,6 +225,7 @@ type RecipeDiscoverEvent = soulshale_events_api.RecipeDiscoverEvent
 type RedstoneEvent = soulshale_events_api.RedstoneEvent
 type RegainHealthEvent = soulshale_events_api.RegainHealthEvent
 type ReloadEvent = soulshale_events_api.ReloadEvent
+type ReportEvent = soulshale_events_api.ReportEvent
 type ResourcePackEvent = soulshale_events_api.ResourcePackEvent
 type RespawnLocationEvent = soulshale_events_api.RespawnLocationEvent
 type RestartEvent = soulshale_events_api.RestartEvent
@@ -3690,5 +3692,37 @@ func ChangedEntitiesMovedEvent(event soulshale_events_api.EntitiesMovedEvent) {
 	}
 
 	wasm_import_changed_entities_moved_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int32(((event).World).Index), int32(((event).World).Generation), uintptr(result), length)
+
+}
+
+//go:wasmimport soulshale:guest/event-changes changed-ban-change-event
+func wasm_import_changed_ban_change_event(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int64, arg5 int64, arg6 uintptr, arg7 uint32, arg8 uintptr, arg9 uint32, arg10 uintptr, arg11 uint32, arg12 int64)
+
+func ChangedBanChangeEvent(event soulshale_events_api.BanChangeEvent) {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	var result int32
+	if (event).Add {
+		result = 1
+	} else {
+		result = 0
+	}
+	utf8 := unsafe.Pointer(unsafe.StringData((event).Name))
+	pinner.Pin(utf8)
+	utf80 := unsafe.Pointer(unsafe.StringData((event).Reason))
+	pinner.Pin(utf80)
+	utf81 := unsafe.Pointer(unsafe.StringData((event).Source))
+	pinner.Pin(utf81)
+	wasm_import_changed_ban_change_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int32((event).List), result, int64(((event).Player).Hi), int64(((event).Player).Lo), uintptr(utf8), uint32(len((event).Name)), uintptr(utf80), uint32(len((event).Reason)), uintptr(utf81), uint32(len((event).Source)), (event).Expires)
+
+}
+
+//go:wasmimport soulshale:guest/event-changes changed-report-event
+func wasm_import_changed_report_event(arg0 int32, arg1 int32, arg2 int32, arg3 int64)
+
+func ChangedReportEvent(event soulshale_events_api.ReportEvent) {
+
+	wasm_import_changed_report_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int32((event).Kind), int64((event).Number))
 
 }

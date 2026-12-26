@@ -4762,4 +4762,40 @@ public final class GuestEventChanges {
             soulshale.internal.Canon.release(m);
         }
     }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/event-changes", name = "changed-ban-change-event")
+    private static native void changedBanChangeEvent$(int p0, int p1, int p2, int p3, long p4, long p5, int p6, int p7, int p8, int p9, int p10, int p11, long p12);
+
+    /**
+     * The changed `ban-change-event` of the running event.
+     */
+    public static void changedBanChangeEvent(soulshale.wit.EventsApi.BanChangeEvent event) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.string(event.name);
+            int t2 = soulshale.internal.Canon.length;
+            int t3 = soulshale.internal.Canon.string(event.reason);
+            int t4 = soulshale.internal.Canon.length;
+            int t5 = soulshale.internal.Canon.string(event.source);
+            int t6 = soulshale.internal.Canon.length;
+            changedBanChangeEvent$(event.header.kind, event.header.cancelled, event.list, (event.add ? 1 : 0), event.player.hi, event.player.lo, t1, t2, t3, t4, t5, t6, event.expires);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/event-changes", name = "changed-report-event")
+    private static native void changedReportEvent$(int p0, int p1, int p2, long p3);
+
+    /**
+     * The changed `report-event` of the running event.
+     */
+    public static void changedReportEvent(soulshale.wit.EventsApi.ReportEvent event) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            changedReportEvent$(event.header.kind, event.header.cancelled, event.kind, event.number);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
 }

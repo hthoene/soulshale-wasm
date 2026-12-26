@@ -80,10 +80,10 @@ plugin:
 | `network.proxy` | Messages to a BungeeCord or Velocity proxy |
 | `server.restart` | Restarting the server and refusing a planned restart |
 | `server.access` | Changing the whitelist, bans and operators, refusing a change of the whitelist, and the settings of `set_setting` (the whitelist, the idle timeout, the player limit, the default game mode) |
-| `server.lists` | Reading the ban lists, the operators and the whitelist |
+| `server.lists` | Reading the ban lists, the operators and the whitelist, and hearing of every ban that is added, changed or lifted (`BAN_CHANGE`) |
 | `server.log` | Reading the lines of the console while they are written (`SERVER_LOG`), with whatever the server and other plugins print. Lines about issued commands need `commands.watch` too, lines with an IP address `players.addresses`; without them they are left out ([more](#the-lines-of-the-console)) |
 | `server.settings` | The player limit, the maintenance mode, the spawn protection and the highest values of attributes (`set_attribute_max`), for the whole server until it stops |
-| `server.jobs` | Starting or refusing backups and chunk pregeneration |
+| `server.jobs` | Starting or refusing backups and chunk pregeneration, and starting a lag measurement (`start_lag`), which times every entity while it runs |
 | `services.provide` | Answering as the economy, the groups or the protection other plugins ask |
 | `worlds.manage` | Creating, loading, unloading, copying and renaming worlds |
 | `worlds.generator` | With `worlds.manage`: giving an existing world another generator (`REPLACE_GENERATOR`). From then on every new chunk of it comes from the new one |
@@ -121,12 +121,14 @@ nothing is written.
 `chunk_holds`, which tells what keeps a world loaded, names other plugins only to a plugin with
 `lifecycle`, the capability of the list of running plugins (`plugins()`). It is safe, so a plugin
 that asks for it gets it by default. Without it the plugin still sees how many chunks each of them
-holds, and its own name.
+holds, and its own name. `generators`, the list of registered world generators, leaves out the
+plugin's id the same way; the generator's name stays.
 
 A plugin always gets the commands it adds itself. Without `commands.watch` it may add handlers
 for the command events (`PLAYER_COMMAND`, `SERVER_COMMAND`, `BLOCK_COMMAND`, `UNKNOWN_COMMAND`,
 `TAB_COMPLETE`, and `COMMAND_MESSAGE`, which also has private messages), but they are not called;
-the same goes for `COOKIE_RESPONSE` without `players.cookies` and `SERVER_LOG` without `server.log`. A plugin needs no capability to
+the same goes for `COOKIE_RESPONSE` without `players.cookies`, `SERVER_LOG` without `server.log` and
+`BAN_CHANGE` without `server.lists`. A plugin needs no capability to
 complete its own commands: `Command::suggests` and
 [`SuggestRequest::set_start`](https://github.com/hthoene/soulshale/blob/dev/docs/plugins-commands.md#suggestions)
 do that, also for the last word of a line. `/wasm` stays yours: no plugin sees, refuses or changes it, whatever its

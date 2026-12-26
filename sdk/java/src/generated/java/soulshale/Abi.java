@@ -2098,6 +2098,10 @@ public final class Abi {
         public static final int SERVER_LOG = 2577;
         /** {@code event::PLAYERS_SAVED} */
         public static final int PLAYERS_SAVED = 2578;
+        /** {@code event::BAN_CHANGE} */
+        public static final int BAN_CHANGE = 2579;
+        /** {@code event::REPORT_FINISH} */
+        public static final int REPORT_FINISH = 2580;
         /** {@code event::FIRST_CUSTOM} */
         public static final int FIRST_CUSTOM = 65536;
     }
@@ -3444,6 +3448,8 @@ public final class Abi {
         public static final int ALLOW_BY_DEFAULT = 3;
         /** {@code permission::DENY_BY_DEFAULT} */
         public static final int DENY_BY_DEFAULT = 4;
+        /** {@code permission::UNKNOWN} */
+        public static final int UNKNOWN = 5;
     }
 
     /** The constants {@code permission_change::…}. */
@@ -3483,6 +3489,8 @@ public final class Abi {
 
         /** {@code permission_flag::WITHOUT_OWN_GRANTS} */
         public static final int WITHOUT_OWN_GRANTS = 1;
+        /** {@code permission_flag::KNOWN} */
+        public static final int KNOWN = 2;
     }
 
     /** The constants {@code pickup_animation::…}. */

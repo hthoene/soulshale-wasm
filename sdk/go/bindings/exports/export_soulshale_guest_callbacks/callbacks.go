@@ -1312,3 +1312,13 @@ func OnPlayersSavedEvent(callback uint32, _ uint64, p0 soulshale_events_api.Play
 func OnEntitiesMovedEvent(callback uint32, _ uint64, p0 []uint8) int32 {
 	return get(callback).(func([]uint8) int32)(p0)
 }
+
+// OnBanChangeEvent is `on-ban-change-event`.
+func OnBanChangeEvent(callback uint32, _ uint64, p0 []uint8) int32 {
+	return get(callback).(func([]uint8) int32)(p0)
+}
+
+// OnReportEvent is `on-report-event`.
+func OnReportEvent(callback uint32, _ uint64, p0 soulshale_events_api.ReportEvent) int32 {
+	return get(callback).(func(soulshale_events_api.ReportEvent) int32)(p0)
+}

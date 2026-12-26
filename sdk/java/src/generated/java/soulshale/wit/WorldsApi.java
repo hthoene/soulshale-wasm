@@ -438,6 +438,33 @@ public final class WorldsApi {
     }
 
     /**
+     * Since 1.34. A generator a plugin registered by name (`generators`).
+     */
+    public static final class GeneratorEntry {
+        /**
+         * The id of the plugin that registered it.
+         */
+        public String plugin;
+        /**
+         * Its full name as `WorldCreate::generator` takes it: `plugin:<name>`, to which
+         * `:<id>` may be added. The Open Bukkit Layer's is `plugin:bukkit`, which makes a world
+         * only with the name of a Bukkit plugin that has a generator:
+         * `plugin:bukkit:<Plugin>[:<id>]`, for short `bukkit:<Plugin>[:<id>]`.
+         */
+        public String name;
+
+        /** A record of zero values. */
+        public GeneratorEntry() {
+        }
+
+        /** A record of these values. */
+        public GeneratorEntry(String plugin, String name) {
+            this.plugin = plugin;
+            this.name = name;
+        }
+    }
+
+    /**
      * A movement to collide (`collide_move`).
      */
     public static final class MoveQuery {
@@ -831,7 +858,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "list")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "list")
     private static native void list$(int p0);
 
     /**
@@ -870,7 +897,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "info")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "info")
     private static native void info$(int p0, int p1, int p2);
 
     /**
@@ -928,7 +955,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "find")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "find")
     private static native void find$(int p0, int p1, int p2);
 
     /**
@@ -962,7 +989,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "create")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "create")
     private static native void create$(int p0, int p1, int p2, int p3, int p4, long p5, int p6, int p7, int p8, double p9, double p10, double p11, float p12, int p13);
 
     /**
@@ -1002,7 +1029,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "open")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "open")
     private static native void open$(int p0, int p1, int p2, int p3, int p4, long p5, int p6, int p7, int p8, double p9, double p10, double p11, float p12, int p13);
 
     /**
@@ -1041,7 +1068,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "unload")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "unload")
     private static native void unload$(int p0, int p1, int p2, int p3);
 
     /**
@@ -1071,7 +1098,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "time")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "time")
     private static native void time$(int p0, int p1, int p2);
 
     /**
@@ -1098,7 +1125,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "set-time")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "set-time")
     private static native void setTime$(int p0, int p1, long p2, int p3);
 
     /**
@@ -1123,7 +1150,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "weather")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "weather")
     private static native void weather$(int p0, int p1, int p2);
 
     /**
@@ -1163,7 +1190,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "set-weather")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "set-weather")
     private static native void setWeather$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -1189,7 +1216,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "game-rule")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "game-rule")
     private static native void gameRule$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -1218,7 +1245,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "set-game-rule")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "set-game-rule")
     private static native void setGameRule$(int p0, int p1, int p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -1247,7 +1274,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "spawn")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "spawn")
     private static native void spawn$(int p0, int p1, int p2);
 
     /**
@@ -1292,7 +1319,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "set-spawn")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "set-spawn")
     private static native void setSpawn$(int p0, int p1, int p2, int p3, double p4, double p5, double p6, float p7, float p8, int p9);
 
     /**
@@ -1317,7 +1344,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "border")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "border")
     private static native void border$(int p0, int p1, int p2);
 
     /**
@@ -1362,7 +1389,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "set-border")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "set-border")
     private static native void setBorder$(int p0, int p1, double p2, double p3, double p4, double p5, long p6, double p7, double p8, int p9, int p10, int p11);
 
     /**
@@ -1387,7 +1414,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "explode")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "explode")
     private static native void explode$(int p0, int p1, double p2, double p3, double p4, float p5, int p6, long p7, long p8, int p9);
 
     /**
@@ -1414,7 +1441,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "raytrace")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "raytrace")
     private static native void raytrace$(int p0, int p1, double p2, double p3, double p4, double p5, double p6, double p7, int p8, long p9, long p10, int p11);
 
     /**
@@ -1467,7 +1494,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "collision-boxes")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "collision-boxes")
     private static native void collisionBoxes$(int p0, int p1, double p2, double p3, double p4, double p5, double p6, double p7, int p8, int p9);
 
     /**
@@ -1520,7 +1547,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "box-check")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "box-check")
     private static native void boxCheck$(int p0, int p1, double p2, double p3, double p4, double p5, double p6, double p7, int p8, int p9);
 
     /**
@@ -1547,7 +1574,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "collide-move")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "collide-move")
     private static native void collideMove$(int p0, int p1, int p2, double p3, double p4, double p5, double p6, double p7, double p8, double p9, double p10, double p11, float p12, int p13);
 
     /**
@@ -1585,7 +1612,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "strike-lightning")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "strike-lightning")
     private static native void strikeLightning$(int p0, int p1, double p2, double p3, double p4, int p5, int p6);
 
     /**
@@ -1617,7 +1644,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "game-time")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "game-time")
     private static native void gameTime$(int p0, int p1, int p2);
 
     /**
@@ -1645,7 +1672,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "sky-darken")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "sky-darken")
     private static native void skyDarken$(int p0, int p1, int p2);
 
     /**
@@ -1673,7 +1700,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "view-distance")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "view-distance")
     private static native void viewDistance$(int p0, int p1, int p2);
 
     /**
@@ -1703,7 +1730,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "set-view-distance")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "set-view-distance")
     private static native void setViewDistance$(int p0, int p1, int p2, int p3);
 
     /**
@@ -1731,7 +1758,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "simulation-distance")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "simulation-distance")
     private static native void simulationDistance$(int p0, int p1, int p2);
 
     /**
@@ -1761,7 +1788,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "set-simulation-distance")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "set-simulation-distance")
     private static native void setSimulationDistance$(int p0, int p1, int p2, int p3);
 
     /**
@@ -1789,7 +1816,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "place-feature")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "place-feature")
     private static native void placeFeature$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, long p8, int p9);
 
     /**
@@ -1842,7 +1869,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "spawn-limit")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "spawn-limit")
     private static native void spawnLimit$(int p0, int p1, int p2, int p3);
 
     /**
@@ -1870,7 +1897,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "set-spawn-limit")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "set-spawn-limit")
     private static native void setSpawnLimit$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -1896,7 +1923,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "ticks-per-spawn")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "ticks-per-spawn")
     private static native void ticksPerSpawn$(int p0, int p1, int p2, int p3);
 
     /**
@@ -1925,7 +1952,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "set-ticks-per-spawn")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "set-ticks-per-spawn")
     private static native void setTicksPerSpawn$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -1952,7 +1979,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "spawn-flags")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "spawn-flags")
     private static native void spawnFlags$(int p0, int p1, int p2);
 
     /**
@@ -1979,7 +2006,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "set-spawn-flags")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "set-spawn-flags")
     private static native void setSpawnFlags$(int p0, int p1, int p2, int p3);
 
     /**
@@ -2005,7 +2032,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "bonus-chest")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "bonus-chest")
     private static native void bonusChest$(int p0, int p1, int p2);
 
     /**
@@ -2033,7 +2060,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "game-event")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "game-event")
     private static native void gameEvent$(int p0, int p1, int p2, double p3, double p4, double p5, long p6, long p7, int p8);
 
     /**
@@ -2060,7 +2087,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "locate-structure")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "locate-structure")
     private static native void locateStructure$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9);
 
     /**
@@ -2115,7 +2142,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "dragon-fight")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "dragon-fight")
     private static native void dragonFight$(int p0, int p1, int p2);
 
     /**
@@ -2169,7 +2196,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "dragon-fight-act")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "dragon-fight-act")
     private static native void dragonFightAct$(int p0, int p1, int p2, long p3, int p4);
 
     /**
@@ -2197,7 +2224,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "locate-biome")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "locate-biome")
     private static native void locateBiome$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10);
 
     /**
@@ -2242,7 +2269,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "prop")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "prop")
     private static native void prop$(int p0, int p1, int p2, int p3);
 
     /**
@@ -2293,7 +2320,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "set-prop")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "set-prop")
     private static native void setProp$(int p0, int p1, int p2, int p3, long p4, double p5, double p6, double p7, double p8, long p9, long p10, int p11, int p12, int p13, int p14);
 
     /**
@@ -2320,7 +2347,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "lightning-target")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "lightning-target")
     private static native void lightningTarget$(int p0, int p1, int p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -2374,7 +2401,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "plugin-data")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "plugin-data")
     private static native void pluginData$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -2403,7 +2430,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "set-plugin-data")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "set-plugin-data")
     private static native void setPluginData$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7);
 
     /**
@@ -2433,7 +2460,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "respawn-position")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "respawn-position")
     private static native void respawnPosition$(int p0, int p1, int p2, int p3, double p4, double p5, double p6, float p7, float p8, int p9, int p10);
 
     /**
@@ -2482,7 +2509,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "poi")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "poi")
     private static native void poi$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7);
 
     /**
@@ -2529,7 +2556,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "clock")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "clock")
     private static native void clock$(int p0, int p1, int p2, int p3);
 
     /**
@@ -2563,7 +2590,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "set-clock")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "set-clock")
     private static native void setClock$(int p0, int p1, int p2, long p3, float p4, int p5, int p6);
 
     /**
@@ -2590,7 +2617,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "structure-at")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "structure-at")
     private static native void structureAt$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7);
 
     /**
@@ -2623,7 +2650,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "particles")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "particles")
     private static native void particles$(int p0, int p1, int p2, int p3, double p4, double p5, double p6, double p7, double p8, double p9, float p10, int p11, int p12, double p13, long p14, long p15, int p16);
 
     /**
@@ -2652,7 +2679,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "play-sound")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "play-sound")
     private static native void playSound$(int p0, int p1, int p2, int p3, int p4, double p5, double p6, double p7, float p8, float p9, long p10, double p11, long p12, long p13, int p14);
 
     /**
@@ -2681,7 +2708,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "plan-feature")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "plan-feature")
     private static native void planFeature$(int p0, int p1, int p2, int p3, int p4, int p5, long p6, int p7, int p8, int p9, int p10, int p11, int p12);
 
     /**
@@ -2747,7 +2774,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "save-now")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "save-now")
     private static native void saveNow$(int p0, int p1, int p2, int p3);
 
     /**
@@ -2775,7 +2802,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "unload-now")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "unload-now")
     private static native void unloadNow$(int p0, int p1, int p2, int p3);
 
     /**
@@ -2802,7 +2829,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "tick-time-left")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "tick-time-left")
     private static native void tickTimeLeft$(int p0, int p1, int p2);
 
     /**
@@ -2847,7 +2874,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "delete-world")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "delete-world")
     private static native void deleteWorld$(int p0, int p1, int p2);
 
     /**
@@ -2884,7 +2911,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "snapshot")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "snapshot")
     private static native void snapshot$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -2925,7 +2952,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "move-world")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "move-world")
     private static native void moveWorld$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -2971,7 +2998,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "respawn-position-loaded")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "respawn-position-loaded")
     private static native void respawnPositionLoaded$(int p0, int p1, int p2, int p3, double p4, double p5, double p6, float p7, float p8, int p9, int p10);
 
     /**
@@ -3019,7 +3046,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "tick-time")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "tick-time")
     private static native void tickTime$(int p0, int p1, int p2);
 
     /**
@@ -3055,7 +3082,84 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "info-with-uid")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "generators")
+    private static native void generators$(int p0);
+
+    /**
+     * Since 1.34. The generators plugins registered by name (`slots.register_generator`), in
+     * the order they came. Those of a disabled plugin are not in it. A plugin that loads later
+     * can add more: ask in `enable` or later.
+     */
+    public static java.util.List<soulshale.wit.WorldsApi.GeneratorEntry> generators() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            generators$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            int t9 = org.teavm.interop.Address.fromInt(t8).getInt();
+            int t10 = soulshale.internal.Canon.count(org.teavm.interop.Address.fromInt(t8 + 4).getInt());
+            java.util.ArrayList<soulshale.wit.WorldsApi.GeneratorEntry> t11 = new java.util.ArrayList<>(t10);
+            for (int t12 = 0; t12 < t10; t12++) {
+                int t13 = t9 + t12 * 16;
+                int t14 = t13 + 0;
+                String t15 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t14).getInt(), org.teavm.interop.Address.fromInt(t14 + 4).getInt());
+                int t16 = t13 + 8;
+                String t17 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t16).getInt(), org.teavm.interop.Address.fromInt(t16 + 4).getInt());
+                t11.add(new soulshale.wit.WorldsApi.GeneratorEntry(t15, t17));
+            }
+            return t11;
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "last-save")
+    private static native void lastSave$(int p0, int p1, int p2);
+
+    /**
+     * Since 1.34. The time of the last save of the loaded world `world` that is on the disk as a
+     * whole, in milliseconds since the Unix epoch; 0 for none since the world was loaded. What
+     * its chunks and entities were at that time survives a crash of the server.
+     *
+     * It is the time the save took the world, not the one its last file was written. A save
+     * that still runs or failed does not count, nor one that had to leave out a chunk of any
+     * world. The server also saves on its own, as `storage.commit-interval` says, but only
+     * when something changed: an old time does not mean that changes are missing. The players
+     * are saved separately (`PLAYERS_SAVED`).
+     *
+     * `status::NOT_FOUND` for a world that is not loaded.
+     */
+    public static long lastSave(soulshale.wit.CoreTypes.WorldHandle world) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(24, 8);
+            lastSave$(world.index, world.generation, t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 8;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 8;
+            return org.teavm.interop.Address.fromInt(t8).getLong();
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "info-with-uid")
     private static native void infoWithUid$(int p0, int p1, int p2);
 
     /**
@@ -3121,7 +3225,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "create-with-generator-settings")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "create-with-generator-settings")
     private static native void createWithGeneratorSettings$(int p0, int p1, int p2, int p3, int p4, long p5, int p6, int p7, int p8, double p9, double p10, double p11, float p12, int p13, int p14, int p15);
 
     /**
@@ -3179,7 +3283,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "create-with-replaces")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "create-with-replaces")
     private static native void createWithReplaces$(int p0, int p1);
 
     /**
@@ -3272,7 +3376,106 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "open-with-generator-settings")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "create-with-spawn-pitch")
+    private static native void createWithSpawnPitch$(int p0, int p1);
+
+    /**
+     * `create` with fields the server added to `spec` later:
+     *
+     * `spec-generator-settings`:
+     * Since 1.28. The settings of a new world's `generator`, a JSON object; empty or
+     * `{}` for those of its preset.
+     *
+     * With `flat` (also `world_create_flag::FLAT_BASE`) they are Vanilla's
+     * `generator-settings` (Bukkit's `WorldCreator.generatorSettings`): `layers` from
+     * the bottom up (`[{"block": "minecraft:stone", "height": 3}]`, 4064 blocks at
+     * most), and optionally `biome` (else plains), `features`, `lakes` and
+     * `structure_overrides` (structure sets; without it every set of the biome). With
+     * `single_biome_surface` they are `{"biome": "minecraft:desert"}`: the terrain of
+     * `environment` with this biome everywhere. As on Paper, a plugin generator leaves
+     * `structure_overrides` out.
+     *
+     * Any mistake in them is `status::INVALID_ARGUMENT` with the reason before a file
+     * is written: no JSON object or more than 1 MiB, an unknown field, block, biome or
+     * structure set, a wrong type or height, or a generator without settings. The world
+     * keeps them in its `world_gen_settings.dat` as Vanilla does. A world created before
+     * keeps its own; they are not read then.
+     *
+     * `spec-replaces`:
+     * Since 1.32. With `world_create_flag::REPLACE_GENERATOR` the generator the world
+     * has until now, as it is stored: `bukkit:<Plugin>[:<id>]`, `plugin:<name>[:<id>]`,
+     * or `server` for the server's own. Empty: only a generator that is missing, since
+     * no plugin registered it, is replaced.
+     *
+     * `spec-spawn-pitch`:
+     * Since 1.34. The spawn's pitch in degrees with `world_create_flag::SPAWN`: -90 looks
+     * up, 90 down, and what is beyond counts as the nearer of them.
+     */
+    public static soulshale.wit.CoreTypes.WorldHandle createWithSpawnPitch(soulshale.wit.WorldsApi.WorldCreate spec, String specGeneratorSettings, String specReplaces, float specSpawnPitch) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(104, 8);
+            int t2 = t1 + 0;
+            int t3 = t2 + 0;
+            int t4 = soulshale.internal.Canon.string(spec.name);
+            org.teavm.interop.Address.fromInt(t3).putInt(t4);
+            org.teavm.interop.Address.fromInt(t3 + 4).putInt(soulshale.internal.Canon.length);
+            int t5 = t2 + 8;
+            org.teavm.interop.Address.fromInt(t5).putInt(spec.environment);
+            int t6 = t2 + 12;
+            int t7 = soulshale.internal.Canon.string(spec.generator);
+            org.teavm.interop.Address.fromInt(t6).putInt(t7);
+            org.teavm.interop.Address.fromInt(t6 + 4).putInt(soulshale.internal.Canon.length);
+            int t8 = t2 + 24;
+            org.teavm.interop.Address.fromInt(t8).putLong(spec.seed);
+            int t9 = t2 + 32;
+            org.teavm.interop.Address.fromInt(t9).putInt(spec.flags);
+            int t10 = t2 + 36;
+            int t11 = soulshale.internal.Canon.string(spec.dimensionType);
+            org.teavm.interop.Address.fromInt(t10).putInt(t11);
+            org.teavm.interop.Address.fromInt(t10 + 4).putInt(soulshale.internal.Canon.length);
+            int t12 = t2 + 48;
+            int t13 = t12 + 0;
+            org.teavm.interop.Address.fromInt(t13).putDouble(spec.spawn.x);
+            int t14 = t12 + 8;
+            org.teavm.interop.Address.fromInt(t14).putDouble(spec.spawn.y);
+            int t15 = t12 + 16;
+            org.teavm.interop.Address.fromInt(t15).putDouble(spec.spawn.z);
+            int t16 = t2 + 72;
+            org.teavm.interop.Address.fromInt(t16).putFloat(spec.spawnYaw);
+            int t17 = t1 + 80;
+            int t18 = soulshale.internal.Canon.string(specGeneratorSettings);
+            org.teavm.interop.Address.fromInt(t17).putInt(t18);
+            org.teavm.interop.Address.fromInt(t17 + 4).putInt(soulshale.internal.Canon.length);
+            int t19 = t1 + 88;
+            int t20 = soulshale.internal.Canon.string(specReplaces);
+            org.teavm.interop.Address.fromInt(t19).putInt(t20);
+            org.teavm.interop.Address.fromInt(t19 + 4).putInt(soulshale.internal.Canon.length);
+            int t21 = t1 + 96;
+            org.teavm.interop.Address.fromInt(t21).putFloat(specSpawnPitch);
+            int t22 = soulshale.internal.Canon.alloc(16, 4);
+            createWithSpawnPitch$(t1, t22);
+            if (org.teavm.interop.Address.fromInt(t22).getByte() != 0) {
+                int t23 = t22 + 4;
+                int t24 = t23 + 0;
+                int t25 = org.teavm.interop.Address.fromInt(t24).getInt();
+                int t26 = t23 + 4;
+                String t27 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t26).getInt(), org.teavm.interop.Address.fromInt(t26 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t28 = new soulshale.wit.CoreTypes.Error(t25, t27);
+                throw new soulshale.SoulshaleException(t28.code, t28.message);
+            }
+            int t29 = t22 + 4;
+            int t30 = t29 + 0;
+            int t31 = org.teavm.interop.Address.fromInt(t30).getInt();
+            int t32 = t29 + 4;
+            int t33 = org.teavm.interop.Address.fromInt(t32).getInt();
+            return new soulshale.wit.CoreTypes.WorldHandle(t31, t33);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "open-with-generator-settings")
     private static native void openWithGeneratorSettings$(int p0, int p1, int p2, int p3, int p4, long p5, int p6, int p7, int p8, double p9, double p10, double p11, float p12, int p13, int p14, int p15);
 
     /**
@@ -3330,7 +3533,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.33.0", name = "open-with-replaces")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "open-with-replaces")
     private static native void openWithReplaces$(int p0, int p1);
 
     /**
@@ -3418,6 +3621,105 @@ public final class WorldsApi {
             int t31 = t28 + 4;
             int t32 = org.teavm.interop.Address.fromInt(t31).getInt();
             return new soulshale.wit.CoreTypes.WorldHandle(t30, t32);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "open-with-spawn-pitch")
+    private static native void openWithSpawnPitch$(int p0, int p1);
+
+    /**
+     * `open` with fields the server added to `spec` later:
+     *
+     * `spec-generator-settings`:
+     * Since 1.28. The settings of a new world's `generator`, a JSON object; empty or
+     * `{}` for those of its preset.
+     *
+     * With `flat` (also `world_create_flag::FLAT_BASE`) they are Vanilla's
+     * `generator-settings` (Bukkit's `WorldCreator.generatorSettings`): `layers` from
+     * the bottom up (`[{"block": "minecraft:stone", "height": 3}]`, 4064 blocks at
+     * most), and optionally `biome` (else plains), `features`, `lakes` and
+     * `structure_overrides` (structure sets; without it every set of the biome). With
+     * `single_biome_surface` they are `{"biome": "minecraft:desert"}`: the terrain of
+     * `environment` with this biome everywhere. As on Paper, a plugin generator leaves
+     * `structure_overrides` out.
+     *
+     * Any mistake in them is `status::INVALID_ARGUMENT` with the reason before a file
+     * is written: no JSON object or more than 1 MiB, an unknown field, block, biome or
+     * structure set, a wrong type or height, or a generator without settings. The world
+     * keeps them in its `world_gen_settings.dat` as Vanilla does. A world created before
+     * keeps its own; they are not read then.
+     *
+     * `spec-replaces`:
+     * Since 1.32. With `world_create_flag::REPLACE_GENERATOR` the generator the world
+     * has until now, as it is stored: `bukkit:<Plugin>[:<id>]`, `plugin:<name>[:<id>]`,
+     * or `server` for the server's own. Empty: only a generator that is missing, since
+     * no plugin registered it, is replaced.
+     *
+     * `spec-spawn-pitch`:
+     * Since 1.34. The spawn's pitch in degrees with `world_create_flag::SPAWN`: -90 looks
+     * up, 90 down, and what is beyond counts as the nearer of them.
+     */
+    public static soulshale.wit.CoreTypes.WorldHandle openWithSpawnPitch(soulshale.wit.WorldsApi.WorldCreate spec, String specGeneratorSettings, String specReplaces, float specSpawnPitch) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(104, 8);
+            int t2 = t1 + 0;
+            int t3 = t2 + 0;
+            int t4 = soulshale.internal.Canon.string(spec.name);
+            org.teavm.interop.Address.fromInt(t3).putInt(t4);
+            org.teavm.interop.Address.fromInt(t3 + 4).putInt(soulshale.internal.Canon.length);
+            int t5 = t2 + 8;
+            org.teavm.interop.Address.fromInt(t5).putInt(spec.environment);
+            int t6 = t2 + 12;
+            int t7 = soulshale.internal.Canon.string(spec.generator);
+            org.teavm.interop.Address.fromInt(t6).putInt(t7);
+            org.teavm.interop.Address.fromInt(t6 + 4).putInt(soulshale.internal.Canon.length);
+            int t8 = t2 + 24;
+            org.teavm.interop.Address.fromInt(t8).putLong(spec.seed);
+            int t9 = t2 + 32;
+            org.teavm.interop.Address.fromInt(t9).putInt(spec.flags);
+            int t10 = t2 + 36;
+            int t11 = soulshale.internal.Canon.string(spec.dimensionType);
+            org.teavm.interop.Address.fromInt(t10).putInt(t11);
+            org.teavm.interop.Address.fromInt(t10 + 4).putInt(soulshale.internal.Canon.length);
+            int t12 = t2 + 48;
+            int t13 = t12 + 0;
+            org.teavm.interop.Address.fromInt(t13).putDouble(spec.spawn.x);
+            int t14 = t12 + 8;
+            org.teavm.interop.Address.fromInt(t14).putDouble(spec.spawn.y);
+            int t15 = t12 + 16;
+            org.teavm.interop.Address.fromInt(t15).putDouble(spec.spawn.z);
+            int t16 = t2 + 72;
+            org.teavm.interop.Address.fromInt(t16).putFloat(spec.spawnYaw);
+            int t17 = t1 + 80;
+            int t18 = soulshale.internal.Canon.string(specGeneratorSettings);
+            org.teavm.interop.Address.fromInt(t17).putInt(t18);
+            org.teavm.interop.Address.fromInt(t17 + 4).putInt(soulshale.internal.Canon.length);
+            int t19 = t1 + 88;
+            int t20 = soulshale.internal.Canon.string(specReplaces);
+            org.teavm.interop.Address.fromInt(t19).putInt(t20);
+            org.teavm.interop.Address.fromInt(t19 + 4).putInt(soulshale.internal.Canon.length);
+            int t21 = t1 + 96;
+            org.teavm.interop.Address.fromInt(t21).putFloat(specSpawnPitch);
+            int t22 = soulshale.internal.Canon.alloc(16, 4);
+            openWithSpawnPitch$(t1, t22);
+            if (org.teavm.interop.Address.fromInt(t22).getByte() != 0) {
+                int t23 = t22 + 4;
+                int t24 = t23 + 0;
+                int t25 = org.teavm.interop.Address.fromInt(t24).getInt();
+                int t26 = t23 + 4;
+                String t27 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t26).getInt(), org.teavm.interop.Address.fromInt(t26 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t28 = new soulshale.wit.CoreTypes.Error(t25, t27);
+                throw new soulshale.SoulshaleException(t28.code, t28.message);
+            }
+            int t29 = t22 + 4;
+            int t30 = t29 + 0;
+            int t31 = org.teavm.interop.Address.fromInt(t30).getInt();
+            int t32 = t29 + 4;
+            int t33 = org.teavm.interop.Address.fromInt(t32).getInt();
+            return new soulshale.wit.CoreTypes.WorldHandle(t31, t33);
         } finally {
             soulshale.internal.Canon.release(m);
         }

@@ -2039,3 +2039,18 @@ func soulshale:guest/later-fields/player-text-event-unlogged func() -> result<bo
 func soulshale:guest/later-fields/set-player-text-event-unlogged func(value: bool) -> result<_, error>
 func soulshale:guest/later-fields/item-move-event-takes-own func() -> result<bool, error>
 func soulshale:guest/later-fields/set-item-move-event-takes-own func(value: bool) -> result<_, error>
+event ban-change-event
+event report-event
+func soulshale:guest/callbacks/on-ban-change-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-report-event func(callback: u32, user: u64, event: report-event) -> s32
+func soulshale:guest/event-changes/changed-ban-change-event func(event: ban-change-event)
+func soulshale:guest/event-changes/changed-report-event func(event: report-event)
+record soulshale:events/ban-change-event header: event-header, list: u32, add: bool, player: uuid, name: string, reason: string, source: string, expires: s64
+record soulshale:events/report-event header: event-header, kind: u32, number: u64
+func soulshale:commands/api/select func(kind: u32, text: string) -> result<list<uuid>, error>
+func soulshale:server/api/start-lag func(seconds: u32) -> result<u64, error>
+record soulshale:worlds/generator-entry plugin: string, name: string
+func soulshale:worlds/api/generators func() -> result<list<generator-entry>, error>
+func soulshale:worlds/api/last-save func(world: world-handle) -> result<s64, error>
+func soulshale:worlds/api/create-with-spawn-pitch func(spec: world-create, spec-generator-settings: string, spec-replaces: string, spec-spawn-pitch: f32) -> result<world-handle, error>
+func soulshale:worlds/api/open-with-spawn-pitch func(spec: world-create, spec-generator-settings: string, spec-replaces: string, spec-spawn-pitch: f32) -> result<world-handle, error>

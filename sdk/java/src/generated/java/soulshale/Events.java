@@ -2829,6 +2829,26 @@ public final class Events {
         return EventSupport.subscribe(Abi.Event.PLAYERS_SAVED, EventSupport.plain(Packing::changedPlayersSavedEvent, soulshale.wit.GuestEventChanges::changedPlayersSavedEvent, handler), priority, flags);
     }
 
+    /** Subscribes {@code handler} to {@code event::BAN_CHANGE} at the normal priority. */
+    public static long onBanChange(Handler<soulshale.wit.EventsApi.BanChangeEvent> handler) {
+        return onBanChange(handler, Abi.Priority.NORMAL, 0);
+    }
+
+    /** Subscribes {@code handler} to {@code event::BAN_CHANGE} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
+    public static long onBanChange(Handler<soulshale.wit.EventsApi.BanChangeEvent> handler, int priority, int flags) {
+        return EventSupport.subscribe(Abi.Event.BAN_CHANGE, EventSupport.packed(Packing::unpackBanChangeEvent, Packing::changedBanChangeEvent, soulshale.wit.GuestEventChanges::changedBanChangeEvent, handler), priority, flags);
+    }
+
+    /** Subscribes {@code handler} to {@code event::REPORT_FINISH} at the normal priority. */
+    public static long onReportFinish(Handler<soulshale.wit.EventsApi.ReportEvent> handler) {
+        return onReportFinish(handler, Abi.Priority.NORMAL, 0);
+    }
+
+    /** Subscribes {@code handler} to {@code event::REPORT_FINISH} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
+    public static long onReportFinish(Handler<soulshale.wit.EventsApi.ReportEvent> handler, int priority, int flags) {
+        return EventSupport.subscribe(Abi.Event.REPORT_FINISH, EventSupport.plain(Packing::changedReportEvent, soulshale.wit.GuestEventChanges::changedReportEvent, handler), priority, flags);
+    }
+
     /** Subscribes {@code handler} to {@code event::RESOURCES_RELOADED} at the normal priority. */
     public static long onResourcesReloaded(Handler<soulshale.wit.EventsApi.ReloadEvent> handler) {
         return onResourcesReloaded(handler, Abi.Priority.NORMAL, 0);

@@ -1297,8 +1297,9 @@ public final class PlayersApi {
      * writes of it: uncompressed NBT with a named root compound. For an online player it
      * is the last save, not the live state. That save may still be on its way to the file,
      * so a server killed now can start with the one before: `data_on_disk` tells (since
-     * 1.29). `status::NOT_FOUND` when the player has none. Reads the file on the calling
-     * thread.
+     * 1.29). `status::NOT_FOUND` only when the player has none: data that is there and
+     * cannot be read (damaged, without a readable `.dat_old`) is `status::ERROR`. Reads the
+     * file on the calling thread.
      */
     public static byte[] savedData(soulshale.wit.CoreTypes.Uuid player) {
         long m = soulshale.internal.Canon.mark();
@@ -2039,7 +2040,7 @@ public final class PlayersApi {
     /**
      * Since 1.5. When a player played, online or offline (from its saved data, read on
      * the calling thread); `status::NOT_FOUND` for an offline player without saved data
-     * (one that never played).
+     * (one that never played), `status::ERROR` when it is there and cannot be read.
      */
     public static soulshale.wit.PlayersApi.PlayTimesRecord playTimes(soulshale.wit.CoreTypes.Uuid player) {
         long m = soulshale.internal.Canon.mark();
@@ -2383,7 +2384,8 @@ public final class PlayersApi {
      * position is corrected to it by the movement check. Nor is it told of the game mode;
      * the other changes it learns as the server's ticks send them. Nothing changes for a
      * player without saved data. Reads the file on the
-     * calling thread. `status::NOT_FOUND` for a player not in this world.
+     * calling thread. `status::NOT_FOUND` for a player not in this world,
+     * `status::ERROR` for saved data that cannot be read: nothing changes then.
      */
     public static void loadData(soulshale.wit.CoreTypes.Uuid player) {
         long m = soulshale.internal.Canon.mark();

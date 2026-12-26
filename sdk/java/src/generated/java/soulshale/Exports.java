@@ -9561,6 +9561,47 @@ final class Exports {
         }
     }
 
+    @org.teavm.interop.Export(name = "soulshale:guest/callbacks#on-ban-change-event")
+    public static int callbacks$onBanChangeEvent(int p0, long p1, int p2, int p3) {
+        soulshale.internal.Canon.enter();
+        try {
+            int t1 = p0;
+            long t2 = p1;
+            byte[] t3 = soulshale.internal.Canon.liftBytes(p2, p3);
+            int t5;
+            t5 = soulshale.EventSupport.runPacked(t1, t3);
+            return t5;
+        } finally {
+            soulshale.internal.Canon.exit();
+        }
+    }
+
+    @org.teavm.interop.Export(name = "soulshale:guest/callbacks#on-report-event")
+    public static int callbacks$onReportEvent(int p0, long p1, int p2, int p3, int p4, long p5) {
+        soulshale.internal.Canon.enter();
+        try {
+            int t1 = p0;
+            long t2 = p1;
+            int t3 = p2;
+            int t4 = p3;
+            soulshale.wit.CoreTypes.EventHeader t5 = new soulshale.wit.CoreTypes.EventHeader(t3, t4);
+            int t6 = p4;
+            long t7 = p5;
+            soulshale.wit.EventsApi.ReportEvent t8 = new soulshale.wit.EventsApi.ReportEvent(t5, t6, t7);
+            int t9 = p2;
+            int t10 = p3;
+            soulshale.wit.CoreTypes.EventHeader t11 = new soulshale.wit.CoreTypes.EventHeader(t9, t10);
+            int t12 = p4;
+            long t13 = p5;
+            soulshale.wit.EventsApi.ReportEvent t14 = new soulshale.wit.EventsApi.ReportEvent(t11, t12, t13);
+            int t16;
+            t16 = soulshale.EventSupport.runPlain(t1, t8, t14);
+            return t16;
+        } finally {
+            soulshale.internal.Canon.exit();
+        }
+    }
+
     @org.teavm.interop.Export(name = "soulshale:guest/lifecycle#info")
     public static int lifecycle$info() {
         soulshale.internal.Canon.enter();

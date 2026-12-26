@@ -176,3 +176,6 @@ later: WorldCreate.replaces
 # Neither gives power: a dropper keeps no second item, and a plugin can already cancel a message
 # and send its text itself, which the log does not show either.
 later: ItemMoveEvent.takes_own PlayerTextEvent.unlogged
+soulshale.commands: select
+soulshale.worlds: generators last_save
+later: WorldCreate.spawn_pitch

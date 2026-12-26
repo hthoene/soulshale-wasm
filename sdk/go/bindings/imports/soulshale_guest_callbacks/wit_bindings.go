@@ -7,13 +7,13 @@
 //     soulshale:audio@2.0.0
 //     soulshale:backups@2.0.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:events@2.102.0
+//     soulshale:events@2.103.0
 //     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.17.0
 //     soulshale:players@2.36.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.17.0
+//     soulshale:commands@2.19.0
 //     soulshale:data@2.13.0
 //     soulshale:entities@2.38.0
 //     soulshale:fakeplayers@2.1.0
@@ -23,8 +23,8 @@
 //     soulshale:slots@2.19.0
 //     soulshale:lifecycle@2.3.0
 //     soulshale:scoreboard@2.1.0
-//     soulshale:server@2.20.0
-//     soulshale:worlds@2.33.0
+//     soulshale:server@2.21.0
+//     soulshale:worlds@2.34.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.16.0
 //     soulshale:menu-targets@2.2.0
@@ -71,6 +71,7 @@ type AnvilPrepareEvent = soulshale_events_api.AnvilPrepareEvent
 type ArmSwingEvent = soulshale_events_api.ArmSwingEvent
 type AttributeChangeEvent = soulshale_events_api.AttributeChangeEvent
 type BackupEvent = soulshale_events_api.BackupEvent
+type BanChangeEvent = soulshale_events_api.BanChangeEvent
 type BeaconApplyEvent = soulshale_events_api.BeaconApplyEvent
 type BeaconEffectEvent = soulshale_events_api.BeaconEffectEvent
 type BellResonateEvent = soulshale_events_api.BellResonateEvent
@@ -221,6 +222,7 @@ type RecipeDiscoverEvent = soulshale_events_api.RecipeDiscoverEvent
 type RedstoneEvent = soulshale_events_api.RedstoneEvent
 type RegainHealthEvent = soulshale_events_api.RegainHealthEvent
 type ReloadEvent = soulshale_events_api.ReloadEvent
+type ReportEvent = soulshale_events_api.ReportEvent
 type ResourcePackEvent = soulshale_events_api.ResourcePackEvent
 type RespawnLocationEvent = soulshale_events_api.RespawnLocationEvent
 type RestartEvent = soulshale_events_api.RestartEvent
