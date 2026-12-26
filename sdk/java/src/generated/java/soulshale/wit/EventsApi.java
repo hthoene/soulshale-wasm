@@ -2202,7 +2202,8 @@ public final class EventsApi {
          */
         public soulshale.wit.CoreTypes.Uuid root;
         /**
-         * Position after the tick's packets (the `to` of `PlayerMove`).
+         * Position after the tick's packets (the `to` of `PlayerMove`), or the one before
+         * a command or plugin teleported its vehicle, when that came earlier.
          */
         public soulshale.wit.CoreTypes.Vec3 from;
         /**

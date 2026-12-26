@@ -1,13 +1,14 @@
 //! The fake host's side of worlds' generators and last save, selections, answers of permission
-//! nodes, lag measurements and the events of bans and finished reports.
+//! nodes, lag measurements, the worlds of a backup and the events of bans and finished reports.
 
+use soulshale_abi::backups::Backups;
 use soulshale_abi::commands::{permission, permission_flag};
 use soulshale_abi::events::{BanChangeEvent, ReportEvent, event};
 use soulshale_abi::server::{Server, access_list, report_kind};
 use soulshale_abi::worlds::{GeneratorEntry, WorldCreate};
 use soulshale_abi::{
-    Ctx, EventHeader, In, Items, ItemsMut, ListSink, PluginId, Status, Str, Uuid, WorldHandle,
-    status,
+    Bool, Ctx, EventHeader, In, Items, ItemsMut, ListSink, PluginId, Status, Str, Uuid,
+    WorldHandle, status,
 };
 
 use super::{fake, fire, host, text};
@@ -95,6 +96,34 @@ unsafe extern "C" fn start_lag(_plugin: PluginId, seconds: u32, out: *mut u64) -
 pub static SERVER: Server = Server {
     start_lag,
     ..fake::f_server::TABLE
+};
+
+/// Each plugin has one backup open: the one with its own number.
+unsafe extern "C" fn open_backup(plugin: PluginId, _id: Str, out: *mut u64) -> Status {
+    // SAFETY: the caller's place.
+    unsafe { *out = u64::from(plugin) };
+    status::OK
+}
+
+/// A backup holds the overworld only.
+unsafe extern "C" fn has_world(
+    plugin: PluginId,
+    backup: u64,
+    dimension: Str,
+    out: *mut Bool,
+) -> Status {
+    if backup != u64::from(plugin) {
+        return status::NOT_FOUND;
+    }
+    // SAFETY: the caller's place.
+    unsafe { *out = Bool::from(text(dimension) == "minecraft:overworld") };
+    status::OK
+}
+
+pub static BACKUPS: Backups = Backups {
+    open: open_backup,
+    has_world,
+    ..fake::f_backups::TABLE
 };
 
 fn header<E>(kind: u32) -> EventHeader {

@@ -282,6 +282,10 @@ unsafe extern "C" fn root_interface(
             core::ptr::from_ref(&WORLDS).cast(),
             fake::f_worlds::TABLE.minor,
         ),
+        "soulshale.backups" => (
+            core::ptr::from_ref(&recent::BACKUPS).cast(),
+            fake::f_backups::TABLE.minor,
+        ),
         "soulshale.server" => (
             core::ptr::from_ref(&recent::SERVER).cast(),
             fake::f_server::TABLE.minor,

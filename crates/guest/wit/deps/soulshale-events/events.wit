@@ -1310,7 +1310,8 @@ interface api {
         /// The lowest vehicle below it, the one that moves by itself: `vehicle`, unless that
         /// rides something too (`Uuid::NIL` as above).
         root: uuid,
-        /// Position after the tick's packets (the `to` of `PlayerMove`).
+        /// Position after the tick's packets (the `to` of `PlayerMove`), or the one before
+        /// a command or plugin teleported its vehicle, when that came earlier.
         %from: vec3,
         /// Position after the entities ticked.
         to: vec3,

@@ -366,8 +366,8 @@ fn console(load: &mut Load<Hostile>) -> Result<()> {
     }))
 }
 
-/// Asks for generators, saves, permission nodes and whom a text selects, measures lag, opens a
-/// world and listens to bans and finished reports.
+/// Asks for generators, saves, permission nodes, whom a text selects and the worlds of a backup,
+/// measures lag, opens a world and listens to bans and finished reports.
 fn recent(load: &mut Load<Hostile>) -> Result<()> {
     use soulshale_plugin::abi::commands::permission_flag::KNOWN;
     let world = WorldHandle {
@@ -386,6 +386,12 @@ fn recent(load: &mut Load<Hostile>) -> Result<()> {
     report(&format!("lag {:?}", lag.map_err(|e| e.status())));
     let lands = soulshale_plugin::NewWorld::new("lands").spawn_pitch(-30.0);
     report(&format!("world {}", status(lands.create())));
+    let backup = raw::backups::open("newest").unwrap_or_default();
+    let holds = |backup, world| raw::backups::has_world(backup, world).map_err(|e| e.status());
+    let overworld = holds(backup, "minecraft:overworld");
+    let nether = holds(backup, "minecraft:the_nether");
+    let foreign = holds(backup + 1, "minecraft:overworld");
+    report(&format!("backup {overworld:?} {nether:?} {foreign:?}"));
     load.on::<event::BanChange>().handle(|_, _, e| {
         let (add, name, reason) = (e.add(), e.name(), e.reason());
         let (source, expires) = (e.source(), e.expires());
