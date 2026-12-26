@@ -30,7 +30,7 @@ global using BedrockApi = global::PluginWorld.wit.Imports.soulshale.bedrock.v2_0
 global using LootApi = global::PluginWorld.wit.Imports.soulshale.loot.v2_0_0.IApiImports;
 global using RaidsApi = global::PluginWorld.wit.Imports.soulshale.raids.v2_0_0.IApiImports;
 global using MapsApi = global::PluginWorld.wit.Imports.soulshale.maps.v2_0_0.IApiImports;
-global using WorldgenApi = global::PluginWorld.wit.Imports.soulshale.worldgen.v2_2_0.IApiImports;
+global using WorldgenApi = global::PluginWorld.wit.Imports.soulshale.worldgen.v2_3_0.IApiImports;
 global using ClientApi = global::PluginWorld.wit.Imports.soulshale.client.v2_2_0.IApiImports;
 global using StructuresApi = global::PluginWorld.wit.Imports.soulshale.structures.v2_1_0.IApiImports;
 global using TrimApi = global::PluginWorld.wit.Imports.soulshale.trim.v2_2_0.IApiImports;
@@ -902,6 +902,8 @@ namespace Soulshale.Abi
         public const uint MaxCopy = 400;
         /// <summary><c>area_limits::MAX_COPY_BLOCK_ENTITIES</c></summary>
         public const uint MaxCopyBlockEntities = 4096;
+        /// <summary><c>area_limits::MAX_STARTS</c></summary>
+        public const uint MaxStarts = 64;
     }
 
     /// <summary>The constants <c>area_status::…</c> of the plugin ABI.</summary>
@@ -913,6 +915,8 @@ namespace Soulshale.Abi
         public const int WorldUnsupported = 16;
         /// <summary><c>area_status::UNKNOWN_KEY</c></summary>
         public const int UnknownKey = 17;
+        /// <summary><c>area_status::CANNOT_START</c></summary>
+        public const int CannotStart = 18;
     }
 
     /// <summary>The constants <c>area_update::…</c> of the plugin ABI.</summary>
@@ -5204,6 +5208,13 @@ namespace Soulshale.Abi
     {
         /// <summary><c>store_flag::SAVE</c></summary>
         public const uint Save = 1;
+    }
+
+    /// <summary>The constants <c>structure_plan_flag::…</c> of the plugin ABI.</summary>
+    public static class StructurePlanFlag
+    {
+        /// <summary><c>structure_plan_flag::SETTLES</c></summary>
+        public const uint Settles = 1;
     }
 
     /// <summary>The constants <c>subscribe_flag::…</c> of the plugin ABI.</summary>

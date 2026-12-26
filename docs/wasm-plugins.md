@@ -86,7 +86,7 @@ plugin:
 | `server.jobs` | Starting or refusing backups and chunk pregeneration |
 | `services.provide` | Answering as the economy, the groups or the protection other plugins ask |
 | `worlds.manage` | Creating, loading, unloading, copying and renaming worlds |
-| `worldgen.areas` | Generating chunks apart from a world and copying loaded ones to try features on them. One call can take up to a second, and the chunks lie in the server's memory |
+| `worldgen.areas` | Generating chunks apart from a world and copying loaded ones to try features and structures on them. One call can take up to a second, and the chunks lie in the server's memory |
 | `worlds.delete` | Deleting worlds with everything in them, for good |
 | `trim.manage` | Removing chunks from a world and putting them back |
 | `trim.delete` | Removing chosen chunks from a world whatever they hold, also what players built. The plugin can put them back with `trim.manage` until their backup is deleted |

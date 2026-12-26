@@ -33,7 +33,7 @@
 //     soulshale:loot@2.0.0
 //     soulshale:raids@2.0.0
 //     soulshale:maps@2.0.0
-//     soulshale:worldgen@2.2.0
+//     soulshale:worldgen@2.3.0
 //     soulshale:structures@2.1.0
 //     soulshale:trim@2.2.0
 //     soulshale:translations@2.2.0
@@ -99,6 +99,20 @@ type AreaSpec struct {
 	Seed int64
 }
 
+// Since 1.3. How a structure is placed on an area (`area_structure`).
+type AreaStructureRecord struct {
+	// `area_feature_flag::DISCARD` or 0.
+	Flags uint32
+	// The seed of its random.
+	Seed int64
+	// Blocks the pieces are moved up (negative: down).
+	OffsetY int32
+	// As `AreaFeature::block_entities_out`.
+	BlockEntitiesOut uint32
+	// As `AreaFeature::entities_out`.
+	EntitiesOut uint32
+}
+
 // Since 1.1. Something a chunk of an area leaves to the live world (`area_updates`).
 type AreaUpdate struct {
 	// One of `area_update`.
@@ -107,7 +121,33 @@ type AreaUpdate struct {
 	Pos soulshale_core_types.BlockPos
 }
 
-//go:wasmimport soulshale:worldgen/api@2.2.0 area-open
+// Since 1.3. A structure laid out (`structure_start`).
+type StructurePlan struct {
+	// Bits of `structure_plan_flag`.
+	Flags uint32
+	// The start's handle, for `area_structure` or `structure_release`.
+	Start uint64
+	// The number of its pieces.
+	Pieces uint32
+	// The lowest block of the box around them.
+	Min soulshale_core_types.BlockPos
+	// The highest block of that box.
+	Max soulshale_core_types.BlockPos
+}
+
+// Since 1.3. A structure to lay out (`structure_start`).
+type StructureSpec struct {
+	// 0.
+	Flags uint32
+	// The structure's key (`minecraft:worldgen/structure`).
+	Structure string
+	// The X of the chunk it starts in.
+	X int32
+	// The Z of that chunk.
+	Z int32
+}
+
+//go:wasmimport soulshale:worldgen/api@2.3.0 area-open
 func wasm_import_area_open(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 int32, arg6 int32, arg7 int64, arg8 uintptr)
 
 func AreaOpen(world soulshale_core_types.WorldHandle, spec AreaSpec) witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -133,7 +173,7 @@ func AreaOpen(world soulshale_core_types.WorldHandle, spec AreaSpec) witTypes.Re
 
 }
 
-//go:wasmimport soulshale:worldgen/api@2.2.0 area-generate
+//go:wasmimport soulshale:worldgen/api@2.3.0 area-generate
 func wasm_import_area_generate(arg0 int64, arg1 int32, arg2 uintptr)
 
 func AreaGenerate(area uint64, maxMs uint32) witTypes.Result[AreaProgress, soulshale_core_types.Error] {
@@ -159,7 +199,7 @@ func AreaGenerate(area uint64, maxMs uint32) witTypes.Result[AreaProgress, souls
 
 }
 
-//go:wasmimport soulshale:worldgen/api@2.2.0 area-read
+//go:wasmimport soulshale:worldgen/api@2.3.0 area-read
 func wasm_import_area_read(arg0 int64, arg1 int32, arg2 int32, arg3 int32, arg4 uintptr, arg5 uint32, arg6 int32, arg7 uintptr, arg8 uint32, arg9 int32, arg10 uintptr)
 
 func AreaRead(area uint64, data soulshale_chunks_api.ChunkData) witTypes.Result[soulshale_chunks_api.ChunkData, soulshale_core_types.Error] {
@@ -220,7 +260,7 @@ func AreaRead(area uint64, data soulshale_chunks_api.ChunkData) witTypes.Result[
 
 }
 
-//go:wasmimport soulshale:worldgen/api@2.2.0 area-updates
+//go:wasmimport soulshale:worldgen/api@2.3.0 area-updates
 func wasm_import_area_updates(arg0 int64, arg1 int32, arg2 int32, arg3 uintptr)
 
 func AreaUpdates(area uint64, x int32, z int32) witTypes.Result[[]AreaUpdate, soulshale_core_types.Error] {
@@ -252,7 +292,7 @@ func AreaUpdates(area uint64, x int32, z int32) witTypes.Result[[]AreaUpdate, so
 
 }
 
-//go:wasmimport soulshale:worldgen/api@2.2.0 area-entities
+//go:wasmimport soulshale:worldgen/api@2.3.0 area-entities
 func wasm_import_area_entities(arg0 int64, arg1 int32, arg2 int32, arg3 uintptr)
 
 func AreaEntities(area uint64, x int32, z int32) witTypes.Result[[]uint8, soulshale_core_types.Error] {
@@ -279,7 +319,7 @@ func AreaEntities(area uint64, x int32, z int32) witTypes.Result[[]uint8, soulsh
 
 }
 
-//go:wasmimport soulshale:worldgen/api@2.2.0 area-release
+//go:wasmimport soulshale:worldgen/api@2.3.0 area-release
 func wasm_import_area_release(arg0 int64, arg1 uintptr)
 
 func AreaRelease(area uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -305,7 +345,7 @@ func AreaRelease(area uint64) witTypes.Result[witTypes.Unit, soulshale_core_type
 
 }
 
-//go:wasmimport soulshale:worldgen/api@2.2.0 area-copy
+//go:wasmimport soulshale:worldgen/api@2.3.0 area-copy
 func wasm_import_area_copy(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 int32, arg6 int32, arg7 int64, arg8 uintptr)
 
 func AreaCopy(world soulshale_core_types.WorldHandle, spec AreaSpec) witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -331,7 +371,7 @@ func AreaCopy(world soulshale_core_types.WorldHandle, spec AreaSpec) witTypes.Re
 
 }
 
-//go:wasmimport soulshale:worldgen/api@2.2.0 area-feature
+//go:wasmimport soulshale:worldgen/api@2.3.0 area-feature
 func wasm_import_area_feature(arg0 int64, arg1 int32, arg2 uintptr, arg3 uint32, arg4 int32, arg5 int32, arg6 int32, arg7 int64, arg8 int32, arg9 int32, arg10 uintptr)
 
 func AreaFeature(area uint64, spec AreaFeatureRecord) witTypes.Result[[]soulshale_worlds_api.FeatureBlock, soulshale_core_types.Error] {
@@ -362,5 +402,91 @@ func AreaFeature(area uint64, spec AreaFeatureRecord) witTypes.Result[[]soulshal
 	}
 	result1 := result0
 	return result1
+
+}
+
+//go:wasmimport soulshale:worldgen/api@2.3.0 structure-start
+func wasm_import_structure_start(arg0 int32, arg1 int32, arg2 int32, arg3 uintptr, arg4 uint32, arg5 int32, arg6 int32, arg7 uintptr)
+
+func StructureStart(world soulshale_core_types.WorldHandle, spec StructureSpec) witTypes.Result[StructurePlan, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, 56, 8))
+	utf8 := unsafe.Pointer(unsafe.StringData((spec).Structure))
+	pinner.Pin(utf8)
+	wasm_import_structure_start(int32((world).Index), int32((world).Generation), int32((spec).Flags), uintptr(utf8), uint32(len((spec).Structure)), (spec).X, (spec).Z, returnArea)
+	var result witTypes.Result[StructurePlan, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+
+		result = witTypes.Ok[StructurePlan, soulshale_core_types.Error](StructurePlan{Flags: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 8))), Start: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(returnArea), 16))), Pieces: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 24))), Min: soulshale_core_types.BlockPos{X: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 28)), Y: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 32)), Z: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 36))}, Max: soulshale_core_types.BlockPos{X: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 40)), Y: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 44)), Z: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 48))}})
+	case 1:
+		value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (8 + 1*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (8 + 2*4))))
+
+		result = witTypes.Err[StructurePlan, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 8)), Message: value})
+	default:
+		panic("unreachable")
+	}
+	result0 := result
+	return result0
+
+}
+
+//go:wasmimport soulshale:worldgen/api@2.3.0 area-structure
+func wasm_import_area_structure(arg0 int64, arg1 int64, arg2 int32, arg3 int64, arg4 int32, arg5 int32, arg6 int32, arg7 uintptr)
+
+func AreaStructure(area uint64, start uint64, spec AreaStructureRecord) witTypes.Result[[]soulshale_worlds_api.FeatureBlock, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	wasm_import_area_structure(int64(area), int64(start), int32((spec).Flags), (spec).Seed, (spec).OffsetY, int32((spec).BlockEntitiesOut), int32((spec).EntitiesOut), returnArea)
+	var result0 witTypes.Result[[]soulshale_worlds_api.FeatureBlock, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+		result := make([]soulshale_worlds_api.FeatureBlock, 0, *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4))))
+		for index := 0; index < int(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))); index++ {
+			base := unsafe.Add(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 4)))), index*16)
+
+			result = append(result, soulshale_worlds_api.FeatureBlock{Pos: soulshale_core_types.BlockPos{X: *(*int32)(unsafe.Add(unsafe.Pointer(base), 0)), Y: *(*int32)(unsafe.Add(unsafe.Pointer(base), 4)), Z: *(*int32)(unsafe.Add(unsafe.Pointer(base), 8))}, State: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), 12)))})
+		}
+
+		result0 = witTypes.Ok[[]soulshale_worlds_api.FeatureBlock, soulshale_core_types.Error](result)
+	case 1:
+		value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result0 = witTypes.Err[[]soulshale_worlds_api.FeatureBlock, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value})
+	default:
+		panic("unreachable")
+	}
+	result1 := result0
+	return result1
+
+}
+
+//go:wasmimport soulshale:worldgen/api@2.3.0 structure-release
+func wasm_import_structure_release(arg0 int64, arg1 uintptr)
+
+func StructureRelease(start uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	wasm_import_structure_release(int64(start), returnArea)
+	var result witTypes.Result[witTypes.Unit, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+
+		result = witTypes.Ok[witTypes.Unit, soulshale_core_types.Error](witTypes.Unit{})
+	case 1:
+		value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result = witTypes.Err[witTypes.Unit, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value})
+	default:
+		panic("unreachable")
+	}
+	result0 := result
+	return result0
 
 }

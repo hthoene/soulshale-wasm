@@ -13,16 +13,18 @@ package soulshale.wit;
  * is unloaded, its areas are gone before its generator is.
  *
  * Since 1.2 an area can also be a copy of loaded chunks (`area_copy`), and features can be
- * planned on either kind (`area_feature`).
+ * planned on either kind (`area_feature`); since 1.3 structures too (`structure_start`,
+ * `area_structure`).
  *
- * The answers of the `area_` functions mean the same in each of them, so that a plugin can
+ * The answers of the functions for areas and structure starts mean the same in each of them, so that a plugin can
  * tell people what to do:
  *
  * - `status::UNSUPPORTED`: the server is too old for the function. Nothing else.
  * - `area_status::WORLD_UNSUPPORTED`: the server has the function, but not for this
  *   world.
- * - `status::NOT_FOUND`: the world or the area is not there (any more).
+ * - `status::NOT_FOUND`: the world, the area or the start is not there (any more).
  * - `area_status::UNKNOWN_KEY`: the world is there, the data packs have no such key.
+ * - `area_status::CANNOT_START`: a structure cannot start in the chunk; another may do.
  * - `status::LIMIT`: too much for one call; it never succeeds as it is.
  * - `area_status::BUSY`: too much together with what is open or working now; try later.
  * - `status::NOT_LOADED`: chunks or contents the call needs are missing: those of the world
@@ -40,6 +42,8 @@ package soulshale.wit;
  * - `area_status::BUSY = 13`
  * - `area_status::WORLD_UNSUPPORTED = 16`
  * - `area_status::UNKNOWN_KEY = 17`
+ * - `area_status::CANNOT_START = 18`
+ * - `structure_plan_flag::SETTLES = 1`
  * - `area_limits::MAX_SIDE = 32`
  * - `area_limits::MAX_OPEN = 64`
  * - `area_limits::MAX_CHUNKS = 2048`
@@ -48,6 +52,7 @@ package soulshale.wit;
  * - `area_limits::MAX_MILLIS = 1000`
  * - `area_limits::MAX_COPY = 400`
  * - `area_limits::MAX_COPY_BLOCK_ENTITIES = 4096`
+ * - `area_limits::MAX_STARTS = 64`
  * - `area_update::MARK = 0`
  * - `area_update::BLOCK_TICK = 1`
  * - `area_update::FLUID_TICK = 2`
@@ -191,6 +196,55 @@ public final class WorldgenApi {
     }
 
     /**
+     * Since 1.3. How a structure is placed on an area (`area_structure`).
+     */
+    public static final class AreaStructureRecord {
+        /**
+         * `area_feature_flag::DISCARD` or 0.
+         */
+        public int flags;
+        /**
+         * The seed of its random.
+         */
+        public long seed;
+        /**
+         * Blocks the pieces are moved up (negative: down).
+         */
+        public int offsetY;
+        /**
+         * As `AreaFeature::block_entities_out`.
+         */
+        public int blockEntitiesOut;
+        /**
+         * As `AreaFeature::entities_out`.
+         */
+        public int entitiesOut;
+
+        /** A record of zero values. */
+        public AreaStructureRecord() {
+        }
+
+        /** A record of these values. */
+        public AreaStructureRecord(int flags, long seed, int offsetY, int blockEntitiesOut, int entitiesOut) {
+            this.flags = flags;
+            this.seed = seed;
+            this.offsetY = offsetY;
+            this.blockEntitiesOut = blockEntitiesOut;
+            this.entitiesOut = entitiesOut;
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof AreaStructureRecord o && flags == o.flags && seed == o.seed && offsetY == o.offsetY && blockEntitiesOut == o.blockEntitiesOut && entitiesOut == o.entitiesOut;
+        }
+
+        @Override
+        public int hashCode() {
+            return java.util.Objects.hash(flags, seed, offsetY, blockEntitiesOut, entitiesOut);
+        }
+    }
+
+    /**
      * Since 1.1. Something a chunk of an area leaves to the live world (`area_updates`).
      */
     public static final class AreaUpdate {
@@ -214,7 +268,80 @@ public final class WorldgenApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worldgen/api@2.2.0", name = "area-open")
+    /**
+     * Since 1.3. A structure laid out (`structure_start`).
+     */
+    public static final class StructurePlan {
+        /**
+         * Bits of `structure_plan_flag`.
+         */
+        public int flags;
+        /**
+         * The start's handle, for `area_structure` or `structure_release`.
+         */
+        public long start;
+        /**
+         * The number of its pieces.
+         */
+        public int pieces;
+        /**
+         * The lowest block of the box around them.
+         */
+        public soulshale.wit.CoreTypes.BlockPos min;
+        /**
+         * The highest block of that box.
+         */
+        public soulshale.wit.CoreTypes.BlockPos max;
+
+        /** A record of zero values. */
+        public StructurePlan() {
+        }
+
+        /** A record of these values. */
+        public StructurePlan(int flags, long start, int pieces, soulshale.wit.CoreTypes.BlockPos min, soulshale.wit.CoreTypes.BlockPos max) {
+            this.flags = flags;
+            this.start = start;
+            this.pieces = pieces;
+            this.min = min;
+            this.max = max;
+        }
+    }
+
+    /**
+     * Since 1.3. A structure to lay out (`structure_start`).
+     */
+    public static final class StructureSpec {
+        /**
+         * 0.
+         */
+        public int flags;
+        /**
+         * The structure's key (`minecraft:worldgen/structure`).
+         */
+        public String structure;
+        /**
+         * The X of the chunk it starts in.
+         */
+        public int x;
+        /**
+         * The Z of that chunk.
+         */
+        public int z;
+
+        /** A record of zero values. */
+        public StructureSpec() {
+        }
+
+        /** A record of these values. */
+        public StructureSpec(int flags, String structure, int x, int z) {
+            this.flags = flags;
+            this.structure = structure;
+            this.x = x;
+            this.z = z;
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:worldgen/api@2.3.0", name = "area-open")
     private static native void areaOpen$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, long p7, int p8);
 
     /**
@@ -248,7 +375,7 @@ public final class WorldgenApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worldgen/api@2.2.0", name = "area-generate")
+    @org.teavm.interop.Import(module = "soulshale:worldgen/api@2.3.0", name = "area-generate")
     private static native void areaGenerate$(long p0, int p1, int p2);
 
     /**
@@ -296,7 +423,7 @@ public final class WorldgenApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worldgen/api@2.2.0", name = "area-read")
+    @org.teavm.interop.Import(module = "soulshale:worldgen/api@2.3.0", name = "area-read")
     private static native void areaRead$(long p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10);
 
     /**
@@ -432,7 +559,7 @@ public final class WorldgenApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worldgen/api@2.2.0", name = "area-updates")
+    @org.teavm.interop.Import(module = "soulshale:worldgen/api@2.3.0", name = "area-updates")
     private static native void areaUpdates$(long p0, int p1, int p2, int p3);
 
     /**
@@ -479,7 +606,7 @@ public final class WorldgenApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worldgen/api@2.2.0", name = "area-entities")
+    @org.teavm.interop.Import(module = "soulshale:worldgen/api@2.3.0", name = "area-entities")
     private static native void areaEntities$(long p0, int p1, int p2, int p3);
 
     /**
@@ -510,7 +637,7 @@ public final class WorldgenApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worldgen/api@2.2.0", name = "area-release")
+    @org.teavm.interop.Import(module = "soulshale:worldgen/api@2.3.0", name = "area-release")
     private static native void areaRelease$(long p0, int p1);
 
     /**
@@ -536,7 +663,7 @@ public final class WorldgenApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worldgen/api@2.2.0", name = "area-copy")
+    @org.teavm.interop.Import(module = "soulshale:worldgen/api@2.3.0", name = "area-copy")
     private static native void areaCopy$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, long p7, int p8);
 
     /**
@@ -575,7 +702,7 @@ public final class WorldgenApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worldgen/api@2.2.0", name = "area-feature")
+    @org.teavm.interop.Import(module = "soulshale:worldgen/api@2.3.0", name = "area-feature")
     private static native void areaFeature$(long p0, int p1, int p2, int p3, int p4, int p5, int p6, long p7, int p8, int p9, int p10);
 
     /**
@@ -634,6 +761,171 @@ public final class WorldgenApi {
                 t13.add(new soulshale.wit.WorldsApi.FeatureBlock(t23, t25));
             }
             return t13;
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:worldgen/api@2.3.0", name = "structure-start")
+    private static native void structureStart$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7);
+
+    /**
+     * Since 1.3. Lays out any structure of the data packs with the generator of `world`, as
+     * `/place structure` does in the chunk (`spec.x`, `spec.z`) and in every biome, and gives
+     * its box and a start for `area_structure`. Thread-safe; the world is not touched, no
+     * event fires, and `/locate` will not find it.
+     *
+     * It cannot be broken off: a village or a trial chamber takes a few milliseconds, the
+     * first use of a world's generator and very large ones of data packs longer. Call it on a
+     * thread of the plugin or in a background task, never in a tick.
+     *
+     * A start belongs to the plugin and the world and holds the structure's pieces in memory
+     * until it is placed or released, and at the latest until the plugin's `disable` or the
+     * world's unloading.
+     *
+     * `area_status::UNKNOWN_KEY` for a structure the data packs do not have,
+     * `area_status::CANNOT_START` when it cannot start in this chunk (an end city without
+     * land, a fossil without room): try another one. `area_status::WORLD_UNSUPPORTED` in a
+     * world without a built-in generator (debug worlds, plugins' generators without built-in
+     * parts) and where the built-in parts ask a plugin's generator without
+     * `crate::slots::generator_flag::AREAS` for biomes or heights. Where it has the flag,
+     * `status::WRONG_OWNER` in a plugin callback, as `area_generate`.
+     * `area_status::BUSY` beyond `area_limits::MAX_STARTS` or, where the starts need tables
+     * of their own, `area_limits::MAX_SERVER_SEEDS`. `status::NOT_FOUND` for an unknown
+     * world, `status::INVALID_ARGUMENT` for a flag or a chunk outside the world's coordinate
+     * limits, `status::ERROR` when the layout failed.
+     */
+    public static soulshale.wit.WorldgenApi.StructurePlan structureStart(soulshale.wit.CoreTypes.WorldHandle world, soulshale.wit.WorldgenApi.StructureSpec spec) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.string(spec.structure);
+            int t2 = soulshale.internal.Canon.length;
+            int t3 = soulshale.internal.Canon.alloc(56, 8);
+            structureStart$(world.index, world.generation, spec.flags, t1, t2, spec.x, spec.z, t3);
+            if (org.teavm.interop.Address.fromInt(t3).getByte() != 0) {
+                int t4 = t3 + 8;
+                int t5 = t4 + 0;
+                int t6 = org.teavm.interop.Address.fromInt(t5).getInt();
+                int t7 = t4 + 4;
+                String t8 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t7).getInt(), org.teavm.interop.Address.fromInt(t7 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t9 = new soulshale.wit.CoreTypes.Error(t6, t8);
+                throw new soulshale.SoulshaleException(t9.code, t9.message);
+            }
+            int t10 = t3 + 8;
+            int t11 = t10 + 0;
+            int t12 = org.teavm.interop.Address.fromInt(t11).getInt();
+            int t13 = t10 + 8;
+            long t14 = org.teavm.interop.Address.fromInt(t13).getLong();
+            int t15 = t10 + 16;
+            int t16 = org.teavm.interop.Address.fromInt(t15).getInt();
+            int t17 = t10 + 20;
+            int t18 = t17 + 0;
+            int t19 = org.teavm.interop.Address.fromInt(t18).getInt();
+            int t20 = t17 + 4;
+            int t21 = org.teavm.interop.Address.fromInt(t20).getInt();
+            int t22 = t17 + 8;
+            int t23 = org.teavm.interop.Address.fromInt(t22).getInt();
+            soulshale.wit.CoreTypes.BlockPos t24 = new soulshale.wit.CoreTypes.BlockPos(t19, t21, t23);
+            int t25 = t10 + 32;
+            int t26 = t25 + 0;
+            int t27 = org.teavm.interop.Address.fromInt(t26).getInt();
+            int t28 = t25 + 4;
+            int t29 = org.teavm.interop.Address.fromInt(t28).getInt();
+            int t30 = t25 + 8;
+            int t31 = org.teavm.interop.Address.fromInt(t30).getInt();
+            soulshale.wit.CoreTypes.BlockPos t32 = new soulshale.wit.CoreTypes.BlockPos(t27, t29, t31);
+            return new soulshale.wit.WorldgenApi.StructurePlan(t12, t14, t16, t24, t32);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:worldgen/api@2.3.0", name = "area-structure")
+    private static native void areaStructure$(long p0, long p1, int p2, long p3, int p4, int p5, int p6, int p7);
+
+    /**
+     * Since 1.3. Places a structure on a finished area of its world, on the calling thread,
+     * moved up by `spec.offset_y`, and gives each block it changed once, with its state after.
+     * The start is used up by every call, also by one that fails: lay it out again. The area
+     * keeps the changes; after an error it is unchanged. The world is not touched.
+     *
+     * The area must hold every chunk of the structure's box, moved as asked. Pieces read and
+     * decorate up to 2 chunks around it as far as the area has them: with one chunk more on
+     * each side a structure is the same as in the world. Blocks beyond the area or the
+     * world's height are dropped. The water of a moved ocean monument still ends at the world's
+     * sea level; above it the monument is dry. Mobs have their start values already.
+     *
+     * It cannot be broken off either; a woodland mansion takes some ten milliseconds. The
+     * list can be long: an empty sink is allowed, `area_read` then gives the result.
+     *
+     * `status::INVALID_ARGUMENT` for an unknown flag, a box that is not in the area, a
+     * start of another world, an `offset_y` that moves the whole box out of the world's
+     * height, and any but 0 for a structure with `structure_plan_flag::SETTLES`, which
+     * looks for the ground itself. `status::NOT_FOUND` for a start that was used or
+     * released and for an unknown area. `status::WRONG_PHASE` before the area is finished,
+     * `area_status::BUSY` while another call uses it. `status::NOT_LOADED` when the
+     * structure reads a chunk the area does not have: a larger area helps. `status::ERROR`
+     * when placing it failed.
+     */
+    public static java.util.List<soulshale.wit.WorldsApi.FeatureBlock> areaStructure(long area, long start, soulshale.wit.WorldgenApi.AreaStructureRecord spec) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            areaStructure$(area, start, spec.flags, spec.seed, spec.offsetY, spec.blockEntitiesOut, spec.entitiesOut, t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            int t9 = org.teavm.interop.Address.fromInt(t8).getInt();
+            int t10 = soulshale.internal.Canon.count(org.teavm.interop.Address.fromInt(t8 + 4).getInt());
+            java.util.ArrayList<soulshale.wit.WorldsApi.FeatureBlock> t11 = new java.util.ArrayList<>(t10);
+            for (int t12 = 0; t12 < t10; t12++) {
+                int t13 = t9 + t12 * 16;
+                int t14 = t13 + 0;
+                int t15 = t14 + 0;
+                int t16 = org.teavm.interop.Address.fromInt(t15).getInt();
+                int t17 = t14 + 4;
+                int t18 = org.teavm.interop.Address.fromInt(t17).getInt();
+                int t19 = t14 + 8;
+                int t20 = org.teavm.interop.Address.fromInt(t19).getInt();
+                soulshale.wit.CoreTypes.BlockPos t21 = new soulshale.wit.CoreTypes.BlockPos(t16, t18, t20);
+                int t22 = t13 + 12;
+                int t23 = org.teavm.interop.Address.fromInt(t22).getInt();
+                t11.add(new soulshale.wit.WorldsApi.FeatureBlock(t21, t23));
+            }
+            return t11;
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:worldgen/api@2.3.0", name = "structure-release")
+    private static native void structureRelease$(long p0, int p1);
+
+    /**
+     * Since 1.3. Frees a structure start that is not placed. `status::NOT_FOUND` for an
+     * unknown one.
+     */
+    public static void structureRelease(long start) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            structureRelease$(start, t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
         } finally {
             soulshale.internal.Canon.release(m);
         }

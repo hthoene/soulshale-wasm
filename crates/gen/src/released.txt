@@ -2008,3 +2008,9 @@ func soulshale:guest/callbacks/on-players-saved-event func(callback: u32, user: 
 func soulshale:guest/event-changes/changed-players-saved-event func(event: players-saved-event)
 record soulshale:events/players-saved-event header: event-header, upto: u64
 func soulshale:players/api/save-soon func(player: uuid) -> result<u64, error>
+record soulshale:worldgen/area-structure-record flags: u32, seed: s64, offset-y: s32, block-entities-out: u32, entities-out: u32
+record soulshale:worldgen/structure-plan flags: u32, start: u64, pieces: u32, min: block-pos, max: block-pos
+record soulshale:worldgen/structure-spec flags: u32, structure: string, x: s32, z: s32
+func soulshale:worldgen/api/structure-start func(world: world-handle, spec: structure-spec) -> result<structure-plan, error>
+func soulshale:worldgen/api/area-structure func(area: u64, start: u64, spec: area-structure-record) -> result<list<feature-block>, error>
+func soulshale:worldgen/api/structure-release func(start: u64) -> result<_, error>

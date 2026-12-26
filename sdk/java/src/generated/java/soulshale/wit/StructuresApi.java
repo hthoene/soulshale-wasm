@@ -3,7 +3,8 @@
 package soulshale.wit;
 
 /**
- * Structure templates: loading, capturing, placing and saving.
+ * Structure templates: loading, capturing, placing and saving. A handle is the plugin's that
+ * got it: `status::NOT_FOUND` for another one.
  *
  * Constants (the native ABI's, by group):
  * - `rotation::NONE = 0`
