@@ -60,6 +60,7 @@ pub mod fake {
 pub mod calls;
 pub mod recent;
 pub mod switches;
+pub mod trims;
 
 /// The layer's plugin id.
 pub const LAYER: PluginId = 1;
@@ -162,6 +163,8 @@ pub struct Host {
     pub gates: Vec<(PluginId, Gate)>,
     /// The spawn's pitch of the worlds plugins opened.
     pub pitches: Vec<f32>,
+    /// The trim jobs that wait.
+    pub jobs: Vec<trims::Job>,
 }
 
 /// A join gate, with the address of its data.
@@ -313,6 +316,10 @@ unsafe extern "C" fn root_interface(
         "soulshale.interop" => (
             core::ptr::from_ref(&calls::INTEROP).cast(),
             fake::f_interop::TABLE.minor,
+        ),
+        "soulshale.trim" => (
+            core::ptr::from_ref(&trims::TRIM).cast(),
+            fake::f_trim::TABLE.minor,
         ),
         "soulshale.bedrock" => (
             core::ptr::from_ref(&BEDROCK).cast(),

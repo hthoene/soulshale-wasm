@@ -1193,7 +1193,8 @@ public final class TrimApi {
      * job ends there.
      *
      * Refused at once, without a call of `done` or `drop`: `status::INVALID_ARGUMENT` for a
-     * chunk named twice, no or too many chunks and `json` that is no object;
+     * chunk named twice or outside the world's limits, no or too many chunks and `json` that is
+     * no object;
      * `status::NOT_FOUND` for an unknown world or trim; `status::UNSUPPORTED` as for
      * `Trim::remove_chosen`; `status::LIMIT` when 4 jobs of the plugin wait already;
      * `status::WRONG_PHASE` while the server stops.

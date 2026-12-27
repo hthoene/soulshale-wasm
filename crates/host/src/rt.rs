@@ -240,6 +240,30 @@ impl Callback {
         }
         Ok(callback)
     }
+
+    /// Lets the guest free its data of this one ([`Guest::free_later`]).
+    pub fn free(&self) {
+        if let Some(index) = self.drop.and_then(|i| self.fns.get(i)).copied()
+            && index != 0
+        {
+            let free = AssertUnwindSafe(|| self.guest.free_later(self, index));
+            let _ = std::panic::catch_unwind(free);
+        }
+    }
+
+    /// One that takes over the guest's data of this one, which the host drops next.
+    fn heir(&self) -> Callback {
+        self.guest.callbacks.fetch_add(1, Ordering::Relaxed);
+        Callback {
+            guest: Arc::clone(&self.guest),
+            fns: self.fns.clone(),
+            user: self.user,
+            drop: self.drop,
+            bound: self.bound,
+            period: 0,
+            moved: AtomicBool::new(false),
+        }
+    }
 }
 
 impl Drop for Callback {
@@ -440,6 +464,14 @@ impl<'a> Cx<'a> {
             Bound::Instance(self.state.owner)
         };
         guest.shared_callback(Kind::Kept, fns, user, bound)
+    }
+
+    /// Refuses a job while the ends of too many others wait for this guest: they all come later.
+    pub fn room_for_end(&self) -> Result<(), Fail> {
+        match self.state.guest.upgrade() {
+            Some(guest) => guest.room_for_end(),
+            None => Ok(()),
+        }
     }
 
     /// The player of a callback, null for none: the all-zero UUID for a guest that knows it.
@@ -740,6 +772,33 @@ pub fn heard(
     }
 }
 
+/// Tells a guest how a job of its own ended, from the job's trampoline. When the guest is busy for too
+/// long, or cannot run while the server waits for this call, the copy `kept` waits for it with the
+/// guest's data, which the host drops after this call.
+pub fn ended(
+    user: *mut c_void,
+    ctx: Ctx,
+    kept: impl FnOnce() -> Option<crate::backlog::Kept>,
+    f: impl Fn(&mut Entry<'_>, u32, u64) -> Result<(), Fail>,
+) -> Result<(), Fail> {
+    let r = callback(user, 0, (ctx, Late::Fails, Order::Keeps), &f);
+    if !matches!(&r, Err(fail) if fail.refused) {
+        return r;
+    }
+    // SAFETY: the host passes back the user data of a registration the glue made.
+    let Some(cb) = (unsafe { crate::shared::find(user) }) else {
+        return r;
+    };
+    let Some(kept) = kept() else {
+        return callback(user, 0, (ctx, Late::Waits, Order::Keeps), f);
+    };
+    if cb.guest.keep_end(cb.heir(), kept) {
+        cb.moved.store(true, Ordering::Relaxed);
+        return Ok(());
+    }
+    Err(cb.guest.disabled())
+}
+
 /// A repeating task whose runs are at most so many ticks apart may miss one.
 const OFTEN: u64 = 20;
 
@@ -890,12 +949,8 @@ pub unsafe extern "C" fn drop_callback(user: *mut c_void) {
     cb.guest.backlog.forget(b);
     // A registration the host refused while the guest is still in the call: the guest frees its
     // own data when the call fails.
-    if !pending
-        && !cb.moved.load(Ordering::Relaxed)
-        && let Some(index) = cb.drop.and_then(|i| cb.fns.get(i)).copied()
-        && index != 0
-    {
-        let _ = std::panic::catch_unwind(AssertUnwindSafe(|| cb.guest.free_later(&cb, index)));
+    if !pending && !cb.moved.load(Ordering::Relaxed) {
+        cb.free();
     }
     drop(cb);
 }
@@ -1205,7 +1260,10 @@ pub unsafe fn set_slot<T>(p: *mut T, v: T) {
 ///
 /// # Safety
 /// `ptr` points to `len` such records (or `len` is 0).
-pub unsafe fn records<'a, T: 'a>(ptr: *const T, len: usize) -> impl Iterator<Item = &'a T> {
+pub unsafe fn records<'a, T: 'a>(
+    ptr: *const T,
+    len: usize,
+) -> impl ExactSizeIterator<Item = &'a T> {
     let stride = if len == 0 || ptr.is_null() {
         0
     } else {

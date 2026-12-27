@@ -1737,7 +1737,9 @@ public final class DataApi {
      * `status::NOT_FOUND`: no such pack, or one whose `pack.mcmeta` is missing or broken;
      * the message says why. `status::INVALID_ARGUMENT`: as `check_packs`, and
      * `pack_flag::PATH`. `status::DENIED`: `commands.blocked` has `reload`, or
-     * `datapack enable` or `datapack disable` for these.
+     * `datapack enable` or `datapack disable` for these. `status::LIMIT`: 4 reloads, of whoever
+     * started them, have not ended yet; nothing happens then, so try again after the next
+     * `RESOURCES_RELOAD_FINISH`.
      * `status::WRONG_PHASE`: the server is not running.
      */
     public static long reloadPacks(soulshale.wit.DataApi.PackChange change) {

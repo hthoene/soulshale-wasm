@@ -653,6 +653,22 @@ impl Drop for Freed {
     }
 }
 
+/// Begins the trim job `n`, whose end tells what it got.
+fn begin_job(n: i32) {
+    use soulshale_plugin::trims::{TrimTo, remove_chosen};
+    let world = WorldHandle {
+        index: 5,
+        generation: 1,
+    };
+    let data = Freed;
+    let begun = remove_chosen(world, TrimTo::New("{}"), &[(n, 0)], move |_, end| {
+        let _kept = &data;
+        report(&format!("end {n} {} {:?}", end.run, end.results));
+        Ok(())
+    });
+    report(&format!("begin {n} {}", status(begun)));
+}
+
 /// Queues tasks the test cancels, each with data the plugin frees.
 fn free_later(tasks: usize) -> Result<()> {
     for _ in 0..tasks {
@@ -852,6 +868,10 @@ impl Plugin for Hostile {
                 Ok(())
             })?;
             load.on::<event::PlayerLevelChange>().handle(|_, _, e| {
+                if e.new_level() < 0 {
+                    begin_job(-e.new_level());
+                    return Ok(());
+                }
                 report(&format!("level {}", e.new_level()));
                 assert!(e.new_level() != 13, "a handler that crashes");
                 Ok(())
@@ -860,6 +880,12 @@ impl Plugin for Hostile {
                 report(&format!("nodes {}", e.nodes().join(" ")));
                 Ok(())
             })?;
+            load.on::<event::ResourcesReloadFinish>()
+                .handle(|_, _, e| {
+                    let ids: Vec<_> = e.problems().into_iter().map(|p| p.id).collect();
+                    report(&format!("reload {} {}", e.number(), ids.join(" ")));
+                    Ok(())
+                })?;
         }
         if mode == "ends" {
             load.on::<event::PlayerChat>().handle(|_, _, e| {
@@ -1044,6 +1070,9 @@ impl Plugin for Hostile {
                         std::thread::sleep(std::time::Duration::from_millis(5));
                     }
                     report("woke");
+                    if std::path::Path::new("/data/more").exists() {
+                        begin_job(99);
+                    }
                     Ok(())
                 })?;
                 scheduler::every(Owner::Global, 0, 40, |_| {

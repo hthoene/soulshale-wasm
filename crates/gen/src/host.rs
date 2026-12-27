@@ -30,6 +30,9 @@ const FUNCTION: &str = "FunctionFn";
 /// The callback that sees packets and can replace them.
 const PACKET: &str = "PacketFn";
 
+/// The callback that tells how a trim job ended.
+const TRIM_DONE: &str = "TrimDoneFn";
+
 /// The callbacks that only tell the guest something: skipping one is no failure. Every other one
 /// answers its caller, who must not take a skipped call for an answer.
 const TOLD: &[&str] = &[
@@ -40,7 +43,7 @@ const TOLD: &[&str] = &[
     "ReplyFn",
     "TaskFn",
     "TransactionFn",
-    "TrimDoneFn",
+    TRIM_DONE,
 ];
 
 /// The callbacks that fail when a tick waits for too long until the guest is free: their callers
@@ -89,6 +92,13 @@ const COUNTED: &[(&str, &str, &str, &str)] = &[
         "guard::pack_by_id(&w_change)?;",
         "",
     ),
+    (
+        "soulshale.trim",
+        "begin_remove_chosen",
+        "cx.room_for_end()?;",
+        "",
+    ),
+    ("soulshale.trim", "begin_restore", "cx.room_for_end()?;", ""),
     (
         "soulshale.scheduler",
         "schedule",
@@ -702,6 +712,11 @@ fn trampoline(
             let call = call.replacen("rt::callback(user, 0, ", "rt::heard(user, ", 1);
             format!("rt::status(guard::handled(user, p_{}, {call}))", e.name)
         }
+        // Told once: a guest that is busy gets it later.
+        CbRet::Status if c.name == TRIM_DONE => format!(
+            "rt::status(rt::ended(user, {ctx}, || keep_trim_done(p_done), |e, index, user| call::{}(e, index, user{args})))",
+            rust_snake(&kebab(&c.name))
+        ),
         CbRet::Status if c.name == "CommandFn" => {
             format!("command::ran(user, p_invocation, {call})")
         }

@@ -1,0 +1,78 @@
+//! Trim jobs of the tests' host: they wait in [`Host::jobs`] until the test ends them.
+
+use std::ffi::c_void;
+
+use soulshale_abi::trim::{Trim, TrimDone, TrimDoneFn, TrimJobSpec};
+use soulshale_abi::{Bytes, Ctx, DropFn, Items, PluginId, Status, Str, WorldHandle, status};
+
+use super::{fake, host};
+
+/// The world whose jobs the host takes; it knows no other.
+pub const WORLD: u32 = 5;
+
+/// A job that waits, with the address of its data.
+#[derive(Clone, Copy)]
+pub struct Job {
+    done: TrimDoneFn,
+    drop: Option<DropFn>,
+    user: usize,
+}
+
+unsafe extern "C" fn begin_remove_chosen(
+    plugin: PluginId,
+    world: WorldHandle,
+    run: Str,
+    json: Bytes,
+    chunks: Items<i64>,
+    spec: *const TrimJobSpec,
+) -> Status {
+    if world.index != WORLD {
+        // SAFETY: the caller's arguments.
+        return unsafe {
+            fake::f_trim::begin_remove_chosen(plugin, world, run, json, chunks, spec)
+        };
+    }
+    // SAFETY: the caller's record.
+    let spec = unsafe { *spec };
+    host().jobs.push(Job {
+        done: spec.done,
+        drop: spec.drop,
+        user: spec.user as usize,
+    });
+    status::OK
+}
+
+pub static TRIM: Trim = Trim {
+    begin_remove_chosen,
+    ..fake::f_trim::TABLE
+};
+
+/// Ends the oldest job with the trim `run`, as the server does: `done`, then `drop`. What `done` got
+/// is gone when this returns.
+pub fn end_job(ctx: Ctx, run: &str) -> Status {
+    let job = host().jobs.remove(0);
+    let mut run = run.to_owned();
+    let mut results = vec![0_u32, 6];
+    let end = TrimDone {
+        size: soulshale_abi::size_of::<TrimDone>(),
+        status: status::OK,
+        message: Str::EMPTY,
+        run: Str::new(&run),
+        results: Items::new(&results),
+        changed: 1,
+        present: 0,
+        damaged: 0,
+        gone: 0,
+    };
+    let user = job.user as *mut c_void;
+    // SAFETY: the job's own functions and data; the record lives for the call.
+    let told = unsafe { (job.done)(user, ctx, &raw const end) };
+    if let Some(drop) = job.drop {
+        // SAFETY: as above; once.
+        unsafe { drop(user) };
+    }
+    results.fill(99);
+    // SAFETY: still text.
+    unsafe { run.as_bytes_mut() }.fill(b'?');
+    told
+}

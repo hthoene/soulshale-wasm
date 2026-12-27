@@ -311,9 +311,9 @@ its task returns:
 | Tasks in a world or on the server | One that runs once runs later. One that repeats at least once a second misses the run |
 | Events every tick (`TICK_START`, `TICK_END`, `PLAYERS_MOVED`, `PLAYERS_CARRIED`, `ENTITIES_MOVED`, `VEHICLE_MOVE`, ...) | The plugin misses them |
 | Tasks that repeat less often | One run comes later, however many were due |
-| Events that only tell something (a player sneaks, answers a form, changes the language), and those in `late-events` | They come later, in their order |
+| Events that only tell something (a player sneaks, answers a form, changes the language, a reload of the data packs ended), those in `late-events`, and the end of a trim job (`begin_remove_chosen`, `begin_restore`) | They come later, in their order |
 | A player joins (`PLAYER_JOIN`, and `ENTITY_WORLD_CHANGE` for the arrival in the world) | Only that player waits, on the loading screen and for 10 seconds at most; then the server waits until the task returns. This needs a server with `soulshale.hosting` 1.8, older ones wait at once |
-| Everything else: a player leaves, respawns or changes the world, a mob dies, and whatever decides about items or a life (`ENTITY_DROPS`, `PLAYER_DEATH`, `BLOCK_DROP`, `ENTITY_SPAWN`), the end of a reload (`RESOURCES_RELOAD_FINISH`) and of a trim job (`begin_remove_chosen`, `begin_restore`) | The server waits until the task returns, so nothing is lost or doubled |
+| Everything else: a player leaves, respawns or changes the world, a mob dies, and whatever decides about items or a life (`ENTITY_DROPS`, `PLAYER_DEATH`, `BLOCK_DROP`, `ENTITY_SPAWN`) | The server waits until the task returns, so nothing is lost or doubled |
 
 "A moment" is 250 ms in any 5 seconds, for all of them together, and never because of a task that has
 run for less than 50 ms. The console names the plugin once. **Authors: let a task return instead of
@@ -331,7 +331,9 @@ reloaded, those threads get `DISABLED`, and only the call that runs is waited fo
 the next ticks when there is none. By then the server has gone on: the player may have left, and a text the
 handler sets (the join message) no longer changes anything. Generators, logins, the voice chat,
 suggestions and calls that answer the server or another plugin may run before it. When 4,096 events or
-1 MiB wait, the server waits for the plugin with the next ones; the console says so once. Turning the
+1 MiB wait, the server waits for the plugin with the next ones; the console says so once. The ends of
+reloads have 16 MiB of their own. The ends of trim jobs always wait; while 16 do, the plugin begins no
+other job (`LIMIT`). Turning the
 plugin off, a reload and the server's stop deliver what waits before `disable`. After a crash it is gone,
 and the console says how much it was.
 
@@ -1048,7 +1050,8 @@ gives the pattern for them. The `hello` example answers `/hello` this way.
   `WRONG_OWNER` and change nothing. Never write a removed chunk back yourself and restore it too: its
   chests would be there twice.
 - **Data packs:** `check_packs` and `reload_packs` need `data.packs`. A plugin names a pack by its id
-  (`file/my-pack`); a path (`PackChange::EnableFile`) answers `UNSUPPORTED`. Call `check_packs` in a
+  (`file/my-pack`); a path (`PackChange::EnableFile`) answers `UNSUPPORTED`. `reload_packs` answers
+  `LIMIT` while 4 reloads have not ended. Call `check_packs` in a
   background task, elsewhere it answers `WRONG_OWNER`. The plugin does nothing else until it is done,
   and [a task has its limits](#while-a-background-task-runs): with very large packs it can take too long.
 - **`enable` and `disable`** hold every world, as those of a native plugin with

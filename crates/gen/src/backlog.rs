@@ -47,15 +47,22 @@ pub const BY_DEFAULT: &[&str] = &[
     "BEDROCK_FORM_RESPONSE",
     "PERMISSIONS_CHANGED",
     "RESOURCES_RELOADED",
+    "RESOURCES_RELOAD_FINISH",
     "ECONOMY_PAYMENTS_SAVED",
     "HANDLERS_CHANGED",
 ];
 
 /// Events that never come later although their records say nothing against it.
-const NEVER: &[(&str, &str)] = &[(
-    "WORLD_INIT",
-    "its handlers set what holds from the world's first chunk on",
-)];
+const NEVER: &[(&str, &str)] = &[
+    (
+        "WORLD_INIT",
+        "its handlers set what holds from the world's first chunk on",
+    ),
+    (
+        "SERVER_LOG",
+        "it comes with every line, also with those about what waits",
+    ),
+];
 
 /// Why an event can never come later; none when it can.
 pub fn refused(model: &Model, event: &EventKind) -> Option<String> {
@@ -105,10 +112,6 @@ fn kept(model: &Model, t: &Ty) -> Option<&'static str> {
         Ty::User | Ty::Callback { .. } | Ty::Ptr(_) => Some("points into the server"),
         Ty::List(inner) => match &**inner {
             Ty::List(_) => Some("is a list of lists"),
-            // Its elements may be longer than the layer knows.
-            Ty::Record(r) if model.records.get(r).is_some_and(|r| r.sized) => {
-                Some("is a list of records that grow")
-            }
             inner => kept(model, inner),
         },
         Ty::Record(r) => {
@@ -134,6 +137,12 @@ fn points(model: &Model, t: &Ty) -> bool {
     }
 }
 
+/// Whether the records of a list of `r` are their `size` bytes apart.
+fn starts_with_size(model: &Model, r: &str) -> bool {
+    let first = model.records.get(r).and_then(|r| r.fields.first());
+    first.is_some_and(Field::is_size)
+}
+
 /// The statements that let the place `e` point to copies.
 fn copy(model: &Model, t: &Ty, e: &str, out: &mut String) {
     match t {
@@ -149,7 +158,12 @@ fn copy(model: &Model, t: &Ty, e: &str, out: &mut String) {
         Ty::List(inner) => {
             let mut each = String::new();
             copy(model, inner, "(*v)", &mut each);
-            let _ = write!(out, "{e} = k.list({e}, |v, k| {{ {each}}}); ");
+            let list = match &**inner {
+                // Those of a newer server are longer than the copies.
+                Ty::Record(r) if starts_with_size(model, r) => "records",
+                _ => "list",
+            };
+            let _ = write!(out, "{e} = k.{list}({e}, |v, k| {{ {each}}}); ");
         }
         Ty::Record(r) if points(model, t) => {
             for f in model
@@ -229,12 +243,29 @@ pub fn host(g: &Gen<'_>, out: &mut String) -> Result<(), String> {
         copy(model, &Ty::Record(name.clone()), "n", &mut body);
         let _ = writeln!(
             out,
-            "        {} => unsafe {{ backlog::Kept::of::<{}>(event, |n, k| {{ {body}}}) }},",
+            "        {} => unsafe {{ backlog::Kept::of::<{}>(event.cast(), |n, k| {{ {body}}}) }},",
             kinds.join(" | "),
             g.native_record(name)
         );
     }
     let _ = writeln!(out, "        _ => None,\n    }}\n}}\n");
+    keep_end(g, out)
+}
+
+/// `keep_trim_done`: the end of a trim job waits as an event does.
+fn keep_end(g: &Gen<'_>, out: &mut String) -> Result<(), String> {
+    const RECORD: &str = "TrimDone";
+    let ty = Ty::Record(RECORD.to_owned());
+    if let Some(why) = kept(g.model, &ty) {
+        return Err(format!("{RECORD} cannot come later: it {why}"));
+    }
+    let mut body = String::new();
+    copy(g.model, &ty, "n", &mut body);
+    let native = g.native_record(RECORD);
+    let _ = writeln!(
+        out,
+        "/// A copy of the end of a trim job; none of one older than this layer's.\n#[allow(unused_variables)]\npub fn keep_trim_done(done: *const {native}) -> Option<backlog::Kept> {{\n    unsafe {{ backlog::Kept::of::<{native}>(done.cast(), |n, k| {{ {body}}}) }}\n}}\n"
+    );
     Ok(())
 }
 

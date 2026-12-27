@@ -1,6 +1,6 @@
 //! What waits for a guest while a background task keeps it busy, so that the server does not: copies
-//! of events that only tell it something ([`Guest::kept`]) and one missed run of each repeating
-//! task. Whoever runs the guest next delivers all of it first, oldest first ([`Guest::deliver`]): a
+//! of events that only tell it something ([`Guest::kept`]), the ends of its trim jobs and one missed run
+//! of each repeating task. Whoever runs the guest next delivers all of it first, oldest first ([`Guest::deliver`]): a
 //! task, a command or an event in a tick; when none comes, a task of the layer does.
 //!
 //! An event waits only when nothing in its record is a handler's to decide, and never with an item
@@ -9,7 +9,8 @@
 //! Everything else goes on waiting itself, and so does what no longer fits into the list.
 //!
 //! An entry leaves the list before the guest gets it, under the guest's domain, so it comes once.
-//! Entries of a callback the host drops go before its data is freed. The list of a guest that stops
+//! Entries of a callback the host drops go before its data is freed; the end of a job has taken that
+//! data over and frees it once the guest was told. The list of a guest that stops
 //! is delivered before its `disable`; a guest that crashed loses it, and the console says so.
 
 use core::ffi::c_void;
@@ -20,6 +21,7 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 use std::time::{Duration, Instant};
 
+use soulshale_abi::events::event;
 use soulshale_abi::{Bytes, Ctx, EventHeader, Items, Status, Str, TextOut, status};
 
 use crate::Layer;
@@ -27,18 +29,23 @@ use crate::domain::{Hold, OwnerKey};
 use crate::enter;
 use crate::guest::{Bound, Guest, Pays, Phase, Status as GuestStatus};
 use crate::patience::Late;
-use crate::rt::Callback;
+use crate::rt::{Callback, Fail};
 use crate::server_wait::Wait;
 
 /// The most entries, and the most bytes of copied records.
 const MAX_ENTRIES: usize = 4096;
 const MAX_BYTES: usize = 1 << 20;
+/// The most bytes of the ends of reloads, which count for themselves: one can name 1,000 problems.
+const MAX_RELOAD_BYTES: usize = 16 << 20;
+/// The most ends of a guest's trim jobs that wait before it may begin no other. Those that run then
+/// (5 at most) still find room.
+const MAX_ENDS: usize = 16;
 /// How long the layer's own task delivers in one tick.
 const TURN: Duration = Duration::from_millis(5);
 
 /// A copy of an event record, with everything it points to.
 pub struct Kept {
-    record: *mut EventHeader,
+    record: *mut c_void,
     /// The record itself and what it points to.
     _parts: Vec<Box<dyn Any>>,
     bytes: usize,
@@ -56,32 +63,31 @@ pub struct Parts {
 }
 
 impl Kept {
-    /// Copies the record `event` starts; `copy` lets it point to copies. None for a record older
-    /// than `N`.
+    /// Copies the record at `from`; `copy` lets it point to copies. None for a record older than
+    /// `N`.
     ///
     /// # Safety
-    /// `event` is the record of the running event, and `N` the record of its kind.
+    /// `from` is null or a record `N` of the server, which starts with its size.
     pub unsafe fn of<N: Copy + 'static>(
-        event: *const EventHeader,
+        from: *const c_void,
         copy: impl FnOnce(&mut N, &mut Parts),
     ) -> Option<Kept> {
-        // SAFETY: the caller's contract; the header says how long the record is.
-        if (unsafe { event.as_ref() }?.size as usize) < size_of::<N>() {
+        // SAFETY: the caller's contract.
+        if (unsafe { from.cast::<u32>().as_ref() }.copied()? as usize) < size_of::<N>() {
             return None;
         }
         // SAFETY: as above: at least as long as `N`.
-        let mut n = unsafe { *event.cast::<N>() };
+        let mut n = unsafe { *from.cast::<N>() };
         let mut parts = Parts::default();
         copy(&mut n, &mut parts);
         let mut record = Box::new(n);
-        let header = (&raw mut *record).cast::<EventHeader>();
-        // SAFETY: every event record starts with its header. A newer server's record is longer
-        // than the copy.
-        unsafe { (*header).size = soulshale_abi::size_of::<N>() };
+        let copied = (&raw mut *record).cast::<c_void>();
+        // SAFETY: the record starts with its size. A newer server's is longer than the copy.
+        unsafe { copied.cast::<u32>().write(soulshale_abi::size_of::<N>()) };
         parts.bytes += size_of::<N>();
         parts.parts.push(record);
         Some(Kept {
-            record: header,
+            record: copied,
             _parts: parts.parts,
             bytes: parts.bytes,
         })
@@ -123,7 +129,36 @@ impl Parts {
         each: impl Fn(&mut T, &mut Parts),
     ) -> Items<T> {
         // SAFETY: a list of the record of the running event, valid for the callback.
-        let mut copy = unsafe { crate::rt::slice(list.ptr, list.len) }.to_vec();
+        self.items(
+            unsafe { crate::rt::slice(list.ptr, list.len) }.to_vec(),
+            each,
+        )
+    }
+
+    /// [`Parts::list`] of records that start with their size.
+    pub fn records<T: Copy + 'static>(
+        &mut self,
+        list: Items<T>,
+        each: impl Fn(&mut T, &mut Parts),
+    ) -> Items<T> {
+        // SAFETY: as above.
+        let copy = unsafe { crate::rt::records(list.ptr, list.len) }.copied();
+        self.items(copy.collect(), |v, parts| {
+            // SAFETY: it starts with its size; a newer server's record is longer than the copy.
+            unsafe {
+                core::ptr::from_mut(v)
+                    .cast::<u32>()
+                    .write(soulshale_abi::size_of::<T>());
+            }
+            each(v, parts);
+        })
+    }
+
+    fn items<T: Copy + 'static>(
+        &mut self,
+        mut copy: Vec<T>,
+        each: impl Fn(&mut T, &mut Parts),
+    ) -> Items<T> {
         for v in &mut copy {
             each(v, self);
         }
@@ -166,12 +201,16 @@ pub fn no_text(out: *const TextOut) -> *const TextOut {
 
 enum What {
     Event(Kept),
+    /// The end of a reload, an event that has room of its own.
+    Reload(Kept),
+    /// The end of a trim job, with the guest's data.
+    Done(Kept, Callback),
     /// A run of a repeating task.
     Run,
 }
 
 struct Entry {
-    /// The user data the host has for the callback.
+    /// The user data the host has for the callback; 0 when it drops that by itself.
     callback: usize,
     /// The guest's function and data.
     index: u32,
@@ -183,7 +222,14 @@ impl Entry {
     fn bytes(&self) -> usize {
         match &self.what {
             What::Event(kept) => kept.bytes,
-            What::Run => 0,
+            What::Reload(_) | What::Done(..) | What::Run => 0,
+        }
+    }
+
+    fn reload_bytes(&self) -> usize {
+        match &self.what {
+            What::Reload(kept) => kept.bytes,
+            _ => 0,
         }
     }
 }
@@ -241,7 +287,15 @@ impl Backlog {
             return Keep::Kept;
         }
         let bytes = list.bytes.saturating_add(entry.bytes());
-        if list.entries.len() >= MAX_ENTRIES || bytes > MAX_BYTES {
+        let full = match &entry.what {
+            What::Event(_) | What::Run => list.entries.len() >= MAX_ENTRIES || bytes > MAX_BYTES,
+            What::Reload(kept) => {
+                let others: usize = list.entries.iter().map(Entry::reload_bytes).sum();
+                others.saturating_add(kept.bytes) > MAX_RELOAD_BYTES
+            }
+            What::Done(..) => false,
+        };
+        if full {
             return Keep::Full;
         }
         list.bytes = bytes;
@@ -270,6 +324,15 @@ impl Backlog {
         list.bytes = list.entries.iter().map(Entry::bytes).sum();
         self.waiting
             .fetch_sub(before - list.entries.len(), Ordering::SeqCst);
+    }
+
+    /// How many ends of trim jobs wait.
+    fn ends(&self) -> usize {
+        if self.is_empty() {
+            return 0;
+        }
+        let done = |e: &&Entry| matches!(e.what, What::Done(..));
+        self.list().entries.iter().filter(done).count()
     }
 
     /// Ends the list; how many entries it had.
@@ -301,12 +364,45 @@ impl Guest {
         let Some(kept) = crate::glue::keep_event(event) else {
             return Keep::Full;
         };
-        let keep = self.keep(cb, user, What::Event(kept));
+        let what = if kind == event::RESOURCES_RELOAD_FINISH {
+            What::Reload(kept)
+        } else {
+            What::Event(kept)
+        };
+        let keep = self.keep(cb, user, what);
         if busy && keep == Keep::Kept {
             let name = crate::guard::event_name(kind);
             self.tell_late(&format!("it gets {name} later"));
         }
         keep
+    }
+
+    /// Keeps the end of a trim job, with the callback `owner` that has the guest's data; false when the
+    /// guest stopped.
+    pub fn keep_end(self: &Arc<Self>, owner: Callback, kept: Kept) -> bool {
+        let entry = Entry {
+            callback: 0,
+            index: owner.fns.first().copied().unwrap_or(0),
+            user: owner.user,
+            what: What::Done(kept, owner),
+        };
+        let keep = self.backlog.push(entry) == Keep::Kept;
+        if keep {
+            self.tell_late("it hears later how a removal or undo of chunks ended");
+            self.deliver_soon();
+        }
+        keep
+    }
+
+    /// Refuses another trim job while too many ends wait.
+    pub fn room_for_end(&self) -> Result<(), Fail> {
+        if self.backlog.ends() < MAX_ENDS {
+            return Ok(());
+        }
+        Err(crate::quota::limit(format!(
+            "the ends of {MAX_ENDS} removals and undos wait until the background task of this plugin \
+             returns"
+        )))
     }
 
     /// Keeps one run of the repeating task `cb` (`user` for the host).
@@ -370,12 +466,18 @@ impl Guest {
                 let _ = self.run(&mut store, &slot, ctx, (phase, Pays::Itself), |e| {
                     let (index, user) = (entry.index, entry.user);
                     match &entry.what {
-                        What::Event(kept) => {
-                            crate::glue::call::event_fn(e, index, user, kept.record)
+                        What::Event(kept) | What::Reload(kept) => {
+                            crate::glue::call::event_fn(e, index, user, kept.record.cast())
+                        }
+                        What::Done(kept, _) => {
+                            crate::glue::call::trim_done_fn(e, index, user, kept.record.cast())
                         }
                         What::Run => crate::glue::call::task_fn(e, index, user),
                     }
                 });
+            }
+            if let What::Done(_, owner) = &entry.what {
+                owner.free();
             }
             if TEXT.take() && !self.backlog.told_text.swap(true, Ordering::Relaxed) {
                 crate::native::warn(&format!(
@@ -424,6 +526,8 @@ impl Guest {
             if let Ok(_held) = enter::domains(layer, self, who, &mut Wait::new(ctx)) {
                 self.deliver(layer, (ctx, hold), Some(Instant::now() + TURN));
             }
+            // What the ends of jobs held.
+            self.free_if_idle(OwnerKey::Global);
         }
         self.deliver_soon();
     }
