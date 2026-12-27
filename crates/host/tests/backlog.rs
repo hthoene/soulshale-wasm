@@ -14,7 +14,7 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use common::switches::{DISABLE, ask};
-use common::trims::end_job;
+use common::trims::{end_check, end_job};
 use common::{background, chat_to, child, fire_to, global, host, install, logged, results, world};
 use soulshale_abi::data::PackProblem;
 use soulshale_abi::events::{
@@ -49,6 +49,10 @@ fn level(id: &str, ctx: Ctx, new_level: i32) {
 
 /// A join whose strings and record are gone when this returns.
 fn join(id: &str, ctx: Ctx, name: &str) {
+    comes_or_goes(event::PLAYER_JOIN, id, ctx, name);
+}
+
+fn comes_or_goes(kind: u32, id: &str, ctx: Ctx, name: &str) {
     unsafe extern "C" fn set(_: *mut core::ffi::c_void, _: Str, _: u32) {}
     let out = TextOut {
         size: soulshale_abi::size_of::<TextOut>(),
@@ -57,7 +61,7 @@ fn join(id: &str, ctx: Ctx, name: &str) {
     };
     let mut name = name.to_owned();
     let mut e = PlayerJoinEvent {
-        header: header::<PlayerJoinEvent>(event::PLAYER_JOIN),
+        header: header::<PlayerJoinEvent>(kind),
         player: Uuid::from_u128(7),
         name: Str::new(&name),
         world: WorldHandle {
@@ -184,11 +188,16 @@ fn tick() {
 fn what_only_tells_something_comes_later() {
     let wasm = common::build_guests(&["soulshale-wasm-test-hostile"]).remove(0);
     let dir = common::folder("backlog");
+    host().checks = Some(Vec::new());
+    std::fs::create_dir_all(dir.join("checks")).unwrap();
+    std::fs::write(dir.join("checks/mode"), "backlog").unwrap();
+    std::fs::write(dir.join("checks/check"), "").unwrap();
+    install(&dir, &wasm, "checks", &["data.packs"], |_| {});
     let trimmers = ["ends", "ends-many", "ends-again", "ends-crash"];
     let grants = trimmers.map(|id| format!("{id} = [\"trim.delete\"]\n"));
     std::fs::write(
         dir.join("permissions.toml"),
-        format!("[grants]\n{}", grants.concat()),
+        format!("[grants]\nchecks = [\"data.packs\"]\n{}", grants.concat()),
     )
     .unwrap();
     for id in trimmers {
@@ -244,6 +253,7 @@ fn what_only_tells_something_comes_later() {
     the_ends_of_jobs_and_reloads_come_later(&dir);
     no_job_begins_while_too_many_ends_wait(&dir);
     only_the_plugin_that_began_a_job_hears_its_end(&dir);
+    a_player_leaves_while_a_check_of_data_packs_runs(&dir);
 
     // The server's stop.
     let task = busy(&dir, "stop");
@@ -551,4 +561,34 @@ fn only_the_plugin_that_began_a_job_hears_its_end(dir: &Path) {
     chat_to(Some(old), world(0), "newer");
     common::run_until(|| host().children.iter().any(|c| c.id == old && c.removed));
     assert_eq!(heard(), ["woke", "level 13"]);
+}
+
+fn a_player_leaves_while_a_check_of_data_packs_runs(dir: &Path) {
+    // Its background task begins the check and returns.
+    let task = busy(dir, "checks");
+    let heard = task.end();
+    let begun = [
+        "woke".to_owned(),
+        format!("waiting check {}", status::UNSUPPORTED),
+        "check 0".to_owned(),
+    ];
+    assert_eq!(heard(), begun);
+    let start = Instant::now();
+    comes_or_goes(event::PLAYER_LEAVE, "checks", world(0), "Alex");
+    assert!(start.elapsed() < SOON, "{:?}", start.elapsed());
+    assert_eq!(heard()[begun.len()..], ["leave"]);
+
+    // The end comes later when another task runs then.
+    std::fs::remove_file(dir.join("checks/check")).unwrap();
+    let task = busy(dir, "checks");
+    let start = Instant::now();
+    assert_eq!(end_check(global(), &["a:b", "c:d"]), status::OK);
+    assert!(start.elapsed() < SOON, "{:?}", start.elapsed());
+    assert!(task.heard().is_empty());
+    let heard = task.end();
+    common::skip_delays();
+    deliver_tasks();
+    tick();
+    let lines: Vec<_> = heard().into_iter().filter(|l| l != "seldom").collect();
+    assert_eq!(lines, ["woke", "found a:b c:d", "freed"]);
 }

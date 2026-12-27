@@ -7,7 +7,7 @@
 //     soulshale:audio@2.0.0
 //     soulshale:backups@2.1.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:data@2.14.0
+//     soulshale:data@2.15.0
 //     soulshale:events@2.106.0
 //     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
@@ -49,6 +49,7 @@ import (
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_audio_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_commands_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_core_types"
+	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_data_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_events_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_interop_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_network_api"
@@ -853,6 +854,42 @@ func wasm_export_soulshale_guest_callbacks_http_fn(arg0 int32, arg1 int64, arg2 
 
 	case witTypes.ResultErr:
 		payload := result.Err()
+		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 0)) = int8(int32(1))
+		*(*int32)(unsafe.Add(unsafe.Pointer(exportReturnArea), 4)) = payload
+
+	default:
+		panic("unreachable")
+	}
+	return exportReturnArea
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#pack-check-done-fn
+func wasm_export_soulshale_guest_callbacks_pack_check_done_fn(arg0 int32, arg1 int64, arg2 int32, arg3 uintptr, arg4 uint32, arg5 uintptr, arg6 uint32) uintptr {
+
+	value := unsafe.String((*uint8)(unsafe.Pointer(arg3)), arg4)
+	result := make([]soulshale_data_api.PackProblem, 0, arg6)
+	for index := 0; index < int(arg6); index++ {
+		base := unsafe.Add(unsafe.Pointer(arg5), index*(11*4))
+		value0 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), 4))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (2 * 4))))
+		value1 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (3 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (4 * 4))))
+		value2 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (5 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (6 * 4))))
+		value3 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (7 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (8 * 4))))
+		value4 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (9 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (10 * 4))))
+
+		result = append(result, soulshale_data_api.PackProblem{Effect: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), 0))), Pack: value0, File: value1, Registry: value2, Id: value3, Message: value4})
+	}
+
+	witRuntime.Unpin()
+	result5 := export_soulshale_guest_callbacks.PackCheckDoneFn(uint32(arg0), uint64(arg1), soulshale_data_api.PackCheckDone{Status: arg2, Message: value, Problems: result})
+
+	switch result5.Tag() {
+	case witTypes.ResultOk:
+
+		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 0)) = int8(int32(0))
+
+	case witTypes.ResultErr:
+		payload := result5.Err()
 		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 0)) = int8(int32(1))
 		*(*int32)(unsafe.Add(unsafe.Pointer(exportReturnArea), 4)) = payload
 

@@ -1,7 +1,11 @@
-//! Trim jobs of the tests' host: they wait in [`Host::jobs`] until the test ends them.
+//! Trim jobs and data pack checks of the tests' host: they wait in [`super::Host`] until the test
+//! ends them.
 
 use std::ffi::c_void;
 
+use soulshale_abi::data::{
+    Data, PackChange, PackCheckDone, PackCheckDoneFn, PackCheckSpec, PackProblem,
+};
 use soulshale_abi::trim::{Trim, TrimDone, TrimDoneFn, TrimJobSpec};
 use soulshale_abi::{Bytes, Ctx, DropFn, Items, PluginId, Status, Str, WorldHandle, status};
 
@@ -74,5 +78,73 @@ pub fn end_job(ctx: Ctx, run: &str) -> Status {
     results.fill(99);
     // SAFETY: still text.
     unsafe { run.as_bytes_mut() }.fill(b'?');
+    told
+}
+
+/// A check that waits, with the address of its data.
+#[derive(Clone, Copy)]
+pub struct Check {
+    done: PackCheckDoneFn,
+    drop: Option<DropFn>,
+    user: usize,
+}
+
+unsafe extern "C" fn begin_check_packs(
+    plugin: PluginId,
+    change: *const PackChange,
+    spec: *const PackCheckSpec,
+) -> Status {
+    let mut host = host();
+    let Some(checks) = host.checks.as_mut() else {
+        drop(host);
+        // SAFETY: the caller's arguments.
+        return unsafe { fake::f_data::begin_check_packs(plugin, change, spec) };
+    };
+    // SAFETY: the caller's record.
+    let spec = unsafe { *spec };
+    checks.push(Check {
+        done: spec.done,
+        drop: spec.drop,
+        user: spec.user as usize,
+    });
+    status::OK
+}
+
+pub static DATA: Data = Data {
+    begin_check_packs,
+    ..fake::f_data::TABLE
+};
+
+/// Ends the oldest check with problems at `ids`, as [`end_job`] does a job.
+pub fn end_check(ctx: Ctx, ids: &[&str]) -> Status {
+    let check = host().checks.as_mut().unwrap().remove(0);
+    let mut problems: Vec<PackProblem> = ids
+        .iter()
+        .map(|id| PackProblem {
+            size: soulshale_abi::size_of::<PackProblem>(),
+            effect: 1,
+            pack: Str::EMPTY,
+            file: Str::EMPTY,
+            registry: Str::EMPTY,
+            id: Str::new(id),
+            message: Str::EMPTY,
+        })
+        .collect();
+    let end = PackCheckDone {
+        size: soulshale_abi::size_of::<PackCheckDone>(),
+        status: status::OK,
+        message: Str::EMPTY,
+        problems: Items::new(&problems),
+    };
+    let user = check.user as *mut c_void;
+    // SAFETY: the check's own functions and data; the record lives for the call.
+    let told = unsafe { (check.done)(user, ctx, &raw const end) };
+    if let Some(drop) = check.drop {
+        // SAFETY: as above; once.
+        unsafe { drop(user) };
+    }
+    for problem in &mut problems {
+        problem.id = Str::new("gone");
+    }
     told
 }

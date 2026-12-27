@@ -111,6 +111,11 @@ pub const EXCLUDED: &[(&str, &str, &str)] = &[
     ),
     (
         "soulshale.data",
+        "check_packs",
+        "the caller waits for minutes, and the server for the guest: `begin_check_packs` tells the end later",
+    ),
+    (
+        "soulshale.data",
         "defer_data_pack",
         "for a layer that writes packs into the world's folder: guests register theirs with `data_pack_dir`",
     ),

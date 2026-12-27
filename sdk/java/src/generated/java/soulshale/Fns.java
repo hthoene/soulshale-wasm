@@ -218,6 +218,12 @@ public final class Fns {
         void run(soulshale.wit.NetworkApi.HttpEvent event) throws Exception;
     }
 
+    /** {@code pack-check-done-fn} */
+    @FunctionalInterface
+    public interface PackCheckDoneFn {
+        void run(soulshale.wit.DataApi.PackCheckDone done) throws Exception;
+    }
+
     /** {@code packet-fn} */
     @FunctionalInterface
     public interface PacketFn {

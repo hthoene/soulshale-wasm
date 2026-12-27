@@ -1,5 +1,5 @@
 //! What waits for a guest while a background task keeps it busy, so that the server does not: copies
-//! of events that only tell it something ([`Guest::kept`]), the ends of its trim jobs and one missed run
+//! of events that only tell it something ([`Guest::kept`]), the ends of its jobs and one missed run
 //! of each repeating task. Whoever runs the guest next delivers all of it first, oldest first ([`Guest::deliver`]): a
 //! task, a command or an event in a tick; when none comes, a task of the layer does.
 //!
@@ -37,8 +37,8 @@ const MAX_ENTRIES: usize = 4096;
 const MAX_BYTES: usize = 1 << 20;
 /// The most bytes of the ends of reloads, which count for themselves: one can name 1,000 problems.
 const MAX_RELOAD_BYTES: usize = 16 << 20;
-/// The most ends of a guest's trim jobs that wait before it may begin no other. Those that run then
-/// (5 at most) still find room.
+/// The most ends of a guest's jobs that wait before it may begin no other. Those that run then (5 trim
+/// jobs and a check of data packs at most) still find room.
 const MAX_ENDS: usize = 16;
 /// How long the layer's own task delivers in one tick.
 const TURN: Duration = Duration::from_millis(5);
@@ -54,6 +54,21 @@ pub struct Kept {
 // SAFETY: the copies are plain values nobody else has (the generator refuses handles and pointers
 // into the server), and only the thread that took the entry out of the list uses them.
 unsafe impl Send for Kept {}
+
+/// Calls the guest's function with the end of a job.
+type Tell = fn(&mut crate::guest::Entry<'_>, u32, u64, *const c_void) -> Result<(), Fail>;
+
+/// A copy of the end of a job.
+pub struct End {
+    kept: Kept,
+    tell: Tell,
+}
+
+impl End {
+    pub fn new(kept: Kept, tell: Tell) -> End {
+        End { kept, tell }
+    }
+}
 
 /// The parts of a [`Kept`] while it is made.
 #[derive(Default)]
@@ -203,8 +218,8 @@ enum What {
     Event(Kept),
     /// The end of a reload, an event that has room of its own.
     Reload(Kept),
-    /// The end of a trim job, with the guest's data.
-    Done(Kept, Callback),
+    /// The end of a job, with the guest's data.
+    Done(End, Callback),
     /// A run of a repeating task.
     Run,
 }
@@ -326,7 +341,7 @@ impl Backlog {
             .fetch_sub(before - list.entries.len(), Ordering::SeqCst);
     }
 
-    /// How many ends of trim jobs wait.
+    /// How many ends of jobs wait.
     fn ends(&self) -> usize {
         if self.is_empty() {
             return 0;
@@ -377,30 +392,30 @@ impl Guest {
         keep
     }
 
-    /// Keeps the end of a trim job, with the callback `owner` that has the guest's data; false when the
+    /// Keeps the end of a job, with the callback `owner` that has the guest's data; false when the
     /// guest stopped.
-    pub fn keep_end(self: &Arc<Self>, owner: Callback, kept: Kept) -> bool {
+    pub fn keep_end(self: &Arc<Self>, owner: Callback, end: End) -> bool {
         let entry = Entry {
             callback: 0,
             index: owner.fns.first().copied().unwrap_or(0),
             user: owner.user,
-            what: What::Done(kept, owner),
+            what: What::Done(end, owner),
         };
         let keep = self.backlog.push(entry) == Keep::Kept;
         if keep {
-            self.tell_late("it hears later how a removal or undo of chunks ended");
+            self.tell_late("it hears later how a job it began ended");
             self.deliver_soon();
         }
         keep
     }
 
-    /// Refuses another trim job while too many ends wait.
+    /// Refuses another job while too many ends wait.
     pub fn room_for_end(&self) -> Result<(), Fail> {
         if self.backlog.ends() < MAX_ENDS {
             return Ok(());
         }
         Err(crate::quota::limit(format!(
-            "the ends of {MAX_ENDS} removals and undos wait until the background task of this plugin \
+            "the ends of {MAX_ENDS} jobs of this plugin wait until its background task \
              returns"
         )))
     }
@@ -469,9 +484,7 @@ impl Guest {
                         What::Event(kept) | What::Reload(kept) => {
                             crate::glue::call::event_fn(e, index, user, kept.record.cast())
                         }
-                        What::Done(kept, _) => {
-                            crate::glue::call::trim_done_fn(e, index, user, kept.record.cast())
-                        }
+                        What::Done(end, _) => (end.tell)(e, index, user, end.kept.record),
                         What::Run => crate::glue::call::task_fn(e, index, user),
                     }
                 });

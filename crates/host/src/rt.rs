@@ -778,7 +778,7 @@ pub fn heard(
 pub fn ended(
     user: *mut c_void,
     ctx: Ctx,
-    kept: impl FnOnce() -> Option<crate::backlog::Kept>,
+    kept: impl FnOnce() -> Option<crate::backlog::End>,
     f: impl Fn(&mut Entry<'_>, u32, u64) -> Result<(), Fail>,
 ) -> Result<(), Fail> {
     let r = callback(user, 0, (ctx, Late::Fails, Order::Keeps), &f);

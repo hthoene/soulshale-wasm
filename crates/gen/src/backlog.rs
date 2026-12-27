@@ -10,8 +10,9 @@
 use std::fmt::Write as _;
 
 use crate::caps::GUARDED_CANCELS;
+use crate::host::ENDS;
 use crate::model::{EventKind, Field, Model, Ty};
-use crate::names::raw_ident;
+use crate::names::{kebab, raw_ident, rust_snake};
 use crate::rust::Gen;
 
 /// The events that come later for every plugin: what they tell is over when they are fired, and
@@ -249,23 +250,25 @@ pub fn host(g: &Gen<'_>, out: &mut String) -> Result<(), String> {
         );
     }
     let _ = writeln!(out, "        _ => None,\n    }}\n}}\n");
-    keep_end(g, out)
+    keep_ends(g, out)
 }
 
-/// `keep_trim_done`: the end of a trim job waits as an event does.
-fn keep_end(g: &Gen<'_>, out: &mut String) -> Result<(), String> {
-    const RECORD: &str = "TrimDone";
-    let ty = Ty::Record(RECORD.to_owned());
-    if let Some(why) = kept(g.model, &ty) {
-        return Err(format!("{RECORD} cannot come later: it {why}"));
+/// `keep_trim_done` and the like: the end of a job ([`ENDS`]) waits as an event does.
+fn keep_ends(g: &Gen<'_>, out: &mut String) -> Result<(), String> {
+    for (callback, record) in ENDS {
+        let ty = Ty::Record((*record).to_owned());
+        if let Some(why) = kept(g.model, &ty) {
+            return Err(format!("{record} cannot come later: it {why}"));
+        }
+        let mut body = String::new();
+        copy(g.model, &ty, "n", &mut body);
+        let native = g.native_record(record);
+        let (keep, call) = (rust_snake(&kebab(record)), rust_snake(&kebab(callback)));
+        let _ = writeln!(
+            out,
+            "/// A copy of a `{record}` with the call that delivers it; none of one older than this layer's.\n#[allow(unused_variables)]\npub fn keep_{keep}(done: *const {native}) -> Option<backlog::End> {{\n    let kept = unsafe {{ backlog::Kept::of::<{native}>(done.cast(), |n, k| {{ {body}}}) }}?;\n    Some(backlog::End::new(kept, |e, index, user, done| call::{call}(e, index, user, done.cast())))\n}}\n"
+        );
     }
-    let mut body = String::new();
-    copy(g.model, &ty, "n", &mut body);
-    let native = g.native_record(RECORD);
-    let _ = writeln!(
-        out,
-        "/// A copy of the end of a trim job; none of one older than this layer's.\n#[allow(unused_variables)]\npub fn keep_trim_done(done: *const {native}) -> Option<backlog::Kept> {{\n    unsafe {{ backlog::Kept::of::<{native}>(done.cast(), |n, k| {{ {body}}}) }}\n}}\n"
-    );
     Ok(())
 }
 

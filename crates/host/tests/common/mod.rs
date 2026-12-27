@@ -165,6 +165,8 @@ pub struct Host {
     pub pitches: Vec<f32>,
     /// The trim jobs that wait.
     pub jobs: Vec<trims::Job>,
+    /// The data pack checks that wait; none when the host takes none.
+    pub checks: Option<Vec<trims::Check>>,
 }
 
 /// A join gate, with the address of its data.
@@ -316,6 +318,10 @@ unsafe extern "C" fn root_interface(
         "soulshale.interop" => (
             core::ptr::from_ref(&calls::INTEROP).cast(),
             fake::f_interop::TABLE.minor,
+        ),
+        "soulshale.data" => (
+            core::ptr::from_ref(&trims::DATA).cast(),
+            fake::f_data::TABLE.minor,
         ),
         "soulshale.trim" => (
             core::ptr::from_ref(&trims::TRIM).cast(),

@@ -501,7 +501,7 @@ fn later(load: &mut Load<Hostile>) -> Result<()> {
 
 /// Calls what needs a right of its own, and passes numbers and names no plugin has.
 fn newer(ctx: &Ctx<'_>) {
-    use soulshale_plugin::{PackChange, check_packs, reload_packs, trims};
+    use soulshale_plugin::{PackChange, begin_check_packs, check_packs, reload_packs, trims};
     use soulshale_wasm_guest::bindings::soulshale as wit;
 
     let world = WorldHandle {
@@ -514,7 +514,10 @@ fn newer(ctx: &Ctx<'_>) {
         "copy",
         status(raw::worlds::snapshot_limited(world, "copy", 1 << 20)),
     );
-    say("check", status(check_packs(PackChange::Reload)));
+    say(
+        "check",
+        status(begin_check_packs(PackChange::Reload, |_, _| Ok(()))),
+    );
     say("reload", status(reload_packs(PackChange::Reload)));
     let payment = [Uuid::from_u128(7)];
     say(
@@ -536,11 +539,17 @@ fn newer(ctx: &Ctx<'_>) {
             flags,
             pack: "/etc".to_owned(),
         };
-        let checked = wit::data::api::check_packs(&change);
+        let spec = wit::data::api::PackCheckSpec {
+            done: 1,
+            drop: 0,
+            user: 0,
+        };
+        let checked = wit::data::api::begin_check_packs(&change, spec);
         say("check path", code(checked.map(drop).map_err(|e| e.code)));
         let reloaded = wit::data::api::reload_packs(&change);
         say("reload path", code(reloaded.map(drop).map_err(|e| e.code)));
     }
+    say("waiting check", status(check_packs(PackChange::Reload)));
     let at = wit::worlds::api::WorldHandle {
         index: 0,
         generation: 1,
@@ -667,6 +676,24 @@ fn begin_job(n: i32) {
         Ok(())
     });
     report(&format!("begin {n} {}", status(begun)));
+}
+
+/// Begins a check of the data packs, whose end tells what it found.
+fn begin_check() {
+    use soulshale_plugin::{PackChange, begin_check_packs, check_packs};
+    // It would keep the plugin busy, and the server with it.
+    report(&format!(
+        "waiting check {}",
+        status(check_packs(PackChange::Reload))
+    ));
+    let data = Freed;
+    let begun = begin_check_packs(PackChange::Reload, move |_, found| {
+        let _kept = &data;
+        let ids: Vec<_> = found?.into_iter().map(|p| p.id).collect();
+        report(&format!("found {}", ids.join(" ")));
+        Ok(())
+    });
+    report(&format!("check {}", status(begun)));
 }
 
 /// Queues tasks the test cancels, each with data the plugin frees.
@@ -880,6 +907,10 @@ impl Plugin for Hostile {
                 report(&format!("nodes {}", e.nodes().join(" ")));
                 Ok(())
             })?;
+            load.on::<event::PlayerLeave>().handle(|_, _, _| {
+                report("leave");
+                Ok(())
+            })?;
             load.on::<event::ResourcesReloadFinish>()
                 .handle(|_, _, e| {
                     let ids: Vec<_> = e.problems().into_iter().map(|p| p.id).collect();
@@ -1072,6 +1103,9 @@ impl Plugin for Hostile {
                     report("woke");
                     if std::path::Path::new("/data/more").exists() {
                         begin_job(99);
+                    }
+                    if std::path::Path::new("/data/check").exists() {
+                        begin_check();
                     }
                     Ok(())
                 })?;

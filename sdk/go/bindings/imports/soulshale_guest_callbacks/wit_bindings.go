@@ -7,7 +7,7 @@
 //     soulshale:audio@2.0.0
 //     soulshale:backups@2.1.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:data@2.14.0
+//     soulshale:data@2.15.0
 //     soulshale:events@2.106.0
 //     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
@@ -47,6 +47,7 @@ import (
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_audio_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_commands_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_core_types"
+	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_data_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_events_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_interop_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_network_api"
@@ -64,6 +65,7 @@ type CommandInvocation = soulshale_commands_api.CommandInvocation
 type SuggestRequest = soulshale_commands_api.SuggestRequest
 type EventHeader = soulshale_core_types.EventHeader
 type Uuid = soulshale_core_types.Uuid
+type PackCheckDone = soulshale_data_api.PackCheckDone
 type ActionEvent = soulshale_events_api.ActionEvent
 type AdvancementCriterionEvent = soulshale_events_api.AdvancementCriterionEvent
 type AdvancementEvent = soulshale_events_api.AdvancementEvent

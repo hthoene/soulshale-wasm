@@ -92,7 +92,7 @@ plugin:
 | `backups.read` | Reading chunks and entities out of the server's backups, with everything players had built and stored there, but no other files, and asking which worlds a backup holds (`has_world`). Works only in a background task, elsewhere it answers `WRONG_OWNER`. A backup the plugin has open is not deleted by `backup.keep` |
 | `trim.manage` | Removing chunks from a world and putting them back ([more](#what-differs-from-a-native-plugin)) |
 | `trim.delete` | Removing chosen chunks from a world whatever they hold, also what players built. The plugin can put them back with `trim.manage` until their backup is deleted ([more](#what-differs-from-a-native-plugin)) |
-| `data.packs` | Reloading the data packs, turning them on and off as `/reload` and `/datapack` do, and checking them. A check needs the memory for a second set of the game's data and lasts as long as a reload, with some packs as long as a start of the server. [What cannot come later](#while-a-background-task-runs) keeps the server waiting until it is done |
+| `data.packs` | Reloading the data packs, turning them on and off as `/reload` and `/datapack` do, and checking them. A check needs the memory for a second set of the game's data and lasts as long as a reload, with some packs as long as a start of the server; nobody waits for it |
 | `data.registries` | Changing registries |
 | `data.upgrade` | Converting chunks of older Minecraft versions (`upgrade_chunk`). One large chunk can keep the server waiting for up to 10 seconds and take 350 MiB of its memory |
 | `players.kick`, `players.transfer` | Kicking players, sending them to another server |
@@ -311,7 +311,7 @@ its task returns:
 | Tasks in a world or on the server | One that runs once runs later. One that repeats at least once a second misses the run |
 | Events every tick (`TICK_START`, `TICK_END`, `PLAYERS_MOVED`, `PLAYERS_CARRIED`, `ENTITIES_MOVED`, `VEHICLE_MOVE`, ...) | The plugin misses them |
 | Tasks that repeat less often | One run comes later, however many were due |
-| Events that only tell something (a player sneaks, answers a form, changes the language, a reload of the data packs ended), those in `late-events`, and the end of a trim job (`begin_remove_chosen`, `begin_restore`) | They come later, in their order |
+| Events that only tell something (a player sneaks, answers a form, changes the language, a reload of the data packs ended), those in `late-events`, and the end of a trim job (`begin_remove_chosen`, `begin_restore`) or a check of data packs (`begin_check_packs`) | They come later, in their order |
 | A player joins (`PLAYER_JOIN`, and `ENTITY_WORLD_CHANGE` for the arrival in the world) | Only that player waits, on the loading screen and for 10 seconds at most; then the server waits until the task returns. This needs a server with `soulshale.hosting` 1.8, older ones wait at once |
 | Everything else: a player leaves, respawns or changes the world, a mob dies, and whatever decides about items or a life (`ENTITY_DROPS`, `PLAYER_DEATH`, `BLOCK_DROP`, `ENTITY_SPAWN`) | The server waits until the task returns, so nothing is lost or doubled |
 
@@ -332,8 +332,8 @@ the next ticks when there is none. By then the server has gone on: the player ma
 handler sets (the join message) no longer changes anything. Generators, logins, the voice chat,
 suggestions and calls that answer the server or another plugin may run before it. When 4,096 events or
 1 MiB wait, the server waits for the plugin with the next ones; the console says so once. The ends of
-reloads have 16 MiB of their own. The ends of trim jobs always wait; while 16 do, the plugin begins no
-other job (`LIMIT`). Turning the
+reloads have 16 MiB of their own. The ends of trim jobs and data pack checks always wait; while 16 do, the
+plugin begins no other job (`LIMIT`). Turning the
 plugin off, a reload and the server's stop deliver what waits before `disable`. After a crash it is gone,
 and the console says how much it was.
 
@@ -1049,11 +1049,12 @@ gives the pattern for them. The `hello` example answers `/hello` this way.
   and `backup` wait for the world, which only a thread of the plugin's own may do: they answer
   `WRONG_OWNER` and change nothing. Never write a removed chunk back yourself and restore it too: its
   chests would be there twice.
-- **Data packs:** `check_packs` and `reload_packs` need `data.packs`. A plugin names a pack by its id
-  (`file/my-pack`); a path (`PackChange::EnableFile`) answers `UNSUPPORTED`. `reload_packs` answers
-  `LIMIT` while 4 reloads have not ended. Call `check_packs` in a
-  background task, elsewhere it answers `WRONG_OWNER`. The plugin does nothing else until it is done,
-  and [a task has its limits](#while-a-background-task-runs): with very large packs it can take too long.
+- **Data packs:** `begin_check_packs` and `reload_packs` need `data.packs`. A plugin names a pack by its
+  id (`file/my-pack`); a path (`PackChange::EnableFile`) answers `UNSUPPORTED`. A check returns at once
+  and tells the plugin the problems later, so it works everywhere and neither the plugin nor the server
+  waits for it. It needs a server with `soulshale.data` 1.15. One check runs at a time, a second one
+  gets `LIMIT`. `check_packs`, which waits, answers `UNSUPPORTED`. `reload_packs` answers `LIMIT` while
+  4 reloads have not ended.
 - **`enable` and `disable`** hold every world, as those of a native plugin with
   `EXCLUSIVE_LIFECYCLE`. So `save_now` works there, also with `flush`: when the server stops, when the
   plugin is reloaded and when it is turned off. In layers up to 0.1.5 it answers

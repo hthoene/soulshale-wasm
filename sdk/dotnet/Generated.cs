@@ -5,7 +5,7 @@
 global using CoreTypes = global::PluginWorld.wit.Imports.soulshale.core.v2_3_0.ITypesImports;
 global using CoreHost = global::PluginWorld.wit.Imports.soulshale.core.v2_3_0.IHostImports;
 global using LifecycleApi = global::PluginWorld.wit.Imports.soulshale.lifecycle.v2_3_0.IApiImports;
-global using DataApi = global::PluginWorld.wit.Imports.soulshale.data.v2_14_0.IApiImports;
+global using DataApi = global::PluginWorld.wit.Imports.soulshale.data.v2_15_0.IApiImports;
 global using EventsApi = global::PluginWorld.wit.Imports.soulshale.events.v2_106_0.IApiImports;
 global using CommandsApi = global::PluginWorld.wit.Imports.soulshale.commands.v2_20_0.IApiImports;
 global using PlayersApi = global::PluginWorld.wit.Imports.soulshale.players.v2_36_0.IApiImports;
@@ -156,6 +156,9 @@ namespace PluginWorld.wit.Exports.soulshale.guest
     /// <summary><c>http-fn</c></summary>
     public static void HttpFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.network.v2_8_0.IApiImports.HttpEvent p0) =>
         ((global::System.Action<global::PluginWorld.wit.Imports.soulshale.network.v2_8_0.IApiImports.HttpEvent>)global::Soulshale.Callbacks.Get(callback))(p0);
+    /// <summary><c>pack-check-done-fn</c></summary>
+    public static void PackCheckDoneFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.data.v2_15_0.IApiImports.PackCheckDone p0) =>
+        ((global::System.Action<global::PluginWorld.wit.Imports.soulshale.data.v2_15_0.IApiImports.PackCheckDone>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>packet-fn</c></summary>
     public static global::PluginWorld.wit.Imports.soulshale.network.v2_8_0.IApiImports.PacketEvent PacketFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.network.v2_8_0.IApiImports.PacketEvent p0) =>
         ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.network.v2_8_0.IApiImports.PacketEvent, global::PluginWorld.wit.Imports.soulshale.network.v2_8_0.IApiImports.PacketEvent>)global::Soulshale.Callbacks.Get(callback))(p0);
@@ -9393,7 +9396,7 @@ namespace Soulshale
         a.previous != b.previous ||
         a.mspt != b.mspt;
 
-    internal static global::PluginWorld.wit.Imports.soulshale.data.v2_14_0.IApiImports.PackProblem UnpackPackProblem(Reader r)
+    internal static global::PluginWorld.wit.Imports.soulshale.data.v2_15_0.IApiImports.PackProblem UnpackPackProblem(Reader r)
     {
         var f0 = r.Uint();
         var f1 = r.Str();
@@ -9401,10 +9404,10 @@ namespace Soulshale
         var f3 = r.Str();
         var f4 = r.Str();
         var f5 = r.Str();
-        return new global::PluginWorld.wit.Imports.soulshale.data.v2_14_0.IApiImports.PackProblem(f0, f1, f2, f3, f4, f5);
+        return new global::PluginWorld.wit.Imports.soulshale.data.v2_15_0.IApiImports.PackProblem(f0, f1, f2, f3, f4, f5);
     }
 
-    internal static bool ChangedPackProblem(global::PluginWorld.wit.Imports.soulshale.data.v2_14_0.IApiImports.PackProblem a, global::PluginWorld.wit.Imports.soulshale.data.v2_14_0.IApiImports.PackProblem b) =>
+    internal static bool ChangedPackProblem(global::PluginWorld.wit.Imports.soulshale.data.v2_15_0.IApiImports.PackProblem a, global::PluginWorld.wit.Imports.soulshale.data.v2_15_0.IApiImports.PackProblem b) =>
         a.effect != b.effect;
 
     internal static global::PluginWorld.wit.Imports.soulshale.events.v2_106_0.IApiImports.PaymentsSavedEvent UnpackPaymentsSavedEvent(Reader r)
@@ -10234,7 +10237,7 @@ namespace Soulshale
         var f2 = r.Uint();
         var f3 = r.Ulong();
         var nf4 = r.Count();
-        var f4 = new global::System.Collections.Generic.List<global::PluginWorld.wit.Imports.soulshale.data.v2_14_0.IApiImports.PackProblem>(nf4);
+        var f4 = new global::System.Collections.Generic.List<global::PluginWorld.wit.Imports.soulshale.data.v2_15_0.IApiImports.PackProblem>(nf4);
         for (var i = 0; i < nf4; i++) f4.Add(UnpackPackProblem(r));
         return new global::PluginWorld.wit.Imports.soulshale.events.v2_106_0.IApiImports.ReloadFinishEvent(f0, f1, f2, f3, f4);
     }

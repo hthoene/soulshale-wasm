@@ -83,7 +83,7 @@ pub const DANGEROUS: &[(&str, &str, &str)] = &[
     ("soulshale.players", "save_data", "players.offline"),
     ("soulshale.data", "modify_registry", "data.registries"),
     // Reads every data pack, for as long as a start and with a second set of the game's data.
-    ("soulshale.data", "check_packs", PACKS),
+    ("soulshale.data", "begin_check_packs", PACKS),
     // What `/reload` and `/datapack` do: the recipes, loot and functions of the whole server.
     ("soulshale.data", "reload_packs", PACKS),
     // Up to 10 seconds and 350 MiB of the server's memory in one call, which cannot be stopped.

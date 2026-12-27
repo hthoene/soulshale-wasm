@@ -483,6 +483,45 @@ public final class DataApi {
     }
 
     /**
+     * Since 1.15. Who gets the end of a check (`Data::begin_check_packs`).
+     */
+    public static final class PackCheckSpec {
+        /**
+         * Runs once with the end; not when the calling plugin or the server stops before.
+         */
+        public int done;
+        /**
+         * Frees `user` after `done`, or without it.
+         */
+        public int drop;
+        /**
+         * Passed to `done` and `drop`.
+         */
+        public long user;
+
+        /** A record of zero values. */
+        public PackCheckSpec() {
+        }
+
+        /** A record of these values. */
+        public PackCheckSpec(int done, int drop, long user) {
+            this.done = done;
+            this.drop = drop;
+            this.user = user;
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof PackCheckSpec o && done == o.done && drop == o.drop && user == o.user;
+        }
+
+        @Override
+        public int hashCode() {
+            return java.util.Objects.hash(done, drop, user);
+        }
+    }
+
+    /**
      * Since 1.14. Something wrong in the data packs. Without paths of the machine.
      */
     public static final class PackProblem {
@@ -529,6 +568,35 @@ public final class DataApi {
     }
 
     /**
+     * Since 1.15. What a check of `Data::begin_check_packs` found.
+     */
+    public static final class PackCheckDone {
+        /**
+         * `status::OK`, or why the check found nothing out (`status::ERROR`).
+         */
+        public int status;
+        /**
+         * The reason beside `status`; empty when it is OK.
+         */
+        public String message;
+        /**
+         * What `check_packs` lists. The records are `size` bytes apart.
+         */
+        public java.util.List<soulshale.wit.DataApi.PackProblem> problems;
+
+        /** A record of zero values. */
+        public PackCheckDone() {
+        }
+
+        /** A record of these values. */
+        public PackCheckDone(int status, String message, java.util.List<soulshale.wit.DataApi.PackProblem> problems) {
+            this.status = status;
+            this.message = message;
+            this.problems = problems;
+        }
+    }
+
+    /**
      * Since 1.7. A change of registry entries (`modify_registry`).
      */
     public static final class RegistryModifierSpec {
@@ -567,7 +635,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.14.0", name = "config-load")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.15.0", name = "config-load")
     private static native void configLoad$(int p0, int p1, int p2);
 
     /**
@@ -595,7 +663,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.14.0", name = "config-string")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.15.0", name = "config-string")
     private static native void configString$(int p0, int p1, int p2);
 
     /**
@@ -624,7 +692,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.14.0", name = "config-int")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.15.0", name = "config-int")
     private static native void configInt$(int p0, int p1, int p2);
 
     /**
@@ -653,7 +721,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.14.0", name = "config-float")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.15.0", name = "config-float")
     private static native void configFloat$(int p0, int p1, int p2);
 
     /**
@@ -682,7 +750,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.14.0", name = "config-bool")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.15.0", name = "config-bool")
     private static native void configBool$(int p0, int p1, int p2);
 
     /**
@@ -711,7 +779,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.14.0", name = "config-toml")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.15.0", name = "config-toml")
     private static native void configToml$(int p0, int p1, int p2);
 
     /**
@@ -740,7 +808,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.14.0", name = "config-set")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.15.0", name = "config-set")
     private static native void configSet$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -769,7 +837,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.14.0", name = "config-save")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.15.0", name = "config-save")
     private static native void configSave$(int p0);
 
     /**
@@ -794,7 +862,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.14.0", name = "server-rule")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.15.0", name = "server-rule")
     private static native void serverRule$(int p0, int p1, int p2);
 
     /**
@@ -825,7 +893,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.14.0", name = "key")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.15.0", name = "key")
     private static native void key$(int p0, int p1, int p2);
 
     /**
@@ -856,7 +924,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.14.0", name = "key-name")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.15.0", name = "key-name")
     private static native void keyName$(int p0, int p1);
 
     /**
@@ -883,7 +951,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.14.0", name = "registry-entries")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.15.0", name = "registry-entries")
     private static native void registryEntries$(int p0, int p1, int p2);
 
     /**
@@ -920,7 +988,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.14.0", name = "registry-entry")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.15.0", name = "registry-entry")
     private static native void registryEntry$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -969,7 +1037,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.14.0", name = "registry-tags")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.15.0", name = "registry-tags")
     private static native void registryTags$(int p0, int p1, int p2);
 
     /**
@@ -1006,7 +1074,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.14.0", name = "tag-entries")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.15.0", name = "tag-entries")
     private static native void tagEntries$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -1045,7 +1113,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.14.0", name = "data-pack-dir")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.15.0", name = "data-pack-dir")
     private static native void dataPackDir$(int p0);
 
     /**
@@ -1072,7 +1140,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.14.0", name = "data-packs")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.15.0", name = "data-packs")
     private static native void dataPacks$(int p0);
 
     /**
@@ -1107,7 +1175,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.14.0", name = "block-type")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.15.0", name = "block-type")
     private static native void blockType$(int p0, int p1);
 
     /**
@@ -1153,7 +1221,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.14.0", name = "item-type")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.15.0", name = "item-type")
     private static native void itemType$(int p0, int p1);
 
     /**
@@ -1193,7 +1261,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.14.0", name = "block-state-info")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.15.0", name = "block-state-info")
     private static native void blockStateInfo$(int p0, int p1);
 
     /**
@@ -1246,7 +1314,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.14.0", name = "entity-type")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.15.0", name = "entity-type")
     private static native void entityType$(int p0, int p1);
 
     /**
@@ -1285,7 +1353,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.14.0", name = "attribute")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.15.0", name = "attribute")
     private static native void attribute$(int p0, int p1);
 
     /**
@@ -1322,7 +1390,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.14.0", name = "modify-registry")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.15.0", name = "modify-registry")
     private static native void modifyRegistry$(int p0, int p1, int p2, int p3, int p4, int p5, long p6, int p7);
 
     /**
@@ -1358,7 +1426,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.14.0", name = "game")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.15.0", name = "game")
     private static native void game$(int p0);
 
     /**
@@ -1403,7 +1471,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.14.0", name = "upgrade-nbt")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.15.0", name = "upgrade-nbt")
     private static native void upgradeNbt$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -1457,7 +1525,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.14.0", name = "upgrade-biome")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.15.0", name = "upgrade-biome")
     private static native void upgradeBiome$(int p0, int p1, int p2, int p3);
 
     /**
@@ -1490,7 +1558,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.14.0", name = "block-state-facts")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.15.0", name = "block-state-facts")
     private static native void blockStateFacts$(int p0, int p1, int p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -1550,7 +1618,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.14.0", name = "upgrade-chunk")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.15.0", name = "upgrade-chunk")
     private static native void upgradeChunk$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -1613,7 +1681,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.14.0", name = "set-attribute-max")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.15.0", name = "set-attribute-max")
     private static native void setAttributeMax$(int p0, double p1, int p2);
 
     /**
@@ -1644,80 +1712,7 @@ public final class DataApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.14.0", name = "check-packs")
-    private static native void checkPacks$(int p0, int p1, int p2, int p3, int p4);
-
-    /**
-     * Since 1.14. What a reload and the next start of the server would make of `change`;
-     * nothing for data packs without a mistake. Changes nothing: the packs in use and the
-     * selection stay, and nothing is written but a folder below `cache/`, which goes at the
-     * end. At most 1,000 problems, those that make something fail first; the last one then
-     * says how many more there are.
-     *
-     * A mistake can cause others: an entry that names a broken one is listed too. For each
-     * dimension only the first error of its generator is found; the problem has the
-     * dimension as `id` and names no file. Fix it, then check again.
-     *
-     * Not found: what plugins' generators and `modify_registry` make of the packs, which
-     * both run only at a start; mistakes, other than broken JSON, in what the start reads
-     * only where it is used (villager trades, a feature no biome has); and saved chunks
-     * with a biome that goes with a disabled pack.
-     *
-     * The caller waits until it is done, about as long as a `/reload`, and with packs that
-     * have biomes, dimensions or other data only a start reads, as long as the start needs
-     * for them. It needs the memory for a second set of game data meanwhile. So never from
-     * a callback: `status::WRONG_OWNER` where the caller must not wait, which is
-     * everywhere but in a background task or a thread of the plugin. One check at a time:
-     * `status::LIMIT` while another one runs.
-     *
-     * `status::NOT_FOUND`: no such pack; one whose `pack.mcmeta` is missing or broken is
-     * a problem of the list instead. `status::INVALID_ARGUMENT`: an unknown action or
-     * flag, a `pack` with `RELOAD`, a pack that needs features the world lacks, or a
-     * feature pack to disable. `status::WRONG_PHASE`: the server is not running.
-     */
-    public static java.util.List<soulshale.wit.DataApi.PackProblem> checkPacks(soulshale.wit.DataApi.PackChange change) {
-        long m = soulshale.internal.Canon.mark();
-        try {
-            int t1 = soulshale.internal.Canon.string(change.pack);
-            int t2 = soulshale.internal.Canon.length;
-            int t3 = soulshale.internal.Canon.alloc(16, 4);
-            checkPacks$(change.action, change.flags, t1, t2, t3);
-            if (org.teavm.interop.Address.fromInt(t3).getByte() != 0) {
-                int t4 = t3 + 4;
-                int t5 = t4 + 0;
-                int t6 = org.teavm.interop.Address.fromInt(t5).getInt();
-                int t7 = t4 + 4;
-                String t8 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t7).getInt(), org.teavm.interop.Address.fromInt(t7 + 4).getInt());
-                soulshale.wit.CoreTypes.Error t9 = new soulshale.wit.CoreTypes.Error(t6, t8);
-                throw new soulshale.SoulshaleException(t9.code, t9.message);
-            }
-            int t10 = t3 + 4;
-            int t11 = org.teavm.interop.Address.fromInt(t10).getInt();
-            int t12 = soulshale.internal.Canon.count(org.teavm.interop.Address.fromInt(t10 + 4).getInt());
-            java.util.ArrayList<soulshale.wit.DataApi.PackProblem> t13 = new java.util.ArrayList<>(t12);
-            for (int t14 = 0; t14 < t12; t14++) {
-                int t15 = t11 + t14 * 44;
-                int t16 = t15 + 0;
-                int t17 = org.teavm.interop.Address.fromInt(t16).getInt();
-                int t18 = t15 + 4;
-                String t19 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t18).getInt(), org.teavm.interop.Address.fromInt(t18 + 4).getInt());
-                int t20 = t15 + 12;
-                String t21 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t20).getInt(), org.teavm.interop.Address.fromInt(t20 + 4).getInt());
-                int t22 = t15 + 20;
-                String t23 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t22).getInt(), org.teavm.interop.Address.fromInt(t22 + 4).getInt());
-                int t24 = t15 + 28;
-                String t25 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t24).getInt(), org.teavm.interop.Address.fromInt(t24 + 4).getInt());
-                int t26 = t15 + 36;
-                String t27 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t26).getInt(), org.teavm.interop.Address.fromInt(t26 + 4).getInt());
-                t13.add(new soulshale.wit.DataApi.PackProblem(t17, t19, t21, t23, t25, t27));
-            }
-            return t13;
-        } finally {
-            soulshale.internal.Canon.release(m);
-        }
-    }
-
-    @org.teavm.interop.Import(module = "soulshale:data/api@2.14.0", name = "reload-packs")
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.15.0", name = "reload-packs")
     private static native void reloadPacks$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -1760,6 +1755,38 @@ public final class DataApi {
             }
             int t10 = t3 + 8;
             return org.teavm.interop.Address.fromInt(t10).getLong();
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.15.0", name = "begin-check-packs")
+    private static native void beginCheckPacks$(int p0, int p1, int p2, int p3, int p4, int p5, long p6, int p7);
+
+    /**
+     * Since 1.15. `check_packs` that does not wait: the check runs on a thread of the server's
+     * own, and `done` of `spec` gets what it found, as a task on the global owner. Any thread,
+     * also in a callback.
+     *
+     * Refused at once, without a call of `done` or `drop`: as `check_packs`, but never
+     * `status::WRONG_OWNER`. `status::LIMIT` while a check runs, of whoever began it.
+     */
+    public static void beginCheckPacks(soulshale.wit.DataApi.PackChange change, soulshale.wit.DataApi.PackCheckSpec spec) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.string(change.pack);
+            int t2 = soulshale.internal.Canon.length;
+            int t3 = soulshale.internal.Canon.alloc(16, 4);
+            beginCheckPacks$(change.action, change.flags, t1, t2, spec.done, spec.drop, spec.user, t3);
+            if (org.teavm.interop.Address.fromInt(t3).getByte() != 0) {
+                int t4 = t3 + 4;
+                int t5 = t4 + 0;
+                int t6 = org.teavm.interop.Address.fromInt(t5).getInt();
+                int t7 = t4 + 4;
+                String t8 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t7).getInt(), org.teavm.interop.Address.fromInt(t7 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t9 = new soulshale.wit.CoreTypes.Error(t6, t8);
+                throw new soulshale.SoulshaleException(t9.code, t9.message);
+            }
         } finally {
             soulshale.internal.Canon.release(m);
         }

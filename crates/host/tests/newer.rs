@@ -15,7 +15,7 @@ use soulshale_abi::status;
 /// The calls, the function of the server each reaches, and its right.
 const CALLS: [(&str, &str, &str); 6] = [
     ("copy", "worlds.snapshot_limited", "worlds.manage"),
-    ("check", "data.check_packs", "data.packs"),
+    ("check", "data.begin_check_packs", "data.packs"),
     ("reload", "data.reload_packs", "data.packs"),
     (
         "saved",
@@ -80,6 +80,7 @@ fn new_calls_reach_the_server_only_with_their_right() {
             expected.push(format!("check path {packs}"));
             expected.push(format!("reload path {packs}"));
         }
+        expected.push(format!("waiting check {}", status::UNSUPPORTED));
         expected.push(format!("states {}", status::LIMIT));
         expected.push(format!("piece {}", status::WRONG_PHASE));
         assert_eq!(*lines, expected, "{id}");
@@ -91,4 +92,5 @@ fn new_calls_reach_the_server_only_with_their_right() {
         assert_eq!(reached(name), allowed.count(), "{name}");
     }
     assert_eq!(reached("worlds.states_at"), 0);
+    assert_eq!(reached("data.check_packs"), 0, "it waits");
 }
