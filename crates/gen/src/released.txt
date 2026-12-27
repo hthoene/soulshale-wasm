@@ -2083,3 +2083,14 @@ record soulshale:trim/trim-job-spec done: u32, drop: u32, user: u64
 func soulshale:trim/api/begin-remove-chosen func(world: world-handle, run: string, json: list<u8>, chunks: list<s64>, spec: trim-job-spec) -> result<_, error>
 func soulshale:trim/api/begin-restore func(world: world-handle, run: string, spec: trim-job-spec) -> result<_, error>
 func soulshale:services/api/economy-payments-saved func(payments: list<uuid>) -> result<_, error>
+func soulshale:guest/callbacks/profile-lookup-done-fn func(callback: u32, user: u64, done: profile-lookup-done) -> result<_, s32>
+record soulshale:players/profile-lookup-done status: s32, message: string, profile: string
+record soulshale:players/profile-lookup-spec done: u32, drop: u32, user: u64
+func soulshale:players/api/begin-lookup-profile func(name: string, id: uuid, flags: u32, spec: profile-lookup-spec) -> result<_, error>
+func soulshale:guest/later-fields/player-death-event-origin func() -> result<u32, error>
+func soulshale:guest/later-fields/set-player-death-event-origin func(value: u32) -> result<_, error>
+func soulshale:guest/later-fields/entity-damage-event-origin func() -> result<u32, error>
+func soulshale:guest/later-fields/set-entity-damage-event-origin func(value: u32) -> result<_, error>
+func soulshale:guest/later-fields/entity-dying-event-origin func() -> result<u32, error>
+func soulshale:guest/later-fields/set-entity-dying-event-origin func(value: u32) -> result<_, error>
+func soulshale:players/api/set-advancements func(player: uuid, progress: string) -> result<_, error>

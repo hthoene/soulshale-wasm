@@ -696,6 +696,17 @@ fn begin_check() {
     report(&format!("check {}", status(begun)));
 }
 
+/// Begins a profile lookup, whose end tells the profile.
+fn begin_lookup() {
+    let data = Freed;
+    let begun = soulshale_plugin::OfflinePlayer::begin_lookup("Alex", 0, move |_, found| {
+        let _kept = &data;
+        report(&format!("profile {}", found?));
+        Ok(())
+    });
+    report(&format!("look up {}", status(begun)));
+}
+
 /// Queues tasks the test cancels, each with data the plugin frees.
 fn free_later(tasks: usize) -> Result<()> {
     for _ in 0..tasks {
@@ -1106,6 +1117,9 @@ impl Plugin for Hostile {
                     }
                     if std::path::Path::new("/data/check").exists() {
                         begin_check();
+                    }
+                    if std::path::Path::new("/data/look-up").exists() {
+                        begin_lookup();
                     }
                     Ok(())
                 })?;

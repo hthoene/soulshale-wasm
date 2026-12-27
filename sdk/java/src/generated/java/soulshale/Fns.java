@@ -266,6 +266,12 @@ public final class Fns {
         void run(soulshale.wit.CoreTypes.Uuid player, int record_, byte[] data) throws Exception;
     }
 
+    /** {@code profile-lookup-done-fn} */
+    @FunctionalInterface
+    public interface ProfileLookupDoneFn {
+        void run(soulshale.wit.PlayersApi.ProfileLookupDone done) throws Exception;
+    }
+
     /** {@code protection-area-fn} */
     @FunctionalInterface
     public interface ProtectionAreaFn {

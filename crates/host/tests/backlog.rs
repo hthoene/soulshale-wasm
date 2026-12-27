@@ -13,6 +13,7 @@ use std::path::Path;
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
+use common::lookups::end_lookup;
 use common::switches::{DISABLE, ask};
 use common::trims::{end_check, end_job};
 use common::{background, chat_to, child, fire_to, global, host, install, logged, results, world};
@@ -193,6 +194,10 @@ fn what_only_tells_something_comes_later() {
     std::fs::write(dir.join("checks/mode"), "backlog").unwrap();
     std::fs::write(dir.join("checks/check"), "").unwrap();
     install(&dir, &wasm, "checks", &["data.packs"], |_| {});
+    std::fs::create_dir_all(dir.join("lookups")).unwrap();
+    std::fs::write(dir.join("lookups/mode"), "backlog").unwrap();
+    std::fs::write(dir.join("lookups/look-up"), "").unwrap();
+    install(&dir, &wasm, "lookups", &[], |_| {});
     let trimmers = ["ends", "ends-many", "ends-again", "ends-crash"];
     let grants = trimmers.map(|id| format!("{id} = [\"trim.delete\"]\n"));
     std::fs::write(
@@ -254,6 +259,7 @@ fn what_only_tells_something_comes_later() {
     no_job_begins_while_too_many_ends_wait(&dir);
     only_the_plugin_that_began_a_job_hears_its_end(&dir);
     a_player_leaves_while_a_check_of_data_packs_runs(&dir);
+    a_player_leaves_while_a_profile_lookup_hangs(&dir);
 
     // The server's stop.
     let task = busy(&dir, "stop");
@@ -591,4 +597,42 @@ fn a_player_leaves_while_a_check_of_data_packs_runs(dir: &Path) {
     tick();
     let lines: Vec<_> = heard().into_iter().filter(|l| l != "seldom").collect();
     assert_eq!(lines, ["woke", "found a:b c:d", "freed"]);
+}
+
+fn a_player_leaves_while_a_profile_lookup_hangs(dir: &Path) {
+    // It needs no right. The background task begins the lookup and returns.
+    let heard = busy(dir, "lookups").end();
+    assert_eq!(heard(), ["woke", "look up 0"]);
+    let start = Instant::now();
+    comes_or_goes(event::PLAYER_LEAVE, "lookups", world(0), "Alex");
+    assert!(start.elapsed() < SOON, "{:?}", start.elapsed());
+    assert_eq!(heard()[2..], ["leave"]);
+
+    // The profile comes later when another task runs then.
+    std::fs::remove_file(dir.join("lookups/look-up")).unwrap();
+    let task = busy(dir, "lookups");
+    let start = Instant::now();
+    assert_eq!(end_lookup(global(), "{\"name\":\"Alex\"}"), status::OK);
+    assert!(start.elapsed() < SOON, "{:?}", start.elapsed());
+    assert!(task.heard().is_empty());
+    let heard = task.end();
+    common::skip_delays();
+    deliver_tasks();
+    tick();
+    let lines: Vec<_> = heard().into_iter().filter(|l| l != "seldom").collect();
+    assert_eq!(lines, ["woke", "profile {\"name\":\"Alex\"}", "freed"]);
+
+    // One that ended waits when the plugin crashes: its next instance hears nothing of it.
+    std::fs::write(dir.join("lookups/look-up"), "").unwrap();
+    let _ = busy(dir, "lookups").end();
+    let old = child("lookups").unwrap().id;
+    let task = busy(dir, "lookups");
+    level("lookups", world(0), 13);
+    assert_eq!(end_lookup(global(), "{}"), status::OK);
+    let heard = task.end();
+    chat_to(Some(old), world(0), "newer");
+    common::run_until(|| host().children.iter().any(|c| c.id == old && c.removed));
+    let lines = heard();
+    assert!(lines.contains(&"level 13".to_owned()), "{lines:?}");
+    assert!(!lines.iter().any(|l| l.starts_with("profile")), "{lines:?}");
 }

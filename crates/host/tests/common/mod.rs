@@ -58,6 +58,7 @@ pub mod fake {
 }
 
 pub mod calls;
+pub mod lookups;
 pub mod recent;
 pub mod switches;
 pub mod trims;
@@ -167,6 +168,8 @@ pub struct Host {
     pub jobs: Vec<trims::Job>,
     /// The data pack checks that wait; none when the host takes none.
     pub checks: Option<Vec<trims::Check>>,
+    /// The profile lookups that wait for Mojang.
+    pub lookups: Vec<lookups::Lookup>,
 }
 
 /// A join gate, with the address of its data.
@@ -1353,6 +1356,7 @@ unsafe extern "C" fn client(
 static PLAYERS: soulshale_abi::players::Players = soulshale_abi::players::Players {
     send_message,
     client,
+    begin_lookup_profile: lookups::begin_lookup_profile,
     ..fake::f_players::TABLE
 };
 

@@ -8,11 +8,11 @@
 //     soulshale:backups@2.1.0
 //     soulshale:bedrock@2.0.0
 //     soulshale:data@2.15.0
-//     soulshale:events@2.106.0
+//     soulshale:events@2.107.0
 //     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.19.0
-//     soulshale:players@2.36.0
+//     soulshale:players@2.38.0
 //     soulshale:client@2.2.0
 //     soulshale:commands@2.20.0
 //     soulshale:entities@2.39.0
@@ -51,6 +51,7 @@ import (
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_events_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_interop_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_network_api"
+	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_players_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_services_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_slots_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_trim_api"
@@ -284,6 +285,7 @@ type FunctionCall = soulshale_interop_api.FunctionCall
 type HttpEvent = soulshale_network_api.HttpEvent
 type PacketEvent = soulshale_network_api.PacketEvent
 type TransactionEvent = soulshale_network_api.TransactionEvent
+type ProfileLookupDone = soulshale_players_api.ProfileLookupDone
 type EconomyPaymentRecord = soulshale_services_api.EconomyPaymentRecord
 type EconomyResult = soulshale_services_api.EconomyResult
 type ProtectionAreaAnswer = soulshale_services_api.ProtectionAreaAnswer

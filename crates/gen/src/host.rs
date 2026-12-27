@@ -34,6 +34,7 @@ const PACKET: &str = "PacketFn";
 /// busy gets a copy later.
 pub const ENDS: &[(&str, &str)] = &[
     ("PackCheckDoneFn", "PackCheckDone"),
+    ("ProfileLookupDoneFn", "ProfileLookupDone"),
     ("TrimDoneFn", "TrimDone"),
 ];
 
@@ -93,6 +94,12 @@ const COUNTED: &[(&str, &str, &str, &str)] = &[
         "soulshale.data",
         "reload_packs",
         "guard::pack_by_id(&w_change)?;",
+        "",
+    ),
+    (
+        "soulshale.players",
+        "begin_lookup_profile",
+        "cx.room_for_end()?;",
         "",
     ),
     (

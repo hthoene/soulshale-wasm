@@ -311,7 +311,7 @@ its task returns:
 | Tasks in a world or on the server | One that runs once runs later. One that repeats at least once a second misses the run |
 | Events every tick (`TICK_START`, `TICK_END`, `PLAYERS_MOVED`, `PLAYERS_CARRIED`, `ENTITIES_MOVED`, `VEHICLE_MOVE`, ...) | The plugin misses them |
 | Tasks that repeat less often | One run comes later, however many were due |
-| Events that only tell something (a player sneaks, answers a form, changes the language, a reload of the data packs ended), those in `late-events`, and the end of a trim job (`begin_remove_chosen`, `begin_restore`) or a check of data packs (`begin_check_packs`) | They come later, in their order |
+| Events that only tell something (a player sneaks, answers a form, changes the language, a reload of the data packs ended), those in `late-events`, and the end of a trim job (`begin_remove_chosen`, `begin_restore`), a check of data packs (`begin_check_packs`) or a profile lookup (`begin_lookup_profile`) | They come later, in their order |
 | A player joins (`PLAYER_JOIN`, and `ENTITY_WORLD_CHANGE` for the arrival in the world) | Only that player waits, on the loading screen and for 10 seconds at most; then the server waits until the task returns. This needs a server with `soulshale.hosting` 1.8, older ones wait at once |
 | Everything else: a player leaves, respawns or changes the world, a mob dies, and whatever decides about items or a life (`ENTITY_DROPS`, `PLAYER_DEATH`, `BLOCK_DROP`, `ENTITY_SPAWN`) | The server waits until the task returns, so nothing is lost or doubled |
 
@@ -332,8 +332,8 @@ the next ticks when there is none. By then the server has gone on: the player ma
 handler sets (the join message) no longer changes anything. Generators, logins, the voice chat,
 suggestions and calls that answer the server or another plugin may run before it. When 4,096 events or
 1 MiB wait, the server waits for the plugin with the next ones; the console says so once. The ends of
-reloads have 16 MiB of their own. The ends of trim jobs and data pack checks always wait; while 16 do, the
-plugin begins no other job (`LIMIT`). Turning the
+reloads have 16 MiB of their own. The ends of trim jobs, data pack checks and profile lookups always wait;
+while 16 do, the plugin begins no other job (`LIMIT`). Turning the
 plugin off, a reload and the server's stop deliver what waits before `disable`. After a crash it is gone,
 and the console says how much it was.
 
@@ -1055,6 +1055,13 @@ gives the pattern for them. The `hello` example answers `/hello` this way.
   waits for it. It needs a server with `soulshale.data` 1.15. One check runs at a time, a second one
   gets `LIMIT`. `check_packs`, which waits, answers `UNSUPPORTED`. `reload_packs` answers `LIMIT` while
   4 reloads have not ended.
+- **Profiles and skins:** look them up with `begin_lookup_profile` (`OfflinePlayer::begin_lookup` and
+  `begin_profile` in Rust). It returns at once, works everywhere and gives the profile to the plugin
+  later. `lookup_profile` waits for Mojang, for up to 10 seconds, and the plugin is busy meanwhile: when
+  a player leaves or a mob dies then and the plugin listens to it, [the whole server
+  waits](#while-a-background-task-runs). Both need no right. The new one needs a server with
+  `soulshale.players` 1.38; on older ones it answers `UNSUPPORTED`. At most 32 lookups of a plugin run
+  or wait at once, the next one gets `LIMIT`.
 - **`enable` and `disable`** hold every world, as those of a native plugin with
   `EXCLUSIVE_LIFECYCLE`. So `save_now` works there, also with `flush`: when the server stops, when the
   plugin is reloaded and when it is turned off. In layers up to 0.1.5 it answers

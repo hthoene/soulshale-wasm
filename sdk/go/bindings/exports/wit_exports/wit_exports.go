@@ -8,11 +8,11 @@
 //     soulshale:backups@2.1.0
 //     soulshale:bedrock@2.0.0
 //     soulshale:data@2.15.0
-//     soulshale:events@2.106.0
+//     soulshale:events@2.107.0
 //     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.19.0
-//     soulshale:players@2.36.0
+//     soulshale:players@2.38.0
 //     soulshale:client@2.2.0
 //     soulshale:commands@2.20.0
 //     soulshale:entities@2.39.0
@@ -53,6 +53,7 @@ import (
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_events_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_interop_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_network_api"
+	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_players_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_services_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_slots_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_trim_api"
@@ -1079,6 +1080,31 @@ func wasm_export_soulshale_guest_callbacks_player_data_write_fn(arg0 int32, arg1
 	value := unsafe.Slice((*uint8)(unsafe.Pointer(arg5)), arg6)
 	witRuntime.Unpin()
 	result := export_soulshale_guest_callbacks.PlayerDataWriteFn(uint32(arg0), uint64(arg1), soulshale_core_types.Uuid{Hi: uint64(arg2), Lo: uint64(arg3)}, uint32(arg4), value)
+
+	switch result.Tag() {
+	case witTypes.ResultOk:
+
+		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 0)) = int8(int32(0))
+
+	case witTypes.ResultErr:
+		payload := result.Err()
+		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 0)) = int8(int32(1))
+		*(*int32)(unsafe.Add(unsafe.Pointer(exportReturnArea), 4)) = payload
+
+	default:
+		panic("unreachable")
+	}
+	return exportReturnArea
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#profile-lookup-done-fn
+func wasm_export_soulshale_guest_callbacks_profile_lookup_done_fn(arg0 int32, arg1 int64, arg2 int32, arg3 uintptr, arg4 uint32, arg5 uintptr, arg6 uint32) uintptr {
+
+	value := unsafe.String((*uint8)(unsafe.Pointer(arg3)), arg4)
+	value0 := unsafe.String((*uint8)(unsafe.Pointer(arg5)), arg6)
+	witRuntime.Unpin()
+	result := export_soulshale_guest_callbacks.ProfileLookupDoneFn(uint32(arg0), uint64(arg1), soulshale_players_api.ProfileLookupDone{Status: arg2, Message: value, Profile: value0})
 
 	switch result.Tag() {
 	case witTypes.ResultOk:

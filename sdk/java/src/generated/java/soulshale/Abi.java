@@ -1006,6 +1006,25 @@ public final class Abi {
         public static final int OPENING = 2;
     }
 
+    /** The constants {@code damage_origin::…}. */
+    public static final class DamageOrigin {
+        private DamageOrigin() {
+        }
+
+        /** {@code damage_origin::TYPE} */
+        public static final int TYPE = 0;
+        /** {@code damage_origin::POISON} */
+        public static final int POISON = 1;
+        /** {@code damage_origin::MELTING} */
+        public static final int MELTING = 2;
+        /** {@code damage_origin::SWEEP_ATTACK} */
+        public static final int SWEEP_ATTACK = 3;
+        /** {@code damage_origin::DRY_OUT} */
+        public static final int DRY_OUT = 4;
+        /** {@code damage_origin::TOUCH} */
+        public static final int TOUCH = 5;
+    }
+
     /** The constants {@code data_limits::…}. */
     public static final class DataLimits {
         private DataLimits() {

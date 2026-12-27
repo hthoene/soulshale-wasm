@@ -38,7 +38,7 @@ const MAX_BYTES: usize = 1 << 20;
 /// The most bytes of the ends of reloads, which count for themselves: one can name 1,000 problems.
 const MAX_RELOAD_BYTES: usize = 16 << 20;
 /// The most ends of a guest's jobs that wait before it may begin no other. Those that run then (5 trim
-/// jobs and a check of data packs at most) still find room.
+/// jobs, a check of data packs and 32 profile lookups at most) still find room.
 const MAX_ENDS: usize = 16;
 /// How long the layer's own task delivers in one tick.
 const TURN: Duration = Duration::from_millis(5);

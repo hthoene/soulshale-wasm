@@ -13,6 +13,7 @@ import (
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_events_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_interop_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_network_api"
+	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_players_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_services_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_slots_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_trim_api"
@@ -258,6 +259,11 @@ func PlayerDataReadFn(callback uint32, _ uint64, p0 soulshale_core_types.Uuid, p
 // PlayerDataWriteFn is `player-data-write-fn`.
 func PlayerDataWriteFn(callback uint32, _ uint64, p0 soulshale_core_types.Uuid, p1 uint32, p2 []uint8) witTypes.Result[witTypes.Unit, int32] {
 	return get(callback).(func(soulshale_core_types.Uuid, uint32, []uint8) witTypes.Result[witTypes.Unit, int32])(p0, p1, p2)
+}
+
+// ProfileLookupDoneFn is `profile-lookup-done-fn`.
+func ProfileLookupDoneFn(callback uint32, _ uint64, p0 soulshale_players_api.ProfileLookupDone) witTypes.Result[witTypes.Unit, int32] {
+	return get(callback).(func(soulshale_players_api.ProfileLookupDone) witTypes.Result[witTypes.Unit, int32])(p0)
 }
 
 // ProtectionAreaFn is `protection-area-fn`.
