@@ -92,7 +92,7 @@ plugin:
 | `backups.read` | Reading chunks and entities out of the server's backups, with everything players had built and stored there, but no other files, and asking which worlds a backup holds (`has_world`). Works only in a background task, elsewhere it answers `WRONG_OWNER`. A backup the plugin has open is not deleted by `backup.keep` |
 | `trim.manage` | Removing chunks from a world and putting them back ([more](#what-differs-from-a-native-plugin)) |
 | `trim.delete` | Removing chosen chunks from a world whatever they hold, also what players built. The plugin can put them back with `trim.manage` until their backup is deleted ([more](#what-differs-from-a-native-plugin)) |
-| `data.packs` | Reloading the data packs, turning them on and off as `/reload` and `/datapack` do, and checking them. A check needs the memory for a second set of the game's data |
+| `data.packs` | Reloading the data packs, turning them on and off as `/reload` and `/datapack` do, and checking them. A check needs the memory for a second set of the game's data and lasts as long as a reload, with some packs as long as a start of the server. [What cannot come later](#while-a-background-task-runs) keeps the server waiting until it is done |
 | `data.registries` | Changing registries |
 | `data.upgrade` | Converting chunks of older Minecraft versions (`upgrade_chunk`). One large chunk can keep the server waiting for up to 10 seconds and take 350 MiB of its memory |
 | `players.kick`, `players.transfer` | Kicking players, sending them to another server |
@@ -313,7 +313,7 @@ its task returns:
 | Tasks that repeat less often | One run comes later, however many were due |
 | Events that only tell something (a player sneaks, answers a form, changes the language), and those in `late-events` | They come later, in their order |
 | A player joins (`PLAYER_JOIN`, and `ENTITY_WORLD_CHANGE` for the arrival in the world) | Only that player waits, on the loading screen and for 10 seconds at most; then the server waits until the task returns. This needs a server with `soulshale.hosting` 1.8, older ones wait at once |
-| Everything else: a player leaves, respawns or changes the world, a mob dies, and whatever decides about items or a life (`ENTITY_DROPS`, `PLAYER_DEATH`, `BLOCK_DROP`, `ENTITY_SPAWN`) | The server waits until the task returns, so nothing is lost or doubled |
+| Everything else: a player leaves, respawns or changes the world, a mob dies, and whatever decides about items or a life (`ENTITY_DROPS`, `PLAYER_DEATH`, `BLOCK_DROP`, `ENTITY_SPAWN`), the end of a reload (`RESOURCES_RELOAD_FINISH`) and of a trim job (`begin_remove_chosen`, `begin_restore`) | The server waits until the task returns, so nothing is lost or doubled |
 
 "A moment" is 250 ms in any 5 seconds, for all of them together, and never because of a task that has
 run for less than 50 ms. The console names the plugin once. **Authors: let a task return instead of
