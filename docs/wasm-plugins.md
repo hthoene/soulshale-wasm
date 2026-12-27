@@ -1035,6 +1035,11 @@ gives the pattern for them. The `hello` example answers `/hello` this way.
 - **Not available:** native service tables (`provide_service`, `find_service`; the standard
   contracts of `soulshale.services` work), world generation providers, the permission
   provider, structure transformers and plugin hosting. They answer `UNSUPPORTED`.
+- **Your own world generator:** a WebAssembly plugin cannot compute chunks. For a world of plots and
+  roads it does not need to: `NewWorld::generator("pattern")` describes a piece of the world, and the
+  server repeats it endlessly, also while the plugin is off. It needs `worlds.manage` and a server
+  with `soulshale.worlds` 1.37; older ones answer `INVALID_ARGUMENT`. The format is in
+  [Repeat a pattern](https://github.com/hthoene/soulshale/blob/dev/docs/plugins-worlds.md#repeat-a-pattern).
 - **Trimming chunks** does not work yet. `places`, `run_create`, `remove`, `remove_chosen`,
   `restore` and `backup` of `soulshale.trim` wait for the world, and a WebAssembly plugin has no
   thread that may wait: they answer `WRONG_OWNER` and change nothing. Soulshale 0.1.0-beta.40 and
