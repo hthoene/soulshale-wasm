@@ -27,6 +27,7 @@ const MISSING: &[Missing] = &[
         names: &[
             "ChunkGenerator",
             "slots::generator",
+            "generator_ids",
             "slots::populator",
             "Generator::named",
         ],

@@ -14,7 +14,10 @@ package soulshale.wit;
  *
  * Since 1.2 an area can also be a copy of loaded chunks (`area_copy`), and features can be
  * planned on either kind (`area_feature`); since 1.3 structures too (`structure_start`,
- * `area_structure`).
+ * `area_structure`). Since 1.4 an area can leave out chunk populators
+ * (`area_flag::NO_POPULATORS`, `area_flag::NO_OWN_POPULATORS`): it is the ground as it
+ * generates without them, not the world minus what they made, as features placed after a
+ * populator saw its blocks in the world.
  *
  * The answers of the functions for areas and structure starts mean the same in each of them, so that a plugin can
  * tell people what to do:
@@ -36,6 +39,8 @@ package soulshale.wit;
  * - `area_flag::SEED = 1`
  * - `area_flag::NO_STRUCTURES = 2`
  * - `area_flag::BLOCK_ENTITIES = 4`
+ * - `area_flag::NO_POPULATORS = 8`
+ * - `area_flag::NO_OWN_POPULATORS = 16`
  * - `area_feature_flag::PLACED = 1`
  * - `area_feature_flag::ANY_BIOME = 2`
  * - `area_feature_flag::DISCARD = 4`
@@ -341,7 +346,7 @@ public final class WorldgenApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worldgen/api@2.3.0", name = "area-open")
+    @org.teavm.interop.Import(module = "soulshale:worldgen/api@2.4.0", name = "area-open")
     private static native void areaOpen$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, long p7, int p8);
 
     /**
@@ -375,7 +380,7 @@ public final class WorldgenApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worldgen/api@2.3.0", name = "area-generate")
+    @org.teavm.interop.Import(module = "soulshale:worldgen/api@2.4.0", name = "area-generate")
     private static native void areaGenerate$(long p0, int p1, int p2);
 
     /**
@@ -391,10 +396,14 @@ public final class WorldgenApi {
      * many calls work as may (`area_limits`), it waits for a place within `max_ms`; its
      * progress is then unchanged if none got free.
      *
+     * The generator's steps and the chunk populators run on the calling thread, inside this
+     * call.
+     *
      * `area_status::BUSY` while another thread works on the area.
-     * `status::WRONG_OWNER` in a plugin callback, background tasks included, when the
-     * world's generation calls plugins (a plugin's generator, chunk populators): use a
-     * thread of the plugin's own there. `status::ERROR` once a step failed: the area has
+     * `status::WRONG_OWNER` in a plugin callback, background tasks included, when this
+     * area's generation calls plugins (a plugin's generator, chunk populators): the area is
+     * unchanged then, go on with it on a thread of the plugin's own. In a world with a
+     * built-in generator `area_flag::NO_POPULATORS` avoids it. `status::ERROR` once a step failed: the area has
      * lost its chunks and can only be released. `status::NOT_FOUND` also when the area
      * was released or its world unloaded meanwhile.
      */
@@ -423,7 +432,7 @@ public final class WorldgenApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worldgen/api@2.3.0", name = "area-read")
+    @org.teavm.interop.Import(module = "soulshale:worldgen/api@2.4.0", name = "area-read")
     private static native void areaRead$(long p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10);
 
     /**
@@ -559,7 +568,7 @@ public final class WorldgenApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worldgen/api@2.3.0", name = "area-updates")
+    @org.teavm.interop.Import(module = "soulshale:worldgen/api@2.4.0", name = "area-updates")
     private static native void areaUpdates$(long p0, int p1, int p2, int p3);
 
     /**
@@ -606,7 +615,7 @@ public final class WorldgenApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worldgen/api@2.3.0", name = "area-entities")
+    @org.teavm.interop.Import(module = "soulshale:worldgen/api@2.4.0", name = "area-entities")
     private static native void areaEntities$(long p0, int p1, int p2, int p3);
 
     /**
@@ -637,7 +646,7 @@ public final class WorldgenApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worldgen/api@2.3.0", name = "area-release")
+    @org.teavm.interop.Import(module = "soulshale:worldgen/api@2.4.0", name = "area-release")
     private static native void areaRelease$(long p0, int p1);
 
     /**
@@ -663,7 +672,7 @@ public final class WorldgenApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worldgen/api@2.3.0", name = "area-copy")
+    @org.teavm.interop.Import(module = "soulshale:worldgen/api@2.4.0", name = "area-copy")
     private static native void areaCopy$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, long p7, int p8);
 
     /**
@@ -702,7 +711,7 @@ public final class WorldgenApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worldgen/api@2.3.0", name = "area-feature")
+    @org.teavm.interop.Import(module = "soulshale:worldgen/api@2.4.0", name = "area-feature")
     private static native void areaFeature$(long p0, int p1, int p2, int p3, int p4, int p5, int p6, long p7, int p8, int p9, int p10);
 
     /**
@@ -766,7 +775,7 @@ public final class WorldgenApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worldgen/api@2.3.0", name = "structure-start")
+    @org.teavm.interop.Import(module = "soulshale:worldgen/api@2.4.0", name = "structure-start")
     private static native void structureStart$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7);
 
     /**
@@ -840,7 +849,7 @@ public final class WorldgenApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worldgen/api@2.3.0", name = "area-structure")
+    @org.teavm.interop.Import(module = "soulshale:worldgen/api@2.4.0", name = "area-structure")
     private static native void areaStructure$(long p0, long p1, int p2, long p3, int p4, int p5, int p6, int p7);
 
     /**
@@ -905,7 +914,7 @@ public final class WorldgenApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worldgen/api@2.3.0", name = "structure-release")
+    @org.teavm.interop.Import(module = "soulshale:worldgen/api@2.4.0", name = "structure-release")
     private static native void structureRelease$(long p0, int p1);
 
     /**

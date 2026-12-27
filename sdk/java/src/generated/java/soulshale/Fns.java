@@ -301,4 +301,10 @@ public final class Fns {
     public interface TransactionFn {
         void run(soulshale.wit.NetworkApi.TransactionEvent event) throws Exception;
     }
+
+    /** {@code trim-done-fn} */
+    @FunctionalInterface
+    public interface TrimDoneFn {
+        void run(soulshale.wit.TrimApi.TrimDone done) throws Exception;
+    }
 }

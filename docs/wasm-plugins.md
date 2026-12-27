@@ -90,8 +90,9 @@ plugin:
 | `worldgen.areas` | Generating chunks apart from a world and copying loaded ones to try features and structures on them. One call can take up to a second, and the chunks lie in the server's memory |
 | `worlds.delete` | Deleting worlds with everything in them, for good |
 | `backups.read` | Reading chunks and entities out of the server's backups, with everything players had built and stored there, but no other files, and asking which worlds a backup holds (`has_world`). Works only in a background task, elsewhere it answers `WRONG_OWNER`. A backup the plugin has open is not deleted by `backup.keep` |
-| `trim.manage` | Removing chunks from a world and putting them back ([not possible yet](#what-differs-from-a-native-plugin)) |
-| `trim.delete` | Removing chosen chunks from a world whatever they hold, also what players built. The plugin can put them back with `trim.manage` until their backup is deleted ([not possible yet](#what-differs-from-a-native-plugin)) |
+| `trim.manage` | Removing chunks from a world and putting them back ([more](#what-differs-from-a-native-plugin)) |
+| `trim.delete` | Removing chosen chunks from a world whatever they hold, also what players built. The plugin can put them back with `trim.manage` until their backup is deleted ([more](#what-differs-from-a-native-plugin)) |
+| `data.packs` | Reloading the data packs, turning them on and off as `/reload` and `/datapack` do, and checking them. A check needs the memory for a second set of the game's data |
 | `data.registries` | Changing registries |
 | `data.upgrade` | Converting chunks of older Minecraft versions (`upgrade_chunk`). One large chunk can keep the server waiting for up to 10 seconds and take 350 MiB of its memory |
 | `players.kick`, `players.transfer` | Kicking players, sending them to another server |
@@ -1033,17 +1034,23 @@ gives the pattern for them. The `hello` example answers `/hello` this way.
 - **Handles** (item stacks, containers, chunk captures) are numbers of this plugin: a handle
   it did not get, or one it released, answers `NOT_FOUND`.
 - **Not available:** native service tables (`provide_service`, `find_service`; the standard
-  contracts of `soulshale.services` work), world generation providers, the permission
-  provider, structure transformers and plugin hosting. They answer `UNSUPPORTED`.
+  contracts of `soulshale.services` work), world generation providers with the ids they offer
+  (`generator_ids`), the permission provider, structure transformers and plugin hosting. They answer `UNSUPPORTED`.
 - **Your own world generator:** a WebAssembly plugin cannot compute chunks. For a world of plots and
   roads it does not need to: `NewWorld::generator("pattern")` describes a piece of the world, and the
   server repeats it endlessly, also while the plugin is off. It needs `worlds.manage` and a server
   with `soulshale.worlds` 1.37; older ones answer `INVALID_ARGUMENT`. The format is in
   [Repeat a pattern](https://github.com/hthoene/soulshale/blob/dev/docs/plugins-worlds.md#repeat-a-pattern).
-- **Trimming chunks** does not work yet. `places`, `run_create`, `remove`, `remove_chosen`,
-  `restore` and `backup` of `soulshale.trim` wait for the world, and a WebAssembly plugin has no
-  thread that may wait: they answer `WRONG_OWNER` and change nothing. Soulshale 0.1.0-beta.40 and
-  older do not refuse them, and the server can hang, so do not call them there.
+- **Trimming chunks:** `begin_remove_chosen` removes the chunks you name and `begin_restore` puts them
+  back (`trims::remove_chosen` and `trims::restore` in Rust, `soulshale.trim` 1.3). They return at once
+  and tell you the end later, so they work everywhere. `places`, `remove`, `remove_chosen`, `restore`
+  and `backup` wait for the world, which only a thread of the plugin's own may do: they answer
+  `WRONG_OWNER` and change nothing. Never write a removed chunk back yourself and restore it too: its
+  chests would be there twice.
+- **Data packs:** `check_packs` and `reload_packs` need `data.packs`. A plugin names a pack by its id
+  (`file/my-pack`); a path (`PackChange::EnableFile`) answers `UNSUPPORTED`. Call `check_packs` in a
+  background task, elsewhere it answers `WRONG_OWNER`. The plugin does nothing else until it is done,
+  and [a task has its limits](#while-a-background-task-runs): with very large packs it can take too long.
 - **`enable` and `disable`** hold every world, as those of a native plugin with
   `EXCLUSIVE_LIFECYCLE`. So `save_now` works there, also with `flush`: when the server stops, when the
   plugin is reloaded and when it is turned off. In layers up to 0.1.5 it answers

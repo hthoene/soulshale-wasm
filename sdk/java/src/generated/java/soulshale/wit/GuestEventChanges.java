@@ -4798,4 +4798,80 @@ public final class GuestEventChanges {
             soulshale.internal.Canon.release(m);
         }
     }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/event-changes", name = "changed-reload-finish-event")
+    private static native void changedReloadFinishEvent$(int p0, int p1, int p2, int p3, long p4, int p5, int p6);
+
+    /**
+     * The changed `reload-finish-event` of the running event.
+     */
+    public static void changedReloadFinishEvent(soulshale.wit.EventsApi.ReloadFinishEvent event) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            java.util.List<soulshale.wit.DataApi.PackProblem> t2 = event.problems;
+            int t3 = t2 == null ? 0 : t2.size();
+            int t1 = soulshale.internal.Canon.alloc(t3 * 44, 4);
+            for (int t4 = 0; t4 < t3; t4++) {
+                soulshale.wit.DataApi.PackProblem t5 = t2.get(t4);
+                int t6 = t1 + t4 * 44;
+                int t7 = t6 + 0;
+                org.teavm.interop.Address.fromInt(t7).putInt(t5.effect);
+                int t8 = t6 + 4;
+                int t9 = soulshale.internal.Canon.string(t5.pack);
+                org.teavm.interop.Address.fromInt(t8).putInt(t9);
+                org.teavm.interop.Address.fromInt(t8 + 4).putInt(soulshale.internal.Canon.length);
+                int t10 = t6 + 12;
+                int t11 = soulshale.internal.Canon.string(t5.file);
+                org.teavm.interop.Address.fromInt(t10).putInt(t11);
+                org.teavm.interop.Address.fromInt(t10 + 4).putInt(soulshale.internal.Canon.length);
+                int t12 = t6 + 20;
+                int t13 = soulshale.internal.Canon.string(t5.registry);
+                org.teavm.interop.Address.fromInt(t12).putInt(t13);
+                org.teavm.interop.Address.fromInt(t12 + 4).putInt(soulshale.internal.Canon.length);
+                int t14 = t6 + 28;
+                int t15 = soulshale.internal.Canon.string(t5.id);
+                org.teavm.interop.Address.fromInt(t14).putInt(t15);
+                org.teavm.interop.Address.fromInt(t14 + 4).putInt(soulshale.internal.Canon.length);
+                int t16 = t6 + 36;
+                int t17 = soulshale.internal.Canon.string(t5.message);
+                org.teavm.interop.Address.fromInt(t16).putInt(t17);
+                org.teavm.interop.Address.fromInt(t16 + 4).putInt(soulshale.internal.Canon.length);
+            }
+            soulshale.internal.Canon.length = t3;
+            int t18 = soulshale.internal.Canon.length;
+            changedReloadFinishEvent$(event.header.kind, event.header.cancelled, event.cause, event.failed, event.number, t1, t18);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/event-changes", name = "changed-payments-saved-event")
+    private static native void changedPaymentsSavedEvent$(int p0, int p1, int p2, int p3, int p4, int p5);
+
+    /**
+     * The changed `payments-saved-event` of the running event.
+     */
+    public static void changedPaymentsSavedEvent(soulshale.wit.EventsApi.PaymentsSavedEvent event) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.string(event.economy);
+            int t2 = soulshale.internal.Canon.length;
+            java.util.List<soulshale.wit.CoreTypes.Uuid> t4 = event.payments;
+            int t5 = t4 == null ? 0 : t4.size();
+            int t3 = soulshale.internal.Canon.alloc(t5 * 16, 8);
+            for (int t6 = 0; t6 < t5; t6++) {
+                soulshale.wit.CoreTypes.Uuid t7 = t4.get(t6);
+                int t8 = t3 + t6 * 16;
+                int t9 = t8 + 0;
+                org.teavm.interop.Address.fromInt(t9).putLong(t7.hi);
+                int t10 = t8 + 8;
+                org.teavm.interop.Address.fromInt(t10).putLong(t7.lo);
+            }
+            soulshale.internal.Canon.length = t5;
+            int t11 = soulshale.internal.Canon.length;
+            changedPaymentsSavedEvent$(event.header.kind, event.header.cancelled, t1, t2, t3, t11);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
 }

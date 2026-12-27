@@ -4,6 +4,7 @@ package soulshale
 
 import (
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_core_types"
+	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_data_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_events_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_guest_event_changes"
 )
@@ -99,6 +100,13 @@ const ChangeResultOff uint32 = 0
 const ChangeResultOn uint32 = 1
 const ChangeResultNextStart uint32 = 2
 const ChangeResultFailed uint32 = 3
+const PackActionReload uint32 = 0
+const PackActionEnable uint32 = 1
+const PackActionDisable uint32 = 2
+const PackFlagPath uint32 = 1
+const PackEffectFailsReload uint32 = 1
+const PackEffectFailsStart uint32 = 2
+const PackEffectLeftOut uint32 = 4
 const BlockTypeFlagAir uint32 = 1
 const BlockTypeFlagSolid uint32 = 2
 const BlockTypeFlagOccluding uint32 = 4
@@ -433,6 +441,8 @@ const EventServerLog uint32 = 2577
 const EventPlayersSaved uint32 = 2578
 const EventBanChange uint32 = 2579
 const EventReportFinish uint32 = 2580
+const EventResourcesReloadFinish uint32 = 2581
+const EventEconomyPaymentsSaved uint32 = 2582
 const EventFirstCustom uint32 = 65536
 const SubscribeFlagIgnoreCancelled uint32 = 1
 const SubscribeFlagNested uint32 = 2
@@ -526,6 +536,8 @@ const FishStateCaughtFish uint32 = 2
 const FishStateInGround uint32 = 3
 const FishStateReelIn uint32 = 4
 const ChatFormatChatLine uint32 = 2
+const ChatSideBefore uint32 = 0
+const ChatSideAfter uint32 = 1
 const LevelFateWithInventory uint32 = 0
 const LevelFateKeep uint32 = 1
 const LevelFateReset uint32 = 2
@@ -1288,6 +1300,7 @@ const PropVillagerCureTicks uint32 = 296
 const PropBulletTarget uint32 = 297
 const PropOwner uint32 = 298
 const PropLeashHolder uint32 = 299
+const PropPushedOnClient uint32 = 300
 const XpOrbReasonUnknown uint32 = 0
 const XpOrbReasonPlayerDeath uint32 = 1
 const XpOrbReasonEntityDeath uint32 = 2
@@ -1486,6 +1499,7 @@ const DistanceLimitsMin int32 = 2
 const DistanceLimitsMax int32 = 32
 const QueryLimitsMaxExtent uint32 = 64
 const QueryLimitsMaxPoiRadius uint32 = 256
+const QueryLimitsMaxStatesAt uint32 = 65536
 const SetModeUpdate uint32 = 0
 const SetModeNoPhysics uint32 = 1
 const SetModeSkipBlockEntityDrops uint32 = 256
@@ -1548,8 +1562,10 @@ const ChunkLimitsMaxHolds uint32 = 512
 const ChunkLimitsMaxUpdateBlocks uint32 = 65536
 const ChunkLimitsMaxOnDiskBatch uint32 = 1024
 const ChunkLimitsMaxSharedCaptures uint32 = 1024
+const ChunkLimitsMaxRelight uint32 = 1024
 const BlockUpdateFlagShapes uint32 = 1
 const BlockUpdateFlagNeighbors uint32 = 2
+const BlockUpdateFlagNoDrops uint32 = 4
 const ChunkHoldForced uint32 = 1
 const ChunkHoldPlugin uint32 = 2
 const ChunkHoldKept uint32 = 3
@@ -1634,6 +1650,7 @@ const HttpLimitsMaxBuffered uint32 = 4194304
 const HttpLimitsIdleSeconds uint32 = 30
 const GenStageAfterSurface uint32 = 1
 const GenStageAfterFeatures uint32 = 2
+const PopulatorFlagBiomes uint32 = 1
 const GenStepNoise uint32 = 1
 const GenStepSurface uint32 = 2
 const GenStepCaves uint32 = 4
@@ -1670,6 +1687,8 @@ const MapLimitsMaxScale uint32 = 4
 const AreaFlagSeed uint32 = 1
 const AreaFlagNoStructures uint32 = 2
 const AreaFlagBlockEntities uint32 = 4
+const AreaFlagNoPopulators uint32 = 8
+const AreaFlagNoOwnPopulators uint32 = 16
 const AreaFeatureFlagPlaced uint32 = 1
 const AreaFeatureFlagAnyBiome uint32 = 2
 const AreaFeatureFlagDiscard uint32 = 4
@@ -3276,6 +3295,16 @@ func OnReportFinish(h func(e *soulshale_events_api.ReportEvent) error, opts ...S
 // OnResourcesReloaded subscribes h to the events of `event::RESOURCES_RELOADED`.
 func OnResourcesReloaded(h func(e *soulshale_events_api.ReloadEvent) error, opts ...SubscribeOption) (uint64, error) {
 	return subscribe(EventResourcesReloaded, plain(changedReloadEvent, soulshale_guest_event_changes.ChangedReloadEvent, h), opts)
+}
+
+// OnResourcesReloadFinish subscribes h to the events of `event::RESOURCES_RELOAD_FINISH`.
+func OnResourcesReloadFinish(h func(e *soulshale_events_api.ReloadFinishEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventResourcesReloadFinish, packed(unpackReloadFinishEvent, changedReloadFinishEvent, soulshale_guest_event_changes.ChangedReloadFinishEvent, h), opts)
+}
+
+// OnEconomyPaymentsSaved subscribes h to the events of `event::ECONOMY_PAYMENTS_SAVED`.
+func OnEconomyPaymentsSaved(h func(e *soulshale_events_api.PaymentsSavedEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventEconomyPaymentsSaved, packed(unpackPaymentsSavedEvent, changedPaymentsSavedEvent, soulshale_guest_event_changes.ChangedPaymentsSavedEvent, h), opts)
 }
 
 // OnPluginApiAdded subscribes h to the events of `event::PLUGIN_API_ADDED`.
@@ -5656,6 +5685,35 @@ func changedOverloadEvent(a, b *soulshale_events_api.OverloadEvent) bool {
 		a.Mspt != b.Mspt
 }
 
+func unpackPackProblem(r *reader) (v soulshale_data_api.PackProblem) {
+	v.Effect = r.u32()
+	v.Pack = r.str()
+	v.File = r.str()
+	v.Registry = r.str()
+	v.Id = r.str()
+	v.Message = r.str()
+	return
+}
+
+func changedPackProblem(a, b *soulshale_data_api.PackProblem) bool {
+	return a.Effect != b.Effect
+}
+
+func unpackPaymentsSavedEvent(r *reader) (v soulshale_events_api.PaymentsSavedEvent) {
+	v.Header = unpackEventHeader(r)
+	v.Economy = r.str()
+	v.Payments = make([]soulshale_core_types.Uuid, r.count())
+	for i1 := range v.Payments {
+		v.Payments[i1] = unpackUuid(r)
+	}
+	return
+}
+
+func changedPaymentsSavedEvent(a, b *soulshale_events_api.PaymentsSavedEvent) bool {
+	return changedEventHeader(&a.Header, &b.Header) ||
+		changedList(len(a.Payments), len(b.Payments), func(i int) bool { return changedUuid(&a.Payments[i], &b.Payments[i]) })
+}
+
 func unpackPermissionsEvent(r *reader) (v soulshale_events_api.PermissionsEvent) {
 	v.Header = unpackEventHeader(r)
 	v.Player = unpackUuid(r)
@@ -6474,6 +6532,26 @@ func unpackReloadEvent(r *reader) (v soulshale_events_api.ReloadEvent) {
 func changedReloadEvent(a, b *soulshale_events_api.ReloadEvent) bool {
 	return changedEventHeader(&a.Header, &b.Header) ||
 		a.Cause != b.Cause
+}
+
+func unpackReloadFinishEvent(r *reader) (v soulshale_events_api.ReloadFinishEvent) {
+	v.Header = unpackEventHeader(r)
+	v.Cause = r.u32()
+	v.Failed = r.u32()
+	v.Number = r.u64()
+	v.Problems = make([]soulshale_data_api.PackProblem, r.count())
+	for i1 := range v.Problems {
+		v.Problems[i1] = unpackPackProblem(r)
+	}
+	return
+}
+
+func changedReloadFinishEvent(a, b *soulshale_events_api.ReloadFinishEvent) bool {
+	return changedEventHeader(&a.Header, &b.Header) ||
+		a.Cause != b.Cause ||
+		a.Failed != b.Failed ||
+		a.Number != b.Number ||
+		changedList(len(a.Problems), len(b.Problems), func(i int) bool { return changedPackProblem(&a.Problems[i], &b.Problems[i]) })
 }
 
 func unpackReportEvent(r *reader) (v soulshale_events_api.ReportEvent) {

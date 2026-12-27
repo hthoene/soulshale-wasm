@@ -499,6 +499,58 @@ fn later(load: &mut Load<Hostile>) -> Result<()> {
     unsafe { raw::slots::density_function(&spec) }
 }
 
+/// Calls what needs a right of its own, and passes numbers and names no plugin has.
+fn newer(ctx: &Ctx<'_>) {
+    use soulshale_plugin::{PackChange, check_packs, reload_packs, trims};
+    use soulshale_wasm_guest::bindings::soulshale as wit;
+
+    let world = WorldHandle {
+        index: 0,
+        generation: 1,
+    };
+    let say = |what: &str, r: i32| report(&format!("{what} {r}"));
+    let on = ctx.world(world);
+    say(
+        "copy",
+        status(raw::worlds::snapshot_limited(world, "copy", 1 << 20)),
+    );
+    say("check", status(check_packs(PackChange::Reload)));
+    say("reload", status(reload_packs(PackChange::Reload)));
+    let payment = [Uuid::from_u128(7)];
+    say(
+        "saved",
+        status(raw::services::economy_payments_saved(&payment)),
+    );
+    let place = trims::TrimTo::New("{}");
+    let removed = trims::remove_chosen(world, place, &[(0, 0)], |_, _| Ok(()));
+    say("remove", status(removed));
+    let restored = trims::restore(world, "20261227-120000", |_, _| Ok(()));
+    say("restore", status(restored));
+    say("progress", status(raw::worlds::snapshot_progress("copy")));
+    say("light", status(on.relight_chunks(&[(0, 0)])));
+
+    let code = |r: Result<(), i32>| r.err().unwrap_or(0);
+    for flags in [1, 2, u32::MAX] {
+        let change = wit::data::api::PackChange {
+            action: 1,
+            flags,
+            pack: "/etc".to_owned(),
+        };
+        let checked = wit::data::api::check_packs(&change);
+        say("check path", code(checked.map(drop).map_err(|e| e.code)));
+        let reloaded = wit::data::api::reload_packs(&change);
+        say("reload path", code(reloaded.map(drop).map_err(|e| e.code)));
+    }
+    let at = wit::worlds::api::WorldHandle {
+        index: 0,
+        generation: 1,
+    };
+    let states = wit::worlds::api::states_at(at, &[], u32::MAX);
+    say("states", code(states.map(drop).map_err(|e| e.code)));
+    let added = wit::core::host::chat_pieces_out_add(1, 0, 0, "x", 0);
+    say("piece", code(added.map_err(|e| e.code)));
+}
+
 /// Reads the folder of another plugin and tries to get out of it and to change it.
 fn folders(load: &mut Load<Hostile>) -> Result<()> {
     use std::fs::{self, File, OpenOptions};
@@ -942,6 +994,12 @@ impl Plugin for Hostile {
                         .run_command(soulshale_plugin::Sender::Console, "op Alex");
                     report(&format!("run {}", status(ran)));
                     data(ctx);
+                    Ok(())
+                })?;
+            }
+            "newer" => {
+                scheduler::run_on(Owner::Global, 0, |ctx| {
+                    newer(ctx);
                     Ok(())
                 })?;
             }

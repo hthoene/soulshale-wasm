@@ -19,7 +19,7 @@ use soulshale_wasm_manifest::called;
 
 use crate::glue::{
     self, ACTION_NAMES, CANCELLABLE, COMMAND_LINES, CommandSpec, EVENT_NAMES, Error,
-    GUARDED_CANCELS, GUARDED_EVENTS, GUARDED_OUTS, OWN_KIND_ACTIONS, SubscribeSpec,
+    GUARDED_CANCELS, GUARDED_EVENTS, GUARDED_OUTS, OWN_KIND_ACTIONS, PackChange, SubscribeSpec,
 };
 use crate::patience::Late;
 use crate::rt::{Cx, Fail};
@@ -745,6 +745,18 @@ pub fn own_names(spec: &CommandSpec) -> Result<(), Fail> {
         return Err(Fail::new(
             status::DENIED,
             format!("the command `{COMMAND}` is the layer's own"),
+        ));
+    }
+    Ok(())
+}
+
+/// Refuses a change of the data packs that names a pack by its path: the server would read any
+/// folder of the machine. Other flags mean nothing this layer knows.
+pub fn pack_by_id(change: &PackChange) -> Result<(), Fail> {
+    if change.flags != 0 {
+        return Err(Fail::new(
+            status::UNSUPPORTED,
+            "a WebAssembly plugin names a data pack by its id, not by a path",
         ));
     }
     Ok(())

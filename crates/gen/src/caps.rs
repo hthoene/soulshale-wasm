@@ -71,6 +71,8 @@ pub const DANGEROUS: &[(&str, &str, &str)] = &[
     ),
     ("soulshale.services", "economy_register", PROVIDE),
     ("soulshale.services", "economy_payments_register", PROVIDE),
+    // Tells every plugin that payments are safe.
+    ("soulshale.services", "economy_payments_saved", PROVIDE),
     ("soulshale.services", "groups_register", PROVIDE),
     ("soulshale.services", "protection_register", PROVIDE),
     ("soulshale.services", "protection_area_register", PROVIDE),
@@ -80,6 +82,10 @@ pub const DANGEROUS: &[(&str, &str, &str)] = &[
     ("soulshale.players", "data_on_disk", "players.offline"),
     ("soulshale.players", "save_data", "players.offline"),
     ("soulshale.data", "modify_registry", "data.registries"),
+    // Reads every data pack, for as long as a start and with a second set of the game's data.
+    ("soulshale.data", "check_packs", PACKS),
+    // What `/reload` and `/datapack` do: the recipes, loot and functions of the whole server.
+    ("soulshale.data", "reload_packs", PACKS),
     // Up to 10 seconds and 350 MiB of the server's memory in one call, which cannot be stopped.
     ("soulshale.data", "upgrade_chunk", "data.upgrade"),
     // For the whole server until it stops, also after the plugin is gone.
@@ -94,6 +100,7 @@ pub const DANGEROUS: &[(&str, &str, &str)] = &[
     // The world's folder, with everything players built.
     ("soulshale.worlds", "delete_world", "worlds.delete"),
     ("soulshale.worlds", "snapshot", "worlds.manage"),
+    ("soulshale.worlds", "snapshot_limited", "worlds.manage"),
     ("soulshale.worlds", "move_world", "worlds.manage"),
     // Up to a second in one call that cannot be stopped, and thousands of chunks in the memory.
     ("soulshale.worldgen", "area_open", AREAS),
@@ -122,6 +129,8 @@ pub const DANGEROUS: &[(&str, &str, &str)] = &[
     ("soulshale.trim", "restore", "trim.manage"),
     // Chunks whatever they hold, with players' buildings.
     ("soulshale.trim", "remove_chosen", "trim.delete"),
+    ("soulshale.trim", "begin_remove_chosen", "trim.delete"),
+    ("soulshale.trim", "begin_restore", "trim.manage"),
     ("soulshale.trim", "backup", "trim.manage"),
     ("soulshale.slots", "player_data", "players.storage"),
     ("soulshale.network", "subscribe_http", "network.http"),
@@ -141,6 +150,7 @@ const PROVIDE: &str = "services.provide";
 const COOKIES: &str = "players.cookies";
 const AREAS: &str = "worldgen.areas";
 const BACKUPS: &str = "backups.read";
+const PACKS: &str = "data.packs";
 const WORLDS: &str = "soulshale.worlds";
 
 /// A function that needs one more capability for some arguments.

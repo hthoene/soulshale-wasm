@@ -824,6 +824,7 @@ pub fn chat_to(only: Option<PluginId>, ctx: Ctx, message: &str) -> Vec<(PluginId
         timestamp: 0,
         salt: 0,
         unlogged: 0,
+        pieces_out: core::ptr::null(),
     };
     let mut after = Vec::new();
     for (s, _in_call) in subs {
@@ -918,6 +919,7 @@ pub fn player_command(line: &str) -> Option<String> {
         timestamp: 0,
         salt: 0,
         unlogged: 0,
+        pieces_out: core::ptr::null(),
     };
     fire(&raw mut e.header);
     new

@@ -50,6 +50,7 @@ fn record() -> PlayerTextEvent {
         timestamp: 0,
         salt: 0,
         unlogged: 0,
+        pieces_out: core::ptr::null(),
     }
 }
 

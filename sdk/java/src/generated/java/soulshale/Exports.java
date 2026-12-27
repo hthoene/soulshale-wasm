@@ -2136,6 +2136,43 @@ final class Exports {
         soulshale.internal.Canon.exit();
     }
 
+    @org.teavm.interop.Export(name = "soulshale:guest/callbacks#trim-done-fn")
+    public static int callbacks$trimDoneFn(int p0, long p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, long p9, long p10, int p11, int p12) {
+        soulshale.internal.Canon.enter();
+        int t1 = p0;
+        long t2 = p1;
+        int t3 = p2;
+        String t4 = soulshale.internal.Canon.liftString(p3, p4);
+        String t5 = soulshale.internal.Canon.liftString(p5, p6);
+        int t6 = p7;
+        int t7 = soulshale.internal.Canon.count(p8);
+        int[] t8 = new int[t7];
+        for (int t9 = 0; t9 < t7; t9++) {
+            int t10 = t6 + t9 * 4;
+            t8[t9] = org.teavm.interop.Address.fromInt(t10).getInt();
+        }
+        int[] t11 = t8;
+        long t12 = p9;
+        long t13 = p10;
+        int t14 = p11;
+        boolean t15 = (p12 != 0);
+        soulshale.wit.TrimApi.TrimDone t16 = new soulshale.wit.TrimApi.TrimDone(t3, t4, t5, t11, t12, t13, t14, t15);
+        int t17 = soulshale.internal.Canon.alloc(8, 4);
+        try {
+            ((soulshale.Fns.TrimDoneFn) soulshale.Callbacks.get(t1)).run(t16);
+            org.teavm.interop.Address.fromInt(t17).putByte((byte) 0);
+        } catch (Throwable e) {
+            org.teavm.interop.Address.fromInt(t17).putByte((byte) 1);
+            org.teavm.interop.Address.fromInt(t17 + 4).putInt(soulshale.Callbacks.fail(e));
+        }
+        return t17;
+    }
+
+    @org.teavm.interop.Export(name = "cabi_post_soulshale:guest/callbacks#trim-done-fn")
+    public static void post$callbacks$trimDoneFn(int area) {
+        soulshale.internal.Canon.exit();
+    }
+
     @org.teavm.interop.Export(name = "soulshale:guest/callbacks#on-player-join-event")
     public static int callbacks$onPlayerJoinEvent(int p0, long p1, int p2, int p3) {
         soulshale.internal.Canon.enter();
@@ -9597,6 +9634,36 @@ final class Exports {
             int t16;
             t16 = soulshale.EventSupport.runPlain(t1, t8, t14);
             return t16;
+        } finally {
+            soulshale.internal.Canon.exit();
+        }
+    }
+
+    @org.teavm.interop.Export(name = "soulshale:guest/callbacks#on-reload-finish-event")
+    public static int callbacks$onReloadFinishEvent(int p0, long p1, int p2, int p3) {
+        soulshale.internal.Canon.enter();
+        try {
+            int t1 = p0;
+            long t2 = p1;
+            byte[] t3 = soulshale.internal.Canon.liftBytes(p2, p3);
+            int t5;
+            t5 = soulshale.EventSupport.runPacked(t1, t3);
+            return t5;
+        } finally {
+            soulshale.internal.Canon.exit();
+        }
+    }
+
+    @org.teavm.interop.Export(name = "soulshale:guest/callbacks#on-payments-saved-event")
+    public static int callbacks$onPaymentsSavedEvent(int p0, long p1, int p2, int p3) {
+        soulshale.internal.Canon.enter();
+        try {
+            int t1 = p0;
+            long t2 = p1;
+            byte[] t3 = soulshale.internal.Canon.liftBytes(p2, p3);
+            int t5;
+            t5 = soulshale.EventSupport.runPacked(t1, t3);
+            return t5;
         } finally {
             soulshale.internal.Canon.exit();
         }

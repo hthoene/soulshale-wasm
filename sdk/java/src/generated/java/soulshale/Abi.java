@@ -88,6 +88,10 @@ public final class Abi {
         public static final int NO_STRUCTURES = 2;
         /** {@code area_flag::BLOCK_ENTITIES} */
         public static final int BLOCK_ENTITIES = 4;
+        /** {@code area_flag::NO_POPULATORS} */
+        public static final int NO_POPULATORS = 8;
+        /** {@code area_flag::NO_OWN_POPULATORS} */
+        public static final int NO_OWN_POPULATORS = 16;
     }
 
     /** The constants {@code area_limits::…}. */
@@ -540,6 +544,8 @@ public final class Abi {
         public static final int SHAPES = 1;
         /** {@code block_update_flag::NEIGHBORS} */
         public static final int NEIGHBORS = 2;
+        /** {@code block_update_flag::NO_DROPS} */
+        public static final int NO_DROPS = 4;
     }
 
     /** The constants {@code bossbar_color::…}. */
@@ -688,6 +694,17 @@ public final class Abi {
         public static final int CHAT_LINE = 2;
     }
 
+    /** The constants {@code chat_side::…}. */
+    public static final class ChatSide {
+        private ChatSide() {
+        }
+
+        /** {@code chat_side::BEFORE} */
+        public static final int BEFORE = 0;
+        /** {@code chat_side::AFTER} */
+        public static final int AFTER = 1;
+    }
+
     /** The constants {@code choice_kind::…}. */
     public static final class ChoiceKind {
         private ChoiceKind() {
@@ -746,6 +763,8 @@ public final class Abi {
         public static final int MAX_ON_DISK_BATCH = 1024;
         /** {@code chunk_limits::MAX_SHARED_CAPTURES} */
         public static final int MAX_SHARED_CAPTURES = 1024;
+        /** {@code chunk_limits::MAX_RELIGHT} */
+        public static final int MAX_RELIGHT = 1024;
     }
 
     /** The constants {@code chunk_request_flag::…}. */
@@ -2102,6 +2121,10 @@ public final class Abi {
         public static final int BAN_CHANGE = 2579;
         /** {@code event::REPORT_FINISH} */
         public static final int REPORT_FINISH = 2580;
+        /** {@code event::RESOURCES_RELOAD_FINISH} */
+        public static final int RESOURCES_RELOAD_FINISH = 2581;
+        /** {@code event::ECONOMY_PAYMENTS_SAVED} */
+        public static final int ECONOMY_PAYMENTS_SAVED = 2582;
         /** {@code event::FIRST_CUSTOM} */
         public static final int FIRST_CUSTOM = 65536;
     }
@@ -3297,6 +3320,41 @@ public final class Abi {
         public static final int EXCLUSIVE = 5;
     }
 
+    /** The constants {@code pack_action::…}. */
+    public static final class PackAction {
+        private PackAction() {
+        }
+
+        /** {@code pack_action::RELOAD} */
+        public static final int RELOAD = 0;
+        /** {@code pack_action::ENABLE} */
+        public static final int ENABLE = 1;
+        /** {@code pack_action::DISABLE} */
+        public static final int DISABLE = 2;
+    }
+
+    /** The constants {@code pack_effect::…}. */
+    public static final class PackEffect {
+        private PackEffect() {
+        }
+
+        /** {@code pack_effect::FAILS_RELOAD} */
+        public static final int FAILS_RELOAD = 1;
+        /** {@code pack_effect::FAILS_START} */
+        public static final int FAILS_START = 2;
+        /** {@code pack_effect::LEFT_OUT} */
+        public static final int LEFT_OUT = 4;
+    }
+
+    /** The constants {@code pack_flag::…}. */
+    public static final class PackFlag {
+        private PackFlag() {
+        }
+
+        /** {@code pack_flag::PATH} */
+        public static final int PATH = 1;
+    }
+
     /** The constants {@code packet_direction::…}. */
     public static final class PacketDirection {
         private PacketDirection() {
@@ -3622,6 +3680,15 @@ public final class Abi {
         public static final int IS_OCCUPIED = 1;
         /** {@code poi_occupancy::ANY} */
         public static final int ANY = 2;
+    }
+
+    /** The constants {@code populator_flag::…}. */
+    public static final class PopulatorFlag {
+        private PopulatorFlag() {
+        }
+
+        /** {@code populator_flag::BIOMES} */
+        public static final int BIOMES = 1;
     }
 
     /** The constants {@code portal_kind::…}. */
@@ -4227,6 +4294,8 @@ public final class Abi {
         public static final int OWNER = 298;
         /** {@code prop::LEASH_HOLDER} */
         public static final int LEASH_HOLDER = 299;
+        /** {@code prop::PUSHED_ON_CLIENT} */
+        public static final int PUSHED_ON_CLIENT = 300;
     }
 
     /** The constants {@code protection_action::…}. */
@@ -4298,6 +4367,8 @@ public final class Abi {
         public static final int MAX_EXTENT = 64;
         /** {@code query_limits::MAX_POI_RADIUS} */
         public static final int MAX_POI_RADIUS = 256;
+        /** {@code query_limits::MAX_STATES_AT} */
+        public static final int MAX_STATES_AT = 65536;
     }
 
     /** The constants {@code raid_status::…}. */

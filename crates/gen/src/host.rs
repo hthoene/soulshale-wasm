@@ -40,6 +40,7 @@ const TOLD: &[&str] = &[
     "ReplyFn",
     "TaskFn",
     "TransactionFn",
+    "TrimDoneFn",
 ];
 
 /// The callbacks that fail when a tick waits for too long until the guest is free: their callers
@@ -74,6 +75,18 @@ const COUNTED: &[(&str, &str, &str, &str)] = &[
         "soulshale.commands",
         "add",
         "guard::own_names(&w_spec)?;",
+        "",
+    ),
+    (
+        "soulshale.data",
+        "check_packs",
+        "guard::pack_by_id(&w_change)?;",
+        "",
+    ),
+    (
+        "soulshale.data",
+        "reload_packs",
+        "guard::pack_by_id(&w_change)?;",
         "",
     ),
     (

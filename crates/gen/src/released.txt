@@ -2055,3 +2055,28 @@ func soulshale:worlds/api/last-save func(world: world-handle) -> result<s64, err
 func soulshale:worlds/api/create-with-spawn-pitch func(spec: world-create, spec-generator-settings: string, spec-replaces: string, spec-spawn-pitch: f32) -> result<world-handle, error>
 func soulshale:worlds/api/open-with-spawn-pitch func(spec: world-create, spec-generator-settings: string, spec-replaces: string, spec-spawn-pitch: f32) -> result<world-handle, error>
 func soulshale:backups/api/has-world func(backup: u64, dimension: string) -> result<bool, error>
+event reload-finish-event
+event payments-saved-event
+func soulshale:guest/callbacks/trim-done-fn func(callback: u32, user: u64, done: trim-done) -> result<_, s32>
+func soulshale:guest/callbacks/on-reload-finish-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-payments-saved-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/event-changes/changed-reload-finish-event func(event: reload-finish-event)
+func soulshale:guest/event-changes/changed-payments-saved-event func(event: payments-saved-event)
+func soulshale:guest/later-fields/player-text-event-pieces-out func() -> result<u32, error>
+func soulshale:core/host/chat-pieces-out-add func(slot: u32, side: u32, order: s32, text: string, format: u32) -> result<_, error>
+record soulshale:data/pack-change action: u32, flags: u32, pack: string
+record soulshale:data/pack-problem effect: u32, pack: string, file: string, registry: string, id: string, message: string
+func soulshale:data/api/check-packs func(change: pack-change) -> result<list<pack-problem>, error>
+func soulshale:data/api/reload-packs func(change: pack-change) -> result<u64, error>
+record soulshale:events/payments-saved-event header: event-header, economy: string, payments: list<uuid>
+record soulshale:events/reload-finish-event header: event-header, cause: u32, failed: u32, number: u64, problems: list<pack-problem>
+record soulshale:worlds/snapshot-progress-record done: u64, total: u64
+func soulshale:worlds/api/snapshot-limited func(world: world-handle, name: string, bytes-per-second: u64) -> result<_, error>
+func soulshale:worlds/api/snapshot-progress func(name: string) -> result<snapshot-progress-record, error>
+func soulshale:worlds/api/states-at func(world: world-handle, positions: list<block-pos>, out: u32) -> result<list<u32>, error>
+func soulshale:chunks/api/relight func(world: world-handle, chunks: list<s64>) -> result<_, error>
+record soulshale:trim/trim-done status: s32, message: string, run: string, results: list<u32>, changed: u64, present: u64, damaged: u32, gone: bool
+record soulshale:trim/trim-job-spec done: u32, drop: u32, user: u64
+func soulshale:trim/api/begin-remove-chosen func(world: world-handle, run: string, json: list<u8>, chunks: list<s64>, spec: trim-job-spec) -> result<_, error>
+func soulshale:trim/api/begin-restore func(world: world-handle, run: string, spec: trim-job-spec) -> result<_, error>
+func soulshale:services/api/economy-payments-saved func(payments: list<uuid>) -> result<_, error>

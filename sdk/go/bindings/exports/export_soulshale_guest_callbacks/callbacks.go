@@ -14,6 +14,7 @@ import (
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_network_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_services_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_slots_api"
+	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_trim_api"
 	witTypes "go.bytecodealliance.org/pkg/wit/types"
 )
 
@@ -286,6 +287,11 @@ func TaskFn(callback uint32, _ uint64) witTypes.Result[witTypes.Unit, int32] {
 // TransactionFn is `transaction-fn`.
 func TransactionFn(callback uint32, _ uint64, p0 soulshale_network_api.TransactionEvent) witTypes.Result[witTypes.Unit, int32] {
 	return get(callback).(func(soulshale_network_api.TransactionEvent) witTypes.Result[witTypes.Unit, int32])(p0)
+}
+
+// TrimDoneFn is `trim-done-fn`.
+func TrimDoneFn(callback uint32, _ uint64, p0 soulshale_trim_api.TrimDone) witTypes.Result[witTypes.Unit, int32] {
+	return get(callback).(func(soulshale_trim_api.TrimDone) witTypes.Result[witTypes.Unit, int32])(p0)
 }
 
 // OnPlayerJoinEvent is `on-player-join-event`.
@@ -1321,4 +1327,14 @@ func OnBanChangeEvent(callback uint32, _ uint64, p0 []uint8) int32 {
 // OnReportEvent is `on-report-event`.
 func OnReportEvent(callback uint32, _ uint64, p0 soulshale_events_api.ReportEvent) int32 {
 	return get(callback).(func(soulshale_events_api.ReportEvent) int32)(p0)
+}
+
+// OnReloadFinishEvent is `on-reload-finish-event`.
+func OnReloadFinishEvent(callback uint32, _ uint64, p0 []uint8) int32 {
+	return get(callback).(func([]uint8) int32)(p0)
+}
+
+// OnPaymentsSavedEvent is `on-payments-saved-event`.
+func OnPaymentsSavedEvent(callback uint32, _ uint64, p0 []uint8) int32 {
+	return get(callback).(func([]uint8) int32)(p0)
 }

@@ -7,24 +7,25 @@
 //     soulshale:audio@2.0.0
 //     soulshale:backups@2.1.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:events@2.103.0
+//     soulshale:data@2.14.0
+//     soulshale:events@2.106.0
 //     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
-//     soulshale:chunks@2.17.0
+//     soulshale:chunks@2.19.0
 //     soulshale:players@2.36.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.19.0
-//     soulshale:data@2.13.0
-//     soulshale:entities@2.38.0
+//     soulshale:commands@2.20.0
+//     soulshale:entities@2.39.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:interop@2.2.0
 //     soulshale:network@2.8.0
-//     soulshale:services@2.4.0
-//     soulshale:slots@2.19.0
+//     soulshale:services@2.5.0
+//     soulshale:slots@2.21.0
+//     soulshale:trim@2.3.0
 //     soulshale:lifecycle@2.3.0
 //     soulshale:scoreboard@2.1.0
 //     soulshale:server@2.21.0
-//     soulshale:worlds@2.34.0
+//     soulshale:worlds@2.37.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.16.0
 //     soulshale:menu-targets@2.2.0
@@ -34,9 +35,8 @@
 //     soulshale:loot@2.0.0
 //     soulshale:raids@2.0.0
 //     soulshale:maps@2.0.0
-//     soulshale:worldgen@2.3.0
+//     soulshale:worldgen@2.4.0
 //     soulshale:structures@2.1.0
-//     soulshale:trim@2.2.0
 //     soulshale:translations@2.2.0
 //     soulshale:guest
 
@@ -148,7 +148,7 @@ type StructureSpec struct {
 	Z int32
 }
 
-//go:wasmimport soulshale:worldgen/api@2.3.0 area-open
+//go:wasmimport soulshale:worldgen/api@2.4.0 area-open
 func wasm_import_area_open(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 int32, arg6 int32, arg7 int64, arg8 uintptr)
 
 func AreaOpen(world soulshale_core_types.WorldHandle, spec AreaSpec) witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -174,7 +174,7 @@ func AreaOpen(world soulshale_core_types.WorldHandle, spec AreaSpec) witTypes.Re
 
 }
 
-//go:wasmimport soulshale:worldgen/api@2.3.0 area-generate
+//go:wasmimport soulshale:worldgen/api@2.4.0 area-generate
 func wasm_import_area_generate(arg0 int64, arg1 int32, arg2 uintptr)
 
 func AreaGenerate(area uint64, maxMs uint32) witTypes.Result[AreaProgress, soulshale_core_types.Error] {
@@ -200,7 +200,7 @@ func AreaGenerate(area uint64, maxMs uint32) witTypes.Result[AreaProgress, souls
 
 }
 
-//go:wasmimport soulshale:worldgen/api@2.3.0 area-read
+//go:wasmimport soulshale:worldgen/api@2.4.0 area-read
 func wasm_import_area_read(arg0 int64, arg1 int32, arg2 int32, arg3 int32, arg4 uintptr, arg5 uint32, arg6 int32, arg7 uintptr, arg8 uint32, arg9 int32, arg10 uintptr)
 
 func AreaRead(area uint64, data soulshale_chunks_api.ChunkData) witTypes.Result[soulshale_chunks_api.ChunkData, soulshale_core_types.Error] {
@@ -261,7 +261,7 @@ func AreaRead(area uint64, data soulshale_chunks_api.ChunkData) witTypes.Result[
 
 }
 
-//go:wasmimport soulshale:worldgen/api@2.3.0 area-updates
+//go:wasmimport soulshale:worldgen/api@2.4.0 area-updates
 func wasm_import_area_updates(arg0 int64, arg1 int32, arg2 int32, arg3 uintptr)
 
 func AreaUpdates(area uint64, x int32, z int32) witTypes.Result[[]AreaUpdate, soulshale_core_types.Error] {
@@ -293,7 +293,7 @@ func AreaUpdates(area uint64, x int32, z int32) witTypes.Result[[]AreaUpdate, so
 
 }
 
-//go:wasmimport soulshale:worldgen/api@2.3.0 area-entities
+//go:wasmimport soulshale:worldgen/api@2.4.0 area-entities
 func wasm_import_area_entities(arg0 int64, arg1 int32, arg2 int32, arg3 uintptr)
 
 func AreaEntities(area uint64, x int32, z int32) witTypes.Result[[]uint8, soulshale_core_types.Error] {
@@ -320,7 +320,7 @@ func AreaEntities(area uint64, x int32, z int32) witTypes.Result[[]uint8, soulsh
 
 }
 
-//go:wasmimport soulshale:worldgen/api@2.3.0 area-release
+//go:wasmimport soulshale:worldgen/api@2.4.0 area-release
 func wasm_import_area_release(arg0 int64, arg1 uintptr)
 
 func AreaRelease(area uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -346,7 +346,7 @@ func AreaRelease(area uint64) witTypes.Result[witTypes.Unit, soulshale_core_type
 
 }
 
-//go:wasmimport soulshale:worldgen/api@2.3.0 area-copy
+//go:wasmimport soulshale:worldgen/api@2.4.0 area-copy
 func wasm_import_area_copy(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 int32, arg6 int32, arg7 int64, arg8 uintptr)
 
 func AreaCopy(world soulshale_core_types.WorldHandle, spec AreaSpec) witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -372,7 +372,7 @@ func AreaCopy(world soulshale_core_types.WorldHandle, spec AreaSpec) witTypes.Re
 
 }
 
-//go:wasmimport soulshale:worldgen/api@2.3.0 area-feature
+//go:wasmimport soulshale:worldgen/api@2.4.0 area-feature
 func wasm_import_area_feature(arg0 int64, arg1 int32, arg2 uintptr, arg3 uint32, arg4 int32, arg5 int32, arg6 int32, arg7 int64, arg8 int32, arg9 int32, arg10 uintptr)
 
 func AreaFeature(area uint64, spec AreaFeatureRecord) witTypes.Result[[]soulshale_worlds_api.FeatureBlock, soulshale_core_types.Error] {
@@ -406,7 +406,7 @@ func AreaFeature(area uint64, spec AreaFeatureRecord) witTypes.Result[[]soulshal
 
 }
 
-//go:wasmimport soulshale:worldgen/api@2.3.0 structure-start
+//go:wasmimport soulshale:worldgen/api@2.4.0 structure-start
 func wasm_import_structure_start(arg0 int32, arg1 int32, arg2 int32, arg3 uintptr, arg4 uint32, arg5 int32, arg6 int32, arg7 uintptr)
 
 func StructureStart(world soulshale_core_types.WorldHandle, spec StructureSpec) witTypes.Result[StructurePlan, soulshale_core_types.Error] {
@@ -434,7 +434,7 @@ func StructureStart(world soulshale_core_types.WorldHandle, spec StructureSpec) 
 
 }
 
-//go:wasmimport soulshale:worldgen/api@2.3.0 area-structure
+//go:wasmimport soulshale:worldgen/api@2.4.0 area-structure
 func wasm_import_area_structure(arg0 int64, arg1 int64, arg2 int32, arg3 int64, arg4 int32, arg5 int32, arg6 int32, arg7 uintptr)
 
 func AreaStructure(area uint64, start uint64, spec AreaStructureRecord) witTypes.Result[[]soulshale_worlds_api.FeatureBlock, soulshale_core_types.Error] {
@@ -466,7 +466,7 @@ func AreaStructure(area uint64, start uint64, spec AreaStructureRecord) witTypes
 
 }
 
-//go:wasmimport soulshale:worldgen/api@2.3.0 structure-release
+//go:wasmimport soulshale:worldgen/api@2.4.0 structure-release
 func wasm_import_structure_release(arg0 int64, arg1 uintptr)
 
 func StructureRelease(start uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {

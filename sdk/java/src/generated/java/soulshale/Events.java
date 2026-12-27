@@ -2859,6 +2859,26 @@ public final class Events {
         return EventSupport.subscribe(Abi.Event.RESOURCES_RELOADED, EventSupport.plain(Packing::changedReloadEvent, soulshale.wit.GuestEventChanges::changedReloadEvent, handler), priority, flags);
     }
 
+    /** Subscribes {@code handler} to {@code event::RESOURCES_RELOAD_FINISH} at the normal priority. */
+    public static long onResourcesReloadFinish(Handler<soulshale.wit.EventsApi.ReloadFinishEvent> handler) {
+        return onResourcesReloadFinish(handler, Abi.Priority.NORMAL, 0);
+    }
+
+    /** Subscribes {@code handler} to {@code event::RESOURCES_RELOAD_FINISH} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
+    public static long onResourcesReloadFinish(Handler<soulshale.wit.EventsApi.ReloadFinishEvent> handler, int priority, int flags) {
+        return EventSupport.subscribe(Abi.Event.RESOURCES_RELOAD_FINISH, EventSupport.packed(Packing::unpackReloadFinishEvent, Packing::changedReloadFinishEvent, soulshale.wit.GuestEventChanges::changedReloadFinishEvent, handler), priority, flags);
+    }
+
+    /** Subscribes {@code handler} to {@code event::ECONOMY_PAYMENTS_SAVED} at the normal priority. */
+    public static long onEconomyPaymentsSaved(Handler<soulshale.wit.EventsApi.PaymentsSavedEvent> handler) {
+        return onEconomyPaymentsSaved(handler, Abi.Priority.NORMAL, 0);
+    }
+
+    /** Subscribes {@code handler} to {@code event::ECONOMY_PAYMENTS_SAVED} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
+    public static long onEconomyPaymentsSaved(Handler<soulshale.wit.EventsApi.PaymentsSavedEvent> handler, int priority, int flags) {
+        return EventSupport.subscribe(Abi.Event.ECONOMY_PAYMENTS_SAVED, EventSupport.packed(Packing::unpackPaymentsSavedEvent, Packing::changedPaymentsSavedEvent, soulshale.wit.GuestEventChanges::changedPaymentsSavedEvent, handler), priority, flags);
+    }
+
     /** Subscribes {@code handler} to {@code event::PLUGIN_API_ADDED} at the normal priority. */
     public static long onPluginApiAdded(Handler<soulshale.wit.EventsApi.PluginApiEvent> handler) {
         return onPluginApiAdded(handler, Abi.Priority.NORMAL, 0);

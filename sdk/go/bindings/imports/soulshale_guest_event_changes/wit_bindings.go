@@ -7,24 +7,25 @@
 //     soulshale:audio@2.0.0
 //     soulshale:backups@2.1.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:events@2.103.0
+//     soulshale:data@2.14.0
+//     soulshale:events@2.106.0
 //     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
-//     soulshale:chunks@2.17.0
+//     soulshale:chunks@2.19.0
 //     soulshale:players@2.36.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.19.0
-//     soulshale:data@2.13.0
-//     soulshale:entities@2.38.0
+//     soulshale:commands@2.20.0
+//     soulshale:entities@2.39.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:interop@2.2.0
 //     soulshale:network@2.8.0
-//     soulshale:services@2.4.0
-//     soulshale:slots@2.19.0
+//     soulshale:services@2.5.0
+//     soulshale:slots@2.21.0
+//     soulshale:trim@2.3.0
 //     soulshale:lifecycle@2.3.0
 //     soulshale:scoreboard@2.1.0
 //     soulshale:server@2.21.0
-//     soulshale:worlds@2.34.0
+//     soulshale:worlds@2.37.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.16.0
 //     soulshale:menu-targets@2.2.0
@@ -34,9 +35,8 @@
 //     soulshale:loot@2.0.0
 //     soulshale:raids@2.0.0
 //     soulshale:maps@2.0.0
-//     soulshale:worldgen@2.3.0
+//     soulshale:worldgen@2.4.0
 //     soulshale:structures@2.1.0
-//     soulshale:trim@2.2.0
 //     soulshale:translations@2.2.0
 //     soulshale:guest
 
@@ -52,6 +52,7 @@ import (
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_network_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_services_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_slots_api"
+	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_trim_api"
 	witRuntime "go.bytecodealliance.org/pkg/wit/runtime"
 	"runtime"
 	"unsafe"
@@ -183,6 +184,7 @@ type MenuSelectEvent = soulshale_events_api.MenuSelectEvent
 type MergeEvent = soulshale_events_api.MergeEvent
 type NotePlayEvent = soulshale_events_api.NotePlayEvent
 type OverloadEvent = soulshale_events_api.OverloadEvent
+type PaymentsSavedEvent = soulshale_events_api.PaymentsSavedEvent
 type PermissionsEvent = soulshale_events_api.PermissionsEvent
 type PhysicsBatchEvent = soulshale_events_api.PhysicsBatchEvent
 type PhysicsEvent = soulshale_events_api.PhysicsEvent
@@ -225,6 +227,7 @@ type RecipeDiscoverEvent = soulshale_events_api.RecipeDiscoverEvent
 type RedstoneEvent = soulshale_events_api.RedstoneEvent
 type RegainHealthEvent = soulshale_events_api.RegainHealthEvent
 type ReloadEvent = soulshale_events_api.ReloadEvent
+type ReloadFinishEvent = soulshale_events_api.ReloadFinishEvent
 type ReportEvent = soulshale_events_api.ReportEvent
 type ResourcePackEvent = soulshale_events_api.ResourcePackEvent
 type RespawnLocationEvent = soulshale_events_api.RespawnLocationEvent
@@ -288,6 +291,7 @@ type DensityGrid = soulshale_slots_api.DensityGrid
 type DensityInstance = soulshale_slots_api.DensityInstance
 type GenWorld = soulshale_slots_api.GenWorld
 type PlayerDataWorld = soulshale_slots_api.PlayerDataWorld
+type TrimDone = soulshale_trim_api.TrimDone
 
 //go:wasmimport soulshale:guest/event-changes changed-player-join-event
 func wasm_import_changed_player_join_event(arg0 int32, arg1 int32, arg2 int64, arg3 int64, arg4 uintptr, arg5 uint32, arg6 int32, arg7 int32, arg8 uintptr, arg9 uint32, arg10 int32)
@@ -3724,5 +3728,68 @@ func wasm_import_changed_report_event(arg0 int32, arg1 int32, arg2 int32, arg3 i
 func ChangedReportEvent(event soulshale_events_api.ReportEvent) {
 
 	wasm_import_changed_report_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int32((event).Kind), int64((event).Number))
+
+}
+
+//go:wasmimport soulshale:guest/event-changes changed-reload-finish-event
+func wasm_import_changed_reload_finish_event(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int64, arg5 uintptr, arg6 uint32)
+
+func ChangedReloadFinishEvent(event soulshale_events_api.ReloadFinishEvent) {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	slice := (event).Problems
+	length := uint32(len(slice))
+	result := witRuntime.Allocate(pinner, uintptr(length*(11*4)), 4)
+	for index, element := range slice {
+		base := unsafe.Add(result, index*(11*4))
+		*(*int32)(unsafe.Add(unsafe.Pointer(base), 0)) = int32((element).Effect)
+		utf8 := unsafe.Pointer(unsafe.StringData((element).Pack))
+		pinner.Pin(utf8)
+		*(*uint32)(unsafe.Add(unsafe.Pointer(base), (2 * 4))) = uint32(uint32(len((element).Pack)))
+		*(*uint32)(unsafe.Add(unsafe.Pointer(base), 4)) = uint32(uintptr(uintptr(utf8)))
+		utf80 := unsafe.Pointer(unsafe.StringData((element).File))
+		pinner.Pin(utf80)
+		*(*uint32)(unsafe.Add(unsafe.Pointer(base), (4 * 4))) = uint32(uint32(len((element).File)))
+		*(*uint32)(unsafe.Add(unsafe.Pointer(base), (3 * 4))) = uint32(uintptr(uintptr(utf80)))
+		utf81 := unsafe.Pointer(unsafe.StringData((element).Registry))
+		pinner.Pin(utf81)
+		*(*uint32)(unsafe.Add(unsafe.Pointer(base), (6 * 4))) = uint32(uint32(len((element).Registry)))
+		*(*uint32)(unsafe.Add(unsafe.Pointer(base), (5 * 4))) = uint32(uintptr(uintptr(utf81)))
+		utf82 := unsafe.Pointer(unsafe.StringData((element).Id))
+		pinner.Pin(utf82)
+		*(*uint32)(unsafe.Add(unsafe.Pointer(base), (8 * 4))) = uint32(uint32(len((element).Id)))
+		*(*uint32)(unsafe.Add(unsafe.Pointer(base), (7 * 4))) = uint32(uintptr(uintptr(utf82)))
+		utf83 := unsafe.Pointer(unsafe.StringData((element).Message))
+		pinner.Pin(utf83)
+		*(*uint32)(unsafe.Add(unsafe.Pointer(base), (10 * 4))) = uint32(uint32(len((element).Message)))
+		*(*uint32)(unsafe.Add(unsafe.Pointer(base), (9 * 4))) = uint32(uintptr(uintptr(utf83)))
+
+	}
+
+	wasm_import_changed_reload_finish_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), int32((event).Cause), int32((event).Failed), int64((event).Number), uintptr(result), length)
+
+}
+
+//go:wasmimport soulshale:guest/event-changes changed-payments-saved-event
+func wasm_import_changed_payments_saved_event(arg0 int32, arg1 int32, arg2 uintptr, arg3 uint32, arg4 uintptr, arg5 uint32)
+
+func ChangedPaymentsSavedEvent(event soulshale_events_api.PaymentsSavedEvent) {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	utf8 := unsafe.Pointer(unsafe.StringData((event).Economy))
+	pinner.Pin(utf8)
+	slice := (event).Payments
+	length := uint32(len(slice))
+	result := witRuntime.Allocate(pinner, uintptr(length*16), 8)
+	for index, element := range slice {
+		base := unsafe.Add(result, index*16)
+		*(*int64)(unsafe.Add(unsafe.Pointer(base), 0)) = int64((element).Hi)
+		*(*int64)(unsafe.Add(unsafe.Pointer(base), 8)) = int64((element).Lo)
+
+	}
+
+	wasm_import_changed_payments_saved_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), uintptr(utf8), uint32(len((event).Economy)), uintptr(result), length)
 
 }

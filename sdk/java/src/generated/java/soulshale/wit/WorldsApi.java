@@ -83,6 +83,7 @@ package soulshale.wit;
  * - `distance_limits::MAX = 32`
  * - `query_limits::MAX_EXTENT = 64`
  * - `query_limits::MAX_POI_RADIUS = 256`
+ * - `query_limits::MAX_STATES_AT = 65536`
  */
 public final class WorldsApi {
     private WorldsApi() {
@@ -450,6 +451,9 @@ public final class WorldsApi {
          * `:<id>` may be added. The Open Bukkit Layer's is `plugin:bukkit`, which makes a world
          * only with the name of a Bukkit plugin that has a generator:
          * `plugin:bukkit:<Plugin>[:<id>]`, for short `bukkit:<Plugin>[:<id>]`.
+         *
+         * With `soulshale.slots` 1.20 also an id its plugin offers (`slots.generator_ids`), in an
+         * entry of its own: `plugin:<name>:<id>`, `bukkit:<Plugin>` for a Bukkit plugin.
          */
         public String name;
 
@@ -620,6 +624,40 @@ public final class WorldsApi {
     }
 
     /**
+     * Since 1.35. How far a copy of `snapshot` or `snapshot_limited` is.
+     */
+    public static final class SnapshotProgressRecord {
+        /**
+         * The bytes copied so far. Never falls.
+         */
+        public long done;
+        /**
+         * The bytes to copy; 0 while the copy waits for its save. Stays the same afterwards.
+         */
+        public long total;
+
+        /** A record of zero values. */
+        public SnapshotProgressRecord() {
+        }
+
+        /** A record of these values. */
+        public SnapshotProgressRecord(long done, long total) {
+            this.done = done;
+            this.total = total;
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof SnapshotProgressRecord o && done == o.done && total == o.total;
+        }
+
+        @Override
+        public int hashCode() {
+            return java.util.Objects.hash(done, total);
+        }
+    }
+
+    /**
      * Since 1.5. A structure `locate_structure` found.
      */
     public static final class StructureHit {
@@ -717,9 +755,10 @@ public final class WorldsApi {
         public int environment;
         /**
          * `normal`, `flat`, `void`, `amplified`, `large_biomes`, since 1.28
-         * `single_biome_surface` (Vanilla's preset: plains in the overworld), the key of a
-         * dimension whose generator it takes, or a named plugin generator
-         * (`plugin:<name>[:<id>]`); empty for `normal`.
+         * `single_biome_surface` (Vanilla's preset: plains in the overworld), since 1.37
+         * `pattern` (columns of blocks that repeat endlessly, described by
+         * `generator_settings`), the key of a dimension whose generator it takes, or a named
+         * plugin generator (`plugin:<name>[:<id>]`); empty for `normal`.
          */
         public String generator;
         /**
@@ -858,7 +897,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "list")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "list")
     private static native void list$(int p0);
 
     /**
@@ -897,7 +936,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "info")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "info")
     private static native void info$(int p0, int p1, int p2);
 
     /**
@@ -955,7 +994,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "find")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "find")
     private static native void find$(int p0, int p1, int p2);
 
     /**
@@ -989,7 +1028,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "create")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "create")
     private static native void create$(int p0, int p1, int p2, int p3, int p4, long p5, int p6, int p7, int p8, double p9, double p10, double p11, float p12, int p13);
 
     /**
@@ -1029,7 +1068,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "open")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "open")
     private static native void open$(int p0, int p1, int p2, int p3, int p4, long p5, int p6, int p7, int p8, double p9, double p10, double p11, float p12, int p13);
 
     /**
@@ -1068,7 +1107,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "unload")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "unload")
     private static native void unload$(int p0, int p1, int p2, int p3);
 
     /**
@@ -1098,7 +1137,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "time")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "time")
     private static native void time$(int p0, int p1, int p2);
 
     /**
@@ -1125,7 +1164,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "set-time")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "set-time")
     private static native void setTime$(int p0, int p1, long p2, int p3);
 
     /**
@@ -1150,7 +1189,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "weather")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "weather")
     private static native void weather$(int p0, int p1, int p2);
 
     /**
@@ -1190,7 +1229,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "set-weather")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "set-weather")
     private static native void setWeather$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -1216,7 +1255,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "game-rule")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "game-rule")
     private static native void gameRule$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -1245,7 +1284,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "set-game-rule")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "set-game-rule")
     private static native void setGameRule$(int p0, int p1, int p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -1274,7 +1313,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "spawn")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "spawn")
     private static native void spawn$(int p0, int p1, int p2);
 
     /**
@@ -1319,7 +1358,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "set-spawn")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "set-spawn")
     private static native void setSpawn$(int p0, int p1, int p2, int p3, double p4, double p5, double p6, float p7, float p8, int p9);
 
     /**
@@ -1344,7 +1383,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "border")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "border")
     private static native void border$(int p0, int p1, int p2);
 
     /**
@@ -1389,7 +1428,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "set-border")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "set-border")
     private static native void setBorder$(int p0, int p1, double p2, double p3, double p4, double p5, long p6, double p7, double p8, int p9, int p10, int p11);
 
     /**
@@ -1414,7 +1453,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "explode")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "explode")
     private static native void explode$(int p0, int p1, double p2, double p3, double p4, float p5, int p6, long p7, long p8, int p9);
 
     /**
@@ -1441,7 +1480,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "raytrace")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "raytrace")
     private static native void raytrace$(int p0, int p1, double p2, double p3, double p4, double p5, double p6, double p7, int p8, long p9, long p10, int p11);
 
     /**
@@ -1494,7 +1533,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "collision-boxes")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "collision-boxes")
     private static native void collisionBoxes$(int p0, int p1, double p2, double p3, double p4, double p5, double p6, double p7, int p8, int p9);
 
     /**
@@ -1547,7 +1586,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "box-check")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "box-check")
     private static native void boxCheck$(int p0, int p1, double p2, double p3, double p4, double p5, double p6, double p7, int p8, int p9);
 
     /**
@@ -1574,7 +1613,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "collide-move")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "collide-move")
     private static native void collideMove$(int p0, int p1, int p2, double p3, double p4, double p5, double p6, double p7, double p8, double p9, double p10, double p11, float p12, int p13);
 
     /**
@@ -1612,7 +1651,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "strike-lightning")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "strike-lightning")
     private static native void strikeLightning$(int p0, int p1, double p2, double p3, double p4, int p5, int p6);
 
     /**
@@ -1644,7 +1683,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "game-time")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "game-time")
     private static native void gameTime$(int p0, int p1, int p2);
 
     /**
@@ -1672,7 +1711,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "sky-darken")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "sky-darken")
     private static native void skyDarken$(int p0, int p1, int p2);
 
     /**
@@ -1700,7 +1739,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "view-distance")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "view-distance")
     private static native void viewDistance$(int p0, int p1, int p2);
 
     /**
@@ -1730,7 +1769,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "set-view-distance")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "set-view-distance")
     private static native void setViewDistance$(int p0, int p1, int p2, int p3);
 
     /**
@@ -1758,7 +1797,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "simulation-distance")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "simulation-distance")
     private static native void simulationDistance$(int p0, int p1, int p2);
 
     /**
@@ -1788,7 +1827,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "set-simulation-distance")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "set-simulation-distance")
     private static native void setSimulationDistance$(int p0, int p1, int p2, int p3);
 
     /**
@@ -1816,7 +1855,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "place-feature")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "place-feature")
     private static native void placeFeature$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, long p8, int p9);
 
     /**
@@ -1869,7 +1908,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "spawn-limit")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "spawn-limit")
     private static native void spawnLimit$(int p0, int p1, int p2, int p3);
 
     /**
@@ -1897,7 +1936,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "set-spawn-limit")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "set-spawn-limit")
     private static native void setSpawnLimit$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -1923,7 +1962,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "ticks-per-spawn")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "ticks-per-spawn")
     private static native void ticksPerSpawn$(int p0, int p1, int p2, int p3);
 
     /**
@@ -1952,7 +1991,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "set-ticks-per-spawn")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "set-ticks-per-spawn")
     private static native void setTicksPerSpawn$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -1979,7 +2018,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "spawn-flags")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "spawn-flags")
     private static native void spawnFlags$(int p0, int p1, int p2);
 
     /**
@@ -2006,7 +2045,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "set-spawn-flags")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "set-spawn-flags")
     private static native void setSpawnFlags$(int p0, int p1, int p2, int p3);
 
     /**
@@ -2032,7 +2071,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "bonus-chest")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "bonus-chest")
     private static native void bonusChest$(int p0, int p1, int p2);
 
     /**
@@ -2060,7 +2099,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "game-event")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "game-event")
     private static native void gameEvent$(int p0, int p1, int p2, double p3, double p4, double p5, long p6, long p7, int p8);
 
     /**
@@ -2087,7 +2126,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "locate-structure")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "locate-structure")
     private static native void locateStructure$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9);
 
     /**
@@ -2142,7 +2181,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "dragon-fight")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "dragon-fight")
     private static native void dragonFight$(int p0, int p1, int p2);
 
     /**
@@ -2196,7 +2235,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "dragon-fight-act")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "dragon-fight-act")
     private static native void dragonFightAct$(int p0, int p1, int p2, long p3, int p4);
 
     /**
@@ -2224,7 +2263,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "locate-biome")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "locate-biome")
     private static native void locateBiome$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10);
 
     /**
@@ -2269,7 +2308,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "prop")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "prop")
     private static native void prop$(int p0, int p1, int p2, int p3);
 
     /**
@@ -2320,7 +2359,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "set-prop")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "set-prop")
     private static native void setProp$(int p0, int p1, int p2, int p3, long p4, double p5, double p6, double p7, double p8, long p9, long p10, int p11, int p12, int p13, int p14);
 
     /**
@@ -2347,7 +2386,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "lightning-target")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "lightning-target")
     private static native void lightningTarget$(int p0, int p1, int p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -2401,7 +2440,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "plugin-data")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "plugin-data")
     private static native void pluginData$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -2430,7 +2469,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "set-plugin-data")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "set-plugin-data")
     private static native void setPluginData$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7);
 
     /**
@@ -2460,7 +2499,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "respawn-position")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "respawn-position")
     private static native void respawnPosition$(int p0, int p1, int p2, int p3, double p4, double p5, double p6, float p7, float p8, int p9, int p10);
 
     /**
@@ -2509,7 +2548,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "poi")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "poi")
     private static native void poi$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7);
 
     /**
@@ -2556,7 +2595,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "clock")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "clock")
     private static native void clock$(int p0, int p1, int p2, int p3);
 
     /**
@@ -2590,7 +2629,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "set-clock")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "set-clock")
     private static native void setClock$(int p0, int p1, int p2, long p3, float p4, int p5, int p6);
 
     /**
@@ -2617,7 +2656,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "structure-at")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "structure-at")
     private static native void structureAt$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7);
 
     /**
@@ -2650,7 +2689,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "particles")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "particles")
     private static native void particles$(int p0, int p1, int p2, int p3, double p4, double p5, double p6, double p7, double p8, double p9, float p10, int p11, int p12, double p13, long p14, long p15, int p16);
 
     /**
@@ -2679,7 +2718,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "play-sound")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "play-sound")
     private static native void playSound$(int p0, int p1, int p2, int p3, int p4, double p5, double p6, double p7, float p8, float p9, long p10, double p11, long p12, long p13, int p14);
 
     /**
@@ -2708,7 +2747,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "plan-feature")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "plan-feature")
     private static native void planFeature$(int p0, int p1, int p2, int p3, int p4, int p5, long p6, int p7, int p8, int p9, int p10, int p11, int p12);
 
     /**
@@ -2774,7 +2813,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "save-now")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "save-now")
     private static native void saveNow$(int p0, int p1, int p2, int p3);
 
     /**
@@ -2802,7 +2841,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "unload-now")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "unload-now")
     private static native void unloadNow$(int p0, int p1, int p2, int p3);
 
     /**
@@ -2829,7 +2868,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "tick-time-left")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "tick-time-left")
     private static native void tickTimeLeft$(int p0, int p1, int p2);
 
     /**
@@ -2874,7 +2913,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "delete-world")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "delete-world")
     private static native void deleteWorld$(int p0, int p1, int p2);
 
     /**
@@ -2911,7 +2950,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "snapshot")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "snapshot")
     private static native void snapshot$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -2923,8 +2962,8 @@ public final class WorldsApi {
      *
      * The call returns at once. The event `WORLD_SNAPSHOT_FINISH` (events 1.90) tells that
      * the copy is complete, or why there is none. An error, a stop or a crash leaves no part
-     * of it under `name`. Until the event no world unloads (`unload` answers as during a
-     * backup) and a save with `flush` waits for the copy.
+     * of it under `name`. Until the event `world` does not unload (`unload` answers as during
+     * a backup). Saves go on and wait at most for the files they change themselves.
      *
      * `status::INVALID_ARGUMENT` for an invalid name, `status::NOT_FOUND` for a world
      * that is not loaded. `status::DENIED`, with the reason in the error, for the name of
@@ -2952,7 +2991,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "move-world")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "move-world")
     private static native void moveWorld$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -2998,7 +3037,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "respawn-position-loaded")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "respawn-position-loaded")
     private static native void respawnPositionLoaded$(int p0, int p1, int p2, int p3, double p4, double p5, double p6, float p7, float p8, int p9, int p10);
 
     /**
@@ -3046,7 +3085,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "tick-time")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "tick-time")
     private static native void tickTime$(int p0, int p1, int p2);
 
     /**
@@ -3082,7 +3121,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "generators")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "generators")
     private static native void generators$(int p0);
 
     /**
@@ -3122,7 +3161,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "last-save")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "last-save")
     private static native void lastSave$(int p0, int p1, int p2);
 
     /**
@@ -3159,7 +3198,134 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "info-with-uid")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "snapshot-limited")
+    private static native void snapshotLimited$(int p0, int p1, int p2, int p3, long p4, int p5);
+
+    /**
+     * Since 1.35. `snapshot` that copies at most `bytes_per_second` on average; 0 for no limit,
+     * else at least 1 MiB (`status::INVALID_ARGUMENT`). Files that share their blocks with
+     * the original cost no time and are not slowed down. What a save is about to change is
+     * copied at once, also beyond the limit, so no save waits for the limit.
+     */
+    public static void snapshotLimited(soulshale.wit.CoreTypes.WorldHandle world, String name, long bytesPerSecond) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.string(name);
+            int t2 = soulshale.internal.Canon.length;
+            int t3 = soulshale.internal.Canon.alloc(16, 4);
+            snapshotLimited$(world.index, world.generation, t1, t2, bytesPerSecond, t3);
+            if (org.teavm.interop.Address.fromInt(t3).getByte() != 0) {
+                int t4 = t3 + 4;
+                int t5 = t4 + 0;
+                int t6 = org.teavm.interop.Address.fromInt(t5).getInt();
+                int t7 = t4 + 4;
+                String t8 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t7).getInt(), org.teavm.interop.Address.fromInt(t7 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t9 = new soulshale.wit.CoreTypes.Error(t6, t8);
+                throw new soulshale.SoulshaleException(t9.code, t9.message);
+            }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "snapshot-progress")
+    private static native void snapshotProgress$(int p0, int p1, int p2);
+
+    /**
+     * Since 1.35. How far the copy to `name` is, from any thread. `status::NOT_FOUND` when
+     * none runs: before the call, and from the moment `create` can open it. `done` equal to
+     * `total` can last a while: the files are then being written out.
+     */
+    public static soulshale.wit.WorldsApi.SnapshotProgressRecord snapshotProgress(String name) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.string(name);
+            int t2 = soulshale.internal.Canon.length;
+            int t3 = soulshale.internal.Canon.alloc(24, 8);
+            snapshotProgress$(t1, t2, t3);
+            if (org.teavm.interop.Address.fromInt(t3).getByte() != 0) {
+                int t4 = t3 + 8;
+                int t5 = t4 + 0;
+                int t6 = org.teavm.interop.Address.fromInt(t5).getInt();
+                int t7 = t4 + 4;
+                String t8 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t7).getInt(), org.teavm.interop.Address.fromInt(t7 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t9 = new soulshale.wit.CoreTypes.Error(t6, t8);
+                throw new soulshale.SoulshaleException(t9.code, t9.message);
+            }
+            int t10 = t3 + 8;
+            int t11 = t10 + 0;
+            long t12 = org.teavm.interop.Address.fromInt(t11).getLong();
+            int t13 = t10 + 8;
+            long t14 = org.teavm.interop.Address.fromInt(t13).getLong();
+            return new soulshale.wit.WorldsApi.SnapshotProgressRecord(t12, t14);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "states-at")
+    private static native void statesAt$(int p0, int p1, int p2, int p3, int p4, int p5);
+
+    /**
+     * Since 1.36. The block states at many scattered positions, in any order: `out` gets for
+     * each of `positions` what `blocks.get` answers there, much cheaper than one call each. A
+     * position above or below the world in a loaded chunk is `minecraft:void_air`. Where
+     * `blocks.get` fails with `status::NOT_LOADED` (the chunk is not loaded, or the position
+     * is outside the world's coordinate limits) it is
+     * `block_state::NONE`, and the others are read. Loads
+     * nothing. Whole boxes: `blocks.get_box`.
+     *
+     * `status::WRONG_OWNER` and `status::NOT_FOUND` for the whole call as in `blocks.get`,
+     * for a world the callback does not own and one that is not loaded. `status::LIMIT` for
+     * more than `query_limits::MAX_STATES_AT` positions, `status::INVALID_ARGUMENT` for
+     * `out` of another length; nothing is written then.
+     *
+     * A filled list's parameter is its capacity; the list comes back in the result.
+     */
+    public static int[] statesAt(soulshale.wit.CoreTypes.WorldHandle world, java.util.List<soulshale.wit.CoreTypes.BlockPos> positions, int out) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            java.util.List<soulshale.wit.CoreTypes.BlockPos> t2 = positions;
+            int t3 = t2 == null ? 0 : t2.size();
+            int t1 = soulshale.internal.Canon.alloc(t3 * 12, 4);
+            for (int t4 = 0; t4 < t3; t4++) {
+                soulshale.wit.CoreTypes.BlockPos t5 = t2.get(t4);
+                int t6 = t1 + t4 * 12;
+                int t7 = t6 + 0;
+                org.teavm.interop.Address.fromInt(t7).putInt(t5.x);
+                int t8 = t6 + 4;
+                org.teavm.interop.Address.fromInt(t8).putInt(t5.y);
+                int t9 = t6 + 8;
+                org.teavm.interop.Address.fromInt(t9).putInt(t5.z);
+            }
+            soulshale.internal.Canon.length = t3;
+            int t10 = soulshale.internal.Canon.length;
+            int t11 = soulshale.internal.Canon.alloc(16, 4);
+            statesAt$(world.index, world.generation, t1, t10, out, t11);
+            if (org.teavm.interop.Address.fromInt(t11).getByte() != 0) {
+                int t12 = t11 + 4;
+                int t13 = t12 + 0;
+                int t14 = org.teavm.interop.Address.fromInt(t13).getInt();
+                int t15 = t12 + 4;
+                String t16 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t15).getInt(), org.teavm.interop.Address.fromInt(t15 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t17 = new soulshale.wit.CoreTypes.Error(t14, t16);
+                throw new soulshale.SoulshaleException(t17.code, t17.message);
+            }
+            int t18 = t11 + 4;
+            int t19 = org.teavm.interop.Address.fromInt(t18).getInt();
+            int t20 = soulshale.internal.Canon.count(org.teavm.interop.Address.fromInt(t18 + 4).getInt());
+            int[] t21 = new int[t20];
+            for (int t22 = 0; t22 < t20; t22++) {
+                int t23 = t19 + t22 * 4;
+                t21[t22] = org.teavm.interop.Address.fromInt(t23).getInt();
+            }
+            return t21;
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "info-with-uid")
     private static native void infoWithUid$(int p0, int p1, int p2);
 
     /**
@@ -3225,7 +3391,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "create-with-generator-settings")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "create-with-generator-settings")
     private static native void createWithGeneratorSettings$(int p0, int p1, int p2, int p3, int p4, long p5, int p6, int p7, int p8, double p9, double p10, double p11, float p12, int p13, int p14, int p15);
 
     /**
@@ -3244,10 +3410,32 @@ public final class WorldsApi {
      * `environment` with this biome everywhere. As on Paper, a plugin generator leaves
      * `structure_overrides` out.
      *
+     * With `pattern` (since 1.37) they are needed and describe a cell that repeats along X
+     * and Z:
+     *
+     * - `size`: its blocks along X and Z, `[39, 39]`, each 1 to 1024.
+     * - `offset`: the block, X and Z, where a cell begins; `[0, 0]` without it.
+     * - `columns`: the different columns, 65,536 at most, each with its `biome` (else
+     *   plains) and its `layers` from the bottom of the world up, 4064 blocks at most:
+     *   `{"block": "minecraft:oak_stairs[facing=east]", "height": 1}`. What is above the
+     *   top of the world is left out. A block with a block entity (a chest, a sign) is a
+     *   mistake. Instead of `block` a layer may have
+     *   `"mix": [["minecraft:stone", 50], ["minecraft:andesite", 30]], "seed": 7`: a fixed
+     *   hash of the seed (else 0) and the position chooses the block by the weights, which
+     *   make 1,000,000 together at most (`docs/plugins-worlds.md` has the hash).
+     * - `rows`: along Z, `{"repeat": 7, "columns": [[7, 1], [32, 0]]}`: `repeat` (else 1)
+     *   times the same row, which along X has 7 blocks of the column 1 (the second), then
+     *   32 of the column 0. Rows and runs have to fill `size` exactly.
+     *
+     * The server keeps the description in the world's folder and makes the chunks alone:
+     * the plugin is not needed any more. A world whose description is missing or damaged
+     * does not open, and servers without 1.37 refuse the world.
+     *
      * Any mistake in them is `status::INVALID_ARGUMENT` with the reason before a file
      * is written: no JSON object or more than 1 MiB, an unknown field, block, biome or
      * structure set, a wrong type or height, or a generator without settings. The world
-     * keeps them in its `world_gen_settings.dat` as Vanilla does. A world created before
+     * keeps them in its `world_gen_settings.dat` as Vanilla does (a `pattern` in a file of
+     * its own). A world created before
      * keeps its own; they are not read then.
      */
     public static soulshale.wit.CoreTypes.WorldHandle createWithGeneratorSettings(soulshale.wit.WorldsApi.WorldCreate spec, String specGeneratorSettings) {
@@ -3283,7 +3471,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "create-with-replaces")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "create-with-replaces")
     private static native void createWithReplaces$(int p0, int p1);
 
     /**
@@ -3302,10 +3490,32 @@ public final class WorldsApi {
      * `environment` with this biome everywhere. As on Paper, a plugin generator leaves
      * `structure_overrides` out.
      *
+     * With `pattern` (since 1.37) they are needed and describe a cell that repeats along X
+     * and Z:
+     *
+     * - `size`: its blocks along X and Z, `[39, 39]`, each 1 to 1024.
+     * - `offset`: the block, X and Z, where a cell begins; `[0, 0]` without it.
+     * - `columns`: the different columns, 65,536 at most, each with its `biome` (else
+     *   plains) and its `layers` from the bottom of the world up, 4064 blocks at most:
+     *   `{"block": "minecraft:oak_stairs[facing=east]", "height": 1}`. What is above the
+     *   top of the world is left out. A block with a block entity (a chest, a sign) is a
+     *   mistake. Instead of `block` a layer may have
+     *   `"mix": [["minecraft:stone", 50], ["minecraft:andesite", 30]], "seed": 7`: a fixed
+     *   hash of the seed (else 0) and the position chooses the block by the weights, which
+     *   make 1,000,000 together at most (`docs/plugins-worlds.md` has the hash).
+     * - `rows`: along Z, `{"repeat": 7, "columns": [[7, 1], [32, 0]]}`: `repeat` (else 1)
+     *   times the same row, which along X has 7 blocks of the column 1 (the second), then
+     *   32 of the column 0. Rows and runs have to fill `size` exactly.
+     *
+     * The server keeps the description in the world's folder and makes the chunks alone:
+     * the plugin is not needed any more. A world whose description is missing or damaged
+     * does not open, and servers without 1.37 refuse the world.
+     *
      * Any mistake in them is `status::INVALID_ARGUMENT` with the reason before a file
      * is written: no JSON object or more than 1 MiB, an unknown field, block, biome or
      * structure set, a wrong type or height, or a generator without settings. The world
-     * keeps them in its `world_gen_settings.dat` as Vanilla does. A world created before
+     * keeps them in its `world_gen_settings.dat` as Vanilla does (a `pattern` in a file of
+     * its own). A world created before
      * keeps its own; they are not read then.
      *
      * `spec-replaces`:
@@ -3376,7 +3586,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "create-with-spawn-pitch")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "create-with-spawn-pitch")
     private static native void createWithSpawnPitch$(int p0, int p1);
 
     /**
@@ -3395,10 +3605,32 @@ public final class WorldsApi {
      * `environment` with this biome everywhere. As on Paper, a plugin generator leaves
      * `structure_overrides` out.
      *
+     * With `pattern` (since 1.37) they are needed and describe a cell that repeats along X
+     * and Z:
+     *
+     * - `size`: its blocks along X and Z, `[39, 39]`, each 1 to 1024.
+     * - `offset`: the block, X and Z, where a cell begins; `[0, 0]` without it.
+     * - `columns`: the different columns, 65,536 at most, each with its `biome` (else
+     *   plains) and its `layers` from the bottom of the world up, 4064 blocks at most:
+     *   `{"block": "minecraft:oak_stairs[facing=east]", "height": 1}`. What is above the
+     *   top of the world is left out. A block with a block entity (a chest, a sign) is a
+     *   mistake. Instead of `block` a layer may have
+     *   `"mix": [["minecraft:stone", 50], ["minecraft:andesite", 30]], "seed": 7`: a fixed
+     *   hash of the seed (else 0) and the position chooses the block by the weights, which
+     *   make 1,000,000 together at most (`docs/plugins-worlds.md` has the hash).
+     * - `rows`: along Z, `{"repeat": 7, "columns": [[7, 1], [32, 0]]}`: `repeat` (else 1)
+     *   times the same row, which along X has 7 blocks of the column 1 (the second), then
+     *   32 of the column 0. Rows and runs have to fill `size` exactly.
+     *
+     * The server keeps the description in the world's folder and makes the chunks alone:
+     * the plugin is not needed any more. A world whose description is missing or damaged
+     * does not open, and servers without 1.37 refuse the world.
+     *
      * Any mistake in them is `status::INVALID_ARGUMENT` with the reason before a file
      * is written: no JSON object or more than 1 MiB, an unknown field, block, biome or
      * structure set, a wrong type or height, or a generator without settings. The world
-     * keeps them in its `world_gen_settings.dat` as Vanilla does. A world created before
+     * keeps them in its `world_gen_settings.dat` as Vanilla does (a `pattern` in a file of
+     * its own). A world created before
      * keeps its own; they are not read then.
      *
      * `spec-replaces`:
@@ -3475,7 +3707,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "open-with-generator-settings")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "open-with-generator-settings")
     private static native void openWithGeneratorSettings$(int p0, int p1, int p2, int p3, int p4, long p5, int p6, int p7, int p8, double p9, double p10, double p11, float p12, int p13, int p14, int p15);
 
     /**
@@ -3494,10 +3726,32 @@ public final class WorldsApi {
      * `environment` with this biome everywhere. As on Paper, a plugin generator leaves
      * `structure_overrides` out.
      *
+     * With `pattern` (since 1.37) they are needed and describe a cell that repeats along X
+     * and Z:
+     *
+     * - `size`: its blocks along X and Z, `[39, 39]`, each 1 to 1024.
+     * - `offset`: the block, X and Z, where a cell begins; `[0, 0]` without it.
+     * - `columns`: the different columns, 65,536 at most, each with its `biome` (else
+     *   plains) and its `layers` from the bottom of the world up, 4064 blocks at most:
+     *   `{"block": "minecraft:oak_stairs[facing=east]", "height": 1}`. What is above the
+     *   top of the world is left out. A block with a block entity (a chest, a sign) is a
+     *   mistake. Instead of `block` a layer may have
+     *   `"mix": [["minecraft:stone", 50], ["minecraft:andesite", 30]], "seed": 7`: a fixed
+     *   hash of the seed (else 0) and the position chooses the block by the weights, which
+     *   make 1,000,000 together at most (`docs/plugins-worlds.md` has the hash).
+     * - `rows`: along Z, `{"repeat": 7, "columns": [[7, 1], [32, 0]]}`: `repeat` (else 1)
+     *   times the same row, which along X has 7 blocks of the column 1 (the second), then
+     *   32 of the column 0. Rows and runs have to fill `size` exactly.
+     *
+     * The server keeps the description in the world's folder and makes the chunks alone:
+     * the plugin is not needed any more. A world whose description is missing or damaged
+     * does not open, and servers without 1.37 refuse the world.
+     *
      * Any mistake in them is `status::INVALID_ARGUMENT` with the reason before a file
      * is written: no JSON object or more than 1 MiB, an unknown field, block, biome or
      * structure set, a wrong type or height, or a generator without settings. The world
-     * keeps them in its `world_gen_settings.dat` as Vanilla does. A world created before
+     * keeps them in its `world_gen_settings.dat` as Vanilla does (a `pattern` in a file of
+     * its own). A world created before
      * keeps its own; they are not read then.
      */
     public static soulshale.wit.CoreTypes.WorldHandle openWithGeneratorSettings(soulshale.wit.WorldsApi.WorldCreate spec, String specGeneratorSettings) {
@@ -3533,7 +3787,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "open-with-replaces")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "open-with-replaces")
     private static native void openWithReplaces$(int p0, int p1);
 
     /**
@@ -3552,10 +3806,32 @@ public final class WorldsApi {
      * `environment` with this biome everywhere. As on Paper, a plugin generator leaves
      * `structure_overrides` out.
      *
+     * With `pattern` (since 1.37) they are needed and describe a cell that repeats along X
+     * and Z:
+     *
+     * - `size`: its blocks along X and Z, `[39, 39]`, each 1 to 1024.
+     * - `offset`: the block, X and Z, where a cell begins; `[0, 0]` without it.
+     * - `columns`: the different columns, 65,536 at most, each with its `biome` (else
+     *   plains) and its `layers` from the bottom of the world up, 4064 blocks at most:
+     *   `{"block": "minecraft:oak_stairs[facing=east]", "height": 1}`. What is above the
+     *   top of the world is left out. A block with a block entity (a chest, a sign) is a
+     *   mistake. Instead of `block` a layer may have
+     *   `"mix": [["minecraft:stone", 50], ["minecraft:andesite", 30]], "seed": 7`: a fixed
+     *   hash of the seed (else 0) and the position chooses the block by the weights, which
+     *   make 1,000,000 together at most (`docs/plugins-worlds.md` has the hash).
+     * - `rows`: along Z, `{"repeat": 7, "columns": [[7, 1], [32, 0]]}`: `repeat` (else 1)
+     *   times the same row, which along X has 7 blocks of the column 1 (the second), then
+     *   32 of the column 0. Rows and runs have to fill `size` exactly.
+     *
+     * The server keeps the description in the world's folder and makes the chunks alone:
+     * the plugin is not needed any more. A world whose description is missing or damaged
+     * does not open, and servers without 1.37 refuse the world.
+     *
      * Any mistake in them is `status::INVALID_ARGUMENT` with the reason before a file
      * is written: no JSON object or more than 1 MiB, an unknown field, block, biome or
      * structure set, a wrong type or height, or a generator without settings. The world
-     * keeps them in its `world_gen_settings.dat` as Vanilla does. A world created before
+     * keeps them in its `world_gen_settings.dat` as Vanilla does (a `pattern` in a file of
+     * its own). A world created before
      * keeps its own; they are not read then.
      *
      * `spec-replaces`:
@@ -3626,7 +3902,7 @@ public final class WorldsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.34.0", name = "open-with-spawn-pitch")
+    @org.teavm.interop.Import(module = "soulshale:worlds/api@2.37.0", name = "open-with-spawn-pitch")
     private static native void openWithSpawnPitch$(int p0, int p1);
 
     /**
@@ -3645,10 +3921,32 @@ public final class WorldsApi {
      * `environment` with this biome everywhere. As on Paper, a plugin generator leaves
      * `structure_overrides` out.
      *
+     * With `pattern` (since 1.37) they are needed and describe a cell that repeats along X
+     * and Z:
+     *
+     * - `size`: its blocks along X and Z, `[39, 39]`, each 1 to 1024.
+     * - `offset`: the block, X and Z, where a cell begins; `[0, 0]` without it.
+     * - `columns`: the different columns, 65,536 at most, each with its `biome` (else
+     *   plains) and its `layers` from the bottom of the world up, 4064 blocks at most:
+     *   `{"block": "minecraft:oak_stairs[facing=east]", "height": 1}`. What is above the
+     *   top of the world is left out. A block with a block entity (a chest, a sign) is a
+     *   mistake. Instead of `block` a layer may have
+     *   `"mix": [["minecraft:stone", 50], ["minecraft:andesite", 30]], "seed": 7`: a fixed
+     *   hash of the seed (else 0) and the position chooses the block by the weights, which
+     *   make 1,000,000 together at most (`docs/plugins-worlds.md` has the hash).
+     * - `rows`: along Z, `{"repeat": 7, "columns": [[7, 1], [32, 0]]}`: `repeat` (else 1)
+     *   times the same row, which along X has 7 blocks of the column 1 (the second), then
+     *   32 of the column 0. Rows and runs have to fill `size` exactly.
+     *
+     * The server keeps the description in the world's folder and makes the chunks alone:
+     * the plugin is not needed any more. A world whose description is missing or damaged
+     * does not open, and servers without 1.37 refuse the world.
+     *
      * Any mistake in them is `status::INVALID_ARGUMENT` with the reason before a file
      * is written: no JSON object or more than 1 MiB, an unknown field, block, biome or
      * structure set, a wrong type or height, or a generator without settings. The world
-     * keeps them in its `world_gen_settings.dat` as Vanilla does. A world created before
+     * keeps them in its `world_gen_settings.dat` as Vanilla does (a `pattern` in a file of
+     * its own). A world created before
      * keeps its own; they are not read then.
      *
      * `spec-replaces`:

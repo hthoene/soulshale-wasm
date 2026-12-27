@@ -93,6 +93,33 @@ public final class CoreHost {
         }
     }
 
+    @org.teavm.interop.Import(module = "soulshale:core/host@2.3.0", name = "chat-pieces-out-add")
+    private static native void chatPiecesOutAdd$(int p0, int p1, int p2, int p3, int p4, int p5, int p6);
+
+    /**
+     * `ChatPiecesOut.add` of the out slot `slot`.
+     */
+    public static void chatPiecesOutAdd(int slot, int side, int order, String text, int format) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.string(text);
+            int t2 = soulshale.internal.Canon.length;
+            int t3 = soulshale.internal.Canon.alloc(16, 4);
+            chatPiecesOutAdd$(slot, side, order, t1, t2, format, t3);
+            if (org.teavm.interop.Address.fromInt(t3).getByte() != 0) {
+                int t4 = t3 + 4;
+                int t5 = t4 + 0;
+                int t6 = org.teavm.interop.Address.fromInt(t5).getInt();
+                int t7 = t4 + 4;
+                String t8 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t7).getInt(), org.teavm.interop.Address.fromInt(t7 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t9 = new soulshale.wit.CoreTypes.Error(t6, t8);
+                throw new soulshale.SoulshaleException(t9.code, t9.message);
+            }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
     @org.teavm.interop.Import(module = "soulshale:core/host@2.3.0", name = "chat-renderer-out-set")
     private static native void chatRendererOutSet$(int p0, int p1, long p2, int p3);
 
