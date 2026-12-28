@@ -7,15 +7,18 @@ package soulshale.wit;
  * removal by the world's owner after the undo store has the chunks, the undo store, and
  * the backup before a first trim.
  *
- * Every function is `[global]` and may block for a long time (it reads and writes files
- * and waits for the world's owner): call it from a thread of the plugin's own or a background
- * task that runs without the plugin's lock (any of a concurrent plugin,
- * `task_flag::CONCURRENT` in a serialized one),
- * never from another callback. `Trim::places`, `Trim::run_create`, `Trim::remove`,
- * `Trim::remove_chosen`, `Trim::restore` and `Trim::backup` answer
- * `status::WRONG_OWNER` at once anywhere else, and always to a plugin that another one hosts
- * (WebAssembly): the world's tick may wait for the plugin's lock while they wait for the
- * world. Servers up to 0.1.0-beta.40 could hang there.
+ * Every function is `[global]`. `Trim::places`, `Trim::remove`, `Trim::remove_chosen`,
+ * `Trim::restore` and `Trim::backup` wait for the world, maybe for long: call them from a
+ * thread of the plugin's own or a background task that runs without the plugin's lock (any of a
+ * concurrent plugin, `task_flag::CONCURRENT` in a
+ * serialized one). Anywhere else they answer `status::WRONG_OWNER` at once, and always to a
+ * plugin that another one hosts (WebAssembly): the world's tick may wait for the plugin's
+ * lock while they wait for the world. Servers up to 0.1.0-beta.41 could hang there.
+ * `Trim::begin_remove_chosen` and `Trim::begin_restore` do the same work without a wait,
+ * from everywhere.
+ *
+ * The others wait for no world since 1.3, but read and write files: a background task is the
+ * place for `Trim::regions`, `Trim::scan_region` and `Trim::poi_places`.
  *
  * The undo stores are `trim/` in the server folder, one folder per trim with
  * the plugin's `run.json` (written through `Trim::run_write`) and the records the
@@ -23,7 +26,9 @@ package soulshale.wit;
  * `status::UNSUPPORTED` for worlds whose chunks a plugin generator makes. Since 1.2 the
  * plugin that registered the generator, by name or in the `chunk-generator` slot, may use
  * the first and the last there, while the generator is neither missing nor failed;
- * `bukkit:` generators stay refused.
+ * `bukkit:` generators stay refused. In worlds of the server's generator `pattern`
+ * (`soulshale.worlds` 1.37) the first and the last work for every plugin, `Trim::remove`
+ * for none.
  *
  * Constants (the native ABI's, by group):
  * - `trim_keep::NONE = 0`
@@ -144,6 +149,105 @@ public final class TrimApi {
         @Override
         public int hashCode() {
             return java.util.Objects.hash(x, z, keep, inhabitedTicks, bytes, stamp);
+        }
+    }
+
+    /**
+     * Since 1.3. What became of a job of `Trim::begin_remove_chosen` or
+     * `Trim::begin_restore`.
+     */
+    public static final class TrimDone {
+        /**
+         * `status::OK`, or why the job ended early, as the blocking function would answer.
+         * What was done before that stays done and is counted below.
+         */
+        public int status;
+        /**
+         * The reason beside `status`; empty when it is OK.
+         */
+        public String message;
+        /**
+         * The trim: the one given, or the one the job made. Empty when it came to none.
+         */
+        public String run;
+        /**
+         * Of a removal, one `trim_keep` for each chunk, in the order given;
+         * `trim_keep::LOADED` for one the job did not come to. Empty for an undo.
+         */
+        public int[] results;
+        /**
+         * Chunks removed or put back.
+         */
+        public long changed;
+        /**
+         * Of an undo: chunks left as they are (`TrimRestored::present`).
+         */
+        public long present;
+        /**
+         * Of an undo: undo files that are damaged and were skipped.
+         */
+        public int damaged;
+        /**
+         * Non-zero when the world or the server went away: `results` has no meaning, a chunk
+         * may be in the world, in the undo store or in both, which the server settles when
+         * the world opens again.
+         */
+        public boolean gone;
+
+        /** A record of zero values. */
+        public TrimDone() {
+        }
+
+        /** A record of these values. */
+        public TrimDone(int status, String message, String run, int[] results, long changed, long present, int damaged, boolean gone) {
+            this.status = status;
+            this.message = message;
+            this.run = run;
+            this.results = results;
+            this.changed = changed;
+            this.present = present;
+            this.damaged = damaged;
+            this.gone = gone;
+        }
+    }
+
+    /**
+     * Since 1.3. Who gets the end of a job (`Trim::begin_remove_chosen`,
+     * `Trim::begin_restore`).
+     */
+    public static final class TrimJobSpec {
+        /**
+         * Runs once with the end; not when the calling plugin or the server stops before.
+         */
+        public int done;
+        /**
+         * Frees `user` after `done`, or without it.
+         */
+        public int drop;
+        /**
+         * Passed to `done` and `drop`.
+         */
+        public long user;
+
+        /** A record of zero values. */
+        public TrimJobSpec() {
+        }
+
+        /** A record of these values. */
+        public TrimJobSpec(int done, int drop, long user) {
+            this.done = done;
+            this.drop = drop;
+            this.user = user;
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof TrimJobSpec o && done == o.done && drop == o.drop && user == o.user;
+        }
+
+        @Override
+        public int hashCode() {
+            return java.util.Objects.hash(done, drop, user);
         }
     }
 
@@ -315,7 +419,8 @@ public final class TrimApi {
         /**
          * Non-zero when a plugin generator makes its chunks (`Trim::generator`): it may not
          * make removed chunks the same way again, so the server removes none, except the ones
-         * the generator's own plugin chooses (`Trim::remove_chosen`).
+         * the generator's own plugin chooses (`Trim::remove_chosen`). Also in a world of the
+         * server's generator `pattern`, where any plugin may choose them.
          */
         public boolean pluginGenerator;
         /**
@@ -352,7 +457,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.2.0", name = "world")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.3.0", name = "world")
     private static native void world$(int p0, int p1, int p2);
 
     /**
@@ -389,14 +494,14 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.2.0", name = "generator")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.3.0", name = "generator")
     private static native void generator$(int p0, int p1, int p2);
 
     /**
      * The id of the plugin generator that makes the world's chunks; empty for the
      * server's own generation. `chunk-generator:<plugin id>` for the plugin that fills the
      * `chunk-generator` slot, in the worlds it generates; servers up to 0.1.0-beta.39 answer
-     * empty there.
+     * empty there. `pattern` in a world of the server's generator of that name.
      */
     public static String generator(soulshale.wit.CoreTypes.WorldHandle world) {
         long m = soulshale.internal.Canon.mark();
@@ -419,7 +524,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.2.0", name = "dimension")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.3.0", name = "dimension")
     private static native void dimension$(int p0, int p1, int p2);
 
     /**
@@ -447,7 +552,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.2.0", name = "regions")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.3.0", name = "regions")
     private static native void regions$(int p0, int p1, int p2, int p3);
 
     /**
@@ -485,7 +590,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.2.0", name = "scan-region")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.3.0", name = "scan-region")
     private static native void scanRegion$(int p0, int p1, int p2, int p3, long p4, int p5);
 
     /**
@@ -533,7 +638,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.2.0", name = "places")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.3.0", name = "places")
     private static native void places$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -578,7 +683,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.2.0", name = "poi-places")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.3.0", name = "poi-places")
     private static native void poiPlaces$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -621,7 +726,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.2.0", name = "run-create")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.3.0", name = "run-create")
     private static native void runCreate$(int p0, int p1, int p2);
 
     /**
@@ -651,7 +756,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.2.0", name = "runs")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.3.0", name = "runs")
     private static native void runs$(int p0, int p1, int p2);
 
     /**
@@ -679,7 +784,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.2.0", name = "run-info")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.3.0", name = "run-info")
     private static native void runInfo$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -712,7 +817,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.2.0", name = "run-read")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.3.0", name = "run-read")
     private static native void runRead$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -741,7 +846,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.2.0", name = "run-write")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.3.0", name = "run-write")
     private static native void runWrite$(int p0, int p1, int p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -772,11 +877,15 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.2.0", name = "run-remove")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.3.0", name = "run-remove")
     private static native void runRemove$(int p0, int p1, int p2, int p3, int p4);
 
     /**
-     * Deletes a trim's undo store: its chunks can no longer be put back.
+     * Deletes a trim's undo store: its chunks can no longer be put back. While a removal or
+     * undo runs in the world, or a job that names the trim waits, it answers
+     * `interop_status::BUSY` and deletes nothing: at
+     * once where `Trim::remove` would be refused, else after up to a minute. Before 1.3 it
+     * waited everywhere and answered `status::ERROR`.
      */
     public static void runRemove(soulshale.wit.CoreTypes.WorldHandle world, String run) {
         long m = soulshale.internal.Canon.mark();
@@ -799,7 +908,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.2.0", name = "remove")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.3.0", name = "remove")
     private static native void remove$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, long p8, int p9);
 
     /**
@@ -862,7 +971,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.2.0", name = "undo-files")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.3.0", name = "undo-files")
     private static native void undoFiles$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -891,7 +1000,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.2.0", name = "restore")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.3.0", name = "restore")
     private static native void restore$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -931,7 +1040,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.2.0", name = "backup")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.3.0", name = "backup")
     private static native void backup$(int p0, int p1, int p2);
 
     /**
@@ -961,7 +1070,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.2.0", name = "busy")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.3.0", name = "busy")
     private static native void busy$(int p0);
 
     /**
@@ -988,7 +1097,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.2.0", name = "remove-chosen")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.3.0", name = "remove-chosen")
     private static native void removeChosen$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7);
 
     /**
@@ -1061,6 +1170,94 @@ public final class TrimApi {
             boolean t31 = (org.teavm.interop.Address.fromInt(t30).getByte() != 0);
             soulshale.wit.TrimApi.TrimRemoved t32 = new soulshale.wit.TrimApi.TrimRemoved(t27, t29, t31);
             return new soulshale.Tuple2<int[], soulshale.wit.TrimApi.TrimRemoved>(t24, t32);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.3.0", name = "begin-remove-chosen")
+    private static native void beginRemoveChosen$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, long p10, int p11);
+
+    /**
+     * Since 1.3. `Trim::remove_chosen` that does not wait, from any thread and callback:
+     * the server removes the chunks on a thread of its own, one job after another and region
+     * by region, and `spec.done` gets the end. `chunks` may be of any regions, 1 to 16384.
+     * With an empty `run` the job makes a new trim with `json` (a JSON object, or empty for
+     * `{}`) as its `run.json`, which is on the disk before the first chunk goes: after a crash
+     * or an update the plugin finds it with `Trim::runs` although `done` never came. With a
+     * `run`, `json` is empty.
+     *
+     * The job runs even when the plugin is disabled meanwhile: its trim is in the undo store.
+     * It belongs to the world it was asked for: when that is not loaded any more as the job
+     * begins, `done` gets `status::NOT_FOUND` and nothing changes. When a region fails, the
+     * job ends there.
+     *
+     * Refused at once, without a call of `done` or `drop`: `status::INVALID_ARGUMENT` for a
+     * chunk named twice or outside the world's limits, no or too many chunks and `json` that is
+     * no object;
+     * `status::NOT_FOUND` for an unknown world or trim; `status::UNSUPPORTED` as for
+     * `Trim::remove_chosen`; `status::LIMIT` when 4 jobs of the plugin wait already;
+     * `status::WRONG_PHASE` while the server stops.
+     */
+    public static void beginRemoveChosen(soulshale.wit.CoreTypes.WorldHandle world, String run, byte[] json, long[] chunks, soulshale.wit.TrimApi.TrimJobSpec spec) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.string(run);
+            int t2 = soulshale.internal.Canon.length;
+            int t3 = soulshale.internal.Canon.bytes(json);
+            int t4 = soulshale.internal.Canon.length;
+            long[] t6 = chunks;
+            int t7 = t6 == null ? 0 : t6.length;
+            int t5 = soulshale.internal.Canon.alloc(t7 * 8, 8);
+            for (int t8 = 0; t8 < t7; t8++) {
+                long t9 = t6[t8];
+                int t10 = t5 + t8 * 8;
+                org.teavm.interop.Address.fromInt(t10).putLong(t9);
+            }
+            soulshale.internal.Canon.length = t7;
+            int t11 = soulshale.internal.Canon.length;
+            int t12 = soulshale.internal.Canon.alloc(16, 4);
+            beginRemoveChosen$(world.index, world.generation, t1, t2, t3, t4, t5, t11, spec.done, spec.drop, spec.user, t12);
+            if (org.teavm.interop.Address.fromInt(t12).getByte() != 0) {
+                int t13 = t12 + 4;
+                int t14 = t13 + 0;
+                int t15 = org.teavm.interop.Address.fromInt(t14).getInt();
+                int t16 = t13 + 4;
+                String t17 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t16).getInt(), org.teavm.interop.Address.fromInt(t16 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t18 = new soulshale.wit.CoreTypes.Error(t15, t17);
+                throw new soulshale.SoulshaleException(t18.code, t18.message);
+            }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.3.0", name = "begin-restore")
+    private static native void beginRestore$(int p0, int p1, int p2, int p3, int p4, int p5, long p6, int p7);
+
+    /**
+     * Since 1.3. `Trim::restore` of all undo files of trim `run` that does not wait, else as
+     * `Trim::begin_remove_chosen`. A damaged undo file is skipped and counted.
+     *
+     * What the plugin still has of a removed chunk (a capture, an area, a backup) must not be
+     * written into the world after an undo: its containers would be there twice.
+     */
+    public static void beginRestore(soulshale.wit.CoreTypes.WorldHandle world, String run, soulshale.wit.TrimApi.TrimJobSpec spec) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.string(run);
+            int t2 = soulshale.internal.Canon.length;
+            int t3 = soulshale.internal.Canon.alloc(16, 4);
+            beginRestore$(world.index, world.generation, t1, t2, spec.done, spec.drop, spec.user, t3);
+            if (org.teavm.interop.Address.fromInt(t3).getByte() != 0) {
+                int t4 = t3 + 4;
+                int t5 = t4 + 0;
+                int t6 = org.teavm.interop.Address.fromInt(t5).getInt();
+                int t7 = t4 + 4;
+                String t8 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t7).getInt(), org.teavm.interop.Address.fromInt(t7 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t9 = new soulshale.wit.CoreTypes.Error(t6, t8);
+                throw new soulshale.SoulshaleException(t9.code, t9.message);
+            }
         } finally {
             soulshale.internal.Canon.release(m);
         }

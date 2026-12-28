@@ -8,6 +8,7 @@ package soulshale.wit;
  * Constants (the native ABI's, by group):
  * - `gen_stage::AFTER_SURFACE = 1`
  * - `gen_stage::AFTER_FEATURES = 2`
+ * - `populator_flag::BIOMES = 1`
  * - `gen_step::NOISE = 1`
  * - `gen_step::SURFACE = 2`
  * - `gen_step::CAVES = 4`
@@ -403,7 +404,7 @@ public final class SlotsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:slots/api@2.19.0", name = "player-data")
+    @org.teavm.interop.Import(module = "soulshale:slots/api@2.21.0", name = "player-data")
     private static native void playerData$(long p0, int p1, int p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -431,7 +432,7 @@ public final class SlotsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:slots/api@2.19.0", name = "mark-post-processing")
+    @org.teavm.interop.Import(module = "soulshale:slots/api@2.21.0", name = "mark-post-processing")
     private static native void markPostProcessing$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11, int p12, int p13);
 
     /**
@@ -522,7 +523,7 @@ public final class SlotsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:slots/api@2.19.0", name = "density-function")
+    @org.teavm.interop.Import(module = "soulshale:slots/api@2.21.0", name = "density-function")
     private static native void densityFunction$(int p0, int p1, long p2, int p3, int p4, int p5, int p6);
 
     /**

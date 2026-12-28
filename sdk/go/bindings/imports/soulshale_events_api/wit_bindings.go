@@ -7,24 +7,25 @@
 //     soulshale:audio@2.0.0
 //     soulshale:backups@2.1.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:events@2.103.0
+//     soulshale:data@2.15.0
+//     soulshale:events@2.107.0
 //     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
-//     soulshale:chunks@2.17.0
-//     soulshale:players@2.36.0
+//     soulshale:chunks@2.19.0
+//     soulshale:players@2.38.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.19.0
-//     soulshale:data@2.13.0
-//     soulshale:entities@2.38.0
+//     soulshale:commands@2.20.0
+//     soulshale:entities@2.39.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:interop@2.2.0
 //     soulshale:network@2.8.0
-//     soulshale:services@2.4.0
-//     soulshale:slots@2.19.0
+//     soulshale:services@2.5.0
+//     soulshale:slots@2.21.0
+//     soulshale:trim@2.3.0
 //     soulshale:lifecycle@2.3.0
 //     soulshale:scoreboard@2.1.0
 //     soulshale:server@2.21.0
-//     soulshale:worlds@2.34.0
+//     soulshale:worlds@2.38.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.16.0
 //     soulshale:menu-targets@2.2.0
@@ -34,9 +35,8 @@
 //     soulshale:loot@2.0.0
 //     soulshale:raids@2.0.0
 //     soulshale:maps@2.0.0
-//     soulshale:worldgen@2.3.0
+//     soulshale:worldgen@2.4.0
 //     soulshale:structures@2.1.0
-//     soulshale:trim@2.2.0
 //     soulshale:translations@2.2.0
 //     soulshale:guest
 
@@ -44,6 +44,7 @@ package soulshale_events_api
 
 import (
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_core_types"
+	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_data_api"
 	witRuntime "go.bytecodealliance.org/pkg/wit/runtime"
 	witTypes "go.bytecodealliance.org/pkg/wit/types"
 	"runtime"
@@ -58,6 +59,7 @@ type LocationRecord = soulshale_core_types.LocationRecord
 type Uuid = soulshale_core_types.Uuid
 type Vec3 = soulshale_core_types.Vec3
 type WorldHandle = soulshale_core_types.WorldHandle
+type PackProblem = soulshale_data_api.PackProblem
 
 // `GAMEPLAY_ACTION`, `ENTITY_AIR_CHANGE`, `ENTITY_WORLD_CHANGE`. Since 1.4. One record for the smaller actions of entities;
 // `Self::action` says which and which fields it fills (the others are empty).
@@ -2178,6 +2180,17 @@ type OverloadEvent struct {
 	Sheds string
 }
 
+// `ECONOMY_PAYMENTS_SAVED`. Since 1.106.
+type PaymentsSavedEvent struct {
+	// Header (not cancellable).
+	Header soulshale_core_types.EventHeader
+	// The id of the plugin whose economy keeps the payments. Compare it too: another
+	// economy may have a payment with the same number.
+	Economy string
+	// The numbers of the payments, each once.
+	Payments []soulshale_core_types.Uuid
+}
+
 // `PERMISSIONS_CHANGED`. Since 1.30.
 type PermissionsEvent struct {
 	// Header (not cancellable).
@@ -2890,6 +2903,24 @@ type ReloadEvent struct {
 	Header soulshale_core_types.EventHeader
 	// One of `reload_cause`.
 	Cause uint32
+}
+
+// `RESOURCES_RELOAD_FINISH`. Since 1.104.
+type ReloadFinishEvent struct {
+	// Header (not cancellable).
+	Header soulshale_core_types.EventHeader
+	// One of `reload_cause`.
+	Cause uint32
+	// 1 when the reload failed: the data and the selection of the last reload that
+	// worked stay. 0 when the new data is in use.
+	Failed uint32
+	// The number of the reload: what `data.reload_packs` wrote.
+	Number uint64
+	// What was left out and, when the reload `failed`, what it failed for
+	// (`pack_effect::FAILS_RELOAD` of `soulshale.data`). At most 1,000, those it failed
+	// for first; the last one then says how many more there are. The records are `size`
+	// bytes apart.
+	Problems []soulshale_data_api.PackProblem
 }
 
 // `REPORT_FINISH`. Since 1.103.
@@ -3662,7 +3693,7 @@ type WorldSnapshotEvent struct {
 	Reason string
 }
 
-//go:wasmimport soulshale:events/api@2.103.0 subscribe
+//go:wasmimport soulshale:events/api@2.107.0 subscribe
 func wasm_import_subscribe(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 int64, arg6 uintptr)
 
 func Subscribe(spec SubscribeSpec) witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -3688,7 +3719,7 @@ func Subscribe(spec SubscribeSpec) witTypes.Result[uint64, soulshale_core_types.
 
 }
 
-//go:wasmimport soulshale:events/api@2.103.0 unsubscribe
+//go:wasmimport soulshale:events/api@2.107.0 unsubscribe
 func wasm_import_unsubscribe(arg0 int64, arg1 uintptr)
 
 func Unsubscribe(handler uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -3714,7 +3745,7 @@ func Unsubscribe(handler uint64) witTypes.Result[witTypes.Unit, soulshale_core_t
 
 }
 
-//go:wasmimport soulshale:events/api@2.103.0 kind-of
+//go:wasmimport soulshale:events/api@2.107.0 kind-of
 func wasm_import_kind_of(arg0 uintptr, arg1 uint32, arg2 uintptr)
 
 func KindOf(name string) witTypes.Result[uint32, soulshale_core_types.Error] {
@@ -3742,7 +3773,7 @@ func KindOf(name string) witTypes.Result[uint32, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:events/api@2.103.0 fire
+//go:wasmimport soulshale:events/api@2.107.0 fire
 func wasm_import_fire(arg0 int32, arg1 int32, arg2 uintptr, arg3 uint32, arg4 uintptr)
 
 func Fire(ctx bool, kind uint32, data []uint8) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -3776,7 +3807,7 @@ func Fire(ctx bool, kind uint32, data []uint8) witTypes.Result[bool, soulshale_c
 
 }
 
-//go:wasmimport soulshale:events/api@2.103.0 fired-kinds
+//go:wasmimport soulshale:events/api@2.107.0 fired-kinds
 func wasm_import_fired_kinds(arg0 uintptr)
 
 func FiredKinds() witTypes.Result[[]uint32, soulshale_core_types.Error] {
@@ -3803,7 +3834,7 @@ func FiredKinds() witTypes.Result[[]uint32, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:events/api@2.103.0 take-stages
+//go:wasmimport soulshale:events/api@2.107.0 take-stages
 func wasm_import_take_stages(arg0 int32, arg1 uintptr)
 
 func TakeStages(ctx bool) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -3835,7 +3866,7 @@ func TakeStages(ctx bool) witTypes.Result[bool, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:events/api@2.103.0 fire-voice
+//go:wasmimport soulshale:events/api@2.107.0 fire-voice
 func wasm_import_fire_voice(arg0 int32, arg1 int64, arg2 int64, arg3 int32, arg4 uintptr)
 
 func FireVoice(kind uint32, player soulshale_core_types.Uuid, whispering bool) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -3867,7 +3898,7 @@ func FireVoice(kind uint32, player soulshale_core_types.Uuid, whispering bool) w
 
 }
 
-//go:wasmimport soulshale:events/api@2.103.0 set-armed
+//go:wasmimport soulshale:events/api@2.107.0 set-armed
 func wasm_import_set_armed(arg0 int64, arg1 int32, arg2 uintptr)
 
 func SetArmed(handler uint64, armed bool) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -3899,7 +3930,7 @@ func SetArmed(handler uint64, armed bool) witTypes.Result[witTypes.Unit, soulsha
 
 }
 
-//go:wasmimport soulshale:events/api@2.103.0 publish
+//go:wasmimport soulshale:events/api@2.107.0 publish
 func wasm_import_publish(arg0 int32, arg1 int32, arg2 int32, arg3 uintptr, arg4 uint32, arg5 uintptr)
 
 func Publish(ctx bool, identity uint32, kind uint32, data []uint8) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -3933,7 +3964,7 @@ func Publish(ctx bool, identity uint32, kind uint32, data []uint8) witTypes.Resu
 
 }
 
-//go:wasmimport soulshale:events/api@2.103.0 has-handlers
+//go:wasmimport soulshale:events/api@2.107.0 has-handlers
 func wasm_import_has_handlers(arg0 int32, arg1 uintptr)
 
 func HasHandlers(kind uint32) witTypes.Result[bool, soulshale_core_types.Error] {

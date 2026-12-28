@@ -59,7 +59,7 @@ fn run(host: &PluginHost, line: &str) {
     }
     let command = node.executes.expect("it can be run");
     let done = host.execute_command(command, &Sender::default(), line, &args, None);
-    assert!(done.is_some(), "/{line}");
+    assert!(done.result().is_some(), "/{line}");
 }
 
 fn tick(host: &PluginHost, ticks: std::ops::Range<u64>) {

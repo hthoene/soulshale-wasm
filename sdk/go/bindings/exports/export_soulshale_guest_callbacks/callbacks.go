@@ -9,11 +9,14 @@ import (
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_audio_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_commands_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_core_types"
+	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_data_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_events_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_interop_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_network_api"
+	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_players_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_services_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_slots_api"
+	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_trim_api"
 	witTypes "go.bytecodealliance.org/pkg/wit/types"
 )
 
@@ -218,6 +221,11 @@ func HttpFn(callback uint32, _ uint64, p0 soulshale_network_api.HttpEvent) witTy
 	return get(callback).(func(soulshale_network_api.HttpEvent) witTypes.Result[witTypes.Unit, int32])(p0)
 }
 
+// PackCheckDoneFn is `pack-check-done-fn`.
+func PackCheckDoneFn(callback uint32, _ uint64, p0 soulshale_data_api.PackCheckDone) witTypes.Result[witTypes.Unit, int32] {
+	return get(callback).(func(soulshale_data_api.PackCheckDone) witTypes.Result[witTypes.Unit, int32])(p0)
+}
+
 // PacketFn is `packet-fn`.
 func PacketFn(callback uint32, _ uint64, p0 soulshale_network_api.PacketEvent) witTypes.Result[soulshale_network_api.PacketEvent, int32] {
 	return get(callback).(func(soulshale_network_api.PacketEvent) witTypes.Result[soulshale_network_api.PacketEvent, int32])(p0)
@@ -253,6 +261,11 @@ func PlayerDataWriteFn(callback uint32, _ uint64, p0 soulshale_core_types.Uuid, 
 	return get(callback).(func(soulshale_core_types.Uuid, uint32, []uint8) witTypes.Result[witTypes.Unit, int32])(p0, p1, p2)
 }
 
+// ProfileLookupDoneFn is `profile-lookup-done-fn`.
+func ProfileLookupDoneFn(callback uint32, _ uint64, p0 soulshale_players_api.ProfileLookupDone) witTypes.Result[witTypes.Unit, int32] {
+	return get(callback).(func(soulshale_players_api.ProfileLookupDone) witTypes.Result[witTypes.Unit, int32])(p0)
+}
+
 // ProtectionAreaFn is `protection-area-fn`.
 func ProtectionAreaFn(callback uint32, _ uint64, p0 soulshale_services_api.ProtectionAreaQuery, p1 soulshale_services_api.ProtectionAreaAnswer) witTypes.Result[soulshale_services_api.ProtectionAreaAnswer, int32] {
 	return get(callback).(func(soulshale_services_api.ProtectionAreaQuery, soulshale_services_api.ProtectionAreaAnswer) witTypes.Result[soulshale_services_api.ProtectionAreaAnswer, int32])(p0, p1)
@@ -286,6 +299,11 @@ func TaskFn(callback uint32, _ uint64) witTypes.Result[witTypes.Unit, int32] {
 // TransactionFn is `transaction-fn`.
 func TransactionFn(callback uint32, _ uint64, p0 soulshale_network_api.TransactionEvent) witTypes.Result[witTypes.Unit, int32] {
 	return get(callback).(func(soulshale_network_api.TransactionEvent) witTypes.Result[witTypes.Unit, int32])(p0)
+}
+
+// TrimDoneFn is `trim-done-fn`.
+func TrimDoneFn(callback uint32, _ uint64, p0 soulshale_trim_api.TrimDone) witTypes.Result[witTypes.Unit, int32] {
+	return get(callback).(func(soulshale_trim_api.TrimDone) witTypes.Result[witTypes.Unit, int32])(p0)
 }
 
 // OnPlayerJoinEvent is `on-player-join-event`.
@@ -1321,4 +1339,14 @@ func OnBanChangeEvent(callback uint32, _ uint64, p0 []uint8) int32 {
 // OnReportEvent is `on-report-event`.
 func OnReportEvent(callback uint32, _ uint64, p0 soulshale_events_api.ReportEvent) int32 {
 	return get(callback).(func(soulshale_events_api.ReportEvent) int32)(p0)
+}
+
+// OnReloadFinishEvent is `on-reload-finish-event`.
+func OnReloadFinishEvent(callback uint32, _ uint64, p0 []uint8) int32 {
+	return get(callback).(func([]uint8) int32)(p0)
+}
+
+// OnPaymentsSavedEvent is `on-payments-saved-event`.
+func OnPaymentsSavedEvent(callback uint32, _ uint64, p0 []uint8) int32 {
+	return get(callback).(func([]uint8) int32)(p0)
 }

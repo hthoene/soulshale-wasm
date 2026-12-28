@@ -499,6 +499,67 @@ fn later(load: &mut Load<Hostile>) -> Result<()> {
     unsafe { raw::slots::density_function(&spec) }
 }
 
+/// Calls what needs a right of its own, and passes numbers and names no plugin has.
+fn newer(ctx: &Ctx<'_>) {
+    use soulshale_plugin::{PackChange, begin_check_packs, check_packs, reload_packs, trims};
+    use soulshale_wasm_guest::bindings::soulshale as wit;
+
+    let world = WorldHandle {
+        index: 0,
+        generation: 1,
+    };
+    let say = |what: &str, r: i32| report(&format!("{what} {r}"));
+    let on = ctx.world(world);
+    say(
+        "copy",
+        status(raw::worlds::snapshot_limited(world, "copy", 1 << 20)),
+    );
+    say(
+        "check",
+        status(begin_check_packs(PackChange::Reload, |_, _| Ok(()))),
+    );
+    say("reload", status(reload_packs(PackChange::Reload)));
+    let payment = [Uuid::from_u128(7)];
+    say(
+        "saved",
+        status(raw::services::economy_payments_saved(&payment)),
+    );
+    let place = trims::TrimTo::New("{}");
+    let removed = trims::remove_chosen(world, place, &[(0, 0)], |_, _| Ok(()));
+    say("remove", status(removed));
+    let restored = trims::restore(world, "20261227-120000", |_, _| Ok(()));
+    say("restore", status(restored));
+    say("progress", status(raw::worlds::snapshot_progress("copy")));
+    say("light", status(on.relight_chunks(&[(0, 0)])));
+
+    let code = |r: Result<(), i32>| r.err().unwrap_or(0);
+    for flags in [1, 2, u32::MAX] {
+        let change = wit::data::api::PackChange {
+            action: 1,
+            flags,
+            pack: "/etc".to_owned(),
+        };
+        let spec = wit::data::api::PackCheckSpec {
+            done: 1,
+            drop: 0,
+            user: 0,
+        };
+        let checked = wit::data::api::begin_check_packs(&change, spec);
+        say("check path", code(checked.map(drop).map_err(|e| e.code)));
+        let reloaded = wit::data::api::reload_packs(&change);
+        say("reload path", code(reloaded.map(drop).map_err(|e| e.code)));
+    }
+    say("waiting check", status(check_packs(PackChange::Reload)));
+    let at = wit::worlds::api::WorldHandle {
+        index: 0,
+        generation: 1,
+    };
+    let states = wit::worlds::api::states_at(at, &[], u32::MAX);
+    say("states", code(states.map(drop).map_err(|e| e.code)));
+    let added = wit::core::host::chat_pieces_out_add(1, 0, 0, "x", 0);
+    say("piece", code(added.map_err(|e| e.code)));
+}
+
 /// Reads the folder of another plugin and tries to get out of it and to change it.
 fn folders(load: &mut Load<Hostile>) -> Result<()> {
     use std::fs::{self, File, OpenOptions};
@@ -599,6 +660,51 @@ impl Drop for Freed {
     fn drop(&mut self) {
         report("freed");
     }
+}
+
+/// Begins the trim job `n`, whose end tells what it got.
+fn begin_job(n: i32) {
+    use soulshale_plugin::trims::{TrimTo, remove_chosen};
+    let world = WorldHandle {
+        index: 5,
+        generation: 1,
+    };
+    let data = Freed;
+    let begun = remove_chosen(world, TrimTo::New("{}"), &[(n, 0)], move |_, end| {
+        let _kept = &data;
+        report(&format!("end {n} {} {:?}", end.run, end.results));
+        Ok(())
+    });
+    report(&format!("begin {n} {}", status(begun)));
+}
+
+/// Begins a check of the data packs, whose end tells what it found.
+fn begin_check() {
+    use soulshale_plugin::{PackChange, begin_check_packs, check_packs};
+    // It would keep the plugin busy, and the server with it.
+    report(&format!(
+        "waiting check {}",
+        status(check_packs(PackChange::Reload))
+    ));
+    let data = Freed;
+    let begun = begin_check_packs(PackChange::Reload, move |_, found| {
+        let _kept = &data;
+        let ids: Vec<_> = found?.into_iter().map(|p| p.id).collect();
+        report(&format!("found {}", ids.join(" ")));
+        Ok(())
+    });
+    report(&format!("check {}", status(begun)));
+}
+
+/// Begins a profile lookup, whose end tells the profile.
+fn begin_lookup() {
+    let data = Freed;
+    let begun = soulshale_plugin::OfflinePlayer::begin_lookup("Alex", 0, move |_, found| {
+        let _kept = &data;
+        report(&format!("profile {}", found?));
+        Ok(())
+    });
+    report(&format!("look up {}", status(begun)));
 }
 
 /// Queues tasks the test cancels, each with data the plugin frees.
@@ -800,6 +906,10 @@ impl Plugin for Hostile {
                 Ok(())
             })?;
             load.on::<event::PlayerLevelChange>().handle(|_, _, e| {
+                if e.new_level() < 0 {
+                    begin_job(-e.new_level());
+                    return Ok(());
+                }
                 report(&format!("level {}", e.new_level()));
                 assert!(e.new_level() != 13, "a handler that crashes");
                 Ok(())
@@ -808,6 +918,16 @@ impl Plugin for Hostile {
                 report(&format!("nodes {}", e.nodes().join(" ")));
                 Ok(())
             })?;
+            load.on::<event::PlayerLeave>().handle(|_, _, _| {
+                report("leave");
+                Ok(())
+            })?;
+            load.on::<event::ResourcesReloadFinish>()
+                .handle(|_, _, e| {
+                    let ids: Vec<_> = e.problems().into_iter().map(|p| p.id).collect();
+                    report(&format!("reload {} {}", e.number(), ids.join(" ")));
+                    Ok(())
+                })?;
         }
         if mode == "ends" {
             load.on::<event::PlayerChat>().handle(|_, _, e| {
@@ -945,6 +1065,12 @@ impl Plugin for Hostile {
                     Ok(())
                 })?;
             }
+            "newer" => {
+                scheduler::run_on(Owner::Global, 0, |ctx| {
+                    newer(ctx);
+                    Ok(())
+                })?;
+            }
             "hoard" => {
                 scheduler::run_on(Owner::Global, 0, |ctx| {
                     hoard(ctx);
@@ -986,6 +1112,15 @@ impl Plugin for Hostile {
                         std::thread::sleep(std::time::Duration::from_millis(5));
                     }
                     report("woke");
+                    if std::path::Path::new("/data/more").exists() {
+                        begin_job(99);
+                    }
+                    if std::path::Path::new("/data/check").exists() {
+                        begin_check();
+                    }
+                    if std::path::Path::new("/data/look-up").exists() {
+                        begin_lookup();
+                    }
                     Ok(())
                 })?;
                 scheduler::every(Owner::Global, 0, 40, |_| {

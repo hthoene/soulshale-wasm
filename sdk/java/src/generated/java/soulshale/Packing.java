@@ -2385,6 +2385,36 @@ final class Packing {
             || a.mspt != b.mspt;
     }
 
+    static soulshale.wit.DataApi.PackProblem unpackPackProblem(Reader r) {
+        int f0 = r.s32();
+        String f1 = r.str();
+        String f2 = r.str();
+        String f3 = r.str();
+        String f4 = r.str();
+        String f5 = r.str();
+        return new soulshale.wit.DataApi.PackProblem(f0, f1, f2, f3, f4, f5);
+    }
+
+    static boolean changedPackProblem(soulshale.wit.DataApi.PackProblem a, soulshale.wit.DataApi.PackProblem b) {
+        return a.effect != b.effect;
+    }
+
+    static soulshale.wit.EventsApi.PaymentsSavedEvent unpackPaymentsSavedEvent(Reader r) {
+        soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
+        String f1 = r.str();
+        int nf2 = r.count();
+        java.util.ArrayList<soulshale.wit.CoreTypes.Uuid> f2 = new java.util.ArrayList<>(nf2);
+        for (int i = 0; i < nf2; i++) {
+            f2.add(unpackUuid(r));
+        }
+        return new soulshale.wit.EventsApi.PaymentsSavedEvent(f0, f1, f2);
+    }
+
+    static boolean changedPaymentsSavedEvent(soulshale.wit.EventsApi.PaymentsSavedEvent a, soulshale.wit.EventsApi.PaymentsSavedEvent b) {
+        return changedEventHeader(a.header, b.header)
+            || EventSupport.changedList(a.payments, b.payments, (x, y) -> changedUuid(x, y));
+    }
+
     static soulshale.wit.EventsApi.PermissionsEvent unpackPermissionsEvent(Reader r) {
         soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
         soulshale.wit.CoreTypes.Uuid f1 = unpackUuid(r);
@@ -3212,6 +3242,27 @@ final class Packing {
     static boolean changedReloadEvent(soulshale.wit.EventsApi.ReloadEvent a, soulshale.wit.EventsApi.ReloadEvent b) {
         return changedEventHeader(a.header, b.header)
             || a.cause != b.cause;
+    }
+
+    static soulshale.wit.EventsApi.ReloadFinishEvent unpackReloadFinishEvent(Reader r) {
+        soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
+        int f1 = r.s32();
+        int f2 = r.s32();
+        long f3 = r.u64();
+        int nf4 = r.count();
+        java.util.ArrayList<soulshale.wit.DataApi.PackProblem> f4 = new java.util.ArrayList<>(nf4);
+        for (int i = 0; i < nf4; i++) {
+            f4.add(unpackPackProblem(r));
+        }
+        return new soulshale.wit.EventsApi.ReloadFinishEvent(f0, f1, f2, f3, f4);
+    }
+
+    static boolean changedReloadFinishEvent(soulshale.wit.EventsApi.ReloadFinishEvent a, soulshale.wit.EventsApi.ReloadFinishEvent b) {
+        return changedEventHeader(a.header, b.header)
+            || a.cause != b.cause
+            || a.failed != b.failed
+            || a.number != b.number
+            || EventSupport.changedList(a.problems, b.problems, (x, y) -> changedPackProblem(x, y));
     }
 
     static soulshale.wit.EventsApi.ReportEvent unpackReportEvent(Reader r) {

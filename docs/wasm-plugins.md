@@ -90,8 +90,9 @@ plugin:
 | `worldgen.areas` | Generating chunks apart from a world and copying loaded ones to try features and structures on them. One call can take up to a second, and the chunks lie in the server's memory |
 | `worlds.delete` | Deleting worlds with everything in them, for good |
 | `backups.read` | Reading chunks and entities out of the server's backups, with everything players had built and stored there, but no other files, and asking which worlds a backup holds (`has_world`). Works only in a background task, elsewhere it answers `WRONG_OWNER`. A backup the plugin has open is not deleted by `backup.keep` |
-| `trim.manage` | Removing chunks from a world and putting them back ([not possible yet](#what-differs-from-a-native-plugin)) |
-| `trim.delete` | Removing chosen chunks from a world whatever they hold, also what players built. The plugin can put them back with `trim.manage` until their backup is deleted ([not possible yet](#what-differs-from-a-native-plugin)) |
+| `trim.manage` | Removing chunks from a world and putting them back ([more](#what-differs-from-a-native-plugin)) |
+| `trim.delete` | Removing chosen chunks from a world whatever they hold, also what players built. The plugin can put them back with `trim.manage` until their backup is deleted ([more](#what-differs-from-a-native-plugin)) |
+| `data.packs` | Reloading the data packs, turning them on and off as `/reload` and `/datapack` do, and checking them. A check needs the memory for a second set of the game's data and lasts as long as a reload, with some packs as long as a start of the server; nobody waits for it |
 | `data.registries` | Changing registries |
 | `data.upgrade` | Converting chunks of older Minecraft versions (`upgrade_chunk`). One large chunk can keep the server waiting for up to 10 seconds and take 350 MiB of its memory |
 | `players.kick`, `players.transfer` | Kicking players, sending them to another server |
@@ -310,7 +311,7 @@ its task returns:
 | Tasks in a world or on the server | One that runs once runs later. One that repeats at least once a second misses the run |
 | Events every tick (`TICK_START`, `TICK_END`, `PLAYERS_MOVED`, `PLAYERS_CARRIED`, `ENTITIES_MOVED`, `VEHICLE_MOVE`, ...) | The plugin misses them |
 | Tasks that repeat less often | One run comes later, however many were due |
-| Events that only tell something (a player sneaks, answers a form, changes the language), and those in `late-events` | They come later, in their order |
+| Events that only tell something (a player sneaks, answers a form, changes the language, a reload of the data packs ended), those in `late-events`, and the end of a trim job (`begin_remove_chosen`, `begin_restore`), a check of data packs (`begin_check_packs`) or a profile lookup (`begin_lookup_profile`) | They come later, in their order |
 | A player joins (`PLAYER_JOIN`, and `ENTITY_WORLD_CHANGE` for the arrival in the world) | Only that player waits, on the loading screen and for 10 seconds at most; then the server waits until the task returns. This needs a server with `soulshale.hosting` 1.8, older ones wait at once |
 | Everything else: a player leaves, respawns or changes the world, a mob dies, and whatever decides about items or a life (`ENTITY_DROPS`, `PLAYER_DEATH`, `BLOCK_DROP`, `ENTITY_SPAWN`) | The server waits until the task returns, so nothing is lost or doubled |
 
@@ -330,7 +331,9 @@ reloaded, those threads get `DISABLED`, and only the call that runs is waited fo
 the next ticks when there is none. By then the server has gone on: the player may have left, and a text the
 handler sets (the join message) no longer changes anything. Generators, logins, the voice chat,
 suggestions and calls that answer the server or another plugin may run before it. When 4,096 events or
-1 MiB wait, the server waits for the plugin with the next ones; the console says so once. Turning the
+1 MiB wait, the server waits for the plugin with the next ones; the console says so once. The ends of
+reloads have 16 MiB of their own. The ends of trim jobs, data pack checks and profile lookups always wait;
+while 16 do, the plugin begins no other job (`LIMIT`). Turning the
 plugin off, a reload and the server's stop deliver what waits before `disable`. After a crash it is gone,
 and the console says how much it was.
 
@@ -1033,15 +1036,37 @@ gives the pattern for them. The `hello` example answers `/hello` this way.
 - **Handles** (item stacks, containers, chunk captures) are numbers of this plugin: a handle
   it did not get, or one it released, answers `NOT_FOUND`.
 - **Not available:** native service tables (`provide_service`, `find_service`; the standard
-  contracts of `soulshale.services` work), world generation providers, the permission
-  provider, structure transformers and plugin hosting. They answer `UNSUPPORTED`.
-- **Trimming chunks** does not work yet. `places`, `run_create`, `remove`, `remove_chosen`,
-  `restore` and `backup` of `soulshale.trim` wait for the world, and a WebAssembly plugin has no
-  thread that may wait: they answer `WRONG_OWNER` and change nothing. Soulshale 0.1.0-beta.40 and
-  older do not refuse them, and the server can hang, so do not call them there.
-- **`save_now` in `disable`** answers `WRONG_OWNER`. The server saves right after it only when it
-  stops. After a reload, or when the plugin is turned off, the next save can be minutes away: keep
-  your own notes until `last_save` of the world is later than your work.
+  contracts of `soulshale.services` work), world generation providers with the ids they offer
+  (`generator_ids`), the permission provider, structure transformers and plugin hosting. They answer `UNSUPPORTED`.
+- **Your own world generator:** a WebAssembly plugin cannot compute chunks. For a world of plots and
+  roads it does not need to: `NewWorld::generator("pattern")` describes a piece of the world, and the
+  server repeats it endlessly, also while the plugin is off. It needs `worlds.manage` and a server
+  with `soulshale.worlds` 1.37; older ones answer `INVALID_ARGUMENT`. The format is in
+  [Repeat a pattern](https://github.com/hthoene/soulshale/blob/dev/docs/plugins-worlds.md#repeat-a-pattern).
+- **Trimming chunks:** `begin_remove_chosen` removes the chunks you name and `begin_restore` puts them
+  back (`trims::remove_chosen` and `trims::restore` in Rust, `soulshale.trim` 1.3). They return at once
+  and tell you the end later, so they work everywhere. `places`, `remove`, `remove_chosen`, `restore`
+  and `backup` wait for the world, which only a thread of the plugin's own may do: they answer
+  `WRONG_OWNER` and change nothing. Soulshale 0.1.0-beta.40 and older do not refuse them, and the
+  server can hang, so do not call them there. Never write a removed chunk back yourself and restore
+  it too: its chests would be there twice.
+- **Data packs:** `begin_check_packs` and `reload_packs` need `data.packs`. A plugin names a pack by its
+  id (`file/my-pack`); a path (`PackChange::EnableFile`) answers `UNSUPPORTED`. A check returns at once
+  and tells the plugin the problems later, so it works everywhere and neither the plugin nor the server
+  waits for it. It needs a server with `soulshale.data` 1.15. One check runs at a time, a second one
+  gets `LIMIT`. `check_packs`, which waits, answers `UNSUPPORTED`. `reload_packs` answers `LIMIT` while
+  4 reloads have not ended.
+- **Profiles and skins:** look them up with `begin_lookup_profile` (`OfflinePlayer::begin_lookup` and
+  `begin_profile` in Rust). It returns at once, works everywhere and gives the profile to the plugin
+  later. `lookup_profile` waits for Mojang, for up to 10 seconds, and the plugin is busy meanwhile: when
+  a player leaves or a mob dies then and the plugin listens to it, [the whole server
+  waits](#while-a-background-task-runs). Both need no right. The new one needs a server with
+  `soulshale.players` 1.38; on older ones it answers `UNSUPPORTED`. At most 32 lookups of a plugin run
+  or wait at once, the next one gets `LIMIT`.
+- **`enable` and `disable`** hold every world, as those of a native plugin with
+  `EXCLUSIVE_LIFECYCLE`. So `save_now` works there, also with `flush`: when the server stops, when the
+  plugin is reloaded and when it is turned off. In layers up to 0.1.6 it answers
+  `WRONG_OWNER` there: keep your own notes until `last_save` of the world is later than your work.
 - **Functions of other plugins:** restricted ones answer `DENIED` until the owner of the server
   allows them ([Offer and call functions](#offer-and-call-functions)).
 - **Fields a later server added to a record** are not in the records of the Go, C# and Java

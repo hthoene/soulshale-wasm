@@ -218,6 +218,12 @@ public final class Fns {
         void run(soulshale.wit.NetworkApi.HttpEvent event) throws Exception;
     }
 
+    /** {@code pack-check-done-fn} */
+    @FunctionalInterface
+    public interface PackCheckDoneFn {
+        void run(soulshale.wit.DataApi.PackCheckDone done) throws Exception;
+    }
+
     /** {@code packet-fn} */
     @FunctionalInterface
     public interface PacketFn {
@@ -260,6 +266,12 @@ public final class Fns {
         void run(soulshale.wit.CoreTypes.Uuid player, int record_, byte[] data) throws Exception;
     }
 
+    /** {@code profile-lookup-done-fn} */
+    @FunctionalInterface
+    public interface ProfileLookupDoneFn {
+        void run(soulshale.wit.PlayersApi.ProfileLookupDone done) throws Exception;
+    }
+
     /** {@code protection-area-fn} */
     @FunctionalInterface
     public interface ProtectionAreaFn {
@@ -300,5 +312,11 @@ public final class Fns {
     @FunctionalInterface
     public interface TransactionFn {
         void run(soulshale.wit.NetworkApi.TransactionEvent event) throws Exception;
+    }
+
+    /** {@code trim-done-fn} */
+    @FunctionalInterface
+    public interface TrimDoneFn {
+        void run(soulshale.wit.TrimApi.TrimDone done) throws Exception;
     }
 }

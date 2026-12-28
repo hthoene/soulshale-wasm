@@ -7,24 +7,25 @@
 //     soulshale:audio@2.0.0
 //     soulshale:backups@2.1.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:events@2.103.0
+//     soulshale:data@2.15.0
+//     soulshale:events@2.107.0
 //     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
-//     soulshale:chunks@2.17.0
-//     soulshale:players@2.36.0
+//     soulshale:chunks@2.19.0
+//     soulshale:players@2.38.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.19.0
-//     soulshale:data@2.13.0
-//     soulshale:entities@2.38.0
+//     soulshale:commands@2.20.0
+//     soulshale:entities@2.39.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:interop@2.2.0
 //     soulshale:network@2.8.0
-//     soulshale:services@2.4.0
-//     soulshale:slots@2.19.0
+//     soulshale:services@2.5.0
+//     soulshale:slots@2.21.0
+//     soulshale:trim@2.3.0
 //     soulshale:lifecycle@2.3.0
 //     soulshale:scoreboard@2.1.0
 //     soulshale:server@2.21.0
-//     soulshale:worlds@2.34.0
+//     soulshale:worlds@2.38.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.16.0
 //     soulshale:menu-targets@2.2.0
@@ -34,9 +35,8 @@
 //     soulshale:loot@2.0.0
 //     soulshale:raids@2.0.0
 //     soulshale:maps@2.0.0
-//     soulshale:worldgen@2.3.0
+//     soulshale:worldgen@2.4.0
 //     soulshale:structures@2.1.0
-//     soulshale:trim@2.2.0
 //     soulshale:translations@2.2.0
 //     soulshale:guest
 
@@ -47,11 +47,14 @@ import (
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_audio_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_commands_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_core_types"
+	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_data_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_events_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_interop_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_network_api"
+	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_players_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_services_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_slots_api"
+	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_trim_api"
 )
 
 type GoalAction = soulshale_ai_api.GoalAction
@@ -63,6 +66,7 @@ type CommandInvocation = soulshale_commands_api.CommandInvocation
 type SuggestRequest = soulshale_commands_api.SuggestRequest
 type EventHeader = soulshale_core_types.EventHeader
 type Uuid = soulshale_core_types.Uuid
+type PackCheckDone = soulshale_data_api.PackCheckDone
 type ActionEvent = soulshale_events_api.ActionEvent
 type AdvancementCriterionEvent = soulshale_events_api.AdvancementCriterionEvent
 type AdvancementEvent = soulshale_events_api.AdvancementEvent
@@ -180,6 +184,7 @@ type MenuSelectEvent = soulshale_events_api.MenuSelectEvent
 type MergeEvent = soulshale_events_api.MergeEvent
 type NotePlayEvent = soulshale_events_api.NotePlayEvent
 type OverloadEvent = soulshale_events_api.OverloadEvent
+type PaymentsSavedEvent = soulshale_events_api.PaymentsSavedEvent
 type PermissionsEvent = soulshale_events_api.PermissionsEvent
 type PhysicsBatchEvent = soulshale_events_api.PhysicsBatchEvent
 type PhysicsEvent = soulshale_events_api.PhysicsEvent
@@ -222,6 +227,7 @@ type RecipeDiscoverEvent = soulshale_events_api.RecipeDiscoverEvent
 type RedstoneEvent = soulshale_events_api.RedstoneEvent
 type RegainHealthEvent = soulshale_events_api.RegainHealthEvent
 type ReloadEvent = soulshale_events_api.ReloadEvent
+type ReloadFinishEvent = soulshale_events_api.ReloadFinishEvent
 type ReportEvent = soulshale_events_api.ReportEvent
 type ResourcePackEvent = soulshale_events_api.ResourcePackEvent
 type RespawnLocationEvent = soulshale_events_api.RespawnLocationEvent
@@ -276,6 +282,7 @@ type FunctionCall = soulshale_interop_api.FunctionCall
 type HttpEvent = soulshale_network_api.HttpEvent
 type PacketEvent = soulshale_network_api.PacketEvent
 type TransactionEvent = soulshale_network_api.TransactionEvent
+type ProfileLookupDone = soulshale_players_api.ProfileLookupDone
 type EconomyPaymentRecord = soulshale_services_api.EconomyPaymentRecord
 type EconomyResult = soulshale_services_api.EconomyResult
 type ProtectionAreaAnswer = soulshale_services_api.ProtectionAreaAnswer
@@ -285,3 +292,4 @@ type DensityGrid = soulshale_slots_api.DensityGrid
 type DensityInstance = soulshale_slots_api.DensityInstance
 type GenWorld = soulshale_slots_api.GenWorld
 type PlayerDataWorld = soulshale_slots_api.PlayerDataWorld
+type TrimDone = soulshale_trim_api.TrimDone

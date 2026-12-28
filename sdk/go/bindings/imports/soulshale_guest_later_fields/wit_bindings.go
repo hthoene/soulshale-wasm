@@ -7,24 +7,25 @@
 //     soulshale:audio@2.0.0
 //     soulshale:backups@2.1.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:events@2.103.0
+//     soulshale:data@2.15.0
+//     soulshale:events@2.107.0
 //     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
-//     soulshale:chunks@2.17.0
-//     soulshale:players@2.36.0
+//     soulshale:chunks@2.19.0
+//     soulshale:players@2.38.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.19.0
-//     soulshale:data@2.13.0
-//     soulshale:entities@2.38.0
+//     soulshale:commands@2.20.0
+//     soulshale:entities@2.39.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:interop@2.2.0
 //     soulshale:network@2.8.0
-//     soulshale:services@2.4.0
-//     soulshale:slots@2.19.0
+//     soulshale:services@2.5.0
+//     soulshale:slots@2.21.0
+//     soulshale:trim@2.3.0
 //     soulshale:lifecycle@2.3.0
 //     soulshale:scoreboard@2.1.0
 //     soulshale:server@2.21.0
-//     soulshale:worlds@2.34.0
+//     soulshale:worlds@2.38.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.16.0
 //     soulshale:menu-targets@2.2.0
@@ -34,9 +35,8 @@
 //     soulshale:loot@2.0.0
 //     soulshale:raids@2.0.0
 //     soulshale:maps@2.0.0
-//     soulshale:worldgen@2.3.0
+//     soulshale:worldgen@2.4.0
 //     soulshale:structures@2.1.0
-//     soulshale:trim@2.2.0
 //     soulshale:translations@2.2.0
 //     soulshale:guest
 
@@ -269,6 +269,32 @@ func SetPlayerTextEventUnlogged(value bool) witTypes.Result[witTypes.Unit, souls
 	}
 	result2 := result1
 	return result2
+
+}
+
+//go:wasmimport soulshale:guest/later-fields player-text-event-pieces-out
+func wasm_import_player_text_event_pieces_out(arg0 uintptr)
+
+func PlayerTextEventPiecesOut() witTypes.Result[uint32, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	wasm_import_player_text_event_pieces_out(returnArea)
+	var result witTypes.Result[uint32, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+
+		result = witTypes.Ok[uint32, soulshale_core_types.Error](uint32(*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4))))
+	case 1:
+		value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result = witTypes.Err[uint32, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value})
+	default:
+		panic("unreachable")
+	}
+	result0 := result
+	return result0
 
 }
 
@@ -1449,6 +1475,58 @@ func PlayerDeathEventScreenMessage() witTypes.Result[string, soulshale_core_type
 
 }
 
+//go:wasmimport soulshale:guest/later-fields player-death-event-origin
+func wasm_import_player_death_event_origin(arg0 uintptr)
+
+func PlayerDeathEventOrigin() witTypes.Result[uint32, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	wasm_import_player_death_event_origin(returnArea)
+	var result witTypes.Result[uint32, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+
+		result = witTypes.Ok[uint32, soulshale_core_types.Error](uint32(*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4))))
+	case 1:
+		value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result = witTypes.Err[uint32, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value})
+	default:
+		panic("unreachable")
+	}
+	result0 := result
+	return result0
+
+}
+
+//go:wasmimport soulshale:guest/later-fields set-player-death-event-origin
+func wasm_import_set_player_death_event_origin(arg0 int32, arg1 uintptr)
+
+func SetPlayerDeathEventOrigin(value uint32) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	wasm_import_set_player_death_event_origin(int32(value), returnArea)
+	var result witTypes.Result[witTypes.Unit, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+
+		result = witTypes.Ok[witTypes.Unit, soulshale_core_types.Error](witTypes.Unit{})
+	case 1:
+		value0 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result = witTypes.Err[witTypes.Unit, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value0})
+	default:
+		panic("unreachable")
+	}
+	result1 := result
+	return result1
+
+}
+
 //go:wasmimport soulshale:guest/later-fields connection-close-event-joined
 func wasm_import_connection_close_event_joined(arg0 uintptr)
 
@@ -1835,6 +1913,58 @@ func SetEntityDamageEventDirectKind(value uint32) witTypes.Result[witTypes.Unit,
 
 	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
 	wasm_import_set_entity_damage_event_direct_kind(int32(value), returnArea)
+	var result witTypes.Result[witTypes.Unit, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+
+		result = witTypes.Ok[witTypes.Unit, soulshale_core_types.Error](witTypes.Unit{})
+	case 1:
+		value0 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result = witTypes.Err[witTypes.Unit, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value0})
+	default:
+		panic("unreachable")
+	}
+	result1 := result
+	return result1
+
+}
+
+//go:wasmimport soulshale:guest/later-fields entity-damage-event-origin
+func wasm_import_entity_damage_event_origin(arg0 uintptr)
+
+func EntityDamageEventOrigin() witTypes.Result[uint32, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	wasm_import_entity_damage_event_origin(returnArea)
+	var result witTypes.Result[uint32, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+
+		result = witTypes.Ok[uint32, soulshale_core_types.Error](uint32(*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4))))
+	case 1:
+		value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result = witTypes.Err[uint32, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value})
+	default:
+		panic("unreachable")
+	}
+	result0 := result
+	return result0
+
+}
+
+//go:wasmimport soulshale:guest/later-fields set-entity-damage-event-origin
+func wasm_import_set_entity_damage_event_origin(arg0 int32, arg1 uintptr)
+
+func SetEntityDamageEventOrigin(value uint32) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	wasm_import_set_entity_damage_event_origin(int32(value), returnArea)
 	var result witTypes.Result[witTypes.Unit, soulshale_core_types.Error]
 	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
 	case 0:
@@ -4110,6 +4240,58 @@ func ServerListPingEventHandshakeHost() witTypes.Result[string, soulshale_core_t
 		value0 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
 
 		result = witTypes.Err[string, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value0})
+	default:
+		panic("unreachable")
+	}
+	result1 := result
+	return result1
+
+}
+
+//go:wasmimport soulshale:guest/later-fields entity-dying-event-origin
+func wasm_import_entity_dying_event_origin(arg0 uintptr)
+
+func EntityDyingEventOrigin() witTypes.Result[uint32, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	wasm_import_entity_dying_event_origin(returnArea)
+	var result witTypes.Result[uint32, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+
+		result = witTypes.Ok[uint32, soulshale_core_types.Error](uint32(*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4))))
+	case 1:
+		value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result = witTypes.Err[uint32, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value})
+	default:
+		panic("unreachable")
+	}
+	result0 := result
+	return result0
+
+}
+
+//go:wasmimport soulshale:guest/later-fields set-entity-dying-event-origin
+func wasm_import_set_entity_dying_event_origin(arg0 int32, arg1 uintptr)
+
+func SetEntityDyingEventOrigin(value uint32) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	wasm_import_set_entity_dying_event_origin(int32(value), returnArea)
+	var result witTypes.Result[witTypes.Unit, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+
+		result = witTypes.Ok[witTypes.Unit, soulshale_core_types.Error](witTypes.Unit{})
+	case 1:
+		value0 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result = witTypes.Err[witTypes.Unit, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value0})
 	default:
 		panic("unreachable")
 	}

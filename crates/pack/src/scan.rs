@@ -27,6 +27,7 @@ const MISSING: &[Missing] = &[
         names: &[
             "ChunkGenerator",
             "slots::generator",
+            "generator_ids",
             "slots::populator",
             "Generator::named",
         ],
@@ -50,6 +51,10 @@ const MISSING: &[Missing] = &[
     Missing {
         what: "holding back a data pack (register the plugin's own with data_pack_dir)",
         names: &["defer_data_pack"],
+    },
+    Missing {
+        what: "a check of data packs that waits (begin_check_packs tells its end later)",
+        names: &["check_packs"],
     },
     Missing {
         what: "hosting other plugins",

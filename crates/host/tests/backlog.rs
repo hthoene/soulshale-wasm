@@ -13,10 +13,15 @@ use std::path::Path;
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
+use common::lookups::end_lookup;
 use common::switches::{DISABLE, ask};
+use common::trims::{end_check, end_job};
 use common::{background, chat_to, child, fire_to, global, host, install, logged, results, world};
-use soulshale_abi::events::{LevelChangeEvent, PermissionsEvent, PlayerJoinEvent, event};
-use soulshale_abi::{Ctx, EventHeader, Items, Str, TextOut, Uuid, WorldHandle};
+use soulshale_abi::data::PackProblem;
+use soulshale_abi::events::{
+    LevelChangeEvent, PermissionsEvent, PlayerJoinEvent, ReloadFinishEvent, event,
+};
+use soulshale_abi::{Ctx, EventHeader, Items, Str, TextOut, Uuid, WorldHandle, status};
 
 /// Longer than the server waits for a guest at first (250 ms).
 const SOON: Duration = Duration::from_millis(1000);
@@ -45,6 +50,10 @@ fn level(id: &str, ctx: Ctx, new_level: i32) {
 
 /// A join whose strings and record are gone when this returns.
 fn join(id: &str, ctx: Ctx, name: &str) {
+    comes_or_goes(event::PLAYER_JOIN, id, ctx, name);
+}
+
+fn comes_or_goes(kind: u32, id: &str, ctx: Ctx, name: &str) {
     unsafe extern "C" fn set(_: *mut core::ffi::c_void, _: Str, _: u32) {}
     let out = TextOut {
         size: soulshale_abi::size_of::<TextOut>(),
@@ -53,7 +62,7 @@ fn join(id: &str, ctx: Ctx, name: &str) {
     };
     let mut name = name.to_owned();
     let mut e = PlayerJoinEvent {
-        header: header::<PlayerJoinEvent>(event::PLAYER_JOIN),
+        header: header::<PlayerJoinEvent>(kind),
         player: Uuid::from_u128(7),
         name: Str::new(&name),
         world: WorldHandle {
@@ -89,6 +98,42 @@ fn nodes(id: &str, ctx: Ctx, nodes: &[&str]) {
     list.fill(Str::EMPTY);
     // SAFETY: still text.
     unsafe { text.as_bytes_mut() }.fill(b'?');
+}
+
+/// The end of a reload with problems at `ids`, whose records are longer than this layer's.
+fn reload(id: &str, number: u64, ids: &[&str]) {
+    #[repr(C)]
+    struct Newer {
+        problem: PackProblem,
+        later: u64,
+    }
+    let list: Vec<Newer> = ids
+        .iter()
+        .map(|id| Newer {
+            problem: PackProblem {
+                size: soulshale_abi::size_of::<Newer>(),
+                effect: 1,
+                pack: Str::new("file/pack"),
+                file: Str::EMPTY,
+                registry: Str::EMPTY,
+                id: Str::new(id),
+                message: Str::new("why"),
+            },
+            later: u64::MAX,
+        })
+        .collect();
+    let mut e = ReloadFinishEvent {
+        header: header::<ReloadFinishEvent>(event::RESOURCES_RELOAD_FINISH),
+        cause: 1,
+        failed: 0,
+        number,
+        problems: Items {
+            ptr: list.as_ptr().cast(),
+            len: list.len(),
+        },
+    };
+    fire_to(child(id).unwrap().id, global(), &mut e);
+    assert!(list.iter().all(|l| l.later == u64::MAX));
 }
 
 fn count(dir: &Path, id: &str, line: &str) -> usize {
@@ -144,6 +189,27 @@ fn tick() {
 fn what_only_tells_something_comes_later() {
     let wasm = common::build_guests(&["soulshale-wasm-test-hostile"]).remove(0);
     let dir = common::folder("backlog");
+    host().checks = Some(Vec::new());
+    std::fs::create_dir_all(dir.join("checks")).unwrap();
+    std::fs::write(dir.join("checks/mode"), "backlog").unwrap();
+    std::fs::write(dir.join("checks/check"), "").unwrap();
+    install(&dir, &wasm, "checks", &["data.packs"], |_| {});
+    std::fs::create_dir_all(dir.join("lookups")).unwrap();
+    std::fs::write(dir.join("lookups/mode"), "backlog").unwrap();
+    std::fs::write(dir.join("lookups/look-up"), "").unwrap();
+    install(&dir, &wasm, "lookups", &[], |_| {});
+    let trimmers = ["ends", "ends-many", "ends-again", "ends-crash"];
+    let grants = trimmers.map(|id| format!("{id} = [\"trim.delete\"]\n"));
+    std::fs::write(
+        dir.join("permissions.toml"),
+        format!("[grants]\nchecks = [\"data.packs\"]\n{}", grants.concat()),
+    )
+    .unwrap();
+    for id in trimmers {
+        std::fs::create_dir_all(dir.join(id)).unwrap();
+        std::fs::write(dir.join(id).join("mode"), "backlog").unwrap();
+        install(&dir, &wasm, id, &["trim.delete"], |_| {});
+    }
     for id in [
         "order", "alone", "waits", "asked", "full", "off", "again", "gone", "crash", "stop",
     ] {
@@ -189,6 +255,11 @@ fn what_only_tells_something_comes_later() {
     before_the_guest_is_turned_off_or_reloaded(&dir);
     not_to_a_removed_handler(&dir);
     not_after_a_crash(&dir);
+    the_ends_of_jobs_and_reloads_come_later(&dir);
+    no_job_begins_while_too_many_ends_wait(&dir);
+    only_the_plugin_that_began_a_job_hears_its_end(&dir);
+    a_player_leaves_while_a_check_of_data_packs_runs(&dir);
+    a_player_leaves_while_a_profile_lookup_hangs(&dir);
 
     // The server's stop.
     let task = busy(&dir, "stop");
@@ -404,4 +475,164 @@ fn not_after_a_crash(dir: &Path) {
     assert!(logged(
         "crash: 2 events and task runs that waited for it are gone with it"
     ));
+}
+
+/// Lets the guest begin trim jobs up to the number `last`.
+fn begin_jobs(dir: &Path, id: &str, last: i32) {
+    for n in 1..=last {
+        level(id, world(0), -n);
+        assert_eq!(count(dir, id, &format!("begin {n} 0")), 1);
+    }
+}
+
+fn the_ends_of_jobs_and_reloads_come_later(dir: &Path) {
+    begin_jobs(dir, "ends", 3);
+    let task = busy(dir, "ends");
+    let start = Instant::now();
+    level("ends", world(0), 1);
+    assert_eq!(end_job(global(), "one"), status::OK);
+    reload("ends", 9, &["a:b", "c:d"]);
+    assert_eq!(end_job(global(), "two"), status::OK);
+    level("ends", world(0), 2);
+    assert!(start.elapsed() < SOON, "{:?}", start.elapsed());
+    assert!(task.heard().is_empty(), "{:?}", task.heard());
+    let heard = task.end();
+    common::skip_delays();
+    deliver_tasks();
+    let all = [
+        "woke",
+        "level 1",
+        "end 1 one [0, 6]",
+        "reload 9 a:b c:d",
+        "end 2 two [0, 6]",
+        "level 2",
+    ];
+    let of = |lines: Vec<String>| -> Vec<String> {
+        lines.into_iter().filter(|l| l != "freed").collect()
+    };
+    assert_eq!(of(heard()), all);
+    assert_eq!(count(dir, "ends", "freed"), 2, "each data once");
+    // One that finds the guest free comes at once.
+    assert_eq!(end_job(global(), "three"), status::OK);
+    assert_eq!(of(heard())[all.len()..], ["end 3 three [0, 6]"]);
+    tick();
+    assert_eq!(count(dir, "ends", "freed"), 3);
+}
+
+fn no_job_begins_while_too_many_ends_wait(dir: &Path) {
+    begin_jobs(dir, "ends-many", 16);
+    std::fs::write(dir.join("ends-many/more"), "").unwrap();
+    let task = busy(dir, "ends-many");
+    for _ in 0..16 {
+        assert_eq!(end_job(global(), "many"), status::OK);
+    }
+    let heard = task.end();
+    chat_to(Some(child("ends-many").unwrap().id), world(0), "newer");
+    let mut lines = heard();
+    assert!(lines.contains(&format!("begin 99 {}", status::LIMIT)));
+    lines.retain(|l| l.starts_with("end "));
+    let all: Vec<_> = (1..=16).map(|n| format!("end {n} many [0, 6]")).collect();
+    assert_eq!(lines, all);
+}
+
+fn only_the_plugin_that_began_a_job_hears_its_end(dir: &Path) {
+    let id = "ends-again";
+    let old = child(id).unwrap().id;
+    begin_jobs(dir, id, 2);
+    let task = busy(dir, id);
+    assert_eq!(end_job(global(), "one"), status::OK);
+    assert_eq!(common::wasm_command(RELOAD, &[("plugin", id)]), 1);
+    common::run_tasks(global());
+    let heard = task.end();
+    common::run_until(|| {
+        common::skip_delays();
+        host().children.iter().any(|c| c.id == old && c.removed)
+    });
+    assert_ne!(end_job(global(), "two"), status::OK, "it is gone");
+    tick();
+    let lines = heard();
+    let told = |l: &String| l.starts_with("end ");
+    let end = lines.iter().position(|l| l == "disable backlog").unwrap();
+    assert_eq!(lines.iter().position(told), Some(1), "{lines:?}");
+    assert_eq!(lines.iter().filter(|l| told(l)).count(), 1);
+    assert!(end > 1);
+
+    let id = "ends-crash";
+    let old = child(id).unwrap().id;
+    begin_jobs(dir, id, 1);
+    let task = busy(dir, id);
+    level(id, world(0), 13);
+    assert_eq!(end_job(global(), "one"), status::OK);
+    let heard = task.end();
+    chat_to(Some(old), world(0), "newer");
+    common::run_until(|| host().children.iter().any(|c| c.id == old && c.removed));
+    assert_eq!(heard(), ["woke", "level 13"]);
+}
+
+fn a_player_leaves_while_a_check_of_data_packs_runs(dir: &Path) {
+    // Its background task begins the check and returns.
+    let task = busy(dir, "checks");
+    let heard = task.end();
+    let begun = [
+        "woke".to_owned(),
+        format!("waiting check {}", status::UNSUPPORTED),
+        "check 0".to_owned(),
+    ];
+    assert_eq!(heard(), begun);
+    let start = Instant::now();
+    comes_or_goes(event::PLAYER_LEAVE, "checks", world(0), "Alex");
+    assert!(start.elapsed() < SOON, "{:?}", start.elapsed());
+    assert_eq!(heard()[begun.len()..], ["leave"]);
+
+    // The end comes later when another task runs then.
+    std::fs::remove_file(dir.join("checks/check")).unwrap();
+    let task = busy(dir, "checks");
+    let start = Instant::now();
+    assert_eq!(end_check(global(), &["a:b", "c:d"]), status::OK);
+    assert!(start.elapsed() < SOON, "{:?}", start.elapsed());
+    assert!(task.heard().is_empty());
+    let heard = task.end();
+    common::skip_delays();
+    deliver_tasks();
+    tick();
+    let lines: Vec<_> = heard().into_iter().filter(|l| l != "seldom").collect();
+    assert_eq!(lines, ["woke", "found a:b c:d", "freed"]);
+}
+
+fn a_player_leaves_while_a_profile_lookup_hangs(dir: &Path) {
+    // It needs no right. The background task begins the lookup and returns.
+    let heard = busy(dir, "lookups").end();
+    assert_eq!(heard(), ["woke", "look up 0"]);
+    let start = Instant::now();
+    comes_or_goes(event::PLAYER_LEAVE, "lookups", world(0), "Alex");
+    assert!(start.elapsed() < SOON, "{:?}", start.elapsed());
+    assert_eq!(heard()[2..], ["leave"]);
+
+    // The profile comes later when another task runs then.
+    std::fs::remove_file(dir.join("lookups/look-up")).unwrap();
+    let task = busy(dir, "lookups");
+    let start = Instant::now();
+    assert_eq!(end_lookup(global(), "{\"name\":\"Alex\"}"), status::OK);
+    assert!(start.elapsed() < SOON, "{:?}", start.elapsed());
+    assert!(task.heard().is_empty());
+    let heard = task.end();
+    common::skip_delays();
+    deliver_tasks();
+    tick();
+    let lines: Vec<_> = heard().into_iter().filter(|l| l != "seldom").collect();
+    assert_eq!(lines, ["woke", "profile {\"name\":\"Alex\"}", "freed"]);
+
+    // One that ended waits when the plugin crashes: its next instance hears nothing of it.
+    std::fs::write(dir.join("lookups/look-up"), "").unwrap();
+    let _ = busy(dir, "lookups").end();
+    let old = child("lookups").unwrap().id;
+    let task = busy(dir, "lookups");
+    level("lookups", world(0), 13);
+    assert_eq!(end_lookup(global(), "{}"), status::OK);
+    let heard = task.end();
+    chat_to(Some(old), world(0), "newer");
+    common::run_until(|| host().children.iter().any(|c| c.id == old && c.removed));
+    let lines = heard();
+    assert!(lines.contains(&"level 13".to_owned()), "{lines:?}");
+    assert!(!lines.iter().any(|l| l.starts_with("profile")), "{lines:?}");
 }

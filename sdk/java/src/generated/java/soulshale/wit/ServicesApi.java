@@ -618,7 +618,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "placeholder-register")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.5.0", name = "placeholder-register")
     private static native void placeholderRegister$(int p0, int p1, int p2, long p3, int p4, int p5, int p6);
 
     /**
@@ -645,7 +645,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "placeholder-unregister")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.5.0", name = "placeholder-unregister")
     private static native void placeholderUnregister$(int p0, int p1, int p2);
 
     /**
@@ -672,7 +672,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "placeholder-resolve")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.5.0", name = "placeholder-resolve")
     private static native void placeholderResolve$(int p0, long p1, long p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -710,7 +710,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "placeholder-value")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.5.0", name = "placeholder-value")
     private static native void placeholderValue$(int p0, int p1, int p2, int p3, int p4, long p5, long p6, int p7);
 
     /**
@@ -748,7 +748,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "economy-register")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.5.0", name = "economy-register")
     private static native void economyRegister$(int p0, int p1, long p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9);
 
     /**
@@ -773,7 +773,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "economy-unregister")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.5.0", name = "economy-unregister")
     private static native void economyUnregister$(int p0);
 
     /**
@@ -798,7 +798,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "economy-has-account")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.5.0", name = "economy-has-account")
     private static native void economyHasAccount$(long p0, long p1, int p2);
 
     /**
@@ -826,7 +826,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "economy-create-account")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.5.0", name = "economy-create-account")
     private static native void economyCreateAccount$(long p0, long p1, int p2);
 
     /**
@@ -851,7 +851,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "economy-balance")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.5.0", name = "economy-balance")
     private static native void economyBalance$(long p0, long p1, int p2, int p3, int p4);
 
     /**
@@ -880,7 +880,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "economy-change")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.5.0", name = "economy-change")
     private static native void economyChange$(int p0, long p1, long p2, long p3, long p4, int p5, int p6, double p7, int p8);
 
     /**
@@ -916,7 +916,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "economy-text")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.5.0", name = "economy-text")
     private static native void economyText$(int p0, int p1, int p2, double p3, int p4);
 
     /**
@@ -945,7 +945,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "economy-digits")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.5.0", name = "economy-digits")
     private static native void economyDigits$(int p0);
 
     /**
@@ -972,7 +972,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "groups-register")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.5.0", name = "groups-register")
     private static native void groupsRegister$(int p0, long p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -997,7 +997,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "groups-unregister")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.5.0", name = "groups-unregister")
     private static native void groupsUnregister$(int p0);
 
     /**
@@ -1022,7 +1022,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "groups-list")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.5.0", name = "groups-list")
     private static native void groupsList$(int p0, long p1, long p2, int p3, int p4, int p5);
 
     /**
@@ -1066,7 +1066,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "groups-value")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.5.0", name = "groups-value")
     private static native void groupsValue$(int p0, long p1, long p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10);
 
     /**
@@ -1106,7 +1106,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "groups-listen")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.5.0", name = "groups-listen")
     private static native void groupsListen$(long p0, int p1, int p2, int p3);
 
     /**
@@ -1131,7 +1131,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "groups-changed")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.5.0", name = "groups-changed")
     private static native void groupsChanged$(int p0, long p1, long p2, int p3, int p4, int p5);
 
     /**
@@ -1167,7 +1167,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "protection-register")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.5.0", name = "protection-register")
     private static native void protectionRegister$(int p0, long p1, int p2, int p3, int p4);
 
     /**
@@ -1192,7 +1192,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "protection-unregister")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.5.0", name = "protection-unregister")
     private static native void protectionUnregister$(int p0);
 
     /**
@@ -1217,7 +1217,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "may")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.5.0", name = "may")
     private static native void may$(int p0, long p1, long p2, int p3, int p4, int p5, int p6, int p7, long p8, long p9, int p10);
 
     /**
@@ -1254,7 +1254,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "providers")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.5.0", name = "providers")
     private static native void providers$(int p0, int p1);
 
     /**
@@ -1296,7 +1296,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "protection-area-register")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.5.0", name = "protection-area-register")
     private static native void protectionAreaRegister$(long p0, int p1, int p2, int p3);
 
     /**
@@ -1331,7 +1331,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "may-area")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.5.0", name = "may-area")
     private static native void mayArea$(int p0, long p1, long p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11, int p12);
 
     /**
@@ -1394,7 +1394,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "economy-payments-register")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.5.0", name = "economy-payments-register")
     private static native void economyPaymentsRegister$(long p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -1421,7 +1421,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "economy-change-once")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.5.0", name = "economy-change-once")
     private static native void economyChangeOnce$(int p0, int p1, int p2, long p3, long p4, long p5, long p6, long p7, long p8, int p9, int p10, double p11, int p12);
 
     /**
@@ -1470,7 +1470,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "economy-payment")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.5.0", name = "economy-payment")
     private static native void economyPayment$(int p0, int p1, long p2, long p3, int p4);
 
     /**
@@ -1502,7 +1502,53 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "may-with-state")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.5.0", name = "economy-payments-saved")
+    private static native void economyPaymentsSaved$(int p0, int p1, int p2);
+
+    /**
+     * Since 1.5. The plugin's economy tells that the payments with these numbers are
+     * `payment_state::SAVED` now: only after the `fsync` or commit that wrote them, once for
+     * each payment, and those of one write in one call. Plugins hear of it with
+     * `ECONOMY_PAYMENTS_SAVED` (`soulshale.events`) in the next tick. From any thread, also
+     * under the lock of the books and inside `EconomyPaymentsSpec::pay`: it only notes them,
+     * and while nobody listens not even that.
+     *
+     * `status::DENIED` without an economy provider of the plugin, `status::LIMIT` when more
+     * than 65,536 numbers of the plugin would wait for the tick: none of these is told then.
+     */
+    public static void economyPaymentsSaved(java.util.List<soulshale.wit.CoreTypes.Uuid> payments) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            java.util.List<soulshale.wit.CoreTypes.Uuid> t2 = payments;
+            int t3 = t2 == null ? 0 : t2.size();
+            int t1 = soulshale.internal.Canon.alloc(t3 * 16, 8);
+            for (int t4 = 0; t4 < t3; t4++) {
+                soulshale.wit.CoreTypes.Uuid t5 = t2.get(t4);
+                int t6 = t1 + t4 * 16;
+                int t7 = t6 + 0;
+                org.teavm.interop.Address.fromInt(t7).putLong(t5.hi);
+                int t8 = t6 + 8;
+                org.teavm.interop.Address.fromInt(t8).putLong(t5.lo);
+            }
+            soulshale.internal.Canon.length = t3;
+            int t9 = soulshale.internal.Canon.length;
+            int t10 = soulshale.internal.Canon.alloc(16, 4);
+            economyPaymentsSaved$(t1, t9, t10);
+            if (org.teavm.interop.Address.fromInt(t10).getByte() != 0) {
+                int t11 = t10 + 4;
+                int t12 = t11 + 0;
+                int t13 = org.teavm.interop.Address.fromInt(t12).getInt();
+                int t14 = t11 + 4;
+                String t15 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t14).getInt(), org.teavm.interop.Address.fromInt(t14 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t16 = new soulshale.wit.CoreTypes.Error(t13, t15);
+                throw new soulshale.SoulshaleException(t16.code, t16.message);
+            }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.5.0", name = "may-with-state")
     private static native void mayWithState$(int p0, long p1, long p2, int p3, int p4, int p5, int p6, int p7, long p8, long p9, int p10, int p11);
 
     /**
@@ -1534,7 +1580,7 @@ public final class ServicesApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:services/api@2.4.0", name = "may-with-entity-type")
+    @org.teavm.interop.Import(module = "soulshale:services/api@2.5.0", name = "may-with-entity-type")
     private static native void mayWithEntityType$(int p0, long p1, long p2, int p3, int p4, int p5, int p6, int p7, long p8, long p9, int p10, int p11, int p12);
 
     /**

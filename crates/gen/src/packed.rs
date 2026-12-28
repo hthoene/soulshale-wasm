@@ -101,6 +101,11 @@ fn put(g: &Gen<'_>, t: &Ty, e: &str) -> String {
         Ty::Str => format!("unsafe {{ rt::put_str(buf, *{e}) }};"),
         Ty::Bytes => format!("unsafe {{ rt::put_bytes(buf, *{e}) }};"),
         Ty::Record(r) => format!("<{} as rt::Packed>::pack({e}, cx, buf)?;", g.record_path(r)),
+        // Records with a size are `size` bytes apart.
+        Ty::List(inner) if g.is_sized(inner) => format!(
+            "{{ let items = unsafe {{ rt::records(({e}).ptr, ({e}).len) }}; rt::put_len(buf, items.len()); for v in items {{ {} }} }}",
+            put(g, inner, "v")
+        ),
         Ty::List(inner) | Ty::ListMut(inner) => format!(
             "{{ let items = unsafe {{ rt::slice(({e}).ptr, ({e}).len) }}; rt::put_len(buf, items.len()); for v in items {{ {} }} }}",
             put(g, inner, "v")

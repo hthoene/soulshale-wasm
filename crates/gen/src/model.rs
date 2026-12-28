@@ -81,6 +81,11 @@ pub const EXCLUDED: &[(&str, &str, &str)] = &[
     ),
     (
         "soulshale.slots",
+        "generator_ids",
+        "for a generator the plugin registered, which a guest cannot",
+    ),
+    (
+        "soulshale.slots",
         "populator",
         "world generation providers pass instances and chunk buffers of the native heap",
     ),
@@ -103,6 +108,11 @@ pub const EXCLUDED: &[(&str, &str, &str)] = &[
         "soulshale.scheduler",
         "thread_ctx",
         "a context for a plugin's own thread: guests have no threads of their own",
+    ),
+    (
+        "soulshale.data",
+        "check_packs",
+        "the caller waits for minutes, and the server for the guest: `begin_check_packs` tells the end later",
     ),
     (
         "soulshale.data",

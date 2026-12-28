@@ -58,8 +58,10 @@ pub mod fake {
 }
 
 pub mod calls;
+pub mod lookups;
 pub mod recent;
 pub mod switches;
+pub mod trims;
 
 /// The layer's plugin id.
 pub const LAYER: PluginId = 1;
@@ -162,6 +164,12 @@ pub struct Host {
     pub gates: Vec<(PluginId, Gate)>,
     /// The spawn's pitch of the worlds plugins opened.
     pub pitches: Vec<f32>,
+    /// The trim jobs that wait.
+    pub jobs: Vec<trims::Job>,
+    /// The data pack checks that wait; none when the host takes none.
+    pub checks: Option<Vec<trims::Check>>,
+    /// The profile lookups that wait for Mojang.
+    pub lookups: Vec<lookups::Lookup>,
 }
 
 /// A join gate, with the address of its data.
@@ -313,6 +321,14 @@ unsafe extern "C" fn root_interface(
         "soulshale.interop" => (
             core::ptr::from_ref(&calls::INTEROP).cast(),
             fake::f_interop::TABLE.minor,
+        ),
+        "soulshale.data" => (
+            core::ptr::from_ref(&trims::DATA).cast(),
+            fake::f_data::TABLE.minor,
+        ),
+        "soulshale.trim" => (
+            core::ptr::from_ref(&trims::TRIM).cast(),
+            fake::f_trim::TABLE.minor,
         ),
         "soulshale.bedrock" => (
             core::ptr::from_ref(&BEDROCK).cast(),
@@ -824,6 +840,7 @@ pub fn chat_to(only: Option<PluginId>, ctx: Ctx, message: &str) -> Vec<(PluginId
         timestamp: 0,
         salt: 0,
         unlogged: 0,
+        pieces_out: core::ptr::null(),
     };
     let mut after = Vec::new();
     for (s, _in_call) in subs {
@@ -918,6 +935,7 @@ pub fn player_command(line: &str) -> Option<String> {
         timestamp: 0,
         salt: 0,
         unlogged: 0,
+        pieces_out: core::ptr::null(),
     };
     fire(&raw mut e.header);
     new
@@ -1338,6 +1356,7 @@ unsafe extern "C" fn client(
 static PLAYERS: soulshale_abi::players::Players = soulshale_abi::players::Players {
     send_message,
     client,
+    begin_lookup_profile: lookups::begin_lookup_profile,
     ..fake::f_players::TABLE
 };
 

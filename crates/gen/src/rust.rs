@@ -123,7 +123,7 @@ impl Gen<'_> {
     }
 
     /// Whether `t` is a record that starts with its size.
-    fn is_sized(&self, t: &Ty) -> bool {
+    pub fn is_sized(&self, t: &Ty) -> bool {
         matches!(t, Ty::Record(r) if self.model.records.get(r).is_some_and(|r| r.fields.first().is_some_and(crate::model::Field::is_size)))
     }
 

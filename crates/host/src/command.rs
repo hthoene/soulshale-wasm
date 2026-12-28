@@ -67,10 +67,11 @@ impl Reply {
 }
 
 /// The status of a guest's command that ended with `r`. When the guest could not run it, its
-/// sender learns why: the server only says that the command failed.
+/// sender learns why: the server only says that the command failed. It says itself that a guest
+/// is busy (`BUSY`).
 pub fn ran(user: *mut c_void, invocation: *const CommandInvocation, r: Result<(), Fail>) -> Status {
     if let Err(fail) = &r
-        && (fail.skipped || fail.refused)
+        && fail.skipped
         // SAFETY: the host passes back the user data of the registration.
         && let Some(cb) = unsafe { crate::shared::find(user) }
         // SAFETY: the host's record, valid for the call.

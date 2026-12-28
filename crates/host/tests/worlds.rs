@@ -25,7 +25,8 @@ use soulshale_abi::{BlockPos, BlockState, Uuid, WorldHandle};
 use soulshale_handover::Slot;
 use soulshale_plugin_host::api::{self, Caller, Owned, Result, Subject, World};
 use soulshale_plugin_host::{
-    ChunkRequest, GameEvent, Handover, NoWorlds, Nodes, PluginHost, ServerHost, Settings, WorldTask,
+    Arg, ArgValue, ChunkRequest, GameEvent, GlobalWorlds, Handover, NoWorlds, Nodes, PluginHost,
+    Sender, ServerHost, Settings, WorldCreator, WorldTask,
 };
 
 /// The worlds, each ticked by a thread of its own.
@@ -236,6 +237,54 @@ impl ServerHost for Server {
 
     fn request_chunk(&self, _: ChunkRequest<'_>) -> std::result::Result<(), soulshale_abi::Status> {
         Ok(())
+    }
+}
+
+/// Both worlds, borrowed for the plugins between two ticks.
+struct Lent<'a> {
+    host: &'a PluginHost,
+    server: &'a Server,
+    /// The saved worlds, and whether the save waited for the disk.
+    saves: Vec<(u32, bool)>,
+}
+
+impl GlobalWorlds for Lent<'_> {
+    fn lend(&mut self) {}
+
+    fn with_world(
+        &mut self,
+        world: u32,
+        f: &mut dyn FnMut(&mut dyn World) -> soulshale_abi::Status,
+    ) -> soulshale_abi::Status {
+        f(&mut Step(world, self.server))
+    }
+
+    /// Tells the plugins as the server does.
+    fn save_now(&mut self, world: WorldHandle, flush: bool) -> Result<()> {
+        let mut event = GameEvent {
+            kind: event::WORLD_SAVE,
+            world: world.index,
+            ..GameEvent::default()
+        };
+        self.host
+            .game_event(Some(&mut Step(world.index, self.server)), &mut event);
+        self.saves.push((world.index, flush));
+        Ok(())
+    }
+
+    fn open_world(&mut self, _: &WorldCreator<'_>, _: bool) -> Result<u32> {
+        Err(api::Error::unsupported())
+    }
+
+    fn entity_world(&mut self, _: u128) -> Option<u32> {
+        None
+    }
+
+    fn hold(&mut self, f: &mut dyn FnMut()) {
+        let [(first, a), (second, b)] = &self.server.slots;
+        a.hold(&mut Step(*first, self.server), true, || {
+            b.hold(&mut Step(*second, self.server), true, f);
+        });
     }
 }
 
@@ -596,4 +645,108 @@ fn the_plugins_that_hold_chunks_are_named_with_the_right_to_list_them() {
             assert!(!portals(world, 3), "neither gets the others");
         });
     })]);
+}
+
+/// How the server stops a plugin.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum End {
+    Stop,
+    Reload,
+    TurnOff,
+}
+
+/// Types `/wasm reload one`.
+fn reload_one(host: &PluginHost) {
+    let trees = host.command_trees();
+    let wasm = trees.iter().find(|t| t.root.name == "wasm").unwrap();
+    let reload = wasm.root.children.iter().find(|n| n.name == "reload");
+    let command = reload.unwrap().children[0].executes.unwrap();
+    let args = [Arg {
+        name: "plugin".to_owned(),
+        value: ArgValue::Text("one".to_owned()),
+    }];
+    host.execute_command(command, &Sender::default(), "wasm reload one", &args, None);
+}
+
+/// A plugin writes a block and saves its world while it is disabled, as a native one with every
+/// world does. A task of it, or of another plugin, which hears of the save, waits for a block of that world
+/// meanwhile: both end.
+#[test]
+fn a_plugin_saves_a_world_while_it_is_disabled() {
+    let _one = HOSTS.lock().unwrap_or_else(PoisonError::into_inner);
+    let logs = |line: &str| {
+        let log = LOG.0.lock().unwrap();
+        log.iter().filter(|l| l.contains(line)).count()
+    };
+    for end in [End::Stop, End::Reload, End::TurnOff] {
+        for task in [None, Some(ONE), Some(TWO)] {
+            // The server stops `two` first: `one` hears of its save.
+            let (saver, hears) = if end == End::Stop {
+                (TWO, "[one] hears a save")
+            } else {
+                (ONE, "[two] hears a save")
+            };
+            let case = format!("{end:?} with a task of {task:?}");
+            let written = Arc::new(Mutex::new(Vec::new()));
+            let writes = Arc::clone(&written);
+            let hooks: Hooks = Box::new(move |_| {
+                let hook = |x: i32| -> (i32, Hook) {
+                    let writes = Arc::clone(&writes);
+                    (x, Box::new(move |_| writes.lock().unwrap().push(x)))
+                };
+                HashMap::from([hook(7), hook(9)])
+            });
+            let running = start(&format!("save-{end:?}-{task:?}"), 1, hooks);
+            let (tell, told) = channel();
+            let me = running.clone();
+            std::thread::spawn(move || {
+                let (host, server) = (&*me.host, &*me.server);
+                let owned = server.slots.each_ref().map(|(_, slot)| slot.own());
+                fire(host, &mut Step(FIRST, server), saver, [7, 0, 0]);
+                if let Some(plugin) = task {
+                    fire(host, &mut Step(FIRST, server), plugin, [4, 0, 0]);
+                }
+                let mut lent = Lent {
+                    host,
+                    server,
+                    saves: Vec::new(),
+                };
+                let mut tick = 0;
+                // The task waits for the world by then: nobody lends it here.
+                while task.is_some() && !server.slot(FIRST).pending() {
+                    host.run_global_tasks(tick, &mut lent);
+                    tick += 1;
+                    std::thread::sleep(Duration::from_millis(1));
+                }
+                match end {
+                    End::Stop => host.disable_all(&mut lent),
+                    End::Reload => reload_one(host),
+                    End::TurnOff => {
+                        let one = host.find_targets("one").remove(0);
+                        host.switch_child(&one, false, &Sender::default(), None)
+                            .expect("it is turned off");
+                    }
+                }
+                // A tick, with its safe point, while the layer waits for the task.
+                while lent.saves.is_empty() && end != End::Stop {
+                    host.run_global_tasks(tick, &mut lent);
+                    tick += 1;
+                    server.slot(FIRST).serve(&mut Step(FIRST, server), true);
+                    std::thread::yield_now();
+                }
+                let saves = std::mem::take(&mut lent.saves);
+                host.disable_all(&mut lent);
+                drop(owned);
+                let _ = tell.send(saves);
+            });
+            let saves = told.recv_timeout(HANGS);
+            assert_eq!(saves, Ok(vec![(FIRST, true)]), "{case}");
+            assert_eq!(logs("at the end: Ok(true) Ok(())"), 1, "{case}");
+            assert_eq!(logs(hears), 1, "{case}");
+            let mut written = written.lock().unwrap().clone();
+            written.sort_unstable();
+            let all: &[i32] = if task.is_some() { &[7, 9] } else { &[7] };
+            assert_eq!(written, all, "{case}");
+        }
+    }
 }

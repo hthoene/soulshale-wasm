@@ -7,24 +7,25 @@
 //     soulshale:audio@2.0.0
 //     soulshale:backups@2.1.0
 //     soulshale:bedrock@2.0.0
-//     soulshale:events@2.103.0
+//     soulshale:data@2.15.0
+//     soulshale:events@2.107.0
 //     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
-//     soulshale:chunks@2.17.0
-//     soulshale:players@2.36.0
+//     soulshale:chunks@2.19.0
+//     soulshale:players@2.38.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.19.0
-//     soulshale:data@2.13.0
-//     soulshale:entities@2.38.0
+//     soulshale:commands@2.20.0
+//     soulshale:entities@2.39.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:interop@2.2.0
 //     soulshale:network@2.8.0
-//     soulshale:services@2.4.0
-//     soulshale:slots@2.19.0
+//     soulshale:services@2.5.0
+//     soulshale:slots@2.21.0
+//     soulshale:trim@2.3.0
 //     soulshale:lifecycle@2.3.0
 //     soulshale:scoreboard@2.1.0
 //     soulshale:server@2.21.0
-//     soulshale:worlds@2.34.0
+//     soulshale:worlds@2.38.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.16.0
 //     soulshale:menu-targets@2.2.0
@@ -34,9 +35,8 @@
 //     soulshale:loot@2.0.0
 //     soulshale:raids@2.0.0
 //     soulshale:maps@2.0.0
-//     soulshale:worldgen@2.3.0
+//     soulshale:worldgen@2.4.0
 //     soulshale:structures@2.1.0
-//     soulshale:trim@2.2.0
 //     soulshale:translations@2.2.0
 //     soulshale:guest
 
@@ -247,7 +247,7 @@ type ServiceProvider struct {
 	Name string
 }
 
-//go:wasmimport soulshale:services/api@2.4.0 placeholder-register
+//go:wasmimport soulshale:services/api@2.5.0 placeholder-register
 func wasm_import_placeholder_register(arg0 int32, arg1 uintptr, arg2 uint32, arg3 int64, arg4 int32, arg5 int32, arg6 uintptr)
 
 func PlaceholderRegister(spec PlaceholderSpec) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -275,7 +275,7 @@ func PlaceholderRegister(spec PlaceholderSpec) witTypes.Result[witTypes.Unit, so
 
 }
 
-//go:wasmimport soulshale:services/api@2.4.0 placeholder-unregister
+//go:wasmimport soulshale:services/api@2.5.0 placeholder-unregister
 func wasm_import_placeholder_unregister(arg0 uintptr, arg1 uint32, arg2 uintptr)
 
 func PlaceholderUnregister(namespace string) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -303,7 +303,7 @@ func PlaceholderUnregister(namespace string) witTypes.Result[witTypes.Unit, soul
 
 }
 
-//go:wasmimport soulshale:services/api@2.4.0 placeholder-resolve
+//go:wasmimport soulshale:services/api@2.5.0 placeholder-resolve
 func wasm_import_placeholder_resolve(arg0 int32, arg1 int64, arg2 int64, arg3 uintptr, arg4 uint32, arg5 int32, arg6 uintptr)
 
 func PlaceholderResolve(player witTypes.Option[soulshale_core_types.Uuid], text string, flags uint32) witTypes.Result[string, soulshale_core_types.Error] {
@@ -350,7 +350,7 @@ func PlaceholderResolve(player witTypes.Option[soulshale_core_types.Uuid], text 
 
 }
 
-//go:wasmimport soulshale:services/api@2.4.0 placeholder-value
+//go:wasmimport soulshale:services/api@2.5.0 placeholder-value
 func wasm_import_placeholder_value(arg0 uintptr, arg1 uint32, arg2 uintptr, arg3 uint32, arg4 int32, arg5 int64, arg6 int64, arg7 uintptr)
 
 func PlaceholderValue(namespace string, params string, player witTypes.Option[soulshale_core_types.Uuid]) witTypes.Result[string, soulshale_core_types.Error] {
@@ -399,7 +399,7 @@ func PlaceholderValue(namespace string, params string, player witTypes.Option[so
 
 }
 
-//go:wasmimport soulshale:services/api@2.4.0 economy-register
+//go:wasmimport soulshale:services/api@2.5.0 economy-register
 func wasm_import_economy_register(arg0 int32, arg1 int32, arg2 int64, arg3 int32, arg4 int32, arg5 int32, arg6 int32, arg7 int32, arg8 int32, arg9 uintptr)
 
 func EconomyRegister(spec EconomySpec) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -425,7 +425,7 @@ func EconomyRegister(spec EconomySpec) witTypes.Result[witTypes.Unit, soulshale_
 
 }
 
-//go:wasmimport soulshale:services/api@2.4.0 economy-unregister
+//go:wasmimport soulshale:services/api@2.5.0 economy-unregister
 func wasm_import_economy_unregister(arg0 uintptr)
 
 func EconomyUnregister() witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -451,7 +451,7 @@ func EconomyUnregister() witTypes.Result[witTypes.Unit, soulshale_core_types.Err
 
 }
 
-//go:wasmimport soulshale:services/api@2.4.0 economy-has-account
+//go:wasmimport soulshale:services/api@2.5.0 economy-has-account
 func wasm_import_economy_has_account(arg0 int64, arg1 int64, arg2 uintptr)
 
 func EconomyHasAccount(account soulshale_core_types.Uuid) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -477,7 +477,7 @@ func EconomyHasAccount(account soulshale_core_types.Uuid) witTypes.Result[bool, 
 
 }
 
-//go:wasmimport soulshale:services/api@2.4.0 economy-create-account
+//go:wasmimport soulshale:services/api@2.5.0 economy-create-account
 func wasm_import_economy_create_account(arg0 int64, arg1 int64, arg2 uintptr)
 
 func EconomyCreateAccount(account soulshale_core_types.Uuid) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -503,7 +503,7 @@ func EconomyCreateAccount(account soulshale_core_types.Uuid) witTypes.Result[wit
 
 }
 
-//go:wasmimport soulshale:services/api@2.4.0 economy-balance
+//go:wasmimport soulshale:services/api@2.5.0 economy-balance
 func wasm_import_economy_balance(arg0 int64, arg1 int64, arg2 uintptr, arg3 uint32, arg4 uintptr)
 
 func EconomyBalance(account soulshale_core_types.Uuid, currency string) witTypes.Result[float64, soulshale_core_types.Error] {
@@ -531,7 +531,7 @@ func EconomyBalance(account soulshale_core_types.Uuid, currency string) witTypes
 
 }
 
-//go:wasmimport soulshale:services/api@2.4.0 economy-change
+//go:wasmimport soulshale:services/api@2.5.0 economy-change
 func wasm_import_economy_change(arg0 int32, arg1 int64, arg2 int64, arg3 int64, arg4 int64, arg5 uintptr, arg6 uint32, arg7 float64, arg8 uintptr)
 
 func EconomyChange(kind uint32, account soulshale_core_types.Uuid, other soulshale_core_types.Uuid, currency string, amount float64) witTypes.Result[EconomyResult, soulshale_core_types.Error] {
@@ -559,7 +559,7 @@ func EconomyChange(kind uint32, account soulshale_core_types.Uuid, other soulsha
 
 }
 
-//go:wasmimport soulshale:services/api@2.4.0 economy-text
+//go:wasmimport soulshale:services/api@2.5.0 economy-text
 func wasm_import_economy_text(arg0 int32, arg1 uintptr, arg2 uint32, arg3 float64, arg4 uintptr)
 
 func EconomyText(kind uint32, currency string, amount float64) witTypes.Result[string, soulshale_core_types.Error] {
@@ -588,7 +588,7 @@ func EconomyText(kind uint32, currency string, amount float64) witTypes.Result[s
 
 }
 
-//go:wasmimport soulshale:services/api@2.4.0 economy-digits
+//go:wasmimport soulshale:services/api@2.5.0 economy-digits
 func wasm_import_economy_digits(arg0 uintptr)
 
 func EconomyDigits() witTypes.Result[int32, soulshale_core_types.Error] {
@@ -614,7 +614,7 @@ func EconomyDigits() witTypes.Result[int32, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:services/api@2.4.0 groups-register
+//go:wasmimport soulshale:services/api@2.5.0 groups-register
 func wasm_import_groups_register(arg0 int32, arg1 int64, arg2 int32, arg3 int32, arg4 int32, arg5 uintptr)
 
 func GroupsRegister(spec GroupsSpec) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -640,7 +640,7 @@ func GroupsRegister(spec GroupsSpec) witTypes.Result[witTypes.Unit, soulshale_co
 
 }
 
-//go:wasmimport soulshale:services/api@2.4.0 groups-unregister
+//go:wasmimport soulshale:services/api@2.5.0 groups-unregister
 func wasm_import_groups_unregister(arg0 uintptr)
 
 func GroupsUnregister() witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -666,7 +666,7 @@ func GroupsUnregister() witTypes.Result[witTypes.Unit, soulshale_core_types.Erro
 
 }
 
-//go:wasmimport soulshale:services/api@2.4.0 groups-list
+//go:wasmimport soulshale:services/api@2.5.0 groups-list
 func wasm_import_groups_list(arg0 int32, arg1 int64, arg2 int64, arg3 uintptr, arg4 uint32, arg5 uintptr)
 
 func GroupsList(player witTypes.Option[soulshale_core_types.Uuid], world string) witTypes.Result[[]string, soulshale_core_types.Error] {
@@ -719,7 +719,7 @@ func GroupsList(player witTypes.Option[soulshale_core_types.Uuid], world string)
 
 }
 
-//go:wasmimport soulshale:services/api@2.4.0 groups-value
+//go:wasmimport soulshale:services/api@2.5.0 groups-value
 func wasm_import_groups_value(arg0 int32, arg1 int64, arg2 int64, arg3 uintptr, arg4 uint32, arg5 uintptr, arg6 uint32, arg7 int32, arg8 uintptr, arg9 uint32, arg10 uintptr)
 
 func GroupsValue(player witTypes.Option[soulshale_core_types.Uuid], group string, world string, kind uint32, key string) witTypes.Result[string, soulshale_core_types.Error] {
@@ -770,7 +770,7 @@ func GroupsValue(player witTypes.Option[soulshale_core_types.Uuid], group string
 
 }
 
-//go:wasmimport soulshale:services/api@2.4.0 groups-listen
+//go:wasmimport soulshale:services/api@2.5.0 groups-listen
 func wasm_import_groups_listen(arg0 int64, arg1 int32, arg2 int32, arg3 uintptr)
 
 func GroupsListen(listener GroupsListener) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -796,7 +796,7 @@ func GroupsListen(listener GroupsListener) witTypes.Result[witTypes.Unit, soulsh
 
 }
 
-//go:wasmimport soulshale:services/api@2.4.0 groups-changed
+//go:wasmimport soulshale:services/api@2.5.0 groups-changed
 func wasm_import_groups_changed(arg0 int32, arg1 int64, arg2 int64, arg3 uintptr, arg4 uint32, arg5 uintptr)
 
 func GroupsChanged(player witTypes.Option[soulshale_core_types.Uuid], group string) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -842,7 +842,7 @@ func GroupsChanged(player witTypes.Option[soulshale_core_types.Uuid], group stri
 
 }
 
-//go:wasmimport soulshale:services/api@2.4.0 protection-register
+//go:wasmimport soulshale:services/api@2.5.0 protection-register
 func wasm_import_protection_register(arg0 int32, arg1 int64, arg2 int32, arg3 int32, arg4 uintptr)
 
 func ProtectionRegister(spec ProtectionSpec) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -868,7 +868,7 @@ func ProtectionRegister(spec ProtectionSpec) witTypes.Result[witTypes.Unit, soul
 
 }
 
-//go:wasmimport soulshale:services/api@2.4.0 protection-unregister
+//go:wasmimport soulshale:services/api@2.5.0 protection-unregister
 func wasm_import_protection_unregister(arg0 uintptr)
 
 func ProtectionUnregister() witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -894,7 +894,7 @@ func ProtectionUnregister() witTypes.Result[witTypes.Unit, soulshale_core_types.
 
 }
 
-//go:wasmimport soulshale:services/api@2.4.0 may
+//go:wasmimport soulshale:services/api@2.5.0 may
 func wasm_import_may(arg0 int32, arg1 int64, arg2 int64, arg3 int32, arg4 int32, arg5 int32, arg6 int32, arg7 int32, arg8 int64, arg9 int64, arg10 uintptr)
 
 func May(query ProtectionQuery) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -920,7 +920,7 @@ func May(query ProtectionQuery) witTypes.Result[bool, soulshale_core_types.Error
 
 }
 
-//go:wasmimport soulshale:services/api@2.4.0 providers
+//go:wasmimport soulshale:services/api@2.5.0 providers
 func wasm_import_providers(arg0 int32, arg1 uintptr)
 
 func Providers(contract uint32) witTypes.Result[[]ServiceProvider, soulshale_core_types.Error] {
@@ -954,7 +954,7 @@ func Providers(contract uint32) witTypes.Result[[]ServiceProvider, soulshale_cor
 
 }
 
-//go:wasmimport soulshale:services/api@2.4.0 protection-area-register
+//go:wasmimport soulshale:services/api@2.5.0 protection-area-register
 func wasm_import_protection_area_register(arg0 int64, arg1 int32, arg2 int32, arg3 uintptr)
 
 func ProtectionAreaRegister(spec ProtectionAreaSpec) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -980,7 +980,7 @@ func ProtectionAreaRegister(spec ProtectionAreaSpec) witTypes.Result[witTypes.Un
 
 }
 
-//go:wasmimport soulshale:services/api@2.4.0 may-area
+//go:wasmimport soulshale:services/api@2.5.0 may-area
 func wasm_import_may_area(arg0 int32, arg1 int64, arg2 int64, arg3 int32, arg4 int32, arg5 int32, arg6 int32, arg7 int32, arg8 int32, arg9 int32, arg10 int32, arg11 int32, arg12 uintptr)
 
 func MayArea(query ProtectionAreaQuery, denied uint32) witTypes.Result[witTypes.Tuple2[[]uint64, uint32], soulshale_core_types.Error] {
@@ -1007,7 +1007,7 @@ func MayArea(query ProtectionAreaQuery, denied uint32) witTypes.Result[witTypes.
 
 }
 
-//go:wasmimport soulshale:services/api@2.4.0 economy-payments-register
+//go:wasmimport soulshale:services/api@2.5.0 economy-payments-register
 func wasm_import_economy_payments_register(arg0 int64, arg1 int32, arg2 int32, arg3 int32, arg4 uintptr)
 
 func EconomyPaymentsRegister(spec EconomyPaymentsSpec) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1033,7 +1033,7 @@ func EconomyPaymentsRegister(spec EconomyPaymentsSpec) witTypes.Result[witTypes.
 
 }
 
-//go:wasmimport soulshale:services/api@2.4.0 economy-change-once
+//go:wasmimport soulshale:services/api@2.5.0 economy-change-once
 func wasm_import_economy_change_once(arg0 uintptr, arg1 uint32, arg2 int32, arg3 int64, arg4 int64, arg5 int64, arg6 int64, arg7 int64, arg8 int64, arg9 uintptr, arg10 uint32, arg11 float64, arg12 uintptr)
 
 func EconomyChangeOnce(economy string, payment EconomyPaymentRecord) witTypes.Result[EconomyResult, soulshale_core_types.Error] {
@@ -1063,7 +1063,7 @@ func EconomyChangeOnce(economy string, payment EconomyPaymentRecord) witTypes.Re
 
 }
 
-//go:wasmimport soulshale:services/api@2.4.0 economy-payment
+//go:wasmimport soulshale:services/api@2.5.0 economy-payment
 func wasm_import_economy_payment(arg0 uintptr, arg1 uint32, arg2 int64, arg3 int64, arg4 uintptr)
 
 func EconomyPayment(economy string, id soulshale_core_types.Uuid) witTypes.Result[uint32, soulshale_core_types.Error] {
@@ -1091,7 +1091,43 @@ func EconomyPayment(economy string, id soulshale_core_types.Uuid) witTypes.Resul
 
 }
 
-//go:wasmimport soulshale:services/api@2.4.0 may-with-state
+//go:wasmimport soulshale:services/api@2.5.0 economy-payments-saved
+func wasm_import_economy_payments_saved(arg0 uintptr, arg1 uint32, arg2 uintptr)
+
+func EconomyPaymentsSaved(payments []soulshale_core_types.Uuid) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	slice := payments
+	length := uint32(len(slice))
+	result := witRuntime.Allocate(pinner, uintptr(length*16), 8)
+	for index, element := range slice {
+		base := unsafe.Add(result, index*16)
+		*(*int64)(unsafe.Add(unsafe.Pointer(base), 0)) = int64((element).Hi)
+		*(*int64)(unsafe.Add(unsafe.Pointer(base), 8)) = int64((element).Lo)
+
+	}
+
+	wasm_import_economy_payments_saved(uintptr(result), length, returnArea)
+	var result0 witTypes.Result[witTypes.Unit, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+
+		result0 = witTypes.Ok[witTypes.Unit, soulshale_core_types.Error](witTypes.Unit{})
+	case 1:
+		value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result0 = witTypes.Err[witTypes.Unit, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value})
+	default:
+		panic("unreachable")
+	}
+	result1 := result0
+	return result1
+
+}
+
+//go:wasmimport soulshale:services/api@2.5.0 may-with-state
 func wasm_import_may_with_state(arg0 int32, arg1 int64, arg2 int64, arg3 int32, arg4 int32, arg5 int32, arg6 int32, arg7 int32, arg8 int64, arg9 int64, arg10 int32, arg11 uintptr)
 
 func MayWithState(query ProtectionQuery, queryState uint32) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -1117,7 +1153,7 @@ func MayWithState(query ProtectionQuery, queryState uint32) witTypes.Result[bool
 
 }
 
-//go:wasmimport soulshale:services/api@2.4.0 may-with-entity-type
+//go:wasmimport soulshale:services/api@2.5.0 may-with-entity-type
 func wasm_import_may_with_entity_type(arg0 int32, arg1 int64, arg2 int64, arg3 int32, arg4 int32, arg5 int32, arg6 int32, arg7 int32, arg8 int64, arg9 int64, arg10 int32, arg11 int32, arg12 uintptr)
 
 func MayWithEntityType(query ProtectionQuery, queryState uint32, queryEntityType uint32) witTypes.Result[bool, soulshale_core_types.Error] {

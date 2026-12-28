@@ -31,6 +31,9 @@ into the plugin's repository. For WebAssembly in particular:
 - Use `threading = "per-owner"` for frequent events; each world then has its own instance.
 - Let a background task return instead of sleeping in it: while it runs, the plugin's own events are
   cancelled, come later or make the server wait (`docs/wasm-plugins.md#while-a-background-task-runs`).
+- Look up profiles and skins with `begin_lookup_profile` (Rust: `OfflinePlayer::begin_lookup`), never
+  with `lookup_profile`: that one waits for Mojang, and when a player leaves meanwhile the whole server
+  can wait for the plugin.
 - Rust plugins: `soulshale-wasm new` creates a project, `soulshale-wasm build` builds it as a
   native and as a WebAssembly plugin and lists what WebAssembly plugins do not have.
   `soulshale-wasm versions` prints the `soulshale-plugin` and `soulshale-wasm-guest` that belong
