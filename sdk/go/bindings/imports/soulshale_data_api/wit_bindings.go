@@ -8,7 +8,7 @@
 //     soulshale:backups@2.1.0
 //     soulshale:bedrock@2.0.0
 //     soulshale:data@2.15.0
-//     soulshale:events@2.107.0
+//     soulshale:events@2.108.0
 //     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.19.0
@@ -1151,5 +1151,65 @@ func BeginCheckPacks(change PackChange, spec PackCheckSpec) witTypes.Result[witT
 	}
 	result0 := result
 	return result0
+
+}
+
+//go:wasmimport soulshale:data/api@2.15.0 reload-packs-with-beside
+func wasm_import_reload_packs_with_beside(arg0 int32, arg1 int32, arg2 uintptr, arg3 uint32, arg4 uintptr, arg5 uint32, arg6 uintptr)
+
+func ReloadPacksWithBeside(change PackChange, changeBeside string) witTypes.Result[uint64, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (16 + 2*4), 8))
+	utf8 := unsafe.Pointer(unsafe.StringData((change).Pack))
+	pinner.Pin(utf8)
+	utf80 := unsafe.Pointer(unsafe.StringData(changeBeside))
+	pinner.Pin(utf80)
+	wasm_import_reload_packs_with_beside(int32((change).Action), int32((change).Flags), uintptr(utf8), uint32(len((change).Pack)), uintptr(utf80), uint32(len(changeBeside)), returnArea)
+	var result witTypes.Result[uint64, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+
+		result = witTypes.Ok[uint64, soulshale_core_types.Error](uint64(*(*int64)(unsafe.Add(unsafe.Pointer(returnArea), 8))))
+	case 1:
+		value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (8 + 1*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (8 + 2*4))))
+
+		result = witTypes.Err[uint64, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 8)), Message: value})
+	default:
+		panic("unreachable")
+	}
+	result1 := result
+	return result1
+
+}
+
+//go:wasmimport soulshale:data/api@2.15.0 begin-check-packs-with-beside
+func wasm_import_begin_check_packs_with_beside(arg0 int32, arg1 int32, arg2 uintptr, arg3 uint32, arg4 int32, arg5 int32, arg6 int64, arg7 uintptr, arg8 uint32, arg9 uintptr)
+
+func BeginCheckPacksWithBeside(change PackChange, spec PackCheckSpec, changeBeside string) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	utf8 := unsafe.Pointer(unsafe.StringData((change).Pack))
+	pinner.Pin(utf8)
+	utf80 := unsafe.Pointer(unsafe.StringData(changeBeside))
+	pinner.Pin(utf80)
+	wasm_import_begin_check_packs_with_beside(int32((change).Action), int32((change).Flags), uintptr(utf8), uint32(len((change).Pack)), int32((spec).Done), int32((spec).Drop), int64((spec).User), uintptr(utf80), uint32(len(changeBeside)), returnArea)
+	var result witTypes.Result[witTypes.Unit, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+
+		result = witTypes.Ok[witTypes.Unit, soulshale_core_types.Error](witTypes.Unit{})
+	case 1:
+		value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result = witTypes.Err[witTypes.Unit, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value})
+	default:
+		panic("unreachable")
+	}
+	result1 := result
+	return result1
 
 }
