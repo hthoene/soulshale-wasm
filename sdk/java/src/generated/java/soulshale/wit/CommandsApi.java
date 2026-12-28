@@ -1154,7 +1154,8 @@ public final class CommandsApi {
      * `status::INVALID` for an empty list, one that is too long and a node that is empty,
      * longer than 256 bytes or not UTF-8; `status::NOT_FOUND` for a player who is offline.
      * For a plugin in a sandbox `status::DENIED` when a node belongs to somebody else and
-     * `status::LIMIT` when it would have more than 4096 granted nodes.
+     * `status::LIMIT` when it would have more than 1024 granted nodes for the
+     * player.
      */
     public static long grantMany(soulshale.wit.CoreTypes.Uuid player, java.util.List<String> nodes, boolean value, int ticks) {
         long m = soulshale.internal.Canon.mark();
