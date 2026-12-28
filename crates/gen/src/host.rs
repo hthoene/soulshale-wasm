@@ -24,20 +24,6 @@ const OVERRIDES: &[(&str, &str, &str)] = &[(
     "Ok(\"/data\".to_owned())",
 )];
 
-/// The calls the server takes as what the calling plugin itself says, and when: `(interface,
-/// function, condition)`. In a callback of the layer they go out in the guest's name.
-const SAID: &[(&str, &str, &str)] = &[
-    ("soulshale.entities", "get", "guard::said(w_prop)"),
-    ("soulshale.entities", "set", "guard::said(w_prop)"),
-    (
-        "soulshale.entities",
-        "get_many",
-        "w_props.iter().any(|p| guard::said(*p))",
-    ),
-    ("soulshale.players", "set_entity_hidden", "true"),
-    ("soulshale.players", "clear_entity_hidden", "true"),
-];
-
 /// The callback that runs a function other plugins call.
 const FUNCTION: &str = "FunctionFn";
 
@@ -186,6 +172,49 @@ const COUNTED: &[(&str, &str, &str, &str)] = &[
     ),
 ];
 const ROOM: &str = "cx.room()?;";
+
+/// The calls that name a value or an attribute modifier the guest keeps on an entity or block entity:
+/// `(interface, function, code)`, where the code makes the name the guest's own.
+const STORED: &[(&str, &str, &str)] = &[
+    (
+        "soulshale.entities",
+        "data",
+        "let w_key = stored::entity_key(cx, t, holder, w_key, stored::Use::Read)?;",
+    ),
+    (
+        "soulshale.entities",
+        "set_data",
+        "let w_key = stored::entity_key(cx, t, holder, w_key, stored::Use::Set)?;",
+    ),
+    (
+        "soulshale.entities",
+        "remove_data",
+        "let w_key = stored::entity_key(cx, t, holder, w_key, stored::Use::Remove)?;",
+    ),
+    (
+        "soulshale.blocks",
+        "data",
+        "let w_key = stored::block_key(cx, t, holder, w_key, stored::Use::Read)?;",
+    ),
+    (
+        "soulshale.blocks",
+        "set_data",
+        "let w_key = stored::block_key(cx, t, holder, w_key, stored::Use::Set)?;",
+    ),
+    (
+        "soulshale.blocks",
+        "remove_data",
+        "let w_key = stored::block_key(cx, t, holder, w_key, stored::Use::Remove)?;",
+    ),
+    ("soulshale.entities", "add_modifier", ADD_MODIFIER),
+    ("soulshale.entities", "add_transient_modifier", ADD_MODIFIER),
+    (
+        "soulshale.entities",
+        "remove_modifier",
+        "let w_id = stored::modifier_id(cx, t, (holder, w_attribute), w_id, true);",
+    ),
+];
+const ADD_MODIFIER: &str = "let mut w_modifier = w_modifier;\n                w_modifier.id = stored::modifier_id(cx, t, (holder, w_attribute), w_modifier.id, false);";
 
 /// The host glue as Rust source.
 ///
@@ -1059,13 +1088,24 @@ fn call(
         None => "",
     };
     let _ = writeln!(out, "                {before}");
-    let said = SAID
+    if let Some((.., code)) = STORED
         .iter()
-        .find(|(n, name, _)| *n == i.name && *name == f.name);
-    let first = match said {
-        Some((_, _, when)) => format!("if {when} {{ cx.own_ctx()? }} else {{ cx.ctx()? }}"),
-        None if f.takes_ctx => "cx.ctx()?".to_owned(),
-        None => "cx.plugin()".to_owned(),
+        .find(|(n, name, _)| *n == i.name && *name == f.name)
+    {
+        let holder = if i.name == "soulshale.blocks" {
+            "(Convert::to_native(&w_world, cx)?, Convert::to_native(&w_pos, cx)?)"
+        } else {
+            "Convert::to_native(&w_entity, cx)?"
+        };
+        let _ = writeln!(
+            out,
+            "                let holder = {holder};\n                {code}"
+        );
+    }
+    let first = if f.takes_ctx {
+        "cx.ctx()?"
+    } else {
+        "cx.plugin()"
     };
     let _ = writeln!(out, "                let first = {first};");
     let mut args = vec!["first".to_owned()];

@@ -499,6 +499,48 @@ fn later(load: &mut Load<Hostile>) -> Result<()> {
     unsafe { raw::slots::density_function(&spec) }
 }
 
+/// Reads and changes in `enable`, and then in a task, values and modifiers without a namespace.
+fn stored(ctx: &Ctx<'_>) -> Result<()> {
+    use soulshale_plugin::{BlockEntityMut, DataHolder as _};
+    use std::fmt::Write as _;
+
+    fn say(ctx: &Ctx<'_>, when: &str) -> Result<()> {
+        let mut line = when.to_owned();
+        for key in ["old", "both", "new", "gone", "later"] {
+            let value = ctx.entity(Uuid::from_u128(7)).data(key)?;
+            let _ = write!(line, " {key}={}", value.map_or(0, |(_, bytes)| bytes[0]));
+        }
+        let chest = chest(ctx).data("old")?;
+        let _ = write!(line, " chest={}", chest.map_or(0, |(_, bytes)| bytes[0]));
+        report(&line);
+        Ok(())
+    }
+    fn chest<'c>(ctx: &'c Ctx<'c>) -> BlockEntityMut<'c> {
+        let world = WorldHandle {
+            index: 0,
+            generation: 1,
+        };
+        let pos = soulshale_plugin::abi::BlockPos { x: 1, y: 2, z: 3 };
+        ctx.world(world).block_entity_at(pos)
+    }
+
+    let byte = soulshale_plugin::abi::data_type::BYTE;
+    let alex = ctx.entity(Uuid::from_u128(7));
+    say(ctx, "enable")?;
+    alex.remove_data("gone")?;
+    alex.set_data("later", byte, &[5])?;
+    let _ = alex.remove_modifier(Key::NONE, "slow");
+    let _ = alex.add_modifier(Key::NONE, "fast", 2.0, 0);
+    scheduler::run_on(Owner::Global, 0, move |ctx| {
+        say(ctx, "task")?;
+        let alex = ctx.entity(Uuid::from_u128(7));
+        alex.remove_data("old")?;
+        alex.remove_data("later")?;
+        chest(ctx).remove_data("old")
+    })?;
+    Ok(())
+}
+
 /// Calls what needs a right of its own, and passes numbers and names no plugin has.
 fn newer(ctx: &Ctx<'_>) {
     use soulshale_plugin::{
@@ -1157,6 +1199,7 @@ impl Plugin for Hostile {
                     Ok(())
                 })?;
             }
+            "stored" => stored(ctx)?,
             "count" => {
                 scheduler::every(Owner::Global, 0, 1, |_| {
                     report("tick");

@@ -22,7 +22,6 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, PoisonError, RwLock, Weak};
 use std::time::{Duration, Instant};
 
-use soulshale_abi::entities::Entities;
 use soulshale_abi::events::Events;
 use soulshale_abi::hosting::{ChildPlugin, ChildRights, Hosting, child_flag, child_state};
 use soulshale_abi::scheduler::{Scheduler, TaskFn, TaskSpec};
@@ -58,6 +57,7 @@ mod scan;
 mod server_wait;
 mod shared;
 mod state;
+mod stored;
 mod switch;
 mod wait;
 
@@ -76,7 +76,7 @@ mod glue {
     use crate::patience::Late;
     use crate::rt::{self, Convert, Cx, Entry, Fail};
     use crate::state::State;
-    use crate::{backlog, command, function, guard};
+    use crate::{backlog, command, function, guard, stored};
     use wasmtime::component::{
         ComponentType, Instance, Lift, Linker, LinkerInstance, Lower, TypedFunc,
     };
@@ -149,10 +149,9 @@ pub struct Layer {
     pub(crate) gates: Option<&'static Hosting>,
     /// The server takes a child's wish for values per world; not before `soulshale.hosting` 1.7.
     asks_for_values: bool,
+    /// `soulshale.hosting` with calls in the name of a child; none on a server before 1.9.
+    speaks: Option<&'static Hosting>,
     scheduler: &'static Scheduler,
-    /// `soulshale.scheduler` with the contexts of threads; none on a server that refuses calls through
-    /// one in a callback of the layer (before `soulshale.entities` 1.39).
-    threads: Option<&'static Scheduler>,
     /// `plugins/wasm/`.
     pub dir: PathBuf,
     /// The domains guest calls run under.
@@ -250,13 +249,13 @@ impl Layer {
         Some(unsafe { out.assume_init() })
     }
 
-    /// The context of this thread for calls of `plugin`; none on a server without them.
-    pub(crate) fn thread_ctx(&self, plugin: PluginId) -> Option<Result<Ctx, Status>> {
-        let threads = self.threads?;
-        let mut out: Ctx = core::ptr::null_mut();
-        // SAFETY: the host's table; the place lives during the call.
-        let s = unsafe { (threads.thread_ctx)(plugin, &raw mut out) };
-        Some(if s == status::OK { Ok(out) } else { Err(s) })
+    /// Lets the calls through `ctx`, the context of a running callback of the layer, count for a
+    /// child; 0: for the layer again.
+    pub(crate) fn speak_for(&self, ctx: Ctx, child: PluginId) {
+        if let Some(hosting) = self.speaks {
+            // SAFETY: the host's table. It refuses only a child that is gone.
+            let _ = unsafe { (hosting.speak_for)(ctx, child) };
+        }
     }
 
     /// Changes a child's state.
@@ -802,7 +801,7 @@ impl Layer {
         // From now on it may call other plugins. A server before `soulshale.hosting` 1.6 refuses
         // the state and such calls (`WRONG_PHASE`), as during `load`.
         self.child_state(guest.child(), child_state::ENABLING);
-        guest.enable(ctx).map_err(|f| {
+        rt::as_guest(ctx, guest.child(), || guest.enable(ctx)).map_err(|f| {
             if f.code == status::PANICKED {
                 crashes::crashed(&self.dir, &guest.id);
             }
@@ -825,7 +824,7 @@ impl Layer {
             return None;
         }
         // What it has still to hear comes before its last calls.
-        guest.end_backlog(self, ctx);
+        rt::as_guest(ctx, guest.child(), || guest.end_backlog(self, ctx));
         let was = guest.status();
         let mut state = None;
         if matches!(
@@ -835,7 +834,7 @@ impl Layer {
             if keep_state {
                 state = guest.save_state();
             }
-            if let Err(f) = guest.disable(ctx) {
+            if let Err(f) = rt::as_guest(ctx, guest.child(), || guest.disable(ctx)) {
                 native::warn(&format!("{}: its disable failed: {}", guest.id, f.message));
             }
         }
@@ -1127,8 +1126,7 @@ unsafe extern "C" fn run_actions(_user: *mut core::ffi::c_void, ctx: Ctx) -> Sta
         std::mem::take(&mut *layer.actions.lock().unwrap_or_else(PoisonError::into_inner));
     let mut actions = actions.into_iter();
     while let Some(action) = actions.next() {
-        let run = || rt::as_layer(ctx, || layer.run_action(action, ctx));
-        if std::panic::catch_unwind(AssertUnwindSafe(run)).is_err() {
+        if std::panic::catch_unwind(AssertUnwindSafe(|| layer.run_action(action, ctx))).is_err() {
             native::error("the layer panicked while it reloaded or removed a plugin");
         }
         // One that waits for a background task keeps its place: turning a plugin off and on again
@@ -1294,14 +1292,11 @@ fn init(root: &'static HostRoot, plugin: PluginId) -> Result<&'static Layer, Str
     // SAFETY: as above.
     let gates = unsafe { native::interface::<Hosting>(root, plugin, "soulshale.hosting", 8) };
     // SAFETY: as above.
+    let speaks = unsafe { native::interface::<Hosting>(root, plugin, "soulshale.hosting", 9) };
+    // SAFETY: as above.
     let scheduler =
         unsafe { native::interface::<Scheduler>(root, plugin, "soulshale.scheduler", 0) }
             .ok_or("the server lacks soulshale.scheduler")?;
-    // SAFETY: as above.
-    let speaks = unsafe { native::interface::<Entities>(root, plugin, Entities::NAME, 39) };
-    // SAFETY: as above.
-    let threads = unsafe { native::interface::<Scheduler>(root, plugin, "soulshale.scheduler", 2) }
-        .filter(|_| speaks.is_some());
     // SAFETY: as above.
     let tables = unsafe { glue::Tables::fetch(root, plugin) };
     let lifecycle = tables
@@ -1324,8 +1319,8 @@ fn init(root: &'static HostRoot, plugin: PluginId) -> Result<&'static Layer, Str
         api_rights: api_rights.is_some(),
         asks_for_values: values.is_some(),
         gates,
+        speaks,
         scheduler,
-        threads,
         dir,
         domains: Domains::default(),
         guests: RwLock::new(Vec::new()),
@@ -1357,7 +1352,7 @@ unsafe extern "C" fn plugin_enable(ctx: Ctx) -> Status {
             .unwrap_or_else(PoisonError::into_inner)
             .clone();
         for g in guests.iter().filter(|g| g.status() == GuestStatus::Loading) {
-            if let Err(e) = rt::as_layer(ctx, || layer.enable_guest(g, ctx)) {
+            if let Err(e) = layer.enable_guest(g, ctx) {
                 native::error(&format!("{}: not started: {e}", g.id));
                 layer.stop(g, ctx, false);
                 layer.remove(g);
@@ -1376,7 +1371,7 @@ unsafe extern "C" fn plugin_disable(ctx: Ctx) -> Status {
         let guests =
             std::mem::take(&mut *layer.guests.write().unwrap_or_else(PoisonError::into_inner));
         for g in guests.iter().rev() {
-            rt::as_layer(ctx, || layer.stop(g, ctx, false));
+            layer.stop(g, ctx, false);
         }
         status::OK
     })

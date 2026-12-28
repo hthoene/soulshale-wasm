@@ -574,7 +574,7 @@ unsafe extern "C" fn deliver_next(user: *mut c_void, ctx: Ctx) -> Status {
     let guest = unsafe { user.cast::<Weak<Guest>>().as_ref() }.and_then(Weak::upgrade);
     if let (Some(guest), Some(layer)) = (guest, crate::layer()) {
         return crate::guard("delivering what waited for a plugin", || {
-            crate::rt::as_layer(ctx, || guest.deliver_turn(layer, ctx));
+            crate::rt::as_guest(ctx, guest.child(), || guest.deliver_turn(layer, ctx));
             status::OK
         });
     }

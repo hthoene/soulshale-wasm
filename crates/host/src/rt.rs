@@ -192,20 +192,27 @@ impl From<Fail> for Error {
 thread_local! {
     /// Callbacks made during a registering call that the host has not dropped yet.
     static PENDING: RefCell<Vec<usize>> = const { RefCell::new(Vec::new()) };
-    /// The context of the layer's own callback that runs on this thread ([`as_layer`]).
+    /// The context of the layer's own callback in which code of a guest runs on this thread
+    /// ([`as_guest`]).
     static LAYERS: Cell<Ctx> = const { Cell::new(core::ptr::null_mut()) };
 }
 
-/// Runs `f` in a callback of the layer itself, with the context `ctx`: the server takes what a guest
-/// does through it for the layer's ([`Cx::own_ctx`]).
-pub fn as_layer<R>(ctx: Ctx, f: impl FnOnce() -> R) -> R {
-    struct Restore(Ctx);
+/// Runs `f`, code of the guest with the child id `guest`, in a callback of the layer itself with the
+/// context `ctx`: what the guest does through it counts for the guest and not for the layer.
+pub fn as_guest<R>(ctx: Ctx, guest: PluginId, f: impl FnOnce() -> R) -> R {
+    struct Restore(Ctx, Ctx);
     impl Drop for Restore {
         fn drop(&mut self) {
             LAYERS.set(self.0);
+            if let Some(layer) = crate::layer() {
+                layer.speak_for(self.1, 0);
+            }
         }
     }
-    let _restore = Restore(LAYERS.replace(ctx));
+    let _restore = Restore(LAYERS.replace(ctx), ctx);
+    if let Some(layer) = crate::layer() {
+        layer.speak_for(ctx, guest);
+    }
     f()
 }
 
@@ -522,19 +529,9 @@ impl<'a> Cx<'a> {
         }
     }
 
-    /// The running callback's context for a call that says something in the guest's own name. A
-    /// guest starts, stops and hears what came late in callbacks of the layer: there it is the
-    /// guest's context of this thread, else all guests had one say, which stayed without them.
-    pub fn own_ctx(&self) -> Result<Ctx, Fail> {
-        let ctx = self.ctx()?;
-        if LAYERS.get() != ctx {
-            return Ok(ctx);
-        }
-        crate::layer().map_or(Ok(ctx), |l| {
-            l.thread_ctx(self.plugin()).map_or(Ok(ctx), |own| {
-                own.map_err(|s| Fail::new(s, "the server gave no context for the plugin"))
-            })
-        })
+    /// The running callback's context when the callback is the layer's own ([`as_guest`]).
+    pub fn layers_ctx(&self) -> Option<Ctx> {
+        self.ctx().ok().filter(|ctx| LAYERS.get() == *ctx)
     }
 
     /// An IP address, empty for a guest that may not read them.

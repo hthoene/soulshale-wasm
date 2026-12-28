@@ -58,6 +58,7 @@ pub mod fake {
 }
 
 pub mod calls;
+pub mod kept;
 pub mod lookups;
 pub mod recent;
 pub mod says;
@@ -174,6 +175,12 @@ pub struct Host {
     pub packs: Vec<(u32, u32, String, String)>,
     /// The plugin whose task runs; the layer's own calls have none.
     pub running: Option<PluginId>,
+    /// The child the layer speaks for in its callback.
+    pub speaks: Option<PluginId>,
+    /// The values plugins keep, by the entity or block entity and the full key: the type and bytes.
+    pub kept: BTreeMap<(String, String), (u32, Vec<u8>)>,
+    /// The attribute modifiers of the player Alex: the full id and the amount.
+    pub modifiers: Vec<(String, f64)>,
     /// Who says that the player Alex is not pushed, and with which property.
     pub unpushed: Vec<(PluginId, u32)>,
     /// The profile lookups that wait for Mojang.
@@ -337,6 +344,10 @@ unsafe extern "C" fn root_interface(
         "soulshale.entities" => (
             core::ptr::from_ref(&says::ENTITIES).cast(),
             fake::f_entities::TABLE.minor,
+        ),
+        "soulshale.blocks" => (
+            core::ptr::from_ref(&kept::BLOCKS).cast(),
+            fake::f_blocks::TABLE.minor,
         ),
         "soulshale.trim" => (
             core::ptr::from_ref(&trims::TRIM).cast(),
@@ -594,6 +605,7 @@ unsafe extern "C" fn set_join_gate(
 }
 
 static HOSTING: Hosting = Hosting {
+    speak_for: says::speak_for,
     set_join_gate,
     add_child,
     remove_child,
@@ -673,7 +685,6 @@ pub static SCHEDULER: Scheduler = Scheduler {
     schedule,
     cancel,
     current,
-    thread_ctx: says::thread_ctx,
     ..fake::f_scheduler::TABLE
 };
 
