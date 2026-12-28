@@ -6,6 +6,8 @@ use core::ffi::c_void;
 use core::sync::atomic::{AtomicU8, Ordering};
 use std::sync::PoisonError;
 
+use soulshale_abi::data::pack_flag;
+use soulshale_abi::entities::prop;
 use soulshale_abi::events::event::{
     self, BEDROCK_FORM_RESPONSE, GAMEPLAY_ACTION, PLAYER_CONNECTION_CLOSE,
 };
@@ -750,10 +752,21 @@ pub fn own_names(spec: &CommandSpec) -> Result<(), Fail> {
     Ok(())
 }
 
+/// Whether an entity's property is what each plugin says for itself.
+pub fn said(prop: u32) -> bool {
+    [
+        prop::PUSHED_ON_SERVER,
+        prop::PUSHED_ON_CLIENT,
+        prop::VISIBLE_BY_DEFAULT,
+    ]
+    .contains(&prop)
+}
+
 /// Refuses a change of the data packs that names a pack by its path: the server would read any
-/// folder of the machine. Other flags mean nothing this layer knows.
+/// folder of the machine. The pack beside which another one goes has an id only. Other flags mean
+/// nothing this layer knows.
 pub fn pack_by_id(change: &PackChange) -> Result<(), Fail> {
-    if change.flags != 0 {
+    if change.flags & !(pack_flag::BEFORE | pack_flag::AFTER) != 0 {
         return Err(Fail::new(
             status::UNSUPPORTED,
             "a WebAssembly plugin names a data pack by its id, not by a path",

@@ -2958,6 +2958,19 @@ public final class Abi {
         public static final int UNKNOWN = 6;
     }
 
+    /** The constants {@code leave_reason::…}. */
+    public static final class LeaveReason {
+        private LeaveReason() {
+        }
+
+        /** {@code leave_reason::DISCONNECTED} */
+        public static final int DISCONNECTED = 0;
+        /** {@code leave_reason::KICKED} */
+        public static final int KICKED = 1;
+        /** {@code leave_reason::TIMED_OUT} */
+        public static final int TIMED_OUT = 2;
+    }
+
     /** The constants {@code level_event_flag::…}. */
     public static final class LevelEventFlag {
         private LevelEventFlag() {
@@ -3372,6 +3385,10 @@ public final class Abi {
 
         /** {@code pack_flag::PATH} */
         public static final int PATH = 1;
+        /** {@code pack_flag::BEFORE} */
+        public static final int BEFORE = 2;
+        /** {@code pack_flag::AFTER} */
+        public static final int AFTER = 4;
     }
 
     /** The constants {@code packet_direction::…}. */
@@ -4315,6 +4332,12 @@ public final class Abi {
         public static final int LEASH_HOLDER = 299;
         /** {@code prop::PUSHED_ON_CLIENT} */
         public static final int PUSHED_ON_CLIENT = 300;
+        /** {@code prop::PUSHED_ON_SERVER} */
+        public static final int PUSHED_ON_SERVER = 301;
+        /** {@code prop::PUSHED_ON_CLIENT_NOW} */
+        public static final int PUSHED_ON_CLIENT_NOW = 302;
+        /** {@code prop::PUSHED_ON_SERVER_NOW} */
+        public static final int PUSHED_ON_SERVER_NOW = 303;
     }
 
     /** The constants {@code protection_action::…}. */

@@ -501,7 +501,9 @@ fn later(load: &mut Load<Hostile>) -> Result<()> {
 
 /// Calls what needs a right of its own, and passes numbers and names no plugin has.
 fn newer(ctx: &Ctx<'_>) {
-    use soulshale_plugin::{PackChange, begin_check_packs, check_packs, reload_packs, trims};
+    use soulshale_plugin::{
+        PackChange, PackPlace, begin_check_packs, check_packs, reload_packs, trims,
+    };
     use soulshale_wasm_guest::bindings::soulshale as wit;
 
     let world = WorldHandle {
@@ -533,7 +535,7 @@ fn newer(ctx: &Ctx<'_>) {
     say("light", status(on.relight_chunks(&[(0, 0)])));
 
     let code = |r: Result<(), i32>| r.err().unwrap_or(0);
-    for flags in [1, 2, u32::MAX] {
+    for flags in [1, 3, u32::MAX] {
         let change = wit::data::api::PackChange {
             action: 1,
             flags,
@@ -548,7 +550,18 @@ fn newer(ctx: &Ctx<'_>) {
         say("check path", code(checked.map(drop).map_err(|e| e.code)));
         let reloaded = wit::data::api::reload_packs(&change);
         say("reload path", code(reloaded.map(drop).map_err(|e| e.code)));
+        let reloaded = wit::data::api::reload_packs_with_beside(&change, "file/b");
+        say("reload path", code(reloaded.map(drop).map_err(|e| e.code)));
     }
+    let after = PackChange::EnableAt("file/a", PackPlace::After("file/b"));
+    let before = PackChange::EnableAt("file/a", PackPlace::Before("/etc"));
+    say("reload beside", status(reload_packs(after)));
+    say(
+        "check beside",
+        status(begin_check_packs(before, |_, _| Ok(()))),
+    );
+    let path = PackChange::EnableFileAt("/etc".as_ref(), PackPlace::After("file/b"));
+    say("path beside", status(reload_packs(path)));
     say("waiting check", status(check_packs(PackChange::Reload)));
     let at = wit::worlds::api::WorldHandle {
         index: 0,
@@ -995,7 +1008,7 @@ impl Plugin for Hostile {
         Ok(Hostile { mode })
     }
 
-    fn enable(&mut self, _ctx: &Ctx<'_>) -> Result<()> {
+    fn enable(&mut self, ctx: &Ctx<'_>) -> Result<()> {
         report(&format!("enable {}", self.mode));
         match self.mode.as_str() {
             "loop" => {
@@ -1125,6 +1138,22 @@ impl Plugin for Hostile {
                 })?;
                 scheduler::every(Owner::Global, 0, 40, |_| {
                     report("seldom");
+                    Ok(())
+                })?;
+            }
+            "says" => {
+                let alex = Uuid::from_u128(7);
+                let own = move |ctx: &Ctx<'_>| {
+                    let alex = ctx.entity(alex);
+                    Ok::<_, Error>((alex.pushed_on_server()?, alex.pushed_on_client()?))
+                };
+                let before = own(ctx)?;
+                ctx.entity(alex).set_pushed_on_server(false)?;
+                ctx.entity(alex).set_pushed_on_client(false)?;
+                report(&format!("said {before:?} {:?}", own(ctx)?));
+                scheduler::run_on(Owner::Global, 0, move |ctx| {
+                    ctx.entity(alex).set_pushed_on_client(true)?;
+                    report(&format!("took back {:?}", own(ctx)?));
                     Ok(())
                 })?;
             }

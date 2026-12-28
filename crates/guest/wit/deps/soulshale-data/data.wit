@@ -9,6 +9,8 @@ package soulshale:data@2.15.0;
     /// - `pack_action::ENABLE = 1`
     /// - `pack_action::DISABLE = 2`
     /// - `pack_flag::PATH = 1`
+    /// - `pack_flag::BEFORE = 2`
+    /// - `pack_flag::AFTER = 4`
     /// - `pack_effect::FAILS_RELOAD = 1`
     /// - `pack_effect::FAILS_START = 2`
     /// - `pack_effect::LEFT_OUT = 4`
@@ -489,5 +491,19 @@ interface api {
     /// Refused at once, without a call of `done` or `drop`: as `check_packs`, but never
     /// `status::WRONG_OWNER`. `status::LIMIT` while a check runs, of whoever began it.
     begin-check-packs: func(change: pack-change, spec: pack-check-spec) -> result<_, error>;
+
+    /// `reload-packs` with fields the server added to `change` later:
+    ///
+    /// `change-beside`:
+    /// The id of the pack `pack_flag::BEFORE` and `pack_flag::AFTER` mean; empty
+    /// without them. It must be selected, or new in the folder.
+    reload-packs-with-beside: func(change: pack-change, change-beside: string) -> result<u64, error>;
+
+    /// `begin-check-packs` with fields the server added to `change` later:
+    ///
+    /// `change-beside`:
+    /// The id of the pack `pack_flag::BEFORE` and `pack_flag::AFTER` mean; empty
+    /// without them. It must be selected, or new in the folder.
+    begin-check-packs-with-beside: func(change: pack-change, spec: pack-check-spec, change-beside: string) -> result<_, error>;
 
 }
