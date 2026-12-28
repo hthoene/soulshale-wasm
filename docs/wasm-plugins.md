@@ -1074,6 +1074,11 @@ gives the pattern for them. The `hello` example answers `/hello` this way.
   `EXCLUSIVE_LIFECYCLE`. So `save_now` works there, also with `flush`: when the server stops, when the
   plugin is reloaded and when it is turned off. In layers up to 0.1.6 it answers
   `WRONG_OWNER` there: keep your own notes until `last_save` of the world is later than your work.
+- **Stored values:** a key without a namespace (`points`) gets the id of your plugin, everywhere. In
+  layers up to 0.1.6 the values and attribute modifiers of entities and block entities got the
+  layer's name in `enable` and `disable` (`wasm:points`): your tasks and events did not find them, and
+  plugins shared them. Now your plugin gets such a value under its own name when it first asks for it
+  in `enable` or `disable`. The old one stays where it is, for the other plugins that used it.
 - **Functions of other plugins:** restricted ones answer `DENIED` until the owner of the server
   allows them ([Offer and call functions](#offer-and-call-functions)).
 - **Fields a later server added to a record** are not in the records of the Go, C# and Java

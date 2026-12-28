@@ -1,9 +1,11 @@
 //! The native host as the layer sees it: the root table, logging, the last error, and reading
-//! strings and bytes through the C ABI.
+//! strings, bytes and lists through the C ABI.
 
 use core::ffi::c_void;
 
-use soulshale_abi::{ByteSink, Bytes, HostRoot, PluginId, Status, Str, StrBuf, log_level, status};
+use soulshale_abi::{
+    ByteSink, Bytes, HostRoot, ListSink, PluginId, Status, Str, StrBuf, log_level, status,
+};
 
 /// Logs under the plugin `plugin` (the layer or a guest's child id).
 pub fn log(root: &HostRoot, plugin: PluginId, level: u32, message: &str) {
@@ -94,6 +96,31 @@ pub fn read_bytes(call: impl FnOnce(*const ByteSink) -> Status) -> Result<Vec<u8
         Ok(out)
     } else {
         Err(code)
+    }
+}
+
+unsafe extern "C" fn visit<N, F: FnMut(&N)>(state: *mut c_void, item: *const N) {
+    // SAFETY: `state` is the closure of `read_list`, alive during the call; so is the element.
+    if let (Some(f), Some(item)) = (unsafe { state.cast::<F>().as_mut() }, unsafe {
+        item.as_ref()
+    }) {
+        f(item);
+    }
+}
+
+/// Calls `f` with every element of a function that writes them into a [`ListSink`].
+pub fn read_list<N, F: FnMut(&N)>(
+    call: impl FnOnce(*const ListSink<N>) -> Status,
+    mut f: F,
+) -> Result<(), Status> {
+    let sink = ListSink {
+        size: soulshale_abi::size_of::<ListSink<N>>(),
+        state: core::ptr::from_mut(&mut f).cast(),
+        push: visit::<N, F>,
+    };
+    match call(&raw const sink) {
+        status::OK => Ok(()),
+        s => Err(s),
     }
 }
 
