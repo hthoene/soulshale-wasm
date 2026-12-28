@@ -30,6 +30,7 @@ const MAX_PARAMS: usize = 2;
 /// record: what they say comes from the server alone.
 const READ_ONLY: &[(&str, &str)] = &[
     ("ConnectionCloseEvent", "joined"),
+    ("PlayerJoinEvent", "reason"),
     ("ServerCommandEvent", "typed"),
 ];
 
@@ -293,7 +294,6 @@ pub fn of_input<'a>(model: &'a Model, f: &'a Function) -> Vec<LaterInput<'a>> {
     let fits = param.kind == ParamKind::Value
         && param.pointer
         && record.sized
-        && !f.registers
         && fields
             .iter()
             .all(|f| f.ty == Ty::Str || f.ty.is_plain(model))

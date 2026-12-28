@@ -253,6 +253,9 @@ package soulshale.wit;
  * - `prop::OWNER = 298`
  * - `prop::LEASH_HOLDER = 299`
  * - `prop::PUSHED_ON_CLIENT = 300`
+ * - `prop::PUSHED_ON_SERVER = 301`
+ * - `prop::PUSHED_ON_CLIENT_NOW = 302`
+ * - `prop::PUSHED_ON_SERVER_NOW = 303`
  * - `xp_orb_reason::UNKNOWN = 0`
  * - `xp_orb_reason::PLAYER_DEATH = 1`
  * - `xp_orb_reason::ENTITY_DEATH = 2`

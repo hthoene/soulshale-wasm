@@ -60,6 +60,7 @@ pub mod fake {
 pub mod calls;
 pub mod lookups;
 pub mod recent;
+pub mod says;
 pub mod switches;
 pub mod trims;
 
@@ -168,6 +169,13 @@ pub struct Host {
     pub jobs: Vec<trims::Job>,
     /// The data pack checks that wait; none when the host takes none.
     pub checks: Option<Vec<trims::Check>>,
+    /// The changes of the data packs plugins asked for: the action, the flags, the pack and the
+    /// one beside it.
+    pub packs: Vec<(u32, u32, String, String)>,
+    /// The plugin whose task runs; the layer's own calls have none.
+    pub running: Option<PluginId>,
+    /// Who says that the player Alex is not pushed, and with which property.
+    pub unpushed: Vec<(PluginId, u32)>,
     /// The profile lookups that wait for Mojang.
     pub lookups: Vec<lookups::Lookup>,
 }
@@ -325,6 +333,10 @@ unsafe extern "C" fn root_interface(
         "soulshale.data" => (
             core::ptr::from_ref(&trims::DATA).cast(),
             fake::f_data::TABLE.minor,
+        ),
+        "soulshale.entities" => (
+            core::ptr::from_ref(&says::ENTITIES).cast(),
+            fake::f_entities::TABLE.minor,
         ),
         "soulshale.trim" => (
             core::ptr::from_ref(&trims::TRIM).cast(),
@@ -518,6 +530,7 @@ unsafe extern "C" fn remove_child(_plugin: PluginId, child: PluginId) -> Status 
             .copied()
             .collect();
         h.subs.retain(|s| s.plugin != child);
+        h.unpushed.retain(|(p, _)| *p != child);
         (tasks, subs)
     };
     let gate = {
@@ -660,6 +673,7 @@ pub static SCHEDULER: Scheduler = Scheduler {
     schedule,
     cancel,
     current,
+    thread_ctx: says::thread_ctx,
     ..fake::f_scheduler::TABLE
 };
 
@@ -692,8 +706,10 @@ pub fn run_tasks(ctx: Ctx) -> usize {
         if !still {
             continue;
         }
+        host().running = Some(t.plugin);
         // SAFETY: the task's own function and data.
         let _ = unsafe { (t.spec.run)(t.spec.user, ctx) };
+        host().running = None;
         if t.spec.period_ticks == 0 {
             let removed = {
                 let mut h = host();
@@ -1143,6 +1159,7 @@ pub fn join(ctx: Ctx) {
         },
         message: Str::new(""),
         message_out: core::ptr::null(),
+        reason: 0,
     };
     for s in subs {
         // SAFETY: the handler's own function and data; the record lives for the call.
