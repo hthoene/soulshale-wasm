@@ -5,7 +5,7 @@ members = ["crates/gen", "crates/guest", "crates/host", "crates/manifest", "crat
 default-members = ["crates/gen", "crates/host", "crates/manifest", "crates/pack", "examples/hello"]
 
 [workspace.package]
-version = "0.1.5"
+version = "0.1.6"
 edition = "2024"
 rust-version = "1.88"
 license = "Apache-2.0"
@@ -16,16 +16,16 @@ homepage = "https://soulshale.org"
 # Pinned by commit; a newer ABI: set rev to that commit of dev and run the generator. The version is
 # the one soulshale-abi has at that commit (Cargo refuses any other). Only the packages on crates.io
 # use it, where one exact ABI joins the guest adapter and the SDK; the release sets it to its own.
-soulshale-abi = { version = "=0.1.0-beta.40", git = "https://github.com/hthoene/soulshale", rev = "069850a001aafa2fc51bbcae806bed18daad33e8" }
-soulshale-plugin = { git = "https://github.com/hthoene/soulshale", rev = "069850a001aafa2fc51bbcae806bed18daad33e8" }
-soulshale-conformance = { git = "https://github.com/hthoene/soulshale", rev = "069850a001aafa2fc51bbcae806bed18daad33e8" }
-soulshale-plugin-host = { git = "https://github.com/hthoene/soulshale", rev = "069850a001aafa2fc51bbcae806bed18daad33e8" }
-soulshale-handover = { git = "https://github.com/hthoene/soulshale", rev = "069850a001aafa2fc51bbcae806bed18daad33e8" }
-soulshale-nbt = { git = "https://github.com/hthoene/soulshale", rev = "069850a001aafa2fc51bbcae806bed18daad33e8" }
+soulshale-abi = { version = "=0.1.0-beta.40", git = "https://github.com/hthoene/soulshale", rev = "a86ad2364711568e5ddfdd0307b5c2deb906c35f" }
+soulshale-plugin = { git = "https://github.com/hthoene/soulshale", rev = "a86ad2364711568e5ddfdd0307b5c2deb906c35f" }
+soulshale-conformance = { git = "https://github.com/hthoene/soulshale", rev = "a86ad2364711568e5ddfdd0307b5c2deb906c35f" }
+soulshale-plugin-host = { git = "https://github.com/hthoene/soulshale", rev = "a86ad2364711568e5ddfdd0307b5c2deb906c35f" }
+soulshale-handover = { git = "https://github.com/hthoene/soulshale", rev = "a86ad2364711568e5ddfdd0307b5c2deb906c35f" }
+soulshale-nbt = { git = "https://github.com/hthoene/soulshale", rev = "a86ad2364711568e5ddfdd0307b5c2deb906c35f" }
 soulshale-wasm-guest = { path = "crates/guest" }
 soulshale-wasm-manifest = { path = "crates/manifest" }
 # The version of the workspace: the guest adapter on crates.io needs its own generator.
-soulshale-wasm-gen = { version = "=0.1.5", path = "crates/gen" }
+soulshale-wasm-gen = { version = "=0.1.6", path = "crates/gen" }
 wasmtime = { version = "=51.0.2", default-features = false, features = ["cranelift", "component-model", "gc", "gc-copying", "pulley", "parallel-compilation", "runtime", "std", "cache"] }
 wasmtime-wasi = { version = "=51.0.2", default-features = false }
 wit-bindgen = { version = "=0.57.1", default-features = false, features = ["macros"] }

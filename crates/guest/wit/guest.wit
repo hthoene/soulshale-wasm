@@ -2541,7 +2541,7 @@ world plugin {
     import soulshale:server/api@2.21.0;
     import soulshale:entities/api@2.39.0;
     import soulshale:ai/api@2.3.0;
-    import soulshale:worlds/api@2.37.0;
+    import soulshale:worlds/api@2.38.0;
     import soulshale:blocks/api@2.20.0;
     import soulshale:chunks/api@2.19.0;
     import soulshale:items/api@2.3.0;

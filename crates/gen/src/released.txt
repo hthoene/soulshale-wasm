@@ -2094,3 +2094,4 @@ func soulshale:guest/later-fields/set-entity-damage-event-origin func(value: u32
 func soulshale:guest/later-fields/entity-dying-event-origin func() -> result<u32, error>
 func soulshale:guest/later-fields/set-entity-dying-event-origin func(value: u32) -> result<_, error>
 func soulshale:players/api/set-advancements func(player: uuid, progress: string) -> result<_, error>
+func soulshale:worlds/api/set-spawn-silently func(world: world-handle, to: location-record) -> result<_, error>

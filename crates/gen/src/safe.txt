@@ -181,6 +181,6 @@ soulshale.worlds: generators last_save
 later: WorldCreate.spawn_pitch
 # Computes light the server computes anyway, for at most 1,024 chunks at a time.
 soulshale.chunks: relight
-soulshale.worlds: snapshot_progress states_at
+soulshale.worlds: set_spawn_silently snapshot_progress states_at
 # Text around a chat line, which a plugin can already replace.
 events: PlayerTextEvent.pieces_out
