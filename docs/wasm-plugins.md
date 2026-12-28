@@ -1047,8 +1047,9 @@ gives the pattern for them. The `hello` example answers `/hello` this way.
   back (`trims::remove_chosen` and `trims::restore` in Rust, `soulshale.trim` 1.3). They return at once
   and tell you the end later, so they work everywhere. `places`, `remove`, `remove_chosen`, `restore`
   and `backup` wait for the world, which only a thread of the plugin's own may do: they answer
-  `WRONG_OWNER` and change nothing. Never write a removed chunk back yourself and restore it too: its
-  chests would be there twice.
+  `WRONG_OWNER` and change nothing. Soulshale 0.1.0-beta.40 and older do not refuse them, and the
+  server can hang, so do not call them there. Never write a removed chunk back yourself and restore
+  it too: its chests would be there twice.
 - **Data packs:** `begin_check_packs` and `reload_packs` need `data.packs`. A plugin names a pack by its
   id (`file/my-pack`); a path (`PackChange::EnableFile`) answers `UNSUPPORTED`. A check returns at once
   and tells the plugin the problems later, so it works everywhere and neither the plugin nor the server
@@ -1064,7 +1065,7 @@ gives the pattern for them. The `hello` example answers `/hello` this way.
   or wait at once, the next one gets `LIMIT`.
 - **`enable` and `disable`** hold every world, as those of a native plugin with
   `EXCLUSIVE_LIFECYCLE`. So `save_now` works there, also with `flush`: when the server stops, when the
-  plugin is reloaded and when it is turned off. In layers up to 0.1.5 it answers
+  plugin is reloaded and when it is turned off. In layers up to 0.1.6 it answers
   `WRONG_OWNER` there: keep your own notes until `last_save` of the world is later than your work.
 - **Functions of other plugins:** restricted ones answer `DENIED` until the owner of the server
   allows them ([Offer and call functions](#offer-and-call-functions)).
