@@ -141,7 +141,8 @@ later: BlockChangeEvent.source BlockDropEvent.add BlockDropEvent.entities ClickE
 later: CompostEvent.levels CraftEvent.action CraftPrepareEvent.flags DensityInstance.key
 later: EntityDamageEvent.has_source EntityDamageEvent.source EntityDamageEvent.source_state
 later: EntityDamageEvent.direct_kind EntityDamageEvent.origin EntityDyingEvent.origin PlayerDeathEvent.origin
-later: IgniteEvent.has_source IgniteEvent.source ItemMoveEvent.pushed SculkBloomEvent.start
+later: IgniteEvent.has_source IgniteEvent.source ItemMoveEvent.pushed PackChange.beside PlayerJoinEvent.reason
+later: SculkBloomEvent.start
 later: DragEvent.rest DragEvent.results EnchantEvent.button EntityDamageEvent.last_hurt GenWorld.uid
 later: InteractEvent.refused LoginEvent.handshake_host PhysicsBatchEvent.changed PhysicsBatchEvent.fired
 later: PickupEvent.animation PlayerDeathEvent.drops PlayerDeathEvent.experience

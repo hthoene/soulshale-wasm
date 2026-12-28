@@ -13,7 +13,7 @@ package soulshale.wit;
  * concurrent plugin, `task_flag::CONCURRENT` in a
  * serialized one). Anywhere else they answer `status::WRONG_OWNER` at once, and always to a
  * plugin that another one hosts (WebAssembly): the world's tick may wait for the plugin's
- * lock while they wait for the world. Servers up to 0.1.0-beta.41 could hang there.
+ * lock while they wait for the world. Servers up to 0.1.0-beta.40 could hang there.
  * `Trim::begin_remove_chosen` and `Trim::begin_restore` do the same work without a wait,
  * from everywhere.
  *

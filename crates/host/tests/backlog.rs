@@ -71,6 +71,7 @@ fn comes_or_goes(kind: u32, id: &str, ctx: Ctx, name: &str) {
         },
         message: Str::new(""),
         message_out: &raw const out,
+        reason: 0,
     };
     fire_to(child(id).unwrap().id, ctx, &mut e);
     // SAFETY: still text.

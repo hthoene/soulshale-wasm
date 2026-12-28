@@ -10,6 +10,8 @@ package soulshale.wit;
  * - `pack_action::ENABLE = 1`
  * - `pack_action::DISABLE = 2`
  * - `pack_flag::PATH = 1`
+ * - `pack_flag::BEFORE = 2`
+ * - `pack_flag::AFTER = 4`
  * - `pack_effect::FAILS_RELOAD = 1`
  * - `pack_effect::FAILS_START = 2`
  * - `pack_effect::LEFT_OUT = 4`
@@ -1786,6 +1788,74 @@ public final class DataApi {
                 String t8 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t7).getInt(), org.teavm.interop.Address.fromInt(t7 + 4).getInt());
                 soulshale.wit.CoreTypes.Error t9 = new soulshale.wit.CoreTypes.Error(t6, t8);
                 throw new soulshale.SoulshaleException(t9.code, t9.message);
+            }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.15.0", name = "reload-packs-with-beside")
+    private static native void reloadPacksWithBeside$(int p0, int p1, int p2, int p3, int p4, int p5, int p6);
+
+    /**
+     * `reload-packs` with fields the server added to `change` later:
+     *
+     * `change-beside`:
+     * The id of the pack `pack_flag::BEFORE` and `pack_flag::AFTER` mean; empty
+     * without them. It must be selected, or new in the folder.
+     */
+    public static long reloadPacksWithBeside(soulshale.wit.DataApi.PackChange change, String changeBeside) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.string(change.pack);
+            int t2 = soulshale.internal.Canon.length;
+            int t3 = soulshale.internal.Canon.string(changeBeside);
+            int t4 = soulshale.internal.Canon.length;
+            int t5 = soulshale.internal.Canon.alloc(24, 8);
+            reloadPacksWithBeside$(change.action, change.flags, t1, t2, t3, t4, t5);
+            if (org.teavm.interop.Address.fromInt(t5).getByte() != 0) {
+                int t6 = t5 + 8;
+                int t7 = t6 + 0;
+                int t8 = org.teavm.interop.Address.fromInt(t7).getInt();
+                int t9 = t6 + 4;
+                String t10 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t9).getInt(), org.teavm.interop.Address.fromInt(t9 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t11 = new soulshale.wit.CoreTypes.Error(t8, t10);
+                throw new soulshale.SoulshaleException(t11.code, t11.message);
+            }
+            int t12 = t5 + 8;
+            return org.teavm.interop.Address.fromInt(t12).getLong();
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:data/api@2.15.0", name = "begin-check-packs-with-beside")
+    private static native void beginCheckPacksWithBeside$(int p0, int p1, int p2, int p3, int p4, int p5, long p6, int p7, int p8, int p9);
+
+    /**
+     * `begin-check-packs` with fields the server added to `change` later:
+     *
+     * `change-beside`:
+     * The id of the pack `pack_flag::BEFORE` and `pack_flag::AFTER` mean; empty
+     * without them. It must be selected, or new in the folder.
+     */
+    public static void beginCheckPacksWithBeside(soulshale.wit.DataApi.PackChange change, soulshale.wit.DataApi.PackCheckSpec spec, String changeBeside) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.string(change.pack);
+            int t2 = soulshale.internal.Canon.length;
+            int t3 = soulshale.internal.Canon.string(changeBeside);
+            int t4 = soulshale.internal.Canon.length;
+            int t5 = soulshale.internal.Canon.alloc(16, 4);
+            beginCheckPacksWithBeside$(change.action, change.flags, t1, t2, spec.done, spec.drop, spec.user, t3, t4, t5);
+            if (org.teavm.interop.Address.fromInt(t5).getByte() != 0) {
+                int t6 = t5 + 4;
+                int t7 = t6 + 0;
+                int t8 = org.teavm.interop.Address.fromInt(t7).getInt();
+                int t9 = t6 + 4;
+                String t10 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t9).getInt(), org.teavm.interop.Address.fromInt(t9 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t11 = new soulshale.wit.CoreTypes.Error(t8, t10);
+                throw new soulshale.SoulshaleException(t11.code, t11.message);
             }
         } finally {
             soulshale.internal.Canon.release(m);

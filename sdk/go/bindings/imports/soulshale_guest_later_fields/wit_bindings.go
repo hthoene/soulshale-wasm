@@ -8,7 +8,7 @@
 //     soulshale:backups@2.1.0
 //     soulshale:bedrock@2.0.0
 //     soulshale:data@2.15.0
-//     soulshale:events@2.107.0
+//     soulshale:events@2.108.0
 //     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.19.0
@@ -55,6 +55,32 @@ type Error = soulshale_core_types.Error
 type LocationRecord = soulshale_core_types.LocationRecord
 type Uuid = soulshale_core_types.Uuid
 type Vec3 = soulshale_core_types.Vec3
+
+//go:wasmimport soulshale:guest/later-fields player-join-event-reason
+func wasm_import_player_join_event_reason(arg0 uintptr)
+
+func PlayerJoinEventReason() witTypes.Result[uint32, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	wasm_import_player_join_event_reason(returnArea)
+	var result witTypes.Result[uint32, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+
+		result = witTypes.Ok[uint32, soulshale_core_types.Error](uint32(*(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4))))
+	case 1:
+		value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result = witTypes.Err[uint32, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value})
+	default:
+		panic("unreachable")
+	}
+	result0 := result
+	return result0
+
+}
 
 //go:wasmimport soulshale:guest/later-fields login-event-handshake-host
 func wasm_import_login_event_handshake_host(arg0 uintptr)

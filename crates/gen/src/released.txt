@@ -2095,3 +2095,6 @@ func soulshale:guest/later-fields/entity-dying-event-origin func() -> result<u32
 func soulshale:guest/later-fields/set-entity-dying-event-origin func(value: u32) -> result<_, error>
 func soulshale:players/api/set-advancements func(player: uuid, progress: string) -> result<_, error>
 func soulshale:worlds/api/set-spawn-silently func(world: world-handle, to: location-record) -> result<_, error>
+func soulshale:data/api/reload-packs-with-beside func(change: pack-change, change-beside: string) -> result<u64, error>
+func soulshale:data/api/begin-check-packs-with-beside func(change: pack-change, spec: pack-check-spec, change-beside: string) -> result<_, error>
+func soulshale:guest/later-fields/player-join-event-reason func() -> result<u32, error>

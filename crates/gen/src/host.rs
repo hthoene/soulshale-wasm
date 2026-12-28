@@ -24,6 +24,20 @@ const OVERRIDES: &[(&str, &str, &str)] = &[(
     "Ok(\"/data\".to_owned())",
 )];
 
+/// The calls the server takes as what the calling plugin itself says, and when: `(interface,
+/// function, condition)`. In a callback of the layer they go out in the guest's name.
+const SAID: &[(&str, &str, &str)] = &[
+    ("soulshale.entities", "get", "guard::said(w_prop)"),
+    ("soulshale.entities", "set", "guard::said(w_prop)"),
+    (
+        "soulshale.entities",
+        "get_many",
+        "w_props.iter().any(|p| guard::said(*p))",
+    ),
+    ("soulshale.players", "set_entity_hidden", "true"),
+    ("soulshale.players", "clear_entity_hidden", "true"),
+];
+
 /// The callback that runs a function other plugins call.
 const FUNCTION: &str = "FunctionFn";
 
@@ -1045,10 +1059,13 @@ fn call(
         None => "",
     };
     let _ = writeln!(out, "                {before}");
-    let first = if f.takes_ctx {
-        "cx.ctx()?"
-    } else {
-        "cx.plugin()"
+    let said = SAID
+        .iter()
+        .find(|(n, name, _)| *n == i.name && *name == f.name);
+    let first = match said {
+        Some((_, _, when)) => format!("if {when} {{ cx.own_ctx()? }} else {{ cx.ctx()? }}"),
+        None if f.takes_ctx => "cx.ctx()?".to_owned(),
+        None => "cx.plugin()".to_owned(),
     };
     let _ = writeln!(out, "                let first = {first};");
     let mut args = vec!["first".to_owned()];

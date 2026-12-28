@@ -22,6 +22,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, PoisonError, RwLock, Weak};
 use std::time::{Duration, Instant};
 
+use soulshale_abi::entities::Entities;
 use soulshale_abi::events::Events;
 use soulshale_abi::hosting::{ChildPlugin, ChildRights, Hosting, child_flag, child_state};
 use soulshale_abi::scheduler::{Scheduler, TaskFn, TaskSpec};
@@ -149,6 +150,9 @@ pub struct Layer {
     /// The server takes a child's wish for values per world; not before `soulshale.hosting` 1.7.
     asks_for_values: bool,
     scheduler: &'static Scheduler,
+    /// `soulshale.scheduler` with the contexts of threads; none on a server that refuses calls through
+    /// one in a callback of the layer (before `soulshale.entities` 1.39).
+    threads: Option<&'static Scheduler>,
     /// `plugins/wasm/`.
     pub dir: PathBuf,
     /// The domains guest calls run under.
@@ -244,6 +248,15 @@ impl Layer {
         }
         // SAFETY: written by the host on OK.
         Some(unsafe { out.assume_init() })
+    }
+
+    /// The context of this thread for calls of `plugin`; none on a server without them.
+    pub(crate) fn thread_ctx(&self, plugin: PluginId) -> Option<Result<Ctx, Status>> {
+        let threads = self.threads?;
+        let mut out: Ctx = core::ptr::null_mut();
+        // SAFETY: the host's table; the place lives during the call.
+        let s = unsafe { (threads.thread_ctx)(plugin, &raw mut out) };
+        Some(if s == status::OK { Ok(out) } else { Err(s) })
     }
 
     /// Changes a child's state.
@@ -1114,7 +1127,8 @@ unsafe extern "C" fn run_actions(_user: *mut core::ffi::c_void, ctx: Ctx) -> Sta
         std::mem::take(&mut *layer.actions.lock().unwrap_or_else(PoisonError::into_inner));
     let mut actions = actions.into_iter();
     while let Some(action) = actions.next() {
-        if std::panic::catch_unwind(AssertUnwindSafe(|| layer.run_action(action, ctx))).is_err() {
+        let run = || rt::as_layer(ctx, || layer.run_action(action, ctx));
+        if std::panic::catch_unwind(AssertUnwindSafe(run)).is_err() {
             native::error("the layer panicked while it reloaded or removed a plugin");
         }
         // One that waits for a background task keeps its place: turning a plugin off and on again
@@ -1284,6 +1298,11 @@ fn init(root: &'static HostRoot, plugin: PluginId) -> Result<&'static Layer, Str
         unsafe { native::interface::<Scheduler>(root, plugin, "soulshale.scheduler", 0) }
             .ok_or("the server lacks soulshale.scheduler")?;
     // SAFETY: as above.
+    let speaks = unsafe { native::interface::<Entities>(root, plugin, Entities::NAME, 39) };
+    // SAFETY: as above.
+    let threads = unsafe { native::interface::<Scheduler>(root, plugin, "soulshale.scheduler", 2) }
+        .filter(|_| speaks.is_some());
+    // SAFETY: as above.
     let tables = unsafe { glue::Tables::fetch(root, plugin) };
     let lifecycle = tables
         .lifecycle
@@ -1306,6 +1325,7 @@ fn init(root: &'static HostRoot, plugin: PluginId) -> Result<&'static Layer, Str
         asks_for_values: values.is_some(),
         gates,
         scheduler,
+        threads,
         dir,
         domains: Domains::default(),
         guests: RwLock::new(Vec::new()),
@@ -1337,7 +1357,7 @@ unsafe extern "C" fn plugin_enable(ctx: Ctx) -> Status {
             .unwrap_or_else(PoisonError::into_inner)
             .clone();
         for g in guests.iter().filter(|g| g.status() == GuestStatus::Loading) {
-            if let Err(e) = layer.enable_guest(g, ctx) {
+            if let Err(e) = rt::as_layer(ctx, || layer.enable_guest(g, ctx)) {
                 native::error(&format!("{}: not started: {e}", g.id));
                 layer.stop(g, ctx, false);
                 layer.remove(g);
@@ -1356,7 +1376,7 @@ unsafe extern "C" fn plugin_disable(ctx: Ctx) -> Status {
         let guests =
             std::mem::take(&mut *layer.guests.write().unwrap_or_else(PoisonError::into_inner));
         for g in guests.iter().rev() {
-            layer.stop(g, ctx, false);
+            rt::as_layer(ctx, || layer.stop(g, ctx, false));
         }
         status::OK
     })

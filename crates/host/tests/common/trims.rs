@@ -7,9 +7,11 @@ use soulshale_abi::data::{
     Data, PackChange, PackCheckDone, PackCheckDoneFn, PackCheckSpec, PackProblem,
 };
 use soulshale_abi::trim::{Trim, TrimDone, TrimDoneFn, TrimJobSpec};
-use soulshale_abi::{Bytes, Ctx, DropFn, Items, PluginId, Status, Str, WorldHandle, status};
+use soulshale_abi::{
+    Bytes, Ctx, DropFn, Items, OutParam, PluginId, Status, Str, WorldHandle, status,
+};
 
-use super::{fake, host};
+use super::{fake, host, text};
 
 /// The world whose jobs the host takes; it knows no other.
 pub const WORLD: u32 = 5;
@@ -89,11 +91,32 @@ pub struct Check {
     user: usize,
 }
 
+/// Notes a change of the data packs.
+fn note(change: *const PackChange) {
+    // SAFETY: the caller's record.
+    let change = unsafe { &*change };
+    let (pack, beside) = (text(change.pack), text(change.beside));
+    host()
+        .packs
+        .push((change.action, change.flags, pack, beside));
+}
+
+unsafe extern "C" fn reload_packs(
+    plugin: PluginId,
+    change: *const PackChange,
+    out: OutParam<u64>,
+) -> Status {
+    note(change);
+    // SAFETY: the caller's arguments.
+    unsafe { fake::f_data::reload_packs(plugin, change, out) }
+}
+
 unsafe extern "C" fn begin_check_packs(
     plugin: PluginId,
     change: *const PackChange,
     spec: *const PackCheckSpec,
 ) -> Status {
+    note(change);
     let mut host = host();
     let Some(checks) = host.checks.as_mut() else {
         drop(host);
@@ -112,6 +135,7 @@ unsafe extern "C" fn begin_check_packs(
 
 pub static DATA: Data = Data {
     begin_check_packs,
+    reload_packs,
     ..fake::f_data::TABLE
 };
 

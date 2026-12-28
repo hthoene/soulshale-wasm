@@ -1055,7 +1055,14 @@ gives the pattern for them. The `hello` example answers `/hello` this way.
   and tells the plugin the problems later, so it works everywhere and neither the plugin nor the server
   waits for it. It needs a server with `soulshale.data` 1.15. One check runs at a time, a second one
   gets `LIMIT`. `check_packs`, which waits, answers `UNSUPPORTED`. `reload_packs` answers `LIMIT` while
-  4 reloads have not ended.
+  4 reloads have not ended. `PackChange::EnableAt` turns a pack on right before or after another one, named by
+  its id too (`BEFORE`, `AFTER` and `beside` in `soulshale.data` 1.15; without the Rust or C SDK through
+  `reload-packs-with-beside` and `begin-check-packs-with-beside`).
+- **Pushing players:** `PUSHED_ON_SERVER` and `PUSHED_ON_CLIENT` (`set_pushed_on_server` and
+  `set_pushed_on_client` in Rust, `soulshale.entities` 1.39) are each plugin's own say, as for a native
+  plugin: 1 takes back only the plugin's own 0, and the say ends when the plugin is turned off, reloaded or
+  crashes. It stays while the plugin is paused with `/wasm disable`, and after a crash of a plugin with
+  `cancel-on-crash` until that one starts again.
 - **Profiles and skins:** look them up with `begin_lookup_profile` (`OfflinePlayer::begin_lookup` and
   `begin_profile` in Rust). It returns at once, works everywhere and gives the profile to the plugin
   later. `lookup_profile` waits for Mojang, for up to 10 seconds, and the plugin is busy meanwhile: when
