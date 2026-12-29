@@ -7,7 +7,7 @@ global using CoreHost = global::PluginWorld.wit.Imports.soulshale.core.v2_3_0.IH
 global using LifecycleApi = global::PluginWorld.wit.Imports.soulshale.lifecycle.v2_3_0.IApiImports;
 global using DataApi = global::PluginWorld.wit.Imports.soulshale.data.v2_15_0.IApiImports;
 global using EventsApi = global::PluginWorld.wit.Imports.soulshale.events.v2_108_0.IApiImports;
-global using CommandsApi = global::PluginWorld.wit.Imports.soulshale.commands.v2_20_0.IApiImports;
+global using CommandsApi = global::PluginWorld.wit.Imports.soulshale.commands.v2_21_0.IApiImports;
 global using PlayersApi = global::PluginWorld.wit.Imports.soulshale.players.v2_38_0.IApiImports;
 global using ScoreboardApi = global::PluginWorld.wit.Imports.soulshale.scoreboard.v2_1_0.IApiImports;
 global using BossbarsApi = global::PluginWorld.wit.Imports.soulshale.bossbars.v2_1_0.IApiImports;
@@ -88,8 +88,8 @@ namespace PluginWorld.wit.Exports.soulshale.guest
     public static void ClickCallbackFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.core.v2_3_0.ITypesImports.Uuid p0, string p1) =>
         ((global::System.Action<global::PluginWorld.wit.Imports.soulshale.core.v2_3_0.ITypesImports.Uuid, string>)global::Soulshale.Callbacks.Get(callback))(p0, p1);
     /// <summary><c>command-fn</c></summary>
-    public static int CommandFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.commands.v2_20_0.IApiImports.CommandInvocation p0, int p1) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.commands.v2_20_0.IApiImports.CommandInvocation, int, int>)global::Soulshale.Callbacks.Get(callback))(p0, p1);
+    public static int CommandFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.commands.v2_21_0.IApiImports.CommandInvocation p0, int p1) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.commands.v2_21_0.IApiImports.CommandInvocation, int, int>)global::Soulshale.Callbacks.Get(callback))(p0, p1);
     /// <summary><c>context-goal-check-fn</c></summary>
     public static bool ContextGoalCheckFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.ai.v2_3_0.IApiImports.GoalMob p0) =>
         ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.ai.v2_3_0.IApiImports.GoalMob, bool>)global::Soulshale.Callbacks.Get(callback))(p0);
@@ -196,8 +196,8 @@ namespace PluginWorld.wit.Exports.soulshale.guest
     public static void ReplyFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.interop.v2_2_0.IApiImports.CallReply p0) =>
         ((global::System.Action<global::PluginWorld.wit.Imports.soulshale.interop.v2_2_0.IApiImports.CallReply>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>suggest-fn</c></summary>
-    public static (uint, global::System.Collections.Generic.List<string>) SuggestFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.commands.v2_20_0.IApiImports.SuggestRequest p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.commands.v2_20_0.IApiImports.SuggestRequest, (uint, global::System.Collections.Generic.List<string>)>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static (uint, global::System.Collections.Generic.List<string>) SuggestFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.commands.v2_21_0.IApiImports.SuggestRequest p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.commands.v2_21_0.IApiImports.SuggestRequest, (uint, global::System.Collections.Generic.List<string>)>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>task-fn</c></summary>
     public static void TaskFn(uint callback, ulong user) =>
         ((global::System.Action)global::Soulshale.Callbacks.Get(callback))();
@@ -3537,6 +3537,8 @@ namespace Soulshale.Abi
         public const uint Kicked = 1;
         /// <summary><c>leave_reason::TIMED_OUT</c></summary>
         public const uint TimedOut = 2;
+        /// <summary><c>leave_reason::ERRONEOUS_STATE</c></summary>
+        public const uint ErroneousState = 3;
     }
 
     /// <summary>The constants <c>level_event_flag::…</c> of the plugin ABI.</summary>
@@ -4271,6 +4273,13 @@ namespace Soulshale.Abi
         public const uint Done = 1;
         /// <summary><c>program_output::CLOSED</c></summary>
         public const uint Closed = 2;
+    }
+
+    /// <summary>The constants <c>program_sender_flag::…</c> of the plugin ABI.</summary>
+    public static class ProgramSenderFlag
+    {
+        /// <summary><c>program_sender_flag::QUIET</c></summary>
+        public const uint Quiet = 1;
     }
 
     /// <summary>The constants <c>prop::…</c> of the plugin ABI.</summary>
