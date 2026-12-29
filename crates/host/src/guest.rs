@@ -412,6 +412,8 @@ pub enum Phase {
     Global,
     /// On another thread.
     Background,
+    /// After the last save of a stop, for at most so many milliseconds ([`crate::last_save`]).
+    LastSave(u64),
 }
 
 impl Phase {
@@ -437,6 +439,7 @@ impl Phase {
             Phase::World | Phase::Global => 10_000,
             Phase::Background => 30_000,
             Phase::Lifecycle => 60_000,
+            Phase::LastSave(ms) => ms,
         }
     }
 }
@@ -827,6 +830,11 @@ impl Guest {
         Ok(info)
     }
 
+    /// The server forgot its child: what it logs from now on goes under the layer's name.
+    pub fn end_child(&self) {
+        self.child.store(0, Ordering::Release);
+    }
+
     /// Gives the guest its child id (after `create`).
     pub fn set_child(&self, child: PluginId) {
         self.child.store(child, Ordering::Release);
@@ -1134,6 +1142,7 @@ impl Guest {
             Phase::World => self.limits.tick,
             Phase::Global => self.limits.global,
             Phase::Lifecycle | Phase::Background => self.limits.lifecycle,
+            Phase::LastSave(ms) => (ms, ms),
         };
         let now = crate::engine::epoch();
         let soft = soft.max(1) / crate::engine::EPOCH_MS;
@@ -1355,10 +1364,26 @@ impl Guest {
         self.drop_backlog();
         let slots =
             std::mem::take(&mut *self.slots.write().unwrap_or_else(PoisonError::into_inner));
+        self.release_all(&slots, ctx);
+    }
+
+    /// [`Guest::drop_instances`] for a guest that hears of the last save: its instances stay until
+    /// then.
+    pub fn rest(&self, ctx: Ctx) {
+        self.end_freed();
+        self.drop_backlog();
+        let slots = self.slots.read().unwrap_or_else(PoisonError::into_inner);
+        let slots: Vec<_> = slots.iter().map(|(k, s)| (*k, Arc::clone(s))).collect();
+        self.release_all(&slots, ctx);
+    }
+
+    /// Releases what instances still hold, once their calls ended, and what `load` recorded.
+    fn release_all(&self, slots: &[(OwnerKey, Arc<Slot>)], ctx: Ctx) {
         let Some(layer) = crate::layer() else {
             return;
         };
         for (key, slot) in slots {
+            let key = *key;
             let domain = match key {
                 OwnerKey::World(_) => layer.domains.owner(key),
                 OwnerKey::Global => Arc::clone(&self.main),
@@ -1371,7 +1396,7 @@ impl Guest {
                 ));
                 continue;
             };
-            self.release_held(layer, &slot);
+            self.release_held(layer, slot);
         }
         self.records
             .lock()

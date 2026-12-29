@@ -81,6 +81,9 @@ pub const DANGEROUS: &[(&str, &str, &str)] = &[
     ("soulshale.players", "saved_data", "players.offline"),
     ("soulshale.players", "data_on_disk", "players.offline"),
     ("soulshale.players", "save_data", "players.offline"),
+    ("soulshale.players", "saved_record", "players.offline"),
+    // Whole inventories.
+    ("soulshale.players", "replace_record", "players.offline"),
     ("soulshale.data", "modify_registry", "data.registries"),
     // Reads every data pack, for as long as a start and with a second set of the game's data.
     ("soulshale.data", "begin_check_packs", PACKS),

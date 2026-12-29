@@ -218,6 +218,12 @@ public final class Fns {
         void run(soulshale.wit.NetworkApi.HttpEvent event) throws Exception;
     }
 
+    /** {@code last-save-fn} */
+    @FunctionalInterface
+    public interface LastSaveFn {
+        void run(soulshale.wit.LifecycleApi.LastSaveRecord save) throws Exception;
+    }
+
     /** {@code pack-check-done-fn} */
     @FunctionalInterface
     public interface PackCheckDoneFn {

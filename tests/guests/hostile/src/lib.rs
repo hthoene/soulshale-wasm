@@ -569,6 +569,12 @@ fn newer(ctx: &Ctx<'_>) {
         status(raw::services::economy_payments_saved(&payment)),
     );
     let place = trims::TrimTo::New("{}");
+    let away = Uuid::from_u128(8);
+    say("record", status(raw::players::saved_record(away, 0)));
+    say(
+        "replace",
+        status(raw::players::replace_record(away, 0, b"\x0a\0\0\0")),
+    );
     let removed = trims::remove_chosen(world, place, &[(0, 0)], |_, _| Ok(()));
     say("remove", status(removed));
     let restored = trims::restore(world, "20261227-120000", |_, _| Ok(()));
@@ -706,6 +712,15 @@ fn folders(load: &mut Load<Hostile>) -> Result<()> {
         read();
         Ok(1)
     }))
+}
+
+/// Tells how the last save ended, in the file and in the log.
+fn hears(asked: &'static str) -> Result<()> {
+    soulshale_plugin::server::after_last_save(move |save| {
+        report(&format!("{asked}: {} {:?}", save.saved, save.missing));
+        soulshale_plugin::info!("heard in {asked}");
+        Ok(())
+    })
 }
 
 /// Data of a callback that tells when it is freed.
@@ -1035,7 +1050,7 @@ impl Plugin for Hostile {
             load.on::<event::GameplayAction>()
                 .handle(|_, _, _| Ok(()))?;
         }
-        if mode == "event" || mode == "event-trap" || mode == "slow" {
+        if ["event", "event-trap", "slow", "last-save"].contains(&mode.as_str()) {
             load.on::<event::PlayerChat>().handle(|this, _ctx, e| {
                 if this.mode == "event" {
                     report(&format!("chat {} {}", e.name(), e.text().len()));
@@ -1053,6 +1068,13 @@ impl Plugin for Hostile {
     fn enable(&mut self, ctx: &Ctx<'_>) -> Result<()> {
         report(&format!("enable {}", self.mode));
         match self.mode.as_str() {
+            "last-save" | "last-save-crash" => hears("enable")?,
+            "last-save-hang" => soulshale_plugin::server::after_last_save(|_| {
+                report("hangs");
+                loop {
+                    std::hint::black_box(0);
+                }
+            })?,
             "loop" => {
                 scheduler::run_on(Owner::Global, 0, |_| {
                     loop {
@@ -1213,6 +1235,14 @@ impl Plugin for Hostile {
 
     fn disable(&mut self, _ctx: &Ctx<'_>) -> Result<()> {
         report(&format!("disable {}", self.mode));
+        if self.mode == "last-save" {
+            for _ in 0..14 {
+                soulshale_plugin::server::after_last_save(|_| Ok(()))?;
+            }
+            hears("disable")?;
+            report(&format!("more {}", status(hears("more"))));
+        }
+        assert_ne!(self.mode, "last-save-crash", "a panic in disable");
         while self.mode == "ends" && !std::path::Path::new("/data/go").exists() {
             std::thread::sleep(std::time::Duration::from_millis(5));
         }

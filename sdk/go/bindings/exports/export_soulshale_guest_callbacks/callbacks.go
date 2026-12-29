@@ -12,6 +12,7 @@ import (
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_data_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_events_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_interop_api"
+	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_lifecycle_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_network_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_players_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_services_api"
@@ -219,6 +220,11 @@ func GroupsValueFn(callback uint32, _ uint64, p0 soulshale_core_types.Uuid, p1 s
 // HttpFn is `http-fn`.
 func HttpFn(callback uint32, _ uint64, p0 soulshale_network_api.HttpEvent) witTypes.Result[witTypes.Unit, int32] {
 	return get(callback).(func(soulshale_network_api.HttpEvent) witTypes.Result[witTypes.Unit, int32])(p0)
+}
+
+// LastSaveFn is `last-save-fn`.
+func LastSaveFn(callback uint32, _ uint64, p0 soulshale_lifecycle_api.LastSaveRecord) witTypes.Result[witTypes.Unit, int32] {
+	return get(callback).(func(soulshale_lifecycle_api.LastSaveRecord) witTypes.Result[witTypes.Unit, int32])(p0)
 }
 
 // PackCheckDoneFn is `pack-check-done-fn`.

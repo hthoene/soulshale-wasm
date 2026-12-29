@@ -3,26 +3,26 @@
 // This code was generated from the following packages:
 //     soulshale:core@2.3.0
 //     soulshale:advancements@2.2.0
-//     soulshale:ai@2.3.0
+//     soulshale:ai@2.4.0
 //     soulshale:audio@2.0.0
 //     soulshale:backups@2.1.0
 //     soulshale:bedrock@2.0.0
 //     soulshale:data@2.15.0
-//     soulshale:events@2.108.0
+//     soulshale:events@2.109.0
 //     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.19.0
-//     soulshale:players@2.38.0
+//     soulshale:players@2.39.0
 //     soulshale:client@2.2.0
 //     soulshale:commands@2.21.0
-//     soulshale:entities@2.39.0
+//     soulshale:entities@2.40.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:interop@2.2.0
+//     soulshale:lifecycle@2.4.0
 //     soulshale:network@2.8.0
 //     soulshale:services@2.5.0
-//     soulshale:slots@2.21.0
+//     soulshale:slots@2.22.0
 //     soulshale:trim@2.3.0
-//     soulshale:lifecycle@2.3.0
 //     soulshale:scoreboard@2.1.0
 //     soulshale:server@2.21.0
 //     soulshale:worlds@2.38.0
@@ -211,7 +211,7 @@ type GoalInfoWithNumber struct {
 	Number uint32
 }
 
-//go:wasmimport soulshale:ai/api@2.3.0 target
+//go:wasmimport soulshale:ai/api@2.4.0 target
 func wasm_import_target(arg0 int64, arg1 int64, arg2 uintptr)
 
 func Target(mob soulshale_core_types.Uuid) witTypes.Result[soulshale_core_types.Uuid, soulshale_core_types.Error] {
@@ -237,7 +237,7 @@ func Target(mob soulshale_core_types.Uuid) witTypes.Result[soulshale_core_types.
 
 }
 
-//go:wasmimport soulshale:ai/api@2.3.0 set-target
+//go:wasmimport soulshale:ai/api@2.4.0 set-target
 func wasm_import_set_target(arg0 int64, arg1 int64, arg2 int64, arg3 int64, arg4 uintptr)
 
 func SetTarget(mob soulshale_core_types.Uuid, target soulshale_core_types.Uuid) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -263,7 +263,7 @@ func SetTarget(mob soulshale_core_types.Uuid, target soulshale_core_types.Uuid) 
 
 }
 
-//go:wasmimport soulshale:ai/api@2.3.0 navigate
+//go:wasmimport soulshale:ai/api@2.4.0 navigate
 func wasm_import_navigate(arg0 int64, arg1 int64, arg2 float64, arg3 float64, arg4 float64, arg5 float64, arg6 uintptr)
 
 func Navigate(mob soulshale_core_types.Uuid, to soulshale_core_types.Vec3, speed float64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -289,7 +289,7 @@ func Navigate(mob soulshale_core_types.Uuid, to soulshale_core_types.Vec3, speed
 
 }
 
-//go:wasmimport soulshale:ai/api@2.3.0 move-to
+//go:wasmimport soulshale:ai/api@2.4.0 move-to
 func wasm_import_move_to(arg0 int64, arg1 int64, arg2 float64, arg3 float64, arg4 float64, arg5 float64, arg6 uintptr)
 
 func MoveTo(mob soulshale_core_types.Uuid, to soulshale_core_types.Vec3, speed float64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -315,7 +315,7 @@ func MoveTo(mob soulshale_core_types.Uuid, to soulshale_core_types.Vec3, speed f
 
 }
 
-//go:wasmimport soulshale:ai/api@2.3.0 attack
+//go:wasmimport soulshale:ai/api@2.4.0 attack
 func wasm_import_attack(arg0 int64, arg1 int64, arg2 int64, arg3 int64, arg4 uintptr)
 
 func Attack(mob soulshale_core_types.Uuid, target soulshale_core_types.Uuid) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -341,7 +341,7 @@ func Attack(mob soulshale_core_types.Uuid, target soulshale_core_types.Uuid) wit
 
 }
 
-//go:wasmimport soulshale:ai/api@2.3.0 add-goal
+//go:wasmimport soulshale:ai/api@2.4.0 add-goal
 func wasm_import_add_goal(arg0 int64, arg1 int64, arg2 int32, arg3 int32, arg4 int32, arg5 int32, arg6 int32, arg7 int32, arg8 int32, arg9 int32, arg10 int32, arg11 int64, arg12 uintptr)
 
 func AddGoal(mob soulshale_core_types.Uuid, goal GoalSpec) witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -373,7 +373,7 @@ func AddGoal(mob soulshale_core_types.Uuid, goal GoalSpec) witTypes.Result[uint6
 
 }
 
-//go:wasmimport soulshale:ai/api@2.3.0 remove-goal
+//go:wasmimport soulshale:ai/api@2.4.0 remove-goal
 func wasm_import_remove_goal(arg0 int64, arg1 int64, arg2 int64, arg3 uintptr)
 
 func RemoveGoal(mob soulshale_core_types.Uuid, goal uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -399,7 +399,7 @@ func RemoveGoal(mob soulshale_core_types.Uuid, goal uint64) witTypes.Result[witT
 
 }
 
-//go:wasmimport soulshale:ai/api@2.3.0 clear-goals
+//go:wasmimport soulshale:ai/api@2.4.0 clear-goals
 func wasm_import_clear_goals(arg0 int64, arg1 int64, arg2 int32, arg3 uintptr)
 
 func ClearGoals(mob soulshale_core_types.Uuid, which uint32) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -425,7 +425,7 @@ func ClearGoals(mob soulshale_core_types.Uuid, which uint32) witTypes.Result[wit
 
 }
 
-//go:wasmimport soulshale:ai/api@2.3.0 spawn-npc
+//go:wasmimport soulshale:ai/api@2.4.0 spawn-npc
 func wasm_import_spawn_npc(arg0 int32, arg1 int32, arg2 int32, arg3 float64, arg4 float64, arg5 float64, arg6 float32, arg7 float32, arg8 int64, arg9 int64, arg10 uintptr, arg11 uint32, arg12 uintptr, arg13 uint32, arg14 int32, arg15 uintptr)
 
 func SpawnNpc(world soulshale_core_types.WorldHandle, spec NpcSpec) witTypes.Result[soulshale_core_types.Uuid, soulshale_core_types.Error] {
@@ -455,7 +455,7 @@ func SpawnNpc(world soulshale_core_types.WorldHandle, spec NpcSpec) witTypes.Res
 
 }
 
-//go:wasmimport soulshale:ai/api@2.3.0 set-npc-profile
+//go:wasmimport soulshale:ai/api@2.4.0 set-npc-profile
 func wasm_import_set_npc_profile(arg0 int64, arg1 int64, arg2 uintptr, arg3 uint32, arg4 uintptr, arg5 uint32, arg6 uintptr)
 
 func SetNpcProfile(npc soulshale_core_types.Uuid, name string, properties string) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -485,7 +485,7 @@ func SetNpcProfile(npc soulshale_core_types.Uuid, name string, properties string
 
 }
 
-//go:wasmimport soulshale:ai/api@2.3.0 add-context-goal
+//go:wasmimport soulshale:ai/api@2.4.0 add-context-goal
 func wasm_import_add_context_goal(arg0 int64, arg1 int64, arg2 int32, arg3 int32, arg4 int32, arg5 int32, arg6 int32, arg7 int32, arg8 int32, arg9 int32, arg10 int32, arg11 int32, arg12 int64, arg13 uintptr)
 
 func AddContextGoal(mob soulshale_core_types.Uuid, goal ContextGoalSpec) witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -517,7 +517,7 @@ func AddContextGoal(mob soulshale_core_types.Uuid, goal ContextGoalSpec) witType
 
 }
 
-//go:wasmimport soulshale:ai/api@2.3.0 goals
+//go:wasmimport soulshale:ai/api@2.4.0 goals
 func wasm_import_goals(arg0 int64, arg1 int64, arg2 uintptr)
 
 func Goals(mob soulshale_core_types.Uuid) witTypes.Result[[]GoalInfo, soulshale_core_types.Error] {
@@ -549,7 +549,7 @@ func Goals(mob soulshale_core_types.Uuid) witTypes.Result[[]GoalInfo, soulshale_
 
 }
 
-//go:wasmimport soulshale:ai/api@2.3.0 remove-vanilla-goals
+//go:wasmimport soulshale:ai/api@2.4.0 remove-vanilla-goals
 func wasm_import_remove_vanilla_goals(arg0 int64, arg1 int64, arg2 int32, arg3 uintptr)
 
 func RemoveVanillaGoals(mob soulshale_core_types.Uuid, key uint32) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -575,7 +575,7 @@ func RemoveVanillaGoals(mob soulshale_core_types.Uuid, key uint32) witTypes.Resu
 
 }
 
-//go:wasmimport soulshale:ai/api@2.3.0 find-path
+//go:wasmimport soulshale:ai/api@2.4.0 find-path
 func wasm_import_find_path(arg0 int64, arg1 int64, arg2 float64, arg3 float64, arg4 float64, arg5 int32, arg6 uintptr)
 
 func FindPath(mob soulshale_core_types.Uuid, to soulshale_core_types.Vec3, reach int32) witTypes.Result[[]PathPoint, soulshale_core_types.Error] {
@@ -607,7 +607,7 @@ func FindPath(mob soulshale_core_types.Uuid, to soulshale_core_types.Vec3, reach
 
 }
 
-//go:wasmimport soulshale:ai/api@2.3.0 path
+//go:wasmimport soulshale:ai/api@2.4.0 path
 func wasm_import_path(arg0 int64, arg1 int64, arg2 uintptr)
 
 func Path(mob soulshale_core_types.Uuid) witTypes.Result[[]PathPoint, soulshale_core_types.Error] {
@@ -639,7 +639,7 @@ func Path(mob soulshale_core_types.Uuid) witTypes.Result[[]PathPoint, soulshale_
 
 }
 
-//go:wasmimport soulshale:ai/api@2.3.0 nav-flags
+//go:wasmimport soulshale:ai/api@2.4.0 nav-flags
 func wasm_import_nav_flags(arg0 int64, arg1 int64, arg2 uintptr)
 
 func NavFlags(mob soulshale_core_types.Uuid) witTypes.Result[uint32, soulshale_core_types.Error] {
@@ -665,7 +665,7 @@ func NavFlags(mob soulshale_core_types.Uuid) witTypes.Result[uint32, soulshale_c
 
 }
 
-//go:wasmimport soulshale:ai/api@2.3.0 set-nav-flags
+//go:wasmimport soulshale:ai/api@2.4.0 set-nav-flags
 func wasm_import_set_nav_flags(arg0 int64, arg1 int64, arg2 int32, arg3 uintptr)
 
 func SetNavFlags(mob soulshale_core_types.Uuid, flags uint32) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -691,7 +691,7 @@ func SetNavFlags(mob soulshale_core_types.Uuid, flags uint32) witTypes.Result[wi
 
 }
 
-//go:wasmimport soulshale:ai/api@2.3.0 look-at
+//go:wasmimport soulshale:ai/api@2.4.0 look-at
 func wasm_import_look_at(arg0 int64, arg1 int64, arg2 float64, arg3 float64, arg4 float64, arg5 float32, arg6 float32, arg7 uintptr)
 
 func LookAt(mob soulshale_core_types.Uuid, at soulshale_core_types.Vec3, yawSpeed float32, pitchMax float32) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -717,7 +717,7 @@ func LookAt(mob soulshale_core_types.Uuid, at soulshale_core_types.Vec3, yawSpee
 
 }
 
-//go:wasmimport soulshale:ai/api@2.3.0 remove-vanilla-goal
+//go:wasmimport soulshale:ai/api@2.4.0 remove-vanilla-goal
 func wasm_import_remove_vanilla_goal(arg0 int64, arg1 int64, arg2 int32, arg3 uintptr)
 
 func RemoveVanillaGoal(mob soulshale_core_types.Uuid, key uint32) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -743,7 +743,7 @@ func RemoveVanillaGoal(mob soulshale_core_types.Uuid, key uint32) witTypes.Resul
 
 }
 
-//go:wasmimport soulshale:ai/api@2.3.0 prepared-goals
+//go:wasmimport soulshale:ai/api@2.4.0 prepared-goals
 func wasm_import_prepared_goals(arg0 int64, arg1 uintptr)
 
 func PreparedGoals(draft uint64) witTypes.Result[[]GoalInfo, soulshale_core_types.Error] {
@@ -775,7 +775,7 @@ func PreparedGoals(draft uint64) witTypes.Result[[]GoalInfo, soulshale_core_type
 
 }
 
-//go:wasmimport soulshale:ai/api@2.3.0 take-vanilla-goal
+//go:wasmimport soulshale:ai/api@2.4.0 take-vanilla-goal
 func wasm_import_take_vanilla_goal(arg0 int64, arg1 int64, arg2 int32, arg3 uintptr)
 
 func TakeVanillaGoal(mob soulshale_core_types.Uuid, number uint32) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -801,7 +801,7 @@ func TakeVanillaGoal(mob soulshale_core_types.Uuid, number uint32) witTypes.Resu
 
 }
 
-//go:wasmimport soulshale:ai/api@2.3.0 add-vanilla-goal
+//go:wasmimport soulshale:ai/api@2.4.0 add-vanilla-goal
 func wasm_import_add_vanilla_goal(arg0 int64, arg1 int64, arg2 int32, arg3 int32, arg4 uintptr)
 
 func AddVanillaGoal(mob soulshale_core_types.Uuid, number uint32, priority int32) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -827,7 +827,33 @@ func AddVanillaGoal(mob soulshale_core_types.Uuid, number uint32, priority int32
 
 }
 
-//go:wasmimport soulshale:ai/api@2.3.0 goals-with-number
+//go:wasmimport soulshale:ai/api@2.4.0 restore-brain
+func wasm_import_restore_brain(arg0 int64, arg1 int64, arg2 uintptr)
+
+func RestoreBrain(mob soulshale_core_types.Uuid) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	wasm_import_restore_brain(int64((mob).Hi), int64((mob).Lo), returnArea)
+	var result witTypes.Result[witTypes.Unit, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+
+		result = witTypes.Ok[witTypes.Unit, soulshale_core_types.Error](witTypes.Unit{})
+	case 1:
+		value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result = witTypes.Err[witTypes.Unit, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value})
+	default:
+		panic("unreachable")
+	}
+	result0 := result
+	return result0
+
+}
+
+//go:wasmimport soulshale:ai/api@2.4.0 goals-with-number
 func wasm_import_goals_with_number(arg0 int64, arg1 int64, arg2 uintptr)
 
 func GoalsWithNumber(mob soulshale_core_types.Uuid) witTypes.Result[[]GoalInfoWithNumber, soulshale_core_types.Error] {
@@ -859,7 +885,7 @@ func GoalsWithNumber(mob soulshale_core_types.Uuid) witTypes.Result[[]GoalInfoWi
 
 }
 
-//go:wasmimport soulshale:ai/api@2.3.0 prepared-goals-with-number
+//go:wasmimport soulshale:ai/api@2.4.0 prepared-goals-with-number
 func wasm_import_prepared_goals_with_number(arg0 int64, arg1 uintptr)
 
 func PreparedGoalsWithNumber(draft uint64) witTypes.Result[[]GoalInfoWithNumber, soulshale_core_types.Error] {

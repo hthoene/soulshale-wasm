@@ -21,6 +21,7 @@ import (
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_guest_later_fields"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_guest_lifecycle"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_players_api"
+	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_translations_api"
 	witTypes "go.bytecodealliance.org/pkg/wit/types"
 )
 
@@ -174,12 +175,18 @@ func (inv *Invocation) TypedAtConsole() bool {
 }
 
 // Reply sends a text to who runs the command: a player gets a chat message, the console a
-// log line.
+// log line, with translated texts in English.
 func (inv *Invocation) Reply(text soulshale_core_types.Text) error {
 	if player, ok := inv.Player(); ok {
 		return SendMessage(player, text)
 	}
-	Log(LogLevelInfo, text.Text)
+	line := text.Text
+	if text.Format == TextFormatJson {
+		if shown, err := Check(soulshale_translations_api.Plain(text)); err == nil {
+			line = shown
+		}
+	}
+	Log(LogLevelInfo, line)
 	return nil
 }
 

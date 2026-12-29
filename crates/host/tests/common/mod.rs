@@ -28,7 +28,7 @@ use soulshale_abi::events::{
     ServerCommandEvent, SubscribeSpec, event,
 };
 use soulshale_abi::hosting::{ChildPlugin, Hosting, JoinGate, JoinGateFn, child_state};
-use soulshale_abi::lifecycle::Lifecycle;
+use soulshale_abi::lifecycle::{LastSave, LastSaveFn, LastSaveSpec, Lifecycle};
 use soulshale_abi::players::ClientInfo;
 use soulshale_abi::scheduler::{Scheduler, TaskSpec};
 use soulshale_abi::services::{EconomyResult, EconomySpec, PlaceholderSpec, Services};
@@ -185,6 +185,8 @@ pub struct Host {
     pub unpushed: Vec<(PluginId, u32)>,
     /// The profile lookups that wait for Mojang.
     pub lookups: Vec<lookups::Lookup>,
+    /// What plugins asked for after the last save, with who asked.
+    pub last_saves: Vec<(PluginId, LastCall)>,
 }
 
 /// A join gate, with the address of its data.
@@ -200,6 +202,35 @@ pub fn lets_join(id: PluginId) -> Option<bool> {
     let gate = host().gates.iter().find(|(c, _)| *c == id)?.1;
     // SAFETY: the gate's own function and data, dropped with the child.
     Some(unsafe { (gate.ready)(gate.user as *mut c_void) } != 0)
+}
+
+/// A call after the last save, with the address of its data.
+#[derive(Clone, Copy)]
+pub struct LastCall {
+    done: LastSaveFn,
+    drop: Option<DropFn>,
+    user: usize,
+}
+
+/// Tells the plugins how the last save of the stop ended.
+pub fn last_save(saved: bool, missing: &str) {
+    let save = LastSave {
+        size: soulshale_abi::size_of::<LastSave>(),
+        saved: saved.into(),
+        missing: Str::new(missing),
+    };
+    // Taken before the loop: the layer logs in the calls, which needs the host's state.
+    let calls = std::mem::take(&mut host().last_saves);
+    for (_, call) in calls {
+        let user = call.user as *mut c_void;
+        // SAFETY: the plugin's functions with their data; the record lives for the call.
+        unsafe {
+            assert_eq!((call.done)(user, &raw const save), status::OK);
+            if let Some(drop) = call.drop {
+                drop(user);
+            }
+        }
+    }
 }
 
 /// A placeholder provider.
@@ -357,6 +388,10 @@ unsafe extern "C" fn root_interface(
             core::ptr::from_ref(&BEDROCK).cast(),
             fake::f_bedrock::TABLE.minor,
         ),
+        "soulshale.translations" => (
+            core::ptr::from_ref(&TRANSLATIONS).cast(),
+            fake::f_translations::TABLE.minor,
+        ),
         other => match fake::table(other) {
             Some(t) => t,
             None => return core::ptr::null(),
@@ -431,7 +466,20 @@ unsafe extern "C" fn provide_service(
     status::OK
 }
 
+unsafe extern "C" fn after_last_save(plugin: PluginId, spec: *const LastSaveSpec) -> Status {
+    // SAFETY: the caller's record, valid for the call.
+    let spec = unsafe { &*spec };
+    let call = LastCall {
+        done: spec.done,
+        drop: spec.drop,
+        user: spec.user as usize,
+    };
+    host().last_saves.push((plugin, call));
+    status::OK
+}
+
 static LIFECYCLE: Lifecycle = Lifecycle {
+    after_last_save,
     data_dir,
     provide_service,
     ..fake::f_lifecycle::TABLE
@@ -1388,6 +1436,17 @@ static PLAYERS: soulshale_abi::players::Players = soulshale_abi::players::Player
     ..fake::f_players::TABLE
 };
 
+/// Stands for a text as the console shows it: `shown` before what it got.
+unsafe extern "C" fn plain(_plugin: PluginId, shown: Text, out: *mut StrBuf) -> Status {
+    write_str(out, &format!("shown {}", text(shown.text)))
+}
+
+static TRANSLATIONS: soulshale_abi::translations::Translations =
+    soulshale_abi::translations::Translations {
+        plain,
+        ..fake::f_translations::TABLE
+    };
+
 unsafe extern "C" fn world_info(
     _plugin: PluginId,
     world: WorldHandle,
@@ -2117,12 +2176,19 @@ pub fn run_example(script: &str, name: &str, source: &str, language: &str) {
         "it greets a player who joins"
     );
     assert_eq!(run_command(plugin.id, 1, "hello", &[]), 1);
+    let reply = format!("{{\"text\":\"Hello from {language}!\",\"color\":\"gold\"}}");
+    assert!(host().messages.contains(&reply), "/hello replies");
+    // The console gets the text as the server shows it.
+    let console = (
+        soulshale_abi::size_of::<Sender>(),
+        soulshale_abi::commands::sender::CONSOLE,
+        soulshale_abi::commands::typed::YES,
+    );
+    assert_eq!(run_command_as(console, plugin.id, 1, "hello", &[]), 1);
+    let line = format!("shown {reply}");
     assert!(
-        host()
-            .messages
-            .iter()
-            .any(|m| m == &format!("Hello from {language}!")),
-        "/hello replies"
+        host().log.iter().any(|(_, _, m)| *m == line),
+        "/hello replies to the console"
     );
     calls::example_offers(&id, &format!("Hello from {language} in WebAssembly, Alex!"));
     example_runs(name, &id);

@@ -21,6 +21,73 @@ public final class LifecycleApi {
     }
 
     /**
+     * Since 1.4. How the last save of a stop ended (`LastSaveFn`).
+     */
+    public static final class LastSaveRecord {
+        /**
+         * Whether everything is saved: all players with their statistics and advancements,
+         * and all worlds, as they were at the end, are where they survive the end of the
+         * process. With 0 take every player as not saved: the next start may have an older
+         * state of it.
+         */
+        public boolean saved;
+        /**
+         * What is not saved, as the console says it; empty when everything is.
+         */
+        public String missing;
+
+        /** A record of zero values. */
+        public LastSaveRecord() {
+        }
+
+        /** A record of these values. */
+        public LastSaveRecord(boolean saved, String missing) {
+            this.saved = saved;
+            this.missing = missing;
+        }
+    }
+
+    /**
+     * Since 1.4. What runs after the last save of a stop (`after_last_save`).
+     */
+    public static final class LastSaveSpec {
+        /**
+         * Runs once, after the save; not at all when the plugin is turned off or replaced
+         * before.
+         */
+        public int done;
+        /**
+         * Frees `user` after `done`, or without it. Not called when the process ends first.
+         */
+        public int drop;
+        /**
+         * Passed to `done` and `drop`.
+         */
+        public long user;
+
+        /** A record of zero values. */
+        public LastSaveSpec() {
+        }
+
+        /** A record of these values. */
+        public LastSaveSpec(int done, int drop, long user) {
+            this.done = done;
+            this.drop = drop;
+            this.user = user;
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof LastSaveSpec o && done == o.done && drop == o.drop && user == o.user;
+        }
+
+        @Override
+        public int hashCode() {
+            return java.util.Objects.hash(done, drop, user);
+        }
+    }
+
+    /**
      * An enabled plugin (`plugins`).
      */
     public static final class PluginEntry {
@@ -106,7 +173,7 @@ public final class LifecycleApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:lifecycle/api@2.3.0", name = "data-dir")
+    @org.teavm.interop.Import(module = "soulshale:lifecycle/api@2.4.0", name = "data-dir")
     private static native void dataDir$(int p0);
 
     /**
@@ -133,7 +200,7 @@ public final class LifecycleApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:lifecycle/api@2.3.0", name = "plugins")
+    @org.teavm.interop.Import(module = "soulshale:lifecycle/api@2.4.0", name = "plugins")
     private static native void plugins$(int p0);
 
     /**
@@ -171,7 +238,7 @@ public final class LifecycleApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:lifecycle/api@2.3.0", name = "keep-awake")
+    @org.teavm.interop.Import(module = "soulshale:lifecycle/api@2.4.0", name = "keep-awake")
     private static native void keepAwake$(int p0, int p1);
 
     /**
@@ -198,7 +265,7 @@ public final class LifecycleApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:lifecycle/api@2.3.0", name = "plugin-id")
+    @org.teavm.interop.Import(module = "soulshale:lifecycle/api@2.4.0", name = "plugin-id")
     private static native void pluginId$(int p0);
 
     /**
@@ -227,7 +294,7 @@ public final class LifecycleApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:lifecycle/api@2.3.0", name = "all-plugins")
+    @org.teavm.interop.Import(module = "soulshale:lifecycle/api@2.4.0", name = "all-plugins")
     private static native void allPlugins$(int p0);
 
     /**
@@ -275,6 +342,52 @@ public final class LifecycleApi {
                 t11.add(new soulshale.wit.LifecycleApi.PluginStatus(t15, t17, t19, t21, t23, t25, t27, t29, t31));
             }
             return t11;
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:lifecycle/api@2.4.0", name = "after-last-save")
+    private static native void afterLastSave$(int p0, int p1, long p2, int p3);
+
+    /**
+     * Since 1.4. Has `done` of `spec` called when the server stops, after the last save of
+     * the players and worlds and with its result, for work that needs the final state on
+     * disk, such as releasing the players for another server. With
+     * `restart.keep-players` it runs before the new program takes over. Ask in `load`,
+     * `enable` or any later call, also in `disable`; a plugin's calls run in the order it
+     * asked for them.
+     *
+     * The plugin is disabled by then. `done` runs on a thread of its own, without the lock of
+     * a `serialized` plugin, beside those of the other plugins. It may block, for a database
+     * for example. All plugins together have 10 seconds: after that the console names those
+     * that are not done, and the server ends without them, also in the middle of their work.
+     * Of the host's functions only the log answers it, every other is
+     * `status::DISABLED`.
+     *
+     * There is no call when the process crashes or is killed, for a plugin whose `disable`
+     * did not run to its end, and for no plugin when the server had to end without one that
+     * did not return from `disable`. So it can speed up a release, but the next start has to
+     * do what is left. After a crash of a world the server still stops in order: `done` runs
+     * with `saved` 0.
+     *
+     * `status::LIMIT` beyond 16 calls of one plugin, `status::WRONG_PHASE` once the last
+     * save is over.
+     */
+    public static void afterLastSave(soulshale.wit.LifecycleApi.LastSaveSpec spec) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            afterLastSave$(spec.done, spec.drop, spec.user, t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
         } finally {
             soulshale.internal.Canon.release(m);
         }

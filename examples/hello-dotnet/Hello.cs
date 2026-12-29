@@ -23,7 +23,8 @@ public sealed class Hello : Plugin
             SendMessage(e.player, Plain(greeting.Replace("{name}", e.name))));
         Command("hello", run =>
         {
-            run.Reply(Plain("Hello from C#!"));
+            run.Reply(new CoreTypes.Text(
+                "{\"text\":\"Hello from C#!\",\"color\":\"gold\"}", TextFormat.Json));
             return 1;
         });
         // Functions for other plugins. Open: every plugin may call it, so only for what gives no

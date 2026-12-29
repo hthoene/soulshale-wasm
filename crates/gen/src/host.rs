@@ -18,11 +18,19 @@ use crate::rust::{Gen, Side, field};
 use crate::wit;
 
 /// Functions the layer answers itself instead of calling the native table.
-const OVERRIDES: &[(&str, &str, &str)] = &[(
-    "soulshale.lifecycle",
-    "data_dir",
-    "Ok(\"/data\".to_owned())",
-)];
+const OVERRIDES: &[(&str, &str, &str)] = &[
+    (
+        "soulshale.lifecycle",
+        "data_dir",
+        "Ok(\"/data\".to_owned())",
+    ),
+    // The server forgets the guests before the last save: the layer hears of it for them.
+    (
+        "soulshale.lifecycle",
+        "after_last_save",
+        "crate::last_save::ask(cx, w_spec.done, w_spec.user)",
+    ),
+];
 
 /// The callback that runs a function other plugins call.
 const FUNCTION: &str = "FunctionFn";
