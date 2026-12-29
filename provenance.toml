@@ -1,0 +1,75 @@
+# Policy of the provenance check: no foreign code in this repository. The check is
+# `scripts/provenance.py` of the Soulshale repository; from a checkout of it beside this one:
+#
+#   python3 ../soulshale/scripts/provenance.py headers --root .
+#   python3 ../soulshale/scripts/provenance.py clones --root . [--changed <tag>]
+#
+# Its CONTRIBUTING.md (Provenance) explains the rules. Every accepted finding names its reason.
+
+# Copyright lines naming these holders are ours.
+owners = ["Hannes Thöne", "Soulshale contributors"]
+
+[settings]
+kgram = 20
+modulo = 6
+min_tokens = 50
+min_distinct = 15
+max_common = 40
+own_urls = ["https://github.com/hthoene/"]
+
+# Allowed SPDX identifiers per path prefix (the longest prefix wins).
+[licences]
+"" = ["Apache-2.0"]
+
+# The public sources the code is compared with (shallow clones in the cache).
+[[reference]]
+name = "pumpkin"
+url = "https://github.com/Pumpkin-MC/Pumpkin.git"
+[[reference]]
+name = "steelmc"
+url = "https://github.com/Steel-Foundation/SteelMC.git"
+[[reference]]
+name = "valence"
+url = "https://github.com/valence-rs/valence.git"
+[[reference]]
+name = "feather"
+url = "https://github.com/feather-rs/feather.git"
+[[reference]]
+name = "azalea"
+url = "https://github.com/azalea-rs/azalea.git"
+[[reference]]
+name = "paper"
+url = "https://github.com/PaperMC/Paper.git"
+[[reference]]
+name = "folia"
+url = "https://github.com/PaperMC/Folia.git"
+[[reference]]
+name = "bukkit"
+url = "https://hub.spigotmc.org/stash/scm/spigot/bukkit.git"
+[[reference]]
+name = "craftbukkit"
+url = "https://hub.spigotmc.org/stash/scm/spigot/craftbukkit.git"
+[[reference]]
+name = "spigot"
+url = "https://hub.spigotmc.org/stash/scm/spigot/spigot.git"
+[[reference]]
+name = "minestom"
+url = "https://github.com/Minestom/Minestom.git"
+[[reference]]
+name = "glowstone"
+url = "https://github.com/GlowstoneMC/Glowstone.git"
+[[reference]]
+name = "cuberite"
+url = "https://github.com/cuberite/cuberite.git"
+[[reference]]
+name = "geyser"
+url = "https://github.com/GeyserMC/Geyser.git"
+
+[[allow]]
+path = "NOTICE"
+rule = "*"
+reason = "The attributions of third-party material, as the licences require."
+[[allow]]
+path = "sdk/java/src/main/java/soulshale/internal/Fdlibm.java"
+rule = "*"
+reason = "The notices of libm, musl (MIT) and fdlibm (freely granted), to be preserved; listed in NOTICE."
