@@ -2969,6 +2969,8 @@ public final class Abi {
         public static final int KICKED = 1;
         /** {@code leave_reason::TIMED_OUT} */
         public static final int TIMED_OUT = 2;
+        /** {@code leave_reason::ERRONEOUS_STATE} */
+        public static final int ERRONEOUS_STATE = 3;
     }
 
     /** The constants {@code level_event_flag::…}. */
@@ -3831,6 +3833,15 @@ public final class Abi {
         public static final int DONE = 1;
         /** {@code program_output::CLOSED} */
         public static final int CLOSED = 2;
+    }
+
+    /** The constants {@code program_sender_flag::…}. */
+    public static final class ProgramSenderFlag {
+        private ProgramSenderFlag() {
+        }
+
+        /** {@code program_sender_flag::QUIET} */
+        public static final int QUIET = 1;
     }
 
     /** The constants {@code prop::…}. */

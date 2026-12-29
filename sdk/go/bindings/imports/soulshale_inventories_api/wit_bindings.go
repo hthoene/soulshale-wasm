@@ -14,7 +14,7 @@
 //     soulshale:chunks@2.19.0
 //     soulshale:players@2.38.0
 //     soulshale:client@2.2.0
-//     soulshale:commands@2.20.0
+//     soulshale:commands@2.21.0
 //     soulshale:entities@2.39.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:interop@2.2.0

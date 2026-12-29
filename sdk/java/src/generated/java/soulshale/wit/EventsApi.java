@@ -394,6 +394,7 @@ package soulshale.wit;
  * - `leave_reason::DISCONNECTED = 0`
  * - `leave_reason::KICKED = 1`
  * - `leave_reason::TIMED_OUT = 2`
+ * - `leave_reason::ERRONEOUS_STATE = 3`
  * - `level_fate::WITH_INVENTORY = 0`
  * - `level_fate::KEEP = 1`
  * - `level_fate::RESET = 2`
