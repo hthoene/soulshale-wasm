@@ -2108,3 +2108,5 @@ func soulshale:entities/api/set-shown-passengers func(entity: uuid, network-ids:
 func soulshale:entities/api/shown-passengers func(entity: uuid) -> result<u32, error>
 func soulshale:ai/api/restore-brain func(mob: uuid) -> result<_, error>
 func soulshale:guest/later-fields/player-text-event-beside func() -> result<bool, error>
+func soulshale:players/api/play-entity-sound func(player: uuid, entity: s32, sound: sound-spec) -> result<_, error>
+func soulshale:worlds/api/play-entity-sound func(world: world-handle, entity: s32, sound: sound-spec, to: broadcast-record) -> result<_, error>
