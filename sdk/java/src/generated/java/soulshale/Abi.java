@@ -1487,6 +1487,8 @@ public final class Abi {
         public static final int MAX_LIST_BYTES = 16777216;
         /** {@code entity_limits::MAX_LIST_MEMORY} */
         public static final int MAX_LIST_MEMORY = 268435456;
+        /** {@code entity_limits::MAX_SHOWN_PASSENGERS} */
+        public static final int MAX_SHOWN_PASSENGERS = 1024;
     }
 
     /** The constants {@code entity_type_flag::…}. */
@@ -2550,6 +2552,8 @@ public final class Abi {
         public static final int GOALS = 1;
         /** {@code goal_clear::TARGETS} */
         public static final int TARGETS = 2;
+        /** {@code goal_clear::BRAIN} */
+        public static final int BRAIN = 4;
     }
 
     /** The constants {@code goal_flag::…}. */
@@ -5137,6 +5141,8 @@ public final class Abi {
         public static final int ANGER = 7;
         /** {@code target_reason::PLUGIN} */
         public static final int PLUGIN = 8;
+        /** {@code target_reason::TEMPT} */
+        public static final int TEMPT = 9;
     }
 
     /** The constants {@code task_flag::…}. */

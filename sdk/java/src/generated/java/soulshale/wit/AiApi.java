@@ -17,6 +17,7 @@ package soulshale.wit;
  * - `goal_action::STOP = 16`
  * - `goal_clear::GOALS = 1`
  * - `goal_clear::TARGETS = 2`
+ * - `goal_clear::BRAIN = 4`
  * - `nav_flag::OPEN_DOORS = 1`
  * - `nav_flag::PASS_DOORS = 2`
  * - `nav_flag::FLOAT = 4`
@@ -459,7 +460,7 @@ public final class AiApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "target")
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.4.0", name = "target")
     private static native void target$(long p0, long p1, int p2);
 
     /**
@@ -490,7 +491,7 @@ public final class AiApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "set-target")
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.4.0", name = "set-target")
     private static native void setTarget$(long p0, long p1, long p2, long p3, int p4);
 
     /**
@@ -515,12 +516,15 @@ public final class AiApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "navigate")
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.4.0", name = "navigate")
     private static native void navigate$(long p0, long p1, double p2, double p3, double p4, double p5, int p6);
 
     /**
      * Lets the mob walk to a position with a speed modifier (1 normal) by its own path
      * finding; a speed of 0 or less stops it. `status::NOT_FOUND` when no path is found.
+     * Since 1.4 the mob ticks fully beyond the activation range too
+     * (`performance.activation-range`) until the path ends, the mob is stuck, or it starts
+     * another path itself; not for the paths of Java plugins, as on Paper.
      */
     public static void navigate(soulshale.wit.CoreTypes.Uuid mob, soulshale.wit.CoreTypes.Vec3 to, double speed) {
         long m = soulshale.internal.Canon.mark();
@@ -541,12 +545,13 @@ public final class AiApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "move-to")
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.4.0", name = "move-to")
     private static native void moveTo$(long p0, long p1, double p2, double p3, double p4, double p5, int p6);
 
     /**
      * Makes the mob walk straight towards a point at a speed modifier, for one AI tick,
-     * without path finding; a plugin that finds its own paths calls it every tick.
+     * without path finding; a plugin that finds its own paths calls it every tick. Since 1.4
+     * that tick is a full one beyond the activation range too, as with `navigate`.
      */
     public static void moveTo(soulshale.wit.CoreTypes.Uuid mob, soulshale.wit.CoreTypes.Vec3 to, double speed) {
         long m = soulshale.internal.Canon.mark();
@@ -567,7 +572,7 @@ public final class AiApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "attack")
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.4.0", name = "attack")
     private static native void attack$(long p0, long p1, long p2, long p3, int p4);
 
     /**
@@ -596,7 +601,7 @@ public final class AiApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "add-goal")
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.4.0", name = "add-goal")
     private static native void addGoal$(long p0, long p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, long p11, int p12);
 
     /**
@@ -624,7 +629,7 @@ public final class AiApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "remove-goal")
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.4.0", name = "remove-goal")
     private static native void removeGoal$(long p0, long p1, long p2, int p3);
 
     /**
@@ -650,12 +655,18 @@ public final class AiApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "clear-goals")
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.4.0", name = "clear-goals")
     private static native void clearGoals$(long p0, long p1, int p2, int p3);
 
     /**
      * Removes the mob's Vanilla goals (`goal_clear` bits); a running one stops with its
-     * next AI tick, `goals` leaves them out from now on.
+     * next AI tick, `goals` leaves them out from now on. `GOALS` and `TARGETS` do not reach the
+     * brain of a brain mob (villagers, piglins, sniffers, goats, ...), which goes on beside the
+     * plugin: since 1.4 `BRAIN` switches its behaviours off. They stop at once (a path they
+     * walk ends, a sleeping or sitting mob stands up, its target is forgotten), so call it
+     * before `navigate` and `set_target`; memories, sensors, navigation, physics and saving go
+     * on. All of this lasts until the mob is unloaded, changes worlds or turns into
+     * another one: a loaded mob has its Vanilla goals and brain again.
      */
     public static void clearGoals(soulshale.wit.CoreTypes.Uuid mob, int which) {
         long m = soulshale.internal.Canon.mark();
@@ -676,7 +687,7 @@ public final class AiApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "spawn-npc")
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.4.0", name = "spawn-npc")
     private static native void spawnNpc$(int p0, int p1, int p2, double p3, double p4, double p5, float p6, float p7, long p8, long p9, int p10, int p11, int p12, int p13, int p14, int p15);
 
     /**
@@ -715,7 +726,7 @@ public final class AiApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "set-npc-profile")
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.4.0", name = "set-npc-profile")
     private static native void setNpcProfile$(long p0, long p1, int p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -745,7 +756,7 @@ public final class AiApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "add-context-goal")
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.4.0", name = "add-context-goal")
     private static native void addContextGoal$(long p0, long p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11, long p12, int p13);
 
     /**
@@ -773,7 +784,7 @@ public final class AiApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "goals")
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.4.0", name = "goals")
     private static native void goals$(long p0, long p1, int p2);
 
     /**
@@ -822,7 +833,7 @@ public final class AiApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "remove-vanilla-goals")
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.4.0", name = "remove-vanilla-goals")
     private static native void removeVanillaGoals$(long p0, long p1, int p2, int p3);
 
     /**
@@ -852,7 +863,7 @@ public final class AiApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "find-path")
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.4.0", name = "find-path")
     private static native void findPath$(long p0, long p1, double p2, double p3, double p4, int p5, int p6);
 
     /**
@@ -899,7 +910,7 @@ public final class AiApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "path")
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.4.0", name = "path")
     private static native void path$(long p0, long p1, int p2);
 
     /**
@@ -944,7 +955,7 @@ public final class AiApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "nav-flags")
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.4.0", name = "nav-flags")
     private static native void navFlags$(long p0, long p1, int p2);
 
     /**
@@ -971,7 +982,7 @@ public final class AiApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "set-nav-flags")
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.4.0", name = "set-nav-flags")
     private static native void setNavFlags$(long p0, long p1, int p2, int p3);
 
     /**
@@ -996,7 +1007,7 @@ public final class AiApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "look-at")
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.4.0", name = "look-at")
     private static native void lookAt$(long p0, long p1, double p2, double p3, double p4, float p5, float p6, int p7);
 
     /**
@@ -1023,7 +1034,7 @@ public final class AiApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "remove-vanilla-goal")
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.4.0", name = "remove-vanilla-goal")
     private static native void removeVanillaGoal$(long p0, long p1, int p2, int p3);
 
     /**
@@ -1049,7 +1060,7 @@ public final class AiApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "prepared-goals")
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.4.0", name = "prepared-goals")
     private static native void preparedGoals$(long p0, int p1);
 
     /**
@@ -1095,7 +1106,7 @@ public final class AiApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "take-vanilla-goal")
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.4.0", name = "take-vanilla-goal")
     private static native void takeVanillaGoal$(long p0, long p1, int p2, int p3);
 
     /**
@@ -1123,7 +1134,7 @@ public final class AiApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "add-vanilla-goal")
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.4.0", name = "add-vanilla-goal")
     private static native void addVanillaGoal$(long p0, long p1, int p2, int p3, int p4);
 
     /**
@@ -1151,7 +1162,33 @@ public final class AiApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "goals-with-number")
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.4.0", name = "restore-brain")
+    private static native void restoreBrain$(long p0, long p1, int p2);
+
+    /**
+     * Since 1.4. Switches the behaviours of the mob's brain on again after `clear_goals` with
+     * `goal_clear::BRAIN`; nothing happens when they are on or the mob has no brain.
+     */
+    public static void restoreBrain(soulshale.wit.CoreTypes.Uuid mob) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            restoreBrain$(mob.hi, mob.lo, t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.4.0", name = "goals-with-number")
     private static native void goalsWithNumber$(long p0, long p1, int p2);
 
     /**
@@ -1201,7 +1238,7 @@ public final class AiApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:ai/api@2.3.0", name = "prepared-goals-with-number")
+    @org.teavm.interop.Import(module = "soulshale:ai/api@2.4.0", name = "prepared-goals-with-number")
     private static native void preparedGoalsWithNumber$(long p0, int p1);
 
     /**

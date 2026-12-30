@@ -24,6 +24,7 @@ use std::time::{Duration, Instant};
 
 use soulshale_abi::events::Events;
 use soulshale_abi::hosting::{ChildPlugin, ChildRights, Hosting, child_flag, child_state};
+use soulshale_abi::lifecycle::Lifecycle;
 use soulshale_abi::scheduler::{Scheduler, TaskFn, TaskSpec};
 use soulshale_abi::{
     ABI_MAJOR, ABI_MINOR, Bytes, Ctx, DropFn, HostRoot, Items, Owner, PluginId, PluginInfo, Status,
@@ -46,6 +47,7 @@ mod guard;
 mod guest;
 mod handles;
 mod joins;
+mod last_save;
 mod logpipe;
 mod native;
 mod others;
@@ -160,6 +162,8 @@ pub struct Layer {
     pub guests: RwLock<Vec<Arc<Guest>>>,
     /// The guests' commands and chat renderers.
     pub(crate) callbacks: shared::Registry,
+    /// What guests do after the last save of a stop.
+    pub(crate) last_saves: last_save::LastSaves,
     /// The operator's grants and limits.
     pub perms: Mutex<perms::Perms>,
     /// The files of the plugin ids.
@@ -820,6 +824,18 @@ impl Layer {
     /// Stops a guest: `disable` (and its state for the next build), its handles released,
     /// its child removed. A crashed guest gets no more calls.
     fn stop(&self, guest: &Arc<Guest>, ctx: Ctx, keep_state: bool) -> Option<Vec<u8>> {
+        self.end_guest(guest, ctx, keep_state, false)
+    }
+
+    /// [`Layer::stop`]; with `hears` the guest still gets the calls it asked for after the last
+    /// save ([`last_save`]).
+    fn end_guest(
+        &self,
+        guest: &Arc<Guest>,
+        ctx: Ctx,
+        keep_state: bool,
+        hears: bool,
+    ) -> Option<Vec<u8>> {
         if !guest.mark_stopped() {
             return None;
         }
@@ -838,14 +854,23 @@ impl Layer {
                 native::warn(&format!("{}: its disable failed: {}", guest.id, f.message));
             }
         }
+        let hears = hears && guest.status() != GuestStatus::Red && self.last_saves.has(guest);
         if was != GuestStatus::Red {
             guest.set_status(GuestStatus::Removed);
         }
         self.child_state(guest.child(), child_state::DISABLED);
-        guest.drop_instances(ctx);
+        if hears {
+            guest.rest(ctx);
+        } else {
+            self.last_saves.forget(guest);
+            guest.drop_instances(ctx);
+        }
         if guest.child() != 0 {
             // SAFETY: the host's table.
             let _ = unsafe { (self.hosting.remove_child)(self.id, guest.child()) };
+        }
+        if hears {
+            guest.end_child();
         }
         guest.end_shared();
         engine::guest_removed();
@@ -1299,9 +1324,11 @@ fn init(root: &'static HostRoot, plugin: PluginId) -> Result<&'static Layer, Str
             .ok_or("the server lacks soulshale.scheduler")?;
     // SAFETY: as above.
     let tables = unsafe { glue::Tables::fetch(root, plugin) };
-    let lifecycle = tables
-        .lifecycle
-        .ok_or("the server lacks soulshale.lifecycle")?;
+    // The first version is enough for the layer: an older server only lacks what is new.
+    // SAFETY: as above.
+    let lifecycle =
+        unsafe { native::interface::<Lifecycle>(root, plugin, "soulshale.lifecycle", 0) }
+            .ok_or("the server lacks soulshale.lifecycle")?;
     // SAFETY: the host's table; the buffer lives during the call.
     let dir = native::read_string(|b| unsafe { (lifecycle.data_dir)(plugin, b) })
         .map_err(|s| format!("no data folder (status {s})"))?;
@@ -1329,6 +1356,7 @@ fn init(root: &'static HostRoot, plugin: PluginId) -> Result<&'static Layer, Str
         ids: Mutex::default(),
         restarts: Mutex::default(),
         callbacks: shared::Registry::default(),
+        last_saves: last_save::LastSaves::default(),
         switches: switch::Switches::default(),
         actions: Mutex::new(Vec::new()),
         queued: AtomicBool::new(false),
@@ -1371,7 +1399,7 @@ unsafe extern "C" fn plugin_disable(ctx: Ctx) -> Status {
         let guests =
             std::mem::take(&mut *layer.guests.write().unwrap_or_else(PoisonError::into_inner));
         for g in guests.iter().rev() {
-            layer.stop(g, ctx, false);
+            layer.end_guest(g, ctx, false, true);
         }
         status::OK
     })

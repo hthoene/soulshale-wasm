@@ -1546,6 +1546,30 @@ final class Exports {
         soulshale.internal.Canon.exit();
     }
 
+    @org.teavm.interop.Export(name = "soulshale:guest/callbacks#last-save-fn")
+    public static int callbacks$lastSaveFn(int p0, long p1, int p2, int p3, int p4) {
+        soulshale.internal.Canon.enter();
+        int t1 = p0;
+        long t2 = p1;
+        boolean t3 = (p2 != 0);
+        String t4 = soulshale.internal.Canon.liftString(p3, p4);
+        soulshale.wit.LifecycleApi.LastSaveRecord t5 = new soulshale.wit.LifecycleApi.LastSaveRecord(t3, t4);
+        int t6 = soulshale.internal.Canon.alloc(8, 4);
+        try {
+            ((soulshale.Fns.LastSaveFn) soulshale.Callbacks.get(t1)).run(t5);
+            org.teavm.interop.Address.fromInt(t6).putByte((byte) 0);
+        } catch (Throwable e) {
+            org.teavm.interop.Address.fromInt(t6).putByte((byte) 1);
+            org.teavm.interop.Address.fromInt(t6 + 4).putInt(soulshale.Callbacks.fail(e));
+        }
+        return t6;
+    }
+
+    @org.teavm.interop.Export(name = "cabi_post_soulshale:guest/callbacks#last-save-fn")
+    public static void post$callbacks$lastSaveFn(int area) {
+        soulshale.internal.Canon.exit();
+    }
+
     @org.teavm.interop.Export(name = "soulshale:guest/callbacks#pack-check-done-fn")
     public static int callbacks$packCheckDoneFn(int p0, long p1, int p2, int p3, int p4, int p5, int p6) {
         soulshale.internal.Canon.enter();

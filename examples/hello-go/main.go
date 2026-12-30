@@ -49,7 +49,10 @@ func load(soulshale_core_types.Owner) error {
 		return err
 	}
 	return ss.Command("hello", func(inv *ss.Invocation) (int32, error) {
-		return 1, inv.Reply(ss.Plain("Hello from Go!"))
+		return 1, inv.Reply(soulshale_core_types.Text{
+			Text:   `{"text":"Hello from Go!","color":"gold"}`,
+			Format: ss.TextFormatJson,
+		})
 	})
 }
 

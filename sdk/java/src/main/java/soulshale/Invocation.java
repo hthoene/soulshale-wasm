@@ -3,6 +3,7 @@ package soulshale;
 import soulshale.wit.CommandsApi;
 import soulshale.wit.CoreTypes;
 import soulshale.wit.GuestLaterFields;
+import soulshale.wit.TranslationsApi;
 
 /** A run of a command. */
 public final class Invocation {
@@ -31,13 +32,27 @@ public final class Invocation {
         }
     }
 
-    /** Sends a text to who runs the command: a player gets a chat message, the console a log line. */
+    /**
+     * Sends a text to who runs the command: a player gets a chat message, the console a log line,
+     * with translated texts in English.
+     */
     public void reply(CoreTypes.Text text) {
         CoreTypes.Uuid player = player();
         if (player != null) {
             Plugin.sendMessage(player, text);
         } else {
-            Plugin.log(Abi.LogLevel.INFO, text.text);
+            Plugin.log(Abi.LogLevel.INFO, shown(text));
+        }
+    }
+
+    private static String shown(CoreTypes.Text text) {
+        if (text.format != Abi.TextFormat.JSON) {
+            return text.text;
+        }
+        try {
+            return TranslationsApi.plain(text);
+        } catch (SoulshaleException e) {
+            return text.text;
         }
     }
 }

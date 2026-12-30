@@ -132,8 +132,6 @@ namespace Soulshale
         public CoreTypes.Uuid? Player =>
             Raw.sender.kind == Abi.Sender.Player ? Raw.sender.entity : null;
 
-        /// <summary>Sends a text to who runs the command: a player gets a chat message, the
-        /// console a log line.</summary>
         /// <summary>Whether the line was typed at the server console: false for everything else that
         /// runs as the console, such as RCON, scheduled tasks, functions and other plugins, and on a
         /// server that does not tell. Only while the command runs.</summary>
@@ -152,6 +150,8 @@ namespace Soulshale
             }
         }
 
+        /// <summary>Sends a text to who runs the command: a player gets a chat message, the
+        /// console a log line, with translated texts in English.</summary>
         public void Reply(CoreTypes.Text text)
         {
             if (Player is { } player)
@@ -160,7 +160,23 @@ namespace Soulshale
             }
             else
             {
-                Plugin.Log(Abi.LogLevel.Info, text.text);
+                Plugin.Log(Abi.LogLevel.Info, Shown(text));
+            }
+        }
+
+        private static string Shown(CoreTypes.Text text)
+        {
+            if (text.format != Abi.TextFormat.Json)
+            {
+                return text.text;
+            }
+            try
+            {
+                return Plugin.Call(() => TranslationsApi.Plain(text));
+            }
+            catch (SoulshaleException)
+            {
+                return text.text;
             }
         }
     }

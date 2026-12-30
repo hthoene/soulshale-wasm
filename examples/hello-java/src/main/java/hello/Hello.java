@@ -18,7 +18,8 @@ public final class Hello extends Plugin {
         log(Abi.LogLevel.INFO, "hello from Java");
         Events.onPlayerJoin(e -> sendMessage(e.player, plain(greeting.replace("{name}", e.name))));
         command("hello", run -> {
-            run.reply(plain("Hello from Java!"));
+            run.reply(new CoreTypes.Text(
+                    "{\"text\":\"Hello from Java!\",\"color\":\"gold\"}", Abi.TextFormat.JSON));
             return 1;
         });
         // Functions for other plugins. Open: every plugin may call it, so only for what gives no

@@ -3,26 +3,26 @@
 // This code was generated from the following packages:
 //     soulshale:core@2.3.0
 //     soulshale:advancements@2.2.0
-//     soulshale:ai@2.3.0
+//     soulshale:ai@2.4.0
 //     soulshale:audio@2.0.0
 //     soulshale:backups@2.1.0
 //     soulshale:bedrock@2.0.0
 //     soulshale:data@2.15.0
-//     soulshale:events@2.108.0
+//     soulshale:events@2.109.0
 //     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.19.0
-//     soulshale:players@2.38.0
+//     soulshale:players@2.39.0
 //     soulshale:client@2.2.0
 //     soulshale:commands@2.21.0
-//     soulshale:entities@2.39.0
+//     soulshale:entities@2.40.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:interop@2.2.0
+//     soulshale:lifecycle@2.4.0
 //     soulshale:network@2.8.0
 //     soulshale:services@2.5.0
-//     soulshale:slots@2.21.0
+//     soulshale:slots@2.22.0
 //     soulshale:trim@2.3.0
-//     soulshale:lifecycle@2.3.0
 //     soulshale:scoreboard@2.1.0
 //     soulshale:server@2.21.0
 //     soulshale:worlds@2.38.0
@@ -52,6 +52,7 @@ import (
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_data_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_events_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_interop_api"
+	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_lifecycle_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_network_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_players_api"
 	"github.com/hthoene/soulshale-wasm/sdk/go/bindings/imports/soulshale_services_api"
@@ -847,6 +848,30 @@ func wasm_export_soulshale_guest_callbacks_http_fn(arg0 int32, arg1 int64, arg2 
 	value0 := unsafe.Slice((*uint8)(unsafe.Pointer(arg6)), arg7)
 	witRuntime.Unpin()
 	result := export_soulshale_guest_callbacks.HttpFn(uint32(arg0), uint64(arg1), soulshale_network_api.HttpEvent{Kind: uint32(arg2), Connection: uint64(arg3), Address: value, Data: value0})
+
+	switch result.Tag() {
+	case witTypes.ResultOk:
+
+		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 0)) = int8(int32(0))
+
+	case witTypes.ResultErr:
+		payload := result.Err()
+		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 0)) = int8(int32(1))
+		*(*int32)(unsafe.Add(unsafe.Pointer(exportReturnArea), 4)) = payload
+
+	default:
+		panic("unreachable")
+	}
+	return exportReturnArea
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#last-save-fn
+func wasm_export_soulshale_guest_callbacks_last_save_fn(arg0 int32, arg1 int64, arg2 int32, arg3 uintptr, arg4 uint32) uintptr {
+
+	value := unsafe.String((*uint8)(unsafe.Pointer(arg3)), arg4)
+	witRuntime.Unpin()
+	result := export_soulshale_guest_callbacks.LastSaveFn(uint32(arg0), uint64(arg1), soulshale_lifecycle_api.LastSaveRecord{Saved: (arg2 != 0), Missing: value})
 
 	switch result.Tag() {
 	case witTypes.ResultOk:

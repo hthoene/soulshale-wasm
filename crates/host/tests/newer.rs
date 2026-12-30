@@ -1,5 +1,6 @@
-//! Copies of worlds with a limit, data packs, saved payments and the removal of chosen chunks: each
-//! reaches the server only with its right, and what a plugin makes up never does.
+//! Copies of worlds with a limit, data packs, saved payments, whole records of offline players and
+//! the removal of chosen chunks: each reaches the server only with its right, and what a plugin makes
+//! up never does.
 
 #![allow(
     clippy::unwrap_used,
@@ -13,7 +14,7 @@ use common::{global, host, install, logged, results, run_tasks};
 use soulshale_abi::status;
 
 /// The calls, the function of the server each reaches, and its right.
-const CALLS: [(&str, &str, &str); 6] = [
+const CALLS: [(&str, &str, &str); 8] = [
     ("copy", "worlds.snapshot_limited", "worlds.manage"),
     ("check", "data.begin_check_packs", "data.packs"),
     ("reload", "data.reload_packs", "data.packs"),
@@ -22,6 +23,8 @@ const CALLS: [(&str, &str, &str); 6] = [
         "services.economy_payments_saved",
         "services.provide",
     ),
+    ("record", "players.saved_record", "players.offline"),
+    ("replace", "players.replace_record", "players.offline"),
     ("remove", "trim.begin_remove_chosen", "trim.delete"),
     ("restore", "trim.begin_restore", "trim.manage"),
 ];

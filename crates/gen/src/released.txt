@@ -2098,3 +2098,12 @@ func soulshale:worlds/api/set-spawn-silently func(world: world-handle, to: locat
 func soulshale:data/api/reload-packs-with-beside func(change: pack-change, change-beside: string) -> result<u64, error>
 func soulshale:data/api/begin-check-packs-with-beside func(change: pack-change, spec: pack-check-spec, change-beside: string) -> result<_, error>
 func soulshale:guest/later-fields/player-join-event-reason func() -> result<u32, error>
+func soulshale:guest/callbacks/last-save-fn func(callback: u32, user: u64, save: last-save-record) -> result<_, s32>
+record soulshale:lifecycle/last-save-record saved: bool, missing: string
+record soulshale:lifecycle/last-save-spec done: u32, drop: u32, user: u64
+func soulshale:lifecycle/api/after-last-save func(spec: last-save-spec) -> result<_, error>
+func soulshale:players/api/saved-record func(player: uuid, record: u32) -> result<list<u8>, error>
+func soulshale:players/api/replace-record func(player: uuid, record: u32, data: list<u8>) -> result<_, error>
+func soulshale:entities/api/set-shown-passengers func(entity: uuid, network-ids: list<s32>) -> result<_, error>
+func soulshale:entities/api/shown-passengers func(entity: uuid) -> result<u32, error>
+func soulshale:ai/api/restore-brain func(mob: uuid) -> result<_, error>

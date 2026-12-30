@@ -99,7 +99,7 @@ plugin:
 | `players.profile` | Changing a player's profile |
 | `players.addresses` | Reading players' IP addresses; without it they are empty |
 | `players.cookies` | Reading and writing the cookies players' clients keep |
-| `players.offline` | Reading and changing the saved data of players who are offline |
+| `players.offline` | Reading, changing and replacing the saved data of players who are offline: their whole inventory, statistics and advancements |
 | `players.storage` | Storing the player data in place of the server |
 | `players.fake` | Placing players without a client |
 | `plugins.list` | Reading the list of all plugins, also of those that do not run, with their files and why they failed |
@@ -1074,6 +1074,12 @@ gives the pattern for them. The `hello` example answers `/hello` this way.
   `EXCLUSIVE_LIFECYCLE`. So `save_now` works there, also with `flush`: when the server stops, when the
   plugin is reloaded and when it is turned off. In layers up to 0.1.6 it answers
   `WRONG_OWNER` there: keep your own notes until `last_save` of the world is later than your work.
+- **After the last save:** what a plugin asks for with `after_last_save` (`soulshale_plugin::server` in
+  Rust, `after-last-save` in the other SDKs, `soulshale.lifecycle` 1.4) runs when the server has saved
+  everything at a stop, after `disable`. The plugin can log and write to its own folder then. All
+  WebAssembly plugins together have 9 seconds and run one after another; the console names one that takes
+  longer than its share. A plugin that crashed gets no call, also when it
+  crashed in `disable`.
 - **Stored values:** a key without a namespace (`points`) gets the id of your plugin, everywhere. In
   layers up to 0.1.6 the values and attribute modifiers of entities and block entities got the
   layer's name in `enable` and `disable` (`wasm:points`): your tasks and events did not find them, and

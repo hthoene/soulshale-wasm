@@ -9,7 +9,7 @@
 soulshale.advancements: info list progress remove toast
 soulshale.ai: add_context_goal add_goal add_vanilla_goal attack clear_goals find_path goals look_at move_to
 soulshale.ai: nav_flags navigate path prepared_goals remove_goal remove_vanilla_goal
-soulshale.ai: remove_vanilla_goals set_nav_flags set_npc_profile set_target spawn_npc
+soulshale.ai: remove_vanilla_goals restore_brain set_nav_flags set_npc_profile set_target spawn_npc
 soulshale.ai: take_vanilla_goal target
 soulshale.audio: category category_remove close codec codec_open distance frame open
 soulshale.audio: provider_register provider_unregister target update voice_state
@@ -48,7 +48,7 @@ soulshale.entities: near passengers prepare_mob prepared_attribute prepared_data
 soulshale.entities: prepared_property remove_prepared_modifier
 soulshale.entities: prepared_slot read_box register_attribute remove remove_data remove_effect
 soulshale.entities: remove_list remove_modifier remove_unloaded set set_attribute_base set_data set_name set_prepared_base
-soulshale.entities: set_prepared_property set_prepared_slot set_velocity
+soulshale.entities: set_prepared_property set_prepared_slot set_shown_passengers set_velocity shown_passengers
 soulshale.entities: teleport teleport_with touch_attribute vehicle velocity viewers watch_removal
 soulshale.events: fire fire_voice fired_kinds has_handlers kind_of publish set_armed subscribe
 soulshale.events: take_stages unsubscribe
@@ -66,7 +66,7 @@ soulshale.items: component components copy count create damage_item data data_ke
 soulshale.items: enchant_with_levels fuel_ticks kind release
 soulshale.items: remove_data reset_component same set_count set_data
 soulshale.items: to_nbt to_snbt to_wire wire_len
-soulshale.lifecycle: data_dir keep_awake plugins
+soulshale.lifecycle: after_last_save data_dir keep_awake plugins
 soulshale.loot: roll
 soulshale.maps: colors create holders info set_info set_plugin_drawn
 soulshale.menu_storage: attach deposits restore restore_saved track

@@ -136,8 +136,11 @@ impl GuestLog {
     fn log(&self, level: u32, line: &str) {
         if let Some(l) = crate::layer() {
             let plugin = self.plugin.load(Ordering::Acquire);
-            let plugin = if plugin == 0 { l.id } else { plugin };
-            crate::native::log(l.root, plugin, level, line);
+            if plugin == 0 {
+                crate::native::log(l.root, l.id, level, &format!("{}: {line}", self.id));
+            } else {
+                crate::native::log(l.root, plugin, level, line);
+            }
         }
     }
 }

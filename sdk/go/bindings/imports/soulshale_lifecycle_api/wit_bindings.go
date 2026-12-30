@@ -3,26 +3,26 @@
 // This code was generated from the following packages:
 //     soulshale:core@2.3.0
 //     soulshale:advancements@2.2.0
-//     soulshale:ai@2.3.0
+//     soulshale:ai@2.4.0
 //     soulshale:audio@2.0.0
 //     soulshale:backups@2.1.0
 //     soulshale:bedrock@2.0.0
 //     soulshale:data@2.15.0
-//     soulshale:events@2.108.0
+//     soulshale:events@2.109.0
 //     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.19.0
-//     soulshale:players@2.38.0
+//     soulshale:players@2.39.0
 //     soulshale:client@2.2.0
 //     soulshale:commands@2.21.0
-//     soulshale:entities@2.39.0
+//     soulshale:entities@2.40.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:interop@2.2.0
+//     soulshale:lifecycle@2.4.0
 //     soulshale:network@2.8.0
 //     soulshale:services@2.5.0
-//     soulshale:slots@2.21.0
+//     soulshale:slots@2.22.0
 //     soulshale:trim@2.3.0
-//     soulshale:lifecycle@2.3.0
 //     soulshale:scoreboard@2.1.0
 //     soulshale:server@2.21.0
 //     soulshale:worlds@2.38.0
@@ -51,6 +51,28 @@ import (
 )
 
 type Error = soulshale_core_types.Error
+
+// Since 1.4. How the last save of a stop ended (`LastSaveFn`).
+type LastSaveRecord struct {
+	// Whether everything is saved: all players with their statistics and advancements,
+	// and all worlds, as they were at the end, are where they survive the end of the
+	// process. With 0 take every player as not saved: the next start may have an older
+	// state of it.
+	Saved bool
+	// What is not saved, as the console says it; empty when everything is.
+	Missing string
+}
+
+// Since 1.4. What runs after the last save of a stop (`after_last_save`).
+type LastSaveSpec struct {
+	// Runs once, after the save; not at all when the plugin is turned off or replaced
+	// before.
+	Done uint32
+	// Frees `user` after `done`, or without it. Not called when the process ends first.
+	Drop uint32
+	// Passed to `done` and `drop`.
+	User uint64
+}
 
 // An enabled plugin (`plugins`).
 type PluginEntry struct {
@@ -85,7 +107,7 @@ type PluginStatus struct {
 	File string
 }
 
-//go:wasmimport soulshale:lifecycle/api@2.3.0 data-dir
+//go:wasmimport soulshale:lifecycle/api@2.4.0 data-dir
 func wasm_import_data_dir(arg0 uintptr)
 
 func DataDir() witTypes.Result[string, soulshale_core_types.Error] {
@@ -112,7 +134,7 @@ func DataDir() witTypes.Result[string, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:lifecycle/api@2.3.0 plugins
+//go:wasmimport soulshale:lifecycle/api@2.4.0 plugins
 func wasm_import_plugins(arg0 uintptr)
 
 func Plugins() witTypes.Result[[]PluginEntry, soulshale_core_types.Error] {
@@ -146,7 +168,7 @@ func Plugins() witTypes.Result[[]PluginEntry, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:lifecycle/api@2.3.0 keep-awake
+//go:wasmimport soulshale:lifecycle/api@2.4.0 keep-awake
 func wasm_import_keep_awake(arg0 int32, arg1 uintptr)
 
 func KeepAwake(awake bool) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -178,7 +200,7 @@ func KeepAwake(awake bool) witTypes.Result[witTypes.Unit, soulshale_core_types.E
 
 }
 
-//go:wasmimport soulshale:lifecycle/api@2.3.0 plugin-id
+//go:wasmimport soulshale:lifecycle/api@2.4.0 plugin-id
 func wasm_import_plugin_id(arg0 uintptr)
 
 func PluginId() witTypes.Result[string, soulshale_core_types.Error] {
@@ -205,7 +227,7 @@ func PluginId() witTypes.Result[string, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:lifecycle/api@2.3.0 all-plugins
+//go:wasmimport soulshale:lifecycle/api@2.4.0 all-plugins
 func wasm_import_all_plugins(arg0 uintptr)
 
 func AllPlugins() witTypes.Result[[]PluginStatus, soulshale_core_types.Error] {
@@ -241,5 +263,31 @@ func AllPlugins() witTypes.Result[[]PluginStatus, soulshale_core_types.Error] {
 	}
 	result8 := result7
 	return result8
+
+}
+
+//go:wasmimport soulshale:lifecycle/api@2.4.0 after-last-save
+func wasm_import_after_last_save(arg0 int32, arg1 int32, arg2 int64, arg3 uintptr)
+
+func AfterLastSave(spec LastSaveSpec) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	wasm_import_after_last_save(int32((spec).Done), int32((spec).Drop), int64((spec).User), returnArea)
+	var result witTypes.Result[witTypes.Unit, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+
+		result = witTypes.Ok[witTypes.Unit, soulshale_core_types.Error](witTypes.Unit{})
+	case 1:
+		value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result = witTypes.Err[witTypes.Unit, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value})
+	default:
+		panic("unreachable")
+	}
+	result0 := result
+	return result0
 
 }
