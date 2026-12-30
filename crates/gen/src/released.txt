@@ -2107,3 +2107,4 @@ func soulshale:players/api/replace-record func(player: uuid, record: u32, data: 
 func soulshale:entities/api/set-shown-passengers func(entity: uuid, network-ids: list<s32>) -> result<_, error>
 func soulshale:entities/api/shown-passengers func(entity: uuid) -> result<u32, error>
 func soulshale:ai/api/restore-brain func(mob: uuid) -> result<_, error>
+func soulshale:guest/later-fields/player-text-event-beside func() -> result<bool, error>

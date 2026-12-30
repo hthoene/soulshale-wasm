@@ -297,6 +297,20 @@ limit that takes milliseconds; with a limit like `max-memory = 1024` a plugin th
 heap nearly full can pause its thread for several hundred milliseconds before it is stopped.
 Give large limits only to plugins you trust.
 
+### Chat handlers that wait
+
+A chat handler that asks a web service or a database gets time for it with the flag `BESIDE_TICKS`
+(4096, `soulshale.events` 1.110): `load.on::<event::PlayerChat>().beside_ticks()` in Rust,
+`SubscribeFlagBesideTicks` in Go, `Abi.SubscribeFlag.BesideTicks` in C# and
+`Abi.SubscribeFlag.BESIDE_TICKS` in Java. While every plugin that listens to chat asks for it, the
+server calls the handler on a chat thread, so only the messages of that player wait. The handler may
+then take as long as a background task (10 seconds, and 30 with the server's work for it), and the
+table below applies to the plugin's other callbacks meanwhile. One listener without the flag brings
+chat back into the tick for all, with the usual deadline: `beside` of the event tells which it is.
+
+The worlds go on between two calls of the handler: do not read an item, change it and set it again,
+or it can be lost or doubled. [More about such handlers](https://github.com/hthoene/soulshale/blob/dev/docs/plugins-events.md#handlers-that-wait).
+
 ### While a background task runs
 
 A plugin's background task (`run_async`, `Owner::Background`) may take up to 10 seconds, and 30 with

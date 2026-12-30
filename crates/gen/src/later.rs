@@ -32,6 +32,8 @@ const READ_ONLY: &[(&str, &str)] = &[
     ("ConnectionCloseEvent", "joined"),
     ("PlayerJoinEvent", "reason"),
     ("ServerCommandEvent", "typed"),
+    // Other handlers rely on it for their locks.
+    ("PlayerTextEvent", "beside"),
 ];
 
 /// Later fields a function that takes the record ignores: it gets no variant with them.

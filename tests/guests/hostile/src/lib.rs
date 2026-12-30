@@ -948,10 +948,16 @@ impl Plugin for Hostile {
             })?;
         }
         if mode == "waits" {
-            load.on::<event::PlayerChat>().handle(|_, _, e| {
-                report(&format!("chat {}", e.text()));
-                Ok(())
-            })?;
+            load.on::<event::PlayerChat>()
+                .beside_ticks()
+                .handle(|_, _, e| {
+                    report(&format!("chat {}", e.text()));
+                    if e.beside() {
+                        std::thread::sleep(std::time::Duration::from_millis(1500));
+                        report("chat waited");
+                    }
+                    Ok(())
+                })?;
             load.on::<event::PlayerJoin>().handle(|_, _, _| {
                 report("join");
                 Ok(())

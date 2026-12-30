@@ -881,6 +881,20 @@ pub fn chat(ctx: Ctx, message: &str) -> Vec<(PluginId, bool)> {
 
 /// [`chat`] for the handlers of the plugin `only` alone.
 pub fn chat_to(only: Option<PluginId>, ctx: Ctx, message: &str) -> Vec<(PluginId, bool)> {
+    chat_on(only, (ctx, false), message)
+}
+
+/// [`chat_to`] on a chat thread of the server (`subscribe_flag::BESIDE_TICKS`), whose context
+/// names the global owner.
+pub fn chat_beside(only: PluginId, message: &str) -> Vec<(PluginId, bool)> {
+    chat_on(Some(only), (global(), true), message)
+}
+
+fn chat_on(
+    only: Option<PluginId>,
+    (ctx, beside): (Ctx, bool),
+    message: &str,
+) -> Vec<(PluginId, bool)> {
     let subs: Vec<(Sub, InCall)> = {
         let h = host();
         h.subs
@@ -916,6 +930,7 @@ pub fn chat_to(only: Option<PluginId>, ctx: Ctx, message: &str) -> Vec<(PluginId
         salt: 0,
         unlogged: 0,
         pieces_out: core::ptr::null(),
+        beside: beside.into(),
     };
     let mut after = Vec::new();
     for (s, _in_call) in subs {
@@ -1011,6 +1026,7 @@ pub fn player_command(line: &str) -> Option<String> {
         salt: 0,
         unlogged: 0,
         pieces_out: core::ptr::null(),
+        beside: 0,
     };
     fire(&raw mut e.header);
     new
