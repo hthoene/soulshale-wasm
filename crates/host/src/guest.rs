@@ -410,7 +410,7 @@ pub enum Phase {
     World,
     /// On the server's main thread.
     Global,
-    /// On another thread.
+    /// On another thread, also in an event there whose context names the global owner.
     Background,
     /// After the last save of a stop, for at most so many milliseconds ([`crate::last_save`]).
     LastSave(u64),
@@ -421,7 +421,7 @@ impl Phase {
     pub fn of(layer: &crate::Layer, (key, hold): (OwnerKey, Hold), ctx: Ctx) -> Phase {
         if matches!(key, OwnerKey::World(_)) || matches!(hold, Hold::Owner(OwnerKey::World(_))) {
             Phase::World
-        } else if layer.owns(ctx) {
+        } else if hold != Hold::Apart && layer.owns(ctx) {
             Phase::Global
         } else {
             Phase::Background
