@@ -12,7 +12,7 @@
 //     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.19.0
-//     soulshale:players@2.39.0
+//     soulshale:players@2.40.0
 //     soulshale:client@2.2.0
 //     soulshale:commands@2.21.0
 //     soulshale:entities@2.40.0
@@ -25,7 +25,7 @@
 //     soulshale:trim@2.3.0
 //     soulshale:scoreboard@2.1.0
 //     soulshale:server@2.21.0
-//     soulshale:worlds@2.38.0
+//     soulshale:worlds@2.39.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.16.0
 //     soulshale:menu-targets@2.2.0

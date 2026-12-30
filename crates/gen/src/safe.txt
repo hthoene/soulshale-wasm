@@ -187,3 +187,6 @@ soulshale.worlds: set_spawn_silently snapshot_progress states_at
 events: PlayerTextEvent.pieces_out
 # Tells only on what kind of thread the handler runs.
 later: PlayerTextEvent.beside
+# Sounds, like play_sound.
+soulshale.players: play_entity_sound
+soulshale.worlds: play_entity_sound

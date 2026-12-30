@@ -8,13 +8,13 @@ global using LifecycleApi = global::PluginWorld.wit.Imports.soulshale.lifecycle.
 global using DataApi = global::PluginWorld.wit.Imports.soulshale.data.v2_15_0.IApiImports;
 global using EventsApi = global::PluginWorld.wit.Imports.soulshale.events.v2_110_0.IApiImports;
 global using CommandsApi = global::PluginWorld.wit.Imports.soulshale.commands.v2_21_0.IApiImports;
-global using PlayersApi = global::PluginWorld.wit.Imports.soulshale.players.v2_39_0.IApiImports;
+global using PlayersApi = global::PluginWorld.wit.Imports.soulshale.players.v2_40_0.IApiImports;
 global using ScoreboardApi = global::PluginWorld.wit.Imports.soulshale.scoreboard.v2_1_0.IApiImports;
 global using BossbarsApi = global::PluginWorld.wit.Imports.soulshale.bossbars.v2_1_0.IApiImports;
 global using ServerApi = global::PluginWorld.wit.Imports.soulshale.server.v2_21_0.IApiImports;
 global using EntitiesApi = global::PluginWorld.wit.Imports.soulshale.entities.v2_40_0.IApiImports;
 global using AiApi = global::PluginWorld.wit.Imports.soulshale.ai.v2_4_0.IApiImports;
-global using WorldsApi = global::PluginWorld.wit.Imports.soulshale.worlds.v2_38_0.IApiImports;
+global using WorldsApi = global::PluginWorld.wit.Imports.soulshale.worlds.v2_39_0.IApiImports;
 global using BlocksApi = global::PluginWorld.wit.Imports.soulshale.blocks.v2_20_0.IApiImports;
 global using ChunksApi = global::PluginWorld.wit.Imports.soulshale.chunks.v2_19_0.IApiImports;
 global using ItemsApi = global::PluginWorld.wit.Imports.soulshale.items.v2_3_0.IApiImports;
@@ -184,8 +184,8 @@ namespace PluginWorld.wit.Exports.soulshale.guest
     public static void PlayerDataWriteFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.core.v2_3_0.ITypesImports.Uuid p0, uint p1, byte[] p2) =>
         ((global::System.Action<global::PluginWorld.wit.Imports.soulshale.core.v2_3_0.ITypesImports.Uuid, uint, byte[]>)global::Soulshale.Callbacks.Get(callback))(p0, p1, p2);
     /// <summary><c>profile-lookup-done-fn</c></summary>
-    public static void ProfileLookupDoneFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.players.v2_39_0.IApiImports.ProfileLookupDone p0) =>
-        ((global::System.Action<global::PluginWorld.wit.Imports.soulshale.players.v2_39_0.IApiImports.ProfileLookupDone>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static void ProfileLookupDoneFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.players.v2_40_0.IApiImports.ProfileLookupDone p0) =>
+        ((global::System.Action<global::PluginWorld.wit.Imports.soulshale.players.v2_40_0.IApiImports.ProfileLookupDone>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>protection-area-fn</c></summary>
     public static global::PluginWorld.wit.Imports.soulshale.services.v2_5_0.IApiImports.ProtectionAreaAnswer ProtectionAreaFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.services.v2_5_0.IApiImports.ProtectionAreaQuery p0, global::PluginWorld.wit.Imports.soulshale.services.v2_5_0.IApiImports.ProtectionAreaAnswer p1) =>
         ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.services.v2_5_0.IApiImports.ProtectionAreaQuery, global::PluginWorld.wit.Imports.soulshale.services.v2_5_0.IApiImports.ProtectionAreaAnswer, global::PluginWorld.wit.Imports.soulshale.services.v2_5_0.IApiImports.ProtectionAreaAnswer>)global::Soulshale.Callbacks.Get(callback))(p0, p1);

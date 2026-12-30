@@ -16,7 +16,7 @@ interface callbacks {
     use soulshale:interop/api@2.2.0.{call-reply, function-call};
     use soulshale:lifecycle/api@2.4.0.{last-save-record};
     use soulshale:network/api@2.8.0.{http-event, packet-event, transaction-event};
-    use soulshale:players/api@2.39.0.{profile-lookup-done};
+    use soulshale:players/api@2.40.0.{profile-lookup-done};
     use soulshale:services/api@2.5.0.{economy-payment-record, economy-result, protection-area-answer, protection-area-query, protection-query};
     use soulshale:slots/api@2.22.0.{density-grid, density-instance, gen-world, player-data-world};
     use soulshale:trim/api@2.3.0.{trim-done};
@@ -1097,7 +1097,7 @@ interface event-changes {
     use soulshale:interop/api@2.2.0.{call-reply, function-call};
     use soulshale:lifecycle/api@2.4.0.{last-save-record};
     use soulshale:network/api@2.8.0.{http-event, packet-event, transaction-event};
-    use soulshale:players/api@2.39.0.{profile-lookup-done};
+    use soulshale:players/api@2.40.0.{profile-lookup-done};
     use soulshale:services/api@2.5.0.{economy-payment-record, economy-result, protection-area-answer, protection-area-query, protection-query};
     use soulshale:slots/api@2.22.0.{density-grid, density-instance, gen-world, player-data-world};
     use soulshale:trim/api@2.3.0.{trim-done};
@@ -2543,13 +2543,13 @@ world plugin {
     import soulshale:data/api@2.15.0;
     import soulshale:events/api@2.110.0;
     import soulshale:commands/api@2.21.0;
-    import soulshale:players/api@2.39.0;
+    import soulshale:players/api@2.40.0;
     import soulshale:scoreboard/api@2.1.0;
     import soulshale:bossbars/api@2.1.0;
     import soulshale:server/api@2.21.0;
     import soulshale:entities/api@2.40.0;
     import soulshale:ai/api@2.4.0;
-    import soulshale:worlds/api@2.38.0;
+    import soulshale:worlds/api@2.39.0;
     import soulshale:blocks/api@2.20.0;
     import soulshale:chunks/api@2.19.0;
     import soulshale:items/api@2.3.0;
