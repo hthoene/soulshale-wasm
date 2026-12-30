@@ -5092,6 +5092,8 @@ public final class Abi {
         public static final int BATCH_OWN = 1024;
         /** {@code subscribe_flag::SKIP_OWN} */
         public static final int SKIP_OWN = 2048;
+        /** {@code subscribe_flag::BESIDE_TICKS} */
+        public static final int BESIDE_TICKS = 4096;
     }
 
     /** The constants {@code support_type::…}. */

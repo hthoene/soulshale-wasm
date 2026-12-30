@@ -104,6 +104,30 @@ fn a_waiting_task_holds_up_only_its_own_guest() {
         assert_eq!(count(&dir, waits, "configure"), before + 1);
     }
 
+    // A chat handler beside the ticks that waits holds up nobody else either.
+    for waits in ["waits-shared", "waits-owner"] {
+        let plugin = child(waits).unwrap().id;
+        let subs = |flag| {
+            let host = host();
+            let mut of_guest = host.subs.iter().filter(|s| s.plugin == plugin);
+            of_guest.any(|s| s.spec.flags & flag != 0)
+        };
+        assert!(subs(soulshale_abi::events::subscribe_flag::BESIDE_TICKS));
+        let beside = std::thread::spawn(move || common::chat_beside(plugin, "asks"));
+        while count(&dir, waits, "chat asks") == 0 {
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        for id in ["other-shared", "other-owner"] {
+            for ctx in [world(0), global()] {
+                let (cancelled, took) = chat(id, ctx, "beside");
+                assert!(cancelled && took < SOON, "{id} waited {took:?} for {waits}");
+            }
+        }
+        assert!(!beside.is_finished(), "{waits}: its handler waits still");
+        assert!(!beside.join().unwrap()[0].1);
+        assert_eq!(count(&dir, waits, "chat waited"), 1);
+    }
+
     // Its own events are cancelled after a moment, and soon at once.
     let task = wait_in(&dir, "waits-shared");
     let (cancelled, took) = chat("waits-shared", world(0), "own");

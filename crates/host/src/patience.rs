@@ -29,13 +29,15 @@ pub enum Late {
     Function,
     /// An event of this kind.
     Event(u32),
+    /// A chat message on a chat thread of the server: it waits, and no tick waits for it.
+    Beside,
 }
 
 impl Late {
     /// Whether the callback of `guest` may fail.
     pub fn may_fail(self, guest: &Guest) -> bool {
         match self {
-            Late::Waits => false,
+            Late::Waits | Late::Beside => false,
             Late::Fails | Late::Function => true,
             Late::Event(kind) => crate::guard::may_miss(kind) || guest.kept.contains(&kind),
         }
@@ -43,7 +45,8 @@ impl Late {
 
     /// Whether it is an event the server fires on a thread of its own, beside the ticks.
     pub fn beside_ticks(self) -> bool {
-        matches!(self, Late::Event(kind) if crate::guard::BESIDE_TICKS.contains(&kind))
+        self == Late::Beside
+            || matches!(self, Late::Event(kind) if crate::guard::BESIDE_TICKS.contains(&kind))
     }
 }
 

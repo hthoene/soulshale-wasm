@@ -458,6 +458,7 @@ const SubscribeFlagGenuine uint32 = 256
 const SubscribeFlagRested uint32 = 512
 const SubscribeFlagBatchOwn uint32 = 1024
 const SubscribeFlagSkipOwn uint32 = 2048
+const SubscribeFlagBesideTicks uint32 = 4096
 const KickCauseOther uint32 = 0
 const KickCausePlugin uint32 = 1
 const KickCauseCommand uint32 = 2

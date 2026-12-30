@@ -185,3 +185,5 @@ soulshale.chunks: relight
 soulshale.worlds: set_spawn_silently snapshot_progress states_at
 # Text around a chat line, which a plugin can already replace.
 events: PlayerTextEvent.pieces_out
+# Tells only on what kind of thread the handler runs.
+later: PlayerTextEvent.beside

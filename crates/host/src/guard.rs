@@ -11,8 +11,8 @@ use soulshale_abi::events::event::{
     self, BEDROCK_FORM_RESPONSE, GAMEPLAY_ACTION, PLAYER_CONNECTION_CLOSE,
 };
 use soulshale_abi::events::{
-    ActionEvent, ConnectionCloseEvent, FormResponseEvent, LogLine, ServerLogEvent, log_flag,
-    subscribe_flag,
+    ActionEvent, ConnectionCloseEvent, FormResponseEvent, LogLine, PlayerTextEvent, ServerLogEvent,
+    log_flag, subscribe_flag,
 };
 use soulshale_abi::network::{PacketEvent, packet_direction, packet_state};
 use soulshale_abi::{Bytes, EventHeader, Items, PluginId, Str, status};
@@ -709,7 +709,24 @@ pub const BESIDE_TICKS: &[u32] = &[
 /// What becomes of a handler of `event` whose guest is busy for too long.
 pub fn late(event: *const EventHeader) -> Late {
     // SAFETY: null or the host's record of the running event.
-    unsafe { event.as_ref() }.map_or(Late::Waits, |e| Late::Event(e.kind))
+    let Some(header) = (unsafe { event.as_ref() }) else {
+        return Late::Waits;
+    };
+    if header.kind == event::PLAYER_CHAT && chat_beside(event) {
+        return Late::Beside;
+    }
+    Late::Event(header.kind)
+}
+
+/// Whether a chat message is handled beside the ticks (`subscribe_flag::BESIDE_TICKS`); an older
+/// server does not know that.
+fn chat_beside(event: *const EventHeader) -> bool {
+    // SAFETY: the record of the running event, of the kind its header names; the header says how
+    // long it is.
+    unsafe {
+        (*event).size as usize >= size_of::<PlayerTextEvent>()
+            && (*event.cast::<PlayerTextEvent>()).beside != 0
+    }
 }
 
 /// Whether an event may go on without a guest that is busy for too long: one of [`REPEATS`], or
