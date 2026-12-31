@@ -3,6 +3,7 @@ package soulshale
 import (
 	"bytes"
 	"encoding/hex"
+	"errors"
 	"math"
 	"reflect"
 	"testing"
@@ -38,5 +39,32 @@ func TestDataHasTheBytesOfEverySdk(t *testing.T) {
 	}
 	if got, err := decode([]byte{0xa1, 0x61, 'a', 0xf9, 0x3e, 0x00}); err != nil || got["a"] != 1.5 {
 		t.Errorf("%v %v", got, err)
+	}
+}
+
+// Who cannot read an answer must not take it for a call that did not run, and pay again.
+func TestAnUnreadableAnswerIsUnclear(t *testing.T) {
+	code := func(err error) int32 {
+		var e *Error
+		if !errors.As(err, &e) {
+			t.Fatalf("%v is no *Error", err)
+		}
+		return e.Code
+	}
+	answer, call := Data{"given": "yes"}, &FunctionCall{Data: Data{"amount": "many"}}
+	_, missing := answer.Int("none")
+	_, other := answer.Bool("given")
+	_, broken := readAnswer([]byte{0x61})
+	for _, err := range []error{missing, other, broken} {
+		if code(err) != InteropStatusUnclear {
+			t.Errorf("an answer: %v", err)
+		}
+	}
+	_, bad := call.Int("amount")
+	if code(bad) != StatusInvalidArgument {
+		t.Errorf("a request: %v", bad)
+	}
+	if ended, text := result(nil, bad); ended != StatusError || len(text) == 0 {
+		t.Errorf("a function that cannot read its request ends with %d", ended)
 	}
 }

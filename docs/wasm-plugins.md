@@ -846,10 +846,15 @@ The code of a failed call says whether the function ran:
 | `DENIED` | No | The owner of the server has to allow it; the console names the command |
 | `NOT_FOUND`, `DISABLED` | No | The other plugin is not there |
 | `LIMIT`, `INVALID_ARGUMENT`, `WRONG_PHASE` | No | Change your call |
-| `UNCLEAR` | **Maybe** | **Do not call again**, or money arrives twice. Ask the other plugin what happened |
+| `UNCLEAR` | **Maybe**, or yes but you cannot read its answer | **Do not call again**, or money arrives twice. Ask the other plugin what happened |
 | `ERROR` | Yes | The function failed; the text says why |
 
 `BUSY` and `UNCLEAR` are in the group `InteropStatus`, the others in `Status`.
+
+A field of an **answer** that is missing or of another type also ends with `UNCLEAR`, because the function ran.
+A field of a **request** ends with `INVALID_ARGUMENT` in your function, and the caller gets `ERROR`. So read the
+whole request before you change something. In C the `soul_read_` functions answer 0 for both: after a call that
+ended with `OK`, this means that the function ran.
 
 **Calling back ends with `BUSY`.** Your plugin does one thing at a time. While it waits for the answer
 of `shop`, nobody can call it, not even `shop`: a call back gets `BUSY`. That is intended, and trying

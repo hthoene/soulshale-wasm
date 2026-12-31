@@ -173,8 +173,8 @@ namespace Soulshale
     /// <para>The code of a <see cref="SoulshaleException"/> says whether the function ran. It did not
     /// with <c>InteropStatus.Busy</c> (try again later), <c>Status.Denied</c> (the console names the
     /// command that allows it), <c>NotFound</c>, <c>Disabled</c>, <c>Limit</c>, <c>InvalidArgument</c>
-    /// and <c>WrongPhase</c>. After <c>InteropStatus.Unclear</c> it MAY have run: never call
-    /// again.</para></summary>
+    /// and <c>WrongPhase</c>. After <c>InteropStatus.Unclear</c> it MAY have run, or it
+    /// ran and its answer cannot be read: never call again.</para></summary>
     public sealed class PluginApi
     {
         private static readonly Dictionary<ulong, Action<Data?, SoulshaleException?>> Replies = new();
@@ -233,22 +233,9 @@ namespace Soulshale
             return Try(again);
         }
 
-        private static Data ReadAnswer(byte[] bytes)
-        {
-            try
-            {
-                return Data.Decode(bytes);
-            }
-            catch (SoulshaleException e)
-            {
-                throw new SoulshaleException(Abi.InteropStatus.Unclear,
-                    "the function ran, but its answer is lost: " + e.Message);
-            }
-        }
-
         /// <summary>Calls a function now and answers what it answers.</summary>
         public Data Call(string function, Data request) =>
-            ReadAnswer(With(function, request, r => InteropApi.Call(true, r)));
+            Data.DecodeAnswer(With(function, request, r => InteropApi.Call(true, r)));
 
         /// <summary>Calls a function as a task of its plugin; <paramref name="reply"/> gets the answer or
         /// the failure on <paramref name="owner"/>, exactly once, after 30 seconds at the latest. Nobody
@@ -276,7 +263,7 @@ namespace Soulshale
             try
             {
                 data = record.status == Abi.Status.Ok
-                    ? ReadAnswer(record.data)
+                    ? Data.DecodeAnswer(record.data)
                     : throw new SoulshaleException(record.status, record.error);
             }
             catch (SoulshaleException e)
