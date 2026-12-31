@@ -16,14 +16,27 @@ import (
 
 // Data is a request or an answer: named fields. A value is nil, a bool, an int, int32, int64 or
 // uint32 (read as int64), a float64, a string, a []byte, an []any or a Data.
+//
+// Its methods fail with InteropStatusUnclear when the field is missing or of another type: in the
+// answer of a call this means that the function ran, so never call again. Those of a FunctionCall
+// fail with StatusInvalidArgument.
 type Data map[string]any
 
 func field[T any](d Data, name string) (T, error) {
 	v, ok := d[name].(T)
 	if !ok {
-		return v, Fail(StatusInvalidArgument, fmt.Sprintf("the field %s has the type %T, not %T", name, d[name], v))
+		return v, Fail(InteropStatusUnclear, fmt.Sprintf("the field %s has the type %T, not %T", name, d[name], v))
 	}
 	return v, nil
+}
+
+// asked is what a field of a request gives: nothing ran that an error could be unclear about.
+func asked[T any](v T, err error) (T, error) {
+	var e *Error
+	if errors.As(err, &e) {
+		err = Fail(StatusInvalidArgument, e.Message)
+	}
+	return v, err
 }
 
 // Text is a field that is a text.
@@ -51,6 +64,18 @@ type FunctionCall struct {
 	// CallerKind is what kind of plugin that is (PluginKindNative, …).
 	CallerKind uint32
 }
+
+// Text is a field of the request that is a text.
+func (c *FunctionCall) Text(name string) (string, error) { return asked(c.Data.Text(name)) }
+
+// Int is a field of the request that is a whole number.
+func (c *FunctionCall) Int(name string) (int64, error) { return asked(c.Data.Int(name)) }
+
+// Bool is a field of the request that is true or false.
+func (c *FunctionCall) Bool(name string) (bool, error) { return asked(c.Data.Bool(name)) }
+
+// Float is a field of the request that is a number.
+func (c *FunctionCall) Float(name string) (float64, error) { return asked(c.Data.Float(name)) }
 
 // Answer is the answer a function still owes. Without one within 30 seconds the caller gets
 // InteropStatusUnclear.
@@ -182,7 +207,7 @@ func (o *ApiOffer) run(c soulshale_interop_api.FunctionCall, sink uint32) witTyp
 // The code of an error (*Error) says whether the function ran. It did not with InteropStatusBusy (try
 // again later), StatusDenied (the console names the command that allows it), StatusNotFound,
 // StatusDisabled, StatusLimit, StatusInvalidArgument and StatusWrongPhase. After
-// InteropStatusUnclear it MAY have run: never call again.
+// InteropStatusUnclear it MAY have run, or it ran and its answer cannot be read: never call again.
 type PluginApi struct {
 	name         string
 	major, minor uint32

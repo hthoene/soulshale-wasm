@@ -15,11 +15,17 @@ namespace Soulshale
 {
     /// <summary>A request or an answer between plugins: named fields. A value is null, a bool, an
     /// int, uint or long (read as long), a double, a string, a byte[], a List&lt;object?&gt; or a
-    /// Data: <code>new Data { ["item"] = "diamond", ["count"] = 3 }</code></summary>
+    /// Data: <code>new Data { ["item"] = "diamond", ["count"] = 3 }</code>
+    /// <para>The methods that name a type throw when the field is missing or of another type. In the
+    /// answer of a call the code is <c>InteropStatus.Unclear</c>: the function ran, so never call
+    /// again. Everywhere else it is <c>Status.InvalidArgument</c>.</para></summary>
     public sealed class Data : Dictionary<string, object?>
     {
         private const int MaxDepth = 32;
         private static readonly UTF8Encoding Utf8 = new(false, true);
+
+        /// Whether it is the answer of a call, or lies in one.
+        private bool answer;
 
         /// <summary>A field that is a text.</summary>
         public string Text(string name) => Field<string>(name);
@@ -36,7 +42,12 @@ namespace Soulshale
 
         private T Field<T>(string name) => TryGetValue(name, out var v) && v is T value
             ? value
-            : throw Invalid($"the field {name} is missing or no {typeof(T).Name}");
+            : throw Missing($"the field {name} is missing or no {typeof(T).Name}");
+
+        private SoulshaleException Missing(string why) => answer ? Unreadable(why) : Invalid(why);
+
+        private static SoulshaleException Unreadable(string why) =>
+            new(Abi.InteropStatus.Unclear, "the function ran, but its answer cannot be read: " + why);
 
         private static SoulshaleException Invalid(string why) => new(Abi.Status.InvalidArgument, why);
 
@@ -49,9 +60,24 @@ namespace Soulshale
             return output.ToArray();
         }
 
-        internal static Data Decode(byte[] bytes)
+        internal static Data Decode(byte[] bytes) => Decode(bytes, false);
+
+        /// <summary>The answer of a function that ran.</summary>
+        internal static Data DecodeAnswer(byte[] bytes)
         {
-            var reader = new Reader(bytes);
+            try
+            {
+                return Decode(bytes, true);
+            }
+            catch (SoulshaleException e)
+            {
+                throw Unreadable(e.Message);
+            }
+        }
+
+        private static Data Decode(byte[] bytes, bool answer)
+        {
+            var reader = new Reader(bytes, answer);
             var value = reader.Value(0);
             if (!reader.AtEnd)
             {
@@ -162,9 +188,10 @@ namespace Soulshale
         private sealed class Reader
         {
             private readonly byte[] bytes;
+            private readonly bool answer;
             private int at;
 
-            internal Reader(byte[] bytes) => this.bytes = bytes;
+            internal Reader(byte[] bytes, bool answer) => (this.bytes, this.answer) = (bytes, answer);
 
             internal bool AtEnd => at == bytes.Length;
 
@@ -243,7 +270,7 @@ namespace Soulshale
                         }
                         return list;
                     case 5:
-                        var data = new Data();
+                        var data = new Data { answer = answer };
                         for (; n > 0; n--)
                         {
                             var (nameKind, _, length) = Head();
