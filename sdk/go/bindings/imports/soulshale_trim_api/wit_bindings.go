@@ -131,6 +131,11 @@ type TrimPlacesDone struct {
 	// What `Trim::places` lists and touches the rectangle, all of it or, with another
 	// `status`, nothing: the list is never cut short. The records are `size` bytes apart.
 	Areas []TrimArea
+	// Player files of the server that cannot be read, whatever the rectangle: the respawn
+	// points, last positions and death locations of these players are missing in `areas`, so
+	// a chunk in no area may be somebody's home. Tell it to who decides before chunks are
+	// removed; the log names the files. 0 with another `status`.
+	UnreadPlayers uint32
 }
 
 // Since 1.4. Which places of a world to list and who gets them (`Trim::begin_places`).

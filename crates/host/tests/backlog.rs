@@ -528,7 +528,7 @@ fn the_ends_of_jobs_and_reloads_come_later(dir: &Path) {
     let heard = task.end();
     common::skip_delays();
     deliver_tasks();
-    let places = "places [(40, 41, 4, 4), (-7, 2, 4, 4)]";
+    let places = "places [(40, 41, 4, 4), (-7, 2, 4, 4)] unread 2";
     assert_eq!(of(heard()), ["woke", places]);
     assert_eq!(count(dir, "ends", "freed"), 4);
 }

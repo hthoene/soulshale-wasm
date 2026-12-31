@@ -2267,7 +2267,7 @@ final class Exports {
     }
 
     @org.teavm.interop.Export(name = "soulshale:guest/callbacks#trim-places-done-fn")
-    public static int callbacks$trimPlacesDoneFn(int p0, long p1, int p2, int p3, int p4, int p5, int p6) {
+    public static int callbacks$trimPlacesDoneFn(int p0, long p1, int p2, int p3, int p4, int p5, int p6, int p7) {
         soulshale.internal.Canon.enter();
         int t1 = p0;
         long t2 = p1;
@@ -2289,16 +2289,17 @@ final class Exports {
             t7.add(new soulshale.wit.TrimApi.TrimArea(t11, t13, t15, t17));
         }
         java.util.List<soulshale.wit.TrimApi.TrimArea> t18 = t7;
-        soulshale.wit.TrimApi.TrimPlacesDone t19 = new soulshale.wit.TrimApi.TrimPlacesDone(t3, t4, t18);
-        int t20 = soulshale.internal.Canon.alloc(8, 4);
+        int t19 = p7;
+        soulshale.wit.TrimApi.TrimPlacesDone t20 = new soulshale.wit.TrimApi.TrimPlacesDone(t3, t4, t18, t19);
+        int t21 = soulshale.internal.Canon.alloc(8, 4);
         try {
-            ((soulshale.Fns.TrimPlacesDoneFn) soulshale.Callbacks.get(t1)).run(t19);
-            org.teavm.interop.Address.fromInt(t20).putByte((byte) 0);
+            ((soulshale.Fns.TrimPlacesDoneFn) soulshale.Callbacks.get(t1)).run(t20);
+            org.teavm.interop.Address.fromInt(t21).putByte((byte) 0);
         } catch (Throwable e) {
-            org.teavm.interop.Address.fromInt(t20).putByte((byte) 1);
-            org.teavm.interop.Address.fromInt(t20 + 4).putInt(soulshale.Callbacks.fail(e));
+            org.teavm.interop.Address.fromInt(t21).putByte((byte) 1);
+            org.teavm.interop.Address.fromInt(t21 + 4).putInt(soulshale.Callbacks.fail(e));
         }
-        return t20;
+        return t21;
     }
 
     @org.teavm.interop.Export(name = "cabi_post_soulshale:guest/callbacks#trim-places-done-fn")

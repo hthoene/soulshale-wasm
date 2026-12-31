@@ -1393,7 +1393,7 @@ func wasm_export_soulshale_guest_callbacks_trim_done_fn(arg0 int32, arg1 int64, 
 }
 
 //go:wasmexport soulshale:guest/callbacks#trim-places-done-fn
-func wasm_export_soulshale_guest_callbacks_trim_places_done_fn(arg0 int32, arg1 int64, arg2 int32, arg3 uintptr, arg4 uint32, arg5 uintptr, arg6 uint32) uintptr {
+func wasm_export_soulshale_guest_callbacks_trim_places_done_fn(arg0 int32, arg1 int64, arg2 int32, arg3 uintptr, arg4 uint32, arg5 uintptr, arg6 uint32, arg7 int32) uintptr {
 
 	value := unsafe.String((*uint8)(unsafe.Pointer(arg3)), arg4)
 	result := make([]soulshale_trim_api.TrimArea, 0, arg6)
@@ -1404,7 +1404,7 @@ func wasm_export_soulshale_guest_callbacks_trim_places_done_fn(arg0 int32, arg1 
 	}
 
 	witRuntime.Unpin()
-	result0 := export_soulshale_guest_callbacks.TrimPlacesDoneFn(uint32(arg0), uint64(arg1), soulshale_trim_api.TrimPlacesDone{Status: arg2, Message: value, Areas: result})
+	result0 := export_soulshale_guest_callbacks.TrimPlacesDoneFn(uint32(arg0), uint64(arg1), soulshale_trim_api.TrimPlacesDone{Status: arg2, Message: value, Areas: result, UnreadPlayers: uint32(arg7)})
 
 	switch result0.Tag() {
 	case witTypes.ResultOk:

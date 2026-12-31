@@ -271,16 +271,24 @@ public final class TrimApi {
          * `status`, nothing: the list is never cut short. The records are `size` bytes apart.
          */
         public java.util.List<soulshale.wit.TrimApi.TrimArea> areas;
+        /**
+         * Player files of the server that cannot be read, whatever the rectangle: the respawn
+         * points, last positions and death locations of these players are missing in `areas`, so
+         * a chunk in no area may be somebody's home. Tell it to who decides before chunks are
+         * removed; the log names the files. 0 with another `status`.
+         */
+        public int unreadPlayers;
 
         /** A record of zero values. */
         public TrimPlacesDone() {
         }
 
         /** A record of these values. */
-        public TrimPlacesDone(int status, String message, java.util.List<soulshale.wit.TrimApi.TrimArea> areas) {
+        public TrimPlacesDone(int status, String message, java.util.List<soulshale.wit.TrimApi.TrimArea> areas, int unreadPlayers) {
             this.status = status;
             this.message = message;
             this.areas = areas;
+            this.unreadPlayers = unreadPlayers;
         }
     }
 
@@ -745,6 +753,10 @@ public final class TrimApi {
      * server's (`/setworldspawn`) when it lies in this world, and in the End 0 0 too. Servers
      * up to 0.1.0-beta.44 leave out the own spawn of the Nether, the End and extra worlds:
      * ask `Worlds::spawn` there.
+     *
+     * The places of a player whose file cannot be read are missing. Only the log of the server
+     * tells it here; `Trim::begin_places` answers with their number
+     * (`TrimPlacesDone::unread_players`).
      */
     public static java.util.List<soulshale.wit.TrimApi.TrimArea> places(soulshale.wit.CoreTypes.WorldHandle world, int protectRadius, int spawnRadius) {
         long m = soulshale.internal.Canon.mark();

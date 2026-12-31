@@ -103,6 +103,7 @@ pub fn end_places(ctx: Ctx, chunks: &[(i32, i32)]) -> Status {
         status: status::OK,
         message: Str::EMPTY,
         areas: Items::new(&areas),
+        unread_players: 2,
     };
     let user = places.user as *mut c_void;
     // SAFETY: the list's own functions and data; the record lives for the call.
