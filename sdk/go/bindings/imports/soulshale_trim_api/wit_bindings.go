@@ -122,17 +122,20 @@ type TrimJobSpec struct {
 // Since 1.4. The answer to `Trim::begin_places`.
 type TrimPlacesDone struct {
 	// `status::OK`, or why there are no places: `status::NOT_FOUND` when the world is
-	// not loaded any more, `status::LIMIT` for more than 65536 areas,
+	// not loaded any more, `status::LIMIT` when more than 65536 areas
+	// touch the rectangle (ask for smaller ones),
 	// `status::WRONG_PHASE` when the server stops. Nothing is known to be free then.
 	Status int32
 	// The reason beside `status`; empty when it is OK.
 	Message string
-	// What `Trim::places` lists, all of it or, with another `status`, nothing. The
-	// records are `size` bytes apart.
+	// What `Trim::places` lists and touches the rectangle, all of it or, with another
+	// `status`, nothing: the list is never cut short. The records are `size` bytes apart.
 	Areas []TrimArea
 }
 
-// Since 1.4. Who gets the places of a world (`Trim::begin_places`).
+// Since 1.4. Which places of a world to list and who gets them (`Trim::begin_places`).
+// The rectangle is in chunks, its corners belong to it; `i32::MIN` and `i32::MAX` in both
+// directions stand for the whole world.
 type TrimPlacesSpec struct {
 	// Runs once with the answer; not when the calling plugin or the server stops before.
 	Done uint32
@@ -140,6 +143,14 @@ type TrimPlacesSpec struct {
 	Drop uint32
 	// Passed to `done` and `drop`.
 	User uint64
+	// Smallest chunk X of the rectangle.
+	MinX int32
+	// Smallest chunk Z of the rectangle.
+	MinZ int32
+	// Largest chunk X of the rectangle.
+	MaxX int32
+	// Largest chunk Z of the rectangle.
+	MaxZ int32
 }
 
 // A region of a dimension (32 by 32 chunks).
@@ -811,14 +822,14 @@ func BeginRestore(world soulshale_core_types.WorldHandle, run string, spec TrimJ
 }
 
 //go:wasmimport soulshale:trim/api@2.4.0 begin-places
-func wasm_import_begin_places(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 int32, arg6 int64, arg7 uintptr)
+func wasm_import_begin_places(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 int32, arg6 int64, arg7 int32, arg8 int32, arg9 int32, arg10 int32, arg11 uintptr)
 
 func BeginPlaces(world soulshale_core_types.WorldHandle, protectRadius int32, spawnRadius int32, spec TrimPlacesSpec) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
 	pinner := &runtime.Pinner{}
 	defer pinner.Unpin()
 
 	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
-	wasm_import_begin_places(int32((world).Index), int32((world).Generation), protectRadius, spawnRadius, int32((spec).Done), int32((spec).Drop), int64((spec).User), returnArea)
+	wasm_import_begin_places(int32((world).Index), int32((world).Generation), protectRadius, spawnRadius, int32((spec).Done), int32((spec).Drop), int64((spec).User), (spec).MinX, (spec).MinZ, (spec).MaxX, (spec).MaxZ, returnArea)
 	var result witTypes.Result[witTypes.Unit, soulshale_core_types.Error]
 	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
 	case 0:

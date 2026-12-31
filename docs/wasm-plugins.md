@@ -1065,9 +1065,12 @@ gives the pattern for them. The `hello` example answers `/hello` this way.
   server can hang, so do not call them there. Never write a removed chunk back yourself and restore
   it too: its chests would be there twice.
 - **Places a trim should leave alone:** `begin_places` (`trims::places` in Rust, `soulshale.trim` 1.4,
-  older servers answer `UNSUPPORTED`) needs no right and works everywhere. It gives the plugin the chunks
-  around the beds, deaths and last positions of all players, also of those offline, and around the spawns
-  of the world. When it ends with an error, nothing is known: remove no chunk then. `poi_places`, for lit
+  older servers answer `UNSUPPORTED`) needs no right and works everywhere. The plugin names a
+  rectangle of chunks (`PlacesIn::Chunks` in Rust, `min-x` to `max-z` of `trim-places-spec`) or the whole
+  world (`PlacesIn::World`, the smallest and largest `s32`), and gets every area with a chunk in it: around
+  the beds, deaths and last positions of all players, also of those offline, and around the spawns of the
+  world. When it ends with an error, nothing is known: remove no chunk then. `LIMIT` means that more than
+  65,536 areas touch the rectangle, never that the list was cut short; ask for smaller rectangles. `poi_places`, for lit
   portals and lodestones, works everywhere too.
 - **Data packs:** `begin_check_packs` and `reload_packs` need `data.packs`. A plugin names a pack by its
   id (`file/my-pack`); a path (`PackChange::EnableFile`) answers `UNSUPPORTED`. A check returns at once
