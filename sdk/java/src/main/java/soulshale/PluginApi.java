@@ -13,7 +13,8 @@ import soulshale.wit.InteropApi;
  * <p>The code of a {@link SoulshaleException} says whether the function ran. It did not with
  * {@code InteropStatus.BUSY} (try again later), {@code Status.DENIED} (the console names the command
  * that allows it), {@code NOT_FOUND}, {@code DISABLED}, {@code LIMIT}, {@code INVALID_ARGUMENT} and
- * {@code WRONG_PHASE}. After {@code InteropStatus.UNCLEAR} it MAY have run: never call again.
+ * {@code WRONG_PHASE}. After {@code InteropStatus.UNCLEAR} it MAY have run, or it ran and its answer
+ * cannot be read: never call again.
  */
 public final class PluginApi {
     /** Gets the answer, or the failure and null as the answer. */
@@ -81,18 +82,9 @@ public final class PluginApi {
         return call.apply(new InteropApi.CallRequest(0, again, bytes));
     }
 
-    private static Data readAnswer(byte[] bytes) {
-        try {
-            return Data.decode(bytes);
-        } catch (SoulshaleException e) {
-            throw new SoulshaleException(Abi.InteropStatus.UNCLEAR,
-                    "the function ran, but its answer is lost: " + e.getMessage());
-        }
-    }
-
     /** Calls a function now and answers what it answers. */
     public Data call(String function, Data request) {
-        return readAnswer(with(function, request, r -> InteropApi.call(true, r)));
+        return Data.decodeAnswer(with(function, request, r -> InteropApi.call(true, r)));
     }
 
     /**
@@ -119,7 +111,7 @@ public final class PluginApi {
         SoulshaleException failure = null;
         if (record.status == Abi.Status.OK) {
             try {
-                answer = readAnswer(record.data);
+                answer = Data.decodeAnswer(record.data);
             } catch (SoulshaleException e) {
                 failure = e;
             }
