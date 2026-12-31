@@ -765,11 +765,14 @@ fn begin_places() {
     };
     let begun = soulshale_plugin::trims::places(world, chunks, 4, 16, move |_, places| {
         let _kept = &data;
-        let areas: Vec<_> = places?
-            .iter()
+        let places = places?;
+        let areas: Vec<_> = (places.areas.iter())
             .map(|a| (a.x, a.z, a.radius, a.keep))
             .collect();
-        report(&format!("places {areas:?}"));
+        report(&format!(
+            "places {areas:?} unread {}",
+            places.unread_players
+        ));
         Ok(())
     });
     report(&format!("begin places {}", status(begun)));

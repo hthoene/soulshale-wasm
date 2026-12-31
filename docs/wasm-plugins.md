@@ -1070,7 +1070,9 @@ gives the pattern for them. The `hello` example answers `/hello` this way.
   world (`PlacesIn::World`, the smallest and largest `s32`), and gets every area with a chunk in it: around
   the beds, deaths and last positions of all players, also of those offline, and around the spawns of the
   world. When it ends with an error, nothing is known: remove no chunk then. `LIMIT` means that more than
-  65,536 areas touch the rectangle, never that the list was cut short; ask for smaller rectangles. `poi_places`, for lit
+  65,536 areas touch the rectangle, never that the list was cut short; ask for smaller rectangles.
+  `unread_players` is the number of player files the server cannot read, wherever the rectangle is. The homes
+  of these players are missing, so show the number before somebody confirms a removal. `poi_places`, for lit
   portals and lodestones, works everywhere too.
 - **Data packs:** `begin_check_packs` and `reload_packs` need `data.packs`. A plugin names a pack by its
   id (`file/my-pack`); a path (`PackChange::EnableFile`) answers `UNSUPPORTED`. A check returns at once
