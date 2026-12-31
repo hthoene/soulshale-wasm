@@ -312,6 +312,11 @@ func TrimDoneFn(callback uint32, _ uint64, p0 soulshale_trim_api.TrimDone) witTy
 	return get(callback).(func(soulshale_trim_api.TrimDone) witTypes.Result[witTypes.Unit, int32])(p0)
 }
 
+// TrimPlacesDoneFn is `trim-places-done-fn`.
+func TrimPlacesDoneFn(callback uint32, _ uint64, p0 soulshale_trim_api.TrimPlacesDone) witTypes.Result[witTypes.Unit, int32] {
+	return get(callback).(func(soulshale_trim_api.TrimPlacesDone) witTypes.Result[witTypes.Unit, int32])(p0)
+}
+
 // OnPlayerJoinEvent is `on-player-join-event`.
 func OnPlayerJoinEvent(callback uint32, _ uint64, p0 []uint8) int32 {
 	return get(callback).(func([]uint8) int32)(p0)

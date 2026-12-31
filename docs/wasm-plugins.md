@@ -325,7 +325,7 @@ its task returns:
 | Tasks in a world or on the server | One that runs once runs later. One that repeats at least once a second misses the run |
 | Events every tick (`TICK_START`, `TICK_END`, `PLAYERS_MOVED`, `PLAYERS_CARRIED`, `ENTITIES_MOVED`, `VEHICLE_MOVE`, ...) | The plugin misses them |
 | Tasks that repeat less often | One run comes later, however many were due |
-| Events that only tell something (a player sneaks, answers a form, changes the language, a reload of the data packs ended), those in `late-events`, and the end of a trim job (`begin_remove_chosen`, `begin_restore`), a check of data packs (`begin_check_packs`) or a profile lookup (`begin_lookup_profile`) | They come later, in their order |
+| Events that only tell something (a player sneaks, answers a form, changes the language, a reload of the data packs ended), those in `late-events`, and the end of a trim job (`begin_remove_chosen`, `begin_restore`, `begin_places`), a check of data packs (`begin_check_packs`) or a profile lookup (`begin_lookup_profile`) | They come later, in their order |
 | A player joins (`PLAYER_JOIN`, and `ENTITY_WORLD_CHANGE` for the arrival in the world) | Only that player waits, on the loading screen and for 10 seconds at most; then the server waits until the task returns. This needs a server with `soulshale.hosting` 1.8, older ones wait at once |
 | Everything else: a player leaves, respawns or changes the world, a mob dies, and whatever decides about items or a life (`ENTITY_DROPS`, `PLAYER_DEATH`, `BLOCK_DROP`, `ENTITY_SPAWN`) | The server waits until the task returns, so nothing is lost or doubled |
 
@@ -1064,6 +1064,11 @@ gives the pattern for them. The `hello` example answers `/hello` this way.
   `WRONG_OWNER` and change nothing. Soulshale 0.1.0-beta.40 and older do not refuse them, and the
   server can hang, so do not call them there. Never write a removed chunk back yourself and restore
   it too: its chests would be there twice.
+- **Places a trim should leave alone:** `begin_places` (`trims::places` in Rust, `soulshale.trim` 1.4,
+  older servers answer `UNSUPPORTED`) needs no right and works everywhere. It gives the plugin the chunks
+  around the beds, deaths and last positions of all players, also of those offline, and around the spawns
+  of the world. When it ends with an error, nothing is known: remove no chunk then. `poi_places`, for lit
+  portals and lodestones, works everywhere too.
 - **Data packs:** `begin_check_packs` and `reload_packs` need `data.packs`. A plugin names a pack by its
   id (`file/my-pack`); a path (`PackChange::EnableFile`) answers `UNSUPPORTED`. A check returns at once
   and tells the plugin the problems later, so it works everywhere and neither the plugin nor the server

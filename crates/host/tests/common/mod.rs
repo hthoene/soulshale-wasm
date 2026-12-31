@@ -168,6 +168,8 @@ pub struct Host {
     pub pitches: Vec<f32>,
     /// The trim jobs that wait.
     pub jobs: Vec<trims::Job>,
+    /// The lists of places that wait.
+    pub places: Vec<trims::Places>,
     /// The data pack checks that wait; none when the host takes none.
     pub checks: Option<Vec<trims::Check>>,
     /// The changes of the data packs plugins asked for: the action, the flags, the pack and the

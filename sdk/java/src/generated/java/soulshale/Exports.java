@@ -2266,6 +2266,46 @@ final class Exports {
         soulshale.internal.Canon.exit();
     }
 
+    @org.teavm.interop.Export(name = "soulshale:guest/callbacks#trim-places-done-fn")
+    public static int callbacks$trimPlacesDoneFn(int p0, long p1, int p2, int p3, int p4, int p5, int p6) {
+        soulshale.internal.Canon.enter();
+        int t1 = p0;
+        long t2 = p1;
+        int t3 = p2;
+        String t4 = soulshale.internal.Canon.liftString(p3, p4);
+        int t5 = p5;
+        int t6 = soulshale.internal.Canon.count(p6);
+        java.util.ArrayList<soulshale.wit.TrimApi.TrimArea> t7 = new java.util.ArrayList<>(t6);
+        for (int t8 = 0; t8 < t6; t8++) {
+            int t9 = t5 + t8 * 16;
+            int t10 = t9 + 0;
+            int t11 = org.teavm.interop.Address.fromInt(t10).getInt();
+            int t12 = t9 + 4;
+            int t13 = org.teavm.interop.Address.fromInt(t12).getInt();
+            int t14 = t9 + 8;
+            int t15 = org.teavm.interop.Address.fromInt(t14).getInt();
+            int t16 = t9 + 12;
+            int t17 = org.teavm.interop.Address.fromInt(t16).getInt();
+            t7.add(new soulshale.wit.TrimApi.TrimArea(t11, t13, t15, t17));
+        }
+        java.util.List<soulshale.wit.TrimApi.TrimArea> t18 = t7;
+        soulshale.wit.TrimApi.TrimPlacesDone t19 = new soulshale.wit.TrimApi.TrimPlacesDone(t3, t4, t18);
+        int t20 = soulshale.internal.Canon.alloc(8, 4);
+        try {
+            ((soulshale.Fns.TrimPlacesDoneFn) soulshale.Callbacks.get(t1)).run(t19);
+            org.teavm.interop.Address.fromInt(t20).putByte((byte) 0);
+        } catch (Throwable e) {
+            org.teavm.interop.Address.fromInt(t20).putByte((byte) 1);
+            org.teavm.interop.Address.fromInt(t20 + 4).putInt(soulshale.Callbacks.fail(e));
+        }
+        return t20;
+    }
+
+    @org.teavm.interop.Export(name = "cabi_post_soulshale:guest/callbacks#trim-places-done-fn")
+    public static void post$callbacks$trimPlacesDoneFn(int area) {
+        soulshale.internal.Canon.exit();
+    }
+
     @org.teavm.interop.Export(name = "soulshale:guest/callbacks#on-player-join-event")
     public static int callbacks$onPlayerJoinEvent(int p0, long p1, int p2, int p3) {
         soulshale.internal.Canon.enter();

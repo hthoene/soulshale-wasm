@@ -33,7 +33,7 @@ global using MapsApi = global::PluginWorld.wit.Imports.soulshale.maps.v2_0_0.IAp
 global using WorldgenApi = global::PluginWorld.wit.Imports.soulshale.worldgen.v2_4_0.IApiImports;
 global using ClientApi = global::PluginWorld.wit.Imports.soulshale.client.v2_2_0.IApiImports;
 global using StructuresApi = global::PluginWorld.wit.Imports.soulshale.structures.v2_1_0.IApiImports;
-global using TrimApi = global::PluginWorld.wit.Imports.soulshale.trim.v2_3_0.IApiImports;
+global using TrimApi = global::PluginWorld.wit.Imports.soulshale.trim.v2_4_0.IApiImports;
 global using BackupsApi = global::PluginWorld.wit.Imports.soulshale.backups.v2_1_0.IApiImports;
 global using ServicesApi = global::PluginWorld.wit.Imports.soulshale.services.v2_5_0.IApiImports;
 global using AudioApi = global::PluginWorld.wit.Imports.soulshale.audio.v2_0_0.IApiImports;
@@ -208,8 +208,11 @@ namespace PluginWorld.wit.Exports.soulshale.guest
     public static void TransactionFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.network.v2_8_0.IApiImports.TransactionEvent p0) =>
         ((global::System.Action<global::PluginWorld.wit.Imports.soulshale.network.v2_8_0.IApiImports.TransactionEvent>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>trim-done-fn</c></summary>
-    public static void TrimDoneFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.trim.v2_3_0.IApiImports.TrimDone p0) =>
-        ((global::System.Action<global::PluginWorld.wit.Imports.soulshale.trim.v2_3_0.IApiImports.TrimDone>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static void TrimDoneFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.trim.v2_4_0.IApiImports.TrimDone p0) =>
+        ((global::System.Action<global::PluginWorld.wit.Imports.soulshale.trim.v2_4_0.IApiImports.TrimDone>)global::Soulshale.Callbacks.Get(callback))(p0);
+    /// <summary><c>trim-places-done-fn</c></summary>
+    public static void TrimPlacesDoneFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.trim.v2_4_0.IApiImports.TrimPlacesDone p0) =>
+        ((global::System.Action<global::PluginWorld.wit.Imports.soulshale.trim.v2_4_0.IApiImports.TrimPlacesDone>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>on-player-join-event</c></summary>
     public static int OnPlayerJoinEvent(uint callback, ulong user, byte[] p0) =>
         ((global::System.Func<byte[], int>)global::Soulshale.Callbacks.Get(callback))(p0);

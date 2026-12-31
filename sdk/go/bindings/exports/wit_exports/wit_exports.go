@@ -22,7 +22,7 @@
 //     soulshale:network@2.8.0
 //     soulshale:services@2.5.0
 //     soulshale:slots@2.22.0
-//     soulshale:trim@2.3.0
+//     soulshale:trim@2.4.0
 //     soulshale:scoreboard@2.1.0
 //     soulshale:server@2.21.0
 //     soulshale:worlds@2.39.0
@@ -1382,6 +1382,37 @@ func wasm_export_soulshale_guest_callbacks_trim_done_fn(arg0 int32, arg1 int64, 
 
 	case witTypes.ResultErr:
 		payload := result.Err()
+		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 0)) = int8(int32(1))
+		*(*int32)(unsafe.Add(unsafe.Pointer(exportReturnArea), 4)) = payload
+
+	default:
+		panic("unreachable")
+	}
+	return exportReturnArea
+
+}
+
+//go:wasmexport soulshale:guest/callbacks#trim-places-done-fn
+func wasm_export_soulshale_guest_callbacks_trim_places_done_fn(arg0 int32, arg1 int64, arg2 int32, arg3 uintptr, arg4 uint32, arg5 uintptr, arg6 uint32) uintptr {
+
+	value := unsafe.String((*uint8)(unsafe.Pointer(arg3)), arg4)
+	result := make([]soulshale_trim_api.TrimArea, 0, arg6)
+	for index := 0; index < int(arg6); index++ {
+		base := unsafe.Add(unsafe.Pointer(arg5), index*16)
+
+		result = append(result, soulshale_trim_api.TrimArea{X: *(*int32)(unsafe.Add(unsafe.Pointer(base), 0)), Z: *(*int32)(unsafe.Add(unsafe.Pointer(base), 4)), Radius: *(*int32)(unsafe.Add(unsafe.Pointer(base), 8)), Keep: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), 12)))})
+	}
+
+	witRuntime.Unpin()
+	result0 := export_soulshale_guest_callbacks.TrimPlacesDoneFn(uint32(arg0), uint64(arg1), soulshale_trim_api.TrimPlacesDone{Status: arg2, Message: value, Areas: result})
+
+	switch result0.Tag() {
+	case witTypes.ResultOk:
+
+		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 0)) = int8(int32(0))
+
+	case witTypes.ResultErr:
+		payload := result0.Err()
 		*(*int8)(unsafe.Add(unsafe.Pointer(exportReturnArea), 0)) = int8(int32(1))
 		*(*int32)(unsafe.Add(unsafe.Pointer(exportReturnArea), 4)) = payload
 
