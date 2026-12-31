@@ -580,7 +580,7 @@ fn newer(ctx: &Ctx<'_>) {
     say("remove", status(removed));
     let restored = trims::restore(world, "20261227-120000", |_, _| Ok(()));
     say("restore", status(restored));
-    let places = trims::places(world, 4, 16, |_, _| Ok(()));
+    let places = trims::places(world, trims::PlacesIn::World, 4, 16, |_, _| Ok(()));
     say("places", status(places));
     say("progress", status(raw::worlds::snapshot_progress("copy")));
     say("light", status(on.relight_chunks(&[(0, 0)])));
@@ -753,12 +753,17 @@ fn begin_job(n: i32) {
 
 /// Asks for the places of a world a trim leaves alone, and tells what came.
 fn begin_places() {
+    use soulshale_plugin::trims::PlacesIn;
     let world = WorldHandle {
         index: 5,
         generation: 1,
     };
     let data = Freed;
-    let begun = soulshale_plugin::trims::places(world, 4, 16, move |_, places| {
+    let chunks = PlacesIn::Chunks {
+        min: (-9, 2),
+        max: (36, 45),
+    };
+    let begun = soulshale_plugin::trims::places(world, chunks, 4, 16, move |_, places| {
         let _kept = &data;
         let areas: Vec<_> = places?
             .iter()

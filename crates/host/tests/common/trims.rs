@@ -54,6 +54,8 @@ unsafe extern "C" fn begin_remove_chosen(
 /// A list of places that waits, with the address of its data.
 #[derive(Clone, Copy)]
 pub struct Places {
+    /// The rectangle asked for: `min_x`, `min_z`, `max_x`, `max_z`.
+    pub rect: [i32; 4],
     done: TrimPlacesDoneFn,
     drop: Option<DropFn>,
     user: usize,
@@ -75,6 +77,7 @@ unsafe extern "C" fn begin_places(
     // SAFETY: the caller's record.
     let spec = unsafe { *spec };
     host().places.push(Places {
+        rect: [spec.min_x, spec.min_z, spec.max_x, spec.max_z],
         done: spec.done,
         drop: spec.drop,
         user: spec.user as usize,

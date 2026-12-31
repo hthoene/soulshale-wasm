@@ -521,6 +521,7 @@ fn the_ends_of_jobs_and_reloads_come_later(dir: &Path) {
     // The places of a world, too.
     level("ends", world(0), -200);
     assert_eq!(count(dir, "ends", "begin places 0"), 1);
+    assert_eq!(common::host().places[0].rect, [-9, 2, 36, 45]);
     let task = busy(dir, "ends");
     assert_eq!(end_places(global(), &[(40, 41), (-7, 2)]), status::OK);
     assert!(task.heard().is_empty(), "{:?}", task.heard());
