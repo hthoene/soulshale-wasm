@@ -325,4 +325,10 @@ public final class Fns {
     public interface TrimDoneFn {
         void run(soulshale.wit.TrimApi.TrimDone done) throws Exception;
     }
+
+    /** {@code trim-places-done-fn} */
+    @FunctionalInterface
+    public interface TrimPlacesDoneFn {
+        void run(soulshale.wit.TrimApi.TrimPlacesDone done) throws Exception;
+    }
 }

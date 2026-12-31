@@ -6,7 +6,10 @@ use std::ffi::c_void;
 use soulshale_abi::data::{
     Data, PackChange, PackCheckDone, PackCheckDoneFn, PackCheckSpec, PackProblem,
 };
-use soulshale_abi::trim::{Trim, TrimDone, TrimDoneFn, TrimJobSpec};
+use soulshale_abi::trim::{
+    Trim, TrimArea, TrimDone, TrimDoneFn, TrimJobSpec, TrimPlacesDone, TrimPlacesDoneFn,
+    TrimPlacesSpec, trim_keep,
+};
 use soulshale_abi::{
     Bytes, Ctx, DropFn, Items, OutParam, PluginId, Status, Str, WorldHandle, status,
 };
@@ -48,8 +51,72 @@ unsafe extern "C" fn begin_remove_chosen(
     status::OK
 }
 
+/// A list of places that waits, with the address of its data.
+#[derive(Clone, Copy)]
+pub struct Places {
+    done: TrimPlacesDoneFn,
+    drop: Option<DropFn>,
+    user: usize,
+}
+
+unsafe extern "C" fn begin_places(
+    plugin: PluginId,
+    world: WorldHandle,
+    protect_radius: i32,
+    spawn_radius: i32,
+    spec: *const TrimPlacesSpec,
+) -> Status {
+    if world.index != WORLD {
+        // SAFETY: the caller's arguments.
+        return unsafe {
+            fake::f_trim::begin_places(plugin, world, protect_radius, spawn_radius, spec)
+        };
+    }
+    // SAFETY: the caller's record.
+    let spec = unsafe { *spec };
+    host().places.push(Places {
+        done: spec.done,
+        drop: spec.drop,
+        user: spec.user as usize,
+    });
+    status::OK
+}
+
+/// Ends the oldest list of places with an area around each of `chunks`, as [`end_job`] does a job.
+pub fn end_places(ctx: Ctx, chunks: &[(i32, i32)]) -> Status {
+    let places = host().places.remove(0);
+    let mut areas: Vec<TrimArea> = chunks
+        .iter()
+        .map(|&(x, z)| TrimArea {
+            size: soulshale_abi::size_of::<TrimArea>(),
+            x,
+            z,
+            radius: 4,
+            keep: trim_keep::PROTECTED,
+        })
+        .collect();
+    let end = TrimPlacesDone {
+        size: soulshale_abi::size_of::<TrimPlacesDone>(),
+        status: status::OK,
+        message: Str::EMPTY,
+        areas: Items::new(&areas),
+    };
+    let user = places.user as *mut c_void;
+    // SAFETY: the list's own functions and data; the record lives for the call.
+    let told = unsafe { (places.done)(user, ctx, &raw const end) };
+    if let Some(drop) = places.drop {
+        // SAFETY: as above; once.
+        unsafe { drop(user) };
+    }
+    for area in &mut areas {
+        area.x = 99;
+    }
+    told
+}
+
 pub static TRIM: Trim = Trim {
     begin_remove_chosen,
+    begin_places,
     ..fake::f_trim::TABLE
 };
 

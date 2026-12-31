@@ -2110,3 +2110,7 @@ func soulshale:ai/api/restore-brain func(mob: uuid) -> result<_, error>
 func soulshale:guest/later-fields/player-text-event-beside func() -> result<bool, error>
 func soulshale:players/api/play-entity-sound func(player: uuid, entity: s32, sound: sound-spec) -> result<_, error>
 func soulshale:worlds/api/play-entity-sound func(world: world-handle, entity: s32, sound: sound-spec, to: broadcast-record) -> result<_, error>
+func soulshale:guest/callbacks/trim-places-done-fn func(callback: u32, user: u64, done: trim-places-done) -> result<_, s32>
+record soulshale:trim/trim-places-done status: s32, message: string, areas: list<trim-area>
+record soulshale:trim/trim-places-spec done: u32, drop: u32, user: u64
+func soulshale:trim/api/begin-places func(world: world-handle, protect-radius: s32, spawn-radius: s32, spec: trim-places-spec) -> result<_, error>

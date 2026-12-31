@@ -580,6 +580,8 @@ fn newer(ctx: &Ctx<'_>) {
     say("remove", status(removed));
     let restored = trims::restore(world, "20261227-120000", |_, _| Ok(()));
     say("restore", status(restored));
+    let places = trims::places(world, 4, 16, |_, _| Ok(()));
+    say("places", status(places));
     say("progress", status(raw::worlds::snapshot_progress("copy")));
     say("light", status(on.relight_chunks(&[(0, 0)])));
 
@@ -747,6 +749,25 @@ fn begin_job(n: i32) {
         Ok(())
     });
     report(&format!("begin {n} {}", status(begun)));
+}
+
+/// Asks for the places of a world a trim leaves alone, and tells what came.
+fn begin_places() {
+    let world = WorldHandle {
+        index: 5,
+        generation: 1,
+    };
+    let data = Freed;
+    let begun = soulshale_plugin::trims::places(world, 4, 16, move |_, places| {
+        let _kept = &data;
+        let areas: Vec<_> = places?
+            .iter()
+            .map(|a| (a.x, a.z, a.radius, a.keep))
+            .collect();
+        report(&format!("places {areas:?}"));
+        Ok(())
+    });
+    report(&format!("begin places {}", status(begun)));
 }
 
 /// Begins a check of the data packs, whose end tells what it found.
@@ -985,7 +1006,10 @@ impl Plugin for Hostile {
             })?;
             load.on::<event::PlayerLevelChange>().handle(|_, _, e| {
                 if e.new_level() < 0 {
-                    begin_job(-e.new_level());
+                    match -e.new_level() {
+                        200 => begin_places(),
+                        n => begin_job(n),
+                    }
                     return Ok(());
                 }
                 report(&format!("level {}", e.new_level()));

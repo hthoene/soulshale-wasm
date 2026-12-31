@@ -108,7 +108,7 @@ soulshale.services: protection_unregister providers
 soulshale.slots: density_function mark_post_processing
 soulshale.structures: capture find forget info load place_part place_release release save
 soulshale.translations: add clear pattern set_default_locale
-soulshale.trim: busy dimension generator places poi_places regions run_info run_read runs
+soulshale.trim: begin_places busy dimension generator places poi_places regions run_info run_read runs
 soulshale.trim: scan_region undo_files world
 soulshale.worlds: bonus_chest border box_check clock collide_move collision_boxes dragon_fight
 soulshale.worlds: dragon_fight_act explode find game_event game_rule game_time info

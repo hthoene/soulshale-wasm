@@ -1,5 +1,5 @@
 //! Copies of worlds with a limit, data packs, saved payments, whole records of offline players and
-//! the removal of chosen chunks: each reaches the server only with its right, and what a plugin makes
+//! the removal of chosen chunks and the places that stay: each reaches the server only with its right, and what a plugin makes
 //! up never does.
 
 #![allow(
@@ -73,6 +73,8 @@ fn new_calls_reach_the_server_only_with_their_right() {
             };
             expected.push(format!("{what} {answer}"));
         }
+        // These need no right.
+        expected.push(format!("places {}", status::NOT_FOUND));
         expected.push(format!("progress {}", status::NOT_FOUND));
         expected.push(format!("light {}", status::NOT_FOUND));
         let packs = if has.contains(&"data.packs") {
@@ -115,6 +117,7 @@ fn new_calls_reach_the_server_only_with_their_right() {
         .filter(|(_, has)| has.contains(&"data.packs"));
     let expected: Vec<_> = allowed.flat_map(|_| of_each.clone()).collect();
     assert_eq!(placed, expected);
+    assert_eq!(reached("trim.begin_places"), plugins.len());
     assert_eq!(reached("worlds.states_at"), 0);
     assert_eq!(reached("data.check_packs"), 0, "it waits");
 }

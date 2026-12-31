@@ -15,7 +15,7 @@ use std::time::{Duration, Instant};
 
 use common::lookups::end_lookup;
 use common::switches::{DISABLE, ask};
-use common::trims::{end_check, end_job};
+use common::trims::{end_check, end_job, end_places};
 use common::{background, chat_to, child, fire_to, global, host, install, logged, results, world};
 use soulshale_abi::data::PackProblem;
 use soulshale_abi::events::{
@@ -518,6 +518,18 @@ fn the_ends_of_jobs_and_reloads_come_later(dir: &Path) {
     assert_eq!(of(heard())[all.len()..], ["end 3 three [0, 6]"]);
     tick();
     assert_eq!(count(dir, "ends", "freed"), 3);
+    // The places of a world, too.
+    level("ends", world(0), -200);
+    assert_eq!(count(dir, "ends", "begin places 0"), 1);
+    let task = busy(dir, "ends");
+    assert_eq!(end_places(global(), &[(40, 41), (-7, 2)]), status::OK);
+    assert!(task.heard().is_empty(), "{:?}", task.heard());
+    let heard = task.end();
+    common::skip_delays();
+    deliver_tasks();
+    let places = "places [(40, 41, 4, 4), (-7, 2, 4, 4)]";
+    assert_eq!(of(heard()), ["woke", places]);
+    assert_eq!(count(dir, "ends", "freed"), 4);
 }
 
 fn no_job_begins_while_too_many_ends_wait(dir: &Path) {

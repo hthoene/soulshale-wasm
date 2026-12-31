@@ -19,7 +19,7 @@ interface callbacks {
     use soulshale:players/api@2.40.0.{profile-lookup-done};
     use soulshale:services/api@2.5.0.{economy-payment-record, economy-result, protection-area-answer, protection-area-query, protection-query};
     use soulshale:slots/api@2.22.0.{density-grid, density-instance, gen-world, player-data-world};
-    use soulshale:trim/api@2.3.0.{trim-done};
+    use soulshale:trim/api@2.4.0.{trim-done, trim-places-done};
 
     /// The reason of the last callback that failed.
     last-error: func() -> string;
@@ -246,6 +246,9 @@ interface callbacks {
 
     /// Since 1.3. Takes how a job ended (`TrimJobSpec::done`), on the global owner.
     trim-done-fn: func(callback: u32, user: u64, done: trim-done) -> result<_, s32>;
+
+    /// Since 1.4. Takes the places of a world (`TrimPlacesSpec::done`), on the global owner.
+    trim-places-done-fn: func(callback: u32, user: u64, done: trim-places-done) -> result<_, s32>;
 
     /// A handler (`EventFn`) of an event whose record is `player-join-event`packed (see the layer's docs): answers its
     /// status. When the handler changed the record, the guest passes it to `changed-player-join-event` first.
@@ -1100,7 +1103,7 @@ interface event-changes {
     use soulshale:players/api@2.40.0.{profile-lookup-done};
     use soulshale:services/api@2.5.0.{economy-payment-record, economy-result, protection-area-answer, protection-area-query, protection-query};
     use soulshale:slots/api@2.22.0.{density-grid, density-instance, gen-world, player-data-world};
-    use soulshale:trim/api@2.3.0.{trim-done};
+    use soulshale:trim/api@2.4.0.{trim-done, trim-places-done};
 
     /// The changed `player-join-event` of the running event.
     changed-player-join-event: func(event: player-join-event);
@@ -2568,7 +2571,7 @@ world plugin {
     import soulshale:worldgen/api@2.4.0;
     import soulshale:client/api@2.2.0;
     import soulshale:structures/api@2.1.0;
-    import soulshale:trim/api@2.3.0;
+    import soulshale:trim/api@2.4.0;
     import soulshale:backups/api@2.1.0;
     import soulshale:services/api@2.5.0;
     import soulshale:audio/api@2.0.0;

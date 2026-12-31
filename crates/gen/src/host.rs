@@ -44,6 +44,7 @@ pub const ENDS: &[(&str, &str)] = &[
     ("PackCheckDoneFn", "PackCheckDone"),
     ("ProfileLookupDoneFn", "ProfileLookupDone"),
     ("TrimDoneFn", "TrimDone"),
+    ("TrimPlacesDoneFn", "TrimPlacesDone"),
 ];
 
 /// The callbacks that only tell the guest something: skipping one is no failure. Every other one
@@ -117,6 +118,7 @@ const COUNTED: &[(&str, &str, &str, &str)] = &[
         "",
     ),
     ("soulshale.trim", "begin_restore", "cx.room_for_end()?;", ""),
+    ("soulshale.trim", "begin_places", "cx.room_for_end()?;", ""),
     (
         "soulshale.scheduler",
         "schedule",

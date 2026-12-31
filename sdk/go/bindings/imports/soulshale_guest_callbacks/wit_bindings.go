@@ -22,7 +22,7 @@
 //     soulshale:network@2.8.0
 //     soulshale:services@2.5.0
 //     soulshale:slots@2.22.0
-//     soulshale:trim@2.3.0
+//     soulshale:trim@2.4.0
 //     soulshale:scoreboard@2.1.0
 //     soulshale:server@2.21.0
 //     soulshale:worlds@2.39.0
@@ -295,3 +295,4 @@ type DensityInstance = soulshale_slots_api.DensityInstance
 type GenWorld = soulshale_slots_api.GenWorld
 type PlayerDataWorld = soulshale_slots_api.PlayerDataWorld
 type TrimDone = soulshale_trim_api.TrimDone
+type TrimPlacesDone = soulshale_trim_api.TrimPlacesDone

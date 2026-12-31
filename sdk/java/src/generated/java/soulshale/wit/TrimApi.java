@@ -15,7 +15,7 @@ package soulshale.wit;
  * plugin that another one hosts (WebAssembly): the world's tick may wait for the plugin's
  * lock while they wait for the world. Servers up to 0.1.0-beta.40 could hang there.
  * `Trim::begin_remove_chosen` and `Trim::begin_restore` do the same work without a wait,
- * from everywhere.
+ * from everywhere, and since 1.4 `Trim::begin_places` that of `Trim::places`.
  *
  * The others wait for no world since 1.3, but read and write files: a background task is the
  * place for `Trim::regions`, `Trim::scan_region` and `Trim::poi_places`.
@@ -252,6 +252,77 @@ public final class TrimApi {
     }
 
     /**
+     * Since 1.4. The answer to `Trim::begin_places`.
+     */
+    public static final class TrimPlacesDone {
+        /**
+         * `status::OK`, or why there are no places: `status::NOT_FOUND` when the world is
+         * not loaded any more, `status::LIMIT` for more than 65536 areas,
+         * `status::WRONG_PHASE` when the server stops. Nothing is known to be free then.
+         */
+        public int status;
+        /**
+         * The reason beside `status`; empty when it is OK.
+         */
+        public String message;
+        /**
+         * What `Trim::places` lists, all of it or, with another `status`, nothing. The
+         * records are `size` bytes apart.
+         */
+        public java.util.List<soulshale.wit.TrimApi.TrimArea> areas;
+
+        /** A record of zero values. */
+        public TrimPlacesDone() {
+        }
+
+        /** A record of these values. */
+        public TrimPlacesDone(int status, String message, java.util.List<soulshale.wit.TrimApi.TrimArea> areas) {
+            this.status = status;
+            this.message = message;
+            this.areas = areas;
+        }
+    }
+
+    /**
+     * Since 1.4. Who gets the places of a world (`Trim::begin_places`).
+     */
+    public static final class TrimPlacesSpec {
+        /**
+         * Runs once with the answer; not when the calling plugin or the server stops before.
+         */
+        public int done;
+        /**
+         * Frees `user` after `done`, or without it.
+         */
+        public int drop;
+        /**
+         * Passed to `done` and `drop`.
+         */
+        public long user;
+
+        /** A record of zero values. */
+        public TrimPlacesSpec() {
+        }
+
+        /** A record of these values. */
+        public TrimPlacesSpec(int done, int drop, long user) {
+            this.done = done;
+            this.drop = drop;
+            this.user = user;
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof TrimPlacesSpec o && done == o.done && drop == o.drop && user == o.user;
+        }
+
+        @Override
+        public int hashCode() {
+            return java.util.Objects.hash(done, drop, user);
+        }
+    }
+
+    /**
      * A region of a dimension (32 by 32 chunks).
      */
     public static final class TrimRegion {
@@ -457,7 +528,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.3.0", name = "world")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.4.0", name = "world")
     private static native void world$(int p0, int p1, int p2);
 
     /**
@@ -494,7 +565,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.3.0", name = "generator")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.4.0", name = "generator")
     private static native void generator$(int p0, int p1, int p2);
 
     /**
@@ -524,7 +595,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.3.0", name = "dimension")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.4.0", name = "dimension")
     private static native void dimension$(int p0, int p1, int p2);
 
     /**
@@ -552,7 +623,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.3.0", name = "regions")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.4.0", name = "regions")
     private static native void regions$(int p0, int p1, int p2, int p3);
 
     /**
@@ -590,7 +661,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.3.0", name = "scan-region")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.4.0", name = "scan-region")
     private static native void scanRegion$(int p0, int p1, int p2, int p3, long p4, int p5);
 
     /**
@@ -638,14 +709,19 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.3.0", name = "places")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.4.0", name = "places")
     private static native void places$(int p0, int p1, int p2, int p3, int p4);
 
     /**
      * The chunks that stay around places of players and the spawn: the last positions,
-     * respawn points and death locations of the player files (`protect_radius`), the world
-     * spawn (`spawn_radius`; in the End 0 0) and the players in the world now (the view
-     * distance and two chunks).
+     * respawn points and death locations of the player files (`protect_radius`), the spawns
+     * of the world (`spawn_radius`) and the players in the world now (the view distance and
+     * two chunks). An area is listed once.
+     *
+     * The spawns are the world's own (`Worlds::spawn`), the
+     * server's (`/setworldspawn`) when it lies in this world, and in the End 0 0 too. Servers
+     * up to 0.1.0-beta.44 leave out the own spawn of the Nether, the End and extra worlds:
+     * ask `Worlds::spawn` there.
      */
     public static java.util.List<soulshale.wit.TrimApi.TrimArea> places(soulshale.wit.CoreTypes.WorldHandle world, int protectRadius, int spawnRadius) {
         long m = soulshale.internal.Canon.mark();
@@ -683,7 +759,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.3.0", name = "poi-places")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.4.0", name = "poi-places")
     private static native void poiPlaces$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -726,7 +802,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.3.0", name = "run-create")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.4.0", name = "run-create")
     private static native void runCreate$(int p0, int p1, int p2);
 
     /**
@@ -756,7 +832,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.3.0", name = "runs")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.4.0", name = "runs")
     private static native void runs$(int p0, int p1, int p2);
 
     /**
@@ -784,7 +860,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.3.0", name = "run-info")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.4.0", name = "run-info")
     private static native void runInfo$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -817,7 +893,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.3.0", name = "run-read")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.4.0", name = "run-read")
     private static native void runRead$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -846,7 +922,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.3.0", name = "run-write")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.4.0", name = "run-write")
     private static native void runWrite$(int p0, int p1, int p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -877,7 +953,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.3.0", name = "run-remove")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.4.0", name = "run-remove")
     private static native void runRemove$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -908,7 +984,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.3.0", name = "remove")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.4.0", name = "remove")
     private static native void remove$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, long p8, int p9);
 
     /**
@@ -971,7 +1047,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.3.0", name = "undo-files")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.4.0", name = "undo-files")
     private static native void undoFiles$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -1000,7 +1076,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.3.0", name = "restore")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.4.0", name = "restore")
     private static native void restore$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -1040,7 +1116,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.3.0", name = "backup")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.4.0", name = "backup")
     private static native void backup$(int p0, int p1, int p2);
 
     /**
@@ -1070,7 +1146,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.3.0", name = "busy")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.4.0", name = "busy")
     private static native void busy$(int p0);
 
     /**
@@ -1097,7 +1173,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.3.0", name = "remove-chosen")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.4.0", name = "remove-chosen")
     private static native void removeChosen$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7);
 
     /**
@@ -1175,7 +1251,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.3.0", name = "begin-remove-chosen")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.4.0", name = "begin-remove-chosen")
     private static native void beginRemoveChosen$(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, long p10, int p11);
 
     /**
@@ -1232,7 +1308,7 @@ public final class TrimApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:trim/api@2.3.0", name = "begin-restore")
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.4.0", name = "begin-restore")
     private static native void beginRestore$(int p0, int p1, int p2, int p3, int p4, int p5, long p6, int p7);
 
     /**
@@ -1257,6 +1333,38 @@ public final class TrimApi {
                 String t8 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t7).getInt(), org.teavm.interop.Address.fromInt(t7 + 4).getInt());
                 soulshale.wit.CoreTypes.Error t9 = new soulshale.wit.CoreTypes.Error(t6, t8);
                 throw new soulshale.SoulshaleException(t9.code, t9.message);
+            }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:trim/api@2.4.0", name = "begin-places")
+    private static native void beginPlaces$(int p0, int p1, int p2, int p3, int p4, int p5, long p6, int p7);
+
+    /**
+     * Since 1.4. `Trim::places` that does not wait, from any thread and callback: the server
+     * reads the player files on a thread of its own, in turn with the jobs of
+     * `Trim::begin_remove_chosen`, and `spec.done` gets all areas at once, at most 65536.
+     * They are those of that moment: a player may join or sleep elsewhere afterwards.
+     *
+     * Refused at once, without a call of `done` or `drop`: `status::NOT_FOUND` for an unknown
+     * world; `status::LIMIT` when 4 jobs of the plugin wait already;
+     * `status::WRONG_PHASE` while the server stops.
+     */
+    public static void beginPlaces(soulshale.wit.CoreTypes.WorldHandle world, int protectRadius, int spawnRadius, soulshale.wit.TrimApi.TrimPlacesSpec spec) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            beginPlaces$(world.index, world.generation, protectRadius, spawnRadius, spec.done, spec.drop, spec.user, t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
             }
         } finally {
             soulshale.internal.Canon.release(m);
