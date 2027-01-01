@@ -720,7 +720,12 @@ fn folders(load: &mut Load<Hostile>) -> Result<()> {
 /// Tells how the last save ended, in the file and in the log.
 fn hears(asked: &'static str) -> Result<()> {
     soulshale_plugin::server::after_last_save(move |save| {
-        report(&format!("{asked}: {} {:?}", save.saved, save.missing));
+        let player = soulshale_plugin::OfflinePlayer::of(Uuid::from_u128(8));
+        let read = status(player.saved_data().map(drop));
+        report(&format!(
+            "{asked}: {} {:?} {read}",
+            save.saved, save.missing
+        ));
         soulshale_plugin::info!("heard in {asked}");
         Ok(())
     })

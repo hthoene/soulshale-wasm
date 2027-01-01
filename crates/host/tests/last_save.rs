@@ -18,7 +18,7 @@ const WASM_RELOAD: u32 = 4;
 
 /// Each plugin that asked hears once how the save ended, in the order it asked, also after a
 /// reload and with an instance for each world. Not one whose `disable` crashed. One that hangs is
-/// stopped and takes no other's turn.
+/// stopped and takes no other's turn. Then it may read saved players with the right for it.
 #[test]
 fn plugins_hear_of_the_last_save_after_their_disable() {
     let wasm = common::build_guests(&["soulshale-wasm-test-hostile"]).remove(0);
@@ -31,8 +31,15 @@ fn plugins_hear_of_the_last_save_after_their_disable() {
     ] {
         std::fs::create_dir_all(dir.join(id)).unwrap();
         std::fs::write(dir.join(id).join("mode"), mode).unwrap();
-        install(&dir, &wasm, id, &[], |m| m.threading = threading);
+        let rights: &[&str] = if id == "worlds" {
+            &["players.offline"]
+        } else {
+            &[]
+        };
+        install(&dir, &wasm, id, rights, |m| m.threading = threading);
     }
+    let grants = "[grants]\nworlds = [\"players.offline\"]\n";
+    std::fs::write(dir.join("permissions.toml"), grants).unwrap();
     common::start();
     chat(world(0), "hi");
     let enables = |id: &str| {
@@ -59,13 +66,14 @@ fn plugins_hear_of_the_last_save_after_their_disable() {
     assert_eq!(heard("hears"), [more.as_str()]);
     common::last_save(false, "a world");
 
-    let end = [
-        more.as_str(),
-        "enable: false \"a world\"",
-        "disable: false \"a world\"",
-    ];
-    assert_eq!(heard("hears"), end);
-    assert_eq!(heard("worlds"), end);
+    let end =
+        |read: i32| ["enable", "disable"].map(|asked| format!("{asked}: false \"a world\" {read}"));
+    assert_eq!(heard("hears")[1..], end(status::DENIED));
+    assert_eq!(
+        heard("worlds")[1..],
+        end(status::OK),
+        "under the layer's id"
+    );
     assert_eq!(heard("a-hangs"), ["hangs"]);
     assert_eq!(heard("crashes"), [""; 0]);
     let log = host().log.clone();
