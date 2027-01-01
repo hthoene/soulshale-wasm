@@ -1361,3 +1361,13 @@ func OnReloadFinishEvent(callback uint32, _ uint64, p0 []uint8) int32 {
 func OnPaymentsSavedEvent(callback uint32, _ uint64, p0 []uint8) int32 {
 	return get(callback).(func([]uint8) int32)(p0)
 }
+
+// OnWhitelistSwitchEvent is `on-whitelist-switch-event`.
+func OnWhitelistSwitchEvent(callback uint32, _ uint64, p0 []uint8) int32 {
+	return get(callback).(func([]uint8) int32)(p0)
+}
+
+// OnOperatorChangeEvent is `on-operator-change-event`.
+func OnOperatorChangeEvent(callback uint32, _ uint64, p0 []uint8) int32 {
+	return get(callback).(func([]uint8) int32)(p0)
+}

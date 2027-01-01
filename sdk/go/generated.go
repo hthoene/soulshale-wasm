@@ -445,7 +445,14 @@ const EventBanChange uint32 = 2579
 const EventReportFinish uint32 = 2580
 const EventResourcesReloadFinish uint32 = 2581
 const EventEconomyPaymentsSaved uint32 = 2582
+const EventOperatorChange uint32 = 2583
+const EventWhitelistSwitch uint32 = 2584
 const EventFirstCustom uint32 = 65536
+const ChangedByUnknown uint32 = 0
+const ChangedByPlayer uint32 = 1
+const ChangedByConsole uint32 = 2
+const ChangedByRcon uint32 = 3
+const ChangedByPlugin uint32 = 4
 const SubscribeFlagIgnoreCancelled uint32 = 1
 const SubscribeFlagNested uint32 = 2
 const SubscribeFlagConcurrent uint32 = 4
@@ -3307,6 +3314,16 @@ func OnBanChange(h func(e *soulshale_events_api.BanChangeEvent) error, opts ...S
 	return subscribe(EventBanChange, packed(unpackBanChangeEvent, changedBanChangeEvent, soulshale_guest_event_changes.ChangedBanChangeEvent, h), opts)
 }
 
+// OnWhitelistSwitch subscribes h to the events of `event::WHITELIST_SWITCH`.
+func OnWhitelistSwitch(h func(e *soulshale_events_api.WhitelistSwitchEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventWhitelistSwitch, packed(unpackWhitelistSwitchEvent, changedWhitelistSwitchEvent, soulshale_guest_event_changes.ChangedWhitelistSwitchEvent, h), opts)
+}
+
+// OnOperatorChange subscribes h to the events of `event::OPERATOR_CHANGE`.
+func OnOperatorChange(h func(e *soulshale_events_api.OperatorChangeEvent) error, opts ...SubscribeOption) (uint64, error) {
+	return subscribe(EventOperatorChange, packed(unpackOperatorChangeEvent, changedOperatorChangeEvent, soulshale_guest_event_changes.ChangedOperatorChangeEvent, h), opts)
+}
+
 // OnReportFinish subscribes h to the events of `event::REPORT_FINISH`.
 func OnReportFinish(h func(e *soulshale_events_api.ReportEvent) error, opts ...SubscribeOption) (uint64, error) {
 	return subscribe(EventReportFinish, plain(changedReportEvent, soulshale_guest_event_changes.ChangedReportEvent, h), opts)
@@ -5687,6 +5704,29 @@ func changedNotePlayEvent(a, b *soulshale_events_api.NotePlayEvent) bool {
 		a.Note != b.Note
 }
 
+func unpackOperatorChangeEvent(r *reader) (v soulshale_events_api.OperatorChangeEvent) {
+	v.Header = unpackEventHeader(r)
+	v.Level = r.i32()
+	v.Player = unpackUuid(r)
+	v.Name = r.str()
+	v.PreviousLevel = r.i32()
+	v.BypassesPlayerLimit = r.boolean()
+	v.By = r.u32()
+	v.ByPlayer = unpackUuid(r)
+	v.ByPlugin = r.str()
+	return
+}
+
+func changedOperatorChangeEvent(a, b *soulshale_events_api.OperatorChangeEvent) bool {
+	return changedEventHeader(&a.Header, &b.Header) ||
+		a.Level != b.Level ||
+		changedUuid(&a.Player, &b.Player) ||
+		a.PreviousLevel != b.PreviousLevel ||
+		a.BypassesPlayerLimit != b.BypassesPlayerLimit ||
+		a.By != b.By ||
+		changedUuid(&a.ByPlayer, &b.ByPlayer)
+}
+
 func unpackOverloadEvent(r *reader) (v soulshale_events_api.OverloadEvent) {
 	v.Header = unpackEventHeader(r)
 	v.World = unpackWorldHandle(r)
@@ -7360,6 +7400,22 @@ func changedWhitelistChangeEvent(a, b *soulshale_events_api.WhitelistChangeEvent
 	return changedEventHeader(&a.Header, &b.Header) ||
 		changedUuid(&a.Player, &b.Player) ||
 		a.Add != b.Add
+}
+
+func unpackWhitelistSwitchEvent(r *reader) (v soulshale_events_api.WhitelistSwitchEvent) {
+	v.Header = unpackEventHeader(r)
+	v.On = r.boolean()
+	v.By = r.u32()
+	v.ByPlayer = unpackUuid(r)
+	v.ByPlugin = r.str()
+	return
+}
+
+func changedWhitelistSwitchEvent(a, b *soulshale_events_api.WhitelistSwitchEvent) bool {
+	return changedEventHeader(&a.Header, &b.Header) ||
+		a.On != b.On ||
+		a.By != b.By ||
+		changedUuid(&a.ByPlayer, &b.ByPlayer)
 }
 
 func unpackWhitelistToggleEvent(r *reader) (v soulshale_events_api.WhitelistToggleEvent) {

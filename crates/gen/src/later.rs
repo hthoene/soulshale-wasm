@@ -29,11 +29,15 @@ const MAX_PARAMS: usize = 2;
 /// Later fields of event records a handler does not change, although it could in the server's
 /// record: what they say comes from the server alone.
 const READ_ONLY: &[(&str, &str)] = &[
+    ("BanChangeEvent", "by"),
+    ("BanChangeEvent", "by_player"),
     ("ConnectionCloseEvent", "joined"),
     ("PlayerJoinEvent", "reason"),
     ("ServerCommandEvent", "typed"),
     // Other handlers rely on it for their locks.
     ("PlayerTextEvent", "beside"),
+    ("WhitelistChangeEvent", "by"),
+    ("WhitelistChangeEvent", "by_player"),
 ];
 
 /// Later fields a function that takes the record ignores: it gets no variant with them.

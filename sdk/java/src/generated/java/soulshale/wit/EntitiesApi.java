@@ -785,9 +785,8 @@ public final class EntitiesApi {
     private static native void teleport$(long p0, long p1, int p2, int p3, double p4, double p5, double p6, float p7, float p8, int p9);
 
     /**
-     * Teleports the entity (`teleport_with` without flags); players may go to another
-     * world, other entities only within theirs (`move_to` and `move_now` take them to
-     * another).
+     * Teleports the entity (`teleport_with` without flags); players may go to another world,
+     * other entities only within theirs (`move_to` and `move_now` take them to another).
      */
     public static void teleport(soulshale.wit.CoreTypes.Uuid entity, soulshale.wit.CoreTypes.LocationRecord to) {
         long m = soulshale.internal.Canon.mark();
@@ -838,6 +837,11 @@ public final class EntitiesApi {
 
     /**
      * Spawns an entity as `/summon` does; writes its UUID.
+     * In an event handler the spawn often waits until the event is over. `status::OK` then
+     * does not say yet that the entity stays: a handler of `ENTITY_SPAWN` can still cancel
+     * it (at once that is `status::INVALID_ARGUMENT`), and no entity is left. To learn it, read
+     * its `kind` in a task of the world a tick later: `status::NOT_FOUND` if refused.
+     * The same goes for `drop_slot` (the item then stays), `spawn_prepared`, `ai.spawn_npc`.
      */
     public static soulshale.wit.CoreTypes.Uuid spawn(soulshale.wit.CoreTypes.WorldHandle world, soulshale.wit.EntitiesApi.SpawnSpec spec) {
         long m = soulshale.internal.Canon.mark();
@@ -1500,9 +1504,8 @@ public final class EntitiesApi {
     private static native void data$(long p0, long p1, int p2, int p3, int p4);
 
     /**
-     * A persistent data value (one element); `status::NOT_FOUND` when there is none.
-     * Keys are `namespace:path`; without a namespace the plugin's id. Saved with the
-     * entity.
+     * A persistent data value (one element); `status::NOT_FOUND` when there is none. Keys
+     * are `namespace:path`; without a namespace the plugin's id. Saved with the entity.
      */
     public static java.util.List<soulshale.wit.CoreTypes.DataValue> data(soulshale.wit.CoreTypes.Uuid entity, String key) {
         long m = soulshale.internal.Canon.mark();
@@ -1671,9 +1674,8 @@ public final class EntitiesApi {
 
     /**
      * Since 1.1. Gives a living entity an attribute its type does not have
-     * (`Attributable.registerAttribute`) at the attribute's default; writes true, also
-     * when it has the attribute already. `status::INVALID_ARGUMENT` for a key that is no
-     * attribute.
+     * (`Attributable.registerAttribute`) at the attribute's default; writes true, also when it
+     * has the attribute already. `status::INVALID_ARGUMENT` for a key that is no attribute.
      */
     public static boolean registerAttribute(soulshale.wit.CoreTypes.Uuid entity, int attribute) {
         long m = soulshale.internal.Canon.mark();
@@ -1976,8 +1978,7 @@ public final class EntitiesApi {
     private static native void mergeNbtBytes$(long p0, long p1, int p2, int p3, int p4);
 
     /**
-     * Since 1.17. `merge_nbt` from binary NBT (an uncompressed compound with an empty
-     * name).
+     * Since 1.17. `merge_nbt` from binary NBT (an uncompressed compound with an empty name).
      */
     public static void mergeNbtBytes(soulshale.wit.CoreTypes.Uuid entity, byte[] nbt) {
         long m = soulshale.internal.Canon.mark();
@@ -2439,13 +2440,12 @@ public final class EntitiesApi {
     private static native void watchRemoval$(long p0, long p1, int p2, int p3);
 
     /**
-     * Since 1.22. Watches the removal of `entity` (`watch` true) or stops watching it:
-     * when it is about to leave its world (removed, dead, unloaded, moved to another
-     * world) the server fires its `ENTITY_WORLD_CHANGE` event `REMOVE_FROM_WORLD` also
-     * while every handler of the kind rests (`events.set_armed`), and
-     * forgets the watch. A layer that keeps the last state of the entities it handed out
-     * reads it then. From any thread; a player's removal is never watched. While no entity
-     * is watched a removal costs one load.
+     * Since 1.22. Watches the removal of `entity` (`watch` true) or stops watching it: when it
+     * is about to leave its world (removed, dead, unloaded, moved to another world) the server
+     * fires its `ENTITY_WORLD_CHANGE` event `REMOVE_FROM_WORLD` also while every handler of
+     * the kind rests (`events.set_armed`), and forgets the watch. A layer that keeps the last
+     * state of the entities it handed out reads it then. From any thread; a player's removal
+     * is never watched. While no entity is watched a removal costs one load.
      */
     public static void watchRemoval(soulshale.wit.CoreTypes.Uuid entity, boolean watch) {
         long m = soulshale.internal.Canon.mark();

@@ -279,8 +279,12 @@ interface api {
     /// `sender` and answers how it ended, like Paper's `dispatchCommand`. The console
     /// (`world` the overworld) runs at the world spawn with level 4, a player with its own
     /// level, another entity with level 0, a command block with level 2 at its position.
-    /// The line runs on `world` only: what `execute in` sends to another world continues
-    /// there in that world's next tick. The sender's feedback goes out as usual; no
+    /// From a context that holds all worlds (a task on `crate::owner::EXCLUSIVE`) the line reaches
+    /// every world like one of the console. Else it runs on `world` only: what `execute in`
+    /// sends to another world continues there in that world's next tick. A line of the console
+    /// or a player that begins with `execute as <player> at @s` or `execute at <player>` runs
+    /// in the world of that player instead, one with `@a` in each world with players, and its
+    /// successes and results are added up. The sender's feedback goes out as usual; no
     /// `ServerCommandEvent` fires. Commands plugins added during this tick exist already;
     /// a command of the calling plugin the line runs (`execute as @a run <its command>`)
     /// reaches it nested, with its own context. A command run from inside a running

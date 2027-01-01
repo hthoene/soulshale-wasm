@@ -673,6 +673,7 @@ const REPEATS: &[u32] = &[
 /// would lose items, a life or progress, or stop what the server or its owner does.
 const WAITED_FOR: &[u32] = &[
     event::PLAYER_KICK,
+    event::COMMAND_MESSAGE,
     event::SERVER_COMMAND,
     event::SERVER_RESTART_CANCEL,
     event::SERVER_LIST_PING,

@@ -190,3 +190,8 @@ later: PlayerTextEvent.beside
 # Sounds, like play_sound.
 soulshale.players: play_entity_sound
 soulshale.worlds: play_entity_sound
+# Setting a level goes through `access_set` and `access_write`, which need `server.access`.
+later: AccessEntry.bypasses_player_limit AccessEntry.level
+# Who did it: the ids of other plugins are empty without `lifecycle` (emptied_by in caps.rs).
+later: BanChangeEvent.by BanChangeEvent.by_player BanChangeEvent.by_plugin EntitySpawnEvent.plugin
+later: WhitelistChangeEvent.by WhitelistChangeEvent.by_player WhitelistChangeEvent.by_plugin

@@ -8,7 +8,7 @@
 //     soulshale:backups@2.1.0
 //     soulshale:bedrock@2.0.0
 //     soulshale:data@2.15.0
-//     soulshale:events@2.110.0
+//     soulshale:events@2.113.0
 //     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.19.0
@@ -18,13 +18,13 @@
 //     soulshale:entities@2.40.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:interop@2.2.0
-//     soulshale:lifecycle@2.4.0
+//     soulshale:lifecycle@2.5.0
 //     soulshale:network@2.8.0
 //     soulshale:services@2.5.0
 //     soulshale:slots@2.22.0
 //     soulshale:trim@2.4.0
 //     soulshale:scoreboard@2.1.0
-//     soulshale:server@2.21.0
+//     soulshale:server@2.22.0
 //     soulshale:worlds@2.39.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.16.0
@@ -184,6 +184,7 @@ type MenuLockEvent = soulshale_events_api.MenuLockEvent
 type MenuSelectEvent = soulshale_events_api.MenuSelectEvent
 type MergeEvent = soulshale_events_api.MergeEvent
 type NotePlayEvent = soulshale_events_api.NotePlayEvent
+type OperatorChangeEvent = soulshale_events_api.OperatorChangeEvent
 type OverloadEvent = soulshale_events_api.OverloadEvent
 type PaymentsSavedEvent = soulshale_events_api.PaymentsSavedEvent
 type PermissionsEvent = soulshale_events_api.PermissionsEvent
@@ -273,6 +274,7 @@ type VehicleSteerEvent = soulshale_events_api.VehicleSteerEvent
 type VoiceEvent = soulshale_events_api.VoiceEvent
 type WeatherChangeEvent = soulshale_events_api.WeatherChangeEvent
 type WhitelistChangeEvent = soulshale_events_api.WhitelistChangeEvent
+type WhitelistSwitchEvent = soulshale_events_api.WhitelistSwitchEvent
 type WhitelistToggleEvent = soulshale_events_api.WhitelistToggleEvent
 type WorldEvent = soulshale_events_api.WorldEvent
 type WorldFailedEvent = soulshale_events_api.WorldFailedEvent

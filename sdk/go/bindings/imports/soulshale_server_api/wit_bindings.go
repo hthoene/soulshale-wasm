@@ -8,7 +8,7 @@
 //     soulshale:backups@2.1.0
 //     soulshale:bedrock@2.0.0
 //     soulshale:data@2.15.0
-//     soulshale:events@2.110.0
+//     soulshale:events@2.113.0
 //     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.19.0
@@ -18,13 +18,13 @@
 //     soulshale:entities@2.40.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:interop@2.2.0
-//     soulshale:lifecycle@2.4.0
+//     soulshale:lifecycle@2.5.0
 //     soulshale:network@2.8.0
 //     soulshale:services@2.5.0
 //     soulshale:slots@2.22.0
 //     soulshale:trim@2.4.0
 //     soulshale:scoreboard@2.1.0
-//     soulshale:server@2.21.0
+//     soulshale:server@2.22.0
 //     soulshale:worlds@2.39.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.16.0
@@ -55,7 +55,7 @@ type Text = soulshale_core_types.Text
 type Uuid = soulshale_core_types.Uuid
 type WorldHandle = soulshale_core_types.WorldHandle
 
-// An entry of an access list (`access_set`).
+// An entry of an access list (`access_set`, `access_entries`).
 type AccessEntry struct {
 	// One of `access_list`.
 	List uint32
@@ -145,7 +145,106 @@ type TickWindowStats struct {
 	Percentile float64
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 stats
+// `access-entry` with fields the server added after its release.
+type AccessEntryWithExpires struct {
+	// The record as released.
+	AccessEntry AccessEntry
+	// Since 1.17 (a smaller record has none). When a ban ends, in milliseconds since the
+	// Unix epoch, rounded up to a whole second; 0: never. The player or address may join
+	// again from then on without anybody lifting the ban. A ban that is over already is
+	// written, but kicks nobody. `status::INVALID_ARGUMENT` when negative or after
+	// the year 9999.
+	Expires int64
+}
+
+// `access-entry` with fields the server added after its release.
+type AccessEntryWithSource struct {
+	// The record as released.
+	AccessEntry AccessEntry
+	// Since 1.17 (a smaller record has none). When a ban ends, in milliseconds since the
+	// Unix epoch, rounded up to a whole second; 0: never. The player or address may join
+	// again from then on without anybody lifting the ban. A ban that is over already is
+	// written, but kicks nobody. `status::INVALID_ARGUMENT` when negative or after
+	// the year 9999.
+	Expires int64
+	// Since 1.17 (a smaller record has none). Who banned, as `/banlist` shows it; empty:
+	// `Server`.
+	Source string
+}
+
+// `access-entry` with fields the server added after its release.
+type AccessEntryWithCreated struct {
+	// The record as released.
+	AccessEntry AccessEntry
+	// Since 1.17 (a smaller record has none). When a ban ends, in milliseconds since the
+	// Unix epoch, rounded up to a whole second; 0: never. The player or address may join
+	// again from then on without anybody lifting the ban. A ban that is over already is
+	// written, but kicks nobody. `status::INVALID_ARGUMENT` when negative or after
+	// the year 9999.
+	Expires int64
+	// Since 1.17 (a smaller record has none). Who banned, as `/banlist` shows it; empty:
+	// `Server`.
+	Source string
+	// Since 1.18 (a smaller record has none). When the ban was made, in milliseconds since
+	// the Unix epoch and with the limits of `expires`; 0: now. For a changed ban that
+	// keeps its date.
+	Created int64
+}
+
+// `access-entry` with fields the server added after its release.
+type AccessEntryWithLevel struct {
+	// The record as released.
+	AccessEntry AccessEntry
+	// Since 1.17 (a smaller record has none). When a ban ends, in milliseconds since the
+	// Unix epoch, rounded up to a whole second; 0: never. The player or address may join
+	// again from then on without anybody lifting the ban. A ban that is over already is
+	// written, but kicks nobody. `status::INVALID_ARGUMENT` when negative or after
+	// the year 9999.
+	Expires int64
+	// Since 1.17 (a smaller record has none). Who banned, as `/banlist` shows it; empty:
+	// `Server`.
+	Source string
+	// Since 1.18 (a smaller record has none). When the ban was made, in milliseconds since
+	// the Unix epoch and with the limits of `expires`; 0: now. For a changed ban that
+	// keeps its date.
+	Created int64
+	// Since 1.22 (a smaller record has none). The permission level of an `OPERATOR`. To set
+	// it, also for one that is an operator already or offline: 1 to 4. 0: a new operator
+	// gets `op-permission-level`, one that is an operator already stays as it is.
+	// `status::INVALID_ARGUMENT` for more than 4. `access_entries` may write 0 for an
+	// entry somebody wrote into `ops.json` by hand: an operator without any rights.
+	Level uint32
+}
+
+// `access-entry` with fields the server added after its release.
+type AccessEntryWithBypassesPlayerLimit struct {
+	// The record as released.
+	AccessEntry AccessEntry
+	// Since 1.17 (a smaller record has none). When a ban ends, in milliseconds since the
+	// Unix epoch, rounded up to a whole second; 0: never. The player or address may join
+	// again from then on without anybody lifting the ban. A ban that is over already is
+	// written, but kicks nobody. `status::INVALID_ARGUMENT` when negative or after
+	// the year 9999.
+	Expires int64
+	// Since 1.17 (a smaller record has none). Who banned, as `/banlist` shows it; empty:
+	// `Server`.
+	Source string
+	// Since 1.18 (a smaller record has none). When the ban was made, in milliseconds since
+	// the Unix epoch and with the limits of `expires`; 0: now. For a changed ban that
+	// keeps its date.
+	Created int64
+	// Since 1.22 (a smaller record has none). The permission level of an `OPERATOR`. To set
+	// it, also for one that is an operator already or offline: 1 to 4. 0: a new operator
+	// gets `op-permission-level`, one that is an operator already stays as it is.
+	// `status::INVALID_ARGUMENT` for more than 4. `access_entries` may write 0 for an
+	// entry somebody wrote into `ops.json` by hand: an operator without any rights.
+	Level uint32
+	// Since 1.22 (a smaller record has none). Whether an `OPERATOR` may join a full server
+	// (`bypassesPlayerLimit`). Set together with `level`, ignored while that is 0.
+	BypassesPlayerLimit bool
+}
+
+//go:wasmimport soulshale:server/api@2.22.0 stats
 func wasm_import_stats(arg0 uintptr)
 
 func Stats() witTypes.Result[ServerStats, soulshale_core_types.Error] {
@@ -171,7 +270,7 @@ func Stats() witTypes.Result[ServerStats, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 set-motd
+//go:wasmimport soulshale:server/api@2.22.0 set-motd
 func wasm_import_set_motd(arg0 uintptr, arg1 uint32, arg2 int32, arg3 uintptr)
 
 func SetMotd(motd soulshale_core_types.Text) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -199,7 +298,7 @@ func SetMotd(motd soulshale_core_types.Text) witTypes.Result[witTypes.Unit, soul
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 broadcast
+//go:wasmimport soulshale:server/api@2.22.0 broadcast
 func wasm_import_broadcast(arg0 uintptr, arg1 uint32, arg2 int32, arg3 uintptr)
 
 func Broadcast(message soulshale_core_types.Text) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -227,7 +326,7 @@ func Broadcast(message soulshale_core_types.Text) witTypes.Result[witTypes.Unit,
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 access-set
+//go:wasmimport soulshale:server/api@2.22.0 access-set
 func wasm_import_access_set(arg0 int32, arg1 int64, arg2 int64, arg3 uintptr, arg4 uint32, arg5 uintptr, arg6 uint32, arg7 int32, arg8 uintptr)
 
 func AccessSet(entry AccessEntry, add bool) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -263,7 +362,7 @@ func AccessSet(entry AccessEntry, add bool) witTypes.Result[witTypes.Unit, souls
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 access-get
+//go:wasmimport soulshale:server/api@2.22.0 access-get
 func wasm_import_access_get(arg0 int32, arg1 int64, arg2 int64, arg3 uintptr, arg4 uint32, arg5 uintptr)
 
 func AccessGet(list uint32, player soulshale_core_types.Uuid, name string) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -291,7 +390,7 @@ func AccessGet(list uint32, player soulshale_core_types.Uuid, name string) witTy
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 access-list
+//go:wasmimport soulshale:server/api@2.22.0 access-list
 func wasm_import_access_list(arg0 int32, arg1 uintptr)
 
 func AccessList(list uint32) witTypes.Result[[]soulshale_core_types.Uuid, soulshale_core_types.Error] {
@@ -323,7 +422,7 @@ func AccessList(list uint32) witTypes.Result[[]soulshale_core_types.Uuid, soulsh
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 tick-state
+//go:wasmimport soulshale:server/api@2.22.0 tick-state
 func wasm_import_tick_state(arg0 uintptr)
 
 func TickState() witTypes.Result[uint32, soulshale_core_types.Error] {
@@ -349,7 +448,7 @@ func TickState() witTypes.Result[uint32, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 set-pause-allowed
+//go:wasmimport soulshale:server/api@2.22.0 set-pause-allowed
 func wasm_import_set_pause_allowed(arg0 int32, arg1 uintptr)
 
 func SetPauseAllowed(allowed bool) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -381,7 +480,7 @@ func SetPauseAllowed(allowed bool) witTypes.Result[witTypes.Unit, soulshale_core
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 save-players
+//go:wasmimport soulshale:server/api@2.22.0 save-players
 func wasm_import_save_players(arg0 uintptr)
 
 func SavePlayers() witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -407,7 +506,7 @@ func SavePlayers() witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 whitelist-enforced
+//go:wasmimport soulshale:server/api@2.22.0 whitelist-enforced
 func wasm_import_whitelist_enforced(arg0 uintptr)
 
 func WhitelistEnforced() witTypes.Result[bool, soulshale_core_types.Error] {
@@ -433,7 +532,7 @@ func WhitelistEnforced() witTypes.Result[bool, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 set-whitelist-enforced
+//go:wasmimport soulshale:server/api@2.22.0 set-whitelist-enforced
 func wasm_import_set_whitelist_enforced(arg0 int32, arg1 uintptr)
 
 func SetWhitelistEnforced(enforced bool) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -465,7 +564,7 @@ func SetWhitelistEnforced(enforced bool) witTypes.Result[witTypes.Unit, soulshal
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 spawn-protection
+//go:wasmimport soulshale:server/api@2.22.0 spawn-protection
 func wasm_import_spawn_protection(arg0 uintptr)
 
 func SpawnProtection() witTypes.Result[int32, soulshale_core_types.Error] {
@@ -491,7 +590,7 @@ func SpawnProtection() witTypes.Result[int32, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 set-spawn-protection
+//go:wasmimport soulshale:server/api@2.22.0 set-spawn-protection
 func wasm_import_set_spawn_protection(arg0 int32, arg1 uintptr)
 
 func SetSpawnProtection(radius int32) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -517,7 +616,7 @@ func SetSpawnProtection(radius int32) witTypes.Result[witTypes.Unit, soulshale_c
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 respawn-world
+//go:wasmimport soulshale:server/api@2.22.0 respawn-world
 func wasm_import_respawn_world(arg0 uintptr)
 
 func RespawnWorld() witTypes.Result[soulshale_core_types.WorldHandle, soulshale_core_types.Error] {
@@ -543,7 +642,7 @@ func RespawnWorld() witTypes.Result[soulshale_core_types.WorldHandle, soulshale_
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 maintenance
+//go:wasmimport soulshale:server/api@2.22.0 maintenance
 func wasm_import_maintenance(arg0 uintptr)
 
 func Maintenance() witTypes.Result[bool, soulshale_core_types.Error] {
@@ -569,7 +668,7 @@ func Maintenance() witTypes.Result[bool, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 set-maintenance
+//go:wasmimport soulshale:server/api@2.22.0 set-maintenance
 func wasm_import_set_maintenance(arg0 int32, arg1 uintptr, arg2 uint32, arg3 uintptr)
 
 func SetMaintenance(on bool, reason string) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -603,7 +702,7 @@ func SetMaintenance(on bool, reason string) witTypes.Result[witTypes.Unit, souls
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 schedule-restart
+//go:wasmimport soulshale:server/api@2.22.0 schedule-restart
 func wasm_import_schedule_restart(arg0 int32, arg1 uintptr, arg2 uint32, arg3 uintptr)
 
 func ScheduleRestart(seconds uint32, reason string) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -631,7 +730,7 @@ func ScheduleRestart(seconds uint32, reason string) witTypes.Result[witTypes.Uni
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 cancel-restart
+//go:wasmimport soulshale:server/api@2.22.0 cancel-restart
 func wasm_import_cancel_restart(arg0 uintptr)
 
 func CancelRestart() witTypes.Result[bool, soulshale_core_types.Error] {
@@ -657,7 +756,7 @@ func CancelRestart() witTypes.Result[bool, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 start-backup
+//go:wasmimport soulshale:server/api@2.22.0 start-backup
 func wasm_import_start_backup(arg0 uintptr)
 
 func StartBackup() witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -683,7 +782,7 @@ func StartBackup() witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 start-pregen
+//go:wasmimport soulshale:server/api@2.22.0 start-pregen
 func wasm_import_start_pregen(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 uintptr)
 
 func StartPregen(world soulshale_core_types.WorldHandle, centerX int32, centerZ int32, radius int32) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -709,7 +808,7 @@ func StartPregen(world soulshale_core_types.WorldHandle, centerX int32, centerZ 
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 cancel-pregen
+//go:wasmimport soulshale:server/api@2.22.0 cancel-pregen
 func wasm_import_cancel_pregen(arg0 int32, arg1 int32, arg2 uintptr)
 
 func CancelPregen(world soulshale_core_types.WorldHandle) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -735,7 +834,7 @@ func CancelPregen(world soulshale_core_types.WorldHandle) witTypes.Result[bool, 
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 tick-times
+//go:wasmimport soulshale:server/api@2.22.0 tick-times
 func wasm_import_tick_times(arg0 uintptr)
 
 func TickTimes() witTypes.Result[[]int64, soulshale_core_types.Error] {
@@ -762,7 +861,7 @@ func TickTimes() witTypes.Result[[]int64, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 set-max-players
+//go:wasmimport soulshale:server/api@2.22.0 set-max-players
 func wasm_import_set_max_players(arg0 int32, arg1 uintptr)
 
 func SetMaxPlayers(max int32) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -788,7 +887,7 @@ func SetMaxPlayers(max int32) witTypes.Result[witTypes.Unit, soulshale_core_type
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 set-pause-when-empty
+//go:wasmimport soulshale:server/api@2.22.0 set-pause-when-empty
 func wasm_import_set_pause_when_empty(arg0 int32, arg1 uintptr)
 
 func SetPauseWhenEmpty(seconds int32) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -814,7 +913,7 @@ func SetPauseWhenEmpty(seconds int32) witTypes.Result[witTypes.Unit, soulshale_c
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 set-respawn-world
+//go:wasmimport soulshale:server/api@2.22.0 set-respawn-world
 func wasm_import_set_respawn_world(arg0 int32, arg1 int32, arg2 uintptr)
 
 func SetRespawnWorld(world soulshale_core_types.WorldHandle) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -840,7 +939,7 @@ func SetRespawnWorld(world soulshale_core_types.WorldHandle) witTypes.Result[wit
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 update-resources
+//go:wasmimport soulshale:server/api@2.22.0 update-resources
 func wasm_import_update_resources(arg0 uintptr)
 
 func UpdateResources() witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -866,7 +965,7 @@ func UpdateResources() witTypes.Result[witTypes.Unit, soulshale_core_types.Error
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 next-entity-id
+//go:wasmimport soulshale:server/api@2.22.0 next-entity-id
 func wasm_import_next_entity_id(arg0 uintptr)
 
 func NextEntityId() witTypes.Result[int32, soulshale_core_types.Error] {
@@ -892,7 +991,7 @@ func NextEntityId() witTypes.Result[int32, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 frozen-ticks-to-run
+//go:wasmimport soulshale:server/api@2.22.0 frozen-ticks-to-run
 func wasm_import_frozen_ticks_to_run(arg0 uintptr)
 
 func FrozenTicksToRun() witTypes.Result[int32, soulshale_core_types.Error] {
@@ -918,7 +1017,7 @@ func FrozenTicksToRun() witTypes.Result[int32, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 ban-entries
+//go:wasmimport soulshale:server/api@2.22.0 ban-entries
 func wasm_import_ban_entries(arg0 int32, arg1 uintptr)
 
 func BanEntries(list uint32) witTypes.Result[[]string, soulshale_core_types.Error] {
@@ -951,7 +1050,7 @@ func BanEntries(list uint32) witTypes.Result[[]string, soulshale_core_types.Erro
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 idle-timeout
+//go:wasmimport soulshale:server/api@2.22.0 idle-timeout
 func wasm_import_idle_timeout(arg0 uintptr)
 
 func IdleTimeout() witTypes.Result[int32, soulshale_core_types.Error] {
@@ -977,7 +1076,7 @@ func IdleTimeout() witTypes.Result[int32, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 default-game-mode
+//go:wasmimport soulshale:server/api@2.22.0 default-game-mode
 func wasm_import_default_game_mode(arg0 uintptr)
 
 func DefaultGameMode() witTypes.Result[int32, soulshale_core_types.Error] {
@@ -1003,7 +1102,7 @@ func DefaultGameMode() witTypes.Result[int32, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 request-sprint
+//go:wasmimport soulshale:server/api@2.22.0 request-sprint
 func wasm_import_request_sprint(arg0 int32, arg1 uintptr)
 
 func RequestSprint(ticks int32) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -1029,7 +1128,7 @@ func RequestSprint(ticks int32) witTypes.Result[bool, soulshale_core_types.Error
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 save-players-now
+//go:wasmimport soulshale:server/api@2.22.0 save-players-now
 func wasm_import_save_players_now(arg0 uintptr)
 
 func SavePlayersNow() witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1055,7 +1154,7 @@ func SavePlayersNow() witTypes.Result[witTypes.Unit, soulshale_core_types.Error]
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 tick-window
+//go:wasmimport soulshale:server/api@2.22.0 tick-window
 func wasm_import_tick_window(arg0 int32, arg1 float64, arg2 uintptr)
 
 func TickWindow(ticks uint32, percentile float64) witTypes.Result[TickWindowStats, soulshale_core_types.Error] {
@@ -1081,7 +1180,7 @@ func TickWindow(ticks uint32, percentile float64) witTypes.Result[TickWindowStat
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 version
+//go:wasmimport soulshale:server/api@2.22.0 version
 func wasm_import_version(arg0 uintptr)
 
 func Version() witTypes.Result[[]ServerVersion, soulshale_core_types.Error] {
@@ -1116,7 +1215,7 @@ func Version() witTypes.Result[[]ServerVersion, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 motd
+//go:wasmimport soulshale:server/api@2.22.0 motd
 func wasm_import_motd(arg0 uintptr)
 
 func Motd() witTypes.Result[string, soulshale_core_types.Error] {
@@ -1143,7 +1242,7 @@ func Motd() witTypes.Result[string, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 resources
+//go:wasmimport soulshale:server/api@2.22.0 resources
 func wasm_import_resources(arg0 uintptr)
 
 func Resources() witTypes.Result[ServerResources, soulshale_core_types.Error] {
@@ -1169,7 +1268,7 @@ func Resources() witTypes.Result[ServerResources, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 set-setting
+//go:wasmimport soulshale:server/api@2.22.0 set-setting
 func wasm_import_set_setting(arg0 int32, arg1 int32, arg2 uintptr)
 
 func SetSetting(setting uint32, value int32) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1195,7 +1294,7 @@ func SetSetting(setting uint32, value int32) witTypes.Result[witTypes.Unit, soul
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 access-write
+//go:wasmimport soulshale:server/api@2.22.0 access-write
 func wasm_import_access_write(arg0 int32, arg1 int64, arg2 int64, arg3 uintptr, arg4 uint32, arg5 uintptr, arg6 uint32, arg7 int32, arg8 uintptr)
 
 func AccessWrite(entry AccessEntry, add bool) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1231,7 +1330,7 @@ func AccessWrite(entry AccessEntry, add bool) witTypes.Result[witTypes.Unit, sou
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 reload-whitelist
+//go:wasmimport soulshale:server/api@2.22.0 reload-whitelist
 func wasm_import_reload_whitelist(arg0 uintptr)
 
 func ReloadWhitelist() witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1257,7 +1356,7 @@ func ReloadWhitelist() witTypes.Result[witTypes.Unit, soulshale_core_types.Error
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 utc-offset
+//go:wasmimport soulshale:server/api@2.22.0 utc-offset
 func wasm_import_utc_offset(arg0 int64, arg1 uintptr)
 
 func UtcOffset(unixMs int64) witTypes.Result[int32, soulshale_core_types.Error] {
@@ -1283,7 +1382,7 @@ func UtcOffset(unixMs int64) witTypes.Result[int32, soulshale_core_types.Error] 
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 uptime
+//go:wasmimport soulshale:server/api@2.22.0 uptime
 func wasm_import_uptime(arg0 uintptr)
 
 func Uptime() witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -1309,7 +1408,7 @@ func Uptime() witTypes.Result[uint64, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 pause-when-empty
+//go:wasmimport soulshale:server/api@2.22.0 pause-when-empty
 func wasm_import_pause_when_empty(arg0 uintptr)
 
 func PauseWhenEmpty() witTypes.Result[int32, soulshale_core_types.Error] {
@@ -1335,7 +1434,7 @@ func PauseWhenEmpty() witTypes.Result[int32, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 planned-restart
+//go:wasmimport soulshale:server/api@2.22.0 planned-restart
 func wasm_import_planned_restart(arg0 uintptr)
 
 func PlannedRestart() witTypes.Result[[]PlannedRestartRecord, soulshale_core_types.Error] {
@@ -1368,7 +1467,7 @@ func PlannedRestart() witTypes.Result[[]PlannedRestartRecord, soulshale_core_typ
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 show-on-console
+//go:wasmimport soulshale:server/api@2.22.0 show-on-console
 func wasm_import_show_on_console(arg0 uintptr, arg1 uint32, arg2 uintptr, arg3 uint32, arg4 uintptr)
 
 func ShowOnConsole(text string, log string) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1398,7 +1497,7 @@ func ShowOnConsole(text string, log string) witTypes.Result[witTypes.Unit, souls
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 report
+//go:wasmimport soulshale:server/api@2.22.0 report
 func wasm_import_report(arg0 int32, arg1 uintptr)
 
 func Report(kind uint32) witTypes.Result[string, soulshale_core_types.Error] {
@@ -1425,7 +1524,7 @@ func Report(kind uint32) witTypes.Result[string, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 start-lag
+//go:wasmimport soulshale:server/api@2.22.0 start-lag
 func wasm_import_start_lag(arg0 int32, arg1 uintptr)
 
 func StartLag(seconds uint32) witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -1451,7 +1550,215 @@ func StartLag(seconds uint32) witTypes.Result[uint64, soulshale_core_types.Error
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 access-set-with-expires
+//go:wasmimport soulshale:server/api@2.22.0 access-entries
+func wasm_import_access_entries(arg0 int32, arg1 uintptr)
+
+func AccessEntries(list uint32) witTypes.Result[[]AccessEntry, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	wasm_import_access_entries(int32(list), returnArea)
+	var result2 witTypes.Result[[]AccessEntry, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+		result := make([]AccessEntry, 0, *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4))))
+		for index := 0; index < int(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))); index++ {
+			base := unsafe.Add(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 4)))), index*(24+4*4))
+			value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), 24))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (24 + 1*4))))
+			value0 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (24 + 2*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (24 + 3*4))))
+
+			result = append(result, AccessEntry{List: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), 0))), Player: soulshale_core_types.Uuid{Hi: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(base), 8))), Lo: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(base), 16)))}, Name: value, Reason: value0})
+		}
+
+		result2 = witTypes.Ok[[]AccessEntry, soulshale_core_types.Error](result)
+	case 1:
+		value1 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result2 = witTypes.Err[[]AccessEntry, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value1})
+	default:
+		panic("unreachable")
+	}
+	result3 := result2
+	return result3
+
+}
+
+//go:wasmimport soulshale:server/api@2.22.0 access-entries-with-expires
+func wasm_import_access_entries_with_expires(arg0 int32, arg1 uintptr)
+
+func AccessEntriesWithExpires(list uint32) witTypes.Result[[]AccessEntryWithExpires, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	wasm_import_access_entries_with_expires(int32(list), returnArea)
+	var result2 witTypes.Result[[]AccessEntryWithExpires, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+		result := make([]AccessEntryWithExpires, 0, *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4))))
+		for index := 0; index < int(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))); index++ {
+			base := unsafe.Add(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 4)))), index*(32+4*4))
+			value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), 24))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (24 + 1*4))))
+			value0 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (24 + 2*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (24 + 3*4))))
+
+			result = append(result, AccessEntryWithExpires{AccessEntry: AccessEntry{List: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), 0))), Player: soulshale_core_types.Uuid{Hi: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(base), 8))), Lo: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(base), 16)))}, Name: value, Reason: value0}, Expires: *(*int64)(unsafe.Add(unsafe.Pointer(base), (24 + 4*4)))})
+		}
+
+		result2 = witTypes.Ok[[]AccessEntryWithExpires, soulshale_core_types.Error](result)
+	case 1:
+		value1 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result2 = witTypes.Err[[]AccessEntryWithExpires, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value1})
+	default:
+		panic("unreachable")
+	}
+	result3 := result2
+	return result3
+
+}
+
+//go:wasmimport soulshale:server/api@2.22.0 access-entries-with-source
+func wasm_import_access_entries_with_source(arg0 int32, arg1 uintptr)
+
+func AccessEntriesWithSource(list uint32) witTypes.Result[[]AccessEntryWithSource, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	wasm_import_access_entries_with_source(int32(list), returnArea)
+	var result3 witTypes.Result[[]AccessEntryWithSource, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+		result := make([]AccessEntryWithSource, 0, *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4))))
+		for index := 0; index < int(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))); index++ {
+			base := unsafe.Add(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 4)))), index*(32+6*4))
+			value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), 24))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (24 + 1*4))))
+			value0 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (24 + 2*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (24 + 3*4))))
+			value1 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (32 + 4*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (32 + 5*4))))
+
+			result = append(result, AccessEntryWithSource{AccessEntry: AccessEntry{List: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), 0))), Player: soulshale_core_types.Uuid{Hi: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(base), 8))), Lo: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(base), 16)))}, Name: value, Reason: value0}, Expires: *(*int64)(unsafe.Add(unsafe.Pointer(base), (24 + 4*4))), Source: value1})
+		}
+
+		result3 = witTypes.Ok[[]AccessEntryWithSource, soulshale_core_types.Error](result)
+	case 1:
+		value2 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result3 = witTypes.Err[[]AccessEntryWithSource, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value2})
+	default:
+		panic("unreachable")
+	}
+	result4 := result3
+	return result4
+
+}
+
+//go:wasmimport soulshale:server/api@2.22.0 access-entries-with-created
+func wasm_import_access_entries_with_created(arg0 int32, arg1 uintptr)
+
+func AccessEntriesWithCreated(list uint32) witTypes.Result[[]AccessEntryWithCreated, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	wasm_import_access_entries_with_created(int32(list), returnArea)
+	var result3 witTypes.Result[[]AccessEntryWithCreated, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+		result := make([]AccessEntryWithCreated, 0, *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4))))
+		for index := 0; index < int(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))); index++ {
+			base := unsafe.Add(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 4)))), index*(40+6*4))
+			value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), 24))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (24 + 1*4))))
+			value0 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (24 + 2*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (24 + 3*4))))
+			value1 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (32 + 4*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (32 + 5*4))))
+
+			result = append(result, AccessEntryWithCreated{AccessEntry: AccessEntry{List: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), 0))), Player: soulshale_core_types.Uuid{Hi: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(base), 8))), Lo: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(base), 16)))}, Name: value, Reason: value0}, Expires: *(*int64)(unsafe.Add(unsafe.Pointer(base), (24 + 4*4))), Source: value1, Created: *(*int64)(unsafe.Add(unsafe.Pointer(base), (32 + 6*4)))})
+		}
+
+		result3 = witTypes.Ok[[]AccessEntryWithCreated, soulshale_core_types.Error](result)
+	case 1:
+		value2 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result3 = witTypes.Err[[]AccessEntryWithCreated, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value2})
+	default:
+		panic("unreachable")
+	}
+	result4 := result3
+	return result4
+
+}
+
+//go:wasmimport soulshale:server/api@2.22.0 access-entries-with-level
+func wasm_import_access_entries_with_level(arg0 int32, arg1 uintptr)
+
+func AccessEntriesWithLevel(list uint32) witTypes.Result[[]AccessEntryWithLevel, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	wasm_import_access_entries_with_level(int32(list), returnArea)
+	var result3 witTypes.Result[[]AccessEntryWithLevel, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+		result := make([]AccessEntryWithLevel, 0, *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4))))
+		for index := 0; index < int(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))); index++ {
+			base := unsafe.Add(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 4)))), index*(48+6*4))
+			value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), 24))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (24 + 1*4))))
+			value0 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (24 + 2*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (24 + 3*4))))
+			value1 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (32 + 4*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (32 + 5*4))))
+
+			result = append(result, AccessEntryWithLevel{AccessEntry: AccessEntry{List: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), 0))), Player: soulshale_core_types.Uuid{Hi: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(base), 8))), Lo: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(base), 16)))}, Name: value, Reason: value0}, Expires: *(*int64)(unsafe.Add(unsafe.Pointer(base), (24 + 4*4))), Source: value1, Created: *(*int64)(unsafe.Add(unsafe.Pointer(base), (32 + 6*4))), Level: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), (40 + 6*4))))})
+		}
+
+		result3 = witTypes.Ok[[]AccessEntryWithLevel, soulshale_core_types.Error](result)
+	case 1:
+		value2 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result3 = witTypes.Err[[]AccessEntryWithLevel, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value2})
+	default:
+		panic("unreachable")
+	}
+	result4 := result3
+	return result4
+
+}
+
+//go:wasmimport soulshale:server/api@2.22.0 access-entries-with-bypasses-player-limit
+func wasm_import_access_entries_with_bypasses_player_limit(arg0 int32, arg1 uintptr)
+
+func AccessEntriesWithBypassesPlayerLimit(list uint32) witTypes.Result[[]AccessEntryWithBypassesPlayerLimit, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	wasm_import_access_entries_with_bypasses_player_limit(int32(list), returnArea)
+	var result3 witTypes.Result[[]AccessEntryWithBypassesPlayerLimit, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+		result := make([]AccessEntryWithBypassesPlayerLimit, 0, *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4))))
+		for index := 0; index < int(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))); index++ {
+			base := unsafe.Add(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 4)))), index*(48+6*4))
+			value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), 24))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (24 + 1*4))))
+			value0 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (24 + 2*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (24 + 3*4))))
+			value1 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (32 + 4*4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(base), (32 + 5*4))))
+
+			result = append(result, AccessEntryWithBypassesPlayerLimit{AccessEntry: AccessEntry{List: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), 0))), Player: soulshale_core_types.Uuid{Hi: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(base), 8))), Lo: uint64(*(*int64)(unsafe.Add(unsafe.Pointer(base), 16)))}, Name: value, Reason: value0}, Expires: *(*int64)(unsafe.Add(unsafe.Pointer(base), (24 + 4*4))), Source: value1, Created: *(*int64)(unsafe.Add(unsafe.Pointer(base), (32 + 6*4))), Level: uint32(*(*int32)(unsafe.Add(unsafe.Pointer(base), (40 + 6*4)))), BypassesPlayerLimit: (uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(base), (44 + 6*4)))) != 0)})
+		}
+
+		result3 = witTypes.Ok[[]AccessEntryWithBypassesPlayerLimit, soulshale_core_types.Error](result)
+	case 1:
+		value2 := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result3 = witTypes.Err[[]AccessEntryWithBypassesPlayerLimit, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value2})
+	default:
+		panic("unreachable")
+	}
+	result4 := result3
+	return result4
+
+}
+
+//go:wasmimport soulshale:server/api@2.22.0 access-set-with-expires
 func wasm_import_access_set_with_expires(arg0 int32, arg1 int64, arg2 int64, arg3 uintptr, arg4 uint32, arg5 uintptr, arg6 uint32, arg7 int32, arg8 int64, arg9 uintptr)
 
 func AccessSetWithExpires(entry AccessEntry, add bool, entryExpires int64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1487,7 +1794,7 @@ func AccessSetWithExpires(entry AccessEntry, add bool, entryExpires int64) witTy
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 access-set-with-source
+//go:wasmimport soulshale:server/api@2.22.0 access-set-with-source
 func wasm_import_access_set_with_source(arg0 int32, arg1 int64, arg2 int64, arg3 uintptr, arg4 uint32, arg5 uintptr, arg6 uint32, arg7 int32, arg8 int64, arg9 uintptr, arg10 uint32, arg11 uintptr)
 
 func AccessSetWithSource(entry AccessEntry, add bool, entryExpires int64, entrySource string) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1525,7 +1832,7 @@ func AccessSetWithSource(entry AccessEntry, add bool, entryExpires int64, entryS
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 access-set-with-created
+//go:wasmimport soulshale:server/api@2.22.0 access-set-with-created
 func wasm_import_access_set_with_created(arg0 int32, arg1 int64, arg2 int64, arg3 uintptr, arg4 uint32, arg5 uintptr, arg6 uint32, arg7 int32, arg8 int64, arg9 uintptr, arg10 uint32, arg11 int64, arg12 uintptr)
 
 func AccessSetWithCreated(entry AccessEntry, add bool, entryExpires int64, entrySource string, entryCreated int64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1563,7 +1870,89 @@ func AccessSetWithCreated(entry AccessEntry, add bool, entryExpires int64, entry
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 access-write-with-expires
+//go:wasmimport soulshale:server/api@2.22.0 access-set-with-level
+func wasm_import_access_set_with_level(arg0 int32, arg1 int64, arg2 int64, arg3 uintptr, arg4 uint32, arg5 uintptr, arg6 uint32, arg7 int32, arg8 int64, arg9 uintptr, arg10 uint32, arg11 int64, arg12 int32, arg13 uintptr)
+
+func AccessSetWithLevel(entry AccessEntry, add bool, entryExpires int64, entrySource string, entryCreated int64, entryLevel uint32) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	utf8 := unsafe.Pointer(unsafe.StringData((entry).Name))
+	pinner.Pin(utf8)
+	utf80 := unsafe.Pointer(unsafe.StringData((entry).Reason))
+	pinner.Pin(utf80)
+	var result int32
+	if add {
+		result = 1
+	} else {
+		result = 0
+	}
+	utf81 := unsafe.Pointer(unsafe.StringData(entrySource))
+	pinner.Pin(utf81)
+	wasm_import_access_set_with_level(int32((entry).List), int64(((entry).Player).Hi), int64(((entry).Player).Lo), uintptr(utf8), uint32(len((entry).Name)), uintptr(utf80), uint32(len((entry).Reason)), result, entryExpires, uintptr(utf81), uint32(len(entrySource)), entryCreated, int32(entryLevel), returnArea)
+	var result2 witTypes.Result[witTypes.Unit, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+
+		result2 = witTypes.Ok[witTypes.Unit, soulshale_core_types.Error](witTypes.Unit{})
+	case 1:
+		value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result2 = witTypes.Err[witTypes.Unit, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value})
+	default:
+		panic("unreachable")
+	}
+	result3 := result2
+	return result3
+
+}
+
+//go:wasmimport soulshale:server/api@2.22.0 access-set-with-bypasses-player-limit
+func wasm_import_access_set_with_bypasses_player_limit(arg0 int32, arg1 int64, arg2 int64, arg3 uintptr, arg4 uint32, arg5 uintptr, arg6 uint32, arg7 int32, arg8 int64, arg9 uintptr, arg10 uint32, arg11 int64, arg12 int32, arg13 int32, arg14 uintptr)
+
+func AccessSetWithBypassesPlayerLimit(entry AccessEntry, add bool, entryExpires int64, entrySource string, entryCreated int64, entryLevel uint32, entryBypassesPlayerLimit bool) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	utf8 := unsafe.Pointer(unsafe.StringData((entry).Name))
+	pinner.Pin(utf8)
+	utf80 := unsafe.Pointer(unsafe.StringData((entry).Reason))
+	pinner.Pin(utf80)
+	var result int32
+	if add {
+		result = 1
+	} else {
+		result = 0
+	}
+	utf81 := unsafe.Pointer(unsafe.StringData(entrySource))
+	pinner.Pin(utf81)
+	var result2 int32
+	if entryBypassesPlayerLimit {
+		result2 = 1
+	} else {
+		result2 = 0
+	}
+	wasm_import_access_set_with_bypasses_player_limit(int32((entry).List), int64(((entry).Player).Hi), int64(((entry).Player).Lo), uintptr(utf8), uint32(len((entry).Name)), uintptr(utf80), uint32(len((entry).Reason)), result, entryExpires, uintptr(utf81), uint32(len(entrySource)), entryCreated, int32(entryLevel), result2, returnArea)
+	var result3 witTypes.Result[witTypes.Unit, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+
+		result3 = witTypes.Ok[witTypes.Unit, soulshale_core_types.Error](witTypes.Unit{})
+	case 1:
+		value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result3 = witTypes.Err[witTypes.Unit, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value})
+	default:
+		panic("unreachable")
+	}
+	result4 := result3
+	return result4
+
+}
+
+//go:wasmimport soulshale:server/api@2.22.0 access-write-with-expires
 func wasm_import_access_write_with_expires(arg0 int32, arg1 int64, arg2 int64, arg3 uintptr, arg4 uint32, arg5 uintptr, arg6 uint32, arg7 int32, arg8 int64, arg9 uintptr)
 
 func AccessWriteWithExpires(entry AccessEntry, add bool, entryExpires int64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1599,7 +1988,7 @@ func AccessWriteWithExpires(entry AccessEntry, add bool, entryExpires int64) wit
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 access-write-with-source
+//go:wasmimport soulshale:server/api@2.22.0 access-write-with-source
 func wasm_import_access_write_with_source(arg0 int32, arg1 int64, arg2 int64, arg3 uintptr, arg4 uint32, arg5 uintptr, arg6 uint32, arg7 int32, arg8 int64, arg9 uintptr, arg10 uint32, arg11 uintptr)
 
 func AccessWriteWithSource(entry AccessEntry, add bool, entryExpires int64, entrySource string) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1637,7 +2026,7 @@ func AccessWriteWithSource(entry AccessEntry, add bool, entryExpires int64, entr
 
 }
 
-//go:wasmimport soulshale:server/api@2.21.0 access-write-with-created
+//go:wasmimport soulshale:server/api@2.22.0 access-write-with-created
 func wasm_import_access_write_with_created(arg0 int32, arg1 int64, arg2 int64, arg3 uintptr, arg4 uint32, arg5 uintptr, arg6 uint32, arg7 int32, arg8 int64, arg9 uintptr, arg10 uint32, arg11 int64, arg12 uintptr)
 
 func AccessWriteWithCreated(entry AccessEntry, add bool, entryExpires int64, entrySource string, entryCreated int64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -1672,5 +2061,87 @@ func AccessWriteWithCreated(entry AccessEntry, add bool, entryExpires int64, ent
 	}
 	result3 := result2
 	return result3
+
+}
+
+//go:wasmimport soulshale:server/api@2.22.0 access-write-with-level
+func wasm_import_access_write_with_level(arg0 int32, arg1 int64, arg2 int64, arg3 uintptr, arg4 uint32, arg5 uintptr, arg6 uint32, arg7 int32, arg8 int64, arg9 uintptr, arg10 uint32, arg11 int64, arg12 int32, arg13 uintptr)
+
+func AccessWriteWithLevel(entry AccessEntry, add bool, entryExpires int64, entrySource string, entryCreated int64, entryLevel uint32) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	utf8 := unsafe.Pointer(unsafe.StringData((entry).Name))
+	pinner.Pin(utf8)
+	utf80 := unsafe.Pointer(unsafe.StringData((entry).Reason))
+	pinner.Pin(utf80)
+	var result int32
+	if add {
+		result = 1
+	} else {
+		result = 0
+	}
+	utf81 := unsafe.Pointer(unsafe.StringData(entrySource))
+	pinner.Pin(utf81)
+	wasm_import_access_write_with_level(int32((entry).List), int64(((entry).Player).Hi), int64(((entry).Player).Lo), uintptr(utf8), uint32(len((entry).Name)), uintptr(utf80), uint32(len((entry).Reason)), result, entryExpires, uintptr(utf81), uint32(len(entrySource)), entryCreated, int32(entryLevel), returnArea)
+	var result2 witTypes.Result[witTypes.Unit, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+
+		result2 = witTypes.Ok[witTypes.Unit, soulshale_core_types.Error](witTypes.Unit{})
+	case 1:
+		value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result2 = witTypes.Err[witTypes.Unit, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value})
+	default:
+		panic("unreachable")
+	}
+	result3 := result2
+	return result3
+
+}
+
+//go:wasmimport soulshale:server/api@2.22.0 access-write-with-bypasses-player-limit
+func wasm_import_access_write_with_bypasses_player_limit(arg0 int32, arg1 int64, arg2 int64, arg3 uintptr, arg4 uint32, arg5 uintptr, arg6 uint32, arg7 int32, arg8 int64, arg9 uintptr, arg10 uint32, arg11 int64, arg12 int32, arg13 int32, arg14 uintptr)
+
+func AccessWriteWithBypassesPlayerLimit(entry AccessEntry, add bool, entryExpires int64, entrySource string, entryCreated int64, entryLevel uint32, entryBypassesPlayerLimit bool) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	returnArea := uintptr(witRuntime.Allocate(pinner, (4 * 4), 4))
+	utf8 := unsafe.Pointer(unsafe.StringData((entry).Name))
+	pinner.Pin(utf8)
+	utf80 := unsafe.Pointer(unsafe.StringData((entry).Reason))
+	pinner.Pin(utf80)
+	var result int32
+	if add {
+		result = 1
+	} else {
+		result = 0
+	}
+	utf81 := unsafe.Pointer(unsafe.StringData(entrySource))
+	pinner.Pin(utf81)
+	var result2 int32
+	if entryBypassesPlayerLimit {
+		result2 = 1
+	} else {
+		result2 = 0
+	}
+	wasm_import_access_write_with_bypasses_player_limit(int32((entry).List), int64(((entry).Player).Hi), int64(((entry).Player).Lo), uintptr(utf8), uint32(len((entry).Name)), uintptr(utf80), uint32(len((entry).Reason)), result, entryExpires, uintptr(utf81), uint32(len(entrySource)), entryCreated, int32(entryLevel), result2, returnArea)
+	var result3 witTypes.Result[witTypes.Unit, soulshale_core_types.Error]
+	switch uint8(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), 0))) {
+	case 0:
+
+		result3 = witTypes.Ok[witTypes.Unit, soulshale_core_types.Error](witTypes.Unit{})
+	case 1:
+		value := unsafe.String((*uint8)(unsafe.Pointer(uintptr(*(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (2 * 4)))))), *(*uint32)(unsafe.Add(unsafe.Pointer(returnArea), (3 * 4))))
+
+		result3 = witTypes.Err[witTypes.Unit, soulshale_core_types.Error](soulshale_core_types.Error{Code: *(*int32)(unsafe.Add(unsafe.Pointer(returnArea), 4)), Message: value})
+	default:
+		panic("unreachable")
+	}
+	result4 := result3
+	return result4
 
 }

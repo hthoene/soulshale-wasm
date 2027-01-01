@@ -173,7 +173,7 @@ public final class LifecycleApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:lifecycle/api@2.4.0", name = "data-dir")
+    @org.teavm.interop.Import(module = "soulshale:lifecycle/api@2.5.0", name = "data-dir")
     private static native void dataDir$(int p0);
 
     /**
@@ -200,7 +200,7 @@ public final class LifecycleApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:lifecycle/api@2.4.0", name = "plugins")
+    @org.teavm.interop.Import(module = "soulshale:lifecycle/api@2.5.0", name = "plugins")
     private static native void plugins$(int p0);
 
     /**
@@ -238,7 +238,7 @@ public final class LifecycleApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:lifecycle/api@2.4.0", name = "keep-awake")
+    @org.teavm.interop.Import(module = "soulshale:lifecycle/api@2.5.0", name = "keep-awake")
     private static native void keepAwake$(int p0, int p1);
 
     /**
@@ -265,7 +265,7 @@ public final class LifecycleApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:lifecycle/api@2.4.0", name = "plugin-id")
+    @org.teavm.interop.Import(module = "soulshale:lifecycle/api@2.5.0", name = "plugin-id")
     private static native void pluginId$(int p0);
 
     /**
@@ -294,7 +294,7 @@ public final class LifecycleApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:lifecycle/api@2.4.0", name = "all-plugins")
+    @org.teavm.interop.Import(module = "soulshale:lifecycle/api@2.5.0", name = "all-plugins")
     private static native void allPlugins$(int p0);
 
     /**
@@ -347,7 +347,7 @@ public final class LifecycleApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:lifecycle/api@2.4.0", name = "after-last-save")
+    @org.teavm.interop.Import(module = "soulshale:lifecycle/api@2.5.0", name = "after-last-save")
     private static native void afterLastSave$(int p0, int p1, long p2, int p3);
 
     /**
@@ -362,8 +362,14 @@ public final class LifecycleApi {
      * a `serialized` plugin, beside those of the other plugins. It may block, for a database
      * for example. All plugins together have 10 seconds: after that the console names those
      * that are not done, and the server ends without them, also in the middle of their work.
-     * Of the host's functions only the log answers it, every other is
+     * Of the host's functions only the log answers it, and since 1.5 the saved records of the
+     * players: `saved_data` and `saved_record` of `soulshale.players`. Every other is
      * `status::DISABLED`.
+     *
+     * Those two give what the last save left on disk, also of a player who was online until
+     * the stop, never an older state. With `saved` 0 they answer `status::ERROR` for every
+     * player. When a plugin provides the player data store, which is closed by then, they
+     * answer `status::UNSUPPORTED`: that plugin has the records.
      *
      * There is no call when the process crashes or is killed, for a plugin whose `disable`
      * did not run to its end, and for no plugin when the server had to end without one that

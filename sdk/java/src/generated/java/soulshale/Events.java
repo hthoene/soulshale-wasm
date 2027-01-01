@@ -2839,6 +2839,26 @@ public final class Events {
         return EventSupport.subscribe(Abi.Event.BAN_CHANGE, EventSupport.packed(Packing::unpackBanChangeEvent, Packing::changedBanChangeEvent, soulshale.wit.GuestEventChanges::changedBanChangeEvent, handler), priority, flags);
     }
 
+    /** Subscribes {@code handler} to {@code event::WHITELIST_SWITCH} at the normal priority. */
+    public static long onWhitelistSwitch(Handler<soulshale.wit.EventsApi.WhitelistSwitchEvent> handler) {
+        return onWhitelistSwitch(handler, Abi.Priority.NORMAL, 0);
+    }
+
+    /** Subscribes {@code handler} to {@code event::WHITELIST_SWITCH} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
+    public static long onWhitelistSwitch(Handler<soulshale.wit.EventsApi.WhitelistSwitchEvent> handler, int priority, int flags) {
+        return EventSupport.subscribe(Abi.Event.WHITELIST_SWITCH, EventSupport.packed(Packing::unpackWhitelistSwitchEvent, Packing::changedWhitelistSwitchEvent, soulshale.wit.GuestEventChanges::changedWhitelistSwitchEvent, handler), priority, flags);
+    }
+
+    /** Subscribes {@code handler} to {@code event::OPERATOR_CHANGE} at the normal priority. */
+    public static long onOperatorChange(Handler<soulshale.wit.EventsApi.OperatorChangeEvent> handler) {
+        return onOperatorChange(handler, Abi.Priority.NORMAL, 0);
+    }
+
+    /** Subscribes {@code handler} to {@code event::OPERATOR_CHANGE} ({@code Abi.Priority}, {@code Abi.SubscribeFlag}). */
+    public static long onOperatorChange(Handler<soulshale.wit.EventsApi.OperatorChangeEvent> handler, int priority, int flags) {
+        return EventSupport.subscribe(Abi.Event.OPERATOR_CHANGE, EventSupport.packed(Packing::unpackOperatorChangeEvent, Packing::changedOperatorChangeEvent, soulshale.wit.GuestEventChanges::changedOperatorChangeEvent, handler), priority, flags);
+    }
+
     /** Subscribes {@code handler} to {@code event::REPORT_FINISH} at the normal priority. */
     public static long onReportFinish(Handler<soulshale.wit.EventsApi.ReportEvent> handler) {
         return onReportFinish(handler, Abi.Priority.NORMAL, 0);
