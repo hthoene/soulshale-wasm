@@ -1105,7 +1105,9 @@ gives the pattern for them. The `hello` example answers `/hello` this way.
   `WRONG_OWNER` there: keep your own notes until `last_save` of the world is later than your work.
 - **After the last save:** what a plugin asks for with `after_last_save` (`soulshale_plugin::server` in
   Rust, `after-last-save` in the other SDKs, `soulshale.lifecycle` 1.4) runs when the server has saved
-  everything at a stop, after `disable`. The plugin can log and write to its own folder then. All
+  everything at a stop, after `disable`. The plugin can log and write to its own folder then. With the
+  capability `players.offline` it can also read the final state of a player (`saved_data` and
+  `saved_record`), on a server with `soulshale.lifecycle` 1.5 and a layer after 0.1.9. All
   WebAssembly plugins together have 9 seconds and run one after another; the console names one that takes
   longer than its share. A plugin that crashed gets no call, also when it
   crashed in `disable`.

@@ -5,8 +5,9 @@
 //! `disable`, and passes the call on. Like the server it does so only for a guest whose `disable`
 //! ran to its end. A guest that is removed while the server runs is forgotten.
 //!
-//! The server gives all plugins together 10 seconds and answers only the log on the thread of its
-//! call, so the guests run there one after another, each with its share of what is left of
+//! The server gives all plugins together 10 seconds. On the thread of its call it answers only the log
+//! and, since `soulshale.lifecycle` 1.5, the reads of the players' saved records, and only the layer:
+//! the guests call under its id there, with the capabilities they have. So the guests run there one after another, each with its share of what is left of
 //! [`TOGETHER`]: one that hangs takes no other's time.
 
 use core::ffi::c_void;
@@ -173,6 +174,8 @@ impl Guest {
             .ok_or_else(|| Fail::new(status::DISABLED, "the plugin has no instance"))?;
         let _held = enter::idle_domains(layer, self, call.key).ok_or_else(busy)?;
         let mut store = slot.store.try_lock().map_err(|_| busy())?;
+        // The server has forgotten the guest's own id.
+        store.data_mut().child = layer.id;
         let phase = Phase::LastSave(u64::try_from(time.as_millis()).unwrap_or(u64::MAX));
         let ctx = core::ptr::null_mut();
         self.run(&mut store, &slot, ctx, (phase, Pays::Itself), |e| {

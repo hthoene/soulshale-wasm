@@ -1447,9 +1447,19 @@ unsafe extern "C" fn client(
     status::OK
 }
 
+/// Answers only the layer, as after the last save, when the server has forgotten the guests.
+unsafe extern "C" fn saved_data(plugin: PluginId, _player: Uuid, _out: *const ByteSink) -> Status {
+    if plugin == LAYER {
+        status::NOT_FOUND
+    } else {
+        status::INVALID_ARGUMENT
+    }
+}
+
 static PLAYERS: soulshale_abi::players::Players = soulshale_abi::players::Players {
     send_message,
     client,
+    saved_data,
     begin_lookup_profile: lookups::begin_lookup_profile,
     ..fake::f_players::TABLE
 };
