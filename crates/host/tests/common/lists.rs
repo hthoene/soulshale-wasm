@@ -3,10 +3,10 @@
 
 use soulshale_abi::events::{
     BanChangeEvent, CommandMessageEvent, OperatorChangeEvent, WhitelistChangeEvent,
-    WhitelistSwitchEvent, changed_by, event,
+    WhitelistSwitchEvent, changed_by, event, message_command, message_recipients,
 };
 use soulshale_abi::server::{AccessEntry, access_list};
-use soulshale_abi::{Bool, In, ListSink, PluginId, Status, Str, Uuid, status};
+use soulshale_abi::{Bool, In, Items, ListSink, PluginId, Status, Str, Uuid, status};
 
 use super::recent::header;
 use super::{fire, host};
@@ -100,12 +100,16 @@ pub fn change_lists() {
     fire(&raw mut e.header);
 }
 
-/// Alex sends a message with `/me`; whether a plugin stopped it.
+/// Alex sends a message with `/msg` to two players; whether a plugin stopped it.
 pub fn command_message() -> bool {
     // SAFETY: a record of numbers, texts and pointers that may be null.
     let mut e: CommandMessageEvent = unsafe { core::mem::zeroed() };
     e.header = header::<CommandMessageEvent>(event::COMMAND_MESSAGE);
     e.player = ALEX;
+    let to = [Uuid::from_u128(8), Uuid::from_u128(9)];
+    e.command_kind = message_command::PRIVATE_MESSAGE;
+    e.recipients_kind = message_recipients::PLAYERS;
+    e.recipients = Items::new(&to);
     fire(&raw mut e.header);
     e.header.cancelled != 0
 }

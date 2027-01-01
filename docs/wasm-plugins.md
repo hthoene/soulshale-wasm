@@ -136,7 +136,8 @@ for the command events (`PLAYER_COMMAND`, `SERVER_COMMAND`, `BLOCK_COMMAND`, `UN
 `TAB_COMPLETE`, and `COMMAND_MESSAGE`, which also has private messages), but they are not called;
 the same goes for `COOKIE_RESPONSE` without `players.cookies`, `SERVER_LOG` without `server.log` and
 `BAN_CHANGE` and `OPERATOR_CHANGE` without `server.lists`. With `commands.watch` a handler of
-`COMMAND_MESSAGE` can also stop the message, by cancelling the event. A plugin needs no capability to
+`COMMAND_MESSAGE` can also stop the message, by cancelling the event, and sees which command it is from and
+who gets it (`command_kind`, `recipients_kind` and `recipients`). A plugin needs no capability to
 complete its own commands: `Command::suggests` and
 [`SuggestRequest::set_start`](https://github.com/hthoene/soulshale/blob/dev/docs/plugins-commands.md#suggestions)
 do that, also for the last word of a line. `/wasm` stays yours: no plugin sees, refuses or changes it, whatever its

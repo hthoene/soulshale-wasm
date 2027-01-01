@@ -745,6 +745,14 @@ package soulshale.wit;
  * - `input_key::SPRINT = 64`
  * - `command_sender::CONSOLE = 0`
  * - `command_sender::RCON = 1`
+ * - `message_command::UNKNOWN = 0`
+ * - `message_command::EMOTE = 1`
+ * - `message_command::SAY = 2`
+ * - `message_command::TEAM_MESSAGE = 3`
+ * - `message_command::PRIVATE_MESSAGE = 4`
+ * - `message_recipients::UNKNOWN = 0`
+ * - `message_recipients::EVERYONE = 1`
+ * - `message_recipients::PLAYERS = 2`
  * - `reload_cause::COMMAND = 0`
  * - `reload_cause::PLUGIN = 1`
  * - `log_flag::COMMAND = 1`
@@ -2700,7 +2708,8 @@ public final class EventsApi {
     }
 
     /**
-     * `COMMAND_MESSAGE`. Since 1.55.
+     * `COMMAND_MESSAGE`. Since 1.55. Once for each command that runs, however many players get
+     * the message.
      */
     public static final class CommandMessageEvent {
         /**
@@ -10499,7 +10508,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.113.0", name = "subscribe")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.114.0", name = "subscribe")
     private static native void subscribe$(int p0, int p1, int p2, int p3, int p4, long p5, int p6);
 
     /**
@@ -10530,7 +10539,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.113.0", name = "unsubscribe")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.114.0", name = "unsubscribe")
     private static native void unsubscribe$(long p0, int p1);
 
     /**
@@ -10555,7 +10564,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.113.0", name = "kind-of")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.114.0", name = "kind-of")
     private static native void kindOf$(int p0, int p1, int p2);
 
     /**
@@ -10585,7 +10594,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.113.0", name = "fire")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.114.0", name = "fire")
     private static native void fire$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -10621,7 +10630,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.113.0", name = "fired-kinds")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.114.0", name = "fired-kinds")
     private static native void firedKinds$(int p0);
 
     /**
@@ -10656,7 +10665,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.113.0", name = "take-stages")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.114.0", name = "take-stages")
     private static native void takeStages$(int p0, int p1);
 
     /**
@@ -10690,7 +10699,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.113.0", name = "fire-voice")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.114.0", name = "fire-voice")
     private static native void fireVoice$(int p0, long p1, long p2, int p3, int p4);
 
     /**
@@ -10722,7 +10731,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.113.0", name = "set-armed")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.114.0", name = "set-armed")
     private static native void setArmed$(long p0, int p1, int p2);
 
     /**
@@ -10753,7 +10762,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.113.0", name = "publish")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.114.0", name = "publish")
     private static native void publish$(int p0, int p1, int p2, int p3, int p4, int p5);
 
     /**
@@ -10792,7 +10801,7 @@ public final class EventsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:events/api@2.113.0", name = "has-handlers")
+    @org.teavm.interop.Import(module = "soulshale:events/api@2.114.0", name = "has-handlers")
     private static native void hasHandlers$(int p0, int p1);
 
     /**

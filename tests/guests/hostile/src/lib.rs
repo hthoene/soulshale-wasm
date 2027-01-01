@@ -452,7 +452,14 @@ fn lists(load: &mut Load<Hostile>) -> Result<()> {
         Ok(())
     })?;
     load.on::<event::CommandMessage>().handle(|_, _, e| {
-        report("message");
+        let to = match e.sent_to() {
+            event::MessageRecipients::Players(to) => {
+                let to: Vec<u128> = to.iter().map(|u| u.to_u128()).collect();
+                format!("Players({to:?})")
+            }
+            other => format!("{other:?}"),
+        };
+        report(&format!("message {:?} {to}", e.command()));
         e.cancel();
         Ok(())
     })?;

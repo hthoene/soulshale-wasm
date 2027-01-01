@@ -195,3 +195,5 @@ later: AccessEntry.bypasses_player_limit AccessEntry.level
 # Who did it: the ids of other plugins are empty without `lifecycle` (emptied_by in caps.rs).
 later: BanChangeEvent.by BanChangeEvent.by_player BanChangeEvent.by_plugin EntitySpawnEvent.plugin
 later: WhitelistChangeEvent.by WhitelistChangeEvent.by_player WhitelistChangeEvent.by_plugin
+# The event needs `commands.watch`, which already tells who a command names.
+later: CommandMessageEvent.command_kind CommandMessageEvent.recipients_kind CommandMessageEvent.recipients
