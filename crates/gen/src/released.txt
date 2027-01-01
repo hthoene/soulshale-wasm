@@ -2114,3 +2114,33 @@ func soulshale:guest/callbacks/trim-places-done-fn func(callback: u32, user: u64
 func soulshale:trim/api/begin-places func(world: world-handle, protect-radius: s32, spawn-radius: s32, spec: trim-places-spec) -> result<_, error>
 record soulshale:trim/trim-places-spec done: u32, drop: u32, user: u64, min-x: s32, min-z: s32, max-x: s32, max-z: s32
 record soulshale:trim/trim-places-done status: s32, message: string, areas: list<trim-area>, unread-players: u32
+event whitelist-switch-event
+event operator-change-event
+func soulshale:guest/callbacks/on-whitelist-switch-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/callbacks/on-operator-change-event func(callback: u32, user: u64, event: list<u8>) -> s32
+func soulshale:guest/event-changes/changed-whitelist-switch-event func(event: whitelist-switch-event)
+func soulshale:guest/event-changes/changed-operator-change-event func(event: operator-change-event)
+func soulshale:guest/later-fields/entity-spawn-event-plugin func() -> result<string, error>
+func soulshale:guest/later-fields/whitelist-change-event-by func() -> result<u32, error>
+func soulshale:guest/later-fields/whitelist-change-event-by-player func() -> result<uuid, error>
+func soulshale:guest/later-fields/whitelist-change-event-by-plugin func() -> result<string, error>
+func soulshale:guest/later-fields/ban-change-event-by func() -> result<u32, error>
+func soulshale:guest/later-fields/ban-change-event-by-player func() -> result<uuid, error>
+func soulshale:guest/later-fields/ban-change-event-by-plugin func() -> result<string, error>
+record soulshale:events/operator-change-event header: event-header, level: s32, player: uuid, name: string, previous-level: s32, bypasses-player-limit: bool, by: u32, by-player: uuid, by-plugin: string
+record soulshale:events/whitelist-switch-event header: event-header, on: bool, by: u32, by-player: uuid, by-plugin: string
+record soulshale:server/access-entry-with-expires access-entry: access-entry, expires: s64
+record soulshale:server/access-entry-with-source access-entry: access-entry, expires: s64, source: string
+record soulshale:server/access-entry-with-created access-entry: access-entry, expires: s64, source: string, created: s64
+record soulshale:server/access-entry-with-level access-entry: access-entry, expires: s64, source: string, created: s64, level: u32
+record soulshale:server/access-entry-with-bypasses-player-limit access-entry: access-entry, expires: s64, source: string, created: s64, level: u32, bypasses-player-limit: bool
+func soulshale:server/api/access-entries func(list: u32) -> result<list<access-entry>, error>
+func soulshale:server/api/access-entries-with-expires func(list: u32) -> result<list<access-entry-with-expires>, error>
+func soulshale:server/api/access-entries-with-source func(list: u32) -> result<list<access-entry-with-source>, error>
+func soulshale:server/api/access-entries-with-created func(list: u32) -> result<list<access-entry-with-created>, error>
+func soulshale:server/api/access-entries-with-level func(list: u32) -> result<list<access-entry-with-level>, error>
+func soulshale:server/api/access-entries-with-bypasses-player-limit func(list: u32) -> result<list<access-entry-with-bypasses-player-limit>, error>
+func soulshale:server/api/access-set-with-level func(entry: access-entry, add: bool, entry-expires: s64, entry-source: string, entry-created: s64, entry-level: u32) -> result<_, error>
+func soulshale:server/api/access-set-with-bypasses-player-limit func(entry: access-entry, add: bool, entry-expires: s64, entry-source: string, entry-created: s64, entry-level: u32, entry-bypasses-player-limit: bool) -> result<_, error>
+func soulshale:server/api/access-write-with-level func(entry: access-entry, add: bool, entry-expires: s64, entry-source: string, entry-created: s64, entry-level: u32) -> result<_, error>
+func soulshale:server/api/access-write-with-bypasses-player-limit func(entry: access-entry, add: bool, entry-expires: s64, entry-source: string, entry-created: s64, entry-level: u32, entry-bypasses-player-limit: bool) -> result<_, error>

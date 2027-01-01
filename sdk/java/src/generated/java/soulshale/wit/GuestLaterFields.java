@@ -2076,6 +2076,37 @@ public final class GuestLaterFields {
         }
     }
 
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "entity-spawn-event-plugin")
+    private static native void entitySpawnEventPlugin$(int p0);
+
+    /**
+     * `plugin` of the running event, a `entity-spawn-event`.
+     * Since 1.111. The id of the plugin whose call adds it, also when a handler made the
+     * call and it runs after the event, or when the call only leads to it (`/summon` as a
+     * command of the plugin, the drops of a mob it kills); empty when no plugin's call
+     * does. Entities of Paper plugins have the id of the Open Bukkit Layer, `openbukkit`.
+     */
+    public static String entitySpawnEventPlugin() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            entitySpawnEventPlugin$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t8).getInt(), org.teavm.interop.Address.fromInt(t8 + 4).getInt());
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
     @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "pickup-event-animation")
     private static native void pickupEventAnimation$(int p0);
 
@@ -4694,6 +4725,187 @@ public final class GuestLaterFields {
                 soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
                 throw new soulshale.SoulshaleException(t7.code, t7.message);
             }
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "whitelist-change-event-by")
+    private static native void whitelistChangeEventBy$(int p0);
+
+    /**
+     * `by` of the running event, a `whitelist-change-event`.
+     * Since 1.113. Who changes it: one of `changed_by`.
+     */
+    public static int whitelistChangeEventBy() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            whitelistChangeEventBy$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return org.teavm.interop.Address.fromInt(t8).getInt();
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "whitelist-change-event-by-player")
+    private static native void whitelistChangeEventByPlayer$(int p0);
+
+    /**
+     * `by_player` of the running event, a `whitelist-change-event`.
+     * Since 1.113. The player behind it with `changed_by::PLAYER`, else nil.
+     */
+    public static soulshale.wit.CoreTypes.Uuid whitelistChangeEventByPlayer() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(24, 8);
+            whitelistChangeEventByPlayer$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 8;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 8;
+            int t9 = t8 + 0;
+            long t10 = org.teavm.interop.Address.fromInt(t9).getLong();
+            int t11 = t8 + 8;
+            long t12 = org.teavm.interop.Address.fromInt(t11).getLong();
+            return new soulshale.wit.CoreTypes.Uuid(t10, t12);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "whitelist-change-event-by-plugin")
+    private static native void whitelistChangeEventByPlugin$(int p0);
+
+    /**
+     * `by_plugin` of the running event, a `whitelist-change-event`.
+     * Since 1.113. The id of the plugin whose call changes it, also when it runs the command
+     * as a player; empty for none. Paper plugins have the id of the Open Bukkit Layer,
+     * `openbukkit`.
+     */
+    public static String whitelistChangeEventByPlugin() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            whitelistChangeEventByPlugin$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t8).getInt(), org.teavm.interop.Address.fromInt(t8 + 4).getInt());
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "ban-change-event-by")
+    private static native void banChangeEventBy$(int p0);
+
+    /**
+     * `by` of the running event, a `ban-change-event`.
+     * Since 1.113. Who added, changed or lifted it: one of `changed_by`.
+     * `source` is only the text the ban keeps.
+     */
+    public static int banChangeEventBy() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            banChangeEventBy$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return org.teavm.interop.Address.fromInt(t8).getInt();
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "ban-change-event-by-player")
+    private static native void banChangeEventByPlayer$(int p0);
+
+    /**
+     * `by_player` of the running event, a `ban-change-event`.
+     * Since 1.113. The player behind it with `changed_by::PLAYER`, else nil.
+     */
+    public static soulshale.wit.CoreTypes.Uuid banChangeEventByPlayer() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(24, 8);
+            banChangeEventByPlayer$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 8;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 8;
+            int t9 = t8 + 0;
+            long t10 = org.teavm.interop.Address.fromInt(t9).getLong();
+            int t11 = t8 + 8;
+            long t12 = org.teavm.interop.Address.fromInt(t11).getLong();
+            return new soulshale.wit.CoreTypes.Uuid(t10, t12);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "ban-change-event-by-plugin")
+    private static native void banChangeEventByPlugin$(int p0);
+
+    /**
+     * `by_plugin` of the running event, a `ban-change-event`.
+     * Since 1.113. The id of the plugin whose call changes it, also when it runs the command
+     * as a player; empty for none. Paper plugins have the id of the Open Bukkit Layer,
+     * `openbukkit`.
+     */
+    public static String banChangeEventByPlugin() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            banChangeEventByPlugin$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t8).getInt(), org.teavm.interop.Address.fromInt(t8 + 4).getInt());
         } finally {
             soulshale.internal.Canon.release(m);
         }

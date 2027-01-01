@@ -2367,6 +2367,29 @@ final class Packing {
             || a.note != b.note;
     }
 
+    static soulshale.wit.EventsApi.OperatorChangeEvent unpackOperatorChangeEvent(Reader r) {
+        soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
+        int f1 = r.s32();
+        soulshale.wit.CoreTypes.Uuid f2 = unpackUuid(r);
+        String f3 = r.str();
+        int f4 = r.s32();
+        boolean f5 = r.bool();
+        int f6 = r.s32();
+        soulshale.wit.CoreTypes.Uuid f7 = unpackUuid(r);
+        String f8 = r.str();
+        return new soulshale.wit.EventsApi.OperatorChangeEvent(f0, f1, f2, f3, f4, f5, f6, f7, f8);
+    }
+
+    static boolean changedOperatorChangeEvent(soulshale.wit.EventsApi.OperatorChangeEvent a, soulshale.wit.EventsApi.OperatorChangeEvent b) {
+        return changedEventHeader(a.header, b.header)
+            || a.level != b.level
+            || changedUuid(a.player, b.player)
+            || a.previousLevel != b.previousLevel
+            || a.bypassesPlayerLimit != b.bypassesPlayerLimit
+            || a.by != b.by
+            || changedUuid(a.byPlayer, b.byPlayer);
+    }
+
     static soulshale.wit.EventsApi.OverloadEvent unpackOverloadEvent(Reader r) {
         soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
         soulshale.wit.CoreTypes.WorldHandle f1 = unpackWorldHandle(r);
@@ -4055,6 +4078,22 @@ final class Packing {
         return changedEventHeader(a.header, b.header)
             || changedUuid(a.player, b.player)
             || a.add != b.add;
+    }
+
+    static soulshale.wit.EventsApi.WhitelistSwitchEvent unpackWhitelistSwitchEvent(Reader r) {
+        soulshale.wit.CoreTypes.EventHeader f0 = unpackEventHeader(r);
+        boolean f1 = r.bool();
+        int f2 = r.s32();
+        soulshale.wit.CoreTypes.Uuid f3 = unpackUuid(r);
+        String f4 = r.str();
+        return new soulshale.wit.EventsApi.WhitelistSwitchEvent(f0, f1, f2, f3, f4);
+    }
+
+    static boolean changedWhitelistSwitchEvent(soulshale.wit.EventsApi.WhitelistSwitchEvent a, soulshale.wit.EventsApi.WhitelistSwitchEvent b) {
+        return changedEventHeader(a.header, b.header)
+            || a.on != b.on
+            || a.by != b.by
+            || changedUuid(a.byPlayer, b.byPlayer);
     }
 
     static soulshale.wit.EventsApi.WhitelistToggleEvent unpackWhitelistToggleEvent(Reader r) {

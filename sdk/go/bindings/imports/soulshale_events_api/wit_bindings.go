@@ -8,7 +8,7 @@
 //     soulshale:backups@2.1.0
 //     soulshale:bedrock@2.0.0
 //     soulshale:data@2.15.0
-//     soulshale:events@2.110.0
+//     soulshale:events@2.113.0
 //     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.19.0
@@ -18,13 +18,13 @@
 //     soulshale:entities@2.40.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:interop@2.2.0
-//     soulshale:lifecycle@2.4.0
+//     soulshale:lifecycle@2.5.0
 //     soulshale:network@2.8.0
 //     soulshale:services@2.5.0
 //     soulshale:slots@2.22.0
 //     soulshale:trim@2.4.0
 //     soulshale:scoreboard@2.1.0
-//     soulshale:server@2.21.0
+//     soulshale:server@2.22.0
 //     soulshale:worlds@2.39.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.16.0
@@ -789,7 +789,10 @@ type CombustEvent struct {
 
 // `COMMAND_MESSAGE`. Since 1.55.
 type CommandMessageEvent struct {
-	// Header (not cancellable).
+	// Header; cancellable since 1.112: nobody gets the message, its sender neither, it is
+	// not logged, and the command ends with the result 0 without an error. An older server
+	// sends it all the same. Java plugins do not stop it: for them cancelling Paper's
+	// `AsyncChatCommandDecorateEvent` keeps the message as it was typed.
 	Header soulshale_core_types.EventHeader
 	// The player the command runs as; nil for anything else.
 	Player soulshale_core_types.Uuid
@@ -2162,6 +2165,30 @@ type NotePlayEvent struct {
 	Instrument string
 	// The note (0 to 24); changeable.
 	Note int32
+}
+
+// `OPERATOR_CHANGE`. Since 1.113.
+type OperatorChangeEvent struct {
+	// Header (not cancellable).
+	Header soulshale_core_types.EventHeader
+	// The permission level the entry in `ops.json` has now; -1: no operator any more.
+	Level int32
+	// The player.
+	Player soulshale_core_types.Uuid
+	// Its name as in the list.
+	Name string
+	// The level it had before; -1: it was no operator.
+	PreviousLevel int32
+	// Whether it may join a full server now (`bypassesPlayerLimit`).
+	BypassesPlayerLimit bool
+	// Who changes it: one of `changed_by`.
+	By uint32
+	// The player behind it with `changed_by::PLAYER`, else nil.
+	ByPlayer soulshale_core_types.Uuid
+	// The id of the plugin whose call changes it, also when it runs the command
+	// as a player; empty for none. Paper plugins have the id of the Open Bukkit Layer,
+	// `openbukkit`.
+	ByPlugin string
 }
 
 // `WORLD_OVERLOAD`.
@@ -3638,6 +3665,22 @@ type WhitelistChangeEvent struct {
 	Add bool
 }
 
+// `WHITELIST_SWITCH`. Since 1.113.
+type WhitelistSwitchEvent struct {
+	// Header (not cancellable).
+	Header soulshale_core_types.EventHeader
+	// Whether the whitelist turns on.
+	On bool
+	// Who changes it: one of `changed_by`.
+	By uint32
+	// The player behind it with `changed_by::PLAYER`, else nil.
+	ByPlayer soulshale_core_types.Uuid
+	// The id of the plugin whose call changes it, also when it runs the command
+	// as a player; empty for none. Paper plugins have the id of the Open Bukkit Layer,
+	// `openbukkit`.
+	ByPlugin string
+}
+
 // `WHITELIST_TOGGLE`. Since 1.74.
 type WhitelistToggleEvent struct {
 	// Header (not cancellable).
@@ -3693,7 +3736,7 @@ type WorldSnapshotEvent struct {
 	Reason string
 }
 
-//go:wasmimport soulshale:events/api@2.110.0 subscribe
+//go:wasmimport soulshale:events/api@2.113.0 subscribe
 func wasm_import_subscribe(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int32, arg5 int64, arg6 uintptr)
 
 func Subscribe(spec SubscribeSpec) witTypes.Result[uint64, soulshale_core_types.Error] {
@@ -3719,7 +3762,7 @@ func Subscribe(spec SubscribeSpec) witTypes.Result[uint64, soulshale_core_types.
 
 }
 
-//go:wasmimport soulshale:events/api@2.110.0 unsubscribe
+//go:wasmimport soulshale:events/api@2.113.0 unsubscribe
 func wasm_import_unsubscribe(arg0 int64, arg1 uintptr)
 
 func Unsubscribe(handler uint64) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -3745,7 +3788,7 @@ func Unsubscribe(handler uint64) witTypes.Result[witTypes.Unit, soulshale_core_t
 
 }
 
-//go:wasmimport soulshale:events/api@2.110.0 kind-of
+//go:wasmimport soulshale:events/api@2.113.0 kind-of
 func wasm_import_kind_of(arg0 uintptr, arg1 uint32, arg2 uintptr)
 
 func KindOf(name string) witTypes.Result[uint32, soulshale_core_types.Error] {
@@ -3773,7 +3816,7 @@ func KindOf(name string) witTypes.Result[uint32, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:events/api@2.110.0 fire
+//go:wasmimport soulshale:events/api@2.113.0 fire
 func wasm_import_fire(arg0 int32, arg1 int32, arg2 uintptr, arg3 uint32, arg4 uintptr)
 
 func Fire(ctx bool, kind uint32, data []uint8) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -3807,7 +3850,7 @@ func Fire(ctx bool, kind uint32, data []uint8) witTypes.Result[bool, soulshale_c
 
 }
 
-//go:wasmimport soulshale:events/api@2.110.0 fired-kinds
+//go:wasmimport soulshale:events/api@2.113.0 fired-kinds
 func wasm_import_fired_kinds(arg0 uintptr)
 
 func FiredKinds() witTypes.Result[[]uint32, soulshale_core_types.Error] {
@@ -3834,7 +3877,7 @@ func FiredKinds() witTypes.Result[[]uint32, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:events/api@2.110.0 take-stages
+//go:wasmimport soulshale:events/api@2.113.0 take-stages
 func wasm_import_take_stages(arg0 int32, arg1 uintptr)
 
 func TakeStages(ctx bool) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -3866,7 +3909,7 @@ func TakeStages(ctx bool) witTypes.Result[bool, soulshale_core_types.Error] {
 
 }
 
-//go:wasmimport soulshale:events/api@2.110.0 fire-voice
+//go:wasmimport soulshale:events/api@2.113.0 fire-voice
 func wasm_import_fire_voice(arg0 int32, arg1 int64, arg2 int64, arg3 int32, arg4 uintptr)
 
 func FireVoice(kind uint32, player soulshale_core_types.Uuid, whispering bool) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -3898,7 +3941,7 @@ func FireVoice(kind uint32, player soulshale_core_types.Uuid, whispering bool) w
 
 }
 
-//go:wasmimport soulshale:events/api@2.110.0 set-armed
+//go:wasmimport soulshale:events/api@2.113.0 set-armed
 func wasm_import_set_armed(arg0 int64, arg1 int32, arg2 uintptr)
 
 func SetArmed(handler uint64, armed bool) witTypes.Result[witTypes.Unit, soulshale_core_types.Error] {
@@ -3930,7 +3973,7 @@ func SetArmed(handler uint64, armed bool) witTypes.Result[witTypes.Unit, soulsha
 
 }
 
-//go:wasmimport soulshale:events/api@2.110.0 publish
+//go:wasmimport soulshale:events/api@2.113.0 publish
 func wasm_import_publish(arg0 int32, arg1 int32, arg2 int32, arg3 uintptr, arg4 uint32, arg5 uintptr)
 
 func Publish(ctx bool, identity uint32, kind uint32, data []uint8) witTypes.Result[bool, soulshale_core_types.Error] {
@@ -3964,7 +4007,7 @@ func Publish(ctx bool, identity uint32, kind uint32, data []uint8) witTypes.Resu
 
 }
 
-//go:wasmimport soulshale:events/api@2.110.0 has-handlers
+//go:wasmimport soulshale:events/api@2.113.0 has-handlers
 func wasm_import_has_handlers(arg0 int32, arg1 uintptr)
 
 func HasHandlers(kind uint32) witTypes.Result[bool, soulshale_core_types.Error] {

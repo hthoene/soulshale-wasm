@@ -412,6 +412,53 @@ fn recent(load: &mut Load<Hostile>) -> Result<()> {
     }))
 }
 
+/// Reads the operators and the banned addresses, makes an operator, listens to who changes a list
+/// and stops the messages of commands.
+fn lists(load: &mut Load<Hostile>) -> Result<()> {
+    use soulshale_plugin::server;
+    fn who(by: u32, player: Uuid, plugin: &str) -> String {
+        format!("{by} {} {plugin}", player.to_u128())
+    }
+    let alex = Uuid::from_u128(7);
+    let operator = server::operator_of(alex)
+        .map(|o| o.map(|o| (o.name, o.level, o.bypasses_player_limit)))
+        .map_err(|e| e.status());
+    report(&format!("operator {operator:?}"));
+    let addresses = server::ip_bans()
+        .map(|l| l.into_iter().map(|b| b.ip).collect::<Vec<_>>())
+        .map_err(|e| e.status());
+    report(&format!("addresses {addresses:?}"));
+    let set = server::set_operator(alex, "Alex", 4, true);
+    report(&format!("set {}", status(set)));
+    load.on::<event::BanChange>().handle(|_, _, e| {
+        let who = who(e.by(), e.by_player(), e.by_plugin());
+        report(&format!("ban {} {} {who}", e.add(), e.name()));
+        Ok(())
+    })?;
+    load.on::<event::OperatorChange>().handle(|_, _, e| {
+        let who = who(e.by(), e.by_player(), e.by_plugin());
+        let (before, level) = (e.previous_level(), e.level());
+        report(&format!("operator {} {before} {level} {who}", e.name()));
+        Ok(())
+    })?;
+    load.on::<event::WhitelistChange>().handle(|_, _, e| {
+        let who = who(e.by(), e.by_player(), e.by_plugin());
+        report(&format!("whitelist {} {who}", e.name()));
+        Ok(())
+    })?;
+    load.on::<event::WhitelistSwitch>().handle(|_, _, e| {
+        let who = who(e.by(), e.by_player(), e.by_plugin());
+        report(&format!("switch {} {who}", e.on()));
+        Ok(())
+    })?;
+    load.on::<event::CommandMessage>().handle(|_, _, e| {
+        report("message");
+        e.cancel();
+        Ok(())
+    })?;
+    Ok(())
+}
+
 /// Uses fields the server added to its records after their release, as a native plugin does and
 /// through their own functions.
 fn later(load: &mut Load<Hostile>) -> Result<()> {
@@ -944,6 +991,7 @@ impl Plugin for Hostile {
             "console" => console(load)?,
             "later" => later(load)?,
             "recent" => recent(load)?,
+            "lists" => lists(load)?,
             "answers" => answers(load)?,
             "busy" => load.command(busy("busy", false))?,
             "busy-crash" => load.command(busy("busy", true))?,

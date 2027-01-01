@@ -79,8 +79,8 @@ plugin:
 | `network.http` | Answering HTTP and HTTPS requests on the game port |
 | `network.proxy` | Messages to a BungeeCord or Velocity proxy |
 | `server.restart` | Restarting the server and refusing a planned restart |
-| `server.access` | Changing the whitelist, bans and operators, refusing a change of the whitelist, and the settings of `set_setting` (the whitelist, the idle timeout, the player limit, the default game mode) |
-| `server.lists` | Reading the ban lists, the operators and the whitelist, and hearing of every ban that is added, changed or lifted (`BAN_CHANGE`) |
+| `server.access` | Changing the whitelist, bans and operators with their levels, refusing a change of the whitelist, and the settings of `set_setting` (the whitelist, the idle timeout, the player limit, the default game mode) |
+| `server.lists` | Reading the operators with their levels, the whitelist and the bans, with the names of players and **the banned IP addresses**, and hearing of every ban (`BAN_CHANGE`) and every operator (`OPERATOR_CHANGE`) that is added, changed or removed |
 | `server.log` | Reading the lines of the console while they are written (`SERVER_LOG`), with whatever the server and other plugins print. Lines about issued commands need `commands.watch` too, lines with an IP address `players.addresses`; without them they are left out ([more](#the-lines-of-the-console)) |
 | `server.settings` | The player limit, the maintenance mode, the spawn protection and the highest values of attributes (`set_attribute_max`), for the whole server until it stops |
 | `server.jobs` | Starting or refusing backups and chunk pregeneration, and starting a lag measurement (`start_lag`), which times every entity while it runs |
@@ -123,13 +123,20 @@ nothing is written.
 `lifecycle`, the capability of the list of running plugins (`plugins()`). It is safe, so a plugin
 that asks for it gets it by default. Without it the plugin still sees how many chunks each of them
 holds, and its own name. `generators`, the list of registered world generators, leaves out the
-plugin's id the same way; the generator's name stays.
+plugin's id the same way; the generator's name stays. So do the events that tell which plugin did
+something: `by_plugin` in `BAN_CHANGE`, `OPERATOR_CHANGE`, `WHITELIST_CHANGE` and `WHITELIST_SWITCH`, and
+`plugin` in `ENTITY_SPAWN`.
+
+Who turned the whitelist on or off (`WHITELIST_SWITCH`) and who changed it (`WHITELIST_CHANGE`: `by` and
+`by_player`) needs no approval. Use `WHITELIST_SWITCH` instead of `WHITELIST_TOGGLE`, not both: they come
+for the same change, and only the first tells who made it.
 
 A plugin always gets the commands it adds itself. Without `commands.watch` it may add handlers
 for the command events (`PLAYER_COMMAND`, `SERVER_COMMAND`, `BLOCK_COMMAND`, `UNKNOWN_COMMAND`,
 `TAB_COMPLETE`, and `COMMAND_MESSAGE`, which also has private messages), but they are not called;
 the same goes for `COOKIE_RESPONSE` without `players.cookies`, `SERVER_LOG` without `server.log` and
-`BAN_CHANGE` without `server.lists`. A plugin needs no capability to
+`BAN_CHANGE` and `OPERATOR_CHANGE` without `server.lists`. With `commands.watch` a handler of
+`COMMAND_MESSAGE` can also stop the message, by cancelling the event. A plugin needs no capability to
 complete its own commands: `Command::suggests` and
 [`SuggestRequest::set_start`](https://github.com/hthoene/soulshale/blob/dev/docs/plugins-commands.md#suggestions)
 do that, also for the last word of a line. `/wasm` stays yours: no plugin sees, refuses or changes it, whatever its

@@ -3,7 +3,7 @@
 
 use soulshale_abi::backups::Backups;
 use soulshale_abi::commands::{permission, permission_flag};
-use soulshale_abi::events::{BanChangeEvent, ReportEvent, event};
+use soulshale_abi::events::{BanChangeEvent, ReportEvent, changed_by, event};
 use soulshale_abi::server::{Server, access_list, report_kind};
 use soulshale_abi::worlds::{GeneratorEntry, WorldCreate};
 use soulshale_abi::{
@@ -95,6 +95,8 @@ unsafe extern "C" fn start_lag(_plugin: PluginId, seconds: u32, out: *mut u64) -
 
 pub static SERVER: Server = Server {
     start_lag,
+    access_entries: super::lists::access_entries,
+    access_set: super::lists::access_set,
     ..fake::f_server::TABLE
 };
 
@@ -126,7 +128,7 @@ pub static BACKUPS: Backups = Backups {
     ..fake::f_backups::TABLE
 };
 
-fn header<E>(kind: u32) -> EventHeader {
+pub fn header<E>(kind: u32) -> EventHeader {
     EventHeader {
         size: soulshale_abi::size_of::<E>(),
         kind,
@@ -145,6 +147,9 @@ pub fn ban_change() {
         reason: Str::new("spam"),
         source: Str::new("Server"),
         expires: 5_000,
+        by: changed_by::RCON,
+        by_player: Uuid::NIL,
+        by_plugin: Str::EMPTY,
     };
     fire(&raw mut e.header);
 }

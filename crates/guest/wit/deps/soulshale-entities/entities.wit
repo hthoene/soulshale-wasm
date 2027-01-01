@@ -481,15 +481,19 @@ interface api {
     /// Its type.
     kind: func(entity: uuid) -> result<u32, error>;
 
-    /// Teleports the entity (`teleport_with` without flags); players may go to another
-    /// world, other entities only within theirs (`move_to` and `move_now` take them to
-    /// another).
+    /// Teleports the entity (`teleport_with` without flags); players may go to another world,
+    /// other entities only within theirs (`move_to` and `move_now` take them to another).
     teleport: func(entity: uuid, to: location-record) -> result<_, error>;
 
     /// Sets the entity's motion in blocks per tick; above 1024 per axis it counts as 1024.
     set-velocity: func(entity: uuid, velocity: vec3) -> result<_, error>;
 
     /// Spawns an entity as `/summon` does; writes its UUID.
+    /// In an event handler the spawn often waits until the event is over. `status::OK` then
+    /// does not say yet that the entity stays: a handler of `ENTITY_SPAWN` can still cancel
+    /// it (at once that is `status::INVALID_ARGUMENT`), and no entity is left. To learn it, read
+    /// its `kind` in a task of the world a tick later: `status::NOT_FOUND` if refused.
+    /// The same goes for `drop_slot` (the item then stays), `spawn_prepared`, `ai.spawn_npc`.
     spawn: func(%world: world-handle, spec: spawn-spec) -> result<uuid, error>;
 
     /// Removes an entity (not a player).
@@ -560,9 +564,8 @@ interface api {
     /// nothing changes and it answers `status::INVALID_ARGUMENT`.
     merge-nbt: func(entity: uuid, snbt: string) -> result<_, error>;
 
-    /// A persistent data value (one element); `status::NOT_FOUND` when there is none.
-    /// Keys are `namespace:path`; without a namespace the plugin's id. Saved with the
-    /// entity.
+    /// A persistent data value (one element); `status::NOT_FOUND` when there is none. Keys
+    /// are `namespace:path`; without a namespace the plugin's id. Saved with the entity.
     data: func(entity: uuid, key: string) -> result<list<data-value>, error>;
 
     /// Sets a persistent data value (at most `data_limits::MAX_KEYS` keys).
@@ -578,9 +581,8 @@ interface api {
     viewers: func(entity: uuid) -> result<list<uuid>, error>;
 
     /// Since 1.1. Gives a living entity an attribute its type does not have
-    /// (`Attributable.registerAttribute`) at the attribute's default; writes true, also
-    /// when it has the attribute already. `status::INVALID_ARGUMENT` for a key that is no
-    /// attribute.
+    /// (`Attributable.registerAttribute`) at the attribute's default; writes true, also when it
+    /// has the attribute already. `status::INVALID_ARGUMENT` for a key that is no attribute.
     register-attribute: func(entity: uuid, attribute: u32) -> result<bool, error>;
 
     /// Since 1.2. The entity does an action (`entity_action`); writes what the action
@@ -618,8 +620,7 @@ interface api {
     /// without formatting text.
     nbt-bytes: func(entity: uuid) -> result<list<u8>, error>;
 
-    /// Since 1.17. `merge_nbt` from binary NBT (an uncompressed compound with an empty
-    /// name).
+    /// Since 1.17. `merge_nbt` from binary NBT (an uncompressed compound with an empty name).
     merge-nbt-bytes: func(entity: uuid, nbt: list<u8>) -> result<_, error>;
 
     /// Since 1.19. Drops count items from a player's inventory slot (0 through 42) as
@@ -675,13 +676,12 @@ interface api {
     /// A filled list's parameter is its capacity; the list comes back in the result.
     all-into: func(%world: world-handle, kind: u32, found: u32) -> result<tuple<list<entity-info>, u32>, error>;
 
-    /// Since 1.22. Watches the removal of `entity` (`watch` true) or stops watching it:
-    /// when it is about to leave its world (removed, dead, unloaded, moved to another
-    /// world) the server fires its `ENTITY_WORLD_CHANGE` event `REMOVE_FROM_WORLD` also
-    /// while every handler of the kind rests (`events.set_armed`), and
-    /// forgets the watch. A layer that keeps the last state of the entities it handed out
-    /// reads it then. From any thread; a player's removal is never watched. While no entity
-    /// is watched a removal costs one load.
+    /// Since 1.22. Watches the removal of `entity` (`watch` true) or stops watching it: when it
+    /// is about to leave its world (removed, dead, unloaded, moved to another world) the server
+    /// fires its `ENTITY_WORLD_CHANGE` event `REMOVE_FROM_WORLD` also while every handler of
+    /// the kind rests (`events.set_armed`), and forgets the watch. A layer that keeps the last
+    /// state of the entities it handed out reads it then. From any thread; a player's removal
+    /// is never watched. While no entity is watched a removal costs one load.
     watch-removal: func(entity: uuid, watch: bool) -> result<_, error>;
 
     /// Since 1.23. Teleports the entity within its world: it gets off its vehicle (unless

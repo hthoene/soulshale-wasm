@@ -685,6 +685,23 @@ public final class Abi {
         public static final int FAILED = 3;
     }
 
+    /** The constants {@code changed_by::…}. */
+    public static final class ChangedBy {
+        private ChangedBy() {
+        }
+
+        /** {@code changed_by::UNKNOWN} */
+        public static final int UNKNOWN = 0;
+        /** {@code changed_by::PLAYER} */
+        public static final int PLAYER = 1;
+        /** {@code changed_by::CONSOLE} */
+        public static final int CONSOLE = 2;
+        /** {@code changed_by::RCON} */
+        public static final int RCON = 3;
+        /** {@code changed_by::PLUGIN} */
+        public static final int PLUGIN = 4;
+    }
+
     /** The constants {@code chat_format::…}. */
     public static final class ChatFormat {
         private ChatFormat() {
@@ -2146,6 +2163,10 @@ public final class Abi {
         public static final int RESOURCES_RELOAD_FINISH = 2581;
         /** {@code event::ECONOMY_PAYMENTS_SAVED} */
         public static final int ECONOMY_PAYMENTS_SAVED = 2582;
+        /** {@code event::OPERATOR_CHANGE} */
+        public static final int OPERATOR_CHANGE = 2583;
+        /** {@code event::WHITELIST_SWITCH} */
+        public static final int WHITELIST_SWITCH = 2584;
         /** {@code event::FIRST_CUSTOM} */
         public static final int FIRST_CUSTOM = 65536;
     }

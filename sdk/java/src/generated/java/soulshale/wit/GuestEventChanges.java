@@ -4874,4 +4874,40 @@ public final class GuestEventChanges {
             soulshale.internal.Canon.release(m);
         }
     }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/event-changes", name = "changed-whitelist-switch-event")
+    private static native void changedWhitelistSwitchEvent$(int p0, int p1, int p2, int p3, long p4, long p5, int p6, int p7);
+
+    /**
+     * The changed `whitelist-switch-event` of the running event.
+     */
+    public static void changedWhitelistSwitchEvent(soulshale.wit.EventsApi.WhitelistSwitchEvent event) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.string(event.byPlugin);
+            int t2 = soulshale.internal.Canon.length;
+            changedWhitelistSwitchEvent$(event.header.kind, event.header.cancelled, (event.on ? 1 : 0), event.by, event.byPlayer.hi, event.byPlayer.lo, t1, t2);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/event-changes", name = "changed-operator-change-event")
+    private static native void changedOperatorChangeEvent$(int p0, int p1, int p2, long p3, long p4, int p5, int p6, int p7, int p8, int p9, long p10, long p11, int p12, int p13);
+
+    /**
+     * The changed `operator-change-event` of the running event.
+     */
+    public static void changedOperatorChangeEvent(soulshale.wit.EventsApi.OperatorChangeEvent event) {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.string(event.name);
+            int t2 = soulshale.internal.Canon.length;
+            int t3 = soulshale.internal.Canon.string(event.byPlugin);
+            int t4 = soulshale.internal.Canon.length;
+            changedOperatorChangeEvent$(event.header.kind, event.header.cancelled, event.level, event.player.hi, event.player.lo, t1, t2, event.previousLevel, (event.bypassesPlayerLimit ? 1 : 0), event.by, event.byPlayer.hi, event.byPlayer.lo, t3, t4);
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
 }

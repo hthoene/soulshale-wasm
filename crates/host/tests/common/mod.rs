@@ -59,6 +59,7 @@ pub mod fake {
 
 pub mod calls;
 pub mod kept;
+pub mod lists;
 pub mod lookups;
 pub mod recent;
 pub mod says;
@@ -166,6 +167,8 @@ pub struct Host {
     pub gates: Vec<(PluginId, Gate)>,
     /// The spawn's pitch of the worlds plugins opened.
     pub pitches: Vec<f32>,
+    /// The operators set: the level and whether they may join a full server.
+    pub operators: Vec<(u32, soulshale_abi::Bool)>,
     /// The trim jobs that wait.
     pub jobs: Vec<trims::Job>,
     /// The lists of places that wait.

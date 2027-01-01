@@ -8,7 +8,7 @@
 //     soulshale:backups@2.1.0
 //     soulshale:bedrock@2.0.0
 //     soulshale:data@2.15.0
-//     soulshale:events@2.110.0
+//     soulshale:events@2.113.0
 //     soulshale:blocks@2.20.0
 //     soulshale:bossbars@2.1.0
 //     soulshale:chunks@2.19.0
@@ -18,13 +18,13 @@
 //     soulshale:entities@2.40.0
 //     soulshale:fakeplayers@2.1.0
 //     soulshale:interop@2.2.0
-//     soulshale:lifecycle@2.4.0
+//     soulshale:lifecycle@2.5.0
 //     soulshale:network@2.8.0
 //     soulshale:services@2.5.0
 //     soulshale:slots@2.22.0
 //     soulshale:trim@2.4.0
 //     soulshale:scoreboard@2.1.0
-//     soulshale:server@2.21.0
+//     soulshale:server@2.22.0
 //     soulshale:worlds@2.39.0
 //     soulshale:items@2.3.0
 //     soulshale:inventories@2.16.0
@@ -187,6 +187,7 @@ type MenuLockEvent = soulshale_events_api.MenuLockEvent
 type MenuSelectEvent = soulshale_events_api.MenuSelectEvent
 type MergeEvent = soulshale_events_api.MergeEvent
 type NotePlayEvent = soulshale_events_api.NotePlayEvent
+type OperatorChangeEvent = soulshale_events_api.OperatorChangeEvent
 type OverloadEvent = soulshale_events_api.OverloadEvent
 type PaymentsSavedEvent = soulshale_events_api.PaymentsSavedEvent
 type PermissionsEvent = soulshale_events_api.PermissionsEvent
@@ -276,6 +277,7 @@ type VehicleSteerEvent = soulshale_events_api.VehicleSteerEvent
 type VoiceEvent = soulshale_events_api.VoiceEvent
 type WeatherChangeEvent = soulshale_events_api.WeatherChangeEvent
 type WhitelistChangeEvent = soulshale_events_api.WhitelistChangeEvent
+type WhitelistSwitchEvent = soulshale_events_api.WhitelistSwitchEvent
 type WhitelistToggleEvent = soulshale_events_api.WhitelistToggleEvent
 type WorldEvent = soulshale_events_api.WorldEvent
 type WorldFailedEvent = soulshale_events_api.WorldFailedEvent
@@ -3798,5 +3800,45 @@ func ChangedPaymentsSavedEvent(event soulshale_events_api.PaymentsSavedEvent) {
 	}
 
 	wasm_import_changed_payments_saved_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), uintptr(utf8), uint32(len((event).Economy)), uintptr(result), length)
+
+}
+
+//go:wasmimport soulshale:guest/event-changes changed-whitelist-switch-event
+func wasm_import_changed_whitelist_switch_event(arg0 int32, arg1 int32, arg2 int32, arg3 int32, arg4 int64, arg5 int64, arg6 uintptr, arg7 uint32)
+
+func ChangedWhitelistSwitchEvent(event soulshale_events_api.WhitelistSwitchEvent) {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	var result int32
+	if (event).On {
+		result = 1
+	} else {
+		result = 0
+	}
+	utf8 := unsafe.Pointer(unsafe.StringData((event).ByPlugin))
+	pinner.Pin(utf8)
+	wasm_import_changed_whitelist_switch_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), result, int32((event).By), int64(((event).ByPlayer).Hi), int64(((event).ByPlayer).Lo), uintptr(utf8), uint32(len((event).ByPlugin)))
+
+}
+
+//go:wasmimport soulshale:guest/event-changes changed-operator-change-event
+func wasm_import_changed_operator_change_event(arg0 int32, arg1 int32, arg2 int32, arg3 int64, arg4 int64, arg5 uintptr, arg6 uint32, arg7 int32, arg8 int32, arg9 int32, arg10 int64, arg11 int64, arg12 uintptr, arg13 uint32)
+
+func ChangedOperatorChangeEvent(event soulshale_events_api.OperatorChangeEvent) {
+	pinner := &runtime.Pinner{}
+	defer pinner.Unpin()
+
+	utf8 := unsafe.Pointer(unsafe.StringData((event).Name))
+	pinner.Pin(utf8)
+	var result int32
+	if (event).BypassesPlayerLimit {
+		result = 1
+	} else {
+		result = 0
+	}
+	utf80 := unsafe.Pointer(unsafe.StringData((event).ByPlugin))
+	pinner.Pin(utf80)
+	wasm_import_changed_operator_change_event(int32(((event).Header).Kind), int32(((event).Header).Cancelled), (event).Level, int64(((event).Player).Hi), int64(((event).Player).Lo), uintptr(utf8), uint32(len((event).Name)), (event).PreviousLevel, result, int32((event).By), int64(((event).ByPlayer).Hi), int64(((event).ByPlayer).Lo), uintptr(utf80), uint32(len((event).ByPlugin)))
 
 }
