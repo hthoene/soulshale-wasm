@@ -4603,6 +4603,110 @@ public final class GuestLaterFields {
         }
     }
 
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "command-message-event-command-kind")
+    private static native void commandMessageEventCommandKind$(int p0);
+
+    /**
+     * `command_kind` of the running event, a `command-message-event`.
+     * Since 1.114. Which command the message is from: one of `message_command`. It is the
+     * command that sends it, also when `/execute`, a function, a command block or a plugin
+     * runs it or it was typed under another name. Read it only when the header's size
+     * covers it.
+     */
+    public static int commandMessageEventCommandKind() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            commandMessageEventCommandKind$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return org.teavm.interop.Address.fromInt(t8).getInt();
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "command-message-event-recipients-kind")
+    private static native void commandMessageEventRecipientsKind$(int p0);
+
+    /**
+     * `recipients_kind` of the running event, a `command-message-event`.
+     * Since 1.114. Who gets the message: one of `message_recipients`. Read it only when
+     * the header's size covers it.
+     */
+    public static int commandMessageEventRecipientsKind() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            commandMessageEventRecipientsKind$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            return org.teavm.interop.Address.fromInt(t8).getInt();
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
+    @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "command-message-event-recipients")
+    private static native void commandMessageEventRecipients$(int p0);
+
+    /**
+     * `recipients` of the running event, a `command-message-event`.
+     * Since 1.114. The players who get the message with `message_recipients::PLAYERS`, each
+     * once, in the order it is sent to them; else empty. `/msg`: the chosen players in the
+     * order of the selector; the sender, who sees "You whisper to ..." for each of them, is
+     * only in it when chosen too. `/teammsg`: the online members of the team in the order
+     * of the player list, with the sender when it is a player. Read it only when the
+     * header's size covers it.
+     */
+    public static java.util.List<soulshale.wit.CoreTypes.Uuid> commandMessageEventRecipients() {
+        long m = soulshale.internal.Canon.mark();
+        try {
+            int t1 = soulshale.internal.Canon.alloc(16, 4);
+            commandMessageEventRecipients$(t1);
+            if (org.teavm.interop.Address.fromInt(t1).getByte() != 0) {
+                int t2 = t1 + 4;
+                int t3 = t2 + 0;
+                int t4 = org.teavm.interop.Address.fromInt(t3).getInt();
+                int t5 = t2 + 4;
+                String t6 = soulshale.internal.Canon.liftString(org.teavm.interop.Address.fromInt(t5).getInt(), org.teavm.interop.Address.fromInt(t5 + 4).getInt());
+                soulshale.wit.CoreTypes.Error t7 = new soulshale.wit.CoreTypes.Error(t4, t6);
+                throw new soulshale.SoulshaleException(t7.code, t7.message);
+            }
+            int t8 = t1 + 4;
+            int t9 = org.teavm.interop.Address.fromInt(t8).getInt();
+            int t10 = soulshale.internal.Canon.count(org.teavm.interop.Address.fromInt(t8 + 4).getInt());
+            java.util.ArrayList<soulshale.wit.CoreTypes.Uuid> t11 = new java.util.ArrayList<>(t10);
+            for (int t12 = 0; t12 < t10; t12++) {
+                int t13 = t9 + t12 * 16;
+                int t14 = t13 + 0;
+                long t15 = org.teavm.interop.Address.fromInt(t14).getLong();
+                int t16 = t13 + 8;
+                long t17 = org.teavm.interop.Address.fromInt(t16).getLong();
+                t11.add(new soulshale.wit.CoreTypes.Uuid(t15, t17));
+            }
+            return t11;
+        } finally {
+            soulshale.internal.Canon.release(m);
+        }
+    }
+
     @org.teavm.interop.Import(module = "soulshale:guest/later-fields", name = "vehicle-steer-event-teleport")
     private static native void vehicleSteerEventTeleport$(int p0);
 

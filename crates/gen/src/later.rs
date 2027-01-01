@@ -31,6 +31,9 @@ const MAX_PARAMS: usize = 2;
 const READ_ONLY: &[(&str, &str)] = &[
     ("BanChangeEvent", "by"),
     ("BanChangeEvent", "by_player"),
+    ("CommandMessageEvent", "command_kind"),
+    ("CommandMessageEvent", "recipients_kind"),
+    ("CommandMessageEvent", "recipients"),
     ("ConnectionCloseEvent", "joined"),
     ("PlayerJoinEvent", "reason"),
     ("ServerCommandEvent", "typed"),

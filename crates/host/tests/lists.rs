@@ -52,7 +52,7 @@ fn a_plugin_reads_the_lists_and_hears_who_changed_them() {
             "operator Kim -1 2 1 7 shop",
             "whitelist Kim 1 7 shop",
             "switch true 1 7 shop",
-            "message",
+            "message PrivateMessage Players([8, 9])",
         ]
     );
     assert!(stopped, "a plugin stops the message of a command");

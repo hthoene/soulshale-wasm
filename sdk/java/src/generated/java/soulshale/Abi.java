@@ -3231,6 +3231,36 @@ public final class Abi {
         public static final int MOUNT = 8;
     }
 
+    /** The constants {@code message_command::…}. */
+    public static final class MessageCommand {
+        private MessageCommand() {
+        }
+
+        /** {@code message_command::UNKNOWN} */
+        public static final int UNKNOWN = 0;
+        /** {@code message_command::EMOTE} */
+        public static final int EMOTE = 1;
+        /** {@code message_command::SAY} */
+        public static final int SAY = 2;
+        /** {@code message_command::TEAM_MESSAGE} */
+        public static final int TEAM_MESSAGE = 3;
+        /** {@code message_command::PRIVATE_MESSAGE} */
+        public static final int PRIVATE_MESSAGE = 4;
+    }
+
+    /** The constants {@code message_recipients::…}. */
+    public static final class MessageRecipients {
+        private MessageRecipients() {
+        }
+
+        /** {@code message_recipients::UNKNOWN} */
+        public static final int UNKNOWN = 0;
+        /** {@code message_recipients::EVERYONE} */
+        public static final int EVERYONE = 1;
+        /** {@code message_recipients::PLAYERS} */
+        public static final int PLAYERS = 2;
+    }
+
     /** The constants {@code mirror::…}. */
     public static final class Mirror {
         private Mirror() {

@@ -2144,3 +2144,6 @@ func soulshale:server/api/access-set-with-level func(entry: access-entry, add: b
 func soulshale:server/api/access-set-with-bypasses-player-limit func(entry: access-entry, add: bool, entry-expires: s64, entry-source: string, entry-created: s64, entry-level: u32, entry-bypasses-player-limit: bool) -> result<_, error>
 func soulshale:server/api/access-write-with-level func(entry: access-entry, add: bool, entry-expires: s64, entry-source: string, entry-created: s64, entry-level: u32) -> result<_, error>
 func soulshale:server/api/access-write-with-bypasses-player-limit func(entry: access-entry, add: bool, entry-expires: s64, entry-source: string, entry-created: s64, entry-level: u32, entry-bypasses-player-limit: bool) -> result<_, error>
+func soulshale:guest/later-fields/command-message-event-command-kind func() -> result<u32, error>
+func soulshale:guest/later-fields/command-message-event-recipients-kind func() -> result<u32, error>
+func soulshale:guest/later-fields/command-message-event-recipients func() -> result<list<uuid>, error>
