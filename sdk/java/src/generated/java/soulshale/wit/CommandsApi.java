@@ -85,6 +85,7 @@ package soulshale.wit;
  * - `permission_default::TRUE = 1`
  * - `permission_default::OP = 2`
  * - `permission_default::NOT_OP = 3`
+ * - `permission_default::LEVEL = 16`
  */
 public final class CommandsApi {
     private CommandsApi() {
@@ -186,7 +187,9 @@ public final class CommandsApi {
          */
         public int level;
         /**
-         * Permission node needed besides the level; empty for none.
+         * Permission node needed besides the level; empty for none. For a level that a
+         * permission can open or close, leave `level` 0 and register the node with
+         * `permission_default::LEVEL`.
          */
         public String permission;
         /**
@@ -527,7 +530,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.21.0", name = "add")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.22.0", name = "add")
     private static native void add$(int p0, int p1, int p2, int p3, long p4, int p5, int p6, int p7, int p8);
 
     /**
@@ -609,7 +612,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.21.0", name = "run-console")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.22.0", name = "run-console")
     private static native void runConsole$(int p0, int p1, int p2);
 
     /**
@@ -636,7 +639,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.21.0", name = "update")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.22.0", name = "update")
     private static native void update$(long p0, long p1, int p2);
 
     /**
@@ -662,7 +665,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.21.0", name = "register-permission")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.22.0", name = "register-permission")
     private static native void registerPermission$(int p0, int p1, int p2, int p3);
 
     /**
@@ -690,7 +693,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.21.0", name = "has-permission")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.22.0", name = "has-permission")
     private static native void hasPermission$(long p0, long p1, int p2, int p3, int p4);
 
     /**
@@ -720,7 +723,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.21.0", name = "run")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.22.0", name = "run")
     private static native void run$(int p0, int p1, int p2, long p3, long p4, int p5, int p6, double p7, double p8, double p9, int p10, int p11, int p12);
 
     /**
@@ -789,7 +792,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.21.0", name = "server-commands")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.22.0", name = "server-commands")
     private static native void serverCommands$(int p0);
 
     /**
@@ -833,7 +836,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.21.0", name = "grant")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.22.0", name = "grant")
     private static native void grant$(long p0, long p1, int p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -868,7 +871,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.21.0", name = "revoke")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.22.0", name = "revoke")
     private static native void revoke$(long p0, int p1);
 
     /**
@@ -895,7 +898,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.21.0", name = "remove")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.22.0", name = "remove")
     private static native void remove$(int p0, int p1, int p2);
 
     /**
@@ -926,7 +929,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.21.0", name = "storage")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.22.0", name = "storage")
     private static native void storage$(int p0, int p1, int p2);
 
     /**
@@ -957,7 +960,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.21.0", name = "set-storage")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.22.0", name = "set-storage")
     private static native void setStorage$(int p0, int p1, int p2, int p3, int p4);
 
     /**
@@ -989,7 +992,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.21.0", name = "storage-keys")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.22.0", name = "storage-keys")
     private static native void storageKeys$(int p0);
 
     /**
@@ -1024,7 +1027,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.21.0", name = "permission-state")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.22.0", name = "permission-state")
     private static native void permissionState$(long p0, long p1, int p2, int p3, int p4);
 
     /**
@@ -1063,7 +1066,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.21.0", name = "taken-commands")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.22.0", name = "taken-commands")
     private static native void takenCommands$(int p0);
 
     /**
@@ -1107,7 +1110,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.21.0", name = "permissions-changed")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.22.0", name = "permissions-changed")
     private static native void permissionsChanged$(int p0, long p1, long p2, int p3, int p4);
 
     /**
@@ -1146,7 +1149,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.21.0", name = "grant-many")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.22.0", name = "grant-many")
     private static native void grantMany$(long p0, long p1, int p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -1197,7 +1200,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.21.0", name = "permission-states")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.22.0", name = "permission-states")
     private static native void permissionStates$(long p0, long p1, int p2, int p3, int p4, int p5, int p6);
 
     /**
@@ -1256,7 +1259,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.21.0", name = "sender-name")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.22.0", name = "sender-name")
     private static native void senderName$(long p0, int p1);
 
     /**
@@ -1284,7 +1287,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.21.0", name = "select")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.22.0", name = "select")
     private static native void select$(int p0, int p1, int p2, int p3);
 
     /**
@@ -1335,7 +1338,7 @@ public final class CommandsApi {
         }
     }
 
-    @org.teavm.interop.Import(module = "soulshale:commands/api@2.21.0", name = "server-commands-with-owner")
+    @org.teavm.interop.Import(module = "soulshale:commands/api@2.22.0", name = "server-commands-with-owner")
     private static native void serverCommandsWithOwner$(int p0);
 
     /**
