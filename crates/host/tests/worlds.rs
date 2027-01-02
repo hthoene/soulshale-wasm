@@ -26,7 +26,7 @@ use soulshale_handover::Slot;
 use soulshale_plugin_host::api::{self, Caller, Owned, Result, Subject, World};
 use soulshale_plugin_host::{
     Arg, ArgValue, ChunkRequest, GameEvent, GlobalWorlds, Handover, NoWorlds, Nodes, PluginHost,
-    Sender, ServerHost, Settings, WorldCreator, WorldTask,
+    Sender, ServerHost, Settings, Standing, WorldCreator, WorldTask,
 };
 
 /// The worlds, each ticked by a thread of its own.
@@ -223,8 +223,8 @@ impl ServerHost for Server {
 
     fn plugin_disabled(&self, _: &str, _: u32) {}
 
-    fn is_operator(&self, _: u128) -> bool {
-        false
+    fn standing(&self, _: u128) -> Standing {
+        Standing::default()
     }
 
     fn player_world(&self, _: u128) -> Option<u32> {
