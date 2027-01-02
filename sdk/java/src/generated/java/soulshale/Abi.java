@@ -2301,6 +2301,21 @@ public final class Abi {
         public static final int REEL_IN = 4;
     }
 
+    /** The constants {@code fluid_contact::…}. */
+    public static final class FluidContact {
+        private FluidContact() {
+        }
+
+        /** {@code fluid_contact::WATER} */
+        public static final int WATER = 1;
+        /** {@code fluid_contact::LAVA} */
+        public static final int LAVA = 2;
+        /** {@code fluid_contact::EYES_IN_WATER} */
+        public static final int EYES_IN_WATER = 4;
+        /** {@code fluid_contact::EYES_IN_LAVA} */
+        public static final int EYES_IN_LAVA = 8;
+    }
+
     /** The constants {@code forget_flag::…}. */
     public static final class ForgetFlag {
         private ForgetFlag() {
@@ -3631,6 +3646,8 @@ public final class Abi {
         public static final int OP = 2;
         /** {@code permission_default::NOT_OP} */
         public static final int NOT_OP = 3;
+        /** {@code permission_default::LEVEL} */
+        public static final int LEVEL = 16;
     }
 
     /** The constants {@code permission_flag::…}. */
@@ -4404,6 +4421,10 @@ public final class Abi {
         public static final int PUSHED_ON_CLIENT_NOW = 302;
         /** {@code prop::PUSHED_ON_SERVER_NOW} */
         public static final int PUSHED_ON_SERVER_NOW = 303;
+        /** {@code prop::FLUID_CONTACT} */
+        public static final int FLUID_CONTACT = 304;
+        /** {@code prop::IN_POWDER_SNOW} */
+        public static final int IN_POWDER_SNOW = 305;
     }
 
     /** The constants {@code protection_action::…}. */

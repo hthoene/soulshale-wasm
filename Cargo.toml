@@ -16,12 +16,12 @@ homepage = "https://soulshale.org"
 # Pinned by commit; a newer ABI: set rev to that commit of dev and run the generator. The version is
 # the one soulshale-abi has at that commit (Cargo refuses any other). Only the packages on crates.io
 # use it, where one exact ABI joins the guest adapter and the SDK; the release sets it to its own.
-soulshale-abi = { version = "=0.1.0-beta.44", git = "https://github.com/hthoene/soulshale", rev = "24b80c82e1cd1a897521630f3c7287b74e949828" }
-soulshale-plugin = { git = "https://github.com/hthoene/soulshale", rev = "24b80c82e1cd1a897521630f3c7287b74e949828" }
-soulshale-conformance = { git = "https://github.com/hthoene/soulshale", rev = "24b80c82e1cd1a897521630f3c7287b74e949828" }
-soulshale-plugin-host = { git = "https://github.com/hthoene/soulshale", rev = "24b80c82e1cd1a897521630f3c7287b74e949828" }
-soulshale-handover = { git = "https://github.com/hthoene/soulshale", rev = "24b80c82e1cd1a897521630f3c7287b74e949828" }
-soulshale-nbt = { git = "https://github.com/hthoene/soulshale", rev = "24b80c82e1cd1a897521630f3c7287b74e949828" }
+soulshale-abi = { version = "=0.1.0-beta.45", git = "https://github.com/hthoene/soulshale", rev = "20f224e73f9bce250248d29a992b517067936a1c" }
+soulshale-plugin = { git = "https://github.com/hthoene/soulshale", rev = "20f224e73f9bce250248d29a992b517067936a1c" }
+soulshale-conformance = { git = "https://github.com/hthoene/soulshale", rev = "20f224e73f9bce250248d29a992b517067936a1c" }
+soulshale-plugin-host = { git = "https://github.com/hthoene/soulshale", rev = "20f224e73f9bce250248d29a992b517067936a1c" }
+soulshale-handover = { git = "https://github.com/hthoene/soulshale", rev = "20f224e73f9bce250248d29a992b517067936a1c" }
+soulshale-nbt = { git = "https://github.com/hthoene/soulshale", rev = "20f224e73f9bce250248d29a992b517067936a1c" }
 soulshale-wasm-guest = { path = "crates/guest" }
 soulshale-wasm-manifest = { path = "crates/manifest" }
 # The version of the workspace: the guest adapter on crates.io needs its own generator.

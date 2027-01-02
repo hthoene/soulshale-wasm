@@ -115,6 +115,11 @@ that start with its id: `my-plugin.use` or `myplugin.use` for the id `my-plugin`
 server (`minecraft.…`, `bukkit.…`, `soulshale.…`) and of other installed plugins stay closed to
 it, even with `commands.permissions`.
 
+A command for operators that owners can also give to other players: register its node with
+`PermissionDefault::Level(3)` (the constant `LEVEL` of `permission_default` plus 3 in the other languages)
+and let the command ask for that node only, not for a level too. A server older than
+`soulshale.commands` 1.22 refuses this default.
+
 Data without a command needs no approval: signs, containers, spawners, entities, items and
 structures work as before. When data does hold a command, the whole call answers `DENIED` and
 nothing is written.
