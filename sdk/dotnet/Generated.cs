@@ -7,12 +7,12 @@ global using CoreHost = global::PluginWorld.wit.Imports.soulshale.core.v2_3_0.IH
 global using LifecycleApi = global::PluginWorld.wit.Imports.soulshale.lifecycle.v2_5_0.IApiImports;
 global using DataApi = global::PluginWorld.wit.Imports.soulshale.data.v2_15_0.IApiImports;
 global using EventsApi = global::PluginWorld.wit.Imports.soulshale.events.v2_114_0.IApiImports;
-global using CommandsApi = global::PluginWorld.wit.Imports.soulshale.commands.v2_21_0.IApiImports;
+global using CommandsApi = global::PluginWorld.wit.Imports.soulshale.commands.v2_22_0.IApiImports;
 global using PlayersApi = global::PluginWorld.wit.Imports.soulshale.players.v2_40_0.IApiImports;
 global using ScoreboardApi = global::PluginWorld.wit.Imports.soulshale.scoreboard.v2_1_0.IApiImports;
 global using BossbarsApi = global::PluginWorld.wit.Imports.soulshale.bossbars.v2_1_0.IApiImports;
 global using ServerApi = global::PluginWorld.wit.Imports.soulshale.server.v2_22_0.IApiImports;
-global using EntitiesApi = global::PluginWorld.wit.Imports.soulshale.entities.v2_40_0.IApiImports;
+global using EntitiesApi = global::PluginWorld.wit.Imports.soulshale.entities.v2_42_0.IApiImports;
 global using AiApi = global::PluginWorld.wit.Imports.soulshale.ai.v2_4_0.IApiImports;
 global using WorldsApi = global::PluginWorld.wit.Imports.soulshale.worlds.v2_39_0.IApiImports;
 global using BlocksApi = global::PluginWorld.wit.Imports.soulshale.blocks.v2_20_0.IApiImports;
@@ -88,8 +88,8 @@ namespace PluginWorld.wit.Exports.soulshale.guest
     public static void ClickCallbackFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.core.v2_3_0.ITypesImports.Uuid p0, string p1) =>
         ((global::System.Action<global::PluginWorld.wit.Imports.soulshale.core.v2_3_0.ITypesImports.Uuid, string>)global::Soulshale.Callbacks.Get(callback))(p0, p1);
     /// <summary><c>command-fn</c></summary>
-    public static int CommandFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.commands.v2_21_0.IApiImports.CommandInvocation p0, int p1) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.commands.v2_21_0.IApiImports.CommandInvocation, int, int>)global::Soulshale.Callbacks.Get(callback))(p0, p1);
+    public static int CommandFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.commands.v2_22_0.IApiImports.CommandInvocation p0, int p1) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.commands.v2_22_0.IApiImports.CommandInvocation, int, int>)global::Soulshale.Callbacks.Get(callback))(p0, p1);
     /// <summary><c>context-goal-check-fn</c></summary>
     public static bool ContextGoalCheckFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.ai.v2_4_0.IApiImports.GoalMob p0) =>
         ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.ai.v2_4_0.IApiImports.GoalMob, bool>)global::Soulshale.Callbacks.Get(callback))(p0);
@@ -199,8 +199,8 @@ namespace PluginWorld.wit.Exports.soulshale.guest
     public static void ReplyFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.interop.v2_2_0.IApiImports.CallReply p0) =>
         ((global::System.Action<global::PluginWorld.wit.Imports.soulshale.interop.v2_2_0.IApiImports.CallReply>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>suggest-fn</c></summary>
-    public static (uint, global::System.Collections.Generic.List<string>) SuggestFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.commands.v2_21_0.IApiImports.SuggestRequest p0) =>
-        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.commands.v2_21_0.IApiImports.SuggestRequest, (uint, global::System.Collections.Generic.List<string>)>)global::Soulshale.Callbacks.Get(callback))(p0);
+    public static (uint, global::System.Collections.Generic.List<string>) SuggestFn(uint callback, ulong user, global::PluginWorld.wit.Imports.soulshale.commands.v2_22_0.IApiImports.SuggestRequest p0) =>
+        ((global::System.Func<global::PluginWorld.wit.Imports.soulshale.commands.v2_22_0.IApiImports.SuggestRequest, (uint, global::System.Collections.Generic.List<string>)>)global::Soulshale.Callbacks.Get(callback))(p0);
     /// <summary><c>task-fn</c></summary>
     public static void TaskFn(uint callback, ulong user) =>
         ((global::System.Action)global::Soulshale.Callbacks.Get(callback))();
@@ -2953,6 +2953,19 @@ namespace Soulshale.Abi
         public const uint ReelIn = 4;
     }
 
+    /// <summary>The constants <c>fluid_contact::…</c> of the plugin ABI.</summary>
+    public static class FluidContact
+    {
+        /// <summary><c>fluid_contact::WATER</c></summary>
+        public const uint Water = 1;
+        /// <summary><c>fluid_contact::LAVA</c></summary>
+        public const uint Lava = 2;
+        /// <summary><c>fluid_contact::EYES_IN_WATER</c></summary>
+        public const uint EyesInWater = 4;
+        /// <summary><c>fluid_contact::EYES_IN_LAVA</c></summary>
+        public const uint EyesInLava = 8;
+    }
+
     /// <summary>The constants <c>forget_flag::…</c> of the plugin ABI.</summary>
     public static class ForgetFlag
     {
@@ -4115,6 +4128,8 @@ namespace Soulshale.Abi
         public const uint Op = 2;
         /// <summary><c>permission_default::NOT_OP</c></summary>
         public const uint NotOp = 3;
+        /// <summary><c>permission_default::LEVEL</c></summary>
+        public const uint Level = 16;
     }
 
     /// <summary>The constants <c>permission_flag::…</c> of the plugin ABI.</summary>
@@ -4846,6 +4861,10 @@ namespace Soulshale.Abi
         public const uint PushedOnClientNow = 302;
         /// <summary><c>prop::PUSHED_ON_SERVER_NOW</c></summary>
         public const uint PushedOnServerNow = 303;
+        /// <summary><c>prop::FLUID_CONTACT</c></summary>
+        public const uint FluidContact = 304;
+        /// <summary><c>prop::IN_POWDER_SNOW</c></summary>
+        public const uint InPowderSnow = 305;
     }
 
     /// <summary>The constants <c>protection_action::…</c> of the plugin ABI.</summary>
